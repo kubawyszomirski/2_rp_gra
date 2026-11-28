@@ -314,6 +314,8 @@ try {
             S.senate.total + ' senators, derived once from the Sejm result (' + S.senate.method + ', a simplification)' :
             'Not yet constituted';
         Q.pl_chapter_ended = S.chapter.status === 'ended' ? 1 : 0;
+        // Z — 1.48: the line of the State tab names what ended the chapter — the coup or the election.
+        Q.pl_chapter_ended_coup = S.chapter.status === 'ended' && S.chapter.reason === 'coup' ? 1 : 0;
         Q.polish_speaker_due = PolishInstitutions.speakerDue(Q) ? 1 : 0;
         Q.polish_speaker_in_progress = PolishInstitutions.speakerInProgress(S) ? 1 : 0;
     }

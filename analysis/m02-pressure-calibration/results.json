@@ -1,10 +1,10 @@
 {
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "c7c93b9d05c841d068e56b54f31a7a6bfe725a7726a1474c960b62de7c985a6f",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2d56f68dbeed82378fbbcdd8845019fc5e33d6c36690a0c4ca98080c93118e8",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "1ec306917a5475e28950027e583337ecadc4a16ce1e1d00557d8b96c3402a915",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2013f831be0f433a472573cfa9cc2cfe0fcbbde1a1152a23d368c2ffbcc6e36",
     "analysis/m02-revision-13/monthly.csv": "843ffa5512922c53997a53d5e2b2473ae6804dd7be36d42589f8d9aba088ae6d",
-    "analysis/m02-revision-13/results.json": "f9492b916cc6f1ed1a3f5dd9f1333a1a2e70ea7877ef8766d1134fc392e237ee",
-    "analysis/m02-political-chain/results.json": "a047389c90a90975d0121263a3e6ad28639d46928db4336a7029c28f0afb37d9"
+    "analysis/m02-revision-13/results.json": "94ccbdd1bcc43e195459d472170fb94b2f87b32bb78c4396023e9cf8865917f9",
+    "analysis/m02-political-chain/results.json": "5db747ac360bdcced9173b279ca29d4440ea1406e194809cf3f99b5187468694"
   },
   "archiveRowsChecked": 272,
   "scope": "pressure-only calibration with frozen cabinet/economy traces; not a new full campaign",

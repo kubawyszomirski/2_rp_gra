@@ -754,6 +754,37 @@
     return C.attempt;
   }
 
+  // ---- Z — 1.48 (decisions H1A, H2B, P1A, P2A, P3A of 28–29 XI 2026): the historical coup for a game started from chapter II ---------
+  // After the historical course of chapter I has been played to April 1926, the coup comes in May 1926 as it happened: PPS backs Piłsudski
+  // and the union of the railway workers is called (P2A), and Piłsudski wins — the draws of the turnout are fixed in his favour, and a
+  // different outcome is an error of the build. Returns the attempt; the chapter then ends with its balance (PolishInstitutions).
+  function historicalCoup(Q) {
+    const S = Q.S, C = S.coup, now = Q.time;
+    if (S.chapter.status === 'ended' || (C.attempt_id !== null && C.phase !== 'resolved')) throw new Error('historicalCoup: the chapter has ended or a coup runs');
+    const A = declareAttempt(Q, now, {historical: true});
+    coupBegin(Q);
+    coupStance(Q, 'support_pils');
+    S.rng.rolls['coup_' + C.attempt_id + ':pils:turnout'] = 0.999;
+    S.rng.rolls['coup_' + C.attempt_id + ':legal:turnout'] = 0;
+    coupCommit(Q, coupCommitStatus(Q, 'rail').available ? 'rail' : 'none');
+    if (C.outcome !== 'pils_victory' || !C.effects_complete) throw new Error('historicalCoup: the historical outcome failed (' + C.outcome + ')');
+    return A;
+  }
+  // The facts after the coup: the President and the cabinet resigned, the Marshal of the Sejm Maciej Rataj acts as President, and he
+  // appointed the cabinet of Kazimierz Bartel, which PPS backs from outside (PL-MAY-COUP-1926-COURSE, PL-POST-COUP-1926-PPS).
+  function historicalAfterCoup(Q) {
+    const S = Q.S, now = Q.time;
+    Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: 'maciej_rataj', holder_name: 'Maciej Rataj', status: 'acting', since: '1926-05-15'};
+    government.historicalCabinet(Q, {id: 'bartel', pm: 'bartel', pm_name: 'Kazimierz Bartel', pps_mode: 'external_support', supporters: ['pps'],
+      basis: 'acting_president', end_reason: 'coup'});
+    // The army stands with the new power: no pressure towards another coup (P).
+    S.coup.pressure = 0;
+    S.coup.mood = 0;
+    S.coup.mood_change = null;
+    S.chapter_two = {start: 'historical', t: now, coup_id: S.coup.attempt_id};
+    return S.cabinet;
+  }
+
   // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1). Z — 1.47: the coup closes chapter I
   // again; only a game of 1.40–1.46 whose chapter ended at the outbreak still plays it after the balance.
   function coupDue(Q) {
@@ -1755,6 +1786,8 @@
     coupWarningSeen: coupWarningSeen,
     coupEnding: coupEnding,
     epilogueView: epilogueView,
+    historicalCoup: historicalCoup,
+    historicalAfterCoup: historicalAfterCoup,
     controlSteps: controlSteps,
     coupDeterred: coupDeterred,
     railStrong: railStrong,

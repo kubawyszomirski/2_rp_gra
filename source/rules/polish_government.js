@@ -2583,6 +2583,25 @@
     }
   }
 
+  // Z — 1.48 (decisions H1A, P3A of 28–29 XI 2026): the cabinet of Kazimierz Bartel after the coup of May 1926 for a game started from
+  // chapter II — appointed on 15 V 1926 by the Marshal of the Sejm acting as President, non-party, with Piłsudski as Minister of
+  // Military Affairs (PL-MAY-COUP-1926-COURSE); PPS backs it from outside, as the left backed the camp of Piłsudski in May–June 1926
+  // (PL-POST-COUP-1926-PPS). The portfolios are the non-party experts of the game.
+  function historicalCabinet(Q, spec) {
+    const S = Q.S, t = Q.time, previous = S.cabinet;
+    if (previous) endCabinet(Q, spec.end_reason || 'coup');
+    const portfolios = {};
+    for (const key of PORTFOLIOS) portfolios[key] = 'expert';
+    S.cabinet = {id: spec.id + '_t' + t, pm: spec.pm, pm_name: spec.pm_name, party: null, configuration_id: 'expert', status: 'active',
+      pps_mode: spec.pps_mode, portfolios: portfolios, partner_ids: [], supporter_ids: (spec.supporters || []).slice(), appointment_basis: spec.basis,
+      pps_threat_discounted: false, programme: {fiscal: 0}, formed_at: t, agreement_ids: [], support_seats: null, majority: null,
+      previous_cabinet_id: previous ? previous.id : null, accepted_postulates: [], dismissal_motion: null, pending_threat: null,
+      stabilisation_terms: 'none', plan: [], historical: true};
+    S.history.reasons.push({t: t, kind: 'historical_cabinet', cabinet_id: S.cabinet.id, pm: spec.pm});
+    writeGovernmentMirrors(Q);
+    return S.cabinet;
+  }
+
   // ---- Programme points as projects, dates and rules (decision 3 of stage 4; 9.1, 17.16.4) -------------
 
   // Each point of an agreed programme names a project or a rule (P): land 0 or +1 the first tranche of
@@ -5047,6 +5066,7 @@
     recordSpeakerOutcome: recordSpeakerOutcome,
     describeParty: describeParty,
     chapterOneMemberStatus: chapterOneMemberStatus,
+    historicalCabinet: historicalCabinet,
     NAME_GEN_PL: NAME_GEN_PL,
     reasonText: reasonText,
     PORTFOLIOS: PORTFOLIOS,

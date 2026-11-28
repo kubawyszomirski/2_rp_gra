@@ -1,9 +1,9 @@
 {
   "scope": "Implementation plan 0.40: stages 0-8, catalogue entries, 21.1 tests and 20.2 leaks each assigned once; scope sections, files and links exist; approved decisions recorded.",
   "hashes": {
-    "docs/POLISH_IMPLEMENTATION_PLAN.md": "b5f05b101766e0c540182181a8afdb5cfed672142af4cf0d07358903757a6b44",
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "c7c93b9d05c841d068e56b54f31a7a6bfe725a7726a1474c960b62de7c985a6f",
-    "docs/POLISH_CARD_CATALOGUE.md": "2f8e77f9cef5f1e602345ef3b81e52b4c7fdac7c500e677b661268ba95f4631f"
+    "docs/POLISH_IMPLEMENTATION_PLAN.md": "2486c4134570e69d6af59b42639a111187ddae2f4a935d858e78af172be5c9c9",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "1ec306917a5475e28950027e583337ecadc4a16ce1e1d00557d8b96c3402a915",
+    "docs/POLISH_CARD_CATALOGUE.md": "5c6782a1986a6ed9e87ad45809ed96fc7fc9f71759360ec1a8f6a059374ed2ce"
   },
   "stages": 9,
   "cardsByStage": {
@@ -58,7 +58,7 @@
   },
   "manifestRows": 8,
   "files": {
-    "existingChecked": 297,
+    "existingChecked": 298,
     "plannedNewFiles": []
   },
   "links": 9,

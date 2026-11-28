@@ -103,7 +103,9 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if sejm_first_election_completed : **Senate:** [+ pl_senate_display +] ?]
 
-[? if pl_chapter_ended : The first chapter has ended with the certified result of the next lawful Sejm election. The chapter report describes the final state. ?]
+[? if pl_chapter_ended and not pl_chapter_ended_coup : The first chapter has ended with the certified result of the next lawful Sejm election. The chapter report describes the final state. ?]
+
+[? if pl_chapter_ended_coup : The first chapter has ended with the coup. The chapter report describes the final state. ?]
 
 = [? if polish_security_rules : [+ pl_def_militia_name +] ?]
 

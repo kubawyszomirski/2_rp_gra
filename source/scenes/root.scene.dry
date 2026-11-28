@@ -27,8 +27,9 @@ title: Chapter II: the Republic after the coup, May 1926
 new-page: true
 on-arrival: {!
 // Z — 1.47 (decisions H2B and H3A of 28 XI 2026): a game started from chapter II begins right after the coup of May 1926 with a page of
-// the historical situation; the state of the game after the coup comes in 1.48, and the rest of chapter II is not designed yet. The
-// facts are those of PL-MAY-COUP-1926-COURSE.
+// the historical situation; the facts are those of PL-MAY-COUP-1926-COURSE. Z — 1.48 (P4A, P5A): the page loads the historical state
+// after the coup (chapter2_start.js, built with the game) and opens chapter II on it; without it the page stays as it is.
+if (typeof window !== 'undefined' && window.startChapterTwo && window.setTimeout) window.setTimeout(window.startChapterTwo, 0);
 !}
 
 = Chapter II: May 1926
