@@ -528,15 +528,7 @@ function runCampaign(strategyId, seed, { maxSteps = 30000, monthSteps = 400, set
   for (let n = 0; n < 5 && S.chapter.status === 'ended' && engine.state.sceneId !== 'polish_chapter_report'; n++) {
     if (!pick(engine, 'polish_chapter_report') && !pick(engine, 'sejm_election.chapter_end')) break;
   }
-  // Z — 1.40 (decision Z4A of 28 XI 2026): the chapter ends at the outbreak of the coup; the coup opens chapter II after the balance.
-  // The strategy answers it, reads the page of what follows and returns to the balance.
-  if (chapterTwo && S.chapter.status === 'ended' && S.chapter.reason === 'coup' && pick(engine, 'polish_chapter_report.chapter2')) {
-    for (let n = 0; n < 40 && engine.state.sceneId !== 'polish_event_coup.epilogue'; n++) {
-      if (engine.state.sceneId === 'polish_event_coup.f10' && pick(engine, 'polish_event_coup.epilogue')) break;
-      if (!answer(engine, strat)) break;
-    }
-    pick(engine, 'polish_chapter_report');
-  }
+  // Z — 1.47: the coup belongs to chapter I again and is answered in the walk itself; `chapterTwo` is kept for the callers of 1.40–1.46.
   snapshot();
   return { strategy: strategyId, label: strat.label, seed, engine, months, actions, stuck, steps };
 }

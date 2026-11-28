@@ -8,17 +8,42 @@ go-to: start_menu_2
 
 = PPS: An Alternate History
 
-You play as the **PPS (Polska Partia Socjalistyczna)** in the first chapter of the Second Republic, from January 1922. The chapter ends with the balance of the chapter when a coup breaks out, which opens the second chapter, or, without a coup, with the next Sejm election in February 1928.
+You play as the **PPS (Polska Partia Socjalistyczna)** in the Second Republic. The first chapter runs from January 1922 and ends with the coup and its balance or, without a coup, with the next Sejm election in February 1928; the second begins after the coup of May 1926.
 
-Your goals in this chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.
+Your goals in the first chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.
 
 @start_menu_2
 
-- @start: Start game
+- @start: Chapter I: from January 1922
+- @chapter2_intro
+- @chapter3
 - @election_simulation: Election simulation
 - @credits: Credits
 - @achievements_pl
 
+
+@chapter2_intro
+title: Chapter II: the Republic after the coup, May 1926
+new-page: true
+on-arrival: {!
+// Z — 1.47 (decisions H2B and H3A of 28 XI 2026): a game started from chapter II begins right after the coup of May 1926 with a page of
+// the historical situation; the state of the game after the coup comes in 1.48, and the rest of chapter II is not designed yet. The
+// facts are those of PL-MAY-COUP-1926-COURSE.
+!}
+
+= Chapter II: May 1926
+
+In three days of fighting in Warsaw, from 12 to 15 May 1926, Józef Piłsudski took power: the railway workers’ union called for stopping the transports of troops coming to the government’s aid, and the Central Executive Committee of PPS called a general strike. The President and the cabinet resigned, and the Marshal of the Sejm, Maciej Rataj, acting as President, entrusted the cabinet to Kazimierz Bartel, with Piłsudski as Minister of Military Affairs. The National Assembly is to elect a new President, and PPS must decide how to stand towards the camp it helped to power.
+
+The rest of chapter II is in preparation; for now the game can be played from chapter I.
+
+- @start_menu: Back to the menu.
+
+@chapter3
+title: Chapter III
+choose-if: {! return false !}
+unavailable-subtitle: In preparation.
+go-to: start_menu
 
 @achievements_pl
 title: Achievements

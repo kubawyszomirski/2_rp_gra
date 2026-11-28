@@ -803,11 +803,12 @@
       latest.status === 'certified' && latest.total_seats === SEJM_SEATS);
   }
 
-  // Z — 1.40 (decision Z4A of 28 XI 2026): the chapter ends when the coup breaks out (its declaration); the coup itself opens chapter II
-  // and runs after the balance. A game saved after a resolved coup of an earlier version ends as before.
+  // Z — 1.47 (the user's decision of 28 XI 2026, replacing Z4A of 1.40): the coup belongs to chapter I again — the chapter ends when the
+  // attempt is resolved and its effects applied, and the balance follows the outcome. A game of 1.40–1.46 whose chapter already ended
+  // at the outbreak keeps its report and plays the coup after it.
   function coupEndpoint(S) {
     const coup = S.coup;
-    return !!(coup && coup.attempt_id != null && coup.phase !== 'dormant' && coup.phase !== 'political_crisis');
+    return !!(coup && coup.attempt_id != null && coup.phase === 'resolved' && coup.outcome != null && coup.effects_complete);
   }
 
   function chapterEnds(Q) {
@@ -1017,8 +1018,6 @@
   // sequence or an immediate succession), then elections and offices (category 3), then the other events.
   function route(Q) {
     if (Q.polish_save_incompatible || !Q.S) return 'incompatible';
-    // Z — 1.40: a coup declared at the settlement ends the chapter before the next page.
-    if (Q.S.chapter.status !== 'ended' && coupEndpoint(Q.S)) endChapterIfDue(Q);
     if (Q.S.chapter.status === 'ended') return 'report';
     if (Q.sejm_election_in_progress) return 'sejm';
     if (Q.polish_presidential_in_progress) return 'presidency';

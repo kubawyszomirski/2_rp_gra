@@ -46,8 +46,11 @@
   "[? if pl_report_ready and pl_report_achievements : **Achievements.** [+ pl_report_achievements +] ?]": "[? if pl_report_ready and pl_report_achievements : **Osiągnięcia.** [+ pl_report_achievements +] ?]",
   "[? if pl_report_ready and pl_report_coup and not pl_report_outbreak : **Turning point.** The attempt against the government of [+ pl_report_date +] is resolved. The first chapter ends here. ?]": "[? if pl_report_ready and pl_report_coup and not pl_report_outbreak : **Punkt zwrotny.** Próba zamachu na rząd z [+ pl_report_date +] została rozstrzygnięta. Pierwszy rozdział kończy się tutaj. ?]",
   "[? if pl_report_ready and pl_report_outbreak : **Turning point.** In [+ pl_report_outbreak_when +] units loyal to Piłsudski marched on Warsaw: the coup has broken out. The first chapter ends here, and the coup opens the second. ?]": "[? if pl_report_ready and pl_report_outbreak : **Punkt zwrotny.** W [+ pl_report_outbreak_when +] oddziały wierne Piłsudskiemu ruszyły na Warszawę: wybuchł zamach. Tu kończy się pierwszy rozdział, a zamach otwiera drugi. ?]",
-  "[? if not pl_report_chapter2 : This report describes the state of the country and the party at the end of the chapter. No decisions remain. You can still look at the state of the country and the Library or save the game; reload the page to start a new game. ?]": "[? if not pl_report_chapter2 : Bilans opisuje stan kraju i partii na koniec rozdziału. Nie ma już decyzji do podjęcia. Możesz jeszcze przejrzeć stan kraju i Bibliotekę albo zapisać grę; nową grę zaczniesz po przeładowaniu strony. ?]",
+  "[? if not pl_report_chapter2 : This report describes the state of the country and the party at the end of the first chapter. ?]": "[? if not pl_report_chapter2 : Bilans opisuje stan kraju i partii na koniec pierwszego rozdziału. ?]",
   "[? if pl_report_chapter2 : This report describes the state of the country and the party at the outbreak of the coup. The second chapter begins with the coup itself. ?]": "[? if pl_report_chapter2 : Bilans opisuje stan kraju i partii w chwili wybuchu zamachu. Drugi rozdział zaczyna się od samego zamachu. ?]",
-  "title: Chapter II: the coup d’état": "title: Rozdział II: zamach stanu"
+  "title: Chapter II": "title: Rozdział II",
+  "subtitle: The Republic after the end of the first chapter.": "subtitle: Rzeczpospolita po końcu pierwszego rozdziału.",
+  "title: The coup d’état": "title: Zamach stanu",
+  "subtitle: A game saved before 1.47: the coup that broke out at the end of the chapter.": "subtitle: Gra zapisana przed wersją 1.47: zamach, który wybuchł na koniec rozdziału."
  }
 }

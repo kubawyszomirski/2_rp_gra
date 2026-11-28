@@ -754,14 +754,16 @@
     return C.attempt;
   }
 
-  // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1).
-  // Z — 1.40 (decision Z4A): the chapter ends at the outbreak, and the coup runs after the balance as the opening of chapter II.
+  // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1). Z — 1.47: the coup closes chapter I
+  // again; only a game of 1.40–1.46 whose chapter ended at the outbreak still plays it after the balance.
   function coupDue(Q) {
     const S = Q.S;
     if (!ready(Q)) return false;
     const C = S.coup;
     if (C.attempt_id === null || C.phase === 'dormant' || C.phase === 'political_crisis') return false;
-    return S.chapter.status !== 'ended' || (S.chapter.reason === 'coup' && S.chapter.trigger_id === C.attempt_id);
+    if (S.chapter.status !== 'ended') return true;
+    const point = S.chapter.report && S.chapter.report.state ? S.chapter.report.state.turning_point : null;
+    return S.chapter.reason === 'coup' && S.chapter.trigger_id === C.attempt_id && !!point && point.type === 'coup' && !point.outcome && !C.effects_complete;
   }
 
   // F3 → F4: the attempt is announced; the stance of PPS comes next.

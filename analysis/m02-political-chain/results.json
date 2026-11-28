@@ -1,8 +1,8 @@
 {
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "9167287450ac68094eebb149fe9ee4630bdcaac8d1fbeb9a7c85ff51265f5d4a",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1624dcc000436682a15baaa2c17893fc7d81011525e78f0d6da107f6327cb55b",
-    "analysis/m02-negotiations/results.json": "0d579111c3de8e521e58a84af4336fdac9727b3b80f995105e0c54ab9247b859"
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "c7c93b9d05c841d068e56b54f31a7a6bfe725a7726a1474c960b62de7c985a6f",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2d56f68dbeed82378fbbcdd8845019fc5e33d6c36690a0c4ca98080c93118e8",
+    "analysis/m02-negotiations/results.json": "0a8b0cad9040de05b229c4d04ddfdbc0ea733008d0ca45df636dd63c6a574f4e"
   },
   "scope": "political-chain diagnostic with controlled macro inputs",
   "runs": [

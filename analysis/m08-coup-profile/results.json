@@ -1,9 +1,9 @@
 {
   "scope": "Exact enumeration of 81 synthetic allegiance outcomes for coup_f_v1 (technical reference 16.8). Not a campaign run, not historical forces.",
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "9167287450ac68094eebb149fe9ee4630bdcaac8d1fbeb9a7c85ff51265f5d4a",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1624dcc000436682a15baaa2c17893fc7d81011525e78f0d6da107f6327cb55b",
-    "docs/POLISH_MECHANICS_AUDIT.md": "04a1fab707b23893144a05fba9a0a67e0bca708afe211815a21703a682e2dd46"
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "c7c93b9d05c841d068e56b54f31a7a6bfe725a7726a1474c960b62de7c985a6f",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2d56f68dbeed82378fbbcdd8845019fc5e33d6c36690a0c4ca98080c93118e8",
+    "docs/POLISH_MECHANICS_AUDIT.md": "9717151db97ead7c90289c006d665235ca9adf9528d094ba0a25c789185ec0c5"
   },
   "offers": [
     {

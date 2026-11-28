@@ -1,0 +1,10 @@
+{
+ "source": "scenes/polish_chapter_two.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Chapter II": "title: Rozdział II",
+  "= Chapter II": "= Rozdział II",
+  "The second chapter, the Republic after the end of the first, is in preparation. You can read the balance of the first chapter again, look at the state of the country and the Library, or save the game.": "Drugi rozdział, Rzeczpospolita po końcu pierwszego, jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans pierwszego rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
+  "- @polish_chapter_report: The balance of the first chapter.": "- @polish_chapter_report: Bilans pierwszego rozdziału."
+ }
+}

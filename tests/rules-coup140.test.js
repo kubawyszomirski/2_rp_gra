@@ -43,42 +43,23 @@ test('Powrót prawicy 1.40: at the beginning of 1926 the cabinet falls without t
   assert.ok(PolishGovernment.CANDIDATES.witos.windows.some(w => w[0] === 1926 && w[1] === 1));
 });
 
-test('Koniec rozdziału 1.40: the chapter ends with its balance at the outbreak; the balance opens chapter II with the coup', () => {
+test('Koniec rozdziału 1.40 (Z — 1.47): the coup closes chapter I, its balance follows the outcome, and chapter II is in preparation', () => {
   // The passive PPS of the reference runs: Witos governs from 1924, so the preparations start in I 1926 and the coup breaks out in IV.
-  const run = strategies.runCampaign('N_A', 1922, { chapterTwo: false });
+  const run = strategies.runCampaign('N_A', 1922);
   const engine = run.engine;
   const Q = engine.state.qualities, S = Q.S;
-  assert.equal(S.coup.phase, 'attempt_declared', 'the chapter ended before the coup was played');
   assert.deepEqual([S.coup.countdown.trigger, S.coup.attempt.declared_at], ['right_coalition', T(1926, 4)]);
-  assert.equal(engine.state.sceneId, 'polish_chapter_report');
-  assert.equal(PolishInstitutions.route(Q), 'report');
+  assert.deepEqual([S.coup.phase, !!S.coup.outcome, S.coup.effects_complete], ['resolved', true, true], 'the coup was played in chapter I');
   assert.deepEqual([S.chapter.status, S.chapter.reason, S.chapter.trigger_id], ['ended', 'coup', S.coup.attempt_id]);
-  assert.equal(S.chapter.report.state.turning_point.outcome, null, 'the balance is written at the outbreak');
-  // The achievements of the end: a chapter that ends with a coup is no chapter without a coup.
+  assert.ok(S.chapter.report.state.turning_point.outcome, 'the balance is written after the outcome');
+  assert.equal(PolishInstitutions.route(Q), 'report');
   PolishTopbar.goalsView(Q);
-  assert.ok(!Object.keys(S.achievements.earned).includes('no_coup'));
-  assert.equal(Q.pl_report_ending, '', 'the turning point names the outbreak; the ending comes in chapter II');
-  assert.equal(Q.pl_verdict_republic, 'Facing a coup');
+  assert.ok(!Object.keys(S.achievements.earned).includes('no_coup'), 'a chapter that ends with a coup is no chapter without a coup');
   engine.goToScene('polish_chapter_report');
-  assert.match(page(engine), /Turning point\. In April 1926 units loyal to Piłsudski marched on Warsaw: the coup has broken out\. The first chapter ends here, and the coup opens the second\./);
-  assert.match(page(engine), /The second chapter begins with the coup itself\./);
-  assert.ok(ids(engine).includes('polish_chapter_report.chapter2'));
+  assert.match(page(engine), /Turning point\. The attempt against the government of .+ is resolved\. The first chapter ends here\./);
+  assert.match(page(engine), /Ending\. .*We /, 'the ending names the outcome and our side');
+  assert.deepEqual(ids(engine).filter(id => id.startsWith('polish_chapter_report.')), ['polish_chapter_report.chapter2', 'polish_chapter_report.again']);
   dendry.choose(engine, 'polish_chapter_report.chapter2');
-  assert.equal(engine.state.sceneId, 'polish_event_coup.f3', 'chapter II opens with the coup');
-  // The coup is played to its outcome; the page of what follows gives the ending of 1.35 and the achievements of the coup.
-  dendry.choose(engine, 'polish_event_coup.begin');
-  dendry.choose(engine, 'polish_event_coup.defend_legal');
-  dendry.choose(engine, 'polish_event_coup.commit_none');
-  assert.equal(engine.state.sceneId, 'polish_event_coup.f10');
-  dendry.choose(engine, 'polish_event_coup.epilogue');
-  const text = page(engine);
-  assert.match(text, /What follows/);
-  assert.match(text, /We stood up for the government, but only in words\./);
-  assert.doesNotMatch(text, /We end the chapter/, 'no line of the end of chapter I');
-  assert.match(text, /The second chapter, the Republic after the coup, is in preparation\./);
-  // The balance of chapter I read again still describes the outbreak.
-  dendry.choose(engine, 'polish_chapter_report');
-  assert.match(page(engine), /the coup has broken out/);
-  assert.equal(Q.pl_report_ending, '', 'the balance of chapter I still describes the outbreak');
-  assert.equal(Q.pl_verdict_republic, 'Facing a coup');
+  assert.equal(engine.state.sceneId, 'polish_chapter_two');
+  assert.match(page(engine), /The second chapter, the Republic after the end of the first, is in preparation\./);
 });

@@ -4,7 +4,14 @@
  "lines": {
   "title: Root Scene": "title: Scena startowa",
   "= PPS: An Alternate History": "= PPS: historia alternatywna",
-  "- @start: Start game": "- @start: Rozpocznij grę",
+  "- @start: Chapter I: from January 1922": "- @start: Rozdział I: od stycznia 1922",
+  "title: Chapter II: the Republic after the coup, May 1926": "title: Rozdział II: Rzeczpospolita po zamachu, maj 1926",
+  "= Chapter II: May 1926": "= Rozdział II: maj 1926",
+  "In three days of fighting in Warsaw, from 12 to 15 May 1926, Józef Piłsudski took power: the railway workers’ union called for stopping the transports of troops coming to the government’s aid, and the Central Executive Committee of PPS called a general strike. The President and the cabinet resigned, and the Marshal of the Sejm, Maciej Rataj, acting as President, entrusted the cabinet to Kazimierz Bartel, with Piłsudski as Minister of Military Affairs. The National Assembly is to elect a new President, and PPS must decide how to stand towards the camp it helped to power.": "W trzech dniach walk w Warszawie, od 12 do 15 maja 1926 roku, władzę przejął Józef Piłsudski: związek kolejarzy wezwał do wstrzymania transportów wojsk idących z pomocą rządowi, a Centralny Komitet Wykonawczy PPS ogłosił strajk generalny. Prezydent i rząd ustąpili, a marszałek Sejmu Maciej Rataj, pełniąc obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi, z Piłsudskim jako ministrem spraw wojskowych. Zgromadzenie Narodowe ma wybrać nowego prezydenta, a PPS musi zdecydować, jak stanąć wobec obozu, który pomogła wynieść do władzy.",
+  "The rest of chapter II is in preparation; for now the game can be played from chapter I.": "Dalsza część rozdziału II jest w przygotowaniu; na razie grę można rozpocząć od rozdziału I.",
+  "- @start_menu: Back to the menu.": "- @start_menu: Wróć do menu.",
+  "title: Chapter III": "title: Rozdział III",
+  "unavailable-subtitle: In preparation.": "unavailable-subtitle: W przygotowaniu.",
   "- @election_simulation: Election simulation": "- @election_simulation: Symulacja wyborów",
   "- @credits: Credits": "- @credits: Twórcy i licencje",
   "Q.kpd_leader = \"Thälmann\";": null,
@@ -44,11 +51,11 @@
   "- @1928_main: Begin": "- @1928_main: Zaczynamy",
   "= January 1922": "= Styczeń 1922",
   "Ten months remain until the elections. PPS has to decide where to begin: with agitation among the voters, with talks with the other parties or with building its own organisations.": "Do wyborów zostało dziesięć miesięcy. PPS musi zdecydować, od czego zacząć: od agitacji wśród wyborców, od rozmów z innymi stronnictwami czy od budowy własnych organizacji.",
-  "Your goals in this chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.": "Cele rozdziału: wprowadzić PPS do władzy, przeprowadzić jej reformy i obronić Rzeczpospolitą przed zamachem, a po drodze nadać partii wyraźny charakter. Jak daleko zaszliśmy, pokazuje zakładka Partia, a dorobek zapisuje Biblioteka w części „Cele i dorobek”.",
+  "Your goals in the first chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.": "Cele pierwszego rozdziału: wprowadzić PPS do władzy, przeprowadzić jej reformy i obronić Rzeczpospolitą przed zamachem, a po drodze nadać partii wyraźny charakter. Jak daleko zaszliśmy, pokazuje zakładka Partia, a dorobek zapisuje Biblioteka w części „Cele i dorobek”.",
   "title: Achievements": "title: Osiągnięcia",
   "= Achievements": "= Osiągnięcia",
   "The twenty achievements of the first chapter. The marked ones were earned in a game played in this browser.": "Dwadzieścia osiągnięć pierwszego rozdziału. Zaznaczone zdobyto w grze rozegranej w tej przeglądarce.",
-  "You play as the **PPS (Polska Partia Socjalistyczna)** in the first chapter of the Second Republic, from January 1922. The chapter ends with the balance of the chapter when a coup breaks out, which opens the second chapter, or, without a coup, with the next Sejm election in February 1928.": "Prowadzisz **PPS (Polską Partię Socjalistyczną)** przez pierwszy rozdział dziejów II Rzeczypospolitej, od stycznia 1922 roku. Rozdział kończy się bilansem w chwili wybuchu zamachu, który otwiera drugi rozdział, a bez zamachu — następnymi wyborami do Sejmu w lutym 1928 roku.",
+  "You play as the **PPS (Polska Partia Socjalistyczna)** in the Second Republic. The first chapter runs from January 1922 and ends with the coup and its balance or, without a coup, with the next Sejm election in February 1928; the second begins after the coup of May 1926.": "Prowadzisz **PPS (Polską Partię Socjalistyczną)** przez dzieje II Rzeczypospolitej. Pierwszy rozdział zaczyna się w styczniu 1922 roku i kończy zamachem wraz z jego bilansem albo, bez zamachu, następnymi wyborami do Sejmu w lutym 1928 roku; drugi zaczyna się po zamachu z maja 1926 roku.",
   "Each month the party has the strength for one larger undertaking.": "Na każdy miesiąc partii starcza sił na jedno większe przedsięwzięcie."
  }
 }

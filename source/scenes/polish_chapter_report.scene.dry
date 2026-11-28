@@ -19,11 +19,11 @@ if (report) {
     // Z — 1.07: the characteristics the party adopted in the chapter.
     Q.pl_report_profile = typeof PolishParty !== 'undefined' ? PolishParty.profileSummary(Q.S) : '';
     Q.pl_report_coup = coup ? 1 : 0;
-    // Z — 1.40 (decision Z4A of 28 XI 2026): the chapter ends at the outbreak of the coup, which opens chapter II; a report of an
-    // earlier version, written after the outcome, keeps its text.
+    // Z — 1.47 (the user's decision of 28 XI 2026): the coup closes chapter I again, and the balance follows its outcome. A report of
+    // 1.40–1.46 written at the outbreak keeps its text, and that game still plays the coup after it (pl_report_chapter2).
     Q.pl_report_outbreak = coup && !coup.outcome ? 1 : 0;
     Q.pl_report_outbreak_when = coup && Q.S.coup.attempt ? PolishRules.monthYear(Q.S.coup.attempt.declared_at, 'loc') : '';
-    Q.pl_report_chapter2 = coup && Q.S.chapter.reason === 'coup' && Q.S.coup.attempt_id === Q.S.chapter.trigger_id ? 1 : 0;
+    Q.pl_report_chapter2 = coup && !coup.outcome && !Q.S.coup.effects_complete && Q.S.chapter.reason === 'coup' && Q.S.coup.attempt_id === Q.S.chapter.trigger_id ? 1 : 0;
     Q.pl_report_coup_line = coup ? ({pils_victory: 'Piłsudski won', legal_victory: 'the legal government prevailed',
         constitutional_compromise: 'a constitutional compromise was reached', prolonged_conflict: 'the conflict continues without a winner'})[coup.outcome] +
         (coup.pps_contribution === 'decisive' ? '; it was PPS that tipped the balance' : coup.pps_contribution === 'adverse' ? '; PPS harmed the side it supported' : '') : '';
@@ -110,15 +110,23 @@ if (report) {
 
 [? if pl_report_ready : **Government at the end of the chapter.** [+ pl_report_government +]. ?]
 
-[? if not pl_report_chapter2 : This report describes the state of the country and the party at the end of the chapter. No decisions remain. You can still look at the state of the country and the Library or save the game; reload the page to start a new game. ?]
+[? if not pl_report_chapter2 : This report describes the state of the country and the party at the end of the first chapter. ?]
 
 [? if pl_report_chapter2 : This report describes the state of the country and the party at the outbreak of the coup. The second chapter begins with the coup itself. ?]
 
 - @chapter2
+- @coup_after
 - @again: Read the report again.
 
 @chapter2
-title: Chapter II: the coup d’état
+title: Chapter II
+subtitle: The Republic after the end of the first chapter.
+view-if: not pl_report_chapter2
+go-to: polish_chapter_two
+
+@coup_after
+title: The coup d’état
+subtitle: A game saved before 1.47: the coup that broke out at the end of the chapter.
 view-if: pl_report_chapter2
 go-to: polish_event_coup
 

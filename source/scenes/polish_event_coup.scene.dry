@@ -116,8 +116,8 @@ go-to: polish_event_coup
 @f10
 new-page: true
 on-arrival: {!
-// Z — 1.40 (decision Z4A of 28 XI 2026): the chapter ended at the outbreak; the outcome belongs to chapter II. A game of an earlier
-// version, whose chapter had not ended yet, ends it here as before.
+// 19.1: the resolved attempt ends the chapter; the report is recorded once. Z — 1.47 (the user's decision of 28 XI 2026): the coup
+// closes chapter I again, and its balance follows (a game of 1.40–1.46 had ended the chapter at the outbreak already).
 PolishInstitutions.endChapterIfDue(Q);
 PolishSecurity.epilogueView(Q);
 !}
@@ -130,11 +130,12 @@ PolishSecurity.epilogueView(Q);
 
 [+ pl_coup_effects +]
 
-- @epilogue: What follows.
+- @polish_chapter_report: The balance of the first chapter.
 
 @epilogue
 new-page: true
 on-arrival: {!
+// Z — 1.47: the page of 1.40–1.46 after the outcome; only a game saved on it still reaches it, as the balance follows the coup now.
 PolishSecurity.epilogueView(Q);
 !}
 
