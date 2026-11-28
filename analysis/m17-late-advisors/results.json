@@ -13,9 +13,9 @@
     "sympatheticGain": 5
   },
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "a5136f2355fbafdf408df6e49e4e6d74e4696772742545bcc9577b3bd95ce298",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1ddbbdf5b7bffbe9fcf7a8460bd9cb15941629a726baf35e3c8182722f387dcf",
-    "docs/POLISH_MECHANICS_AUDIT.md": "f6ed63f6cd7660504b3f01e83ade868ffc806ad340a5bcb4e96dab14cd437ff5",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "9167287450ac68094eebb149fe9ee4630bdcaac8d1fbeb9a7c85ff51265f5d4a",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1624dcc000436682a15baaa2c17893fc7d81011525e78f0d6da107f6327cb55b",
+    "docs/POLISH_MECHANICS_AUDIT.md": "04a1fab707b23893144a05fba9a0a67e0bca708afe211815a21703a682e2dd46",
     "analysis/m02-robustness/engine.cjs": "e0b544d65a4381ed7698f3f649fd54e41714a3a1027852a7ea455d0ad49b43cd"
   },
   "roster": {

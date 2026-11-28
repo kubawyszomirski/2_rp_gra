@@ -22,6 +22,9 @@ function fixture(overrides = {}) {
   Q.S = rules.createFoundationState({ randomState: [1922, 1, 2, 3, 4],
     institutions: inst.createInstitutionState(Q), government: gov.createGovernmentState(Q) });
   gov.writeRelationMirrors(Q);
+  // Z — 1.46: these fixtures test the formation itself; the rule of chapter I (PPS in a cabinet only with Skrzyński or a friendly
+  // centre-left) is lifted here and checked in "Rząd w rozdziale I 1.46".
+  Q.S.chapter.cabinet_rule = 'open';
   return Q;
 }
 

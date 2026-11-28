@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_gov_budget_cuts.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Budget Cuts": "title: Cięcia budżetowe",
+  "subtitle: An urgent card: the cabinet plans cuts of the budget.": "subtitle: Pilna karta: rząd planuje cięcia w budżecie.",
+  "= Budget cuts": "= Cięcia budżetowe",
+  "[+ pl_cuts_intro +]": "[+ pl_cuts_intro +]",
+  "title: We stay and put our name to the cuts": "title: Zostajemy i firmujemy cięcia",
+  "subtitle: Cost: 0 resources. The budget gains, but some workers turn away from PPS, and the Left of PPS is displeased.": "subtitle: Koszt: 0 jednostek środków. Budżet zyskuje, ale część robotników odwraca się od PPS, a Lewica PPS jest niezadowolona.",
+  "title: We fight to persuade our partners": "title: Walczymy, żeby przekonać partnerów",
+  "subtitle: Cost: 2 resources. The cuts wait, our relations with the party of the Treasury worsen, and the cabinet comes back to the cuts in a quarter.": "subtitle: Koszt: 2 jednostki środków. Cięcia czekają, stosunki z partią, która ma resort skarbu, się pogarszają, a rząd wróci do cięć za kwartał.",
+  "unavailable-subtitle: [+ pl_cuts_fight_why +]": "unavailable-subtitle: [+ pl_cuts_fight_why +]",
+  "title: We leave the cabinet": "title: Wychodzimy z rządu",
+  "subtitle: Cost: 0 resources. The Left of PPS calms down; the cabinet governs without us unless the Sejm dismisses it.": "subtitle: Koszt: 0 jednostek środków. Lewica PPS się uspokaja; rząd rządzi bez nas, chyba że Sejm go odwoła.",
+  "[+ pl_cuts_result +]": "[+ pl_cuts_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

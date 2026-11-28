@@ -5399,7 +5399,8 @@
     if (!S || S.chapter.status === 'ended' || !S.economy || S.economy.austerity_review) return false;
     if (t < T(1926, 1) || t > T(1926, 4) || !cabinetActive(S)) return false;
     const stance = government.ppsStance(S);
-    if (stance !== 'member' && stance !== 'supporter') return false;
+    // Z — 1.46: a PPS in the cabinet meets the cuts of spring 1926 on their own card (cutsActive); the review stays for a supporter.
+    if (stance !== 'supporter') return false;
     const protection = operatingProtection(S);
     if (!protection || protection.variant !== 'full') return false;
     const review = S.cabinet.pm === 'skrzynski' && t >= S.cabinet.formed_at + 5;
@@ -5589,6 +5590,70 @@
     return bill;
   }
 
+  // ---- Z — 1.46 (decision R3A of 28 XI 2026, in the user's framing): the cuts of spring 1926 ------------------------------------
+  // From April 1926, while PPS sits in a cabinet, the cabinet plans cuts of the budget and expects PPS to back them (historically PPS
+  // left the cabinet of Skrzyński on 20 IV 1926; the cuts as the occasion are a framing of the game). PPS stays and puts its name to
+  // them, fights to persuade its partners — 2 resources, the cuts wait and the card comes back in a quarter — or leaves the cabinet.
+  // An urgent card of the Government deck; it costs no month. Game values.
+  const CUTS = Object.freeze({from: T(1926, 4), fight_cost: 2, again: 3, voters: 0.3, lewica_stay: 5, lewica_leave: -3, relation: -2, pool: 1});
+  function cutsState(S) {
+    if (!S.politics.cuts_1926) S.politics.cuts_1926 = {next_at: CUTS.from, rounds: 0, status: 'waiting', history: []};
+    return S.politics.cuts_1926;
+  }
+  function cutsActive(Q) {
+    const S = Q.S;
+    if (!S || !S.politics || !S.chapter || S.chapter.status === 'ended' || government.formationPending(Q) || government.ppsStance(S) !== 'member') return false;
+    const st = S.politics.cuts_1926;
+    return (!st || st.status === 'waiting') && Q.time >= (st ? st.next_at : CUTS.from);
+  }
+  function cutsStatus(Q, option) {
+    if (!cutsActive(Q)) return no('');
+    if (option === 'fight' && Q.S.party_orgs.cash + 1e-9 < CUTS.fight_cost) {
+      return no(L('Needs ' + rules.units(CUTS.fight_cost) + '.', 'Wymaga ' + rules.units(CUTS.fight_cost, 'resources', 'gen') + '.'));
+    }
+    return OK;
+  }
+  function cutsView(Q) {
+    const S = Q.S, st = cutsState(S);
+    Q.pl_cuts_intro = (st.rounds ? L('The cabinet comes back to its cuts of the budget and again expects PPS to back them.', 'Rząd wraca do cięć w budżecie i znów oczekuje, że PPS je poprze.') :
+      L('The cabinet plans cuts of the budget and expects PPS to back them.', 'Rząd planuje cięcia w budżecie i oczekuje, że PPS je poprze.')) + ' ' +
+      L('We can put our name to them, fight to persuade our partners, or leave the cabinet.', 'Możemy je firmować, walczyć, żeby przekonać partnerów, albo wyjść z rządu.');
+    Q.pl_cuts_fight_why = cutsStatus(Q, 'fight').reason || '';
+  }
+  function cutsChoose(Q, option) {
+    const S = Q.S, t = Q.time, st = cutsState(S), status = cutsStatus(Q, option);
+    if (!status.available) throw new Error('cutsChoose: ' + option + ': ' + status.reason);
+    const cause = {id: 'cuts_1926:' + option + ':t' + t, kind: 'cuts_1926', reverse: null};
+    st.history.push({t: t, option: option});
+    S.history.actions.push({t: t, action_id: 'government.cuts_1926.' + option, cost_t: 0});
+    if (option === 'stay') {
+      st.status = 'stayed';
+      economy.changePool(S, CUTS.pool, t, 'cuts_1926', 'Budget cuts', 'Cięcia w budżecie');
+      if (electorate.hasCells(S)) {
+        electorate.shiftPps(S, electorate.filterOfList(['workers']), -CUTS.voters);
+        electorate.writeClassMirrors(Q);
+      }
+      government.factionReaction(Q, 'lewica', {dissent: CUTS.lewica_stay}, cause);
+      return L('PPS stays and puts its name to the cuts: the budget gains, but some workers turn away from us, and the Left of PPS is displeased.',
+        'PPS zostaje i firmuje cięcia: budżet zyskuje, ale część robotników odwraca się od nas, a Lewica PPS jest niezadowolona.');
+    }
+    if (option === 'fight') {
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - CUTS.fight_cost);
+      const treasury = S.cabinet.portfolios && S.cabinet.portfolios.finance;
+      if (treasury && treasury !== 'pps' && S.actors.relations[treasury] !== undefined) government.changeRelation(Q, treasury, CUTS.relation, cause.id);
+      st.rounds += 1;
+      st.next_at = t + CUTS.again;
+      return L('We persuade our partners, and the cuts wait; the cabinet will come back to them in a quarter.', 'Przekonujemy partnerów i cięcia czekają; rząd wróci do nich za kwartał.');
+    }
+    st.status = 'left';
+    government.factionReaction(Q, 'lewica', {dissent: CUTS.lewica_leave}, cause);
+    const left = government.leaveCabinet(Q, 'pps', 'budget_cuts');
+    government.writeGovernmentMirrors(Q);
+    return left.fell ? L('PPS leaves the cabinet over the cuts, and the cabinet resigns; the Left of PPS calms down.', 'PPS wychodzi z rządu z powodu cięć, a rząd podaje się do dymisji; Lewica PPS się uspokaja.') :
+      L('PPS leaves the cabinet over the cuts; it governs without us unless the Sejm dismisses it, and the Left of PPS calms down.',
+        'PPS wychodzi z rządu z powodu cięć; rząd rządzi bez nas, chyba że Sejm go odwoła, a Lewica PPS się uspokaja.');
+  }
+
   // ---- Saves from before the pool (Z — 1.01) -----------------------------------------------------------
 
   // A game saved before the pool keeps going: the pool starts from the last monthly reading (not below 0), the events already
@@ -5673,6 +5738,7 @@
   // Z — 0.74 (decisions 1A–3A of 8 X 2026): the urgent cards of this module (PolishRules.registerUrgentCard). The budget card
   // belongs to the Parliament deck until the vote of the package; the vote on a motion of the constitutional debate (Z — 0.82),
   // from the month after the Committee brought it to the floor. Z — 0.93 (decision 4A): the card of the prepared reforms is gone.
+  rules.registerUrgentCard('polish_gov_budget_cuts', {active: Q => cutsActive(Q), deck: () => 'main.govt'});
   rules.registerUrgentCard('polish_budget_package', {active: Q => budgetCardAvailable(Q), deck: () => 'main.parliament'});
   // Z — 0.94: the customs war with Germany is an urgent card of the Government deck while PPS holds Industry and Trade.
   // Z — 1.11 (decision 1A): the plan of a PPS Treasury while the budget is below zero, an urgent card of the Government deck.
@@ -5699,6 +5765,11 @@
     initiativeGroup: groupOf,
     initiativeCardOf: id => BILL_CARDS[id],
     BILL_CARDS: BILL_CARDS,
+    CUTS: CUTS,
+    cutsActive: cutsActive,
+    cutsStatus: cutsStatus,
+    cutsView: cutsView,
+    cutsChoose: cutsChoose,
     BILL_WINDOW: BILL_WINDOW,
     lawCardRecord: lawCardRecord,
     billMode: billMode,

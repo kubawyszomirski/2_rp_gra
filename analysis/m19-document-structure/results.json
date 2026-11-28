@@ -1,17 +1,17 @@
 {
   "scope": "M19: one current version for coding (technical chapters 1-22) and a separated decision archive (chapter 23); guide history appendix; registers with a current state above the archive of entries. Structure checks, anchor resolution of every markdown link, optional preservation check against the pre-M19 copies.",
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "a5136f2355fbafdf408df6e49e4e6d74e4696772742545bcc9577b3bd95ce298",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1ddbbdf5b7bffbe9fcf7a8460bd9cb15941629a726baf35e3c8182722f387dcf",
-    "docs/POLISH_MECHANICS_AUDIT.md": "f6ed63f6cd7660504b3f01e83ade868ffc806ad340a5bcb4e96dab14cd437ff5",
-    "HISTORICAL_SOURCES.md": "4878e442f1bad06f896c85b9e61d9eedcdfe81aae38efb9f69280c0e213078ee",
-    "PLAN.md": "dcecfb2fbfd25edbb4cb0281f8ed0b5733ee1bd5a2b10100d493b27b3468926c",
-    "MECHANICS_MAP.md": "d2c730d3caa1021e1fd82484e215b4e232c06f19d6077874ae0234e320b4eae1",
-    "STATE_VARIABLES.md": "56eee58de06a1f3e9dbf7bbf227f99dbdf9ab84242e944b6b210b700b63343d2",
-    "TRANSITION_MATRIX.md": "d4e5d2d48cffeec50cd088c52142ac3e24de9fd48e956400ac26952f2217ad9e"
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "9167287450ac68094eebb149fe9ee4630bdcaac8d1fbeb9a7c85ff51265f5d4a",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "1624dcc000436682a15baaa2c17893fc7d81011525e78f0d6da107f6327cb55b",
+    "docs/POLISH_MECHANICS_AUDIT.md": "04a1fab707b23893144a05fba9a0a67e0bca708afe211815a21703a682e2dd46",
+    "HISTORICAL_SOURCES.md": "954bd5dcc8c22645b8011f8448b407fc837da678e8bed3b5625e56596c7f8556",
+    "PLAN.md": "8013de5aa9705f56e61de6dbe000a195c94bfbd3660f55bf7f608ee20b516bc9",
+    "MECHANICS_MAP.md": "592d417003dd45c0ee60806dfee77f7da346e17d7b6d226f74bdd6b6ae20ff29",
+    "STATE_VARIABLES.md": "60f3e3e2cc0583b93b812ad1e8d43bc91d62474e8ba117d2dde66baa5f4a864e",
+    "TRANSITION_MATRIX.md": "b70c382a1a654c4d36e870da47091d5ed4ccd23480b6eee55661ac7b14c21008"
   },
   "structure": {
-    "indexSubsectionsChecked": 193,
+    "indexSubsectionsChecked": 194,
     "technical": {
       "chapters": 23,
       "revisionParagraphsInArchive": 17,
@@ -20,25 +20,25 @@
     },
     "guide": {
       "chapters": 19,
-      "notesInAppendix": 142,
+      "notesInAppendix": 143,
       "appendixStartsAtLine": 1711
     },
     "registers": {
       "PLAN.md": {
         "areas": 18,
-        "archiveStartsAtLine": 149
+        "archiveStartsAtLine": 150
       },
       "MECHANICS_MAP.md": {
         "areas": 18,
-        "archiveStartsAtLine": 149
+        "archiveStartsAtLine": 150
       },
       "STATE_VARIABLES.md": {
         "areas": 18,
-        "archiveStartsAtLine": 158
+        "archiveStartsAtLine": 159
       },
       "TRANSITION_MATRIX.md": {
         "areas": 18,
-        "archiveStartsAtLine": 150
+        "archiveStartsAtLine": 151
       }
     }
   },

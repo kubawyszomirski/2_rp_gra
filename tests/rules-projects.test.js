@@ -546,17 +546,21 @@ test('the financial crisis of 11.9: the cabinet prepares the one currency reform
   assert.equal(proj.stabilizationEventDue(Q), false, 'one reform only');
 });
 
-test('Oszczędności 1926 przez 9.8: the sixth month of Skrzyński with a protection of 2 B; four answers; keeping support lets the cut pass if it has support', () => {
+test('Oszczędności 1926 przez 9.8 (Z — 1.46): PPS in the cabinet of Skrzyński meets the cuts on their own card; the review of the protection stays for a PPS that supports the cabinet from outside', () => {
   const Q = world({ seats: { pps: 60, psl_piast: 100, npr: 40, pschd: 60, zln: 150, other: 34 }, time: rules.timeOf(1925, 11),
     relations: { psl_piast_relation: 80, npr_relation: 80, pschd_relation: 80, zln_relation: 80 } });
   Q.S.history.cabinets.push({ id: 'a', pm: 'a', end_reason: 'fall', ended_at: Q.time - 1 }, { id: 'b', pm: 'b', end_reason: 'fall', ended_at: Q.time - 2 });
   const cabinet = formed(Q, { configuration_id: 'skrzynski_broad', pps_mode: 'member' }, 'crisis');
-  assert.equal(cabinet.pm, 'skrzynski');
+  assert.equal(cabinet.pm, 'skrzynski', 'the broad cabinet of Skrzyński is open to PPS in chapter I');
   for (const id of cabinet.agreement_ids) Q.S.agreements[id].obligations = [];
   const protection = proj.createProject(Q, 'worker_protection', 'full', { sponsor: 'pps' });
   proj.launchProject(Q, protection, { sponsor: 'pps' });
-  assert.equal(proj.austerityEventDue(Q), false, 'not before the sixth month');
   Q.time = cabinet.formed_at + 5; Q.year = rules.yearOf(Q.time); Q.month = rules.monthOf(Q.time);
+  assert.equal(proj.austerityEventDue(Q), false, 'a member meets the card of the cuts instead');
+  assert.equal(proj.cutsActive(Q), Q.time >= proj.CUTS.from);
+  // A supporter from outside: the review of the protection, as before.
+  Q.S.cabinet.partner_ids = Q.S.cabinet.partner_ids.filter(id => id !== 'pps');
+  Q.S.cabinet.supporter_ids = Q.S.cabinet.supporter_ids.concat(['pps']);
   assert.equal(proj.austerityEventDue(Q), true);
   const out = proj.austerityChoose(Q, 'maintain');
   assert.equal(out.cut.status === 'enacted' || out.cut.status === 'rejected', true);
@@ -923,6 +927,7 @@ test('Senat i los 0.82: the clubs that made the Senate vote against its end; a r
 test('Wykonalność jedności narodowej and Narastanie kryzysu: no crisis, no offer; the currency crisis opens broad offers and raises the bonus to its limit', () => {
   const relations = { psl_wyzwolenie_relation: 90, psl_piast_relation: 90, npr_relation: 90, pschd_relation: 90, zln_relation: 90 };
   const Q = world({ time: 20, relations });
+  Q.S.chapter.cabinet_rule = 'open'; // Z — 1.46: the broad offers themselves, without the rule of chapter I
   assert.match(gov.configurationStatus(Q, 'national_unity', { reason: 'crisis' }).reason, /real crisis/, 'high relations do not replace a crisis');
   Q.S.economy.history.push({ t: 18, inflation_m: 30, budget: 1, credit: 50 }, { t: 19, inflation_m: 40, budget: 1, credit: 50 });
   const crisis = gov.crisisState(Q, { reason: 'crisis' });

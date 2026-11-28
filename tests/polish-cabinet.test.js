@@ -72,6 +72,8 @@ function content(engine) {
 function november(engine, values) {
   const Q = engine.state.qualities;
   Q.year = 1922; Q.month = 11; Q.time = 11;
+  // Z — 1.46: the formation after the election of 1922 with PPS inside is a fixture; the rule of chapter I is lifted here.
+  Q.S.chapter.cabinet_rule = 'open';
   if (values) {
     // Either one row for every class, or one row per class (LEFT_SEJM_ROWS).
     for (const group of Q.classes) for (const party of Q.parties) Q[`${group}_${party}`] = (values[group] || values)[party] || 0;

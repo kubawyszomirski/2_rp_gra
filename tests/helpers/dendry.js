@@ -92,7 +92,10 @@ function choose(engine, id) {
 // wizard — the introduction, the variant (which carries the role of PPS: a party cabinet with PPS in it, a cabinet of
 // experts supported from outside, or opposition), the prime minister and the portfolios when there is a choice, and the
 // summary with the minorities and the commit. It starts on the post-election summary or on the introduction.
-function formCabinet(engine, { configuration, mode, candidate, minorities, claim } = {}) {
+// Z — 1.46: a fixture forms the cabinet it names; the rule of chapter I (PPS in a cabinet only with Skrzyński or a friendly centre-left)
+// is lifted for it unless `chapterRule: true` keeps it.
+function formCabinet(engine, { configuration, mode, candidate, minorities, claim, chapterRule } = {}) {
+  if (!chapterRule && engine.state.qualities.S && engine.state.qualities.S.chapter) engine.state.qualities.S.chapter.cabinet_rule = 'open';
   if (engine.state.sceneId === 'sejm_election.government') choose(engine, 'polish_cabinet_formation');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation');
   const F = 'polish_cabinet_formation.';

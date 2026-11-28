@@ -1282,6 +1282,29 @@
       'Komuniści mają w Sejmie tylko ' + (SEATS_GENITIVE_PL[n] || n + ' ' + rules.plural(n, 'posła', 'posłów', 'posłów')) + '; taki rząd nie ma szans na większość.');
   }
 
+  // ---- Z — 1.46 (decisions R1A and R2 "between A and B" of 28 XI 2026): PPS in a cabinet in chapter I -----------------------------
+  // In chapter I PPS enters a cabinet only in the broad cabinet of Skrzyński (its window XI 1925 – V 1926; historically PPS sat in it
+  // from 20 XI 1925 until it left on 20 IV 1926), or, rarely and against history, in a centre-left cabinet with PSL Wyzwolenie, PSL
+  // Piast and NPR — led by one of their leaders or by Śliwiński, the non-party candidate of the left — in a crisis of 1923–1925, when
+  // the relations with all three are at least friendly (65). Other cabinets PPS can only support or tolerate. A later chapter
+  // (S.chapter.number > 1) or S.chapter.cabinet_rule 'open' (the fixtures of the tests) lifts the rule. Game values.
+  const CHAPTER_ONE_CENTRE_LEFT = Object.freeze({from: rules.timeOf(1923, 1), to: rules.timeOf(1925, 12), relation: 65,
+    partners: Object.freeze(['psl_wyzwolenie', 'psl_piast', 'npr'])});
+  const WITH_PARTY_PL = Object.freeze({psl_wyzwolenie: 'PSL „Wyzwolenie”', psl_piast: 'PSL „Piast”', npr: 'Narodową Partią Robotniczą'});
+  function chapterOneMemberStatus(Q, configId) {
+    const S = Q.S, config = CONFIGURATIONS[configId], open = {available: true, reason: ''};
+    if (!config || config.expert || config.members.indexOf('pps') < 0 || (S.chapter && (S.chapter.number > 1 || S.chapter.cabinet_rule === 'open'))) return open;
+    if (configId === 'skrzynski_broad') return open;
+    const rule = L('In chapter I PPS enters a cabinet only in the broad cabinet of Skrzyński (autumn 1925) or, with friendly relations with PSL Wyzwolenie, PSL Piast and NPR, in a centre-left cabinet in 1923–1925.',
+      'W rozdziale I PPS wchodzi do rządu tylko w szerokim gabinecie Skrzyńskiego (jesień 1925) albo, przy przyjaznych stosunkach z PSL „Wyzwolenie”, PSL „Piast” i NPR, do centrolewicy w latach 1923–1925.');
+    if (configId !== 'centre_left' || Q.time < CHAPTER_ONE_CENTRE_LEFT.from || Q.time > CHAPTER_ONE_CENTRE_LEFT.to) return {available: false, reason: rule};
+    const cold = CHAPTER_ONE_CENTRE_LEFT.partners.filter(p => relation(S, p) < CHAPTER_ONE_CENTRE_LEFT.relation);
+    if (!cold.length) return open;
+    const names = cold.map(p => WITH_PARTY_PL[p]);
+    return {available: false, reason: L('A centre-left cabinet needs friendly relations with ' + cold.map(p => ACTOR_PROFILES[p].name).join(', ') + '.',
+      'Do centrolewicy potrzebne są przyjazne stosunki z ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' i ' + names[names.length - 1] : names[0]) + '.')};
+  }
+
   function configurationStatus(Q, configId, context) {
     const S = Q.S, config = CONFIGURATIONS[configId];
     if (!config) return {available: false, reason: L('Unknown cabinet.', 'Nieznany gabinet.')};
@@ -1289,6 +1312,8 @@
     const own = ownCandidateStatus(Q, configId);
     if (!own.available) return own;
     if (config.requires === 'kpp_preparation' && !kppFrontPrepared(S)) return {available: false, reason: kppCabinetReason(S)};
+    const chapterOne = chapterOneMemberStatus(Q, configId);
+    if (!chapterOne.available) return chapterOne;
     if (config.crisis) {
       const crisis = crisisState(Q, context);
       if (!crisis.allowed) {
@@ -1985,6 +2010,9 @@
   function variantReasonText(Q, configId, reason) {
     const S = Q.S, config = CONFIGURATIONS[configId], context = S.negotiation ? S.negotiation.context : {};
     if (config.requires === 'kpp_preparation' && !kppFrontPrepared(S)) return kppCabinetReason(S);
+    // Z — 1.46: the rule of chapter I comes before the crisis and the gates of a cabinet.
+    const chapterOne = chapterOneMemberStatus(Q, configId);
+    if (!chapterOne.available) return chapterOne.reason;
     if (config.crisis) {
       const crisis = crisisState(Q, context);
       if (!crisis.allowed) return L('The parties agree to such a cabinet only in a serious crisis of the state: when two cabinets fall within half a year, or a currency or credit crisis breaks out. There is no such crisis now, so it cannot be formed.',
@@ -5018,6 +5046,7 @@
     describeAnswers: describeAnswers,
     recordSpeakerOutcome: recordSpeakerOutcome,
     describeParty: describeParty,
+    chapterOneMemberStatus: chapterOneMemberStatus,
     NAME_GEN_PL: NAME_GEN_PL,
     reasonText: reasonText,
     PORTFOLIOS: PORTFOLIOS,

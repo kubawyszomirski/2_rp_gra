@@ -1,0 +1,54 @@
+title: Budget Cuts
+subtitle: An urgent card: the cabinet plans cuts of the budget.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && PolishProjects.cutsActive(Q) !}
+on-arrival: {!
+// Card government.cuts_1926 (Z — 1.46, decision R3A of 28 XI 2026 in the user's framing): from April 1926, while PPS sits in a
+// cabinet, the cabinet plans cuts of the budget. PPS stays and puts its name to them, fights to persuade its partners (2 resources;
+// the card comes back in a quarter) or leaves the cabinet. An urgent card of the Government deck; it costs no month.
+PolishProjects.cutsView(Q);
+!}
+
+= Budget cuts
+
+[+ pl_cuts_intro +]
+
+- @stay
+- @fight
+- @leave
+
+@stay
+title: We stay and put our name to the cuts
+subtitle: Cost: 0 resources. The budget gains, but some workers turn away from PPS, and the Left of PPS is displeased.
+on-arrival: {!
+Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'stay');
+!}
+go-to: result
+
+@fight
+title: We fight to persuade our partners
+subtitle: Cost: 2 resources. The cuts wait, our relations with the party of the Treasury worsen, and the cabinet comes back to the cuts in a quarter.
+choose-if: {! return PolishProjects.cutsStatus(Q, 'fight').available !}
+unavailable-subtitle: [+ pl_cuts_fight_why +]
+on-arrival: {!
+Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'fight');
+!}
+go-to: result
+
+@leave
+title: We leave the cabinet
+subtitle: Cost: 0 resources. The Left of PPS calms down; the cabinet governs without us unless the Sejm dismisses it.
+on-arrival: {!
+Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Budget cuts
+
+[+ pl_cuts_result +]
+
+- @root: Continue.

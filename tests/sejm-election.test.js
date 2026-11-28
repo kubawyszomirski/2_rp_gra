@@ -344,6 +344,7 @@ test('223 of 444 seats, not rounded percentages, decides a PPS majority; the rel
   const engine = create();
   const Q = engine.state.qualities;
   election(engine, {pps: 50, kpp: 50});
+  Q.S.chapter.cabinet_rule = 'open'; // Z — 1.46: the gates of the formation itself, without the rule of chapter I
   assert.equal(Q.pps_seats, 222);
   const status = id => PolishGovernment.draftChoiceStatus(Q, 'configuration', id);
   assert.equal(status('pps_majority').available, false);
@@ -358,6 +359,7 @@ test('223 of 444 seats, not rounded percentages, decides a PPS majority; the rel
   const other = create();
   const R = other.state.qualities;
   election(other, {pps: 45, psl_wyzwolenie: 20, minorities_bloc: 10, other: 25});
+  R.S.chapter.cabinet_rule = 'open';
   PolishGovernment.changeRelation(R, 'psl_wyzwolenie', 49 - R.S.actors.relations.psl_wyzwolenie, 'fixture');
   assert.match(PolishGovernment.draftChoiceStatus(R, 'configuration', 'left_minority').reason, /below 50/);
   PolishGovernment.changeRelation(R, 'psl_wyzwolenie', 1, 'fixture');
