@@ -3679,9 +3679,9 @@
 
   // The names of the parties in the instrumental case, for "relations with … improve".
   const WITH_PL = Object.freeze({psl_wyzwolenie: 'PSL „Wyzwolenie”', psl_piast: 'PSL „Piast”', npr: 'Narodową Partią Robotniczą', pschd: 'chadecją',
-    zln: 'endecją', other_minorities_rep: 'posłami innych mniejszości', jewish_rep: 'posłami żydowskimi', pilsudski: 'Piłsudskim'});
+    zln: 'endecją', other_minorities_rep: 'posłami innych mniejszości', jewish_rep: 'posłami żydowskimi', pilsudski: 'Piłsudskim', bbwr: 'BBWR'});
   const WITH_EN = Object.freeze({psl_wyzwolenie: 'PSL Wyzwolenie', psl_piast: 'PSL Piast', npr: 'the National Workers’ Party', pschd: 'the Christian Democrats',
-    zln: 'the National Democrats', other_minorities_rep: 'the deputies of the other minorities', jewish_rep: 'the Jewish deputies', pilsudski: 'Piłsudski'});
+    zln: 'the National Democrats', other_minorities_rep: 'the deputies of the other minorities', jewish_rep: 'the Jewish deputies', pilsudski: 'Piłsudski', bbwr: 'BBWR'});
   const FACTION_OF_PL = Object.freeze({lewica: 'Lewicy PPS', centrum: 'Centrum PPS', pilsudczycy: 'piłsudczyków w PPS'});
   const FACTION_OF_EN = Object.freeze({lewica: 'the Left of PPS', centrum: 'the Centre of PPS', pilsudczycy: 'the Piłsudczycy in PPS'});
   const filingPlus = e => (e.type === 'relation' && e.value > 0) || (e.type === 'faction' && e.dissent < 0) || (e.type === 'trust' && e.value > 0);

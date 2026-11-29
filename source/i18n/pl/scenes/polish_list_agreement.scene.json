@@ -23,6 +23,16 @@
   "- @root: Continue.": "- @root: Dalej.",
   "= Our own list": "= Własna lista",
   "PPS goes to the election alone, with its full programme and all its own candidates.": "PPS idzie do wyborów sama, z pełnym programem i wszystkimi własnymi kandydatami.",
-  "The Sejm election is held on [+ pl_list_vote +], and the lists close at the end of the month before; we can stand on a joint list with partners, or alone. A joint list adds up the votes of its parties and divides its seats by their votes, and after the election each party keeps its own club and a free hand in forming a cabinet.": "Wybory do Sejmu odbędą się [+ pl_list_vote +], a listy zamykają się z końcem poprzedniego miesiąca; możemy wystartować na wspólnej liście z partnerami albo sami. Wspólna lista sumuje głosy swoich partii i dzieli mandaty według ich głosów, a po wyborach każda partia ma własny klub i wolną rękę przy tworzeniu rządu."
+  "The Sejm election is held on [+ pl_list_vote +], and the lists close at the end of the month before; we can stand on a joint list with partners, or alone. A joint list adds up the votes of its parties and divides its seats by their votes, and after the election each party keeps its own club and a free hand in forming a cabinet.": "Wybory do Sejmu odbędą się [+ pl_list_vote +], a listy zamykają się z końcem poprzedniego miesiąca; możemy wystartować na wspólnej liście z partnerami albo sami. Wspólna lista sumuje głosy swoich partii i dzieli mandaty według ich głosów, a po wyborach każda partia ma własny klub i wolną rękę przy tworzeniu rządu.",
+  "- @camp_joint": "- @camp_joint",
+  "- @bbwr_list": "- @bbwr_list",
+  "title: A joint list with the camp of Piłsudski": "title: Wspólna lista z obozem Piłsudskiego",
+  "subtitle: As a partner, when the camp needs our votes: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.": "subtitle: Jako partner, gdy obóz potrzebuje naszych głosów: mandaty dzielą się według głosów, ale Centrum (+5) i Lewica (+8) są niezadowolone.",
+  "unavailable-subtitle: [+ pl_list_camp_joint_reason +]": "unavailable-subtitle: [+ pl_list_camp_joint_reason +]",
+  "title: Stand on the list of BBWR": "title: Startuj z listy BBWR",
+  "subtitle: Only for a party subordinated to the camp, and it means giving up the left policy; the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).": "subtitle: Tylko dla partii podporządkowanej obozowi i oznacza wyrzeczenie się lewicowej polityki; Centrum (+10) i Lewica (+15) są wzburzone, a nasza wiarygodność spada (−10).",
+  "unavailable-subtitle: [+ pl_list_bbwr_list_reason +]": "unavailable-subtitle: [+ pl_list_bbwr_list_reason +]",
+  "= Our list": "= Nasza lista",
+  "[+ pl_list_camp_result +]": "[+ pl_list_camp_result +]"
  }
 }

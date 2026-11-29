@@ -843,8 +843,11 @@
     // Z — 1.50: the President on the side of the camp (+5) or of the right (−10), and its time in power, +1 for each half-year to +6.
     const record = S.chapter_two, president = record && record.president ? record.president.side : null;
     const months = record && typeof record.started_at === 'number' ? Math.max(0, Q.time - record.started_at) : 0;
+    // Z — 1.51: the club of BBWR, +1 for each 2% of the seats above 20%, −1 for each 2% below (P).
+    const bbwr = (S.parliament.clubs || []).filter(c => c.id === 'bbwr').reduce((n, c) => n + c.seats, 0);
+    const club = bbwr > 0 ? (100 * bbwr / 444 - 20) / 2 : 0;
     return round(clip(30 + 40 * loyalty + (climate === 'growth' ? 10 : climate === 'crisis' ? -10 : 0) + 0.25 * (60 - authority) +
-      (president === 'sanacja' ? 5 : president === 'right' ? -10 : 0) + Math.min(6, Math.floor(months / 6)), 0, 100), 2);
+      (president === 'sanacja' ? 5 : president === 'right' ? -10 : 0) + Math.min(6, Math.floor(months / 6)) + clip(club, -10, 10), 0, 100), 2);
   }
 
   // K2A: the leverage of PPS towards the camp of Piłsudski, 0–100 (P): its club, a decisive part in his victory, the organisations it
@@ -920,7 +923,7 @@
     const S = Q.S;
     if (!S || !S.chapter) return 'wait';
     // Z — 1.50: chapter II under way on the path S is played month by month until the pause of November 1927.
-    if (rules.chapterNumber(S) === 2) return Q.time >= CHAPTER_TWO_PAUSE ? 'pause' : 'play';
+    if (rules.chapterNumber(S) === 2) return chapterTwoPauseDue(Q) ? 'pause' : 'play';
     if (S.chapter.status !== 'ended') return 'wait';
     const record = chapterTwoEnter(Q);
     if (record.variant === 'no_coup') {
@@ -930,7 +933,7 @@
       if (!record.government_choice) return 'government';
       if (!record.president || !record.president.winner) return 'president';
       chapterTwoStart(Q);
-      return Q.time >= CHAPTER_TWO_PAUSE ? 'pause' : 'play';
+      return chapterTwoPauseDue(Q) ? 'pause' : 'play';
     }
     return 'wait';
   }
@@ -1064,7 +1067,8 @@
   const SANACJA_ORGS_KEY = 'sanacja_orgs', SANACJA_ORGS_COOLDOWN = 12;
   const SEJM_MAJORITY = 223;
   const sanacjaRule = Q => !!(Q && Q.S && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S');
-  const playingS = Q => sanacjaRule(Q) && Q.S.chapter.status === 'active' && Q.time < CHAPTER_TWO_PAUSE && !government.formationPending(Q);
+  // Z — 1.51: the first stage is played until the pause after the election and the Marshal (chapterTwoPauseDue).
+  const playingS = Q => sanacjaRule(Q) && Q.S.chapter.status === 'active' && !chapterTwoPauseDue(Q) && !government.formationPending(Q);
   const sinceStart = (Q, months) => Q.time >= (Q.S.chapter_two.started_at || 0) + months;
   const stageEvents = S => (S.chapter_two.events = S.chapter_two.events || {});
   const clubSeats = (S, ids) => (S.parliament.clubs || []).filter(c => ids.indexOf(c.id) >= 0).reduce((n, c) => n + c.seats, 0);
@@ -1480,13 +1484,252 @@
     return COUNTRY_NEWS.filter(n => n.t === Q.time).map(n => L(n.text[0], n.text[1])).join(' ');
   }
 
-  // At each settlement on the path S: the press decree comes when the camp is strong enough, at most twice.
+  // At each settlement on the path S: the press decree comes when the camp is strong enough, at most twice; Z — 1.51: BBWR is founded when the
+  // lists open, two months before the vote.
   function chapterTwoSettle(Q, t) {
-    const S = Q.S, now = t + 1, n = decrees(S).length;
+    const S = Q.S, now = t + 1, n = decrees(S).length, next = S.parliament.next_election;
+    if (!bbwrFounded(Q) && next && now >= next.time - 2) foundBBWR(Q);
     if (n >= 2 || S.politics.due.polish_event_press_decree === 'decree:' + (n + 1)) return;
     if (now >= (S.chapter_two.started_at || 0) + DECREE_FIRST + DECREE_GAP * n && sanacjaStrength(Q) >= DECREE_STRENGTH) {
       S.politics.due.polish_event_press_decree = 'decree:' + (n + 1);
     }
+  }
+
+  // ---- Z — 1.51 (decisions D1B, D2A, D3A, D4A, D5A, D6A, D7A, D8A of 29 XI 2026): BBWR, the election of 1928 and the Marshal ----------------
+  // BBWR is a party of its own, added to the roster when it is founded (D1B): two months before the vote it takes in every cell of the
+  // electorate a share of the voters of the other parties — most from NPR, PSL Piast, the Christian Democrats, PSL Wyzwolenie and the
+  // minorities, less from ZLN and PPS, none from the KPP — scaled by the strength of the camp (D2A; P). At the count the abuses of the camp
+  // move up to four more points to it. The aim in the historical course: about 20–25% (PL-ELECTION-1928: 21% of its own list, about 25%
+  // with its allies).
+  const BBWR_SOURCES = Object.freeze({npr: 0.35, psl_piast: 0.25, pschd: 0.20, psl_wyzwolenie: 0.15, minorities_bloc: 0.12, zln: 0.08, other: 0.6});
+  const BBWR_PPS = Object.freeze({member: 0.15, external_support: 0.10, opposition: 0.05});
+  const BBWR_COLOR = '#7A6A9E';
+  const bbwrFounded = Q => !!(Q && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0);
+
+  function foundBBWR(Q) {
+    const S = Q.S, electorate = globalThis.PolishElectorate;
+    if (bbwrFounded(Q) || !electorate || !S.society || !Array.isArray(S.society.cells)) return null;
+    Q.parties.push('bbwr');
+    if (Array.isArray(S.society.parties) && S.society.parties.indexOf('bbwr') < 0) S.society.parties.push('bbwr');
+    Q.party_names = Object.assign({}, Q.party_names, {bbwr: 'BBWR'});
+    Q.party_colors = Object.assign({}, Q.party_colors, {bbwr: BBWR_COLOR});
+    const factor = clip(sanacjaStrength(Q) / 70, 0.6, 1.2);
+    const mode = S.cabinet ? S.cabinet.pps_mode : 'opposition';
+    const shares = Object.assign({}, BBWR_SOURCES, {pps: BBWR_PPS[mode] || 0.05});
+    for (const cell of S.society.cells) {
+      cell.propensity.bbwr = 0;
+      for (const party of Object.keys(shares)) {
+        if (typeof cell.propensity[party] === 'number') electorate.transfer(cell, party, 'bbwr', cell.propensity[party] * shares[party] * factor);
+      }
+    }
+    S.actors.relations.bbwr = clip(typeof S.actors.relations.pilsudski === 'number' ? S.actors.relations.pilsudski : 50, 0, 100);
+    if (S.cabinet && S.cabinet.sanacja && S.cabinet.supporter_ids.indexOf('bbwr') < 0) S.cabinet.supporter_ids = S.cabinet.supporter_ids.concat(['bbwr']);
+    S.chapter_two.bbwr = {founded_at: Q.time, factor: round(factor, 4)};
+    S.history.reasons.push({t: Q.time, kind: 'bbwr_founded', factor: round(factor, 4)});
+    electorate.writeClassMirrors(Q);
+    electorate.recomputeSupport(Q);
+    Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
+    return S.chapter_two.bbwr;
+  }
+
+  // The abuses of the camp at the count: up to 4 points to BBWR from the other parties in proportion to their votes, more when the camp is
+  // strong and democracy weak (P). Called by PolishInstitutions.recordSejmElection on the votes in %.
+  function electionAbuse(Q, votes) {
+    if (!sanacjaRule(Q) || !bbwrFounded(Q) || typeof votes.bbwr !== 'number') return 0;
+    const S = Q.S, shift = round(clip((sanacjaStrength(Q) - 45) / 5, 0, 4) * (S.politics.democracy < 60 ? 1.25 : 1), 4);
+    const amount = Math.min(shift, 4);
+    const others = Object.keys(votes).filter(p => p !== 'bbwr'), sum = others.reduce((n, p) => n + votes[p], 0);
+    if (!(amount > 0) || !(sum > 0)) return 0;
+    for (const p of others) votes[p] = votes[p] - amount * votes[p] / sum;
+    votes.bbwr += amount;
+    S.chapter_two.abuse = {t: Q.time, points: amount};
+    return amount;
+  }
+
+  // ---- The joint lists with the camp (D3A): a joint list when PPS is strong and the camp weak; a start on the list of BBWR when PPS is
+  // subordinated — it gives up the left policy of the party.
+  const CAMP_LISTS = Object.freeze({
+    camp_joint: {members: ['pps', 'bbwr'], name: 'PPS and the camp of Piłsudski', name_pl: 'PPS i obóz Piłsudskiego',
+      effects: {relation: 5, relations: {bbwr: 6}, factions: {pilsudczycy: -4, centrum: 5, lewica: 8}}},
+    bbwr_list: {members: ['bbwr', 'pps'], name: 'BBWR', name_pl: 'BBWR',
+      effects: {relation: 8, relations: {bbwr: 10}, factions: {pilsudczycy: -8, centrum: 10, lewica: 15}, credibility: -10}},
+  });
+  const SUBORDINATE_RELATION = 75;
+  function campListWindow(Q) {
+    const govt = globalThis.PolishGovernment;
+    return govt && govt.listWindow ? govt.listWindow(Q) : {open: false};
+  }
+  function campListStatus(Q, id) {
+    const S = Q.S, w = campListWindow(Q), mode = S.cabinet ? S.cabinet.pps_mode : 'opposition';
+    if (!sanacjaRule(Q) || !bbwrFounded(Q) || !w.open) return no('');
+    if (S.history.negotiations.some(n => n.kind === 'electoral_list' && n.election_id === w.election_id && n.accepted)) {
+      return no(L('PPS already has its list for this election.', 'PPS ma już swoją listę na te wybory.'));
+    }
+    const needs = sanacjaNeedsPPS(Q);
+    if (id === 'camp_joint') {
+      if (mode === 'opposition') return no(L('Only when PPS backs the cabinet or sits in it.', 'Tylko gdy PPS popiera rząd albo w nim zasiada.'));
+      if (!needs) return no(L('The camp is strong enough to stand alone and offers no joint list.', 'Obóz jest dość silny, by iść sam, i nie proponuje wspólnej listy.'));
+      return OK;
+    }
+    if (id === 'bbwr_list') {
+      if (mode === 'opposition') return no(L('Only when PPS backs the cabinet or sits in it.', 'Tylko gdy PPS popiera rząd albo w nim zasiada.'));
+      if (needs) return no(L('PPS is strong enough to stand as a partner, not on the list of BBWR.', 'PPS jest dość silna, by iść jako partner, a nie z listy BBWR.'));
+      if ((S.actors.relations.pilsudski || 0) < SUBORDINATE_RELATION) return no(L('Our relation with Piłsudski is too cool for a place on his list.', 'Nasza relacja z Piłsudskim jest zbyt chłodna na miejsce na jego liście.'));
+      return OK;
+    }
+    return no('');
+  }
+  // The start on the list of BBWR gives up the left policy: the lines of the party towards Piłsudski and the form of power follow the camp,
+  // the main opponent becomes the communists, the programme drops the socialisation and the taxes on wealth (P).
+  function renounceLeftPolicy(Q) {
+    const S = Q.S, strategy = S.actors.pps.strategy || {};
+    strategy.pils_influence = 'support';
+    strategy.form_of_power = 'stronger_presidency';
+    strategy.main_opponent = 'communists';
+    if (S.actors.pps.program && Array.isArray(S.actors.pps.program.priorities)) {
+      S.actors.pps.program.priorities = S.actors.pps.program.priorities.filter(p => p !== 'socialisation' && p !== 'wealth_taxes');
+    }
+    S.actors.pps.strategy = strategy;
+    S.chapter_two.renounced_left = Q.time;
+  }
+  function campListChoose(Q, id) {
+    const status = campListStatus(Q, id);
+    if (!status.available) throw new Error('campListChoose: ' + id + ': ' + status.reason);
+    const S = Q.S, w = campListWindow(Q), list = CAMP_LISTS[id];
+    react(Q, list.effects, 'chapter_two:list:' + id);
+    if (id === 'bbwr_list') renounceLeftPolicy(Q);
+    S.parliament.alliances.push({id: id + '_' + w.election_id, election_id: w.election_id, name: list.name, members: list.members.slice(),
+      accepted_by: ['bbwr'], nomination_terms: 'proportional_to_votes', valid_until: w.vote_time, withdrawal_rules: 'closed_when_lists_close',
+      status: 'accepted', option_id: id, signed_at: Q.time, profile: '', programme: {}});
+    S.history.negotiations.push({id: 'neg-' + (S.history.negotiations.length + 1) + '-t' + Q.time, kind: 'electoral_list', option_id: id,
+      election_id: w.election_id, t: Q.time, cost_t: 0, profile_id: 'camp_list_v1', evaluations: [], accepted: true, snapshot: ''});
+    Q.pl_list_camp_result = id === 'camp_joint' ?
+      L('PPS stands on a joint list with the camp of Piłsudski; the seats are shared in proportion to the votes, and each keeps its own club.',
+        'PPS idzie do wyborów na wspólnej liście z obozem Piłsudskiego; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
+      L('The candidates of PPS stand on the list of BBWR. The party gives up its left policy: it backs the influence of Piłsudski and a stronger presidency, and drops the socialisation and the taxes on wealth.',
+        'Kandydaci PPS startują z listy BBWR. Partia wyrzeka się lewicowej polityki: popiera wpływ Piłsudskiego i silniejszą prezydenturę, a porzuca uspołecznienie i podatki majątkowe.');
+    party.writeMirrors(Q);
+    return S.parliament.alliances[S.parliament.alliances.length - 1];
+  }
+
+  // ---- The push for an early election (D4A): a card of the party from about six months after the start, when PPS is strong. When the camp
+  // is weak or needs the votes of PPS, the President dissolves the Sejm (the amendment allows it) and the election comes about three months
+  // later; otherwise the camp refuses.
+  const EARLY_FROM = 6, EARLY_STRONG = Object.freeze({leverage: 35, seats: 45}), EARLY_WEAK = 55;
+  function earlyElectionAvailable(Q) {
+    const S = Q.S, next = S && S.parliament && S.parliament.next_election;
+    if (!playingS(Q) || !sinceStart(Q, EARLY_FROM) || stageEvents(S).early || !next || next.kind !== 'term_end' || next.time - Q.time < 5) return false;
+    if (!S.chapter_two.amendment) return false;
+    const seats = (S.parliament.clubs || []).filter(c => c.id === 'pps').reduce((n, c) => n + c.seats, 0);
+    return ppsLeverage(Q) >= EARLY_STRONG.leverage || seats >= EARLY_STRONG.seats;
+  }
+  const isoDay = t => isoMonth(t) + '-01';
+  function earlyElectionChoose(Q) {
+    if (!earlyElectionAvailable(Q)) throw new Error('earlyElectionChoose: not available');
+    const S = Q.S, institutions = globalThis.PolishInstitutions;
+    const agreed = sanacjaNeedsPPS(Q) || sanacjaStrength(Q) < EARLY_WEAK;
+    stageEvents(S).early = {t: Q.time, agreed: agreed};
+    if (agreed && institutions && institutions.scheduleElection) {
+      const record = institutions.scheduleElection({kind: 'dissolution', dissolved_at: isoDay(Q.time), announced_at: isoDay(Q.time), basis: 'presidential_dissolution_1926'});
+      S.parliament.next_election = record;
+      react(Q, {relation: 2, factions: {lewica: -1}}, 'chapter_two:early:agreed');
+      Q.pl_c2_e_result = L('The President dissolves the Sejm on a motion of the cabinet; the election is held on ' + record.vote_date + '.',
+        'Prezydent rozwiązuje Sejm na wniosek rządu; wybory odbędą się ' + rules.dateText(record.vote_date) + '.');
+    } else {
+      react(Q, {relation: -3, factions: {pilsudczycy: 2}}, 'chapter_two:early:refused');
+      Q.pl_c2_e_result = L('The camp refuses: it does not want an election before the end of the term.', 'Obóz odmawia: nie chce wyborów przed końcem kadencji.');
+    }
+    return stageEvents(S).early;
+  }
+
+  // ---- The contest of the result (D7A): when BBWR wins less than 15% of the votes, the camp tries to annul the election in a part of the
+  // country. PPS defends the result, agrees to repeat the vote in the contested districts, or mediates (P; an alternative course).
+  const CONTEST_SHARE = 15, CONTEST_SEATS = Object.freeze({repeat: 15, partial: 8});
+  function latestChapterTwoElection(Q) {
+    const S = Q.S, started = S.chapter_two && typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : Infinity;
+    const results = Q.sejm_results || [];
+    const r = results[results.length - 1];
+    return r && rules.timeOf(Number(r.year), Number(r.month)) >= started ? r : null;
+  }
+  function contestDue(Q) {
+    const S = Q.S, r = latestChapterTwoElection(Q);
+    return sanacjaRule(Q) && S.chapter.status === 'active' && !!r && !stageEvents(S).contest && typeof r.party_votes.bbwr === 'number' &&
+      r.party_votes.bbwr < CONTEST_SHARE && !Q.sejm_election_in_progress;
+  }
+  function moveSeatsToBBWR(Q, n) {
+    const S = Q.S, clubs = S.parliament.clubs, bbwr = clubs.filter(c => c.id === 'bbwr')[0];
+    if (!bbwr) return 0;
+    let moved = 0;
+    const donors = clubs.filter(c => c.id !== 'bbwr' && c.seats > 0).sort((a, b) => b.seats - a.seats);
+    for (let i = 0; moved < n && donors.length; i = (i + 1) % donors.length) {
+      if (donors[i].seats > 0) { donors[i].seats -= 1; bbwr.seats += 1; moved += 1; }
+      if (donors.every(d => d.seats <= 0)) break;
+    }
+    // The seats of the parties follow the clubs.
+    if (Q.sejm_parliament && Q.sejm_parliament.party_seats) {
+      const seats = {};
+      for (const party of Object.keys(Q.sejm_parliament.party_seats)) seats[party] = 0;
+      for (const c of clubs) seats[c.electoral_party_id || c.id] = (seats[c.electoral_party_id || c.id] || 0) + c.seats;
+      Q.sejm_parliament.party_seats = seats;
+    }
+    return moved;
+  }
+  const CONTEST_EFFECTS = Object.freeze({
+    defend: {relation: -6, factions: {pilsudczycy: 5, centrum: -2, lewica: -2}, authority: 1},
+    repeat: {relation: 4, factions: {pilsudczycy: -3, centrum: 5, lewica: 5}},
+    mediate: {relation: 0, factions: {}},
+  });
+  function contestChoose(Q, choice) {
+    if (!contestDue(Q) || !CONTEST_EFFECTS[choice]) throw new Error('contestChoose: ' + choice);
+    const S = Q.S;
+    react(Q, CONTEST_EFFECTS[choice], 'chapter_two:contest:' + choice);
+    let seats = 0, text;
+    if (choice === 'defend') {
+      if (S.politics.democracy >= 55) text = L('The result stands: the courts and the Sejm refuse to annul the election.', 'Wynik się utrzymuje: sądy i Sejm odmawiają unieważnienia wyborów.');
+      else { seats = moveSeatsToBBWR(Q, CONTEST_SEATS.repeat); precedent(Q, 'annulment', 2); text = L('The camp annuls the vote in a part of the country anyway; BBWR wins the repeated vote.', 'Obóz i tak unieważnia głosowanie w części kraju; BBWR wygrywa powtórzone wybory.'); }
+    } else if (choice === 'repeat') {
+      seats = moveSeatsToBBWR(Q, CONTEST_SEATS.repeat);
+      precedent(Q, 'annulment', 2);
+      text = L('The vote is repeated in the contested districts, and BBWR wins them.', 'Głosowanie zostaje powtórzone w zakwestionowanych okręgach, a BBWR je wygrywa.');
+    } else if (sanacjaNeedsPPS(Q)) {
+      text = L('Piłsudski, who needs our votes, accepts the result.', 'Piłsudski, który potrzebuje naszych głosów, przyjmuje wynik.');
+    } else {
+      seats = moveSeatsToBBWR(Q, CONTEST_SEATS.partial);
+      precedent(Q, 'annulment', 1);
+      text = L('The sides agree to repeat the vote in a few districts, and BBWR wins them.', 'Strony godzą się powtórzyć głosowanie w kilku okręgach, a BBWR je wygrywa.');
+    }
+    stageEvents(S).contest = {choice: choice, t: Q.time, seats: seats};
+    Q.pl_c2_x_result = text + (seats ? L(' BBWR gains ' + seats + ' seats.', ' BBWR zyskuje ' + seats + ' ' + rules.plural(seats, 'mandat', 'mandaty', 'mandatów') + '.') : '');
+    government.writeGovernmentMirrors(Q);
+    return stageEvents(S).contest;
+  }
+
+  // ---- The Marshal of 1928 (the user's table): the effects of the choice of PPS and of the result.
+  const SPEAKER_1928_EFFECTS = Object.freeze({
+    daszynski: {relation: -4, relations: {bbwr: -4}, factions: {pilsudczycy: 3, centrum: -2, lewica: -2}},
+    bartel: {relation: 5, relations: {bbwr: 5}, factions: {pilsudczycy: -4, centrum: 6, lewica: 6}, credibility: -4},
+    rataj: {relations: {psl_piast: 4}, factions: {lewica: 2}},
+  });
+  function speaker1928Effects(Q, run) {
+    if (!run || !SPEAKER_1928_EFFECTS[run.pps_decision] || (run.effects_applied || []).indexOf('c2_speaker') >= 0) return null;
+    react(Q, SPEAKER_1928_EFFECTS[run.pps_decision], 'chapter_two:speaker:' + run.pps_decision);
+    if (run.pps_decision === 'daszynski' && run.winner_id === 'ignacy_daszynski') {
+      react(Q, {authority: 1, credibility: 3}, 'chapter_two:speaker:daszynski_won');
+      Q.S.chapter_two.daszynski_marshal = Q.time;
+    }
+    run.effects_applied = (run.effects_applied || []).concat(['c2_speaker']);
+    return run;
+  }
+
+  // The pause of 1.51 (D8A): after the election of 1928, the contest if any, and the Marshal; or at the latest at the end of 1928.
+  function chapterTwoPauseDue(Q) {
+    const S = Q.S;
+    if (!S || rules.chapterNumber(S) !== 2 || S.chapter.status !== 'active') return false;
+    if (Q.time >= rules.timeOf(1928, 12)) return true;
+    const r = latestChapterTwoElection(Q);
+    if (!r || Q.sejm_election_in_progress) return false;
+    if (contestDue(Q)) return false;
+    return !!S.parliament.speaker;
   }
 
   // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1). Z — 1.47: the coup closes chapter I
@@ -2540,6 +2783,19 @@
     sanacjaOrgsChoose: sanacjaOrgsChoose,
     countryNotice: countryNotice,
     sejmHostile: sejmHostile,
+    BBWR_SOURCES: BBWR_SOURCES,
+    bbwrFounded: bbwrFounded,
+    foundBBWR: foundBBWR,
+    electionAbuse: electionAbuse,
+    CAMP_LISTS: CAMP_LISTS,
+    campListStatus: campListStatus,
+    campListChoose: campListChoose,
+    earlyElectionAvailable: earlyElectionAvailable,
+    earlyElectionChoose: earlyElectionChoose,
+    contestDue: contestDue,
+    contestChoose: contestChoose,
+    speaker1928Effects: speaker1928Effects,
+    chapterTwoPauseDue: chapterTwoPauseDue,
     controlSteps: controlSteps,
     coupDeterred: coupDeterred,
     railStrong: railStrong,

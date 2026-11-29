@@ -1380,6 +1380,10 @@ table {
 .seat.other {
     fill: #909090;
 }
+/* Z — 1.51: BBWR, founded in chapter II. */
+.seat.bbwr {
+    fill: #7A6A9E;
+}
 .seat.dnvp {
     fill: #3F7BC1;
 }

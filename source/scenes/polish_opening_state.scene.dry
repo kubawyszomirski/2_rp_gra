@@ -364,6 +364,10 @@ try {
     displayFailed('the party', error);
 }
 // One routing value for main and post_event, so their go-to has exactly one valid target.
+// Z — 1.51: BBWR in the roster (chapter II, path S) and its relation for the tabs.
+Q.pl_bbwr = Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 ? 1 : 0;
+Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
+if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
 Q.pl_route = typeof PolishInstitutions === 'undefined' ? 'incompatible' : PolishInstitutions.route(Q);
 // A due or unfinished mandatory cabinet formation (8.7, 8.8) comes after the institutional
 // sequences and before the month's events — except an event of category 1–2 already chosen by the queue (4.5): the

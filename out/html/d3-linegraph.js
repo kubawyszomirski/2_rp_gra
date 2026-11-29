@@ -42,7 +42,9 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
       if (!data || !data.length) return;
       const dates = data.map(d => new Date(d.date));
       // Map the data to an array of arrays of {x, y} tuples.
-      const series = parties.map(party => data.map(d => ({'x': new Date(d.date), 'y': d[party], 'series': party})));
+      // Z — 1.51: a party founded later (BBWR) has no value in the earlier records; its series starts with its first record.
+      const series = parties.map(party => data.filter(d => typeof d[party] === 'number').map(d => ({'x': new Date(d.date), 'y': d[party], 'series': party})))
+        .filter(s => s.length > 0);
 
       // Declare the x (horizontal position) scale.
       const maxDate = d3.max(dates);
@@ -95,6 +97,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
           .call(d3.axisLeft(yScale));
 
       const partyLine = (party) => d3.line()
+          .defined(d => typeof d[party] === 'number')
           .x(d => xScale(new Date(d.date)))
           .y(d => yScale(d[party]));
 

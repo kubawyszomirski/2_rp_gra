@@ -1,10 +1,10 @@
 {
   "scope": "Card catalogue 0.32: coverage of every reference card family, sub-action, event and advisor action; table template; statuses; cited sections and 21.1 tests; code files; 17.2 cost tokens; approved stance-card rules; index and grouped questions.",
   "hashes": {
-    "docs/POLISH_CARD_CATALOGUE.md": "68bbfb71d83db9309561d5dbfd1e9e37856286451b3414c3f645d764328eb464",
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "370dfd198a2a2be71a5a726a76b5fa374b61ab261ceeeeee8d7570f21353e00d",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "40cd7085a7d325509b6c7244f6dbaf226b5608eb8360355e7f1b4b5666b4fcc9",
-    "docs/POLISH_MECHANICS_AUDIT.md": "957a900789c9b0487c78716cbfde4062b3413ee401bfb96d1c1acf2c537d3543"
+    "docs/POLISH_CARD_CATALOGUE.md": "bd080d868ce859fc18d5923292e42ebebe97e6e462a3eb15888c673749c947a1",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "b43cdbc232a6b8c5df6846683f33e448d8b81a412f14cc17853bdcbff59f2c63",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "68a3eeb96678f6322f7bf113301a92c3144d99482c1c9083613a13ea7e77d0e1",
+    "docs/POLISH_MECHANICS_AUDIT.md": "60dfa641bfc6787337b8e97f2982f29f48648c3f562da78f98d6e8397dd496e7"
   },
   "entries": 69,
   "cards": 49,

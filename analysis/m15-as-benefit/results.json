@@ -7,9 +7,9 @@
     "protectionCap": 0.4
   },
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "370dfd198a2a2be71a5a726a76b5fa374b61ab261ceeeeee8d7570f21353e00d",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "40cd7085a7d325509b6c7244f6dbaf226b5608eb8360355e7f1b4b5666b4fcc9",
-    "docs/POLISH_MECHANICS_AUDIT.md": "957a900789c9b0487c78716cbfde4062b3413ee401bfb96d1c1acf2c537d3543",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "b43cdbc232a6b8c5df6846683f33e448d8b81a412f14cc17853bdcbff59f2c63",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "68a3eeb96678f6322f7bf113301a92c3144d99482c1c9083613a13ea7e77d0e1",
+    "docs/POLISH_MECHANICS_AUDIT.md": "60dfa641bfc6787337b8e97f2982f29f48648c3f562da78f98d6e8397dd496e7",
     "analysis/m02-robustness/engine.cjs": "e0b544d65a4381ed7698f3f649fd54e41714a3a1027852a7ea455d0ad49b43cd",
     "analysis/m08-coup-profile/check.cjs": "117c774d0d702de80c73d6d39e56e9bd25f35ae418cdee3d1d522d35ff4f21eb"
   },

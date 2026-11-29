@@ -46,7 +46,7 @@ No parliamentary seats, election counter or history were changed. This indicates
 @results
 new-page: true
 call: polish_opening_state
-go-to: main if not sejm_has_result; government if sejm_has_result and not pl_chapter_ended; chapter_end if sejm_has_result and pl_chapter_ended
+go-to: main if not sejm_has_result; sanacja if sejm_has_result and not pl_chapter_ended and pl_sanacja_cabinet = 1; government if sejm_has_result and not pl_chapter_ended and pl_sanacja_cabinet = 0; chapter_end if sejm_has_result and pl_chapter_ended
 on-display: {!
 // Z — 0.73: the hemicycle and the table of the results card, from the same list rows as the Library's chart.
 if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getElementById('sejm_result_chart')) {
@@ -115,6 +115,15 @@ PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a ca
 @return_to_play
 view-if: not sejm_forming_government
 go-to: root
+
+@sanacja
+new-page: true
+
+= The cabinet stays
+
+The cabinet of the camp of Piłsudski stays in office; it does not depend on the arithmetic of the new Sejm. The new Sejm now elects its Marshal.
+
+- @root: Continue.
 
 @chapter_end
 on-arrival: {!

@@ -1,0 +1,50 @@
+title: The Result Contested
+subtitle: The camp of Piłsudski tries to annul the election it has lost.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.contestDue(Q) !}
+on-arrival: {!
+// Z — 1.51 (decision D7A of 29 XI 2026): when BBWR wins less than 15% of the votes, the camp contests the result in a part of the country
+// (PolishSecurity.contestChoose; an alternative course).
+!}
+
+= The result contested
+
+BBWR has lost the election heavily, and the camp of Piłsudski claims that the vote was falsified in a part of the country. It demands that the election be annulled and repeated there.
+
+- @defend
+- @repeat
+- @mediate
+
+@defend
+title: Defend the result
+subtitle: The authority of the Sejm grows, but the relation with Piłsudski worsens (−6); the result stands only if democracy is strong enough.
+on-arrival: {!
+PolishSecurity.contestChoose(Q, 'defend');
+!}
+go-to: result
+
+@repeat
+title: Agree to repeat the vote
+subtitle: The relation with Piłsudski improves (+4), but BBWR wins the repeated vote and the dissent of the Centre and the Left rises (+5).
+on-arrival: {!
+PolishSecurity.contestChoose(Q, 'repeat');
+!}
+go-to: result
+
+@mediate
+title: Mediate between the sides
+subtitle: If Piłsudski needs our votes, he accepts the result; otherwise the vote is repeated in a few districts.
+on-arrival: {!
+PolishSecurity.contestChoose(Q, 'mediate');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The result contested
+
+[+ pl_c2_x_result +]
+
+- @root: Continue.

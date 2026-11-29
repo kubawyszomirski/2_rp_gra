@@ -7,6 +7,7 @@ on-arrival: {!
 // then says that the rest of chapter II is in preparation.
 // Z — 1.50 (decisions Q1A, Q2B of 29 XI 2026): on the path S the election of the President follows the card of the cabinet, then chapter II
 // is played month by month until the Sejm ends its term in November 1927 (the pause).
+// Z — 1.51 (decision D8A): the pause comes after the election of 1928 and the Marshal of the new Sejm.
 Q.pl_c2_next = typeof PolishSecurity === 'undefined' || !Q.S ? 'wait' : PolishSecurity.chapterTwoNext(Q);
 !}
 go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; wait if pl_c2_next = "wait"
@@ -25,8 +26,8 @@ The rest of the second chapter is in preparation. You can read the balance of th
 title: Chapter II
 new-page: true
 
-= November 1927
+= The new Sejm
 
-The five-year term of the Sejm elected in 1922 is ending. The election of the new Sejm and the rest of the second chapter are in preparation; you can look at the state of the country and the Library, or save the game.
+The new Sejm has met and elected its Marshal. The rest of the second chapter is in preparation; you can look at the state of the country and the Library, or save the game.
 
 - @pause: Read again.

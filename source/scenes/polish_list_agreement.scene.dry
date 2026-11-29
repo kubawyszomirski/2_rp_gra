@@ -11,6 +11,11 @@ on-arrival: {!
 // After a refusal the question returns once in the last month of the window, if a list is still possible. The peasant
 // bloc without PPS is no longer a decision of PPS.
 PolishGovernment.listEventView(Q);
+// Z — 1.51 (decision D3A): the lists with the camp of Piłsudski on the path of Sanacja.
+if (typeof PolishSecurity !== 'undefined' && PolishSecurity.campListStatus) {
+    Q.pl_list_camp_joint_reason = PolishSecurity.campListStatus(Q, 'camp_joint').reason;
+    Q.pl_list_bbwr_list_reason = PolishSecurity.campListStatus(Q, 'bbwr_list').reason;
+}
 !}
 
 = A joint list?
@@ -20,6 +25,8 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 - @left_peasant
 - @labour
 - @centrolew_early
+- @camp_joint
+- @bbwr_list
 - @alone
 
 @left_peasant
@@ -64,6 +71,28 @@ Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 
 !}
 go-to: result
 
+@camp_joint
+title: A joint list with the camp of Piłsudski
+subtitle: As a partner, when the camp needs our votes: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
+view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
+choose-if: {! return PolishSecurity.campListStatus(Q, 'camp_joint').available !}
+unavailable-subtitle: [+ pl_list_camp_joint_reason +]
+on-arrival: {!
+PolishSecurity.campListChoose(Q, 'camp_joint');
+!}
+go-to: camp_result
+
+@bbwr_list
+title: Stand on the list of BBWR
+subtitle: Only for a party subordinated to the camp, and it means giving up the left policy; the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
+view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
+choose-if: {! return PolishSecurity.campListStatus(Q, 'bbwr_list').available !}
+unavailable-subtitle: [+ pl_list_bbwr_list_reason +]
+on-arrival: {!
+PolishSecurity.campListChoose(Q, 'bbwr_list');
+!}
+go-to: camp_result
+
 @alone
 title: We go to the election alone
 subtitle: PPS stands with its full programme and all its own candidates; no joint list at this election.
@@ -84,6 +113,15 @@ new-page: true
 [? if not pl_list_accepted : **No joint list.** PPS keeps its own list. ?]
 
 [? if pl_list_retry : Before the lists close next month, PPS can propose another joint list. ?]
+
+- @root: Continue.
+
+@camp_result
+new-page: true
+
+= Our list
+
+[+ pl_list_camp_result +]
 
 - @root: Continue.
 

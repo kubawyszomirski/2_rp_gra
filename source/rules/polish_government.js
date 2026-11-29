@@ -57,6 +57,9 @@
       red_lines: ['legal_discrimination', 'equating_with_bund'], preferred_portfolios: [], minority: true},
     other_minorities_rep: {name: 'Other national minorities', ideals: {land: 1, fiscal: 0, institution: 2, army: 0, autonomy: 1},
       red_lines: ['legal_discrimination', 'breaking_signed_land_agreement'], preferred_portfolios: [], minority: true},
+    // Z — 1.51 (decision D1B): the Non-party Bloc of Cooperation with the Government, founded in chapter II on the path of Sanacja; it votes
+    // with the cabinet of the camp of Piłsudski and for a strong executive (P).
+    bbwr: {name: 'BBWR', ideals: {land: 0, fiscal: 0, institution: -2, army: 1, autonomy: -1}, red_lines: ['communists_in_cabinet'], preferred_portfolios: []},
   });
 
   // Partners PPS can talk to, with the field that inherited scenes read as a mirror.
@@ -1962,6 +1965,7 @@
     npr: ['the National Workers’ Party', 'Narodowa Partia Robotnicza'], pschd: ['the Christian Democrats', 'chadecja'],
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'],
     jewish_rep: ['the Jewish deputies', 'posłowie żydowscy'], other_minorities_rep: ['the deputies of the other minorities', 'posłowie innych mniejszości'],
+    bbwr: ['BBWR', 'BBWR'],
   });
   function plainParties(ids) {
     let list = ids.slice();
@@ -2786,6 +2790,15 @@
   // appointed in the same sequence (8.8: the election result opens the mandatory formation).
   function beginPostElectionFormation(Q) {
     const S = Q.S;
+    // Z — 1.51 (decision D6A): on the path of Sanacja the cabinet of the camp stays after the election; the Sejm forms no government.
+    if (sanacjaCabinet(S)) {
+      S.history.reasons.push({t: Q.time, kind: 'sanacja_cabinet_after_election', cabinet_id: S.cabinet.id});
+      if (Q.sejm_pending && Q.sejm_pending.phase === 'results') {
+        Q.sejm_pending.phase = 'complete';
+        Q.in_election = 0;
+      }
+      return null;
+    }
     if (S.cabinet && S.cabinet.status === 'active') S.cabinet.status = 'caretaker';
     S.negotiation = null;
     return beginFormation(Q, {reason: 'post_election', mandatory: true, event_id: Q.sejm_pending ? Q.sejm_pending.id : null});
@@ -2979,7 +2992,7 @@
     const member = live && cabinet.pps_mode === 'member';
     Q.spd_in_government = member ? 1 : 0;
     Q.pps_in_government = member ? 1 : 0;
-    for (const party of ['kpp', 'npr', 'psl_wyzwolenie', 'psl_piast', 'pschd', 'zln', 'minorities_bloc', 'other']) {
+    for (const party of ['kpp', 'npr', 'psl_wyzwolenie', 'psl_piast', 'pschd', 'zln', 'minorities_bloc', 'other'].concat((Q.parties || []).indexOf('bbwr') >= 0 ? ['bbwr'] : [])) {
       Q[party + '_in_government'] = live && cabinet.partner_ids.indexOf(party) >= 0 ? 1 : 0;
     }
     Q.pps_external_toleration = live && cabinet.pps_mode === 'external_support' ? 1 : 0;
@@ -3344,7 +3357,7 @@
   const PARTY_WORDS = Object.freeze({psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”'], psl_piast: ['PSL Piast', 'PSL „Piast”'],
     npr: ['the National Workers’ Party', 'Narodowa Partia Robotnicza'], pschd: ['the Christian Democrats', 'chadecja'],
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'], jewish_rep: ['the Jewish representation', 'reprezentacja żydowska'],
-    other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości']});
+    other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości'], bbwr: ['BBWR', 'BBWR']});
   const partyWords = id => PARTY_WORDS[id] ? L(PARTY_WORDS[id][0], PARTY_WORDS[id][1]) : describeParty(id);
   const capitalise1 = text => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -3708,7 +3721,7 @@
     psl_piast: {acc: 'PSL „Piast”', dat: 'PSL „Piast”'}, npr: {acc: 'Narodową Partię Robotniczą', dat: 'Narodowej Partii Robotniczej'},
     pschd: {acc: 'chadecję', dat: 'chadecji'}, zln: {acc: 'endecję', dat: 'endecji'}, kpp: {acc: 'komunistów', dat: 'komunistom'},
     jewish_rep: {acc: 'reprezentację żydowską', dat: 'reprezentacji żydowskiej'},
-    other_minorities_rep: {acc: 'pozostałe mniejszości', dat: 'pozostałym mniejszościom'}});
+    other_minorities_rep: {acc: 'pozostałe mniejszości', dat: 'pozostałym mniejszościom'}, bbwr: {acc: 'BBWR', dat: 'BBWR'}});
   const partyForm = (id, form) => L(PARTY_WORDS[id] ? PARTY_WORDS[id][0] : describeParty(id), (PARTY_FORMS_PL[id] || {})[form] || partyWords(id));
   const FACTION_DISPLEASED = Object.freeze({lewica: ['the Left of PPS is displeased', 'Lewica PPS jest niezadowolona'],
     centrum: ['the Centre of PPS is displeased', 'Centrum PPS jest niezadowolone']});

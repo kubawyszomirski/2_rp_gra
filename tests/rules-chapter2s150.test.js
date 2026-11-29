@@ -64,7 +64,7 @@ function enterS(prefer) {
   return engine;
 }
 
-test('Rozdział II 1.50, ścieżka S: from May 1926 to the pause of November 1927 the cards of the first stage come at their months', () => {
+test('Rozdział II 1.50 (1.51), ścieżka S: from May 1926 to the pause after the election of 1928 and the Marshal the cards of the first stage come at their months', () => {
   const engine = enterS(['support', 'pilsudski', 'sanacja']);
   const Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([S.chapter.number, S.chapter.status, S.chapter_two.started_at, S.chapter_one.reason], [2, 'active', T(1926, 5), 'coup']);
@@ -76,10 +76,13 @@ test('Rozdział II 1.50, ścieżka S: from May 1926 to the pause of November 192
   assert.deepEqual(at('polish_event_landowners'), ['1926-10']);
   assert.deepEqual(at('polish_event_press_decree'), ['1926-11', '1927-05']);
   assert.deepEqual(at('polish_event_hromada'), ['1927-01']);
-  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05'], 'about every six months');
-  assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01'], 'once a year');
+  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05', '1927-11'], 'about every six months');
+  assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01', '1928-01'], 'once a year');
+  // Z — 1.51: the pause comes after the election of February 1928 and the Marshal of the new Sejm.
   assert.equal(engine.state.sceneId, 'polish_chapter_two.pause');
-  assert.equal(Q.time, T(1927, 11));
+  assert.equal(Q.time, T(1928, 2));
+  assert.ok(Q.parties.includes('bbwr') && S.parliament.clubs.some(c => c.id === 'bbwr' && c.seats > 0), 'BBWR was founded and won seats');
+  assert.ok(S.parliament.speaker, 'the new Sejm has its Marshal');
   assert.equal(S.cabinet.pm_name, 'Józef Piłsudski', 'after the reappointment Piłsudski heads the cabinet');
   assert.ok(S.chapter_two.precedents.some(p => p.id === 'reappointment'));
   assert.ok(S.politics.speeches.some(s => s.id === 'speech_sanacja_reappointment'), 'Piłsudski speaks against the Sejm after the precedent (Q6A)');

@@ -2976,7 +2976,11 @@
     const national = electorate.votes(S).pps;
     return {share: share, removed_share: removed, members_after: S.party_orgs.apparatus.member_index * (1 - removed),
       pps_after: 100 * national * (1 - removed), pps_before: 100 * national, mps: club ? Math.round(share * club.faction_seats[factionId]) : 0,
-      recipient: DEPARTURE_RECIPIENT[factionId]};
+      recipient: departureRecipient(Q, factionId)};
+  }
+  // Z — 1.51: once BBWR exists, the voters of departing Piłsudczycy go to it.
+  function departureRecipient(Q, factionId) {
+    return factionId === 'pilsudczycy' && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 ? 'bbwr' : DEPARTURE_RECIPIENT[factionId];
   }
 
   function applyDeparture(Q, factionId, share, dissentDrop, kind, caseId) {
@@ -2988,7 +2992,7 @@
     f.dissent = Math.max(0, f.dissent - dissentDrop);
     normalizeFactions(factions);
     S.party_orgs.apparatus.member_index = S.party_orgs.apparatus.member_index * (1 - removed);
-    const to = DEPARTURE_RECIPIENT[factionId];
+    const to = departureRecipient(Q, factionId);
     for (const cell of S.society.cells) electorate.transfer(cell, 'pps', to, cell.propensity.pps * removed);
     const moved = transferMPs(Q, factionId, mps, kind, caseId);
     const manifest = {id: kind + '-' + factionId + '-t' + Q.time, case_id: caseId || null, kind: kind, faction: factionId, share: share,

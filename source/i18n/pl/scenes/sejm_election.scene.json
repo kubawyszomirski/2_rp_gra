@@ -28,6 +28,9 @@
   "[? if pl_joint_lists_display : Joint lists at this election: [+ pl_joint_lists_display +]. Each party of a joint list gets MPs by its votes and keeps its own club. ?]": "[? if pl_joint_lists_display : Wspólne listy w tych wyborach: [+ pl_joint_lists_display +]. Każda partia wspólnej listy dostaje posłów według swoich głosów i zachowuje własny klub. ?]",
   "[? if sejm_has_chzjn and not pl_joint_lists_display : The Christian Union of National Unity was a joint list of the National Democrats and the Christian Democrats; in the Sejm they remain two clubs. ?]": "[? if sejm_has_chzjn and not pl_joint_lists_display : Chrześcijański Związek Jedności Narodowej był wspólną listą endecji i chadecji; w Sejmie to nadal dwa osobne kluby. ?]",
   "The new Sejm has [+ sejm_total_seats +] MPs; a majority needs [+ sejm_majority_required +], and PPS has [+ pps_seats +].": "Nowy Sejm liczy [+ sejm_total_seats +] posłów; większość wymaga [+ sejm_majority_required +], a PPS ma [+ pps_seats +] posłów.",
-  "PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a cabinet without us is formed. In December the Sejm will elect its Marshal and the National Assembly the President.": "Teraz PPS składa ofertę rządu; jeśli upadnie albo zostaniemy w opozycji, powstanie gabinet bez nas. W grudniu Sejm wybierze marszałka, a Zgromadzenie Narodowe prezydenta."
+  "PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a cabinet without us is formed. In December the Sejm will elect its Marshal and the National Assembly the President.": "Teraz PPS składa ofertę rządu; jeśli upadnie albo zostaniemy w opozycji, powstanie gabinet bez nas. W grudniu Sejm wybierze marszałka, a Zgromadzenie Narodowe prezydenta.",
+  "= The cabinet stays": "= Rząd zostaje",
+  "The cabinet of the camp of Piłsudski stays in office; it does not depend on the arithmetic of the new Sejm. The new Sejm now elects its Marshal.": "Rząd obozu Piłsudskiego pozostaje u władzy; nie zależy od arytmetyki nowego Sejmu. Nowy Sejm wybiera teraz marszałka.",
+  "- @root: Continue.": "- @root: Dalej."
  }
 }

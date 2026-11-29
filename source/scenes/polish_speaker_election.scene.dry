@@ -10,6 +10,8 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
         (PolishInstitutions.speakerInProgress(Q.S) || PolishInstitutions.speakerDue(Q))) {
     var run = PolishInstitutions.beginSpeakerElection(Q);
     Q.pl_speaker_phase = run.phase;
+    // Z — 1.51: the Marshal of the Sejm elected in chapter II (the user's table).
+    Q.pl_speaker_c2 = PolishRules.chapterNumber(Q.S) === 2 ? 1 : 0;
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
     var options = PolishInstitutions.speakerOptions(Q);
     Q.pl_speaker_rataj_reason = options.rataj.reason;
@@ -27,7 +29,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     }
 }
 !}
-go-to: choice if pl_speaker_phase = "choice"; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
+go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
 
 @choice
 new-page: true
@@ -74,6 +76,45 @@ on-arrival: {!
 PolishInstitutions.chooseSpeakerStance(Q, 'daszynski');
 // A victory gives PPS reputation +5 (7.5; stage 3).
 PolishGovernment.recordSpeakerOutcome(Q);
+!}
+go-to: polish_speaker_election
+
+@choice_c2
+new-page: true
+
+= The Marshal of the new Sejm
+
+The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński and openly try to unite the opposition, withdraw him and back Kazimierz Bartel of BBWR, or propose Maciej Rataj of PSL Piast.
+
+- @daszynski_c2
+- @bartel_c2
+- @rataj_c2
+
+@daszynski_c2
+title: Keep the candidacy of Daszyński
+subtitle: A victory raises the authority of the Sejm and the prestige of PPS and eases a common opposition, but the relation with the camp of Piłsudski worsens (−4).
+choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
+unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
+!}
+go-to: polish_speaker_election
+
+@bartel_c2
+title: Withdraw Daszyński and back Bartel
+subtitle: A concession to Piłsudski: better relations with the camp (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+choose-if: {! return PolishInstitutions.speakerOptions(Q).bartel.available !}
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
+!}
+go-to: polish_speaker_election
+
+@rataj_c2
+title: Propose the neutral Rataj
+subtitle: It is easier to win the votes of Piast and part of the right; PSL Piast is closer (+4), but the more determined socialists are displeased (+2).
+choose-if: {! return PolishInstitutions.speakerOptions(Q).rataj.available !}
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
 !}
 go-to: polish_speaker_election
 

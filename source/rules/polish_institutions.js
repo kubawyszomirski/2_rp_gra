@@ -308,6 +308,8 @@
     }
     if (!(voteSum > 0)) return {ok: false, error: 'All voting intentions are zero.'};
     for (const party of parties) votes[party] = votes[party] * 100 / voteSum;
+    // Z — 1.51: the abuses of the camp of Piłsudski at the count (chapter II, path S).
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.electionAbuse) globalThis.PolishSecurity.electionAbuse(Q, votes);
     const basisId = pending.first ? firstElectionBasis().id : (S.parliament.next_election && S.parliament.next_election.id);
     // ChZJN of the first election (6.1), then the joint lists agreed in the list window (6.2, 6.5).
     const alliances = (pending.first && parties.indexOf('zln') >= 0 && parties.indexOf('pschd') >= 0 ? [CHZJN] : [])
@@ -344,10 +346,12 @@
     parliament.replacements = [];
     parliament.speaker = null;
     parliament.speaker_elections = [];
-    const opened = pending.first ? FIRST_TERM_OPENED : null;
+    // Z — 1.51: a Sejm elected in chapter II meets about five weeks after the vote (27 III 1928 after the vote of 4 III; P) and has its
+    // five-year term, so the top bar names the end of its term.
+    const opened = pending.first ? FIRST_TERM_OPENED : rules.chapterNumber(S) === 2 ? addDays(basis.vote_date, 37) : null;
     parliament.term = {sequence_after_opening: sequence, opened_at: opened, result_id: result.id};
     // The chapter ends with the next legal result (19.1); a following term belongs to the continuation.
-    parliament.next_election = pending.first ? scheduleElection({kind: 'term_end', opened_at: FIRST_TERM_OPENED}) : null;
+    parliament.next_election = opened ? scheduleElection({kind: 'term_end', opened_at: opened}) : null;
     S.senate = {status: 'constituted', total: SENATE_SEATS, club_seats: senateSeats, method: SENATE_METHOD,
       result_id: result.senate_result_id,
       records: S.senate.records.concat([{id: result.senate_result_id, election_id: result.id, date: result.ballot_date,
@@ -429,6 +433,7 @@
     kazimierz_morawski: 'Kazimierz Morawski',
     marszalek_senior: 'the senior member (marszałek senior)',
     jozef_pilsudski: 'Józef Piłsudski',
+    kazimierz_bartel: 'Kazimierz Bartel',
   });
   // Names are stored in the records of S as written above (decision 5A); the displays translate the one English name.
   const PEOPLE_PL = Object.freeze({'the senior member (marszałek senior)': 'marszałek senior'});
@@ -460,6 +465,23 @@
 
   function rawOfficeProfile(kind, decision, context) {
     const ctx = context || {};
+    // Z — 1.51 (the user's table): the Marshal of the Sejm elected in chapter II — Daszyński of PPS, Bartel of BBWR or Rataj of PSL Piast.
+    // BBWR votes for Bartel; the left, PSL Wyzwolenie and the minorities for the candidate of the left; PSL Piast and the Christian Democrats
+    // for Rataj or Daszyński; ZLN abstains between Daszyński and Bartel (P; PL-ELECTION-1928: Daszyński 206 to Bartel 141).
+    if (kind === 'speaker' && ctx.chapter_two) {
+      const left = decision === 'rataj' ? 'maciej_rataj' : 'ignacy_daszynski';
+      const candidates = decision === 'bartel' ? [candidate('kazimierz_bartel', 'bbwr'), candidate('maciej_rataj', 'psl_piast')] :
+        [candidate(left === 'maciej_rataj' ? 'maciej_rataj' : 'ignacy_daszynski', left === 'maciej_rataj' ? 'psl_piast' : 'pps'), candidate('kazimierz_bartel', 'bbwr')];
+      const pps = decision === 'bartel' ? ['kazimierz_bartel'] : [left];
+      return {
+        id: OFFICE_PROFILE_ID + ':speaker_1928', office: 'speaker', chamber: 'sejm', procedure: 'top_two_runoff',
+        quorum: 148, candidates: candidates,
+        preferences: {bbwr: ['kazimierz_bartel'], pps: pps, kpp: [], psl_wyzwolenie: decision === 'bartel' ? ['maciej_rataj'] : [left],
+          minorities_bloc: decision === 'bartel' ? ['maciej_rataj'] : [left], psl_piast: ['maciej_rataj', left], pschd: ['maciej_rataj', left],
+          npr: ['kazimierz_bartel'], zln: decision === 'bartel' ? ['maciej_rataj'] : [], other: ['kazimierz_bartel']},
+        acting_holder: {id: 'marszalek_senior', name: PEOPLE.marszalek_senior},
+      };
+    }
     if (kind === 'speaker') {
       const left = decision === 'daszynski' ? 'ignacy_daszynski' : 'eugeniusz_smiarowski';
       const candidates = [candidate('maciej_rataj', 'psl_piast'),
@@ -672,6 +694,12 @@
   // Options of the PPS stance (0 T). Conditions that read systems of later stages (earlier
   // commitments, reputation, a faction line) are not met until those stages exist.
   function speakerOptions(Q) {
+    // Z — 1.51: in chapter II the three options of the user's table.
+    if (rules.chapterNumber(Q.S) === 2) {
+      return {daszynski: {available: !Q.daszynski_left_adviser_pool, reason: L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.')},
+        bartel: {available: (Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0), reason: L('BBWR has no club.', 'BBWR nie ma klubu.')},
+        rataj: {available: true, reason: ''}, smiarowski: {available: false, reason: ''}};
+    }
     const daszynskiAvailable = !Q.daszynski_left_adviser_pool && !(Q.polish_presidency && Q.polish_presidency.current &&
       Q.polish_presidency.current.holder_id === 'ignacy_daszynski');
     return {
@@ -686,6 +714,8 @@
 
   function speakerDue(Q) {
     const S = Q.S, parliament = S.parliament;
+    // Z — 1.51 (D7A): the contest of a lost election by the camp comes before the Marshal.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.contestDue && globalThis.PolishSecurity.contestDue(Q)) return false;
     if (!Q.sejm_first_election_completed || !Q.sejm_pending || Q.sejm_pending.phase !== 'complete') return false;
     if (parliament.term.sequence_after_opening < 1 || parliament.speaker) return false;
     if (S.chapter.status === 'ended') return false;
@@ -709,7 +739,8 @@
     const last = list[list.length - 1];
     if (last && last.phase !== 'complete') return last;
     const vacancy = list.some(run => run.status === 'elected');
-    const run = {id: 'speaker_' + parliament.chamber_id + '_' + (list.length + 1), instance: vacancy ? 'vacancy' : 'speaker_1922',
+    const run = {id: 'speaker_' + parliament.chamber_id + '_' + (list.length + 1),
+      instance: vacancy ? 'vacancy' : rules.chapterNumber(Q.S) === 2 ? 'speaker_chapter_two' : 'speaker_1922',
       t: Q.time, date: rules.yearOf(Q.time) + '-' + String(rules.monthOf(Q.time)).padStart(2, '0'),
       phase: 'choice', pps_decision: null, status: null, effects_applied: [], retry_at: null};
     list.push(run);
@@ -724,13 +755,14 @@
     const option = speakerOptions(Q)[decision];
     if (!option || !option.available) throw new Error('chooseSpeakerStance: ' + decision + ' is not available');
     run.pps_decision = decision;
+    const chapterTwo = rules.chapterNumber(S) === 2;
     if (decision === 'smiarowski') applyRelationOnce(Q, run, 'psl_wyzwolenie_relation', 4);
-    if (decision === 'rataj') {
+    if (decision === 'rataj' && !chapterTwo) {
       applyRelationOnce(Q, run, 'psl_piast_relation', 4);
       run.commitment = {id: run.id + ':rataj_package', kind: 'speaker_package', partner: 'psl_piast',
         terms: ['defend_standing_orders', 'pps_committee_participation'], agreement_created: false};
     }
-    const profile = officeProfile('speaker', decision);
+    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo});
     const result = resolveOfficeElection(S, run.id, profile, electorate(S, 'sejm'));
     Object.assign(run, {office: result.office, chamber: result.chamber, profile_id: result.profile_id,
       procedure: result.procedure, eligible: result.eligible,
@@ -1042,7 +1074,8 @@
     if (Q.S.chapter.status === 'ended') return 'report';
     // Z — 1.50 (decision Q1A of 29 XI 2026): chapter II on the path S is played until the Sejm ends its term in November 1927; the election
     // and the rest of the chapter come in 1.51.
-    if (rules.chapterNumber(Q.S) === 2 && Q.time >= CHAPTER_TWO_PAUSE) return 'chapter_two_pause';
+    // Z — 1.51: the pause comes after the election of 1928 and the Marshal (PolishSecurity.chapterTwoPauseDue).
+    if (rules.chapterNumber(Q.S) === 2 && globalThis.PolishSecurity && globalThis.PolishSecurity.chapterTwoPauseDue(Q)) return 'chapter_two_pause';
     if (Q.sejm_election_in_progress) return 'sejm';
     if (Q.polish_presidential_in_progress) return 'presidency';
     if (speakerInProgress(Q.S)) return 'speaker';

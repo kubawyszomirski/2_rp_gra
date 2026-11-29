@@ -1,0 +1,35 @@
+title: An Early Election
+subtitle: PPS presses the camp of Piłsudski to call the election before the end of the term.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.earlyElectionAvailable(Q) !}
+on-arrival: {!
+// Z — 1.51 (decision D4A of 29 XI 2026): on the path of Sanacja, once, when PPS is strong; the President dissolves the Sejm when the camp is
+// weak or needs our votes (PolishSecurity.earlyElectionChoose).
+!}
+
+= An early election
+
+The Sejm elected in 1922 sits until the end of its term, and the camp of Piłsudski is in no hurry to face the voters. A strong PPS can press it to call the election earlier, while the camp is still weak.
+
+- @push
+- @easy_discard
+
+@push
+title: Press for an early election
+subtitle: If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).
+choose-if: {! return PolishSecurity.earlyElectionAvailable(Q) !}
+on-arrival: {!
+PolishSecurity.earlyElectionChoose(Q);
+!}
+go-to: result
+
+@result
+new-page: true
+
+= An early election
+
+[+ pl_c2_e_result +]
+
+- @root: Continue.
