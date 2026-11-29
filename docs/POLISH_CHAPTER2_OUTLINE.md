@@ -1,0 +1,484 @@
+# Konspekt rozdziału II (1926–1930)
+
+**Stan — 29 listopada 2026, po referencji 1.48.** To zatwierdzony konspekt do dalszego planowania. W grze nic z niego jeszcze nie działa. Każda wersja wdrożenia (1.49 i dalsze) dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+
+Konspekt powstał z notatek autora do rozdziału II, z analizy i sprawdzenia faktów z 29 listopada 2026 oraz z decyzji K1–K10 (rozdział 11).
+
+Oznaczenia:
+- **[F]** fakt udokumentowany, ze źródłem w rozdziale 13;
+- **[U]** uproszczenie gry;
+- **[A]** przebieg alternatywny, wymyślony dla gry;
+- **[TBD]** pytanie badawcze — TBD — historical research required (rozdział 14).
+
+## 1. Rola rozdziału w grze
+
+- Rozdział I jest wstępem. Lata chaosu i kryzysu, w których PPS ustala swój stosunek do rządów demokratycznych i do Piłsudskiego oraz to, co chce budować: związki, militaryzm, reformizm, radykalizm. Przede wszystkim rozstrzyga się, jak partia zachowa się podczas zamachu, jaki będzie jego wynik i czy w ogóle do niego dojdzie. W rozdziale I PPS nie może zdobyć trwałej władzy.
+- Rozdział II to lata dobrej koniunktury i niskiej inflacji. Jego oś to stosunek PPS do władzy, która wyłoniła się z zamachu. Pytania są trzy:
+  - wejść do rządu i nie dać się wchłonąć?
+  - budować opozycję, a jeśli tak, to z kim?
+  - jak wzmocnić organizacje przed kryzysem, który przyjdzie w rozdziale III?
+- Od rozdziału II gra musi mocniej wchodzić w historię alternatywną i budować alternatywne ścieżki. Historyczna jest tylko ścieżka zwycięstwa Piłsudskiego. Pozostałe są alternatywne i wymagają więcej pomysłów.
+- Podział na rozdziały służy rytmowi gry, nie zmianie rozgrywki. Rozdział II używa tych samych talii, kart i liczb co rozdział I. Nowe mechaniki dodajemy tylko tam, gdzie są konieczne.
+
+## 2. Ramy czasowe
+
+- **Koniec rozdziału I:** wynik zamachu albo, gdy zamachu nie było, najpóźniej 31 grudnia 1926 **[U]**.
+  - Bez zamachu rozdział I kończy się raportem na koniec 1926, a wybory 1928 należą już do rozdziału II.
+  - Dziś (1.40) rozdział I bez zamachu trwa do wyborów 1928, a ostatni termin zamachu to ostrzeżenie w X 1927 i zamach w I 1928. Te reguły przechodzą do ścieżki C rozdziału II. Zmiana rozdziału I należy do wersji 1.49.
+- **Start rozdziału II:**
+  - po zamachu — od miesiąca jego rozstrzygnięcia, historycznie maj 1926;
+  - bez zamachu — od stycznia 1927;
+  - z menu „Rozdział II” — od historycznego stanu z końca maja 1926 (wdrożone w 1.48).
+- **Koniec rozdziału II:**
+  - domyślnie wybory jesienią 1930, zwłaszcza w ścieżce Sanacji, gdzie rząd rozwiązuje Sejm;
+  - gra może je przesunąć: wcześniej, gdy PPS naciska albo przychodzi kryzys; później, gdy Sanacja jest silna albo gdy PPS jest w rządzie i jest silna;
+  - bez wyborów rozdział kończy się 1 stycznia 1931, a wybory otwierają wtedy rozdział III.
+  - W ścieżkach L i C Sejm wybrany w 1928 miałby kadencję do 1933, więc wybory w 1930 są tam przedterminowe: po kryzysie, upadku rządu albo w chaosie.
+
+## 3. Rytm: trzy etapy wyznaczone przez wydarzenia
+
+Etapy mają zmienną długość. Każdy kończy się zdarzeniem w grze, a nie datą. Etapy są szkieletem dla autora: decydują, jakie wydarzenia mogą się pojawić. Gracz nie widzi ich nazw.
+
+1. **Nowy układ** — od startu do rozpisania wyborów.
+   - Domyślnie wybory przychodzą z końcem kadencji Sejmu, na początku 1928.
+   - Szybciej, gdy silna PPS wymusi wcześniejsze wybory albo gdy strony ugody je przyspieszą.
+   - Później, gdy silna Sanacja z prezydentem i nowelą je odsunie **[A]**.
+   - Temat etapu: kim jesteśmy wobec nowej władzy.
+2. **Nowy Sejm** — od wyborów do pierwszego wielkiego starcia. Starcie wynika ze stanu gry:
+   - w ścieżce S, gdy cierpliwość Sanacji do Sejmu się kończy (wota nieufności, komisje śledcze, zjednoczona opozycja);
+   - w ścieżce L, gdy kurs prawicy albo kryzys wywoła konflikt;
+   - w ścieżce C, gdy presja zamachowa dojdzie do progu.
+   - Temat etapu: wybory, sojusze i organizacja.
+3. **Próba sił** — od starcia do wyborów kończących rozdział albo do 1 stycznia 1931.
+   - Temat etapu: konfrontacja i pierwsze sygnały kryzysu gospodarczego.
+   - Gdy PPS współrządzi z Sanacją, starcie może nie nadejść. Etap 3 jest wtedy próbą sojuszu: Piłsudski żąda podporządkowania i proponuje listy BBWR.
+
+Koniunktura idzie niezależnie od etapów: dobre lata do 1929, pierwsze sygnały kryzysu w 1930 **[F, U]**.
+
+## 4. Trzy ścieżki
+
+- **S — Sanacja:** Piłsudski wygrywa zamach **[F]**. Z tej ścieżki startuje też menu „Rozdział II”.
+- **L — legalny rząd:** Piłsudski przegrywa i trafia do aresztu domowego w Sulejówku, a wielu jego oficerów staje przed sądem **[A]**.
+- **C — Piłsudski w cieniu:** kompromis po zamachu albo brak zamachu **[A]**. Piłsudski ma wojsko i wpływy, stawia ultimata i może spróbować zamachu w rozdziale II.
+  - Jeśli wygra, gra przechodzi na ścieżkę S.
+  - Jeśli przegra, gra przechodzi na ścieżkę L, a Piłsudski znika z gry.
+
+Kompromis i brak zamachu to jedna ścieżka z delikatnymi różnicami (K1):
+
+| | Kompromis | Bez zamachu |
+|---|---|---|
+| Start | maj 1926, po bilansie walk | styczeń 1927, po bilansie rozdziału I |
+| Rola Piłsudskiego | z ugody: funkcja wojskowa, inspektorat albo zaakceptowany przez niego premier | z porozumień rozdziału I albo żadna |
+| Warunki | amnestia, zakaz represji, zachowany Sejm i kalendarz wyborów | brak |
+| Wybory | możliwe szybkie, jesienią 1926, jeśli obie strony się zgodzą | w terminie (początek 1928) albo po kryzysie |
+| Presja zamachowa (K8) | liczy się od nowa, na przykład od połowy | trwa od stanu z rozdziału I |
+| Nowela konstytucji | część ugody albo osobne głosowanie | ta z czerwca 1926, jeśli przeszła w rozdziale I |
+
+Reakcje innych sił na stronę PPS w zamachu działają już w silniku zamachu (F4) i przechodzą do rozdziału II:
+- **udział po stronie Piłsudskiego:** nie podoba się prawicy, centrum i partyjnemu Centrum, a podoba się piłsudczykom;
+- **udział po stronie rządu:** mocno poprawia relacje z partiami rządowymi i podoba się partyjnemu Centrum, ale bardzo nie podoba się piłsudczykom.
+
+## 5. Mechaniki
+
+### Zostaje bez zmian
+
+- miesiąc z ręką trzech kart i jedną akcją;
+- talie Partii, Parlamentu i Rządu, karty pilne i terminy na ręce;
+- resorty i budżet;
+- frakcje i rozłam, skład CKW według nurtów (bez doradców, od 1.42);
+- organizacje: związki, kolej, Milicja/AS, prasa, Towarzystwo Uniwersytetu Robotniczego, spółdzielczość;
+- współpraca z KPP, mniejszości;
+- wyborcy, kampanie, wybory, silnik zamachu, cele rozdziału i bilans.
+
+Związki, współpraca z komunistami i sojusze z mniejszościami procentują w kryzysie rozdziału III.
+
+### Zmienia się
+
+- **Rząd w ścieżce S:** premiera wybierają Piłsudski i prezydent, a nie arytmetyka Sejmu. PPS wchodzi tylko na zaproszenie, a poza tym popiera, toleruje albo idzie do opozycji **[U]**. W ścieżkach L i C reguła rozdziału I znika (`S.chapter.number > 1`), więc PPS ma dostęp do większej liczby gabinetów.
+- **Charakterystyki** działają same (od 1.41), najwyżej trzy naraz. W rozdziale II mogą dojść do najwyższego stopnia, +80% po czterech latach. Udział w zamachu daje na starcie punkty (K9):
+  - po stronie Piłsudskiego: militaryzm albo uzwiązkowienie, zależnie od użytej organizacji, plus radykalizm;
+  - po stronie rządu: to samo plus reformizm;
+  - neutralność nic nie daje.
+- **Ustawy** mają swoje momenty (od 1.45). Część może się w rozdziale II w ogóle nie pojawić, a każda najwyżej dwa razy w grze. W rozdziale II dochodzą nowe momenty, na przykład bezrobocie w 1930. W ścieżce S rząd może przejąć projekt PPS dekretem, jak przy dekretach o inspekcji pracy i ubezpieczeniu pracowników umysłowych w 1927 **[F]**. PPS przypisuje sobie wtedy zasługę albo krytykuje omijanie Sejmu.
+- **Dług zwycięzcy:** gdy udział PPS w zamachu był rozstrzygający, gra już zapisuje warunki, które zwycięzca jest jej winien (`S.coup.concessions_to_pps`). W rozdziale II zwycięzca je spłaca albo łamie, w ścieżkach S i L.
+- **Rozłam z mechaniki.** Każda niezgoda z Piłsudskim mocno podnosi sprzeciw piłsudczyków:
+  - opozycja wobec rządu;
+  - odmowa współpracy organizacji;
+  - obrona prasy;
+  - głos przeciw noweli.
+  - Przy progu działa obecny rozłam frakcji, z nazwiskami z kolejności nurtu, na przykład „Piłsudczycy z Jaworowskim na czele chcą rozłamu”. Odpowiedzi daje karta Jedność partii.
+  - Odchodzący zabierają posłów, członków i część związków. W ścieżce S przechodzą do BBWR. Historycznie: rozłam z października 1928 **[F]**.
+- **Relacje:** opozycja wobec Piłsudskiego poprawia relacje z innymi partiami, oprócz BBWR. Każdy sojusz wyborczy z inną partią pogarsza relację z Sanacją.
+- **Chaotyczne rządy** (zwłaszcza w ścieżce C): każdy upadek gabinetu wzmacnia skrajności i Piłsudskiego, czyli podnosi presję zamachową.
+- **Gospodarka:** scenariuszowe tło, dobre lata 1926–1929 i sygnały kryzysu w 1930 **[F, U]**. Reguła 1.43 działa dalej: dobre czasy pomagają rządowi, w ścieżce S Sanacji.
+- **Cele rozdziału** zostają te same: Władza, Reformy, Republika, Charakter partii. Bilans pokazuje stan organizacji jak dotąd.
+
+### Nowe
+
+1. **Siła Sanacji i atuty PPS — ukryte (K2).**
+   - Siła Sanacji: lojalność wojska wobec Piłsudskiego, mandaty jego obozu, prezydent, koniunktura i autorytet Sejmu. Rośnie z czasem, gdy nikt jej nie przeszkadza.
+   - Atuty PPS: obecna siła negocjacyjna (`leverage`), rozstrzygający udział w zamachu, kolej, Milicja/AS, mandaty i relacja z Piłsudskim.
+   - Gracz widzi je tylko w tekstach kart („Piłsudski potrzebuje naszych głosów” albo „obóz Piłsudskiego może się bez nas obejść”) i w tym, które opcje są otwarte.
+   - Od tych miar zależą oferty resortów, ustępstwa, ostrość ataków na Sejm i termin wyborów.
+2. **BBWR — nowa partia w Sejmie i w wyborach (K3).**
+   - Powstaje przed wyborami, chyba że silna PPS idzie z Piłsudskim wspólną listą.
+   - Bierze wyborców z wielu grup. Odchodzący piłsudczycy przechodzą do niego.
+   - Nadużycia wyborcze przesuwają część głosów, zależnie od siły Sanacji i poziomu demokracji.
+   - Gdy BBWR przegra wysoko, Sanacja próbuje podważyć wynik **[A]**.
+3. **Precedensy obejścia Sejmu — ukryte (K4).** Każdy przyjęty precedens obniża demokrację i autorytet Sejmu. Przy niskich wartościach Sanacja łatwiej zamyka sesje, ignoruje uchwały i ogranicza prasę. Precedensami są:
+   - ponowne powołanie odwołanego rządu;
+   - dekret mimo sprzeciwu Sejmu;
+   - zamknięcie sesji;
+   - zbrojni oficerowie w Sejmie.
+4. **Centrolew w dwóch krokach (K5).**
+   - **Porozumienie:** wybieramy partnerów. Tylko lewica (Wyzwolenie, Stronnictwo Chłopskie, NPR) albo szeroko, z Piastem i chadecją. Historycznym zaczątkiem była Komisja Porozumiewawcza z XI 1928, a porozumienie zawarto w IX 1929 **[F]**.
+   - **Kongres:** wybieramy program. Program obrony demokracji albo program społeczno-gospodarczy, i ewentualnie walka na ulicy. Historycznie kongres w Krakowie, czerwiec 1930 **[F]**.
+   - Potem wspólna lista na obecnej karcie list.
+   - Z samą lewicą (albo z komunistami) PPS przedstawia spójną wizję kraju. Z Piastem i chadecją program jest ogólniejszy i mniej przekonujący, ale sojusz szerszy. To realny wybór, zależny od siły PPS, relacji z partnerami i umiejętności ich przekonania.
+5. **Cena udziału w rządzie Sanacji.** Powracające żądanie podporządkowania:
+   - ustąpić (piłsudczycy zadowoleni, Centrum i Lewica nie);
+   - oprzeć się atutami, czyli związkami, Milicją, organizacjami i innymi partiami;
+   - wyjść z rządu.
+   - Częste ustępowanie prowadzi do propozycji wejścia na listy BBWR, a słabą PPS Piłsudski może do nich wciągnąć siłą. Gdy PPS jest wystarczająco silna, BBWR nie powstaje.
+6. **Ultimata i drugi zamach w ścieżce C** na obecnym silniku zamachu, z nowym wstępem (K8). Presja liczy się od nowa po kompromisie i trwa bez zamachu.
+
+## 6. Ścieżka S — Sanacja
+
+Karty nie muszą ściśle trzymać się historii ani dat, byle przebieg mniej więcej się zgadzał. Zmiany kolejnych premierów obozu Piłsudskiego nie mają znaczenia w grze. Liczy się siła Sanacji i stanowisko PPS, a nie nazwisko premiera.
+
+### Etap 1 — Nowy układ
+
+- **Bilans przewrotu** (strona otwarcia, wszystkie ścieżki):
+  - kto wygrał i ile trwały walki;
+  - ofiary i straty Milicji;
+  - dymisja rządu i prezydenta albo aresztowanie Piłsudskiego;
+  - rozmowy na moście Poniatowskiego.
+  - Liczby pochodzą z przebiegu zamachu w grze. Historyczna liczba ofiar: [TBD].
+- **Rząd obozu Piłsudskiego:** wejść przy dużych atutach (jeden resort) / poprzeć z zewnątrz (historycznie) / opozycja. Historycznie premierem jest Bartel **[F]**.
+- **Wybór prezydenta** (obecna karta): zgłosić Piłsudskiego, żeby mu się przypodobać — zawsze odmawia **[F]** — albo własnego kandydata. W drugim głosowaniu Mościcki, kandydat prawicy albo nasz.
+- **Nowela konstytucji:** poprzeć całość / tylko prawo rozwiązania Sejmu, bez dekretów (historycznie) / odrzucić całość. Rozpatruje też postulaty PPS z debaty konstytucyjnej 1925, które czekały na rozdział II. Nowela wzmacnia władzę wykonawczą we wszystkich ścieżkach.
+- **Stosunek do rządów Piłsudskiego** — jedna karta partii mniej więcej co pół roku. Zastępuje kartę linii wobec Piłsudskiego, kartę Rady Naczelnej i rozmowę w Belwederze.
+  - Opcje: kredyt zaufania / poparcie za warunki (wolność prasy, szacunek dla Sejmu, polityka społeczna, koniec czystek w administracji) / opozycja.
+  - Gdy Sanacja nas potrzebuje, karta niesie ofertę Piłsudskiego: resorty za kredyt zaufania albo uzgodnione ustępstwa za warunki.
+  - Historycznie: w PPS jedni chcieli dać Piłsudskiemu kredyt zaufania, inni widzieli w Sanacji zagrożenie dla demokracji. CKW przeszedł do opozycji w XI 1926, Rada Naczelna w XII 1926 nazwała ją opozycją dla przebudowy gabinetu, a w VI 1929 Daszyński spotkał się z Piłsudskim **[F]**.
+- **Dekret prasowy** — gdy Sanacja czuje się pewnie, jeden ze sprawdzianów naszej uległości:
+  - przeciwdziałać: wolność prasy i autorytet Sejmu rosną, PPS przechodzi do opozycji, relacje z Sanacją się pogarszają, sprzeciw piłsudczyków rośnie;
+  - wstrzymać się: dekret zapewne uchylą inne partie, a PPS zachowuje relacje z Piłsudskim, ale traci wiarygodność demokratyczną i poparcie inteligencji;
+  - poprzeć: piłsudczycy i relacje z Sanacją rosną, mocno rośnie sprzeciw Centrum i Lewicy, możliwy jest wcześniejszy rozłam, a przepisy mogą później uderzyć w „Robotnika”.
+  - Historycznie dwa dekrety: XI 1926 i V 1927; drugi Sejm uchylił w IX 1927, a rząd ogłosił to dopiero w 1930 **[F]**.
+- **Obejście wotum nieufności** — gdy Sejm odwoła rząd, a prezydent powoła go ponownie (historycznie IX 1926 **[F]**):
+  - potępić: autorytet Sejmu i poparcie dla demokracji rosną, relacje z Sanacją się pogarszają, Centrum i Lewica są zadowolone, piłsudczycy nie;
+  - tolerować za ustępstwa: PPS żąda polityki społecznej, wolności prasy albo końca czystek, ma dobre relacje z Sanacją, ale ryzykuje złamane obietnice;
+  - uznać za legalne: relacje z Piłsudskim i piłsudczycy rosną, autorytet Sejmu spada, sprzeciw Centrum i Lewicy rośnie.
+- **Krytyka parlamentu** (obecna karta, wraca kilka razy): wywiady i artykuły Piłsudskiego, w tym groźba „rozpędzenia” Sejmu **[F]**.
+- **Ziemiaństwo i Kościół:** Sanacja zabiega o ich poparcie. Potępić / przemilczeć / uznać za sprawę państwa. Historycznie Nieśwież (X 1926) i Dzików (IX 1927) **[F]**; zabiegi o Kościół [TBD].
+- **Hromada:** bronić immunitetu i legalności (historycznie) / bronić Hromady / milczeć **[F]**.
+- **Organizacje wobec Sanacji:** czy nasze organizacje, na przykład związki, mają współpracować z sanacyjnymi. Współpracować / tylko w sprawach pracy / odmówić. Sanacja próbuje przejmować organizacje PPS i zwalcza jej wpływy w administracji.
+- **Nasz człowiek w rządzie:** gdy PPS zostaje poza rządem, Piłsudski zaprasza piłsudczyka z naszego CKW. Zgoda / zawieszenie / wykluczenie. Historycznie Moraczewski: minister od X 1926, zawieszony, wykluczony w 1927 **[F]**.
+- **Naciskać na wcześniejsze wybory:** przy silnej PPS i słabej Sanacji. Wtedy możliwa jest wspólna lista z Piłsudskim zamiast BBWR **[A]**. Historycznie Sanacja nie chciała wcześniejszych wyborów, bo MSW szacowało jej wynik na około 21 z 365 mandatów **[F]**.
+- **OWP:** sama wiadomość. Prawica na krótko się wzmacnia **[F]**.
+- **Inwestycje** — Gdynia, Mościce, magistrala węglowa: karty resortów, gdy PPS ma Roboty Publiczne albo Przemysł. W przeciwnym razie tylko wiadomości **[F]**.
+
+### Etap 2 — Nowy Sejm
+
+- **Lista wyborcza:** własna (historycznie) / z Wyzwoleniem / z NPR / warunkowy wczesny Centrolew (mało prawdopodobny) / z KPP (rzadko) / oferta BBWR, gdy jesteśmy blisko obozu. Każda opcja ma swoje następstwa.
+- **Wybory z BBWR.** Zwycięstwo BBWR umacnia Sanację, a prawica traci. Wysoka porażka BBWR prowadzi do próby podważenia wyniku **[A]**. Historycznie III 1928: BBWR pierwszy, PPS druga **[F]**.
+- **Marszałek Sejmu** (obecna karta):
+  - Daszyński: otwarta próba zjednoczenia opozycji; zwycięstwo podnosi autorytet Sejmu i prestiż PPS i ułatwia Centrolew, ale pogarsza relacje z Sanacją i zwiększa ryzyko represji;
+  - wycofać Daszyńskiego i poprzeć kandydata Sanacji: lepsze stosunki z Sanacją, ale duży sprzeciw Centrum i Lewicy, mniejsza wiarygodność i słabszy przyszły Centrolew;
+  - neutralny Rataj: łatwiej o głosy Piasta i części prawicy, umiarkowanie większa niezależność Sejmu, ale mniejszy prestiż PPS.
+  - Historycznie Daszyński wygrał z Bartlem 206 do 141 **[F]**.
+- **Kongres Międzynarodówki:** dyktatura, ale nie faszyzm (historycznie) / nazwać rządy faszyzmem / bronić rządu przed zarzutami **[F, A]**.
+- **Sprawa nadużyć rządu:** obecna komisja śledcza, z parlamentaryzmem, plus nowy krok — Trybunał Stanu. Zeznanie Piłsudskiego uderza w autorytet Sejmu. Historycznie sprawa Czechowicza, 1929 **[F]**.
+- **Rząd twardej ręki** (pułkownicy): gdy siła Sanacji rośnie. Przy militaryzmie i dobrej relacji z Piłsudskim pojawia się oferta resortu.
+- **Centrolew, krok 1.**
+- **Rozłam piłsudczyków** — z mechaniki, nie z kalendarza.
+
+W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt Sanacji z Sejmem i lewicą. Piłsudski zakłada, że lewica jest wciąż jego zapleczem. Gdy PPS jest w rządzie, w wydarzeniach ataku na Sejm może łagodzić albo iść z Piłsudskim.
+
+### Etap 3 — Próba sił
+
+- **Nacisk na Sejm** — jedno wydarzenie w wariantach: zbrojni oficerowie w Sejmie albo sesja zamknięta bez posiedzeń.
+  - Z naszym marszałkiem: „nie otworzę obrad pod szablami” albo otworzyć.
+  - Bez niego: odpowiada klub.
+  - Opcje: bronić Sejmu / szukać ugody / przenieść walkę na ulicę.
+  - Gdy PPS jest w rządzie: łagodzić albo iść z Piłsudskim.
+  - Historycznie 31 X 1929 i V–VI 1930 **[F]**.
+- **Wotum nieufności** (obecna karta parlamentu) — okazjonalnie, gdy opozycja się konsoliduje. PPS może też poprzeć łagodniejszy gabinet Sanacji przeciw twardszemu.
+- **Centrolew, krok 2.**
+- **Rozwiązanie Sejmu i aresztowania** — jedno wydarzenie: protest i wspólna lista (historycznie) / strajk generalny / opór zbrojny.
+  - Opór zbrojny (K6 A) jest rzadki i wymaga silnej AS i partnerów.
+  - Porażka oznacza rozbitą AS, uwięzionych przywódców, zawieszoną prasę i spadek członkostwa, ale PPS zostaje legalna.
+  - Aresztowania uderzają w organizacje, prasę, środki partii i frakcje (doradców nie ma).
+  - Historycznie IX 1930 **[F]**.
+- **Wybory kończące rozdział** — z represjami i nadużyciami, na które PPS odpowiada:
+  - PPS z wpływem na rząd i silna może je odsunąć;
+  - PPS blisko BBWR może startować ze wspólnej listy, a słaba z ich listy;
+  - przychylność wobec BBWR budzi niechęć Lewicy, a jeszcze większą partyjnego Centrum.
+  - Historycznie XI 1930: wielkie zwycięstwo BBWR **[F]**.
+
+## 7. Ścieżka L — legalny rząd
+
+- **Bilans przewrotu** i **los Piłsudskiego:** żądać amnestii / żądać procesu / milczeć. Piłsudczycy buntują się przez mechanikę rozłamu.
+- **Zwycięzca spłaca dług:**
+  - warunki zapisane w zamachu;
+  - albo, gdy PPS rozstrzygnęła walkę bez warunków, oferta zależna od celu PPS i jej siły: miejsce w rządzie, rząd fachowców z naszym poparciem, ustępstwa konstytucyjne albo przegłosowanie naszych ustaw.
+  - Gdy PPS była w zaatakowanym rządzie, zwycięstwo ją wzmacnia.
+  - Gdy PPS broniła rządu, a w nim nie była, może dostać ofertę ponadpartyjnego rządu kryzysowego do wyborów. Nie musi wchodzić.
+- **Represje wobec PPS,** jeśli poparła Piłsudskiego: ograniczenia prasy i Milicji.
+- **Nowela rządu** wzmacniająca władzę wykonawczą: głosowanie razem z naszymi postulatami (mechanizm z 1.44).
+- **Wybory** — koniec kadencji, około początku 1928. O wyniku PPS decydują:
+  - reformy w mocy;
+  - dojrzałe organizacje (Towarzystwo Uniwersytetu Robotniczego, spółdzielnie, związki);
+  - wiarygodność i kampania;
+  - dobre czasy pomagają rządowi.
+- **Rząd po wyborach:** prawicy, centrum (chadecja, Piast i PPS) albo lewicy. Parlamentaryzm i reformizm ułatwiają rząd centrum, ale go nie warunkują. Pod rządami prawicy PPS może zacieśniać współpracę z lewicą, także z komunistami, co przyda się w kryzysie rozdziału III.
+- **Kurs prawicy** — 3–4 wydarzenia oparte na rzeczywistych projektach prawicy z lat 20. (K7) **[A, TBD]**, na przykład numerus clausus na uczelniach, polonizacja szkół na Kresach albo pacyfikacje wsi. PPS odpowiada:
+  - w Sejmie (łatwiej z parlamentaryzmem);
+  - na ulicy;
+  - sojuszem z mniejszościami (federalizm) albo z ludowcami (sojusz robotniczo-włościański).
+- **Amnestia zamachowców:** gdy PPS jest w rządzie, to karta rządu; gdy nie jest, głosowanie w Sejmie. Po amnestii Piłsudski może wrócić do gry na fali osobistej popularności.
+- **Wybory prezydenta** (XII 1929, koniec siedmioletniej kadencji Wojciechowskiego): kandydat prawicy, centrum i nasz.
+- **Komisja śledcza** w sprawie nadużyć rządu prawicy (z parlamentaryzmem).
+- **Wielki kryzys** — pierwsza reakcja na obecnej karcie cięć.
+- **Represje wobec opozycji w 1930,** zależnie od tego, kto rządzi.
+
+## 8. Ścieżka C — Piłsudski w cieniu
+
+- **Start:** przy kompromisie bilans i warunki ugody, bez zamachu bilans rozdziału I.
+- **Ultimatum Piłsudskiego** (wraca z presji zamachowej): ustąpić / odrzucić / pośredniczyć. PPS może balansować między Piłsudskim a rządem. Uległość wobec Piłsudskiego może pomóc w wejściu do rządu.
+- **Szybkie wybory** (tylko przy kompromisie): Piłsudski tworzy listę. Jeśli PPS do niej nie dołączy, piłsudczycy odchodzą.
+- **Zdecydowany wynik wyborów prowadzi do innej ścieżki:**
+  - lista Piłsudskiego wygrywa, więc gra toczy się jak w ścieżce S;
+  - prawica wygrywa, więc gra toczy się jak w ścieżce L.
+- **Chaotyczne rządy** przez rok lub dwa: częste zmiany gabinetów wzmacniają skrajności i Piłsudskiego.
+- **Drugi zamach:** żołnierze w Sejmie, rozwiązanie sesji i aresztowania polityków prawicy. PPS staje z Piłsudskim, z Sejmem, pozostaje neutralna albo pośredniczy. To może być moment, w którym PPS zdobędzie władzę albo wejdzie do rządu.
+  - Wygrana Piłsudskiego: dalej jak w ścieżce S, a pomoc PPS daje jej dużo.
+  - Przegrana: dalej jak w ścieżce L, a Piłsudski trafia do więzienia i znika z gry.
+  - Brak zamachu (rzadko): długie rządy bezpartyjne przy prezydencie, kolejne przedterminowe wybory i powolny wzrost skrajnej prawicy, skrajnej lewicy i separatystów.
+- **Wybory prezydenta** (XII 1929): kandydat bezpartyjny, Piłsudskiego albo prawicy.
+
+## 9. Wspólne dla wszystkich ścieżek
+
+- **1 Maja** — karta partii co roku w kwietniu: z komunistami / osobno / osobno pod osłoną Milicji, z ryzykiem starć. Rośnie konkurencja komunistów wśród robotników. Historycznie 1 V 1928 w Warszawie **[F]**.
+- **Akcje OUN i pacyfikacja (1930):** sprawcą jest ten, kto rządzi. Potępić metody / interpelacja i komisja / milczeć. Historycznie IX–XI 1930 **[F]**.
+- **Wielki kryzys:** początek jest ważną cezurą. W rozdziale II nie dochodzi jeszcze do szczytu, ale w 1930 zaczyna doskwierać **[F]**.
+- **Hromada** (ścieżki S i L) — jak w rozdziale 6.
+
+## 10. Odłożone
+
+- **Zamach Obozu Wielkiej Polski,** gdy BBWR jest słaby i lewicujący **[A]**. Wymaga przerobienia silnika zamachu na innego napastnika, więc wchodzi jako ostatni albo w rozdziale III.
+
+## 11. Decyzje (29 listopada 2026)
+
+| Nr | Decyzja |
+|---|---|
+| K1 | A — trzy ścieżki S, L, C; kompromis i brak zamachu razem, z delikatnymi różnicami (rozdział 4) |
+| K2 | A — siła Sanacji i atuty PPS liczone z istniejących wartości, ukryte przed graczem |
+| K3 | A — BBWR jako nowa partia w Sejmie i w wyborach |
+| K4 | A — precedensy obniżają demokrację i autorytet Sejmu; ich lista nie musi być widoczna |
+| K5 | A, ale mniej kroków — Centrolew w dwóch krokach |
+| K6 | A — opór zbrojny w 1930 rzadki; porażka bez delegalizacji partii |
+| K7 | A — kurs prawicy w ścieżce L z rzeczywistych projektów, po sprawdzeniu źródeł |
+| K8 | A ze zmianą — drugi zamach na obecnym silniku, presja liczona od nowa (na przykład od połowy) |
+| K9 | A — punkty charakterystyk za udział w zamachu, jak w notatkach |
+| K10 | A — kolejność: najpierw ścieżka S, potem L, potem C |
+
+Ustalenia dodatkowe:
+- koniec rozdziału I najpóźniej 31 XII 1926;
+- etapy wyznaczone przez wydarzenia;
+- mniej zapisanych wydarzeń i przybliżone daty;
+- nacisk na wcześniejsze wybory już w etapie 1;
+- rozłam z mechaniki;
+- jedna karta stosunku do rządów Piłsudskiego;
+- prostszy ciąg 1929–1930;
+- bez nowego celu rozdziału;
+- wybory 1930 domyślne, ale ruchome.
+
+## 12. Kolejność wdrożenia
+
+| Wersja | Zawartość |
+|---|---|
+| 1.49 | Fundament: koniec rozdziału I najpóźniej 31 XII 1926 (z przeniesieniem reguł 1.40 o ostatnim terminie zamachu do ścieżki C), start rozdziału II w trzech ścieżkach, bilans przewrotu, ukryte siła Sanacji i atuty PPS, punkty charakterystyk, warunek końca rozdziału II |
+| 1.50 | Ścieżka S, etap 1 |
+| 1.51 | BBWR, wybory, marszałek |
+| 1.52 | Ścieżka S, etap 2 |
+| 1.53 | Ścieżka S, etap 3 i bilans rozdziału II |
+| 1.54 | Ścieżka L |
+| 1.55 | Ścieżka C z drugim zamachem |
+| 1.56 | Strojenie i pomiary przypadków gracza |
+
+## 13. Fakty historyczne sprawdzone 29 listopada 2026
+
+To robocza lista ze źródłami. Przed użyciem faktu w karcie wpisujemy go do [HISTORICAL_SOURCES.md](../HISTORICAL_SOURCES.md).
+
+Oznaczenia źródeł:
+- [S] praca naukowa;
+- [P] źródło z epoki albo Dziennik Ustaw;
+- [E] instytucja;
+- [J] publicystyka;
+- [W] Wikipedia, tylko jako wskazówka.
+
+### 1926–1927
+
+- **Gabinety po zamachu:**
+  - Bartel I: 15 V – 4 VI 1926; Bartel II: 8 VI – 24 IX; Bartel III: 27–30 IX;
+  - Piłsudski premierem od 2 X 1926;
+  - PPS popierała Bartla z zewnątrz, ale w VII–VIII 1926 głosowała przeciw kluczowym projektom rządu.
+  - Źródła: [E] https://ipn.gov.pl/download/1/26738/KazimierzBartelspistresci.pdf ; https://dzieje.pl/node/92731
+- **Przejście PPS do opozycji:**
+  - Rada Naczelna 17–18 X 1926: „stanowisko rzeczowe”;
+  - CKW 10 XI 1926: opozycja, z powodu stosunku rządu do demokracji parlamentarnej i dekretu prasowego;
+  - Rada Naczelna 19–20 XII 1926: przyjęła to do wiadomości jako opozycję dla przebudowy gabinetu, nie jego obalenia (Ziemięcki za stanowiskiem rzeczowym, Zaremba za ostrzejszą opozycją).
+  - Źródła: [S] K. Piskała, „Przegląd Historyczny” 117 (2026) nr 2, https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2026/06/PH_2026_2_Piskala.pdf ; [P] „Ilustrowana Republika” nr 352, 21 XII 1926, https://bc.wbp.lodz.pl//Content/23206/IlustrowanaRepublika1926Nr352.pdf
+- **Moraczewski:**
+  - minister robót publicznych od 2 X 1926 (rząd Piłsudskiego) do XII 1929;
+  - PPS uznała, że wszedł prywatnie; CKW zawiesiło go po podpisaniu dekretu prasowego z 4 XI 1926;
+  - wykluczony w 1927 (dokładna data tylko w [W]).
+  - Źródło: [S] Gołota, „Dzieje Najnowsze” 1995, https://rcin.org.pl//Content/47620/PDF/WA303_63692_A507-DN-R-27-3_Golota.pdf
+- **Obejście wotum nieufności:**
+  - 24 IX 1926 Sejm uchwalił wniosek chadecji przeciw ministrom Młodzianowskiemu i Sujkowskiemu;
+  - 27 IX Mościcki powołał ten sam gabinet;
+  - 30 IX gabinet upadł w sporze o budżet prowizoryczny.
+  - Jak głosowała PPS: [TBD].
+  - Źródła: https://dzieje.pl/node/92731 ; [P] https://www.jta.org/archive/polish-cabinet-reinstated-by-president-moscicki
+- **Nowela sierpniowa (2 VIII 1926):**
+  - prezydent rozwiązuje Sejm i Senat na wniosek rządu, raz z tego samego powodu;
+  - dekrety z mocą ustawy;
+  - terminy budżetowe;
+  - wotum nieufności nie na posiedzeniu, na którym je zgłoszono.
+  - PPS była za prawem rozwiązania, przeciw dekretom i przeciw ustawie w całości.
+  - Źródła: [P] Dz.U. 1926 nr 78 poz. 442, https://api.sejm.gov.pl/eli/acts/DU/1926/442/text.html ; [S] https://wbc.poznan.pl//Content/158973/PDF/10.%20Problemy%20ustrojowe%20po%20przewrocie%20majowym.pdf
+- **Dekrety prasowe:**
+  - 4 XI 1926, uchylony ustawą 15 XII 1926;
+  - 10 V 1927 (Dz.U. nr 45 poz. 398), uchylony uchwałą Sejmu 19 IX 1927, którą rząd ogłosił dopiero 28 II 1930.
+  - Źródła: [P] https://api.sejm.gov.pl/eli/acts/DU/1926/755/text.html ; https://eli.gov.pl/eli/DU/1930/92/ogl
+- **Piłsudski o Sejmie:**
+  - „sejmokracja” w wywiadzie z 10 V 1926, przed zamachem;
+  - prywatne wypowiedzi z VI 1926.
+  - Źródło: [S] https://www.wbc.poznan.pl//Content/158975/PDF/12.%20Miejsce%20parlamentu%20w%20koncepcji%20pa%C5%84stwa%20J%C3%B3zefa%20Pi%C5%82sudskiego.pdf
+- **Nieśwież i Dzików:**
+  - Nieśwież: koniec X 1926, dzień [TBD];
+  - Dzików: 14–16 IX 1927, z udziałem Sławka.
+  - Źródła: [S] Jabłoński, „Przegląd Historyczny” 1966, https://bazhum.muzhp.pl/media/texts/przeglad-historyczny/1966-tom-57-numer-4/przeglad_historyczny-r1966-t57-n4-s610-633.pdf ; [S] Kasiarz 2020, https://bibliotekanauki.pl/articles/1574150.pdf
+- **OWP:** założony w Poznaniu 4 XII 1926. Rada Naczelna PPS w XII 1926 nazwała go próbą organizowania faszyzmu.
+- **Hromada:**
+  - aresztowania od nocy 14/15 I 1927 (około 800 osób, pięciu posłów), rozwiązanie 21 III 1927;
+  - PPS 26 I 1927 broniła immunitetu i legalności, nie samej Hromady.
+  - Źródła: [S] Szyc 2013, https://journals.umcs.pl/sb/article/download/1068/851 ; [P] „Kurjer Zachodni” 27 I 1927, https://jbc.bj.uj.edu.pl/Content/817702
+- **Komisja Porozumiewawcza Stronnictw Lewicowych dla Obrony Republiki** (PPS, Wyzwolenie, Stronnictwo Chłopskie): 14 XI 1928, nie 1926. Stronnictwo Chłopskie powstało w I 1926.
+  - Źródła: Piskała (wyżej) ; [S] Podgajna 2012, https://czasopisma.uni.lodz.pl/histspol/article/download/21735/21667/50992
+- **Nurty w PPS:**
+  - za Piłsudskim: Moraczewscy, Malinowski, Smulikowski, Praussowa, Jaworowski, Pączek;
+  - krytycznie: Zaremba, Barlicki, Niedziałkowski;
+  - Daszyński rozczarowany od VII 1926.
+- **Sanacja wobec partii:** szacunek MSW z X 1926 — około 21 z 365 mandatów dla obozu Piłsudskiego, stąd brak wcześniejszych wyborów i próby rozbijania partii. W 1927 związki „Praca” oderwały się od NPR. Czystki w administracji i przejmowanie organizacji PPS w latach 1926–1927: [TBD].
+- **Koniec Sejmu:** rozwiązany 28 XI 1927 z upływem kadencji; wybory 4 III 1928 (Sejm) i 11 III (Senat).
+- **Gospodarka:**
+  - strajk górników brytyjskich zwiększył popyt na polski węgiel;
+  - pożyczka stabilizacyjna podpisana 13 X 1927 (62 mln dolarów i 2 mln funtów);
+  - bezrobocie zarejestrowane: około 364 tys. w II 1926, około 117 tys. w IX 1927.
+  - Źródła: [S] Allen, NBP Working Paper 328, https://static.nbp.pl/publikacje/materialy-i-studia/328_en.pdf ; [S] Drozdowski 1961, https://rcin.org.pl/ihpan//Content/44655/PDF/WA303_59848_A288-4-1961-NDP14-39_Drozdowski.pdf
+- **Inwestycje:**
+  - Gdynia: ustawa z 23 IX 1922, nowa umowa w X 1926;
+  - Mościce: budowa od 5 V 1927, otwarcie 18 I 1930;
+  - magistrala węglowa: pierwszy odcinek dla ruchu towarowego od 8 XI 1926.
+  - Źródło: [S] Lichwała, https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-article-BPP2-0020-0006/c/Lichwala_pol.pdf
+- **Dekrety społeczne:** inspekcja pracy 14 VII 1927 (Dz.U. nr 67 poz. 590); ubezpieczenie pracowników umysłowych 24 XI 1927 (Dz.U. nr 106 poz. 911). Stanowisko PPS: [TBD].
+
+### 1928–1930
+
+- **BBWR i wybory 1928:**
+  - deklaracja BBWR 19 I 1928, na czele Sławek;
+  - wybory 4 III 1928: BBWR około 21% i 122 mandaty z własnej listy; PPS około 13% i 64 mandaty, druga siła;
+  - nadużycia: nacisk na urzędników, unieważnione listy, 8 mln zł z funduszu premiera na kampanię BBWR.
+  - Źródła: https://dzieje.pl/node/145521 ; [W] https://en.wikipedia.org/wiki/1928_Polish_parliamentary_election
+- **Marszałek 27 III 1928:**
+  - Daszyński wygrał z Bartlem 206 do 141;
+  - komuniści przerwali otwarcie Sejmu okrzykami;
+  - wyjście Piłsudskiego z sali nie jest potwierdzone.
+  - Źródła: [E] T. Panfil, IPN, https://przystanekhistoria.pl/pa2/tematy/sanacja/57651,Obronca-demokracji.html ; https://dzieje.pl/node/2918
+- **Rozłam PPS:**
+  - 17–18 X 1928 OKR warszawski Jaworowskiego ogłosił PPS – dawną Frakcję Rewolucyjną;
+  - z klubu odeszło 9 posłów; Moraczewski nie był wśród nich;
+  - 30 X 1928 oderwała się centrala związkowa frakcji;
+  - w 1930 frakcja nie zdobyła mandatu.
+  - Źródło: [S] Nartonowicz-Kot, „Folia Historica” 60 (1997), https://czasopisma.uni.lodz.pl/historica/article/download/22312/22456/52358
+- **1 Maja 1928 w Warszawie:**
+  - starcia bojówek PPS i komunistów: 2 zabitych, około 200 rannych;
+  - po 1926 PPS wykluczała wspólne pochody;
+  - w 1928 KPP nazwała PPS „socjalfaszystami”.
+  - Źródła: [E] K. Sacewicz, IPN, https://ipn.gov.pl/pl/aktualnosci/39881,Karol-Sacewicz-Od-walki-na-slowa-do-walk-ulicznych-Krwawe-obchody-czyli-jak-PPS-.html ; https://przystanekhistoria.pl/pa2/tematy/komunizm/64365,Antykomunizm-socjalistow.html
+- **Międzynarodówka:**
+  - uchwały nazywającej Polskę państwem faszystowskim nie znaleziono;
+  - Niedziałkowski odrzucał to określenie w II 1927;
+  - kongres w Brukseli (VIII 1928) wezwał PPS do współpracy z socjalistami mniejszości, w tym z Bundem.
+  - Źródła: [P] JTA 28 VIII 1928, https://www.jta.org/archive/j-d-b-news-letter-192 ; Piskała (wyżej)
+- **Piłsudski o Sejmie:**
+  - groźba „rozpędzenia” Sejmu wobec posłów BBWR, 13 III 1928;
+  - wywiad w „Głosie Prawdy” latem 1928;
+  - „Dno oka” w „Głosie Prawdy”, 7 IV 1929;
+  - słowo „robactwo” ma tylko jedno źródło.
+  - Źródła: https://dzieje.pl/node/2918 ; [J] T. Nałęcz, https://www.wprost.pl/4804
+- **Sprawa Czechowicza:**
+  - wniosek PPS, Stronnictwa Chłopskiego i Wyzwolenia 12 II 1929;
+  - postawienie w stan oskarżenia 20 III 1929 (240 do 126);
+  - rozprawa 26–29 VI 1929 z zeznaniem Piłsudskiego atakującym Sejm;
+  - postępowanie zawieszone.
+  - Źródło: https://dzieje.pl/node/105780
+- **Gabinety:**
+  - Bartel IV: VI 1928 – IV 1929;
+  - Świtalski („pułkownicy”): IV – XII 1929, obalony wotum nieufności 6 XII 1929;
+  - Bartel V: XII 1929 – III 1930, upadł po wniosku PPS przeciw ministrowi Prystorowi;
+  - Sławek: III – VIII 1930;
+  - Piłsudski: VIII – XII 1930.
+  - Źródła: [S] T. Sumara, „Humanities and Cultural Studies” 4 (2023) nr 2, https://journals.anstar.edu.pl/index.php/hcs/article/download/518/590/2531 ; https://dzieje.pl/node/2989
+- **31 X 1929:**
+  - zbrojni oficerowie w Sejmie;
+  - Daszyński: „Pod szablami i rewolwerami nie otworzę posiedzenia!”;
+  - posiedzenie odłożone do 5 XII.
+  - Źródło: Panfil (wyżej)
+- **Centrolew:**
+  - porozumienie 14 IX 1929: PPS, Stronnictwo Chłopskie, Wyzwolenie, chadecja, NPR, Piast;
+  - program obrony demokracji parlamentarnej;
+  - Kongres Obrony Prawa i Wolności Ludu w Krakowie 29 VI 1930: uchwała o walce o usunięcie dyktatury;
+  - chadecja nie poszła na listę w 1930.
+  - Źródła: Sumara (wyżej) ; https://dzieje.pl/node/114340
+- **Sesja bez posiedzeń:** otwarta 23 V 1930, tego samego dnia odroczona, zamknięta 30 VI 1930. Sejm i Senat rozwiązane 30 VIII 1930.
+- **Brześć:**
+  - aresztowania w nocy 9/10 IX 1930;
+  - z PPS: Barlicki, Lieberman, Ciołkosz, Pragier, Dubois, Mastek;
+  - także Witos, Kiernik i inni;
+  - Korfanty 26 IX.
+  - Źródło: https://dzieje.pl/node/159857
+- **Wybory 16 XI 1930:**
+  - BBWR 46,7% ważnych głosów i 249 mandatów;
+  - Centrolew 17,4% i 79 mandatów;
+  - unieważnione listy i naciski.
+  - Źródło: [S] rozdział „Rozbicie opozycji i «zwycięstwo» wyborcze BBWR w 1930 roku”, WBC Poznań, autor nieustalony, https://www.wbc.poznan.pl//Content/158974/PDF/11.%20Rozbicie%20opozycji%20i%20_zwyci%C4%99stwo_%20wyborcze%20BBWR%20w%201930%20roku.pdf — część liczb do potwierdzenia.
+- **Pacyfikacja Małopolski Wschodniej:**
+  - 16 IX – 30 XI 1930, po sabotażach UWO/OUN;
+  - „Robotnik” krytykował metody wobec cywilów.
+  - Źródło: [S] R. Wysocki, „Res Historica” 52 (2021), https://journals.umcs.pl/rh/article/download/12915/9489
+- **Wielki kryzys:**
+  - produkcja przemysłowa (1929 = 100): 82 w 1930;
+  - ceny rolne spadały od 1929/1930;
+  - bezrobocie zarejestrowane: około 98 tys. w VIII 1928, około 194 tys. w VIII 1930.
+  - Źródło: [S] U. Zagóra-Jonszta, „Optimum” 2021 nr 1, https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/10508/1/Optimum_1_2021_U_Zagora_Jonszta_Wielki_kryzys_gospodarczy.pdf
+- **Związki prosanacyjne:**
+  - centrala frakcji (około 49 tys. członków) od X 1928;
+  - Generalna Federacja Pracy od IX 1928.
+  - Źródło: [S] G. Zackiewicz, „Dzieje Najnowsze” 39 (2007) nr 1, https://rcin.org.pl//Content/46404/PDF/WA303_62500_A507-DN-R-39-1_Zackiewicz.pdf
+
+## 14. Pytania badawcze — TBD — historical research required
+
+- Liczba ofiar i czas walk w maju 1926, do strony „Bilans przewrotu”.
+- Jak głosowała PPS 24 IX 1926 nad wnioskiem przeciw Młodzianowskiemu i Sujkowskiemu.
+- Dokładny dzień spotkania w Nieświeżu. Zabiegi Sanacji o Kościół.
+- Czystki w administracji i próby przejmowania organizacji PPS w latach 1926–1927.
+- Stanowisko PPS wobec dekretów społecznych z 1927.
+- Polityka PPS wobec 1 Maja w latach 1929–1930 i konkretne oferty jednolitego frontu od KPP.
+- Treść propozycji z rozmowy Daszyńskiego z Piłsudskim 24 VI 1929 (jedno źródło).
+- Formalna uchwała PPS o pacyfikacji 1930.
+- Rzeczywiste projekty prawicy z lat 20. do ścieżki L, na przykład numerus clausus — źródła przed napisaniem kart.
+- Liczby z rozdziału WBC Poznań o wyborach 1930 (autor nieustalony).

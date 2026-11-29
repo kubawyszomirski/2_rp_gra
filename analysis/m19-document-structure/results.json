@@ -5,7 +5,7 @@
     "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2013f831be0f433a472573cfa9cc2cfe0fcbbde1a1152a23d368c2ffbcc6e36",
     "docs/POLISH_MECHANICS_AUDIT.md": "ef907eb998b4093f7f42004b879660f65da3d24166d903cedad4ecf25791d27a",
     "HISTORICAL_SOURCES.md": "67ee605383198330c90c39f3e2e89278376d4c8692bc6b6bfb35ce45a300db42",
-    "PLAN.md": "73d1b79c8e5652831cadffc8d38409fa8da98cbbf4fc2221518cd8923011c888",
+    "PLAN.md": "f08687afe8b16d47bf1af273a9702f065a79f48edeeecf012a39ac5f4639bab9",
     "MECHANICS_MAP.md": "ab4f22f6257bde13b2d216a27665c9bb6f958adda42abea8f751bd700fc8d825",
     "STATE_VARIABLES.md": "06f2837b077b5a88be0de4d49bae85ff15a7afcd10689c69af65fe117e06ecbe",
     "TRANSITION_MATRIX.md": "5479a167c57123ac3460f1038acc10d3b571b89e6f2a783752dbb32bc1534237"
@@ -26,7 +26,7 @@
     "registers": {
       "PLAN.md": {
         "areas": 18,
-        "archiveStartsAtLine": 152
+        "archiveStartsAtLine": 153
       },
       "MECHANICS_MAP.md": {
         "areas": 18,
@@ -43,7 +43,7 @@
     }
   },
   "links": {
-    "fileLinks": 420,
+    "fileLinks": 422,
     "missingFiles": 0,
     "anchorLinks": 201,
     "anchorLinksIntoM19Docs": 117,
