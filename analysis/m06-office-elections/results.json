@@ -1,9 +1,9 @@
 {
   "scope": "M06: office-election finals always resolve (more candidate votes; tie by the approved 50/50 lot), guaranteed quorum and candidacies, safety net with a retry next month (technical 7.1, 7.3, 7.5, 4.5). Unit checks; M02 scripts the 1922 offices.",
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "2e4f0ddde1e84a14de8526aae8be9b8d871512fe628f9128bed0746398eac4ac",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "8f216e259a3cf55cec04bab5e9408945dfc3f3b63e37d7f1f66aab922b64a599",
-    "docs/POLISH_MECHANICS_AUDIT.md": "ac854cef3e49701030bda4cc60e75a0927fae2239b59f72aee86ad88d0c597b0",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "370dfd198a2a2be71a5a726a76b5fa374b61ab261ceeeeee8d7570f21353e00d",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "40cd7085a7d325509b6c7244f6dbaf226b5608eb8360355e7f1b4b5666b4fcc9",
+    "docs/POLISH_MECHANICS_AUDIT.md": "957a900789c9b0487c78716cbfde4062b3413ee401bfb96d1c1acf2c537d3543",
     "analysis/m02-robustness/engine.cjs": "e0b544d65a4381ed7698f3f649fd54e41714a3a1027852a7ea455d0ad49b43cd"
   },
   "cases": {

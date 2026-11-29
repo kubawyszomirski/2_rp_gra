@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_sanacja_confidence.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Same Cabinet Again": "title: Ten sam rząd jeszcze raz",
+  "subtitle: The Sejm dismisses the cabinet, and the President appoints it again.": "subtitle: Sejm odwołuje rząd, a prezydent powołuje go ponownie.",
+  "= The Same Cabinet Again": "= Ten sam rząd jeszcze raz",
+  "The Sejm has passed a vote of no confidence in two ministers, and the whole cabinet has resigned. The President has appointed the same cabinet again, with the same ministers.": "Sejm uchwalił wotum nieufności wobec dwóch ministrów i cały rząd podał się do dymisji. Prezydent powołał jednak ten sam rząd jeszcze raz, z tymi samymi ministrami.",
+  "title: Condemn going round the vote": "title: Potęp obejście wotum nieufności",
+  "subtitle: The authority of the Sejm grows, the Centre and the Left are pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).": "subtitle: Autorytet Sejmu rośnie, Centrum i Lewica są zadowolone (−2), ale relacja z Piłsudskim spada (−5), a piłsudczycy są niezadowoleni (+6).",
+  "title: Tolerate the cabinet for a concession": "title: Toleruj rząd w zamian za ustępstwo",
+  "subtitle: PPS demands the end of the purges in the administration; good relations with the camp (+2), but the promise may be broken.": "subtitle: PPS żąda końca czystek w administracji; dobre stosunki z obozem rządowym (+2), ale obietnica może zostać złamana.",
+  "title: Recognise the decision of the President as lawful": "title: Uznaj decyzję prezydenta za legalną",
+  "subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the dissent of the Centre and the Left rises (+4).": "subtitle: Relacja z Piłsudskim rośnie (+4), a piłsudczycy są zadowoleni (−4), ale sprzeciw Centrum i Lewicy rośnie (+4).",
+  "[+ pl_c2_c_result +]": "[+ pl_c2_c_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

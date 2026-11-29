@@ -1,0 +1,49 @@
+title: The Same Cabinet Again
+subtitle: The Sejm dismisses the cabinet, and the President appoints it again.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaConfidenceDue(Q) !}
+on-arrival: {!
+// Z — 1.50: the reappointment of a dismissed cabinet, about IX 1926, a precedent (PolishSecurity.sanacjaConfidenceChoose; the user's table).
+!}
+
+= The Same Cabinet Again
+
+The Sejm has passed a vote of no confidence in two ministers, and the whole cabinet has resigned. The President has appointed the same cabinet again, with the same ministers.
+
+- @condemn
+- @tolerate
+- @legal
+
+@condemn
+title: Condemn going round the vote
+subtitle: The authority of the Sejm grows, the Centre and the Left are pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+on-arrival: {!
+PolishSecurity.sanacjaConfidenceChoose(Q, 'condemn');
+!}
+go-to: result
+
+@tolerate
+title: Tolerate the cabinet for a concession
+subtitle: PPS demands the end of the purges in the administration; good relations with the camp (+2), but the promise may be broken.
+on-arrival: {!
+PolishSecurity.sanacjaConfidenceChoose(Q, 'tolerate');
+!}
+go-to: result
+
+@legal
+title: Recognise the decision of the President as lawful
+subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the dissent of the Centre and the Left rises (+4).
+on-arrival: {!
+PolishSecurity.sanacjaConfidenceChoose(Q, 'legal');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Same Cabinet Again
+
+[+ pl_c2_c_result +]
+
+- @root: Continue.

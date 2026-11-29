@@ -1,0 +1,67 @@
+title: Towards the Rule of Piłsudski
+subtitle: Credit of trust, conditions or opposition to the cabinet of his camp.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaStanceAvailable(Q) !}
+on-arrival: {!
+// Z — 1.50 (decision Q3A of 29 XI 2026): on the path of Sanacja this card replaces the line towards Piłsudski and the card of the relation to
+// the cabinet; it waits six months after each decision, and when Piłsudski needs the votes of PPS it carries his offer of a portfolio.
+PolishSecurity.sanacjaStanceView(Q);
+!}
+
+= Towards the rule of Piłsudski
+
+[+ pl_c2_s_intro +] In the party some want to give him a credit of trust, and others see the camp as a danger to democracy.
+
+- @accept
+- @trust
+- @conditions
+- @opposition
+- @easy_discard
+
+@accept
+title: Take the Ministry of Labour
+subtitle: PPS joins the cabinet and answers for it; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4).
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'accept').available !}
+unavailable-subtitle: [+ pl_c2_s_accept_why +]
+on-arrival: {!
+PolishSecurity.sanacjaStanceChoose(Q, 'accept');
+!}
+go-to: result
+
+@trust
+title: Give the cabinet a credit of trust
+subtitle: PPS backs the cabinet without conditions; the relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−3), but the Left is displeased (+3).
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'trust').available !}
+on-arrival: {!
+PolishSecurity.sanacjaStanceChoose(Q, 'trust');
+!}
+go-to: result
+
+@conditions
+title: Back the cabinet on conditions
+subtitle: PPS demands the freedom of the press and respect for the Sejm; the cabinet accepts them only when it needs our votes.
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'conditions').available !}
+on-arrival: {!
+PolishSecurity.sanacjaStanceChoose(Q, 'conditions');
+!}
+go-to: result
+
+@opposition
+title: [? if pl_c2_s_opposition = 1 : Stay in opposition ?][? if pl_c2_s_opposition = 0 : Go into opposition ?]
+subtitle: [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'opposition').available !}
+on-arrival: {!
+PolishSecurity.sanacjaStanceChoose(Q, 'opposition');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Towards the rule of Piłsudski
+
+[+ pl_c2_s_result +]
+
+- @root: Continue.

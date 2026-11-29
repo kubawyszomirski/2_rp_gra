@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_sanacja_amendment.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Amendment of the Constitution": "title: Nowela konstytucji",
+  "subtitle: The cabinet of the camp of Piłsudski asks the Sejm for stronger powers of the President.": "subtitle: Rząd obozu Piłsudskiego chce od Sejmu silniejszej władzy prezydenta.",
+  "= The Amendment of the Constitution": "= Nowela konstytucji",
+  "The cabinet has brought an amendment of the constitution: the President could dissolve the Sejm and the Senate on a motion of the cabinet and issue decrees with the force of law, and the budget of the cabinet would come into force if the chambers did not pass it in time. The majority of the Sejm is for it; PPS must decide how it votes.": "Rząd wniósł nowelę konstytucji: prezydent mógłby rozwiązać Sejm i Senat na wniosek rządu i wydawać dekrety z mocą ustawy, a budżet rządu wchodziłby w życie, gdyby izby nie uchwaliły go na czas. Większość Sejmu jest za; PPS musi zdecydować, jak głosuje.",
+  "title: Vote for the whole amendment": "title: Głosuj za całą nowelą",
+  "subtitle: The Piłsudczycy are pleased (−3), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Piłsudczycy są zadowoleni (−3), ale sprzeciw Centrum i Lewicy rośnie (+4, +5).",
+  "title: Vote only for the dissolution of the Sejm": "title: Głosuj tylko za rozwiązaniem Sejmu",
+  "subtitle: For the power of the President to dissolve the Sejm, against the decrees; the Piłsudczycy are a little displeased (+2).": "subtitle: Za prawem prezydenta do rozwiązania Sejmu, przeciw dekretom; piłsudczycy są trochę niezadowoleni (+2).",
+  "title: Vote against the amendment": "title: Głosuj przeciw noweli",
+  "subtitle: The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises (+6).": "subtitle: Relacja z Piłsudskim spada (−4), a sprzeciw Piłsudczyków rośnie (+6).",
+  "[+ pl_c2_a_result +]": "[+ pl_c2_a_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

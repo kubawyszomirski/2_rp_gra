@@ -1,0 +1,50 @@
+title: The Press Decree
+subtitle: The cabinet punishes "false news" by a decree of the President.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.pressDecreeDue(Q) !}
+on-arrival: {!
+// Z — 1.50: the press decree, at most twice, when the camp is strong (PolishSecurity.pressDecreeChoose; PL-PRESS-DECREES-1926-27; the user's table).
+PolishSecurity.pressDecreeView(Q);
+!}
+
+= The Press Decree
+
+[+ pl_c2_d_intro +]
+
+- @counter
+- @abstain
+- @support
+
+@counter
+title: Fight the decree
+subtitle: The freedom of the press and the authority of the Sejm grow, but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+on-arrival: {!
+PolishSecurity.pressDecreeChoose(Q, 'counter');
+!}
+go-to: result
+
+@abstain
+title: Abstain
+subtitle: PPS keeps its relations with Piłsudski, but loses its democratic credibility (−3) and the Centre is displeased (+2).
+on-arrival: {!
+PolishSecurity.pressDecreeChoose(Q, 'abstain');
+!}
+go-to: result
+
+@support
+title: Support the decree
+subtitle: The relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises sharply (+6); later the law may be used against "Robotnik".
+on-arrival: {!
+PolishSecurity.pressDecreeChoose(Q, 'support');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Press Decree
+
+[+ pl_c2_d_result +]
+
+- @root: Continue.

@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_press_decree.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Press Decree": "title: Rozporządzenie o prasie",
+  "subtitle: The cabinet punishes \"false news\" by a decree of the President.": "subtitle: Rząd karze „fałszywe wiadomości” rozporządzeniem prezydenta.",
+  "= The Press Decree": "= Rozporządzenie o prasie",
+  "[+ pl_c2_d_intro +]": "[+ pl_c2_d_intro +]",
+  "title: Fight the decree": "title: Przeciwdziałaj rozporządzeniu",
+  "subtitle: The freedom of the press and the authority of the Sejm grow, but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).": "subtitle: Wolność prasy i autorytet Sejmu rosną, ale relacja z Piłsudskim spada (−5), a piłsudczycy są niezadowoleni (+6).",
+  "title: Abstain": "title: Wstrzymaj się od głosu",
+  "subtitle: PPS keeps its relations with Piłsudski, but loses its democratic credibility (−3) and the Centre is displeased (+2).": "subtitle: PPS zachowuje relacje z Piłsudskim, ale traci wiarygodność demokratyczną (−3), a Centrum jest niezadowolone (+2).",
+  "title: Support the decree": "title: Poprzyj rozporządzenie",
+  "subtitle: The relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises sharply (+6); later the law may be used against \"Robotnik\".": "subtitle: Relacja z Piłsudskim rośnie (+4), ale sprzeciw Centrum i Lewicy gwałtownie rośnie (+6); później przepisy mogą zostać użyte przeciw „Robotnikowi”.",
+  "[+ pl_c2_d_result +]": "[+ pl_c2_d_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

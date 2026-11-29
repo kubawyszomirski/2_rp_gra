@@ -1,0 +1,55 @@
+title: Our Organisations and the Camp
+subtitle: Whether our unions work with the organisations of the camp of Piłsudski.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaOrgsAvailable(Q) !}
+on-arrival: {!
+// Z — 1.50: on the path of Sanacja, once a year: cooperation of the unions and other organisations of PPS with those of the camp
+// (PolishSecurity.sanacjaOrgsChoose).
+!}
+
+= Our organisations and the camp
+
+The camp of Piłsudski builds its own organisations and invites our unions to work with them. Cooperation brings the help of the state, but opens our organisations to its influence.
+
+- @cooperate
+- @labour
+- @refuse
+- @easy_discard
+
+@cooperate
+title: Work with the organisations of the camp
+subtitle: Our unions gain members (+2 in each branch) and the relation with Piłsudski improves (+3), but the Left is displeased (+4).
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+on-arrival: {!
+PolishSecurity.sanacjaOrgsChoose(Q, 'cooperate');
+!}
+go-to: result
+
+@labour
+title: Work with them only in matters of work
+subtitle: A cautious middle way; the relation with Piłsudski improves a little (+1).
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+on-arrival: {!
+PolishSecurity.sanacjaOrgsChoose(Q, 'labour');
+!}
+go-to: result
+
+@refuse
+title: Refuse to work with them
+subtitle: The relation with Piłsudski worsens (−3) and the dissent of the Piłsudczycy rises (+6).
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+on-arrival: {!
+PolishSecurity.sanacjaOrgsChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Our organisations and the camp
+
+[+ pl_c2_o_result +]
+
+- @root: Continue.

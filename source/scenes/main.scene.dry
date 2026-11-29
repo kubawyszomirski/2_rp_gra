@@ -1,7 +1,7 @@
 title: Next month
 is-hand: true
 call: polish_opening_state
-go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"
+go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; polish_chapter_two.pause if pl_route = "chapter_two_pause"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"
 on-arrival: {!
 // Save compatibility (technical reference 19.3, Z — 0.40): a save without the current
 // state schema stops here instead of continuing with old state.
@@ -26,6 +26,8 @@ Q.polish_government_actions_available = this._compileChoices(this.game.scenes['m
 Q.pl_election_reminder = PolishGovernment.electionReminder(Q);
 // Z — 1.10 (decision 4A): a change of the army's mood in the month after it.
 Q.pl_army_notice = typeof PolishSecurity !== 'undefined' && PolishSecurity.armyNotice ? PolishSecurity.armyNotice(Q) : '';
+// Z — 1.50: the news of the country on the path of Sanacja.
+Q.pl_country_notice = typeof PolishSecurity !== 'undefined' && PolishSecurity.countryNotice ? PolishSecurity.countryNotice(Q) : '';
 // The Parliament deck (stage 3) opens only when one of its cards can be played.
 Q.polish_parliament_actions_available = this._compileChoices(this.game.scenes['main.parliament'])
     .some(function(choice) { return choice.canChoose && this.game.scenes[choice.id].isCard; }, this);
@@ -47,6 +49,8 @@ max-cards: 6
 [? if pl_achievement_notices : [+ pl_achievement_notices +] ?]
 
 [? if pl_army_notice : **Army:** [+ pl_army_notice +] ?]
+
+[? if pl_country_notice : **Country:** [+ pl_country_notice +] ?]
 
 [? if pl_election_reminder : **Elections approaching.** [+ pl_election_reminder +] [? if sejm_first_election_completed : This election ends the chapter. ?] ?]
 

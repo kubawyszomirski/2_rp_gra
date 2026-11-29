@@ -70,9 +70,12 @@ test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its 
   assert.equal(engine.state.sceneId, 'polish_chapter_two_government');
   dendry.choose(engine, 'polish_chapter_two_government.support');
   assert.equal(S.cabinet.pps_mode, 'external_support');
+  // Z — 1.50: the election of the President, then chapter II month by month.
   dendry.choose(engine, 'polish_chapter_two');
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.wait');
-  assert.match(page(engine), /The rest of the second chapter is in preparation\./);
-  dendry.choose(engine, 'polish_chapter_report');
-  assert.equal(engine.state.sceneId, 'polish_chapter_report');
+  assert.equal(engine.state.sceneId, 'polish_chapter_two_president');
+  dendry.choose(engine, 'polish_chapter_two_president.own');
+  dendry.choose(engine, 'polish_chapter_two_president.sanacja');
+  dendry.choose(engine, 'polish_chapter_two');
+  assert.equal(engine.state.sceneId, 'main');
+  assert.deepEqual([Q.S.chapter.number, Q.S.chapter.status, Q.S.chapter_one.reason], [2, 'active', 'coup']);
 });

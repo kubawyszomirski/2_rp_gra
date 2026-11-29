@@ -814,6 +814,7 @@
   // Z — 1.49 (the user's decision of 29 XI 2026, docs/POLISH_CHAPTER2_OUTLINE.md 2): chapter I ends at the latest with December 1926 —
   // when the clock reaches January 1927 without a coup under way, the chapter ends with its balance and chapter II follows on the path C.
   const CHAPTER_ONE_END = rules.timeOf(1927, 1);
+  const CHAPTER_TWO_PAUSE = rules.timeOf(1927, 11);
   function dateEndpoint(Q) {
     const S = Q.S, C = S.coup;
     const running = !!(C && C.attempt_id !== null && C.attempt_id !== undefined && C.phase !== 'resolved');
@@ -828,6 +829,8 @@
   // before the vote is the boundary of the chapter (stage 7d); the election record stays in the report.
   function endChapterIfDue(Q) {
     const S = Q.S;
+    // Z — 1.50: these ends belong to chapter I; chapter II has its own end (1.53).
+    if (rules.chapterNumber(S) !== 1) return null;
     if (S.chapter.status === 'ended') return S.chapter;
     if (!chapterEnds(Q)) return null;
     const latest = latestElection(Q);
@@ -1037,6 +1040,9 @@
   function route(Q) {
     if (Q.polish_save_incompatible || !Q.S) return 'incompatible';
     if (Q.S.chapter.status === 'ended') return 'report';
+    // Z — 1.50 (decision Q1A of 29 XI 2026): chapter II on the path S is played until the Sejm ends its term in November 1927; the election
+    // and the rest of the chapter come in 1.51.
+    if (rules.chapterNumber(Q.S) === 2 && Q.time >= CHAPTER_TWO_PAUSE) return 'chapter_two_pause';
     if (Q.sejm_election_in_progress) return 'sejm';
     if (Q.polish_presidential_in_progress) return 'presidency';
     if (speakerInProgress(Q.S)) return 'speaker';
@@ -1116,6 +1122,7 @@
     chapterEnds: chapterEnds,
     endChapterIfDue: endChapterIfDue,
     CHAPTER_ONE_END: CHAPTER_ONE_END,
+    CHAPTER_TWO_PAUSE: CHAPTER_TWO_PAUSE,
     dateEndpoint: dateEndpoint,
     buildReport: buildReport,
     route: route,

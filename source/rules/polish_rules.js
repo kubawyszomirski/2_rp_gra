@@ -51,8 +51,9 @@
   const COUP_PHASES = ['dormant', 'political_crisis', 'attempt_declared', 'pps_stance', 'organization_commitment', 'execution_and_transport', 'resolved'];
   // 15.2 (Z — 0.22, M10): the one owner of the authority of the Sejm is its journal; each entry counts for twelve months.
   // Z — 0.56: the silence of PPS after a speech of Piłsudski is recorded in the journal with no weight.
+  // Z — 1.50 (decision K4A): a precedent of going round the Sejm (−4) and a defence of the Sejm by PPS against the camp of Piłsudski (+3).
   const AUTHORITY_WEIGHTS = Object.freeze({law: 4, resolution: 4, failure: -6, gap: -3, breach: -5, stance_defense: 1, stance_criticism: -2,
-    stance_silence: 0});
+    stance_silence: 0, precedent: -4, sejm_defense: 3});
   const AUTHORITY_BASE = 55;
   // 4.4; Z — 0.60 (the user's notes of 7 X 2026): two places for each of the three decks, six in all (until 0.59 three in all).
   const HAND_SIZE = 6;
@@ -123,6 +124,13 @@
     // Z — 0.57: the joint list before a Sejm election is a deadline of the lists (category 4), one instance per election
     // and month; it keeps the scene ID of card 7.7, which it replaces.
     polish_list_agreement: Object.freeze({definition_id: 'parliament.list_agreement', category: 4, keyed_by: 'election_month'}),
+    // Z — 1.50: the events of the first stage of chapter II on the path of Sanacja; the press decree may come twice.
+    polish_event_sanacja_amendment: Object.freeze({definition_id: 'sanacja.amendment', category: 5}),
+    polish_event_sanacja_confidence: Object.freeze({definition_id: 'sanacja.reappointment', category: 5}),
+    polish_event_press_decree: Object.freeze({definition_id: 'sanacja.press_decree', category: 5, keyed_by: 'politics'}),
+    polish_event_sanacja_minister: Object.freeze({definition_id: 'sanacja.minister', category: 5}),
+    polish_event_landowners: Object.freeze({definition_id: 'sanacja.landowners', category: 6}),
+    polish_event_hromada: Object.freeze({definition_id: 'sanacja.hromada', category: 6}),
   });
 
   const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
@@ -526,6 +534,11 @@
   }
 
   // Remaining months of a cooldown: max(0, available_at - time) (4.4).
+  // Z — 1.50: the number of the chapter being played; chapter I has none recorded.
+  function chapterNumber(S) {
+    return (S && S.chapter && S.chapter.number) || 1;
+  }
+
   function cooldownRemaining(Q, scope) {
     const at = Q.S.cooldowns[scope];
     return at === undefined ? 0 : Math.max(0, at - Q.time);
@@ -1218,6 +1231,7 @@
     EVENT_DEFINITIONS: EVENT_DEFINITIONS,
     seedFromRandomState: seedFromRandomState,
     roll: roll,
+    chapterNumber: chapterNumber,
     createFoundationState: createFoundationState,
     validateState: validateState,
     checkSave: checkSave,

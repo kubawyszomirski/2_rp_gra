@@ -2988,16 +2988,20 @@
   const amendmentWaiting = debate => debate.ranking.filter(id => debate.motions[id] && debate.motions[id].status === 'waiting');
   function amendmentDue(Q) {
     const S = Q.S, debate = S ? debateState(S) : null;
-    return !!debate && debate.declared_at !== null && !debate.amendment && Q.time >= AMENDMENT_AT && S.chapter.status !== 'ended' &&
+    // Z — 1.50: in chapter II the amendment of the camp of Piłsudski replaces this event (PolishSecurity).
+    return !!debate && debate.declared_at !== null && !debate.amendment && Q.time >= AMENDMENT_AT && S.chapter.status !== 'ended' && rules.chapterNumber(S) === 1 &&
       !government.formationPending(Q) && amendmentWaiting(debate).length > 0;
   }
   // Once: the decision on each postulate; the ones taken are in force at once, as a law of the amendment without a vote (D2A), each
   // costing the budget 1 unit this month.
-  function amendmentResolve(Q) {
+  // Z — 1.50: the amendment of the camp of Piłsudski in chapter II passes its own rule of the postulates (opts.decide) and needs no due date.
+  function amendmentResolve(Q, opts) {
     const S = Q.S, debate = debateState(S), t = Q.time;
     if (debate && debate.amendment) return debate.amendment;
-    if (!amendmentDue(Q)) throw new Error('amendmentResolve: no amendment is due');
-    const decisions = amendmentWaiting(debate).map(id => amendmentDecide(Q, id));
+    if (!(opts && opts.force) && !amendmentDue(Q)) throw new Error('amendmentResolve: no amendment is due');
+    if (!debate || debate.declared_at === null) return null;
+    const decide = (opts && opts.decide) || amendmentDecide;
+    const decisions = amendmentWaiting(debate).map(id => decide(Q, id));
     for (const d of decisions) {
       const record = debate.motions[d.id];
       record.voted_at = t;
@@ -3343,6 +3347,22 @@
     return government.programmeStance(S, clubId, offer) + pairStanceBonus(S, clubId, bill) >= GOVERNING_CLOSE ? 'yes' : 'no';
   }
 
+  // Z — 1.50: a new chapter: the counts of the whole game stay, each bill may come once more in the chapter, and nothing is pending.
+  function chapterInitiatives(previous) {
+    const old = previous && previous.initiatives;
+    if (!old) return {pending: null, records: {}, dated_next_at: null};
+    const next = JSON.parse(JSON.stringify(old));
+    next.pending = null;
+    next.dated_next_at = null;
+    for (const id of Object.keys(next.records || {})) {
+      const r = next.records[id];
+      r.chapter_shown = false;
+      r.window_from = null;
+      r.window_until = null;
+      r.return_at = null;
+    }
+    return next;
+  }
   function initiativeState(S) {
     if (!S.chapter.initiatives) S.chapter.initiatives = {pending: null, records: {}};
     return S.chapter.initiatives;
@@ -3941,6 +3961,10 @@
     tenants: 'polish_bill_tenants', old_age: 'polish_bill_old_age', army_oversight: 'polish_bill_army_oversight', secular_school: 'polish_bill_secular_school',
     autonomy: 'polish_bill_autonomy', land_reform: 'polish_bill_land_reform'});
   const BILL_WINDOW = 3;
+  // Z — 1.50 (Q4B): the bills whose moment is only a date; in a later chapter they come one at a time, the first about three months after
+  // the chapter starts, then every four months (P).
+  const BILL_DATED = Object.freeze(['old_age', 'tenants', 'workers_housing', 'secular_school', 'land_reform', 'autonomy']);
+  const BILL_DATED_FIRST = 3, BILL_DATED_GAP = 4;
   const BILL_SHOWINGS = 2;
   const BILL_MOMENTS = Object.freeze({
     // The May Day resolution of PPS of 1924 demanded the protection of the unemployed (HISTORICAL_SOURCES.md); the threshold is ours.
@@ -4010,6 +4034,14 @@
         continue;
       }
       if (record.chapter_shown || record.shown_count >= BILL_SHOWINGS || !moment || !moment(S, now) || !billOpenable(Q, id, now)) continue;
+      // Z — 1.50 (decision Q4B of 29 XI 2026): in a later chapter the bills of a date come one at a time, about every four months.
+      const dated = rules.chapterNumber(S) > 1 && BILL_DATED.indexOf(id) >= 0;
+      if (dated) {
+        const state = initiativeState(S);
+        if (state.dated_next_at === undefined || state.dated_next_at === null) state.dated_next_at = now + BILL_DATED_FIRST;
+        if (now < state.dated_next_at) continue;
+        state.dated_next_at = now + BILL_DATED_GAP;
+      }
       record.chapter_shown = true;
       record.shown_count += 1;
       open();
@@ -5603,6 +5635,8 @@
   function cutsActive(Q) {
     const S = Q.S;
     if (!S || !S.politics || !S.chapter || S.chapter.status === 'ended' || government.formationPending(Q) || government.ppsStance(S) !== 'member') return false;
+    // Z — 1.50: the cuts of 1926 belong to chapter I.
+    if (rules.chapterNumber(S) !== 1) return false;
     const st = S.politics.cuts_1926;
     return (!st || st.status === 'waiting') && Q.time >= (st ? st.next_at : CUTS.from);
   }
@@ -5849,6 +5883,8 @@
     settleMonth: settleMonth,
     reformsRecord: reformsRecord,
     MOTION_IDS: MOTION_IDS,
+    motionName: motionName,
+    chapterInitiatives: chapterInitiatives,
     AGENDA_CHANCES: AGENDA_CHANCES,
     AGENDA_CHANCE_LATER: AGENDA_CHANCE_LATER,
     debateState: debateState,

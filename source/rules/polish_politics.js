@@ -681,7 +681,9 @@
   // ---- The scenario inputs of decision 1A, speeches and impulses (10.7, 15.3, 17.16.9–11) -----------------
 
   // A dated input of the scenario is on unless a test of another system switched it off (S.scenario.inputs).
+  // Z — 1.50: the dated inputs of the Normal scenario belong to chapter I; in chapter II none of them fires.
   function inputOn(S, key) {
+    if (rules.chapterNumber(S) !== 1) return false;
     return !(S.scenario && S.scenario.inputs && S.scenario.inputs[key] === false);
   }
 
@@ -862,7 +864,7 @@
   function scanImpulses(Q) {
     const S = Q.S, P = S.politics;
     const open = openMilitaryCase(S);
-    if (open && Q.time >= SCENARIO_INPUTS.military_escalation && S.cabinet_crisis && !protectiveAgreement(S) &&
+    if (open && rules.chapterNumber(S) === 1 && Q.time >= SCENARIO_INPUTS.military_escalation && S.cabinet_crisis && !protectiveAgreement(S) &&
       !P.episodes.some(e => e.id === 'public_military_pressure')) {
       P.episodes.push({id: 'public_military_pressure', t: Q.time, crisis_id: S.cabinet_crisis.id, case_id: open.id,
         demand: 'a public demand of Piłsudski on the army, with the support of intervening officers', profile_id: SCENARIO_INPUTS.profile_id});
@@ -893,6 +895,14 @@
       !S.politics.speeches.some(s => s.id === 'speech_crisis_' + crisis.id)) {
       scheduleSpeech(Q, 'speech_crisis_' + crisis.id, Q.time, CRISIS_SPEECH);
     }
+  }
+
+  // Z — 1.50 (decision Q6A of 29 XI 2026): on the path of Sanacja Piłsudski speaks against the Sejm after a precedent (the reappointment of a
+  // dismissed cabinet, a decree), at most once in six months; the card of criticism answers him as in chapter I.
+  function sanacjaSpeech(Q, id) {
+    const S = Q.S, last = S.politics.speeches.reduce((n, s) => Math.max(n, s.t), -Infinity);
+    if (Q.time - last < SPEECH_INTERVAL) return null;
+    return scheduleSpeech(Q, 'speech_sanacja_' + id, Q.time, CRISIS_SPEECH);
   }
 
   // Z — 0.56: a speech without an answer for three months is silence; the journal records it with no weight (15.2).
@@ -1749,6 +1759,7 @@
     scanCabinetFall1926: scanCabinetFall1926,
     crisisNote: crisisNote,
     closeCase: closeCase,
+    sanacjaSpeech: sanacjaSpeech,
     activeInstitutionalEmergency: activeInstitutionalEmergency,
     addRestriction: addRestriction,
     liftRestriction: liftRestriction,

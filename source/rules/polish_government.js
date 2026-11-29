@@ -3490,9 +3490,12 @@
     const m = S && S.cabinet && S.cabinet.dismissal_motion;
     return m && m.status === 'open' && m.by_opposition ? m : null;
   };
+  // Z — 1.50 (decision Q3A of 29 XI 2026): on the path of Sanacja the card „Stosunek do rządów Piłsudskiego” of the Party deck replaces the cards
+  // of the relation to the cabinet; the cabinet of the camp of Piłsudski does not answer to the Sejm.
+  const sanacjaCabinet = S => !!(S && S.cabinet && S.cabinet.sanacja && rules.chapterNumber(S) === 2);
   function noConfidenceAvailable(Q) {
     const S = Q.S, m = oppositionMotion(S);
-    return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended';
+    return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended' && !sanacjaCabinet(S);
   }
   // The reform to withdraw: the last disputed one that still runs.
   function noConfidenceTarget(Q) {
@@ -3771,6 +3774,12 @@
 
   function cabinetFalls(Q, reason) {
     const S = Q.S, cabinet = S.cabinet;
+    // Z — 1.50: on the path of Sanacja the cabinet of the camp of Piłsudski does not fall by the arithmetic of the Sejm; the President keeps it
+    // (the event of the reappointment is a card of PolishSecurity).
+    if (cabinet && cabinet.sanacja && rules.chapterNumber(S) === 2) {
+      S.history.reasons.push({t: Q.time, kind: 'sanacja_cabinet_kept', cabinet_id: cabinet.id, reason: reason});
+      return;
+    }
     cabinet.fell_at = Q.time;
     cabinet.fall_reason = reason;
     cabinet.status = 'caretaker';
@@ -4027,13 +4036,13 @@
   }
 
   function supportCardAvailable(Q) {
-    return relationCardDue(Q, 'supporter');
+    return relationCardDue(Q, 'supporter') && !sanacjaCabinet(Q.S);
   }
 
   // Z — Koalicja (the card „Spory w koalicji”, approved on 7 XI 2026; like „Coalition Affairs” of the original): it comes only when a
   // partner of the cabinet feels tension, or the cabinet acted against PPS, or a dispute about the army waits for a compromise.
   function coalitionCardAvailable(Q) {
-    if (!relationCardDue(Q, 'member')) return false;
+    if (!relationCardDue(Q, 'member') || sanacjaCabinet(Q.S)) return false;
     return !!supportProvocation(Q) || cabinetAgreementsUnderTension(Q.S).length > 0 ||
       (militaryCaseOpen(Q) && Q.S.cabinet.portfolios.reichswehr !== 'pps');
   }
@@ -5030,6 +5039,7 @@
     AGAINST_NACZELNIK: AGAINST_NACZELNIK,
     headCandidate: headCandidate,
     supportCardAvailable: supportCardAvailable,
+    sanacjaCabinet: sanacjaCabinet,
     coalitionCardAvailable: coalitionCardAvailable,
     concessionStatus: concessionStatus,
     coalitionConcession: coalitionConcession,

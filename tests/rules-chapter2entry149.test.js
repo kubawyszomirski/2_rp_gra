@@ -59,12 +59,18 @@ function chapterTwoPathS(engine, president, speaker) {
     assert.equal(S.actors.relations.pilsudski, relation - 6);
     assert.equal(S.actors.pps.factions.pilsudczycy.dissent, Math.min(99, pilsudczycy + 8), 'every disagreement with Piłsudski angers the Piłsudczycy');
     assert.match(page(engine), /PPS przeszła do opozycji wobec rządu Bartla\./);
+    // Z — 1.50: the election of the President follows, then chapter II is played month by month.
     dendry.choose(engine, 'polish_chapter_two');
-    assert.equal(engine.state.sceneId, 'polish_chapter_two.wait');
-    // Entering again leads straight to the page in preparation; nothing is applied twice.
+    assert.equal(engine.state.sceneId, 'polish_chapter_two_president');
+    dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
+    dendry.choose(engine, 'polish_chapter_two_president.sanacja');
+    dendry.choose(engine, 'polish_chapter_two');
+    assert.equal(engine.state.sceneId, 'main');
+    assert.deepEqual([PolishRules.chapterNumber(S), S.chapter.status, S.chapter_one.reason], [2, 'active', 'coup']);
+    // Entering again leads to the game; nothing is applied twice.
     const restored = dendry.saveAndRestore(engine);
     restored.goToScene('polish_chapter_two');
-    assert.equal(restored.state.sceneId, 'polish_chapter_two.wait');
+    assert.equal(restored.state.sceneId, 'main');
     assert.deepEqual(PolishRules.validateState(restored.state.qualities.S), []);
   }
 }

@@ -59,12 +59,16 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
     assert.match(Q.pl_c2_g_enter_why, /Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów\./, 'joining is closed with its reason');
     dendry.choose(engine, 'polish_chapter_two_government.support');
     assert.match(page(), /PPS popiera rząd Bartla z zewnątrz, bez własnych ministrów\./);
+    // Z — 1.50: the election of the President, then the game of chapter II.
     dendry.choose(engine, 'polish_chapter_two');
-    assert.match(page(), /Dalsza część drugiego rozdziału jest w przygotowaniu\./);
-    dendry.choose(engine, 'polish_chapter_report');
-    assert.match(page(), /Punkt zwrotny\. Próba zamachu na rząd z .+ została rozstrzygnięta\./);
-    engine.goToScene('main');
-    assert.equal(engine.state.sceneId, 'polish_chapter_report', 'no month of chapter I after its end');
+    assert.match(page(), /Wybór prezydenta.*PPS może zgłosić samego Piłsudskiego albo własnego kandydata\./);
+    dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
+    assert.match(page(), /Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale odmówił.*W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu/);
+    dendry.choose(engine, 'polish_chapter_two_president.sanacja');
+    assert.match(page(), /Prezydentem został (Ignacy Mościcki, także głosami PPS|Adolf Bniński)/);
+    dendry.choose(engine, 'polish_chapter_two');
+    assert.equal(engine.state.sceneId, 'main', 'chapter II goes on month by month');
+    assert.equal(engine.state.qualities.S.chapter_one.report.state.turning_point.outcome, 'pils_victory', 'the balance of chapter I is kept');
   } finally {
     PolishRules.setLanguage('en');
   }

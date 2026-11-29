@@ -1,0 +1,49 @@
+title: Piłsudski with the Landowners
+subtitle: The head of the camp meets the conservative landowners.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.landownersDue(Q) !}
+on-arrival: {!
+// Z — 1.50: Nieśwież, about X 1926 (PolishSecurity.landownersChoose; PL-NIESWIEZ-1926).
+!}
+
+= Piłsudski with the Landowners
+
+Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the conservative landowners; the camp of the government seeks their support. Among the socialists and the peasant parties it causes alarm.
+
+- @condemn
+- @silent
+- @accept
+
+@condemn
+title: Condemn the alliance with the landowners
+subtitle: The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).
+on-arrival: {!
+PolishSecurity.landownersChoose(Q, 'condemn');
+!}
+go-to: result
+
+@silent
+title: Say nothing
+subtitle: The Left is a little displeased (+2).
+on-arrival: {!
+PolishSecurity.landownersChoose(Q, 'silent');
+!}
+go-to: result
+
+@accept
+title: Call it a matter of the state
+subtitle: The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).
+on-arrival: {!
+PolishSecurity.landownersChoose(Q, 'accept');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski with the Landowners
+
+[+ pl_c2_l_result +]
+
+- @root: Continue.

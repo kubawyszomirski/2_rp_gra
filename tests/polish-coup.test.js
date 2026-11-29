@@ -445,11 +445,14 @@ test('Kampania od stycznia 1922 do raportu: two walks of the whole chapter end i
   for (const variant of [0, 1]) {
     const { engine } = dendry.walk(dendry.startGame(1922 + variant), { variant, maxSteps: 4000, lastYear: 1928 });
     const Q = engine.state.qualities, S = Q.S;
-    assert.equal(S.chapter.status, 'ended', `walk ${variant}`);
-    assert.ok(['coup', 'next_legal_election'].includes(S.chapter.reason));
-    // Z — 1.47: the walk stops at the balance, at the outcome of the coup or at the page of chapter II in preparation.
-    assert.ok(['polish_chapter_report', 'polish_event_coup.f10', 'polish_chapter_two'].includes(engine.state.sceneId), engine.state.sceneId);
-    assert.ok(S.chapter.report.state.society && S.chapter.report.state.politics && S.chapter.report.state.security && S.chapter.report.state.unfinished);
+    // Z — 1.50: after a victory of Piłsudski the walk may go on into chapter II; chapter I and its report are then kept in S.chapter_one.
+    const one = S.chapter_one || S.chapter;
+    assert.equal(one.status, 'ended', `walk ${variant}`);
+    assert.ok(['coup', 'end_of_1926', 'next_legal_election'].includes(one.reason));
+    // Z — 1.47: the walk stops at the balance, at the outcome of the coup or at a page of chapter II.
+    assert.ok(PolishRules.chapterNumber(S) === 2 || ['polish_chapter_report', 'polish_event_coup.f10', 'polish_chapter_two'].includes(engine.state.sceneId) ||
+      engine.state.sceneId.startsWith('polish_chapter_two'), engine.state.sceneId);
+    assert.ok(one.report.state.society && one.report.state.politics && one.report.state.security && one.report.state.unfinished);
     assert.deepEqual(PolishRules.validateState(S), []);
   }
 });

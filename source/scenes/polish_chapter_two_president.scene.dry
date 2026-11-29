@@ -1,0 +1,72 @@
+title: The Election of the President
+new-page: true
+on-arrival: {!
+// Z — 1.50 (decision Q2B of 29 XI 2026): the election of the President after the coup on the path S. PPS puts forward Piłsudski or its own
+// candidate; Piłsudski is elected and declines; in the last vote PPS backs Mościcki or Bniński, and the candidate of Piłsudski has the best
+// chance (PolishSecurity.presidentFinal; PL-POST-COUP-1926-PPS).
+PolishSecurity.presidentView(Q);
+!}
+
+= The election of the President
+
+[+ pl_c2_p_intro +]
+
+- @pilsudski
+- @own
+
+@pilsudski
+title: Put forward Piłsudski
+subtitle: A gesture towards the Marshal: the relation with Piłsudski improves (+3) and the Piłsudczycy are pleased (−2).
+choose-if: {! return PolishSecurity.presidentStatus(Q, 'nominate', 'pilsudski').available !}
+on-arrival: {!
+PolishSecurity.presidentNominate(Q, 'pilsudski');
+!}
+go-to: final
+
+@own
+title: Put forward Zygmunt Marek
+subtitle: A candidate of our own, with the votes of the left; the Centre is pleased (−1), and the relation with Piłsudski worsens a little (−1).
+choose-if: {! return PolishSecurity.presidentStatus(Q, 'nominate', 'own').available !}
+on-arrival: {!
+PolishSecurity.presidentNominate(Q, 'own');
+!}
+go-to: final
+
+@final
+title: The Election of the President
+new-page: true
+
+= The last vote
+
+[+ pl_c2_p_result +]
+
+- @sanacja
+- @right
+
+@sanacja
+title: Vote for Ignacy Mościcki
+subtitle: The candidate of Piłsudski, who has the best chance; the relation with Piłsudski improves (+2).
+choose-if: {! return PolishSecurity.presidentStatus(Q, 'final', 'sanacja').available !}
+on-arrival: {!
+PolishSecurity.presidentFinal(Q, 'sanacja');
+!}
+go-to: result
+
+@right
+title: Vote for Adolf Bniński
+subtitle: The candidate of the right, who may still lose; the relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+6).
+choose-if: {! return PolishSecurity.presidentStatus(Q, 'final', 'right').available !}
+on-arrival: {!
+PolishSecurity.presidentFinal(Q, 'right');
+!}
+go-to: result
+
+@result
+title: The Election of the President
+new-page: true
+
+= The new President
+
+[+ pl_c2_p_result +]
+
+- @polish_chapter_two: Continue.

@@ -1,0 +1,179 @@
+'use strict';
+
+// Z — 1.50 (decisions Q1A, Q2B, Q3A, Q4B, Q5A, Q6A, Q7A of 29 XI 2026; docs/POLISH_CHAPTER2_OUTLINE.md 6): chapter II on the path of Sanacja
+// is played month by month from the election of the President to the end of the term of the Sejm in November 1927, with the cards of its
+// first stage; the mechanisms of chapter I that do not belong to it are closed.
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const dendry = require('./helpers/dendry');
+const H = require('./helpers/strategies');
+
+const T = (y, m) => PolishRules.timeOf(y, m);
+function snapshot() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'out', 'html', 'chapter2_start.js'), 'utf8'), sandbox);
+  return sandbox.window.PL_CHAPTER2_START;
+}
+const choices = engine => (engine.getCurrentChoices() || []).map((c, i) => ({ i, id: c.id, ok: c.canChoose !== false }));
+function choose(engine, prefer) {
+  const open = choices(engine).filter(c => c.ok);
+  for (const p of prefer) {
+    const c = open.find(x => x.id && x.id.endsWith('.' + p));
+    if (c) { engine.choose(c.i); return c.id; }
+  }
+  const c = open.find(x => !/easy_discard|later/.test(x.id || '')) || open[0];
+  engine.choose(c.i);
+  return c.id;
+}
+// A player who organises every month, plays the cards of the stance and of the organisations when they are open, and answers every event
+// with the first of its preferences; returns the events and cards met with their months.
+function play(engine, prefer, until) {
+  const Q = engine.state.qualities, met = [];
+  const log = console.log;
+  console.log = () => {};
+  try {
+    for (let steps = 0; steps < 3000; steps++) {
+      const sid = engine.state.sceneId;
+      if (sid === 'polish_chapter_two.pause' || (until && until(Q))) break;
+      if (sid === 'main') {
+        let card = null;
+        for (const id of ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs']) {
+          if (PolishRules.mainActionAvailable(Q) && H.runPath(engine, [id])) { card = id; break; }
+        }
+        if (card) met.push([H.ym(Q.time), card]);
+        else assert.ok(H.runPath(engine, H.P.organize('industry')), 'organisational work is open');
+        continue;
+      }
+      const base = sid.split('.')[0];
+      if (/^polish_event_/.test(base) && sid === base) met.push([H.ym(Q.time), base]);
+      choose(engine, prefer);
+    }
+  } finally {
+    console.log = log;
+  }
+  return met;
+}
+function enterS(prefer) {
+  const engine = dendry.restoreState(snapshot());
+  engine.goToScene('polish_chapter_two');
+  for (let n = 0; n < 12 && engine.state.sceneId !== 'main'; n++) choose(engine, prefer);
+  assert.equal(engine.state.sceneId, 'main', 'chapter II starts after the card of the cabinet and the election of the President');
+  return engine;
+}
+
+test('Rozdział II 1.50, ścieżka S: from May 1926 to the pause of November 1927 the cards of the first stage come at their months', () => {
+  const engine = enterS(['support', 'pilsudski', 'sanacja']);
+  const Q = engine.state.qualities, S = Q.S;
+  assert.deepEqual([S.chapter.number, S.chapter.status, S.chapter_two.started_at, S.chapter_one.reason], [2, 'active', T(1926, 5), 'coup']);
+  assert.equal(S.cabinet.sanacja, true);
+  const met = play(engine, ['dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour']);
+  const at = id => met.filter(m => m[1] === id).map(m => m[0]);
+  assert.deepEqual(at('polish_event_sanacja_amendment'), ['1926-07']);
+  assert.deepEqual(at('polish_event_sanacja_confidence'), ['1926-09']);
+  assert.deepEqual(at('polish_event_landowners'), ['1926-10']);
+  assert.deepEqual(at('polish_event_press_decree'), ['1926-11', '1927-05']);
+  assert.deepEqual(at('polish_event_hromada'), ['1927-01']);
+  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05'], 'about every six months');
+  assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01'], 'once a year');
+  assert.equal(engine.state.sceneId, 'polish_chapter_two.pause');
+  assert.equal(Q.time, T(1927, 11));
+  assert.equal(S.cabinet.pm_name, 'Józef Piłsudski', 'after the reappointment Piłsudski heads the cabinet');
+  assert.ok(S.chapter_two.precedents.some(p => p.id === 'reappointment'));
+  assert.ok(S.politics.speeches.some(s => s.id === 'speech_sanacja_reappointment'), 'Piłsudski speaks against the Sejm after the precedent (Q6A)');
+  assert.ok(S.chapter_two.amendment && S.chapter_two.amendment.decrees, 'the amendment gives the President decrees');
+  assert.deepEqual(PolishRules.validateState(S), []);
+  const restored = dendry.saveAndRestore(engine);
+  restored.goToScene('main');
+  assert.equal(restored.state.sceneId, 'polish_chapter_two.pause', 'the pause holds after a save');
+});
+
+test('Rozdział II 1.50: the mechanisms of chapter I are closed — the cuts, the amendment of June 1926, the army mood, the old cards of the relation to the cabinet and the end of chapter I', () => {
+  const engine = enterS(['enter', 'support', 'pilsudski', 'sanacja']);
+  const Q = engine.state.qualities, S = Q.S;
+  S.cabinet.pps_mode = 'member';
+  S.cabinet.partner_ids = ['pps'];
+  assert.equal(PolishProjects.cutsActive(Q), false, 'no cuts card in chapter II');
+  assert.equal(PolishSecurity.armyMoodDue(Q), false);
+  assert.equal(PolishParty.stanceAvailable(Q, 'pils_influence'), false, 'the new card replaces the line towards Piłsudski (Q3A)');
+  assert.equal(PolishGovernment.supportCardAvailable(Q), false);
+  assert.equal(PolishGovernment.coalitionCardAvailable(Q), false);
+  Q.time = T(1927, 2);
+  assert.equal(PolishInstitutions.endChapterIfDue(Q), null, 'the end of chapter I does not end chapter II');
+  const fall = S.cabinet.id;
+  PolishGovernment.cabinetFalls(Q, 'dismissal');
+  assert.deepEqual([S.cabinet.id, S.cabinet.status], [fall, 'active'], 'the cabinet of the camp does not fall by the arithmetic of the Sejm');
+});
+
+test('Rozdział II 1.50 (Q2B): the candidate of Piłsudski has the best chance; with PPS behind the right the right may win', () => {
+  for (const [rollValue, choice, winner] of [[0.8, 'right', 'Adolf Bniński'], [0.8, 'sanacja', 'Ignacy Mościcki'], [0.5, 'right', 'Ignacy Mościcki'], [0.95, 'sanacja', 'Adolf Bniński']]) {
+    const engine = dendry.restoreState(snapshot());
+    const Q = engine.state.qualities, S = Q.S;
+    PolishSecurity.chapterTwoGovernmentChoose(Q, 'support');
+    S.rng.rolls['chapter_two:president_1926'] = rollValue;
+    PolishSecurity.presidentNominate(Q, 'pilsudski');
+    const relation = S.actors.relations.pilsudski;
+    PolishSecurity.presidentFinal(Q, choice);
+    assert.equal(Q.polish_presidency.current.holder_name, winner, rollValue + ' ' + choice);
+    assert.equal(S.actors.relations.pilsudski, Math.max(0, Math.min(100, relation + (choice === 'right' ? -6 : 2))));
+    if (winner === 'Adolf Bniński') assert.ok(PolishSecurity.sanacjaStrength(Q) < 48.4, 'a President of the right weakens the camp');
+  }
+});
+
+test('Rozdział II 1.50: supporting the press decree is a precedent — the journal of the Sejm, less democracy and a speech of Piłsudski; a strong camp withholds the repeal of the second', () => {
+  const engine = enterS(['support', 'pilsudski', 'sanacja']);
+  const Q = engine.state.qualities, S = Q.S;
+  S.politics.due.polish_event_press_decree = 'decree:1';
+  assert.equal(PolishSecurity.pressDecreeDue(Q), true);
+  const democracy = S.politics.democracy;
+  PolishSecurity.pressDecreeChoose(Q, 'support');
+  assert.deepEqual([S.chapter_two.precedents.map(p => p.id), S.chapter_two.press_law], [['decree1'], true]);
+  assert.ok(S.politics.institutional_log.some(e => e.kind === 'precedent' && e.source_id === 'sanacja:decree1'));
+  assert.equal(S.politics.democracy, democracy - 2);
+  assert.ok(S.politics.speeches.some(s => s.id === 'speech_sanacja_decree1'));
+  S.politics.due.polish_event_press_decree = 'decree:2';
+  S.chapter_two.started_at = Q.time - 36;  // a camp long in power, before a weak Sejm, is strong
+  const authority = S.politics.parliament_authority;
+  S.politics.parliament_authority = 40;
+  assert.ok(PolishSecurity.sanacjaStrength(Q) >= 60);
+  PolishSecurity.pressDecreeChoose(Q, 'counter');
+  assert.ok(S.chapter_two.precedents.some(p => p.id === 'decree_withheld'), 'the resolution of the Sejm is withheld');
+  assert.match(Q.pl_c2_d_result, /does not publish the resolution of the Sejm/);
+  S.politics.parliament_authority = authority;
+  assert.deepEqual(PolishRules.validateState(S), []);
+});
+
+test('Rozdział II 1.50 (Q5A): a club of 50 deputies with a relation of 80 opens the Ministry of Labour; standing by Piłsudski in the coup wins him over much more', () => {
+  const engine = dendry.restoreState(snapshot());
+  const Q = engine.state.qualities, S = Q.S;
+  const coup = S.history.reasons.find(r => r.kind === 'relation' && r.actor === 'pilsudski' && String(r.reason).startsWith('coup:'));
+  assert.equal(coup.delta, 20, 'support with the railway strike: +12 and +8');
+  assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
+  const pps = S.parliament.clubs.find(c => c.id === 'pps');
+  pps.seats = 50;
+  S.actors.relations.pilsudski = 80;
+  assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), true);
+  S.actors.relations.pilsudski = 79;
+  assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
+});
+
+test('Rozdział II 1.50 (Q4B): the bills of a date come one at a time in chapter II, the first about three months after the start, then every four months', () => {
+  const engine = enterS(['opposition', 'own', 'sanacja']);
+  const Q = engine.state.qualities, S = Q.S;
+  const dated = ['old_age', 'tenants', 'workers_housing', 'secular_school', 'land_reform', 'autonomy'];
+  const opened = [];
+  play(engine, ['reject', 'condemn', 'counter', 'suspend', 'condemn', 'legality', 'opposition', 'refuse'], () => {
+    const records = (S.chapter.initiatives && S.chapter.initiatives.records) || {};
+    for (const id of dated) {
+      const r = records[id];
+      if (r && r.window_from !== null && r.window_from !== undefined && !opened.some(o => o.id === id)) opened.push({ id, t: r.window_from });
+    }
+    return false;
+  });
+  const times = opened.map(o => o.t).sort((a, b) => a - b);
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 4, 'four months apart: ' + JSON.stringify(opened));
+  assert.ok(times.length >= 1 && times[0] >= T(1926, 8), 'the first about three months after the start: ' + JSON.stringify(opened));
+  assert.ok(times.length <= 5, 'not all of them come before the pause');
+});

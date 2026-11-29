@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_hromada.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Hromada": "title: Hromada",
+  "subtitle: The police arrest the leaders of the Belarusian Hromada.": "subtitle: Policja aresztuje przywódców białoruskiej Hromady.",
+  "= The Hromada": "= Hromada",
+  "The police have arrested hundreds of members of the Belarusian Peasant and Workers' Hromada, its deputies among them, and the cabinet announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.": "Policja aresztowała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, a rząd zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.",
+  "title: Defend the immunity and the law": "title: Broń immunitetu i praworządności",
+  "subtitle: The authority of the Sejm grows and the minorities are a little closer (+2), but the relation with Piłsudski worsens (−2).": "subtitle: Autorytet Sejmu rośnie, a mniejszości są nam trochę bliższe (+2), ale relacja z Piłsudskim spada (−2).",
+  "title: Defend the Hromada": "title: Broń Hromady",
+  "subtitle: The minorities (+5) and the communists (+3) are closer, but the relation with Piłsudski worsens (−4) and the Piłsudczycy are displeased (+4).": "subtitle: Mniejszości (+5) i komuniści (+3) są nam bliżsi, ale relacja z Piłsudskim spada (−4), a piłsudczycy są niezadowoleni (+4).",
+  "title: Say nothing": "title: Milcz",
+  "subtitle: The minorities turn away (−3) and the Left is displeased (+2).": "subtitle: Mniejszości się odwracają (−3), a Lewica jest niezadowolona (+2).",
+  "[+ pl_c2_h_result +]": "[+ pl_c2_h_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -1254,6 +1254,8 @@
   }
 
   function stanceAvailable(Q, cardId) {
+    // Z — 1.50 (Q3A): on the path of Sanacja the line towards Piłsudski is the card „Stosunek do rządów Piłsudskiego” (PolishSecurity).
+    if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S') return false;
     return partyReady(Q) && !!STANCES[cardId] && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, stanceCooldownKey(cardId)) === 0;
   }
 
