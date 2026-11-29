@@ -1,0 +1,17 @@
+title: The Balance of the Coup
+new-page: true
+on-arrival: {!
+// Z — 1.49 (decisions P5B and K1A of 29 XI 2026): the balance of the coup at the entry of chapter II, in words — the course and its outcome,
+// the toll, the part of PPS and what it built in the party (PolishSecurity.chapterTwoBilansView; PL-MAY-COUP-1926-COURSE).
+PolishSecurity.chapterTwoBilansView(Q);
+!}
+
+= The balance of the coup
+
+[+ pl_c2_b_course +]
+
+[+ pl_c2_b_toll +]
+
+[+ pl_c2_b_pps +]
+
+- @polish_chapter_two: Continue.

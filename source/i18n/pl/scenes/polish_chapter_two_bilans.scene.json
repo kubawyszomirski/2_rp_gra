@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_chapter_two_bilans.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Balance of the Coup": "title: Bilans przewrotu",
+  "= The balance of the coup": "= Bilans przewrotu",
+  "[+ pl_c2_b_course +]": "[+ pl_c2_b_course +]",
+  "[+ pl_c2_b_toll +]": "[+ pl_c2_b_toll +]",
+  "[+ pl_c2_b_pps +]": "[+ pl_c2_b_pps +]",
+  "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
+ }
+}

@@ -19,9 +19,9 @@
     }
   },
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "1ec306917a5475e28950027e583337ecadc4a16ce1e1d00557d8b96c3402a915",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "f2013f831be0f433a472573cfa9cc2cfe0fcbbde1a1152a23d368c2ffbcc6e36",
-    "docs/POLISH_MECHANICS_AUDIT.md": "ef907eb998b4093f7f42004b879660f65da3d24166d903cedad4ecf25791d27a",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "2e4f0ddde1e84a14de8526aae8be9b8d871512fe628f9128bed0746398eac4ac",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "8f216e259a3cf55cec04bab5e9408945dfc3f3b63e37d7f1f66aab922b64a599",
+    "docs/POLISH_MECHANICS_AUDIT.md": "ac854cef3e49701030bda4cc60e75a0927fae2239b59f72aee86ad88d0c597b0",
     "analysis/m02-robustness/engine.cjs": "e0b544d65a4381ed7698f3f649fd54e41714a3a1027852a7ea455d0ad49b43cd"
   },
   "examples": {

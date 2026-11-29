@@ -10,6 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const dendry = require('./helpers/dendry');
+require('../out/html/polish_politics.js');
 
 function snapshot() {
   const file = path.join(__dirname, '..', 'out', 'html', 'chapter2_start.js');
@@ -33,18 +34,33 @@ test('Start z rozdziału II 1.48: the built state is the end of May 1926 after t
   const skrzynski = S.history.cabinets.find(c => c.pm === 'skrzynski');
   assert.ok(skrzynski && skrzynski.end_reason === 'coup', 'the cabinet of Skrzyński, which PPS left in April 1926, ended with the coup');
   assert.equal(S.politics.cuts_1926.status, 'left', 'PPS left the cabinet at the cuts');
-  assert.deepEqual(S.chapter_two, { start: 'historical', t: PolishRules.timeOf(1926, 5), coup_id: S.coup.attempt_id });
+  // Z — 1.49: the historical start enters chapter II on the path S; the railway strike on the side of Piłsudski builds unionism (+4) and the
+  // side radicalism (+3); the start page tells the fighting, so the balance of the coup is not shown again; Piłsudski can do without PPS.
+  assert.deepEqual([S.chapter_two.number, S.chapter_two.path, S.chapter_two.variant, S.chapter_two.coup_id, S.chapter_two.bilans_seen,
+    S.chapter_two.government_choice], [2, 'S', 'historical', S.coup.attempt_id, true, null]);
+  assert.deepEqual(S.chapter_two.seeds, [{ id: 'unionism', points: 4 }, { id: 'radicalism', points: 3 }]);
+  assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false, 'historically no minister of PPS in the cabinet of Bartel');
+  assert.equal(PolishPolitics.openMilitaryCase(S), null, 'the army stands with the new power');
+  assert.equal(S.coup.pressure, 0);
 });
 
-test('Start z rozdziału II 1.48: the first page, then the page in preparation and the balance of the historical chapter I, in Polish', () => {
+test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet of the camp of Piłsudski, the page in preparation and the balance of chapter I, in Polish', () => {
   const engine = dendry.restoreState(snapshot(), 'pl');
   const plain = x => (x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x.map(plain).join('') : plain(x.content));
   const page = () => plain(engine.ui.paragraphs.map(p => [p.content, ' ']));
   try {
     engine.goToScene('polish_chapter_two_start');
-    assert.match(page(), /Rozdział II: maj 1926.*Bartlowi.*Zakładki górnego paska pokazują kraj i partię pod koniec maja 1926 roku\./);
+    assert.match(page(), /Rozdział II: maj 1926.*Bartlowi.*Pierwsza decyzja to stosunek PPS do rządu Bartla\./);
     dendry.choose(engine, 'polish_chapter_two');
-    assert.match(page(), /Drugi rozdział, Rzeczpospolita po końcu pierwszego, jest w przygotowaniu\./);
+    assert.equal(engine.state.sceneId, 'polish_chapter_two_government');
+    assert.match(page(), /Rząd obozu Piłsudskiego.*Maciej Rataj, pełniący obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi.*Obóz Piłsudskiego może się obejść bez naszych głosów\./);
+    const Q = engine.state.qualities;
+    assert.equal(PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available, false);
+    assert.match(Q.pl_c2_g_enter_why, /Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów\./, 'joining is closed with its reason');
+    dendry.choose(engine, 'polish_chapter_two_government.support');
+    assert.match(page(), /PPS popiera rząd Bartla z zewnątrz, bez własnych ministrów\./);
+    dendry.choose(engine, 'polish_chapter_two');
+    assert.match(page(), /Dalsza część drugiego rozdziału jest w przygotowaniu\./);
     dendry.choose(engine, 'polish_chapter_report');
     assert.match(page(), /Punkt zwrotny\. Próba zamachu na rząd z .+ została rozstrzygnięta\./);
     engine.goToScene('main');

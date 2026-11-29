@@ -18,7 +18,9 @@ test('Kampanie strategii: each of the 13 scripted strategies plays from January 
     const S = run.engine.state.qualities.S;
     assert.equal(run.stuck, null, `${id} is not stuck`);
     assert.equal(S.chapter.status, 'ended', `${id} reaches the end of the chapter`);
-    assert.ok(['coup', 'next_legal_election'].includes(S.chapter.reason), `${id} ends with a coup or the next election`);
+    // Z — 1.49: chapter I ends with the coup or at the latest with December 1926; the next election comes in chapter II.
+    assert.ok(['coup', 'end_of_1926'].includes(S.chapter.reason), `${id} ends with a coup or at the end of 1926`);
+    assert.ok(S.chapter.reason !== 'end_of_1926' || S.chapter.report.date === '1926-12', `${id} ends without a coup in December 1926`);
     assert.equal(run.engine.state.sceneId, 'polish_chapter_report', `${id} shows the report`);
     assert.deepEqual(globalThis.PolishRules.validateState(S), [], `${id} leaves a valid state`);
   }

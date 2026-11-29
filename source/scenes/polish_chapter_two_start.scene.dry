@@ -5,12 +5,13 @@ on-arrival: {!
 // historical one at the end of May 1926 (tools/scenarios/chapter2.cjs): the course of chapter I with its balance, the coup won by
 // Piłsudski with PPS and the railway workers, and the cabinet of Bartel backed by PPS from outside. The rest of chapter II is not
 // designed yet.
+// Z — 1.49: Continue leads to the card of the cabinet of the camp of Piłsudski, the first decision of chapter II on the path S.
 !}
 
 = Chapter II: May 1926
 
 In three days of fighting in Warsaw, from 12 to 15 May 1926, Józef Piłsudski took power: the railway workers’ union called for stopping the transports of troops coming to the government’s aid, and the Central Executive Committee of PPS called a general strike. The President and the cabinet resigned, and the Marshal of the Sejm, Maciej Rataj, acting as President, entrusted the cabinet to Kazimierz Bartel, with Piłsudski as Minister of Military Affairs. The National Assembly is to elect a new President, and PPS must decide how to stand towards the camp it helped to power.
 
-The tabs of the top bar show the country and the party at the end of May 1926. The rest of chapter II is in preparation.
+The tabs of the top bar show the country and the party at the end of May 1926. The first decision is the attitude of PPS to the cabinet of Bartel.
 
 - @polish_chapter_two: Continue.

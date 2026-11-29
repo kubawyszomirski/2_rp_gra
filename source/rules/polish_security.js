@@ -556,12 +556,15 @@
   // warning comes: when a coalition of the right (Chjeno-Piast) governs from January 1926, when the pressure reaches the political
   // crisis, or at the latest in October 1927, with the coup in January 1928. An agreement with Piłsudski or a very strong democracy
   // with the government's hold on the army calls the preparations off (1.35 stays): then the election closes the chapter.
+  // Z — 1.49 (the user's decision and P2A of 29 XI 2026): chapter I ends at the latest with December 1926, so the window closes then — the
+  // warning comes at the latest in September 1926 with the coup in December, and a countdown started later is shortened to December;
+  // without a coup chapter I ends on 31 XII 1926 and the 1.40 rules of the latest coup pass to the path C of chapter II.
   const COUNTDOWN_MONTHS = 3;
   // Without the right in power only a very high pressure starts the preparations (a game value: the open military case alone brings
   // the pressure to the political crisis of 55 by the turn of 1926, so the coup is delayed when PPS keeps the cabinet alive).
   const COUNTDOWN_PRESSURE = 75;
-  const COUP_WINDOW_TO = rules.timeOf(1928, 1);
-  const COUP_DEADLINE_WARNING = rules.timeOf(1927, 10);
+  const COUP_WINDOW_TO = rules.timeOf(1926, 12);
+  const COUP_DEADLINE_WARNING = rules.timeOf(1926, 9);
   const rightCoalition = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.configuration_id === 'chjeno_piast';
   function countdownTrigger(S, now) {
     if (now < COUP_WINDOW_FROM || now > COUP_WINDOW_TO) return null;
@@ -773,15 +776,261 @@
   // The facts after the coup: the President and the cabinet resigned, the Marshal of the Sejm Maciej Rataj acts as President, and he
   // appointed the cabinet of Kazimierz Bartel, which PPS backs from outside (PL-MAY-COUP-1926-COURSE, PL-POST-COUP-1926-PPS).
   function historicalAfterCoup(Q) {
-    const S = Q.S, now = Q.time;
+    const S = Q.S;
+    const outgoing = {president: Q.polish_presidency && Q.polish_presidency.current ? Q.polish_presidency.current.holder_name : null,
+      premier: Q.chancellor || null};
     Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: 'maciej_rataj', holder_name: 'Maciej Rataj', status: 'acting', since: '1926-05-15'};
     government.historicalCabinet(Q, {id: 'bartel', pm: 'bartel', pm_name: 'Kazimierz Bartel', pps_mode: 'external_support', supporters: ['pps'],
       basis: 'acting_president', end_reason: 'coup'});
-    // The army stands with the new power: no pressure towards another coup (P).
+    // Z — 1.49: the historical start enters chapter II on the path of Sanacja like a continued game; the start page tells the course of the
+    // fighting, so the balance of the coup is not shown again, and the first decision is the card of the cabinet of the camp of Piłsudski.
+    S.chapter_two = null;
+    const record = chapterTwoEnter(Q, {historical: true});
+    record.outgoing_president = outgoing.president;
+    record.outgoing_premier = outgoing.premier;
+    return S.cabinet;
+  }
+
+  // ---- Z — 1.49 (decisions K1–K10 and P1A–P6A of 29 XI 2026; docs/POLISH_CHAPTER2_OUTLINE.md): the entry of chapter II ------------------
+  // Chapter I ends with the outcome of the coup or at the latest with December 1926 (PolishInstitutions.endChapterIfDue). The button
+  // Chapter II of the balance enters chapter II once: its path follows the outcome of the coup — S (Sanacja) after a victory of Piłsudski,
+  // L after a victory of the legal government, C (Piłsudski in the shadow) after a compromise or without a coup (K1A); the state after the
+  // coup is set, the characteristics get points for the part PPS took in the fighting (K9A, P4A), and the hidden strength of the camp of
+  // Piłsudski and leverage of PPS are counted (K2A: never shown as numbers). The pages of the entry: the balance of the coup (P5B, in
+  // words), the opening of January 1927 without a coup (P6A), the card of the cabinet of the camp of Piłsudski on the path S (the user's
+  // answer to P3), then "in preparation" — month-by-month play in chapter II comes with the content of each path (P1A: 1.50 S, 1.54 L,
+  // 1.55 C).
+  const CHAPTER_TWO_PATHS = Object.freeze({pils_victory: 'S', legal_victory: 'L', constitutional_compromise: 'C', prolonged_conflict: 'C'});
+  // P4A: +4 for an organisation PPS used in the fighting, +3 for the side it took; neutrality builds nothing (the user's notes).
+  const COUP_SEEDS = Object.freeze({militia: Object.freeze(['militarism', 4]), rail: Object.freeze(['unionism', 4]),
+    pils: Object.freeze(['radicalism', 3]), legal: Object.freeze(['reformism', 3])});
+  const isoMonth = t => rules.yearOf(t) + '-' + String(rules.monthOf(t)).padStart(2, '0');
+
+  function chapterTwoPath(S) {
+    const C = S.coup || {};
+    const resolved = C.attempt_id !== null && C.attempt_id !== undefined && C.phase === 'resolved' && !!C.outcome && !!C.effects_complete;
+    if (resolved && CHAPTER_TWO_PATHS[C.outcome]) return {path: CHAPTER_TWO_PATHS[C.outcome], variant: C.outcome === 'pils_victory' ||
+      C.outcome === 'legal_victory' ? C.outcome : 'compromise'};
+    return {path: 'C', variant: 'no_coup'};
+  }
+
+  // What PPS used on its side: the Milicja that executed the call, the strike of the railway workers in the fighting.
+  function coupUse(S) {
+    const C = S.coup || {}, A = C.attempt || {}, res = A.resolution || {}, orgs = A.organisations || {};
+    const side = res.stance === 'pils' || res.stance === 'legal' ? res.stance : null;
+    return {side: side, militia: !!(side && orgs.militia && orgs.militia.executing > 0), rail: !!(side && orgs.rail && orgs.rail.base > 0 && res.fighting),
+      militia_lost: (A.effects && A.effects.militia_lost) || 0, long: !!res.long};
+  }
+
+  function coupSeeds(Q) {
+    const S = Q.S, C = S.coup, use = coupUse(S);
+    if (!use.side || !C.effects_complete) return [];
+    const list = [];
+    if (use.militia) list.push(COUP_SEEDS.militia);
+    if (use.rail) list.push(COUP_SEEDS.rail);
+    list.push(COUP_SEEDS[use.side]);
+    return list.map(seed => ({id: seed[0], points: rules.seedProfile(Q, seed[0], seed[1], 'coup:' + C.attempt_id)}));
+  }
+
+  // K2A: the strength of the camp of Piłsudski, 0–100 (P): the army's loyalty to him, the times (good times help the power) and a weak
+  // Sejm. Later releases add his seats and the President.
+  function sanacjaStrength(Q) {
+    const S = Q.S, army = forceOf(S, ARMY), P = S.politics || {};
+    const economy = globalThis.PolishEconomy;
+    const climate = economy && economy.governmentClimate && S.economy ? economy.governmentClimate(S.economy, Q.time).kind : 'stagnation';
+    const authority = typeof P.parliament_authority === 'number' ? P.parliament_authority : 60;
+    const loyalty = army ? army.loyalty_pils : 0.5;
+    return round(clip(30 + 40 * loyalty + (climate === 'growth' ? 10 : climate === 'crisis' ? -10 : 0) + 0.25 * (60 - authority), 0, 100), 2);
+  }
+
+  // K2A: the leverage of PPS towards the camp of Piłsudski, 0–100 (P): its club, a decisive part in his victory, the organisations it
+  // used for him, and the relation with him.
+  function ppsLeverage(Q) {
+    const S = Q.S, C = S.coup || {}, use = coupUse(S);
+    const seats = (S.parliament.clubs || []).filter(c => c.id === 'pps').reduce((n, c) => n + c.seats, 0);
+    const relation = typeof S.actors.relations.pilsudski === 'number' ? S.actors.relations.pilsudski : 50;
+    const forHim = use.side === 'pils';
+    return round(clip(0.25 * clip(100 * seats / (0.30 * 444), 0, 100) + (forHim && C.pps_contribution === 'decisive' ? 40 : 0) +
+      (forHim && (use.militia || use.rail) ? 15 : 0) + 0.5 * (relation - 50), 0, 100), 2);
+  }
+
+  const sanacjaNeedsPPS = Q => ppsLeverage(Q) >= sanacjaStrength(Q);
+
+  // The army stands with the power that came out of the coup: no pressure towards another coup and no open military case (P).
+  function standDownArmy(Q, how) {
+    const S = Q.S;
     S.coup.pressure = 0;
     S.coup.mood = 0;
     S.coup.mood_change = null;
-    S.chapter_two = {start: 'historical', t: now, coup_id: S.coup.attempt_id};
+    for (let open = politics.openMilitaryCase(S); open; open = politics.openMilitaryCase(S)) politics.closeCase(Q, open.id, how);
+  }
+
+  // S after a victory of Piłsudski in a continued game: the President and the cabinet resign, the Marshal of the Sejm acts as President and
+  // entrusts the cabinet to Kazimierz Bartel, as on 15 V 1926 (PL-MAY-COUP-1926-COURSE); its date and the PPS stance follow the game (P).
+  function afterPilsVictory(Q, record) {
+    const S = Q.S, speaker = S.parliament.speaker;
+    record.outgoing_president = Q.polish_presidency && Q.polish_presidency.current ? Q.polish_presidency.current.holder_name : null;
+    record.outgoing_premier = Q.chancellor || null;
+    if (Q.polish_presidency) {
+      Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: speaker ? speaker.person_id : 'marszalek_sejmu',
+        holder_name: speaker ? speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu'), status: 'acting', since: isoMonth(Q.time)};
+    }
+    // Until the card of the cabinet PPS has no position towards it: the card is the first page after the balance.
+    government.historicalCabinet(Q, {id: 'bartel', pm: 'bartel', pm_name: 'Kazimierz Bartel', pps_mode: 'opposition', supporters: [],
+      basis: 'acting_president', end_reason: 'coup'});
+  }
+
+  function chapterTwoEnter(Q, opts) {
+    const S = Q.S;
+    if (S.chapter_two && S.chapter_two.number === 2) return S.chapter_two;
+    if (!S.chapter || S.chapter.status !== 'ended') throw new Error('chapterTwoEnter: chapter I has not ended');
+    // A historical start of 1.48 already carries the state after the coup.
+    const historical = !!(opts && opts.historical) || !!(S.chapter_two && S.chapter_two.start === 'historical');
+    const route = chapterTwoPath(S), now = Q.time;
+    const record = {number: 2, path: route.path, variant: historical ? 'historical' : route.variant, entered_at: now,
+      coup_id: route.variant === 'no_coup' ? null : S.coup.attempt_id, seeds: [], government_choice: null, bilans_seen: historical,
+      opening_seen: false, pilsudski: null, outgoing_president: null, outgoing_premier: null, strength: null, leverage: null};
+    S.chapter_two = record;
+    if (record.path === 'S' && !historical) afterPilsVictory(Q, record);
+    if (record.path === 'L') record.pilsudski = 'house_arrest';
+    if (record.path === 'S' || record.path === 'L') standDownArmy(Q, 'chapter_two:' + record.path);
+    record.seeds = coupSeeds(Q);
+    record.strength = sanacjaStrength(Q);
+    record.leverage = ppsLeverage(Q);
+    S.history.reasons.push({t: now, kind: 'chapter_two', path: record.path, variant: record.variant, seeds: copy(record.seeds)});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return record;
+  }
+
+  // The next page of the entry: the balance of a coup, the opening without one, the card of the cabinet on the path S, then the page in
+  // preparation. The first call enters chapter II.
+  function chapterTwoNext(Q) {
+    const S = Q.S;
+    if (!S || !S.chapter || S.chapter.status !== 'ended') return 'wait';
+    const record = chapterTwoEnter(Q);
+    if (record.variant === 'no_coup') {
+      if (!record.opening_seen) return 'opening';
+    } else if (!record.bilans_seen) return 'bilans';
+    if (record.path === 'S' && !record.government_choice) return 'government';
+    return 'wait';
+  }
+
+  const PROFILE_WORDS = Object.freeze({militarism: ['militarism', 'militaryzm'], unionism: ['unionism', 'uzwiązkowienie'],
+    radicalism: ['radicalism', 'radykalizm'], reformism: ['reformism', 'reformizm']});
+
+  // P5B: the balance of the coup in words — the course and its outcome, the toll, the part of PPS and what it built in the party.
+  function chapterTwoBilansView(Q) {
+    const S = Q.S, record = chapterTwoEnter(Q), C = S.coup, A = C.attempt || {}, use = coupUse(S);
+    const when = rules.monthYear(A.declared_at === undefined ? Q.time : A.declared_at, 'loc');
+    const fight = use.long ? L('weeks of fighting', 'kilku tygodniach walk') : L('two days of fighting', 'dwóch dniach walk');
+    const speaker = S.parliament.speaker ? S.parliament.speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu');
+    const opening = L('In ' + when + ' units loyal to Józef Piłsudski marched on Warsaw, and his talk with the President on the Poniatowski Bridge brought no agreement.',
+      'W ' + when + ' oddziały wierne Józefowi Piłsudskiemu ruszyły na Warszawę, a jego rozmowa z prezydentem na moście Poniatowskiego nie przyniosła porozumienia.');
+    let outcome;
+    if (record.path === 'S') {
+      const president = record.outgoing_president, premier = record.outgoing_premier;
+      outcome = L('After ' + fight + ' his camp won: ' + (premier ? 'the premier ' + premier + ' and ' : 'the cabinet and ') + (president ? 'President ' + president : 'the President') +
+        ' resigned, and the Marshal of the Sejm, ' + speaker + ', took over the duties of the President.',
+        'Po ' + fight + ' zwyciężył jego obóz: ' + (premier ? 'premier ' + premier + ' i ' : 'rząd i ') + (president ? 'prezydent ' + president : 'prezydent') +
+        ' ustąpili, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker + '.');
+    } else if (record.path === 'L') {
+      outcome = L('After ' + fight + ' the legal government kept power. Józef Piłsudski is under house arrest in Sulejówek, and many of his officers await trial.',
+        'Po ' + fight + ' legalny rząd utrzymał władzę. Józef Piłsudski trafił do aresztu domowego w Sulejówku, a wielu jego oficerów czeka na sąd.');
+    } else {
+      const offer = C.settlement && OFFER_NAMES[C.settlement] ? L(OFFER_NAMES[C.settlement], OFFER_NAMES_PL[C.settlement]) : L('a settlement of the sides', 'ugoda stron');
+      outcome = L('After ' + fight + ' the Marshal of the Sejm, ' + speaker + ', brought the sides to a settlement: ' + offer + '. Both sides accepted an amnesty and no repression, and the Sejm and the calendar of elections stay.',
+        'Po ' + fight + ' marszałek Sejmu ' + speaker + ' doprowadził strony do ugody: ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, a Sejm i kalendarz wyborów zostają.');
+    }
+    Q.pl_c2_b_course = opening + ' ' + outcome;
+    const lost = use.militia_lost;
+    const militia = lost > 0 ? L(' The Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people.',
+      ' Milicja PPS straciła ' + (lost < 10 ? 'kilku' : lost < 100 ? 'kilkudziesięciu' : 'ponad stu') + ' ludzi.') : '';
+    Q.pl_c2_b_toll = (use.long ? L('The fighting cost over a thousand lives, many of them civilians, and the capital is badly damaged.',
+      'Walki pochłonęły ponad tysiąc ofiar, wśród nich wielu cywilów, a stolica jest mocno zniszczona.') :
+      L('Several hundred people were killed, many of them civilians, and nearly a thousand were wounded.',
+        'Zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc.')) + militia;
+    let part;
+    if (use.side === 'pils' || use.side === 'legal') {
+      const tools = use.rail && use.militia ? L(', called the railway workers out on strike and sent its Milicja into the fighting', ', wezwała kolejarzy do strajku i posłała Milicję do walki') :
+        use.rail ? L(' and called the railway workers out on strike', ' i wezwała kolejarzy do strajku') :
+        use.militia ? L(' and sent its Milicja into the fighting', ' i posłała Milicję do walki') : '';
+      const side = use.side === 'pils' ? L('PPS backed Piłsudski', 'PPS poparła Piłsudskiego') : L('PPS defended the legal government', 'PPS stanęła w obronie legalnego rządu');
+      const weight = C.pps_contribution === 'decisive' ? L(' Without it the outcome would have been different.', ' Bez niej wynik byłby inny.') :
+        C.pps_contribution === 'adverse' ? L(' Its part harmed the side it backed.', ' Jej udział zaszkodził stronie, którą poparła.') :
+        L(' Other forces decided the outcome.', ' O wyniku przesądziły jednak inne siły.');
+      part = side + tools + '.' + weight;
+    } else part = L('PPS backed neither side.', 'PPS nie poparła żadnej strony.');
+    const names = record.seeds.filter(s => s.points > 0).map(s => L(PROFILE_WORDS[s.id][0], PROFILE_WORDS[s.id][1]));
+    const last = names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names.join('');
+    Q.pl_c2_b_pps = part + (names.length ? L(' The fighting strengthened ' + last + ' in the party.', ' Udział w walkach wzmocnił w partii ' + last + '.') : '');
+    record.bilans_seen = true;
+    return record;
+  }
+
+  // P6A: the opening of chapter II without a coup — the cabinet, the role of Piłsudski and the mood of the army in words.
+  function chapterTwoOpeningView(Q) {
+    const S = Q.S, record = chapterTwoEnter(Q);
+    Q.pl_c2_when = rules.monthYear(Q.time);
+    const year = S.chapter.reason === 'end_of_1926' ? L('The year 1926 has passed without a coup', 'Rok 1926 minął bez zamachu stanu') :
+      L('The first chapter has ended without a coup', 'Pierwszy rozdział zakończył się bez zamachu stanu');
+    Q.pl_c2_o_state = year + (S.cabinet && S.cabinet.status === 'active' && Q.chancellor ? L(', and the cabinet of ' + Q.chancellor + ' stays in office.', ', a rząd, na którego czele stoi ' + Q.chancellor + ', pozostaje u władzy.') :
+      L(', and the country waits for a new cabinet.', ', a kraj czeka na nowy rząd.'));
+    const a = S.actors.pilsudski && S.actors.pilsudski.agreement_id ? S.agreements[S.actors.pilsudski.agreement_id] : null;
+    const role = a && a.status === 'active' ? L('Piłsudski holds ' + concessionName(a.variant) + ' under the agreement with him.', 'Piłsudski ma na mocy porozumienia ' + concessionName(a.variant) + '.') :
+      L('Piłsudski stays out of power, but the army looks to him.', 'Piłsudski pozostaje poza władzą, ale wojsko patrzy na niego.');
+    Q.pl_c2_o_pils = role + L(' The mood in the army: ', ' Nastroje w wojsku: ') + armyMoodWord(S) + '.';
+    record.opening_seen = true;
+    return record;
+  }
+
+  // The card of the cabinet of the camp of Piłsudski (the user's answer to P3): join it (only when Piłsudski needs the votes of PPS), back it
+  // from outside or go into opposition. One decision; its reactions are game values (P).
+  const GOVERNMENT_CHOICES = Object.freeze({
+    enter: Object.freeze({mode: 'member', relation: 4, factions: [{faction: 'pilsudczycy', dissent: -4}, {faction: 'centrum', dissent: 3}, {faction: 'lewica', dissent: 4}]}),
+    support: Object.freeze({mode: 'external_support', relation: 2, factions: [{faction: 'pilsudczycy', dissent: -1}, {faction: 'lewica', dissent: 2}]}),
+    opposition: Object.freeze({mode: 'opposition', relation: -6, factions: [{faction: 'pilsudczycy', dissent: 8}, {faction: 'centrum', dissent: -1}, {faction: 'lewica', dissent: -2}]}),
+  });
+
+  function chapterTwoGovernmentStatus(Q, choice) {
+    const S = Q.S, record = S.chapter_two;
+    if (!record || record.number !== 2 || record.path !== 'S') return no(L('Only after a victory of Piłsudski.', 'Tylko po zwycięstwie Piłsudskiego.'));
+    if (record.government_choice) return no(L('PPS has already decided.', 'PPS już zdecydowała.'));
+    if (!GOVERNMENT_CHOICES[choice]) return no(L('Unknown choice.', 'Nieznany wybór.'));
+    if (!S.cabinet || S.cabinet.status !== 'active') return no(L('There is no cabinet.', 'Nie ma rządu.'));
+    if (choice === 'enter' && !sanacjaNeedsPPS(Q)) {
+      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów.'));
+    }
+    return OK;
+  }
+
+  function chapterTwoGovernmentView(Q) {
+    const S = Q.S, holder = Q.polish_presidency && Q.polish_presidency.current ? Q.polish_presidency.current.holder_name : L('The acting President', 'Pełniący obowiązki prezydenta');
+    Q.pl_c2_g_intro = L(holder + ', acting as President, has entrusted the cabinet to Kazimierz Bartel, with Piłsudski as Minister of Military Affairs. ',
+      holder + ', pełniący obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi, a Piłsudski został w nim ministrem spraw wojskowych. ') +
+      (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes and offers PPS the Ministry of Labour.', 'Piłsudski potrzebuje naszych głosów i proponuje PPS resort pracy.') :
+        L('The camp of Piłsudski can do without our votes.', 'Obóz Piłsudskiego może się obejść bez naszych głosów.'));
+    Q.pl_c2_g_enter_why = chapterTwoGovernmentStatus(Q, 'enter').reason;
+    return S.chapter_two;
+  }
+
+  function chapterTwoGovernmentChoose(Q, choice) {
+    const status = chapterTwoGovernmentStatus(Q, choice);
+    if (!status.available) throw new Error('chapterTwoGovernmentChoose: ' + choice + ': ' + status.reason);
+    const S = Q.S, spec = GOVERNMENT_CHOICES[choice], cabinet = S.cabinet, cause = 'chapter_two:government:' + choice;
+    cabinet.pps_mode = spec.mode;
+    cabinet.supporter_ids = spec.mode === 'external_support' ? ['pps'] : [];
+    cabinet.partner_ids = spec.mode === 'member' ? ['pps'] : [];
+    if (spec.mode === 'member') cabinet.portfolios.labor = 'pps';
+    government.changeRelation(Q, 'pilsudski', spec.relation, cause);
+    government.factionReactions(Q, spec.factions.map(f => Object.assign({}, f)), {id: cause, kind: 'chapter_two_government'});
+    S.chapter_two.government_choice = choice;
+    S.history.reasons.push({t: Q.time, kind: 'chapter_two_government', choice: choice, cabinet_id: cabinet.id});
+    Q.pl_c2_g_result = choice === 'enter' ? L('PPS has joined the cabinet of Bartel and holds the Ministry of Labour.', 'PPS weszła do rządu Bartla i objęła resort pracy.') :
+      choice === 'support' ? L('PPS backs the cabinet of Bartel from outside, without ministers of its own.', 'PPS popiera rząd Bartla z zewnątrz, bez własnych ministrów.') :
+      L('PPS has gone into opposition to the cabinet of Bartel.', 'PPS przeszła do opozycji wobec rządu Bartla.');
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
     return S.cabinet;
   }
 
@@ -1788,6 +2037,19 @@
     epilogueView: epilogueView,
     historicalCoup: historicalCoup,
     historicalAfterCoup: historicalAfterCoup,
+    CHAPTER_TWO_PATHS: CHAPTER_TWO_PATHS,
+    COUP_SEEDS: COUP_SEEDS,
+    chapterTwoPath: chapterTwoPath,
+    chapterTwoEnter: chapterTwoEnter,
+    chapterTwoNext: chapterTwoNext,
+    chapterTwoBilansView: chapterTwoBilansView,
+    chapterTwoOpeningView: chapterTwoOpeningView,
+    chapterTwoGovernmentStatus: chapterTwoGovernmentStatus,
+    chapterTwoGovernmentView: chapterTwoGovernmentView,
+    chapterTwoGovernmentChoose: chapterTwoGovernmentChoose,
+    sanacjaStrength: sanacjaStrength,
+    ppsLeverage: ppsLeverage,
+    sanacjaNeedsPPS: sanacjaNeedsPPS,
     controlSteps: controlSteps,
     coupDeterred: coupDeterred,
     railStrong: railStrong,

@@ -219,7 +219,7 @@
       test: (Q, S) => { const r = coupOf(S).attempt && coupOf(S).attempt.resolution; return !!r && r.fighting && r.strike >= 0.10; }},
     {id: 'with_pilsudski', name: ['With Piłsudski', 'Z Piłsudskim'], desc: ['We backed Piłsudski, and he won.', 'Poparliśmy Piłsudskiego, a on wygrał.'],
       test: (Q, S) => coupOf(S).stance === 'support_pils' && coupOf(S).outcome === 'pils_victory'},
-    {id: 'no_coup', name: ['No coup', 'Bez zamachu'], desc: ['The chapter ended with an election, without a coup.', 'Rozdział skończył się wyborami, bez zamachu.'], end: true,
+    {id: 'no_coup', name: ['No coup', 'Bez zamachu'], desc: ['The chapter ended without a coup.', 'Rozdział skończył się bez zamachu.'], end: true,
       test: (Q, S) => !coupOf(S).outcome && !coupDeclared(S)},
     {id: 'deterred', name: ['Piłsudski did not dare', 'Piłsudski się nie odważył'], desc: ['Democracy and the government’s control of the army held a coup back.', 'Demokracja i kontrola rządu nad wojskiem powstrzymały zamach.'], end: true,
       test: (Q, S) => !coupOf(S).outcome && !coupDeclared(S) && typeof coupOf(S).deterred_at === 'number'},
@@ -355,7 +355,9 @@
         L(', and PPS tipped the balance', ', a przesądziła PPS') : C.pps_contribution === 'adverse' ? L(', and PPS harmed the side it backed', ', a PPS zaszkodziła stronie, którą poparła') : '');
     } else if (coupDeclared(S)) {
       Q.pl_verdict_republic = L('facing a coup', 'w obliczu zamachu');
-    } else Q.pl_verdict_republic = S.chapter && S.chapter.status === 'ended' ? L('no coup: the election closed the chapter', 'bez zamachu: rozdział zakończyły wybory') : Q.pl_goal_republic;
+    } else Q.pl_verdict_republic = S.chapter && S.chapter.status === 'ended' ? (S.chapter.reason === 'next_legal_election' ?
+      L('no coup: the election closed the chapter', 'bez zamachu: rozdział zakończyły wybory') :
+      L('no coup until the end of 1926', 'bez zamachu do końca 1926 roku')) : Q.pl_goal_republic;
     // Z — 1.35 (decision D6A): the ending of the chapter — the result, our side and what follows.
     const security = globalThis.PolishSecurity;
     // Z — 1.40 (decision Z4A): a balance written at the outbreak of the coup keeps describing the outbreak, also when it is read

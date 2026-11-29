@@ -1,9 +1,9 @@
 {
   "scope": "Implementation plan 0.40: stages 0-8, catalogue entries, 21.1 tests and 20.2 leaks each assigned once; scope sections, files and links exist; approved decisions recorded.",
   "hashes": {
-    "docs/POLISH_IMPLEMENTATION_PLAN.md": "2486c4134570e69d6af59b42639a111187ddae2f4a935d858e78af172be5c9c9",
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "1ec306917a5475e28950027e583337ecadc4a16ce1e1d00557d8b96c3402a915",
-    "docs/POLISH_CARD_CATALOGUE.md": "5c6782a1986a6ed9e87ad45809ed96fc7fc9f71759360ec1a8f6a059374ed2ce"
+    "docs/POLISH_IMPLEMENTATION_PLAN.md": "5dbc57b1a4c2d3554620f909db28d155438cd891dd1900e5c79521dbfd3a71a4",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "2e4f0ddde1e84a14de8526aae8be9b8d871512fe628f9128bed0746398eac4ac",
+    "docs/POLISH_CARD_CATALOGUE.md": "10dec7c6d28cc090b853471d924e5e9276d4aec97d68213a2817f682e57bdc19"
   },
   "stages": 9,
   "cardsByStage": {

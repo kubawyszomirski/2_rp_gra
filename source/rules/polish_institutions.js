@@ -811,8 +811,17 @@
     return !!(coup && coup.attempt_id != null && coup.phase === 'resolved' && coup.outcome != null && coup.effects_complete);
   }
 
+  // Z — 1.49 (the user's decision of 29 XI 2026, docs/POLISH_CHAPTER2_OUTLINE.md 2): chapter I ends at the latest with December 1926 —
+  // when the clock reaches January 1927 without a coup under way, the chapter ends with its balance and chapter II follows on the path C.
+  const CHAPTER_ONE_END = rules.timeOf(1927, 1);
+  function dateEndpoint(Q) {
+    const S = Q.S, C = S.coup;
+    const running = !!(C && C.attempt_id !== null && C.attempt_id !== undefined && C.phase !== 'resolved');
+    return Q.time >= CHAPTER_ONE_END && !running && !Q.sejm_election_in_progress;
+  }
+
   function chapterEnds(Q) {
-    return electionEndpoint(Q) || coupEndpoint(Q.S);
+    return electionEndpoint(Q) || coupEndpoint(Q.S) || dateEndpoint(Q);
   }
 
   // Once recorded, the trigger and the report never change (19.1); a second call returns the same. A coup resolved
@@ -823,10 +832,11 @@
     if (!chapterEnds(Q)) return null;
     const latest = latestElection(Q);
     const coup = coupEndpoint(S);
+    const byElection = !coup && electionEndpoint(Q);
     S.chapter.status = 'ended';
-    S.chapter.reason = coup ? 'coup' : 'next_legal_election';
-    S.chapter.trigger_id = coup ? S.coup.attempt_id : latest.id;
-    S.chapter.report = buildReport(Q, latest, coup ? S.coup : null);
+    S.chapter.reason = coup ? 'coup' : byElection ? 'next_legal_election' : 'end_of_1926';
+    S.chapter.trigger_id = coup ? S.coup.attempt_id : byElection ? latest.id : 'end_of_1926';
+    S.chapter.report = buildReport(Q, latest, coup ? S.coup : null, !coup && !byElection);
     return S.chapter;
   }
 
@@ -849,6 +859,8 @@
       'Datowane wydarzenia scenariusza Normalnego mają daty historyczne: spór Naczelnika Państwa z gabinetem (VI 1922), pogrzeb zamachowca (II 1923), ' +
       'sprawę wojskową od dymisji Piłsudskiego 2 VII 1923 i demonstrację oficerów (od XI 1925); to, co następuje potem, zależy od gry.',
     'Government formation after the 1928 election belongs to the continuation.': 'Utworzenie rządu po wyborach 1928 roku należy do kontynuacji.',
+    'Chapter II follows without a coup: the role of Piłsudski and the next election belong to it.':
+      'Rozdział II następuje bez zamachu: należą do niego rola Piłsudskiego i następne wybory.',
   });
   rules.registerStoredText(text => REPORT_TEXTS_PL[text]);
 
@@ -918,25 +930,30 @@
   }
 
   // A deep copy of what exists now (19.2). Areas that later stages add are listed, not invented.
-  function buildReport(Q, latest, coup) {
+  function buildReport(Q, latest, coup, byDate) {
     const S = Q.S;
     const first = Q.sejm_results[0];
     const presidency = Q.polish_presidency || {};
-    const electionPoint = {type: 'election', date: latest.ballot_date, sequence_after_opening: latest.sequence_after_opening,
+    // Z — 1.49: a state without any election (a test fixture past 1926) still gets its report.
+    const electionPoint = latest ? {type: 'election', date: latest.ballot_date, sequence_after_opening: latest.sequence_after_opening,
       legal_basis: copy(latest.legal_basis), party_seats: copy(latest.party_seats), party_votes: copy(latest.party_votes),
       previous_election_id: first && first.id !== latest.id ? first.id : null,
-      previous_party_seats: first && first.id !== latest.id ? copy(first.party_seats) : null};
+      previous_party_seats: first && first.id !== latest.id ? copy(first.party_seats) : null} : null;
+    const lastSeats = latest ? latest.party_seats : {}, lastVotes = latest ? latest.party_votes : {};
+    // Z — 1.49: the end of 1926 without a coup is a turning point of its own; the last election stays in the report, as after a coup.
+    const datePoint = {type: 'end_of_1926', date: monthIso(Q.time - 1)};
     return {
-      report_id: 'report_' + (coup ? coup.attempt_id : latest.id),
+      report_id: 'report_' + (coup ? coup.attempt_id : byDate ? 'end_of_1926' : latest.id),
       schema_version: S.meta.schema_version, balance_id: S.meta.balance_id, scenario_id: S.meta.scenario_id,
-      trigger_id: coup ? coup.attempt_id : latest.id, time: Q.time, date: coup ? monthIso(coup.attempt.declared_at) : latest.ballot_date,
-      reason: coup ? 'coup' : 'next_legal_election',
+      trigger_id: coup ? coup.attempt_id : byDate ? 'end_of_1926' : latest.id, time: Q.time,
+      date: coup ? monthIso(coup.attempt.declared_at) : byDate ? datePoint.date : latest.ballot_date,
+      reason: coup ? 'coup' : byDate ? 'end_of_1926' : 'next_legal_election',
       state: {
-        turning_point: coup ? coupTurningPoint(coup) : electionPoint,
-        // A coup before the vote leaves the last election in the report (19.1).
-        last_election: coup ? electionPoint : null,
-        pps: {seats: latest.party_seats.pps || 0, seats_1922: first ? first.party_seats.pps || 0 : null,
-          vote_share: latest.party_votes.pps || 0,
+        turning_point: coup ? coupTurningPoint(coup) : byDate ? datePoint : electionPoint,
+        // A coup before the vote, or the end of 1926, leaves the last election in the report (19.1).
+        last_election: coup || byDate ? electionPoint : null,
+        pps: {seats: lastSeats.pps || 0, seats_1922: first ? first.party_seats.pps || 0 : null,
+          vote_share: lastVotes.pps || 0,
           factions: {centrum: {strength: Q.centrum_strength, dissent: Q.centrum_dissent, resigned: !!Q.centrum_resigned},
             lewica: {strength: Q.lewica_strength, dissent: Q.lewica_dissent, split: !!Q.lewica_split},
             pilsudczycy: {strength: Q.pilsudczycy_strength, dissent: Q.pilsudczycy_dissent, split: !!Q.pilsudczycy_split}},
@@ -987,7 +1004,7 @@
         constitution: {president: copy(presidency.current || null), presidential_elections: copy(presidency.elections || []),
           outgoing_speaker: copy(S.parliament.previous_term ? S.parliament.previous_term.speaker : null),
           speaker: copy(S.parliament.speaker || null),
-          sejm: {id: latest.id, total_seats: latest.total_seats, clubs: copy(S.parliament.clubs)},
+          sejm: {id: latest ? latest.id : null, total_seats: latest ? latest.total_seats : SEJM_SEATS, clubs: copy(S.parliament.clubs)},
           senate: copy(S.senate)},
         // The cabinet record of stage 3 (8.4, 8.5): the mirrors name the premier and the PPS position.
         government: {prime_minister: Q.chancellor || '', pps_position: Q.pps_government_position_en || Q.pps_government_position || '',
@@ -1006,7 +1023,8 @@
         'The dated inputs of the Normal scenario use historical dates: the dispute of the Naczelnik with the cabinet (VI 1922), the funeral of the assassin ' +
           '(II 1923), the military case from Piłsudski’s resignation of 2 VII 1923 and the officers’ demonstration (from XI 1925); what follows them depends on the game.'],
       not_modelled: NOT_MODELLED.slice(),
-      continuation_requirements: coup ? copy((coup.attempt && coup.attempt.continuation_requirements) || []) :
+      continuation_requirements: coup ? copy((coup.attempt && coup.attempt.continuation_requirements) || []) : byDate ?
+        ['Chapter II follows without a coup: the role of Piłsudski and the next election belong to it.'] :
         ['Government formation after the 1928 election belongs to the continuation.'],
     };
   }
@@ -1097,6 +1115,8 @@
     electionEndpoint: electionEndpoint,
     chapterEnds: chapterEnds,
     endChapterIfDue: endChapterIfDue,
+    CHAPTER_ONE_END: CHAPTER_ONE_END,
+    dateEndpoint: dateEndpoint,
     buildReport: buildReport,
     route: route,
   });

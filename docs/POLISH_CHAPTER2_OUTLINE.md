@@ -297,6 +297,10 @@ Ustalenia dodatkowe:
 
 ## 12. Kolejność wdrożenia
 
+**Stan po 1.49 (29 listopada 2026):** fundament wdrożony — rozdział I kończy się najpóźniej z grudniem 1926, przycisk „Rozdział II” wprowadza do ścieżki S, L albo C, stan po zamachu, strona „Bilans przewrotu” (słowami), strona otwarcia „Rozdział II: styczeń 1927” bez zamachu, punkty charakterystyk za zamach, ukryte siła Sanacji i atuty PPS, a w ścieżce S karta „Rząd obozu Piłsudskiego” (wejść tylko wtedy, gdy Piłsudski potrzebuje naszych głosów / poprzeć z zewnątrz / opozycja). Potem strona „w przygotowaniu”. Gra miesiąc po miesiącu w rozdziale II zaczyna się w 1.50.
+
+**Osłony do zrobienia razem z treścią ścieżek** (zebrane przy 1.49): żadna karta rozdziału I nie sprawdza numeru rozdziału, więc gdy rozdział II ruszy miesiąc po miesiącu, trzeba zamknąć albo przenieść: nastroje w wojsku (S i L; w C zostają), krytykę parlamentu (L), kartę cięć budżetu i zaplanowany „upadek rządu w 1926” oraz eskalację wojskową (rozdział I), zdarzenie noweli konstytucji (zastąpi je karta noweli), nowe momenty ustaw dla rozdziału II (limity na rozdział zaczynają się od nowa, na grę zostają), wybory 1928 (1.51: nie mogą zamykać rozdziału II raportem rozdziału I), wybór marszałka z kandydatami 1928 zamiast 1922 i kandydatów na premiera po 1926 (dziś bezpartyjni i Witos kończą się w 1926). Zamach w ścieżce C nie może kończyć rozdziału II raportem rozdziału I.
+
 | Wersja | Zawartość |
 |---|---|
 | 1.49 | Fundament: koniec rozdziału I najpóźniej 31 XII 1926 (z przeniesieniem reguł 1.40 o ostatnim terminie zamachu do ścieżki C), start rozdziału II w trzech ścieżkach, bilans przewrotu, ukryte siła Sanacji i atuty PPS, punkty charakterystyk, warunek końca rozdziału II |

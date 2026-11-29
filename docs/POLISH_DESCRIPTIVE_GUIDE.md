@@ -1,6 +1,6 @@
 # Polska wersja: przewodnik po mechanice, decyzjach i ścieżkach rozgrywki
 
-**Stan — referencja 1.48, 29 listopada 2026.** Przewodnik opisuje rozgrywkę pierwszego rozdziału w jednej aktualnej wersji. Gra ma wersję angielską i polską; język zmienia się w Opcjach albo odnośnikiem w nagłówku strony, także w trakcie gry. Opisy wyborów podają skutki słowami; ich wielkość w nawiasach pokazuje ustawienie „Liczby w opisach wyborów” w Opcjach. Górny pasek nad polem gry pokazuje przegląd: rząd i pozycję PPS, Sejm, linię partii, gospodarkę, stan kraju i następne wybory; zakładki Partia, Państwo i Sondaże rozwijają pod nim szczegóły, a objaśnienia jego danych są w Bibliotece. Rozdział jest wdrożony w kodzie gry w całości; jego ograniczenia wymienia rozdział 18 [planu implementacji](POLISH_IMPLEMENTATION_PLAN.md). Liczby, wzory i kontrakty podaje [referencja techniczna](POLISH_TECHNICAL_REFERENCE.md); gdy przewodnik i referencja się różnią, obowiązuje referencja. Osoba kodująca znajdzie każdą kartę w jednej tabeli w [katalogu kart](POLISH_CARD_CATALOGUE.md). Wszystkie punkty audytu mechanik są zamknięte w dokumentacji. Liczby robocze sprawdzono w pełnych kampaniach etapu 8; liczby oznaczone P pozostają robocze. Historia kolejnych poprawek jest w dodatku na końcu i nie opisuje aktualnych reguł.
+**Stan — referencja 1.49, 29 listopada 2026.** Przewodnik opisuje rozgrywkę pierwszego rozdziału w jednej aktualnej wersji. Gra ma wersję angielską i polską; język zmienia się w Opcjach albo odnośnikiem w nagłówku strony, także w trakcie gry. Opisy wyborów podają skutki słowami; ich wielkość w nawiasach pokazuje ustawienie „Liczby w opisach wyborów” w Opcjach. Górny pasek nad polem gry pokazuje przegląd: rząd i pozycję PPS, Sejm, linię partii, gospodarkę, stan kraju i następne wybory; zakładki Partia, Państwo i Sondaże rozwijają pod nim szczegóły, a objaśnienia jego danych są w Bibliotece. Rozdział jest wdrożony w kodzie gry w całości; jego ograniczenia wymienia rozdział 18 [planu implementacji](POLISH_IMPLEMENTATION_PLAN.md). Liczby, wzory i kontrakty podaje [referencja techniczna](POLISH_TECHNICAL_REFERENCE.md); gdy przewodnik i referencja się różnią, obowiązuje referencja. Osoba kodująca znajdzie każdą kartę w jednej tabeli w [katalogu kart](POLISH_CARD_CATALOGUE.md). Wszystkie punkty audytu mechanik są zamknięte w dokumentacji. Liczby robocze sprawdzono w pełnych kampaniach etapu 8; liczby oznaczone P pozostają robocze. Historia kolejnych poprawek jest w dodatku na końcu i nie opisuje aktualnych reguł.
 
 Gracz prowadzi kierownictwo PPS od stycznia 1922 do rozstrzygnięcia próby zamachu albo następnych legalnych wyborów parlamentarnych po 1922, jeśli do próby nie dochodzi. Głównym punktem zwrotnym jest kryzys majowy. Zakres obejmuje sprawy wewnętrzne. Raport końca rozdziału zachowuje stan do kontynuacji aż do 1939.
 
@@ -1461,6 +1461,8 @@ Ciężkie straty, rozłam i radykalizacja mogą towarzyszyć różnym rozstrzygn
 
 ## 15. Wariant bez zamachu: doprowadzenie do następnych wyborów
 
+**Od wersji 1.49 rozdział I kończy się najpóźniej z końcem 1926 roku.** Zamach przychodzi najpóźniej w grudniu 1926, chyba że powstrzyma go porozumienie z Piłsudskim albo silna demokracja. Bez zamachu raport zamyka rozdział w grudniu 1926, a wybory z 1928 roku należą już do rozdziału II, który zaczyna się w styczniu 1927 (ścieżka „Piłsudski w cieniu” z [konspektu rozdziału II](POLISH_CHAPTER2_OUTLINE.md)). Opis poniżej dotyczy wersji do 1.48.
+
 Uniknięcie próby w maju nie daje natychmiastowego ekranu sukcesu. Gra sprawdza, czy nadal istnieje legalny sposób działania, i kontynuuje do następnych wyborów parlamentarnych po 1922.
 
 Gracz wykonuje otwarte projekty, rozlicza umowy i przygotowuje kampanię. W tym wariancie szczególnie zyskują inwestycje, które potrzebują czasu: TUR, spółdzielczość, roboty publiczne i instytucjonalna reforma. Ich efekt może wpłynąć na wynik, jeśli zdążą wejść w działanie.
@@ -1711,6 +1713,8 @@ Pełny rejestr i linki znajdują się w [HISTORICAL_SOURCES.md](../HISTORICAL_SO
 ## Dodatek: historia zmian przewodnika
 
 Poniższe notki opisują kolejne poprawki, od najnowszej. Są historią, nie instrukcją: obowiązuje tekst rozdziałów 1–19. Przeniesiono je tu bez zmian w porządkowaniu M19 (referencja 0.31).
+
+**Wejście do rozdziału II, referencja 1.49:** rozdział I kończy się najpóźniej z końcem 1926 roku; przycisk „Rozdział II” prowadzi przez bilans przewrotu albo stronę stycznia 1927, a po zwycięstwie Piłsudskiego pierwszą decyzją jest karta rządu obozu Piłsudskiego.
 
 **Historyczny start rozdziału II, referencja 1.48:** gra rozpoczęta od rozdziału II zaczyna się pod koniec maja 1926: po historycznym przebiegu rozdziału I i zamachu wygranym przez Piłsudskiego, z rządem Bartla popieranym przez PPS.
 

@@ -69,10 +69,11 @@ function historicalDecember(engine) {
   assert.equal(engine.state.sceneId, 'main');
 }
 // Skip the quiet years: January 1928, with every earlier month settled.
-function toJanuary1928(engine) {
+// Z — 1.49: chapter I ends at the latest with December 1926, so the helpers jump to its last month.
+function toDecember1926(engine) {
   const Q = engine.state.qualities;
-  Q.year = 1928; Q.month = 1; Q.time = 73;
-  Q.S.turn.last_settled_time = 72;
+  Q.year = 1926; Q.month = 12; Q.time = 60;
+  Q.S.turn.last_settled_time = 59;
   engine.goToScene('main');
   assert.equal(engine.state.sceneId, 'main');
 }
@@ -80,12 +81,8 @@ function toChapterEnd() {
   const engine = dendry.startGame();
   novemberElection(engine);
   historicalDecember(engine);
-  toJanuary1928(engine);
+  toDecember1926(engine);
   spendMonth(engine);
-  assert.equal(engine.state.sceneId, 'sejm_election');
-  choose(engine, 'sejm_election.calculate');
-  assert.equal(engine.state.sceneId, 'sejm_election.chapter_end');
-  choose(engine, 'polish_chapter_report');
   assert.equal(engine.state.sceneId, 'polish_chapter_report');
   return engine;
 }
@@ -248,7 +245,7 @@ test('Bezpiecznik (President): an unresolved vote keeps the Naczelnik in office 
   assert.equal(Q.polish_presidency.elections[0].winner_id, 'gabriel_narutowicz');
 });
 
-test('Granica: the 1922 result continues the game; the next lawful result ends the chapter', () => {
+test('Granica: the 1922 result continues the game; chapter I ends at the end of 1926 (Z — 1.49)', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   novemberElection(engine);
@@ -257,18 +254,16 @@ test('Granica: the 1922 result continues the game; the next lawful result ends t
   assert.equal(Q.sejm_results[0].status, 'certified');
   assert.equal(Q.sejm_results[0].ballot_date, '1922-11-05');
   historicalDecember(engine);
-  toJanuary1928(engine);
+  toDecember1926(engine);
   assert.equal(Q.S.chapter.status, 'active');
-  assert.match(content(engine), /Sejm election is held on 19 February 1928/, 'G4: the reminder of the coming election (stage 8)');
   spendMonth(engine);
-  assert.deepEqual([Q.year, Q.month, Q.time], [1928, 2, 74]);
-  assert.equal(engine.state.sceneId, 'sejm_election');
-  choose(engine, 'sejm_election.calculate');
+  assert.deepEqual([Q.year, Q.month, Q.time], [1927, 1, 61]);
+  assert.equal(engine.state.sceneId, 'polish_chapter_report');
   assert.equal(Q.S.chapter.status, 'ended');
-  assert.equal(Q.S.chapter.reason, 'next_legal_election');
-  assert.equal(Q.S.chapter.trigger_id, Q.sejm_results[1].id);
-  assert.equal(Q.S.senate.records.length, 2, 'a new simplified Senate is recorded too');
-  assert.equal(Q.S.senate.result_id, Q.sejm_results[1].senate_result_id);
+  assert.equal(Q.S.chapter.reason, 'end_of_1926');
+  assert.equal(Q.S.chapter.trigger_id, 'end_of_1926');
+  assert.equal(Q.sejm_results.length, 1, 'the election of 1928 belongs to chapter II');
+  assert.match(content(engine), /The year 1926 has ended without a coup/);
 });
 
 test('Raport: opening the ended chapter again adds no month, cost or second report', () => {
@@ -281,14 +276,16 @@ test('Raport: opening the ended chapter again adds no month, cost or second repo
   const resources = Q.resources;
   assert.equal(report.trigger_id, Q.S.chapter.trigger_id);
   assert.equal(report.schema_version, PolishRules.SCHEMA_VERSION);
-  assert.equal(report.state.turning_point.date, '1928-02-19');
-  assert.equal(report.state.constitution.outgoing_speaker.person_id, 'maciej_rataj');
+  assert.equal(report.state.turning_point.type, 'end_of_1926');
+  assert.equal(report.state.turning_point.date, '1926-12');
+  assert.equal(report.state.last_election.date, '1922-11-05');
+  assert.equal(report.state.constitution.speaker.person_id, 'maciej_rataj', 'the Sejm still sits, so the report names its Marshal');
   assert.equal(report.state.constitution.president.holder_id, 'stanislaw_wojciechowski');
   assert.ok(report.not_modelled.length > 0, 'areas of later stages are listed, not invented');
   assert.ok(report.state.government.cabinet && report.state.government.cabinet.portfolios.labor, 'the cabinet record (stage 3)');
   assert.ok(!report.not_modelled.some(line => /cabinet negotiations/.test(line)));
   assert.match(content(engine), /The end of the first chapter/);
-  assert.match(content(engine), /1928-02-19/);
+  assert.match(content(engine), /The Sejm at the end of the chapter/);
   for (const scene of ['root', 'main', 'post_event', 'polish_chapter_report', 'post_event', 'main']) {
     engine.goToScene(scene);
     assert.equal(engine.state.sceneId, 'polish_chapter_report', scene);
@@ -304,7 +301,7 @@ test('Raport: opening the ended chapter again adds no month, cost or second repo
     assert.equal(state.S.history.actions.length, actions);
     assert.equal(state.time, time);
     assert.equal(state.resources, resources);
-    assert.equal(state.sejm_results.length, 2);
+    assert.equal(state.sejm_results.length, 1);
   }
   assert.deepEqual(PolishRules.validateState(RQ.S), []);
 });

@@ -204,7 +204,7 @@ test('Termin zamachu 1.40: nothing before I 1926 even at pressure 100; then thre
   assert.equal(S.coup.attempt.declared_at, T(1926, 4));
 });
 
-test('Termin zamachu 1.40: the right in power starts the preparations at once; without it only a pressure of 75; at the latest in X 1927, with the coup in I 1928', () => {
+test('Termin zamachu 1.40 (Z — 1.49): the right in power starts the preparations at once; without it only a pressure of 75; at the latest in IX 1926, with the coup in XII 1926', () => {
   const T = PolishRules.timeOf;
   const right = quiet(), R = right.S;
   R.coup.pressure = 20;
@@ -220,10 +220,20 @@ test('Termin zamachu 1.40: the right in power starts the preparations at once; w
   assert.equal(H.coup.countdown.trigger, 'pressure');
   const late = quiet(), D = late.S;
   D.coup.pressure = 20;
-  PolishSecurity.checkCoupGates(late, T(1927, 8));
+  PolishSecurity.checkCoupGates(late, T(1926, 7));
   assert.equal(D.coup.phase, 'dormant');
-  PolishSecurity.checkCoupGates(late, T(1927, 9));
-  assert.deepEqual([D.coup.countdown.trigger, D.coup.countdown.due_at], ['deadline', T(1928, 1)], 'the warning in X 1927, the coup before the election');
+  PolishSecurity.checkCoupGates(late, T(1926, 8));
+  assert.deepEqual([D.coup.countdown.trigger, D.coup.countdown.due_at], ['deadline', T(1926, 12)], 'the warning in IX 1926, the coup in December, before chapter I ends');
+  // A countdown started later is shortened to December, and no countdown starts after the window.
+  const autumn = quiet(), K = autumn.S;
+  K.coup.pressure = 20;
+  K.cabinet.configuration_id = 'chjeno_piast';
+  PolishSecurity.checkCoupGates(autumn, T(1926, 10));
+  assert.deepEqual([K.coup.countdown.trigger, K.coup.countdown.due_at], ['right_coalition', T(1926, 12)]);
+  const after = quiet(), A = after.S;
+  A.coup.pressure = 100;
+  PolishSecurity.checkCoupGates(after, T(1926, 12));
+  assert.deepEqual([A.coup.phase, A.coup.countdown || null], ['dormant', null], 'January 1927 is chapter II');
 });
 
 // ---- Checks of the correction 0.13 (technical reference 21.2c) not covered by the tests of stages 6–7.

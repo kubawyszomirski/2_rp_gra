@@ -1,0 +1,53 @@
+title: The Cabinet of the Camp of Piłsudski
+new-page: true
+on-arrival: {!
+// Z — 1.49 (the user's answer to P3 of 29 XI 2026): the first decision of chapter II on the path S — join the cabinet of Bartel (only when
+// Piłsudski needs the votes of PPS: the hidden strength of his camp and leverage of PPS, K2A), back it from outside or go into opposition.
+PolishSecurity.chapterTwoGovernmentView(Q);
+!}
+
+= The cabinet of the camp of Piłsudski
+
+[+ pl_c2_g_intro +] PPS must decide whether it shares the responsibility for this cabinet.
+
+- @enter
+- @support
+- @opposition
+
+@enter
+title: Join the cabinet of Bartel
+subtitle: Cost: 0 resources. PPS takes the Ministry of Labour and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).
+choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available !}
+unavailable-subtitle: [+ pl_c2_g_enter_why +]
+on-arrival: {!
+PolishSecurity.chapterTwoGovernmentChoose(Q, 'enter');
+!}
+go-to: result
+
+@support
+title: Back the cabinet from outside
+subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own and keeps its freedom to criticise; the relation with Piłsudski improves (+2).
+choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'support').available !}
+on-arrival: {!
+PolishSecurity.chapterTwoGovernmentChoose(Q, 'support');
+!}
+go-to: result
+
+@opposition
+title: Go into opposition
+subtitle: Cost: 0 resources. PPS takes no responsibility for the cabinet of the camp of Piłsudski; the relation with him worsens (−6) and the dissent of the Piłsudczycy rises (+8).
+choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'opposition').available !}
+on-arrival: {!
+PolishSecurity.chapterTwoGovernmentChoose(Q, 'opposition');
+!}
+go-to: result
+
+@result
+title: The Cabinet of the Camp of Piłsudski
+new-page: true
+
+= The cabinet of the camp of Piłsudski
+
+[+ pl_c2_g_result +]
+
+- @polish_chapter_two: Continue.

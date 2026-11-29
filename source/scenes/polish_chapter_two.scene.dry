@@ -1,12 +1,20 @@
 title: Chapter II
 new-page: true
 on-arrival: {!
-// Z — 1.47 (the user's decision of 28 XI 2026): the first page of chapter II in a game continued from chapter I. What follows the coup
-// or the election is not designed yet; the page says so and leads back to the balance.
+// Z — 1.47 (the user's decision of 28 XI 2026): the first page of chapter II in a game continued from chapter I.
+// Z — 1.49 (decisions P1A, P5B, P6A and the answer to P3 of 29 XI 2026): the page enters chapter II once and leads to its next page — the
+// balance of the coup, the opening of January 1927 without a coup, the card of the cabinet of the camp of Piłsudski on the path S — and
+// then says that the rest of chapter II is in preparation.
+Q.pl_c2_next = typeof PolishSecurity === 'undefined' || !Q.S ? 'wait' : PolishSecurity.chapterTwoNext(Q);
 !}
+go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; wait if pl_c2_next = "wait"
+
+@wait
+title: Chapter II
+new-page: true
 
 = Chapter II
 
-The second chapter, the Republic after the end of the first, is in preparation. You can read the balance of the first chapter again, look at the state of the country and the Library, or save the game.
+The rest of the second chapter is in preparation. You can read the balance of the first chapter again, look at the state of the country and the Library, or save the game.
 
 - @polish_chapter_report: The balance of the first chapter.

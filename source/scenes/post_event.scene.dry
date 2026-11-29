@@ -626,6 +626,14 @@ if (settlement) {
                                  'unemployment': Q.S.economy.unemployment});
     }
     PolishRules.completeMonthSettlement(Q, settlement);
+    // Z — 1.49 (the user's decision of 29 XI 2026): chapter I ends at the latest with December 1926 — when the clock reaches January
+    // 1927 without a coup under way, the chapter ends with its balance (PolishInstitutions.dateEndpoint).
+    if (PolishInstitutions.endChapterIfDue(Q)) {
+        PolishRules.refreshMirrors(Q);
+        Q.has_event = 0;
+        Q.pl_route = 'report';
+        return;
+    }
 }
 if (Q.polish_economy_system) {
     PolishEconomy.writeEconomyMirrors(Q);

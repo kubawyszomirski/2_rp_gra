@@ -1,0 +1,15 @@
+title: Chapter II
+new-page: true
+on-arrival: {!
+// Z — 1.49 (decision P6A of 29 XI 2026): the opening of chapter II without a coup — the cabinet, the role of Piłsudski and the mood of the
+// army in words (PolishSecurity.chapterTwoOpeningView).
+PolishSecurity.chapterTwoOpeningView(Q);
+!}
+
+= Chapter II: [+ pl_c2_when +]
+
+[+ pl_c2_o_state +]
+
+[+ pl_c2_o_pils +]
+
+- @polish_chapter_two: Continue.

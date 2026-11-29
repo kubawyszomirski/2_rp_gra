@@ -1,0 +1,11 @@
+{
+ "source": "scenes/polish_chapter_two_opening.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Chapter II": "title: Rozdział II",
+  "= Chapter II: [+ pl_c2_when +]": "= Rozdział II: [+ pl_c2_when +]",
+  "[+ pl_c2_o_state +]": "[+ pl_c2_o_state +]",
+  "[+ pl_c2_o_pils +]": "[+ pl_c2_o_pils +]",
+  "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
+ }
+}

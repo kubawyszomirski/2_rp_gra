@@ -43,7 +43,7 @@ test('Powrót prawicy 1.40: at the beginning of 1926 the cabinet falls without t
   assert.ok(PolishGovernment.CANDIDATES.witos.windows.some(w => w[0] === 1926 && w[1] === 1));
 });
 
-test('Koniec rozdziału 1.40 (Z — 1.47): the coup closes chapter I, its balance follows the outcome, and chapter II is in preparation', () => {
+test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its balance follows the outcome, and chapter II opens with the balance of the coup', () => {
   // The passive PPS of the reference runs: Witos governs from 1924, so the preparations start in I 1926 and the coup breaks out in IV.
   const run = strategies.runCampaign('N_A', 1922);
   const engine = run.engine;
@@ -60,6 +60,19 @@ test('Koniec rozdziału 1.40 (Z — 1.47): the coup closes chapter I, its balanc
   assert.match(page(engine), /Ending\. .*We /, 'the ending names the outcome and our side');
   assert.deepEqual(ids(engine).filter(id => id.startsWith('polish_chapter_report.')), ['polish_chapter_report.chapter2', 'polish_chapter_report.again']);
   dendry.choose(engine, 'polish_chapter_report.chapter2');
-  assert.equal(engine.state.sceneId, 'polish_chapter_two');
-  assert.match(page(engine), /The second chapter, the Republic after the end of the first, is in preparation\./);
+  // Z — 1.49: chapter II on the path of Sanacja — the balance of the coup, the card of the cabinet of the camp of Piłsudski, then the page
+  // in preparation; the report is still there.
+  assert.equal(engine.state.sceneId, 'polish_chapter_two_bilans');
+  assert.equal(S.chapter_two.path, 'S');
+  assert.match(page(engine), /The balance of the coup/);
+  assert.match(page(engine), /his camp won/);
+  dendry.choose(engine, 'polish_chapter_two');
+  assert.equal(engine.state.sceneId, 'polish_chapter_two_government');
+  dendry.choose(engine, 'polish_chapter_two_government.support');
+  assert.equal(S.cabinet.pps_mode, 'external_support');
+  dendry.choose(engine, 'polish_chapter_two');
+  assert.equal(engine.state.sceneId, 'polish_chapter_two.wait');
+  assert.match(page(engine), /The rest of the second chapter is in preparation\./);
+  dendry.choose(engine, 'polish_chapter_report');
+  assert.equal(engine.state.sceneId, 'polish_chapter_report');
 });
