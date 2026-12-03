@@ -1,7 +1,7 @@
 {
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "b43cdbc232a6b8c5df6846683f33e448d8b81a412f14cc17853bdcbff59f2c63",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "68a3eeb96678f6322f7bf113301a92c3144d99482c1c9083613a13ea7e77d0e1"
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "9f6dd0365d25714b7a0b1ee90f4073369df90d4aa58e6b85165cccc4fb4a62a7",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "07cea08f479502a239cf28573d19b04f62f186a7b86308091646adbca42af3f3"
   },
   "assumptions": [
     "Same controlled mandates, consent fixtures, cohort mixing and random seed as the earlier four-run report.",

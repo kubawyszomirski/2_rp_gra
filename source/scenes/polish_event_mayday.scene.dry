@@ -1,0 +1,49 @@
+title: May Day
+subtitle: The workers march on the first of May; the communists march too.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.maydayDue(Q) !}
+on-arrival: {!
+// Z — 1.52 (decision E2 of 3 XII 2026): May Day, once in chapter II, in April after the election of the chapter (PolishSecurity.maydayChoose; PL-MAYDAY-1928).
+!}
+
+= May Day
+
+On the first of May the workers march through the cities. The communists call for a joint march, and in the streets the squads of both sides may meet.
+
+- @joint
+- @own
+- @guarded
+
+@joint
+title: March together with the communists
+subtitle: No fight in the streets, the communists are closer (+6) and the Left is pleased (−4), but the Centre is displeased (+4).
+on-arrival: {!
+PolishSecurity.maydayChoose(Q, 'joint');
+!}
+go-to: result
+
+@own
+title: March on our own
+subtitle: The communists are a little cooler (−2), and there may be scuffles at the end of the day.
+on-arrival: {!
+PolishSecurity.maydayChoose(Q, 'own');
+!}
+go-to: result
+
+@guarded
+title: March on our own, guarded by the Milicja
+subtitle: The Centre is pleased (−1), but the communists are cooler (−4), and the marches may clash with shots and dead.
+on-arrival: {!
+PolishSecurity.maydayChoose(Q, 'guarded');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= May Day
+
+[+ pl_c2_md_result +]
+
+- @root: Continue.

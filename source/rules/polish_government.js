@@ -60,6 +60,9 @@
     // Z — 1.51 (decision D1B): the Non-party Bloc of Cooperation with the Government, founded in chapter II on the path of Sanacja; it votes
     // with the cabinet of the camp of Piłsudski and for a strong executive (P).
     bbwr: {name: 'BBWR', ideals: {land: 0, fiscal: 0, institution: -2, army: 1, autonomy: -1}, red_lines: ['communists_in_cabinet'], preferred_portfolios: []},
+    // Z — 1.52 (E1A): the club of the Piłsudczycy who left PPS; it votes with the camp of Piłsudski and keeps a care for labour (P).
+    pps_dfr: {name: 'PPS – dawna Frakcja Rewolucyjna', ideals: {land: 0, fiscal: 1, institution: -1, army: 1, autonomy: 0}, red_lines: ['communists_in_cabinet'],
+      preferred_portfolios: ['labor']},
   });
 
   // Partners PPS can talk to, with the field that inherited scenes read as a mirror.
@@ -1965,7 +1968,7 @@
     npr: ['the National Workers’ Party', 'Narodowa Partia Robotnicza'], pschd: ['the Christian Democrats', 'chadecja'],
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'],
     jewish_rep: ['the Jewish deputies', 'posłowie żydowscy'], other_minorities_rep: ['the deputies of the other minorities', 'posłowie innych mniejszości'],
-    bbwr: ['BBWR', 'BBWR'],
+    bbwr: ['BBWR', 'BBWR'], pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna'],
   });
   function plainParties(ids) {
     let list = ids.slice();
@@ -3357,7 +3360,8 @@
   const PARTY_WORDS = Object.freeze({psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”'], psl_piast: ['PSL Piast', 'PSL „Piast”'],
     npr: ['the National Workers’ Party', 'Narodowa Partia Robotnicza'], pschd: ['the Christian Democrats', 'chadecja'],
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'], jewish_rep: ['the Jewish representation', 'reprezentacja żydowska'],
-    other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości'], bbwr: ['BBWR', 'BBWR']});
+    other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości'], bbwr: ['BBWR', 'BBWR'],
+    pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna']});
   const partyWords = id => PARTY_WORDS[id] ? L(PARTY_WORDS[id][0], PARTY_WORDS[id][1]) : describeParty(id);
   const capitalise1 = text => text.charAt(0).toUpperCase() + text.slice(1);
 

@@ -280,6 +280,8 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 **PPS:** [+ pps_sejm_seats_display +]
 
+[? if pl_dfr_seats : **PPS – dawna Frakcja Rewolucyjna:** [+ pl_dfr_seats +] ?]
+
 **NPR:** [+ npr_sejm_seats_display +]
 
 **PSL Wyzwolenie:** [+ psl_wyzwolenie_sejm_seats_display +]

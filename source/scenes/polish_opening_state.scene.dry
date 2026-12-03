@@ -192,6 +192,12 @@ try {
             Q[legacy + '_r'] = Q[party + '_r'];
             Q['old_' + legacy + '_r'] = Q['old_' + party + '_r'];
         }
+        // Z — 1.52: the deputies who left PPS in a split sit in a club of their own; PPS counts only its own club.
+        var splinters = S ? S.parliament.clubs.filter(function(c) { return c.splinter_of === 'pps'; }) : [];
+        Q.pps_seats = Math.max(0, Q.pps_seats - splinters.reduce(function(n, c) { return n + c.seats; }, 0));
+        if (splinters.length) Q.pps_sejm_seats_display = Q.pps_seats + PolishRules.L(Q.pps_seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(Q.pps_seats, 'poseł', 'posłów', 'posłów'));
+        var dfr = splinters.filter(function(c) { return c.id === 'pps_dfr'; })[0];
+        Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';
         Q.polish_left_seats = Q.pps_seats + Q.psl_wyzwolenie_seats + Q.minorities_bloc_seats;
         Q.polish_center_left_seats = Q.pps_seats + Q.psl_wyzwolenie_seats + Q.psl_piast_seats + Q.npr_seats;
         Q.chjeno_piast_seats = Q.zln_seats + Q.pschd_seats + Q.psl_piast_seats;

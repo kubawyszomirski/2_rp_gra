@@ -1,0 +1,54 @@
+title: The Cabinet of the Colonels
+subtitle: Piłsudski gives most portfolios to his officers.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.colonelsDue(Q) !}
+on-arrival: {!
+// Z — 1.52 (decision E5A of 3 XII 2026): the cabinet of the colonels, about IV 1929, when the camp is strong (PolishSecurity.colonelsChoose; PL-COLONELS-1929).
+Q.pl_c2_co_why = PolishSecurity.colonelsStatus(Q, 'enter').reason;
+!}
+
+= The Cabinet of the Colonels
+
+Piłsudski has appointed a cabinet in which most portfolios are held by his officers, with Colonel Kazimierz Świtalski at its head. The opposition speaks of the rule of the colonels.
+
+- @condemn
+- @accept
+- @enter
+
+@condemn
+title: Condemn the rule of the officers
+subtitle: The authority of the Sejm grows and the Left is pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+choose-if: {! return PolishSecurity.colonelsStatus(Q, 'condemn').available !}
+on-arrival: {!
+PolishSecurity.colonelsChoose(Q, 'condemn');
+!}
+go-to: result
+
+@accept
+title: Take note of the new cabinet
+subtitle: No change of course; the Left is a little displeased (+2).
+choose-if: {! return PolishSecurity.colonelsStatus(Q, 'accept').available !}
+on-arrival: {!
+PolishSecurity.colonelsChoose(Q, 'accept');
+!}
+go-to: result
+
+@enter
+title: Join the cabinet
+subtitle: Only for a party of militarism with a warm relation with Piłsudski: PPS takes the Ministry of Labour, but the Centre (+4) and the Left (+6) are displeased.
+choose-if: {! return PolishSecurity.colonelsStatus(Q, 'enter').available !}
+unavailable-subtitle: [+ pl_c2_co_why +]
+on-arrival: {!
+PolishSecurity.colonelsChoose(Q, 'enter');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Cabinet of the Colonels
+
+[+ pl_c2_co_result +]
+
+- @root: Continue.

@@ -2953,12 +2953,16 @@
     if (!(moving > 0)) return 0;
     club.seats -= moving;
     club.faction_seats[factionId] -= moving;
-    const id = 'pps_split_' + factionId;
+    // Z — 1.52 (decision E1A of 3 XII 2026): once BBWR exists, the Piłsudczycy who leave form the club of PPS – dawna Frakcja Rewolucyjna, which
+    // votes with the camp of Piłsudski (PL-PPS-SPLIT-1928: nine deputies in X 1928).
+    const dfr = factionId === 'pilsudczycy' && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0;
+    const id = dfr ? 'pps_dfr' : 'pps_split_' + factionId;
     let splinter = S.parliament.clubs.find(c => c.id === id);
     if (!splinter) {
       splinter = {id: id, electoral_party_id: 'pps', seats: 0, members_profile: 'splinter_v1', discipline: 1, issue_positions: {},
         government_commitment: null, splinter_of: 'pps', faction: factionId};
       S.parliament.clubs.push(splinter);
+      if (dfr && S.cabinet && S.cabinet.sanacja && S.cabinet.supporter_ids.indexOf(id) < 0) S.cabinet.supporter_ids = S.cabinet.supporter_ids.concat([id]);
     }
     splinter.seats += moving;
     S.parliament.transfers.push({t: Q.time, from: 'pps', to: id, seats: moving, reason: reason, case_id: caseId || null});
@@ -3021,6 +3025,8 @@
         (cabinet.partner_ids.indexOf('pps') >= 0 || cabinet.supporter_ids.indexOf('pps') >= 0);
     }
     if (reverse.kind === 'kpp_agreement') return !!S.actors.communist_cooperation.active_agreement;
+    // Z — 1.52: on the path of Sanacja the Piłsudczycy demand that PPS back the cabinet of the camp while it stands in opposition.
+    if (reverse.kind === 'sanacja_support') return !!S.cabinet && !!S.cabinet.sanacja && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'opposition';
     return false;
   }
 
@@ -3054,6 +3060,7 @@
     if (r.kind === 'leave_cabinet') return L('end PPS’s participation in, or support for, the present cabinet',
       'zakończenie udziału PPS w obecnym gabinecie albo poparcia dla niego');
     if (r.kind === 'kpp_agreement') return L('end the agreement with the KPP', 'zerwanie porozumienia z KPP');
+    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparcie rządu obozu Piłsudskiego');
     return L('change the line', 'zmiana linii');
   }
   const mpsText = n => L(n + (n === 1 ? ' MP' : ' MPs'), n + ' ' + rules.plural(n, 'poseł', 'posłów', 'posłów'));
@@ -3103,10 +3110,20 @@
     } else if (reverse.kind === 'press_format') {
       S.party_orgs.press.format = 'party_journal';
     } else if (reverse.kind === 'leave_cabinet') {
-      government.leaveCabinet(Q, 'pps', 'faction_demand');
+      // Z — 1.52: the cabinet of the camp of Piłsudski answers to no motion of the Sejm; PPS simply goes into opposition.
+      if (S.cabinet && S.cabinet.sanacja) {
+        S.cabinet.pps_mode = 'opposition';
+        S.cabinet.partner_ids = S.cabinet.partner_ids.filter(id => id !== 'pps');
+        S.cabinet.supporter_ids = S.cabinet.supporter_ids.filter(id => id !== 'pps');
+        for (const key of Object.keys(S.cabinet.portfolios)) if (S.cabinet.portfolios[key] === 'pps') S.cabinet.portfolios[key] = 'expert';
+      } else government.leaveCabinet(Q, 'pps', 'faction_demand');
       government.writeGovernmentMirrors(Q);
     } else if (reverse.kind === 'kpp_agreement') {
       S.actors.communist_cooperation.active_agreement = null;
+    } else if (reverse.kind === 'sanacja_support' && S.cabinet) {
+      S.cabinet.pps_mode = 'external_support';
+      if (S.cabinet.supporter_ids.indexOf('pps') < 0) S.cabinet.supporter_ids = S.cabinet.supporter_ids.concat(['pps']);
+      government.writeGovernmentMirrors(Q);
     }
   }
 

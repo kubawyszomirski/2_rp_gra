@@ -64,7 +64,7 @@ function enterS(prefer) {
   return engine;
 }
 
-test('Rozdział II 1.50 (1.51), ścieżka S: from May 1926 to the pause after the election of 1928 and the Marshal the cards of the first stage come at their months', () => {
+test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to the pause of October 1929 the cards of the first stage come at their months', () => {
   const engine = enterS(['support', 'pilsudski', 'sanacja']);
   const Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([S.chapter.number, S.chapter.status, S.chapter_two.started_at, S.chapter_one.reason], [2, 'active', T(1926, 5), 'coup']);
@@ -76,14 +76,16 @@ test('Rozdział II 1.50 (1.51), ścieżka S: from May 1926 to the pause after th
   assert.deepEqual(at('polish_event_landowners'), ['1926-10']);
   assert.deepEqual(at('polish_event_press_decree'), ['1926-11', '1927-05']);
   assert.deepEqual(at('polish_event_hromada'), ['1927-01']);
-  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05', '1927-11'], 'about every six months');
-  assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01', '1928-01'], 'once a year');
-  // Z — 1.51: the pause comes after the election of February 1928 and the Marshal of the new Sejm.
+  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05', '1927-11', '1928-05', '1928-11', '1929-05'], 'about every six months');
+  assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01', '1928-01', '1929-01'], 'once a year');
+  // Z — 1.52 (E8): the pause comes in October 1929, after the election of February 1928, the Marshal and the second stage.
   assert.equal(engine.state.sceneId, 'polish_chapter_two.pause');
-  assert.equal(Q.time, T(1928, 2));
+  assert.equal(Q.time, T(1929, 10));
   assert.ok(Q.parties.includes('bbwr') && S.parliament.clubs.some(c => c.id === 'bbwr' && c.seats > 0), 'BBWR was founded and won seats');
   assert.ok(S.parliament.speaker, 'the new Sejm has its Marshal');
-  assert.equal(S.cabinet.pm_name, 'Józef Piłsudski', 'after the reappointment Piłsudski heads the cabinet');
+  // After the reappointment Piłsudski heads the cabinet; Z — 1.52: in 1929 the cabinet of the colonels follows.
+  assert.equal(S.cabinet.pm_name, 'Kazimierz Świtalski', 'the cabinet of the colonels in 1929');
+  assert.ok(S.history.reasons.some(r => r.kind === 'sanacja_premier' && r.pm === 'pilsudski'), 'Piłsudski headed the cabinet after the reappointment');
   assert.ok(S.chapter_two.precedents.some(p => p.id === 'reappointment'));
   assert.ok(S.politics.speeches.some(s => s.id === 'speech_sanacja_reappointment'), 'Piłsudski speaks against the Sejm after the precedent (Q6A)');
   assert.ok(S.chapter_two.amendment && S.chapter_two.amendment.decrees, 'the amendment gives the President decrees');
@@ -178,5 +180,5 @@ test('Rozdział II 1.50 (Q4B): the bills of a date come one at a time in chapter
   const times = opened.map(o => o.t).sort((a, b) => a - b);
   for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= 4, 'four months apart: ' + JSON.stringify(opened));
   assert.ok(times.length >= 1 && times[0] >= T(1926, 8), 'the first about three months after the start: ' + JSON.stringify(opened));
-  assert.ok(times.length <= 5, 'not all of them come before the pause');
+  assert.ok(times.length <= 6, 'at most the six bills of a date');
 });

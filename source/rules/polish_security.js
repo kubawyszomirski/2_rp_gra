@@ -1098,8 +1098,18 @@
     for (const actor of Object.keys(spec.relations || {})) {
       if (S.actors.relations[actor] !== undefined) government.changeRelation(Q, actor, spec.relations[actor], cause);
     }
-    const factions = Object.keys(spec.factions || {}).map(f => ({faction: f, dissent: spec.factions[f]}));
-    if (factions.length) government.factionReactions(Q, factions, {id: cause, kind: 'chapter_two'});
+    // Z — 1.52: a reaction that angers a current carries its demand, so that a split comes from the mechanics (E3): the Piłsudczycy, angered
+    // by a step against the camp, demand the support of its cabinet; the Centre and the Left, angered by a step towards it while PPS backs the
+    // cabinet or sits in it, demand that PPS leave it.
+    for (const faction of Object.keys(spec.factions || {})) {
+      const dissent = spec.factions[faction];
+      let reverse = null;
+      if (dissent > 0 && S.cabinet && S.cabinet.sanacja) {
+        if (faction === 'pilsudczycy' && (spec.relation || 0) < 0) reverse = {kind: 'sanacja_support'};
+        else if (faction !== 'pilsudczycy' && (spec.relation || 0) > 0 && S.cabinet.pps_mode !== 'opposition') reverse = {kind: 'leave_cabinet', cabinet_id: S.cabinet.id};
+      }
+      government.factionReaction(Q, faction, {dissent: dissent}, {id: cause, kind: 'chapter_two', reverse: reverse});
+    }
     // The authority of the Sejm is read from its journal at the next settlement.
     if (spec.authority) politics.addLogEntry(S, spec.authority > 0 ? 'sejm_defense' : 'precedent', cause, Q.time);
     if (spec.democracy) P.democracy = clip(P.democracy + spec.democracy, 0, 100);
@@ -1721,15 +1731,188 @@
     return run;
   }
 
-  // The pause of 1.51 (D8A): after the election of 1928, the contest if any, and the Marshal; or at the latest at the end of 1928.
+  // The pause (Z — 1.52, decision E8: the author's choice): in October 1929, before the armed officers in the Sejm open the third stage (1.53).
+  // Until then the election of 1928, its contest and the Marshal are played out.
+  const CHAPTER_TWO_STAGE2_END = rules.timeOf(1929, 10);
   function chapterTwoPauseDue(Q) {
     const S = Q.S;
     if (!S || rules.chapterNumber(S) !== 2 || S.chapter.status !== 'active') return false;
-    if (Q.time >= rules.timeOf(1928, 12)) return true;
-    const r = latestChapterTwoElection(Q);
-    if (!r || Q.sejm_election_in_progress) return false;
-    if (contestDue(Q)) return false;
-    return !!S.parliament.speaker;
+    if (Q.time < CHAPTER_TWO_STAGE2_END || Q.sejm_election_in_progress || contestDue(Q)) return false;
+    return !S.parliament.next_election || !!S.parliament.speaker;
+  }
+
+  // ---- Z — 1.52 (decisions E1A–E8 of 3 XII 2026): the second stage of the path S, 1928–1929 ------------------------------------------------
+  const stage2 = Q => playingS(Q) && !!latestChapterTwoElection(Q) && !contestDue(Q) && !!Q.S.parliament.speaker;
+  const militarismOn = S => rules.profileActive(S, 'militarism');
+  const parliamentarismOn = S => rules.profileActive(S, 'parliamentarism');
+  const ppsMode = S => (S.cabinet ? S.cabinet.pps_mode : 'opposition');
+
+  // ---- May Day (E2: once in chapter II, in April after the election of the chapter): a joint march with the communists, a march of our own,
+  // or one guarded by the Milicja. A guarded march may end in a clash (PL-MAYDAY-1928: two dead and about 200 wounded in Warsaw in 1928).
+  const MAYDAY_EFFECTS = Object.freeze({
+    joint: {relation: -2, relations: {kpp: 6}, factions: {lewica: -4, centrum: 4, pilsudczycy: 3}},
+    own: {relations: {kpp: -2}, factions: {}},
+    guarded: {relations: {kpp: -4}, factions: {centrum: -1}},
+  });
+  const maydayDue = Q => stage2(Q) && !stageEvents(Q.S).mayday && Q.month === 4;
+  function maydayChoose(Q, choice) {
+    if (!maydayDue(Q) || !MAYDAY_EFFECTS[choice]) throw new Error('maydayChoose: ' + choice);
+    const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned;
+    react(Q, MAYDAY_EFFECTS[choice], 'chapter_two:mayday:' + choice);
+    const chance = choice === 'guarded' ? clip(0.25 + (militia ? 0.25 : 0) + ((S.actors.relations.kpp || 0) < 30 ? 0.2 : 0), 0, 0.8) : choice === 'own' ? 0.15 : 0;
+    const clash = chance > 0 && rules.roll(S, 'chapter_two:mayday') < chance;
+    let text = ({joint: L('PPS and the communists march together; the day passes without a fight, but the Centre of the party grumbles.', 'PPS i komuniści idą we wspólnym pochodzie; dzień mija bez bójek, ale Centrum partii szemrze.'),
+      own: L('PPS marches on its own.', 'PPS idzie we własnym pochodzie.'),
+      guarded: L('PPS marches on its own, guarded by its Milicja.', 'PPS idzie we własnym pochodzie pod osłoną swojej Milicji.')})[choice];
+    if (clash) {
+      const serious = choice === 'guarded';
+      S.politics.violence = clip(S.politics.violence + (serious ? 5 : 2), 0, 100);
+      react(Q, {relations: {kpp: serious ? -6 : -2}, factions: {lewica: serious ? 4 : 1, centrum: serious ? 2 : 0}}, 'chapter_two:mayday:clash');
+      text += serious ? L(' The marches of PPS and the communists clash in the streets; shots are fired, there are dead and hundreds of wounded.', ' Pochody PPS i komunistów starły się na ulicach; padły strzały, są zabici i setki rannych.') :
+        L(' At the end of the day there are scuffles with the communists.', ' Pod koniec dnia dochodzi do bójek z komunistami.');
+    }
+    stageEvents(S).mayday = {choice: choice, t: Q.time, clash: clash};
+    Q.pl_c2_md_result = text;
+    return stageEvents(S).mayday;
+  }
+
+  // ---- The congress of the Labour and Socialist International (about VIII 1928, E3 without the Bund): whether the rule of Piłsudski is
+  // fascism. PPS called it a dictatorship, not fascism (PL-LSI-1928).
+  const LSI_EFFECTS = Object.freeze({
+    dictatorship: {relation: -1, factions: {centrum: -1}},
+    fascism: {relation: -8, relations: {kpp: 2}, factions: {lewica: -4, pilsudczycy: 6}},
+    defend: {relation: 5, factions: {pilsudczycy: -3, centrum: 4, lewica: 5}},
+  });
+  const lsiDue = Q => stage2(Q) && !stageEvents(Q.S).lsi && Q.time >= rules.timeOf(1928, 8);
+  function lsiChoose(Q, choice) {
+    if (!lsiDue(Q) || !LSI_EFFECTS[choice]) throw new Error('lsiChoose: ' + choice);
+    react(Q, LSI_EFFECTS[choice], 'chapter_two:lsi:' + choice);
+    stageEvents(Q.S).lsi = {choice: choice, t: Q.time};
+    Q.pl_c2_i_result = ({dictatorship: L('The delegates of PPS say that Poland is ruled by a dictatorship, but not by fascism.', 'Delegaci PPS mówią, że w Polsce rządzi dyktatura, ale nie faszyzm.'),
+      fascism: L('The delegates of PPS call the rule of Piłsudski fascism.', 'Delegaci PPS nazywają rządy Piłsudskiego faszyzmem.'),
+      defend: L('The delegates of PPS defend the cabinet of Piłsudski against the charges.', 'Delegaci PPS bronią rządu Piłsudskiego przed zarzutami.')})[choice];
+    return stageEvents(Q.S).lsi;
+  }
+
+  // ---- The affair of the abuses (about II–VI 1929, E4A): the cabinet overspent the budget and took money of the state for the campaign of
+  // BBWR (PL-CZECHOWICZ-1929). Open to any PPS outside the cabinet; parliamentarism makes the committee stronger. The vote on the Tribunal of
+  // State follows the clubs: all but BBWR, the former Revolutionary Faction, NPR, the others and a governing PPS vote for it (P).
+  const ABUSES_EFFECTS = Object.freeze({
+    tribunal: {relation: -6, factions: {pilsudczycy: 5, centrum: -2, lewica: -3}},
+    committee: {relation: -3, factions: {pilsudczycy: 2, lewica: -1}},
+    silent: {relation: 1, factions: {lewica: 2, centrum: 1}},
+  });
+  const abusesDue = Q => stage2(Q) && !stageEvents(Q.S).abuses && Q.time >= rules.timeOf(1929, 2) && bbwrFounded(Q);
+  function abusesStatus(Q, choice) {
+    if (!abusesDue(Q) || !ABUSES_EFFECTS[choice]) return no('');
+    if (choice !== 'silent' && ppsMode(Q.S) === 'member') return no(L('PPS sits in the cabinet it would accuse.', 'PPS zasiada w rządzie, który miałaby oskarżać.'));
+    return OK;
+  }
+  function abusesChoose(Q, choice) {
+    const status = abusesStatus(Q, choice);
+    if (!status.available) throw new Error('abusesChoose: ' + choice + ': ' + status.reason);
+    const S = Q.S, cause = 'chapter_two:abuses:' + choice;
+    react(Q, ABUSES_EFFECTS[choice], cause);
+    let text;
+    if (choice === 'tribunal') {
+      const against = ['bbwr', 'pps_dfr', 'npr', 'other'];
+      const yes = S.parliament.clubs.filter(c => against.indexOf(c.id) < 0).reduce((n, c) => n + c.seats, 0);
+      const no = S.parliament.clubs.filter(c => against.indexOf(c.id) >= 0).reduce((n, c) => n + c.seats, 0);
+      const passed = yes > no;
+      stageEvents(S).abuses = {choice: choice, t: Q.time, yes: yes, no: no, passed: passed};
+      if (passed) {
+        react(Q, {authority: 1}, cause + ':passed');
+        politics.sanacjaSpeech(Q, 'tribunal');
+        text = L('The Sejm puts the Minister of the Treasury before the Tribunal of State (' + yes + ' to ' + no + '). Piłsudski testifies as a witness and attacks the Sejm, and the proceedings stall.',
+          'Sejm stawia ministra skarbu przed Trybunałem Stanu (' + yes + ' do ' + no + '). Piłsudski zeznaje jako świadek i atakuje Sejm, a postępowanie utyka.');
+      } else {
+        text = L('The motion to put the minister before the Tribunal of State fails (' + yes + ' to ' + no + ').', 'Wniosek o postawienie ministra przed Trybunałem Stanu upada (' + yes + ' do ' + no + ').');
+      }
+    } else if (choice === 'committee') {
+      const strong = parliamentarismOn(S);
+      if (strong) react(Q, {authority: 1, credibility: 2}, cause + ':parliamentarism');
+      stageEvents(S).abuses = {choice: choice, t: Q.time, strong: strong};
+      text = strong ? L('A committee of the Sejm examines the accounts of the cabinet in detail, and its report weighs on the camp.', 'Komisja sejmowa szczegółowo bada rachunki rządu, a jej sprawozdanie obciąża obóz.') :
+        L('A committee of the Sejm examines the accounts of the cabinet.', 'Komisja sejmowa bada rachunki rządu.');
+    } else {
+      stageEvents(S).abuses = {choice: choice, t: Q.time};
+      text = L('PPS says nothing about the accounts of the cabinet.', 'PPS milczy o rachunkach rządu.');
+    }
+    Q.pl_c2_ab_result = text;
+    return stageEvents(S).abuses;
+  }
+
+  // ---- The cabinet of the colonels (about IV 1929, E5A): a strong camp gives most portfolios to the officers of Piłsudski. With militarism and a
+  // relation of at least 70 PPS may join it (the user's notes); the premier is Kazimierz Świtalski (PL-COLONELS-1929).
+  const COLONELS_STRENGTH = 65, COLONELS_RELATION = 70;
+  const COLONELS_EFFECTS = Object.freeze({
+    condemn: {relation: -5, factions: {pilsudczycy: 6, lewica: -2}, authority: 1},
+    accept: {factions: {lewica: 2}},
+    enter: {relation: 5, factions: {pilsudczycy: -5, centrum: 4, lewica: 6}},
+  });
+  const colonelsDue = Q => stage2(Q) && !stageEvents(Q.S).colonels && Q.time >= rules.timeOf(1929, 4) && sanacjaStrength(Q) >= COLONELS_STRENGTH;
+  function colonelsStatus(Q, choice) {
+    const S = Q.S;
+    if (!colonelsDue(Q) || !COLONELS_EFFECTS[choice]) return no('');
+    if (choice === 'enter') {
+      if (ppsMode(S) === 'member') return no(L('PPS already sits in the cabinet.', 'PPS już jest w rządzie.'));
+      if (!militarismOn(S)) return no(L('Only a party of militarism is welcome in a cabinet of officers.', 'Do rządu oficerów zaprasza się tylko partię militaryzmu.'));
+      if ((S.actors.relations.pilsudski || 0) < COLONELS_RELATION) return no(L('Our relation with Piłsudski is too cool.', 'Nasza relacja z Piłsudskim jest zbyt chłodna.'));
+    }
+    return OK;
+  }
+  function colonelsChoose(Q, choice) {
+    const status = colonelsStatus(Q, choice);
+    if (!status.available) throw new Error('colonelsChoose: ' + choice + ': ' + status.reason);
+    const S = Q.S;
+    S.cabinet.pm = 'switalski';
+    S.cabinet.pm_name = 'Kazimierz Świtalski';
+    react(Q, COLONELS_EFFECTS[choice], 'chapter_two:colonels:' + choice);
+    if (choice === 'enter') setPpsMode(Q, 'member');
+    stageEvents(S).colonels = {choice: choice, t: Q.time};
+    Q.pl_c2_co_result = ({condemn: L('PPS condemns the rule of the officers.', 'PPS potępia rządy oficerów.'),
+      accept: L('PPS takes note of the new cabinet.', 'PPS przyjmuje nowy rząd do wiadomości.'),
+      enter: L('PPS joins the cabinet of the colonels and takes the Ministry of Labour.', 'PPS wchodzi do rządu pułkowników i obejmuje resort pracy.')})[choice];
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    return stageEvents(S).colonels;
+  }
+
+  // ---- The Centrolew, step 1 (E6A: from about XI 1928, and only while PPS is in opposition; if it goes into opposition later, the card comes
+  // then): an agreement in defence of the Republic, of the left only (PSL Wyzwolenie, NPR) or broad (also PSL Piast and the Christian
+  // Democrats). A partner accepts at a relation of at least 55; after a refusal the card waits three months (PL-CENTROLEW-1928-29).
+  const CENTROLEW_KEY = 'centrolew_step1', CENTROLEW_RETRY = 3, CENTROLEW_RELATION = 55;
+  const CENTROLEW = Object.freeze({
+    left: {partners: ['psl_wyzwolenie', 'npr'], factions: {lewica: -2, pilsudczycy: 5}},
+    broad: {partners: ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd'], factions: {lewica: 2, centrum: -2, pilsudczycy: 5}},
+  });
+  function centrolewAvailable(Q) {
+    const S = Q.S;
+    return stage2(Q) && ppsMode(S) === 'opposition' && Q.time >= rules.timeOf(1928, 11) && !S.chapter_two.centrolew &&
+      rules.cooldownRemaining(Q, CENTROLEW_KEY) === 0;
+  }
+  function centrolewChoose(Q, kind) {
+    if (!centrolewAvailable(Q) || !CENTROLEW[kind]) throw new Error('centrolewChoose: ' + kind);
+    const S = Q.S, spec = CENTROLEW[kind], cause = 'chapter_two:centrolew:' + kind + ':t' + Q.time;
+    const refusing = spec.partners.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+    if (refusing.length) {
+      S.cooldowns[CENTROLEW_KEY] = Q.time + CENTROLEW_RETRY;
+      const names = refusing.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p);
+      Q.pl_c2_cl_result = L('The talks fail: ' + names.join(', ') + ' do not trust PPS enough yet. We can try again in three months.',
+        'Rozmowy się nie udają: ' + names.join(', ') + ' jeszcze nie ufają PPS dość. Możemy spróbować za trzy miesiące.');
+      return null;
+    }
+    const relations = {};
+    for (const p of spec.partners) relations[p] = 5;
+    relations.bbwr = -4;
+    react(Q, {relation: -4, relations: relations, factions: spec.factions}, cause);
+    S.chapter_two.centrolew = {kind: kind, partners: spec.partners.slice(), t: Q.time};
+    Q.pl_c2_cl_result = kind === 'left' ?
+      L('PPS, PSL Wyzwolenie and NPR form a commission for the defence of the Republic and democracy.', 'PPS, PSL „Wyzwolenie” i NPR tworzą komisję porozumiewawczą w obronie Republiki i demokracji.') :
+      L('PPS and the parties of the centre and the left, PSL Piast and the Christian Democrats among them, agree to defend the Republic and democracy together.',
+        'PPS i stronnictwa centrum i lewicy, wśród nich PSL „Piast” i chadecja, porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.');
+    party.writeMirrors(Q);
+    return S.chapter_two.centrolew;
   }
 
   // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1). Z — 1.47: the coup closes chapter I
@@ -2796,6 +2979,18 @@
     contestChoose: contestChoose,
     speaker1928Effects: speaker1928Effects,
     chapterTwoPauseDue: chapterTwoPauseDue,
+    maydayDue: maydayDue,
+    maydayChoose: maydayChoose,
+    lsiDue: lsiDue,
+    lsiChoose: lsiChoose,
+    abusesDue: abusesDue,
+    abusesStatus: abusesStatus,
+    abusesChoose: abusesChoose,
+    colonelsDue: colonelsDue,
+    colonelsStatus: colonelsStatus,
+    colonelsChoose: colonelsChoose,
+    centrolewAvailable: centrolewAvailable,
+    centrolewChoose: centrolewChoose,
     controlSteps: controlSteps,
     coupDeterred: coupDeterred,
     railStrong: railStrong,

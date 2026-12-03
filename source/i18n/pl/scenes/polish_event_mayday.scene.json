@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_mayday.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: May Day": "title: 1 Maja",
+  "subtitle: The workers march on the first of May; the communists march too.": "subtitle: Robotnicy maszerują pierwszego maja; maszerują też komuniści.",
+  "= May Day": "= 1 Maja",
+  "On the first of May the workers march through the cities. The communists call for a joint march, and in the streets the squads of both sides may meet.": "Pierwszego maja robotnicy maszerują przez miasta. Komuniści wzywają do wspólnego pochodu, a na ulicach mogą się spotkać bojówki obu stron.",
+  "title: March together with the communists": "title: Idź we wspólnym pochodzie z komunistami",
+  "subtitle: No fight in the streets, the communists are closer (+6) and the Left is pleased (−4), but the Centre is displeased (+4).": "subtitle: Bez bójek na ulicach, komuniści są nam bliżsi (+6), a Lewica zadowolona (−4), ale Centrum jest niezadowolone (+4).",
+  "title: March on our own": "title: Idź we własnym pochodzie",
+  "subtitle: The communists are a little cooler (−2), and there may be scuffles at the end of the day.": "subtitle: Komuniści są trochę chłodniejsi (−2), a pod koniec dnia mogą być bójki.",
+  "title: March on our own, guarded by the Milicja": "title: Idź we własnym pochodzie pod osłoną Milicji",
+  "subtitle: The Centre is pleased (−1), but the communists are cooler (−4), and the marches may clash with shots and dead.": "subtitle: Centrum jest zadowolone (−1), ale komuniści są chłodniejsi (−4), a pochody mogą się starć, ze strzałami i zabitymi.",
+  "[+ pl_c2_md_result +]": "[+ pl_c2_md_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

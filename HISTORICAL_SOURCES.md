@@ -2800,6 +2800,12 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-HROMADA-1927 | Chapter II / path S | The arrests of the Hromada, I 1927, and the stance of PPS | Researched (scholarly article, the press of the time) | 1.50, 29 November 2026 |
 | PL-SANACJA-NEWS-1926-27 | Chapter II / path S | OWP (XII 1926), the works at Mościce (V 1927), the stabilisation loan (X 1927) | Researched (scholarly sources) | 1.50, 29 November 2026 |
 | PL-ELECTION-1928 | Chapter II / path S | BBWR (19 I 1928), the Sejm election of 4 III 1928 and its abuses, Daszyński elected Marshal on 27 III 1928 | Researched (PAP, IPN, scholarly article; figures differ between sources) | 1.51, 29 November 2026 |
+| PL-PPS-SPLIT-1928 | Chapter II / path S | The split of PPS – dawna Frakcja Rewolucyjna, X 1928 | Researched (scholarly article) | 1.52, 3 December 2026 |
+| PL-MAYDAY-1928 | Chapter II / all paths | The clashes of PPS and the communists on 1 V 1928 in Warsaw | Researched (IPN) | 1.52, 3 December 2026 |
+| PL-LSI-1928 | Chapter II / path S | The congress of the Labour and Socialist International, VIII 1928, and the PPS view of the regime | Researched (JTA, scholarly article) | 1.52, 3 December 2026 |
+| PL-CZECHOWICZ-1929 | Chapter II / path S | The overspent budget, the Tribunal of State and the testimony of Piłsudski, 1929 | Researched (PAP, scholarly article) | 1.52, 3 December 2026 |
+| PL-COLONELS-1929 | Chapter II / path S | The cabinet of Świtalski, IV–XII 1929 | Researched (scholarly article, PAP) | 1.52, 3 December 2026 |
+| PL-CENTROLEW-1928-29 | Chapter II / path S | The commission for the defence of the Republic (XI 1928) and the Centrolew (IX 1929) | Researched (scholarly articles) | 1.52, 3 December 2026 |
 | PL-KPRP-GOALS-1923 | Communists / strikes | Political goal of the KPRP in 1923: overthrow of the cabinet by a general strike | Researched and approved; implemented as the KPP goal | Stage 8, part 8f, 4 October 2026 |
 | PL-PPS-CURRENTS-1922-1926 | PPS factions | Support for the stance rules of the Piłsudczycy (strong) and the Centrum (partial) | Researched and approved; documentation only | Stage 8, part 8f, 4 October 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
@@ -3076,6 +3082,48 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November 2026):** dzieje.pl (PAP), the declaration of BBWR, [node 145521](https://dzieje.pl/node/145521); M. Szukała (PAP), [node 2918](https://dzieje.pl/node/2918); T. Panfil, IPN Przystanek Historia, [Obrońca demokracji](https://przystanekhistoria.pl/pa2/tematy/sanacja/57651,Obronca-demokracji.html); K. Piskała, *Przegląd Historyczny* 117 (2026) nr 2, [PDF](https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2026/06/PH_2026_2_Piskala.pdf); dzieje.pl (PAP) on the Czechowicz affair, [node 105780](https://dzieje.pl/node/105780) (the 8 million złoty for the campaign of BBWR); Wikipedia, [1928 Polish parliamentary election](https://en.wikipedia.org/wiki/1928_Polish_parliamentary_election) (a pointer only).
 - **Historical fact (medium-high; the figures differ between sources):** the declaration of BBWR came out on 19 I 1928, with Walery Sławek at its head and on list no. 1. The Sejm was elected on 4 III 1928 (the Senate on 11 III): BBWR won about 21% and 122 seats on its own list, about 130 with its allies; PPS about 13% and 64 seats, the second force; the abuses included pressure on state employees, invalidated lists and 8 million złoty of state money for the campaign of BBWR. On 27 III 1928 Ignacy Daszyński was elected Marshal of the Sejm against Kazimierz Bartel by 206 votes to 141. A walk-out of Piłsudski from the hall is not confirmed.
 - **Game use (1.51):** on the path S BBWR is a party of its own, founded two months before the vote; it takes a share of the voters of the other parties scaled by the strength of the camp, and the abuses move up to four points to it at the count (gameplay simplification calibrated to about 23% and 118 seats in the historical course). The election date stays the game calendar (19 II 1928, not the historical 4 III). The Marshal of the new Sejm: Daszyński, Bartel or Rataj, voted by the clubs (a game profile, not the historical votes of the clubs). The joint list with the camp, the start of PPS on the list of BBWR (giving up the left policy), the push for an early election and the contest of a lost election by the camp are alternative courses.
+
+### Source entry PL-PPS-SPLIT-1928
+
+- **Category / period:** the split of PPS, October 1928.
+- **Sources (accessed 29 November 2026):** M. Nartonowicz-Kot, *Folia Historica* 60 (1997), [PDF](https://czasopisma.uni.lodz.pl/historica/article/download/22312/22456/52358); K. Piskała, *Przegląd Historyczny* 117 (2026) nr 2, [PDF](https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2026/06/PH_2026_2_Piskala.pdf).
+- **Historical fact (medium-high):** on 17 X 1928 the CKW ordered the Warsaw district committee of Rajmund Jaworowski to submit within 24 hours; he refused, and on 18 X the committee proclaimed PPS – dawna Frakcja Rewolucyjna. Nine deputies left the club of PPS; the split is seen as inspired by the circle of Piłsudski. Moraczewski was not among the nine. On 30 X 1928 the union centre of the faction split from the unions close to PPS.
+- **Game use (1.52):** on the path S the split comes from the mechanics: a step against the camp angers the Piłsudczycy with the demand that PPS back the cabinet of the camp, and at a dissent of 60 the usual split (E3) follows. The deputies who leave form the club PPS – dawna Frakcja Rewolucyjna behind the cabinet; their voters go to BBWR. The number of deputies and the moment follow the game.
+
+### Source entry PL-MAYDAY-1928
+
+- **Category / period:** May Day in Warsaw, 1928.
+- **Source (accessed 29 November 2026):** K. Sacewicz, IPN, [Od walki na słowa do walk ulicznych](https://ipn.gov.pl/pl/aktualnosci/39881,Karol-Sacewicz-Od-walki-na-slowa-do-walk-ulicznych-Krwawe-obchody-czyli-jak-PPS-.html).
+- **Historical fact (medium-high; who fired first is disputed):** on 1 V 1928 the squads of PPS and the communists fought with guns in ul. Senatorska and ul. Bielańska: two dead and about 200 wounded. After 1926 PPS ruled out joint May Day marches.
+- **Game use (1.52):** the event „1 Maja”, once in chapter II (and once in chapter III), in April after the election of the chapter: a joint march, a march of our own, or one guarded by the Milicja; a guarded march may end in a clash with dead and wounded (a game chance).
+
+### Source entry PL-LSI-1928
+
+- **Category / period:** the Labour and Socialist International and the regime of Piłsudski, 1927–1929.
+- **Sources (accessed 29 November 2026):** JTA, 28 VIII 1928, [Jewish Daily Bulletin](https://www.jta.org/archive/j-d-b-news-letter-192); K. Piskała (above).
+- **Historical fact (medium):** the congress met in Brussels on 5–11 VIII 1928; no resolution calling Poland fascist was found. At the Executive of the International in II 1927 Niedziałkowski rejected the word fascism, and „Robotnik” still denied it in VI 1929.
+- **Game use (1.52):** the event „Kongres Międzynarodówki”: a dictatorship but not fascism (the historical answer), fascism, or a defence of the cabinet. The request of the International about the Bund is not in the event: the game has its own card of cooperation with the Bund.
+
+### Source entry PL-CZECHOWICZ-1929
+
+- **Category / period:** the overspent budget and the Tribunal of State, 1929.
+- **Sources (accessed 29 November 2026):** dzieje.pl (PAP), [node 105780](https://dzieje.pl/node/105780); T. Sumara, *Humanities and Cultural Studies* 4 (2023) nr 2, [PDF](https://journals.anstar.edu.pl/index.php/hcs/article/download/518/590/2531).
+- **Historical fact (medium-high):** the budget of 1927/28 was overspent by about 566 million złoty, 8 million of them put into the fund of the prime minister for the campaign of BBWR; PPS, the Peasant Party and PSL Wyzwolenie moved the indictment on 12 II 1929, and the Sejm voted it on 20 III 1929, 240 to 126. At the hearing of 26–29 VI 1929 Piłsudski testified as a witness and attacked the Sejm; the proceedings were suspended.
+- **Game use (1.52):** the event „Przekroczenia budżetu”: the Tribunal of State (the clubs vote: all but BBWR, the former Revolutionary Faction, NPR and the others; if it passes Piłsudski speaks against the Sejm), a committee of the Sejm (stronger with parliamentarism), or silence. The minister is not named, and which body found the overspending is left unsaid.
+
+### Source entry PL-COLONELS-1929
+
+- **Category / period:** the cabinet of the colonels, 1929.
+- **Sources (accessed 29 November 2026):** T. Sumara (above); dzieje.pl (PAP), [node 2989](https://dzieje.pl/node/2989).
+- **Historical fact (medium-high):** the cabinet of Kazimierz Świtalski governed from 14 IV to 7 XII 1929, with officers in many portfolios; the Sejm brought it down by a vote of no confidence on 6 XII 1929.
+- **Game use (1.52):** the event „Rząd pułkowników”, when the camp is strong (from IV 1929): condemn, take note, or join — the last only with militarism and a relation of at least 70 with Piłsudski (the author's notes; an alternative course).
+
+### Source entry PL-CENTROLEW-1928-29
+
+- **Category / period:** the agreement of the centre-left opposition, 1928–1929.
+- **Sources (accessed 29 November 2026):** K. Piskała and T. Sumara (above).
+- **Historical fact (medium-high):** on 14 XI 1928 PPS, PSL Wyzwolenie and the Peasant Party formed a commission for the defence of the Republic; on 14 IX 1929 PPS, the Peasant Party, PSL Wyzwolenie, the Christian Democrats, NPR and PSL Piast formed the Centrolew, with the defence of parliamentary democracy as its programme.
+- **Game use (1.52):** the card „W obronie Republiki”, from XI 1928 and only while PPS is in opposition: an agreement of the left (PSL Wyzwolenie, NPR) or a broad one (also PSL Piast and the Christian Democrats); each partner needs a relation of 55 (game values). The Peasant Party is not a party of the game. The congress and the joint list come in 1.53.
 
 ### Source entry PL-KPRP-GOALS-1923
 

@@ -133,6 +133,11 @@
     polish_event_hromada: Object.freeze({definition_id: 'sanacja.hromada', category: 6}),
     // Z — 1.51 (decision D7A): the contest of a lost election by the camp, once, before the Marshal.
     polish_event_election_contest: Object.freeze({definition_id: 'sanacja.election_contest', category: 2}),
+    // Z — 1.52: the events of the second stage of the path S.
+    polish_event_mayday: Object.freeze({definition_id: 'chapter_two.mayday', category: 6}),
+    polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
+    polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
+    polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),
   });
 
   const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
