@@ -15,7 +15,7 @@ PolishSecurity.chapterTwoGovernmentView(Q);
 - @opposition
 
 @enter
-title: Join the cabinet of Bartel
+title: Join the cabinet of [+ pl_c2_g_pm +]
 subtitle: Cost: 0 resources. PPS takes the Ministry of Labour and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).
 choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available !}
 unavailable-subtitle: [+ pl_c2_g_enter_why +]

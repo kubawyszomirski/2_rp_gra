@@ -713,7 +713,7 @@
     // Z — 1.51: in chapter II the three options of the user's table.
     if (rules.chapterNumber(Q.S) === 2) {
       return {daszynski: {available: !Q.daszynski_left_adviser_pool, reason: L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.')},
-        bartel: {available: (Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0), reason: L('BBWR has no club.', 'BBWR nie ma klubu.')},
+        bartel: {available: (Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0), reason: L((Q.party_names && Q.party_names.bbwr) || 'BBWR', (Q.party_names && Q.party_names.bbwr) || 'BBWR') + L(' has no club.', ' nie ma klubu.')},
         rataj: {available: true, reason: ''}, smiarowski: {available: false, reason: ''}};
     }
     const daszynskiAvailable = !Q.daszynski_left_adviser_pool && !(Q.polish_presidency && Q.polish_presidency.current &&
@@ -882,7 +882,8 @@
   // Z — 1.55 (decision 9A of 3 XII 2026): the same end on the path L — 1 I 1931, or the early election after a long crisis of the cabinets.
   function chapterTwoEndReason(Q) {
     const S = Q.S, record = S.chapter_two;
-    if (!record || ['S', 'L'].indexOf(record.path) < 0 || S.chapter.status !== 'active') return null;
+    // Z — 1.56: the path C turns into S or L before the election of 1928; the end of 1930 stays as a safeguard.
+    if (!record || ['S', 'L', 'C'].indexOf(record.path) < 0 || S.chapter.status !== 'active') return null;
     const d = record.dissolution, latest = latestElection(Q);
     const after = d && latest && resultTime(latest) >= d.t && latest.status === 'certified' ? latest : null;
     if (after) return 'chapter_two_election';
@@ -1133,6 +1134,8 @@
   function route(Q) {
     if (Q.polish_save_incompatible || !Q.S) return 'incompatible';
     if (Q.S.chapter.status === 'ended') return 'report';
+    // Z — 1.56: after the path C turned into S or L, the pages of the entry come first.
+    if (rules.chapterNumber(Q.S) === 2 && globalThis.PolishSecurity && globalThis.PolishSecurity.shadowEntryPage && globalThis.PolishSecurity.shadowEntryPage(Q)) return 'chapter_two_entry';
     // Z — 1.50 (decision Q1A of 29 XI 2026): chapter II on the path S is played until the Sejm ends its term in November 1927; the election
     // and the rest of the chapter come in 1.51.
     // Z — 1.51: the pause comes after the election of 1928 and the Marshal (PolishSecurity.chapterTwoPauseDue).

@@ -21,6 +21,9 @@ if (Q.polish_party_rules) PolishParty.ensureFactionSeats(Q);
 // The next lawful result ends the chapter before a new government is formed (19.1), so the
 // government in office stays as it is and goes into the report.
 if (PolishInstitutions.endChapterIfDue(Q)) return;
+// Z — 1.56 (the user's answer to 5): the election of 1928 ends the path C — Piłsudski governs when the ZNR has the largest club (path S),
+// otherwise the parliamentary course goes on (path L).
+if (Q.polish_security_rules && PolishSecurity.shadowAfterElection) PolishSecurity.shadowAfterElection(Q);
 // The certified result opens the mandatory cabinet formation (technical reference 8.8); the previous
 // cabinet stays as caretaker until a new one is appointed. The German coalition flags and the ten
 // inherited portfolio keys are no longer reset here: they mirror the cabinet record.

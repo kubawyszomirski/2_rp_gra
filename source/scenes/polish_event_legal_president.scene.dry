@@ -15,10 +15,11 @@ PolishSecurity.legalPresidentView(Q);
 
 - @nominate
 - @centre
+- @camp
 
 @nominate
 title: [? if pl_c2_lp_ours = 1 : Back the re-election of Ignacy Daszyński ?][? if pl_c2_lp_ours = 0 : Put forward Ignacy Daszyński ?]
-subtitle: Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).
+subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'nominate');
 !}
@@ -26,9 +27,18 @@ go-to: result
 
 @centre
 title: Back [+ pl_c2_lp_centre +] from the start
-subtitle: The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the Left is displeased (+2).
+subtitle: Cost: 0 resources. The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the Left is displeased (+2).
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'centre');
+!}
+go-to: result
+
+@camp
+title: Back [+ pl_c2_lp_camp +], the candidate of Piłsudski
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the Left is displeased (+3).
+view-if: pl_c2_lp_has_camp = 1
+on-arrival: {!
+PolishSecurity.legalPresidentChoose(Q, 'camp');
 !}
 go-to: result
 

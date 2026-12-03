@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_event_shadow_ultimatum.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Piłsudski's Ultimatum": "title: Ultimatum Piłsudskiego",
+  "subtitle: Piłsudski demands power and threatens a coup.": "subtitle: Piłsudski żąda władzy i grozi zamachem.",
+  "= Piłsudski's ultimatum": "= Ultimatum Piłsudskiego",
+  "[+ pl_c2_u_intro +] [+ pl_c2_u_hold +]": "[+ pl_c2_u_intro +] [+ pl_c2_u_hold +]",
+  "title: Back the demands of Piłsudski": "title: Poprzyj żądania Piłsudskiego",
+  "subtitle: Cost: 0 resources. [+ pl_c2_u_yield +] The Piłsudczycy are pleased (−5), but the Centre and the Left are not (+4).": "subtitle: Koszt: 0 jednostek środków. [+ pl_c2_u_yield +] Piłsudczycy są zadowoleni (−5), ale Centrum i Lewica nie (+4).",
+  "title: Reject the ultimatum": "title: Odrzuć ultimatum",
+  "subtitle: Cost: 0 resources. The parties that defend the Sejm come closer to us (+3), and the relation with Piłsudski worsens (−6). The Piłsudczycy are displeased (+6).": "subtitle: Koszt: 0 jednostek środków. Partie broniące Sejmu zbliżą się do nas (+3), a relacja z Piłsudskim się pogorszy (−6). Piłsudczycy są niezadowoleni (+6).",
+  "title: Mediate between Piłsudski and the cabinet": "title: Pośrednicz między Piłsudskim a rządem",
+  "subtitle: Cost: 1 resource. A new settlement may come of it: Piłsudski gets a military function, and the preparations stop for half a year. It comes more easily to a party used to the work of the Sejm and trusted by the voters.": "subtitle: Koszt: 1 jednostka środków. Może z tego wyjść nowa ugoda: Piłsudski dostanie funkcję wojskową, a przygotowania ustaną na pół roku. Łatwiej o nią partii obeznanej z pracą sejmową i cieszącej się zaufaniem wyborców.",
+  "unavailable-subtitle: [+ pl_c2_u_mediate_why +]": "unavailable-subtitle: [+ pl_c2_u_mediate_why +]",
+  "[+ pl_c2_u_result +]": "[+ pl_c2_u_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

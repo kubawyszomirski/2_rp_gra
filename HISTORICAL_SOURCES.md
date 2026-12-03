@@ -2816,6 +2816,8 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-DEPRESSION-1929-30 | Chapter II / all paths | The first signs of the Great Depression in Poland, 1929–1930 | Researched (scholarly articles, Museum of Polish History) | 1.53, 3 December 2026 |
 | PL-CONSTITUTION-1921-ARTICLES | Chapter II / all paths | The March Constitution: the change of the constitution (art. 125), the dissolution of the Sejm (art. 26), the term of the President (art. 39) | Researched (Dziennik Ustaw) | 1.54, 3 December 2026 |
 | PL-PATH-L-1926-28 | Chapter II / path L | The path of the legal government after a failed coup, 1926–1928: what is fact, simplification and alternate history | Game design on documented background; alternate history | 1.54, 3 December 2026 |
+| PL-ZNR-1926 | Chapter II / path C | The Związek Naprawy Rzeczypospolitej, a group of the followers of Piłsudski formed after the coup of 1926 | Researched (records of two scholarly articles); the election of 1928 TBD | 1.56, 3 December 2026 |
+| PL-PATH-C-1926-28 | Chapter II / path C | Piłsudski in the shadow: the ultimatum, the second coup, the list of the ZNR at the election of 1928 | Alternate history; background documented | 1.56, 3 December 2026 |
 | PL-KPRP-GOALS-1923 | Communists / strikes | Political goal of the KPRP in 1923: overthrow of the cabinet by a general strike | Researched and approved; implemented as the KPP goal | Stage 8, part 8f, 4 October 2026 |
 | PL-PPS-CURRENTS-1922-1926 | PPS factions | Support for the stance rules of the Piłsudczycy (strong) and the Centrum (partial) | Researched and approved; documentation only | Stage 8, part 8f, 4 October 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
@@ -3246,6 +3248,24 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Alternate-history outcome:** the amnesty covering the coup and Piłsudski; Piłsudski free in 1928 and speaking against the Sejm, without a second coup in chapter II (decision 4A); the Polish majority bringing the three bills again in 1928–1930; an affair of the contracts of a ministry in 1929; the National Assembly of December 1929 voting by clubs; a cabinet without PPS cutting the benefit for the unemployed in 1930; the pacification ordered by the cabinet of the path L (none under a left or centre-left cabinet without our Minister of the Interior); an early election in the autumn of 1930 only after a long crisis of the cabinets.
 - **Gameplay simplification:** the dates of the events (about every eight months), the votes of the clubs, the chances and all reactions are game values; the dissolution needs a motion of the cabinet after the amendment or the consent of the Senate (art. 26), and the vote of the Senate is not counted.
 - **Unresolved research question:** how the parties of the Polish majority would have acted after 1928 without the camp of Piłsudski — TBD — historical research required.
+
+### Source entry PL-ZNR-1926
+
+- **Category / period:** the Związek Naprawy Rzeczypospolitej („Naprawa”), a group of the followers of Piłsudski, 1926–1928.
+- **Sources (found 3 December 2026):** „Koncepcje społeczno-polityczne i gospodarcze Związku Naprawy Rzeczypospolitej (1926–1928)”, repository of the University of Łódź, [record](https://dspace.uni.lodz.pl/handle/11089/13284); „„Naprawiacze” w Obozie Zjednoczenia Narodowego”, repository of the University of Łódź, [record](https://dspace.uni.lodz.pl/handle/11089/13491). Only the records and search summaries were read, not the full texts.
+- **Historical fact (medium):** the group was formed in 1926 after the May coup (the sources give 28 V 1926 or the turn of May and June); its founders were the Związek Strzelecki, the Centralny Związek Osadników and the Związek Powstańców Śląskich, with the secret Związek Patriotyczny behind them. It demanded the election of Piłsudski as President, a stronger executive and a reform of the constitution, and in 1927 said it was not a party like the parties of the day.
+- **Unresolved:** the exact date of its founding, its part in the election of 1928 and its relation to BBWR — TBD — historical research required.
+- **Alternate-history outcome:** on the path C, without a coup or after a compromise, the followers of Piłsudski found the ZNR when the lists open for the election of 1928 and put up his list under that name, as he does not govern and there is no BBWR.
+- **Gameplay simplification:** the ZNR is the same party of the game as BBWR under another name; it wins three quarters of the share of voters BBWR would win and has no abuses at the count (the user's answer to 5 of 3 XII 2026).
+
+### Source entry PL-PATH-C-1926-28
+
+- **Category / period:** chapter II on the path C, „Piłsudski w cieniu”, from the compromise or the end of 1926 to the ultimatum, a second coup or the election of 1928 (alternate history).
+- **Sources:** PL-ZNR-1926, PL-AUGUST-AMENDMENT-1926, PL-POST-COUP-1926-PPS (Mościcki as the candidate named by Piłsudski in 1926), PL-AMNESTY-1928, PL-CONSTITUTION-1921-ARTICLES (arts. 39 and 125).
+- **Documented background:** the coup of May 1926 and the August amendment of 1926; the amnesty act of 22 VI 1928; the seven years of the President elected in December 1922 ending in December 1929.
+- **Alternate-history outcome:** Piłsudski outside the power in 1926–1928; his ultimatum to the cabinet; a second coup, in the Sejm, by January 1928; the list of the ZNR at the election of 1928 and a cabinet of Piłsudski as the leader of the largest club; on the path L after that election, an amnesty for the political prisoners only, and Mościcki as his candidate in December 1929.
+- **Gameplay simplification:** the dates (the preparations at the latest in X 1927 and the coup at the latest in I 1928), the pressure, the chances of the mediation, the votes and all reactions are game values (decisions 1A–9A of 3 XII 2026).
+- **Unresolved research question:** how the cabinets and the army would have acted with Piłsudski outside the power after 1926 — TBD — historical research required.
 
 ### Source entry PL-KPRP-GOALS-1923
 

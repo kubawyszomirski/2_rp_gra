@@ -3687,8 +3687,11 @@
   const filingPlus = e => (e.type === 'relation' && e.value > 0) || (e.type === 'faction' && e.dissent < 0) || (e.type === 'trust' && e.value > 0);
   function filingText(e) {
     const n = v => (v > 0 ? '+' : '−') + (Number.isInteger(v) ? String(Math.abs(v)) : rules.num(Math.abs(v), 1));
-    if (e.type === 'relation') return e.value > 0 ? L('relations with ' + WITH_EN[e.actor] + ' improve (' + n(e.value) + ')', 'stosunki z ' + WITH_PL[e.actor] + ' się poprawiają (' + n(e.value) + ')') :
-      L('relations with ' + WITH_EN[e.actor] + ' worsen (' + n(e.value) + ')', 'stosunki z ' + WITH_PL[e.actor] + ' się pogarszają (' + n(e.value) + ')');
+    // Z — 1.56: the party of the camp under the name of the game in progress (BBWR or ZNR).
+    const camp = e.actor === 'bbwr' && government.campName ? government.campName() : null;
+    const en = camp || WITH_EN[e.actor], pl = camp || WITH_PL[e.actor];
+    if (e.type === 'relation') return e.value > 0 ? L('relations with ' + en + ' improve (' + n(e.value) + ')', 'stosunki z ' + pl + ' się poprawiają (' + n(e.value) + ')') :
+      L('relations with ' + en + ' worsen (' + n(e.value) + ')', 'stosunki z ' + pl + ' się pogarszają (' + n(e.value) + ')');
     if (e.type === 'faction') return e.dissent < 0 ? L('the dissent of ' + FACTION_OF_EN[e.faction] + ' falls (' + n(e.dissent) + ')', 'sprzeciw ' + FACTION_OF_PL[e.faction] + ' spada (' + n(e.dissent) + ')') :
       L('the dissent of ' + FACTION_OF_EN[e.faction] + ' rises (' + n(e.dissent) + ')', 'sprzeciw ' + FACTION_OF_PL[e.faction] + ' rośnie (' + n(e.dissent) + ')');
     if (e.type === 'business') return L('the industrialists are more displeased (' + n(e.value) + ')', 'przemysłowcy są bardziej niezadowoleni (' + n(e.value) + ')');

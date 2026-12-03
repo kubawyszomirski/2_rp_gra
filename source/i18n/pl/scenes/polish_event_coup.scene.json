@@ -5,7 +5,6 @@
     "title: The Coup": "title: Zamach",
     "subtitle: An armed attempt against the government; PPS decides where it stands and what its organisations do.": "subtitle: Zbrojna próba obalenia rządu; PPS decyduje, po której stronie stanie i co zrobią jej organizacje.",
     "= An attempt against the government": "= Próba zamachu na rząd",
-    "Units loyal to Józef Piłsudski march on the capital and demand that the government step down; the government refuses. [+ pl_coup_army +]": "Oddziały wierne Józefowi Piłsudskiemu maszerują na stolicę i żądają dymisji rządu; rząd odmawia. [+ pl_coup_army +]",
     "- @begin: Decide where PPS stands.": "- @begin: Zdecyduj, po której stronie stanie PPS.",
     "= Where PPS stands": "= Po której stronie stoi PPS",
     "The factions of the party react as soon as we decide; a faction that is too angry may leave in part when the attempt is over.": "Frakcje partii reagują od razu po naszej decyzji; zbyt rozgniewana frakcja może częściowo odejść, gdy zamach się skończy.",
@@ -23,10 +22,12 @@
     "subtitle: One task: to fight on the side we support, or, if we stay neutral, to protect our own people.": "subtitle: Koszt: 0 jednostek środków. Jedno zadanie: walczyć po stronie, którą popieramy, albo — jeśli zachowujemy neutralność — chronić naszych ludzi.",
     "title: Call both the railway workers and the Milicja": "title: Wezwij i kolejarzy, i Milicję",
     "= The coup d’état: how it ended": "= Zamach stanu: rozstrzygnięcie",
-    "[+ pl_coup_militia_forecast +] [+ pl_coup_rail_forecast +] A strike of the railway workers holds back the trains with troops of the side we oppose; the Milicja fights on the side we support, or protects our own people if we stay neutral. A declaration alone, without calling the railway workers or the Milicja, does not change the course of the fighting.": "[+ pl_coup_militia_forecast +] [+ pl_coup_rail_forecast +] Strajk kolejarzy zatrzymuje pociągi z wojskiem strony, przeciw której występujemy; Milicja walczy po stronie, którą popieramy, a jeśli zostajemy neutralni, chroni naszych ludzi. Sama deklaracja, bez wezwania kolejarzy albo Milicji, nie zmienia przebiegu walk.",
-    "- @polish_chapter_report: The balance of the first chapter.": "- @polish_chapter_report: Bilans pierwszego rozdziału.",
     "= What follows": "= Co dalej",
     "The second chapter, the Republic after the coup, is in preparation. You can read the balance of the first chapter again, look at the state of the country and the Library, or save the game; reload the page to start a new game.": "Drugi rozdział, Rzeczpospolita po zamachu, jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans pierwszego rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę; nową grę zaczniesz po przeładowaniu strony.",
-    "- @polish_chapter_report: Read the balance of the first chapter.": "- @polish_chapter_report: Przeczytaj bilans pierwszego rozdziału."
+    "- @polish_chapter_report: Read the balance of the first chapter.": "- @polish_chapter_report: Przeczytaj bilans pierwszego rozdziału.",
+    "[+ pl_coup_intro +] [+ pl_coup_army +]": "[+ pl_coup_intro +] [+ pl_coup_army +]",
+    "[+ pl_coup_militia_forecast +] [? if pl_coup_rail_forecast : [+ pl_coup_rail_forecast +] ?] [+ pl_coup_f5_note +]": "[+ pl_coup_militia_forecast +] [? if pl_coup_rail_forecast : [+ pl_coup_rail_forecast +] ?] [+ pl_coup_f5_note +]",
+    "- @polish_chapter_report: The balance of the first chapter.": "- @polish_chapter_report: Bilans pierwszego rozdziału.",
+    "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
   }
 }

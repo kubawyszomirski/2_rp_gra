@@ -23,7 +23,7 @@
   "}).join('; ') + PolishRules.L('; abstentions — ', '; wstrzymujący się — ') + ballot.abstain : '';": "}).join('; ') + PolishRules.L('; abstentions — ', '; wstrzymujący się — ') + ballot.abstain : '';",
   "return PolishInstitutions.personNameText(row.candidate_name) + ' — ' + row.votes + PolishRules.L(' votes', ' ' + PolishRules.plural(row.votes, 'głos', 'głosy', 'głosów'));": "return PolishInstitutions.personNameText(row.candidate_name) + ' — ' + row.votes + PolishRules.L(' votes', ' ' + PolishRules.plural(row.votes, 'głos', 'głosy', 'głosów'));",
   "= The Marshal of the new Sejm": "= Marszałek nowego Sejmu",
-  "The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński and openly try to unite the opposition, withdraw him and back Kazimierz Bartel of BBWR, or propose Maciej Rataj of PSL Piast.": "Nowo wybrany Sejm wybiera marszałka. PPS może wysunąć Ignacego Daszyńskiego i otwarcie spróbować zjednoczyć opozycję, wycofać go i poprzeć Kazimierza Bartla z BBWR albo zaproponować Macieja Rataja z PSL „Piast”.",
+  "The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński and openly try to unite the opposition, withdraw him and back Kazimierz Bartel of [+ pl_camp_name +], or propose Maciej Rataj of PSL Piast.": "Nowo wybrany Sejm wybiera marszałka. PPS może wysunąć Ignacego Daszyńskiego i otwarcie spróbować zjednoczyć opozycję, wycofać go i poprzeć Kazimierza Bartla z [+ pl_camp_name +] albo zaproponować Macieja Rataja z PSL „Piast”.",
   "- @daszynski_c2": "- @daszynski_c2",
   "- @bartel_c2": "- @bartel_c2",
   "- @rataj_c2": "- @rataj_c2",

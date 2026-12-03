@@ -7,10 +7,16 @@
   "= The amnesty": "= Amnestia",
   "[+ pl_c2_am_intro +]": "[+ pl_c2_am_intro +]",
   "title: Demand the broad amnesty": "title: Żądaj szerokiej amnestii",
-  "subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, Piłsudski leaves Sulejówek.": "subtitle: Relacje z Piłsudskim się poprawiają (+4), a Piłsudczycy są zadowoleni (−4), ale endecja (−3) i chadecja (−2) przyjmują to źle. Jeśli Sejm ją uchwali, Piłsudski opuści Sulejówek.",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, Piłsudski leaves Sulejówek.": "subtitle: Koszt: 0 jednostek środków. Relacje z Piłsudskim się poprawiają (+4), a Piłsudczycy są zadowoleni (−4), ale endecja (−3) i chadecja (−2) przyjmują to źle. Jeśli Sejm ją uchwali, Piłsudski opuści Sulejówek.",
   "title: No amnesty for the coup": "title: Bez amnestii dla zamachowców",
-  "subtitle: The National Democrats are closer (+2), but the relation with Piłsudski worsens (−3), and the Piłsudczycy (+6) and the Left (+2) are displeased. The political prisoners stay in the prisons too.": "subtitle: Endecja zbliża się do nas (+2), ale relacje z Piłsudskim się pogarszają (−3), a Piłsudczycy (+6) i Lewica (+2) są niezadowoleni. Więźniowie polityczni też zostają w więzieniach.",
+  "subtitle: Cost: 0 resources. The National Democrats are closer (+2), but the relation with Piłsudski worsens (−3), and the Piłsudczycy (+6) and the Left (+2) are displeased. The political prisoners stay in the prisons too.": "subtitle: Koszt: 0 jednostek środków. Endecja zbliża się do nas (+2), ale relacje z Piłsudskim się pogarszają (−3), a Piłsudczycy (+6) i Lewica (+2) są niezadowoleni. Więźniowie polityczni też zostają w więzieniach.",
   "[+ pl_c2_am_result +]": "[+ pl_c2_am_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "- @yes_prisoners": "- @yes_prisoners",
+  "- @no_prisoners": "- @no_prisoners",
+  "title: Demand an amnesty for the political prisoners": "title: Domagaj się amnestii dla więźniów politycznych",
+  "subtitle: Cost: 0 resources. The communists (+2) and the Left (−2) are glad, but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, the political prisoners leave the prisons.": "subtitle: Koszt: 0 jednostek środków. Komuniści (+2) i Lewica (−2) są zadowoleni, ale endecja (−3) i chadecja (−2) przyjmują to źle. Jeśli Sejm ją uchwali, więźniowie polityczni wyjdą na wolność.",
+  "title: An amnesty for common offences only": "title: Amnestia tylko za zwykłe przestępstwa",
+  "subtitle: Cost: 0 resources. The National Democrats are closer (+2), but the Left is displeased (+3), and the political prisoners stay in the prisons.": "subtitle: Koszt: 0 jednostek środków. Endecja zbliża się do nas (+2), ale Lewica jest niezadowolona (+3), a więźniowie polityczni zostają w więzieniach."
  }
 }

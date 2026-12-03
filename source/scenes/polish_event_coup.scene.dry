@@ -10,14 +10,14 @@ on-arrival: {!
 // draw, as in the March on Berlin of the German original; no month is spent.
 PolishSecurity.coupView(Q);
 !}
-go-to: f3 if pl_coup_step = "f3"; f4 if pl_coup_step = "f4"; f5 if pl_coup_step = "f5"; f10 if pl_coup_step = "f10"
+go-to: f3 if pl_coup_step = "f3"; f4 if pl_coup_step = "f4"; f5 if pl_coup_step = "f5"; f10 if pl_coup_step = "f10"; f10s if pl_coup_step = "f10s"
 
 @f3
 new-page: true
 
 = An attempt against the government
 
-Units loyal to Józef Piłsudski march on the capital and demand that the government step down; the government refuses. [+ pl_coup_army +]
+[+ pl_coup_intro +] [+ pl_coup_army +]
 
 - @begin: Decide where PPS stands.
 
@@ -70,7 +70,7 @@ new-page: true
 
 = The organisations of PPS
 
-[+ pl_coup_militia_forecast +] [+ pl_coup_rail_forecast +] A strike of the railway workers holds back the trains with troops of the side we oppose; the Milicja fights on the side we support, or protects our own people if we stay neutral. A declaration alone, without calling the railway workers or the Milicja, does not change the course of the fighting.
+[+ pl_coup_militia_forecast +] [? if pl_coup_rail_forecast : [+ pl_coup_rail_forecast +] ?] [+ pl_coup_f5_note +]
 
 - @commit_none
 - @commit_rail
@@ -87,6 +87,7 @@ go-to: polish_event_coup
 @commit_rail
 title: Call the railway workers to strike
 subtitle: A political strike of the railway workers; it costs the party nothing.
+view-if: pl_coup_second = 0
 choose-if: {! return PolishSecurity.coupCommitStatus(Q, 'rail').available !}
 unavailable-subtitle: [+ pl_coup_rail_why +]
 on-arrival: {!
@@ -106,6 +107,7 @@ go-to: polish_event_coup
 
 @commit_both
 title: Call both the railway workers and the Milicja
+view-if: pl_coup_second = 0
 choose-if: {! return PolishSecurity.coupCommitStatus(Q, 'both').available !}
 unavailable-subtitle: [+ pl_coup_both_why +]
 on-arrival: {!
@@ -131,6 +133,23 @@ PolishSecurity.epilogueView(Q);
 [+ pl_coup_effects +]
 
 - @polish_chapter_report: The balance of the first chapter.
+
+@f10s
+new-page: true
+on-arrival: {!
+// Z — 1.56 (4A): the second coup of the path C does not end chapter II; the pages of the entry of the path S or L follow.
+PolishSecurity.epilogueView(Q);
+!}
+
+= The coup d’état: how it ended
+
+**[+ pl_coup_outcome +].**
+
+[+ pl_coup_story +]
+
+[+ pl_coup_effects +]
+
+- @polish_chapter_two: Continue.
 
 @epilogue
 new-page: true

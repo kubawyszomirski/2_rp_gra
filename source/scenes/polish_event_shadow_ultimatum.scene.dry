@@ -1,0 +1,55 @@
+title: Piłsudski's Ultimatum
+subtitle: Piłsudski demands power and threatens a coup.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.ultimatumDue(Q) !}
+on-arrival: {!
+// Z — 1.56 (decision 3A of 3 XII 2026): on the path C the ultimatum takes the place of the warning of chapter I, at the start of the
+// preparations for a second coup (PolishSecurity.ultimatumChoose; an alternative course).
+PolishSecurity.ultimatumView(Q);
+!}
+
+= Piłsudski's ultimatum
+
+[+ pl_c2_u_intro +] [+ pl_c2_u_hold +]
+
+- @yield
+- @reject
+- @mediate
+
+@yield
+title: Back the demands of Piłsudski
+subtitle: Cost: 0 resources. [+ pl_c2_u_yield +] The Piłsudczycy are pleased (−5), but the Centre and the Left are not (+4).
+choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'yield').available !}
+on-arrival: {!
+PolishSecurity.ultimatumChoose(Q, 'yield');
+!}
+go-to: result
+
+@reject
+title: Reject the ultimatum
+subtitle: Cost: 0 resources. The parties that defend the Sejm come closer to us (+3), and the relation with Piłsudski worsens (−6). The Piłsudczycy are displeased (+6).
+choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'reject').available !}
+on-arrival: {!
+PolishSecurity.ultimatumChoose(Q, 'reject');
+!}
+go-to: result
+
+@mediate
+title: Mediate between Piłsudski and the cabinet
+subtitle: Cost: 1 resource. A new settlement may come of it: Piłsudski gets a military function, and the preparations stop for half a year. It comes more easily to a party used to the work of the Sejm and trusted by the voters.
+choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'mediate').available !}
+unavailable-subtitle: [+ pl_c2_u_mediate_why +]
+on-arrival: {!
+PolishSecurity.ultimatumChoose(Q, 'mediate');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski's ultimatum
+
+[+ pl_c2_u_result +]
+
+- @root: Continue.

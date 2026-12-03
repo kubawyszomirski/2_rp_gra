@@ -131,7 +131,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 **ZLN:** {!<i class="pl-rel" data-q="zln_relation"></i>!}[+ zln_relation : relationships +]
 
-[? if pl_bbwr : **BBWR:** {!<i class="pl-rel" data-q="bbwr_relation"></i>!}[+ bbwr_relation : relationships +] ?]
+[? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class="pl-rel" data-q="bbwr_relation"></i>!}[+ bbwr_relation : relationships +] ?]
 
 = Factions in the PPS
 
@@ -299,7 +299,7 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 **Inne:** [+ other_sejm_seats_display +]
 
-[? if pl_bbwr : **BBWR:** [+ bbwr_sejm_seats_display +] ?]
+[? if pl_bbwr : **[+ pl_camp_name +]:** [+ bbwr_sejm_seats_display +] ?]
 
 **Next Sejm election:** [+ pl_next_election_display +]
 
@@ -407,7 +407,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 **Inne:** {!<i class="pl-bar" data-k="other"></i>!}[+ other_votes +]%
 
-[? if pl_bbwr : **BBWR:** {!<i class="pl-bar" data-k="bbwr"></i>!}[+ bbwr_votes +]% ?]
+[? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class="pl-bar" data-k="bbwr"></i>!}[+ bbwr_votes +]% ?]
 
 = By social group
 
@@ -422,7 +422,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 {!<tr><th>!} ZLN {!</th><td>!} [+ workers_zln_display +] {!</td><td>!} [+ new_middle_zln_display +] {!</td><td>!} [+ old_middle_zln_display +] {!</td><td>!} [+ rural_zln_display +] {!</td><td>!} [+ bourgeois_landowners_zln_display +] {!</td><td>!} [+ unemployed_zln_display +] {!</td><td>!} [+ national_minorities_zln_display +] {!</td></tr>!}
 {!<tr><th>!} Mniejszości {!</th><td>!} [+ workers_minorities_bloc_display +] {!</td><td>!} [+ new_middle_minorities_bloc_display +] {!</td><td>!} [+ old_middle_minorities_bloc_display +] {!</td><td>!} [+ rural_minorities_bloc_display +] {!</td><td>!} [+ bourgeois_landowners_minorities_bloc_display +] {!</td><td>!} [+ unemployed_minorities_bloc_display +] {!</td><td>!} [+ national_minorities_minorities_bloc_display +] {!</td></tr>!}
 {!<tr><th>!} Inne {!</th><td>!} [+ workers_other_display +] {!</td><td>!} [+ new_middle_other_display +] {!</td><td>!} [+ old_middle_other_display +] {!</td><td>!} [+ rural_other_display +] {!</td><td>!} [+ bourgeois_landowners_other_display +] {!</td><td>!} [+ unemployed_other_display +] {!</td><td>!} [+ national_minorities_other_display +] {!</td></tr>!}
-[? if pl_bbwr : {!<tr><th>!} BBWR {!</th><td>!} [+ workers_bbwr_display +] {!</td><td>!} [+ new_middle_bbwr_display +] {!</td><td>!} [+ old_middle_bbwr_display +] {!</td><td>!} [+ rural_bbwr_display +] {!</td><td>!} [+ bourgeois_landowners_bbwr_display +] {!</td><td>!} [+ unemployed_bbwr_display +] {!</td><td>!} [+ national_minorities_bbwr_display +] {!</td></tr>!} ?]
+[? if pl_bbwr : {!<tr><th>!} [+ pl_camp_name +] {!</th><td>!} [+ workers_bbwr_display +] {!</td><td>!} [+ new_middle_bbwr_display +] {!</td><td>!} [+ old_middle_bbwr_display +] {!</td><td>!} [+ rural_bbwr_display +] {!</td><td>!} [+ bourgeois_landowners_bbwr_display +] {!</td><td>!} [+ unemployed_bbwr_display +] {!</td><td>!} [+ national_minorities_bbwr_display +] {!</td></tr>!} ?]
 {!</tbody></table>!}
 
 [? if not polish_politics_rules : **Support for the Republic:** [+ pro_republic_disp +]% ?][? if polish_politics_rules : **Attachment to democracy:** [+ pl_democracy_disp +] of 100 ?]

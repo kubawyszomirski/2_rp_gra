@@ -1406,7 +1406,7 @@
         seek_minority_support: false, portfolio_claim: ['labor']}, context);
       consider(alt, forecast(Q, alt, alt.members).viable);
     }
-    if (CONFIGURATIONS.chjeno_piast.members.indexOf(actorId) >= 0 && offer.configuration_id !== 'chjeno_piast') {
+    if (CONFIGURATIONS.chjeno_piast.members.indexOf(actorId) >= 0 && offer.configuration_id !== 'chjeno_piast' && !rightBarred(Q)) {
       const alt = npcOffer(Q, 'chjeno_piast', 'witos');
       consider(alt, forecast(Q, alt, alt.members).viable);
     }
@@ -1445,13 +1445,20 @@
     return average + (inWindow(offer.candidate_id, Q.time, Q.S) ? HISTORICAL_WINDOW_BONUS : 0);
   }
 
+  // Z — 1.56 (decision 7A of 3 XII 2026): on the path C, after a settlement of the coup that changed the cabinet, no cabinet of the right is
+  // formed for six months.
+  function rightBarred(Q) {
+    const r = Q.S.chapter_two;
+    return !!r && rules.chapterNumber(Q.S) === 2 && r.path === 'C' && !!r.shadow && typeof r.shadow.no_right_until === 'number' && Q.time < r.shadow.no_right_until;
+  }
+
   // Offers without PPS among the clubs not bound to another accepted offer (decision 7).
   function npcEntries(Q, bound, ppsAgainst) {
     const S = Q.S;
     const entries = [];
     const against = bound.concat(ppsAgainst ? ['pps'] : []);
     const chjeno = npcOffer(Q, 'chjeno_piast', 'witos');
-    if (chjeno.members.every(m => seatsOf(S, m) > 0 && bound.indexOf(m) < 0)) {
+    if (!rightBarred(Q) && chjeno.members.every(m => seatsOf(S, m) > 0 && bound.indexOf(m) < 0)) {
       const evaluations = evaluateOffer(Q, chjeno, {});
       if (evaluations.every(e => e.accept)) {
         const fc = forecast(Q, chjeno, chjeno.members, against);
@@ -1990,11 +1997,16 @@
     jewish_rep: ['the Jewish deputies', 'posłowie żydowscy'], other_minorities_rep: ['the deputies of the other minorities', 'posłowie innych mniejszości'],
     bbwr: ['BBWR', 'BBWR'], pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna'],
   });
+  // Z — 1.56: the party of the camp is called ZNR when it was founded on the path C (PolishSecurity.foundBBWR); the tables of names have no
+  // access to the state, so the name follows Q.party_names at each write of the mirrors of the cabinet.
+  let campLabel = 'BBWR';
+  const syncCampLabel = Q => { campLabel = Q && Q.party_names && Q.party_names.bbwr === 'ZNR' ? 'ZNR' : 'BBWR'; };
+  const campName = () => campLabel;
   function plainParties(ids) {
     let list = ids.slice();
     const both = list.indexOf('jewish_rep') >= 0 && list.indexOf('other_minorities_rep') >= 0;
     if (both) list = list.filter(id => id !== 'jewish_rep' && id !== 'other_minorities_rep');
-    const names = list.map(id => PLAIN_PARTY[id] ? L(PLAIN_PARTY[id][0], PLAIN_PARTY[id][1]) : describeParty(id));
+    const names = list.map(id => id === 'bbwr' ? campLabel : PLAIN_PARTY[id] ? L(PLAIN_PARTY[id][0], PLAIN_PARTY[id][1]) : describeParty(id));
     if (both) names.push(L('the deputies of the national minorities', 'posłowie mniejszości narodowych'));
     return names.length < 2 ? (names[0] || '') : names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1];
   }
@@ -3012,6 +3024,7 @@
   // Fields that inherited scenes read, written only from the cabinet record.
   function writeGovernmentMirrors(Q) {
     const S = Q.S, cabinet = S.cabinet;
+    syncCampLabel(Q);
     if (!cabinet) return;
     const live = cabinet.status === 'active' || cabinet.status === 'caretaker';
     const member = live && cabinet.pps_mode === 'member';
@@ -3384,7 +3397,7 @@
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'], jewish_rep: ['the Jewish representation', 'reprezentacja żydowska'],
     other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości'], bbwr: ['BBWR', 'BBWR'],
     pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna']});
-  const partyWords = id => PARTY_WORDS[id] ? L(PARTY_WORDS[id][0], PARTY_WORDS[id][1]) : describeParty(id);
+  const partyWords = id => id === 'bbwr' ? campLabel : PARTY_WORDS[id] ? L(PARTY_WORDS[id][0], PARTY_WORDS[id][1]) : describeParty(id);
   const capitalise1 = text => text.charAt(0).toUpperCase() + text.slice(1);
 
   function stanceOf(party, topic) {
@@ -3748,7 +3761,7 @@
     pschd: {acc: 'chadecję', dat: 'chadecji'}, zln: {acc: 'endecję', dat: 'endecji'}, kpp: {acc: 'komunistów', dat: 'komunistom'},
     jewish_rep: {acc: 'reprezentację żydowską', dat: 'reprezentacji żydowskiej'},
     other_minorities_rep: {acc: 'pozostałe mniejszości', dat: 'pozostałym mniejszościom'}, bbwr: {acc: 'BBWR', dat: 'BBWR'}});
-  const partyForm = (id, form) => L(PARTY_WORDS[id] ? PARTY_WORDS[id][0] : describeParty(id), (PARTY_FORMS_PL[id] || {})[form] || partyWords(id));
+  const partyForm = (id, form) => id === 'bbwr' ? campLabel : L(PARTY_WORDS[id] ? PARTY_WORDS[id][0] : describeParty(id), (PARTY_FORMS_PL[id] || {})[form] || partyWords(id));
   const FACTION_DISPLEASED = Object.freeze({lewica: ['the Left of PPS is displeased', 'Lewica PPS jest niezadowolona'],
     centrum: ['the Centre of PPS is displeased', 'Centrum PPS jest niezadowolone']});
   const FACTION_PLEASED = Object.freeze({lewica: ['the Left of PPS is glad', 'Lewica PPS jest zadowolona'],
@@ -5079,6 +5092,8 @@
     headCandidate: headCandidate,
     supportCardAvailable: supportCardAvailable,
     sanacjaCabinet: sanacjaCabinet,
+    campName: campName,
+    syncCampLabel: syncCampLabel,
     coalitionCardAvailable: coalitionCardAvailable,
     concessionStatus: concessionStatus,
     coalitionConcession: coalitionConcession,
@@ -5152,6 +5167,7 @@
     allocatePortfolios: allocatePortfolios,
     buildCabinetOffer: buildCabinetOffer,
     npcOffer: npcOffer,
+    rightBarred: rightBarred,
     programmeStance: programmeStance,
     outsideObjections: outsideObjections,
     PATIENCE_LIMIT: PATIENCE_LIMIT,

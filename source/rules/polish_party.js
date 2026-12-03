@@ -3033,6 +3033,9 @@
     if (reverse.kind === 'sanacja_support') return !!S.cabinet && !!S.cabinet.sanacja && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'opposition';
     // Z — 1.54 (decision 4A): on the path L the Piłsudczycy demand that PPS call for an amnesty for Piłsudski while he is under arrest.
     if (reverse.kind === 'pils_amnesty') return !!S.chapter_two && S.chapter_two.path === 'L' && S.chapter_two.pilsudski === 'house_arrest' && S.chapter_two.pils_fate !== 'amnesty';
+    // Z — 1.56: on the path C the Piłsudczycy demand the joint list with the ZNR while the lists are open and it is still possible.
+    if (reverse.kind === 'znr_list') return !!S.chapter_two && S.chapter_two.path === 'C' && !!globalThis.PolishSecurity &&
+      globalThis.PolishSecurity.campListStatus(Q, 'znr_joint').available;
     return false;
   }
 
@@ -3068,6 +3071,7 @@
     if (r.kind === 'kpp_agreement') return L('end the agreement with the KPP', 'zerwanie porozumienia z KPP');
     if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparcie rządu obozu Piłsudskiego');
     if (r.kind === 'pils_amnesty') return L('a call of PPS for an amnesty for Piłsudski', 'wezwanie PPS do amnestii dla Piłsudskiego');
+    if (r.kind === 'znr_list') return L('a joint list with the Union for the Repair of the Republic', 'wspólna lista ze Związkiem Naprawy Rzeczypospolitej');
     return L('change the line', 'zmiana linii');
   }
   const mpsText = n => L(n + (n === 1 ? ' MP' : ' MPs'), n + ' ' + rules.plural(n, 'poseł', 'posłów', 'posłów'));
@@ -3131,6 +3135,8 @@
       S.chapter_two.pils_fate = 'amnesty';
       S.chapter_two.pils_fate_by = 'faction_demand';
       S.history.reasons.push({t: Q.time, kind: 'pils_fate', choice: 'amnesty', by: 'faction_demand'});
+    } else if (reverse.kind === 'znr_list' && globalThis.PolishSecurity) {
+      globalThis.PolishSecurity.campListChoose(Q, 'znr_joint');
     } else if (reverse.kind === 'sanacja_support' && S.cabinet) {
       S.cabinet.pps_mode = 'external_support';
       if (S.cabinet.supporter_ids.indexOf('pps') < 0) S.cabinet.supporter_ids = S.cabinet.supporter_ids.concat(['pps']);

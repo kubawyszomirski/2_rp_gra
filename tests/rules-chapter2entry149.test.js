@@ -141,7 +141,8 @@ test('Rozdział II 1.49, ścieżka C: a compromise keeps the cabinet; without a 
     assert.match(page(engine), /Nastroje w wojsku: /);
     assert.deepEqual([S.chapter_two.path, S.chapter_two.variant, S.chapter_two.seeds], ['C', 'no_coup', []]);
     dendry.choose(engine, 'polish_chapter_two');
-    assert.equal(engine.state.sceneId, 'polish_chapter_two.wait');
+    // Z — 1.56: the path C is played month by month from the opening (no longer the page in preparation).
+    assert.equal(engine.state.sceneId, 'main');
   } finally {
     PolishRules.setLanguage('en');
   }

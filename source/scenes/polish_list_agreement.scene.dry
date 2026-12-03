@@ -17,6 +17,8 @@ if (typeof PolishSecurity !== 'undefined' && PolishSecurity.campListStatus) {
     Q.pl_list_bbwr_list_reason = PolishSecurity.campListStatus(Q, 'bbwr_list').reason;
     // Z — 1.53 (decision G4A): the list of the Centrolew after the dissolution of 1930.
     Q.pl_list_centrolew_reason = PolishSecurity.campListStatus(Q, 'centrolew_list').reason;
+    // Z — 1.56: the list with the ZNR on the path C.
+    Q.pl_list_znr_joint_reason = PolishSecurity.campListStatus(Q, 'znr_joint').reason;
 }
 !}
 
@@ -30,15 +32,19 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 - @centrolew_list
 - @camp_joint
 - @bbwr_list
+- @znr_joint
 - @alone
 
 @left_peasant
 title: A joint list of PPS and PSL Wyzwolenie
-subtitle: Land reform with equal access and protection of labour; seats shared in proportion to votes.
+subtitle: Cost: 0 resources. Land reform with equal access and protection of labour; seats shared in proportion to votes.
 choose-if: {! return PolishGovernment.listStatus(Q, 'left_peasant').available !}
 unavailable-subtitle: [+ pl_list_left_peasant_reason +]
 on-arrival: {!
+var znrOpen = PolishSecurity.campListStatus(Q, 'znr_joint').available;
 var record = PolishGovernment.proposeList(Q, 'left_peasant');
+// Z — 1.56: another joint list instead of the open list with the ZNR displeases the Piłsudczycy.
+if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
 Q.pl_list_accepted = record.accepted ? 1 : 0;
 Q.pl_list_answers = PolishGovernment.describeAnswers(record);
 Q.pl_list_name = PolishGovernment.LIST_OPTIONS.left_peasant.name;
@@ -48,11 +54,14 @@ go-to: result
 
 @labour
 title: A joint list of PPS and NPR
-subtitle: The eight-hour day, protection of the unemployed and religious freedom.
+subtitle: Cost: 0 resources. The eight-hour day, protection of the unemployed and religious freedom.
 choose-if: {! return PolishGovernment.listStatus(Q, 'labour').available !}
 unavailable-subtitle: [+ pl_list_labour_reason +]
 on-arrival: {!
+var znrOpen = PolishSecurity.campListStatus(Q, 'znr_joint').available;
 var record = PolishGovernment.proposeList(Q, 'labour');
+// Z — 1.56: another joint list instead of the open list with the ZNR displeases the Piłsudczycy.
+if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
 Q.pl_list_accepted = record.accepted ? 1 : 0;
 Q.pl_list_answers = PolishGovernment.describeAnswers(record);
 Q.pl_list_name = PolishGovernment.LIST_OPTIONS.labour.name;
@@ -62,11 +71,14 @@ go-to: result
 
 @centrolew_early
 title: An early Centre-Left of PPS, both peasant parties and NPR
-subtitle: A lawful change of government, a social minimum and a land and religious compromise. The Lewica opposes giving up points of the workers' programme.
+subtitle: Cost: 0 resources. A lawful change of government, a social minimum and a land and religious compromise. The Lewica opposes giving up points of the workers' programme.
 choose-if: {! return PolishGovernment.listStatus(Q, 'centrolew_early').available !}
 unavailable-subtitle: [+ pl_list_centrolew_early_reason +]
 on-arrival: {!
+var znrOpen = PolishSecurity.campListStatus(Q, 'znr_joint').available;
 var record = PolishGovernment.proposeList(Q, 'centrolew_early');
+// Z — 1.56: another joint list instead of the open list with the ZNR displeases the Piłsudczycy.
+if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
 Q.pl_list_accepted = record.accepted ? 1 : 0;
 Q.pl_list_answers = PolishGovernment.describeAnswers(record);
 Q.pl_list_name = PolishGovernment.LIST_OPTIONS.centrolew_early.name;
@@ -76,7 +88,7 @@ go-to: result
 
 @centrolew_list
 title: The joint list of the Centrolew
-subtitle: With the partners of the agreement in defence of the Republic: the opposition stands together, and BBWR wins fewer of its voters.
+subtitle: Cost: 0 resources. With the partners of the agreement in defence of the Republic: the opposition stands together, and BBWR wins fewer of its voters.
 view-if: {! return PolishSecurity.sanacjaRule(Q) && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'centrolew_list').available !}
 unavailable-subtitle: [+ pl_list_centrolew_reason +]
@@ -87,7 +99,7 @@ go-to: camp_result
 
 @camp_joint
 title: A joint list with the camp of Piłsudski
-subtitle: As a partner, when the camp needs our votes or values our support: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
+subtitle: Cost: 0 resources. As a partner, when the camp needs our votes or values our support: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'camp_joint').available !}
 unavailable-subtitle: [+ pl_list_camp_joint_reason +]
@@ -98,7 +110,7 @@ go-to: camp_result
 
 @bbwr_list
 title: Stand on the list of BBWR
-subtitle: When the camp does not need our votes, or after we have given way to Piłsudski; it means giving up the left policy, the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
+subtitle: Cost: 0 resources. When the camp does not need our votes, or after we have given way to Piłsudski; it means giving up the left policy, the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'bbwr_list').available !}
 unavailable-subtitle: [+ pl_list_bbwr_list_reason +]
@@ -107,10 +119,23 @@ PolishSecurity.campListChoose(Q, 'bbwr_list');
 !}
 go-to: camp_result
 
+@znr_joint
+title: A joint list with the Union for the Repair of the Republic
+subtitle: Cost: 0 resources. The list of the followers of Piłsudski, possible only when we are on good terms with him. The seats are shared by the votes, and the Piłsudczycy are pleased (−4), but the Centre (+5) and the Left (+8) are displeased.
+view-if: {! return PolishSecurity.shadowRule(Q) && PolishSecurity.bbwrFounded(Q) !}
+choose-if: {! return PolishSecurity.campListStatus(Q, 'znr_joint').available !}
+unavailable-subtitle: [+ pl_list_znr_joint_reason +]
+on-arrival: {!
+PolishSecurity.campListChoose(Q, 'znr_joint');
+!}
+go-to: camp_result
+
 @alone
 title: We go to the election alone
-subtitle: PPS stands with its full programme and all its own candidates; no joint list at this election.
+subtitle: Cost: 0 resources. PPS stands with its full programme and all its own candidates; no joint list at this election.
 on-arrival: {!
+// Z — 1.56: going alone while the list with the ZNR is open displeases the Piłsudczycy.
+PolishSecurity.znrPassed(Q);
 PolishGovernment.listGoAlone(Q);
 !}
 go-to: alone_result

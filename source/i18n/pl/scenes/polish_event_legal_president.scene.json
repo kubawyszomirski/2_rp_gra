@@ -7,10 +7,13 @@
   "= The election of the President": "= Wybór prezydenta",
   "[+ pl_c2_lp_intro +]": "[+ pl_c2_lp_intro +]",
   "title: [? if pl_c2_lp_ours = 1 : Back the re-election of Ignacy Daszyński ?][? if pl_c2_lp_ours = 0 : Put forward Ignacy Daszyński ?]": "title: [? if pl_c2_lp_ours = 1 : Poprzyj ponowny wybór Ignacego Daszyńskiego ?][? if pl_c2_lp_ours = 0 : Wystaw Ignacego Daszyńskiego ?]",
-  "subtitle: Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).": "subtitle: Nasz kandydat potrzebuje głosów ludowców i mniejszości; jeśli odpadnie, PPS zagłosuje na kandydata centrum. PSL „Piast” trochę się oddala (−2), a partia jest zadowolona (−1).",
+  "subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).": "subtitle: Koszt: 0 jednostek środków. Nasz kandydat potrzebuje głosów ludowców i mniejszości; jeśli odpadnie, PPS zagłosuje na kandydata centrum. PSL „Piast” trochę się oddala (−2), a partia jest zadowolona (−1).",
   "title: Back [+ pl_c2_lp_centre +] from the start": "title: Od początku poprzyj kandydata centrum: [+ pl_c2_lp_centre +]",
-  "subtitle: The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the Left is displeased (+2).": "subtitle: Kandydat prawicy ma mniejsze szanse, a PSL „Piast” zbliża się do nas (+3), ale Lewica jest niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the Left is displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Kandydat prawicy ma mniejsze szanse, a PSL „Piast” zbliża się do nas (+3), ale Lewica jest niezadowolona (+2).",
   "[+ pl_c2_lp_result +]": "[+ pl_c2_lp_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "- @camp": "- @camp",
+  "title: Back [+ pl_c2_lp_camp +], the candidate of Piłsudski": "title: Poprzyj kandydata Piłsudskiego: [+ pl_c2_lp_camp +]",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the Left is displeased (+3).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+4), a Piłsudczycy są zadowoleni (−4), ale Lewica jest niezadowolona (+3)."
  }
 }
