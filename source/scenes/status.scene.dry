@@ -191,12 +191,13 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 # The Overview of the top bar (the user's decisions of 7 XI 2026). Z — 1.10 (decision 2A of 8 XI 2026): the columns of the party
 # first, then those of the state, under the group labels drawn by the page. Each heading is one column of the bar; the page
-# (out/html/game.js) draws the stamp, the hemicycle of the Sejm and the bars.
+# (out/html/game.js) draws the stamp, the hemicycle of the Sejm and the bars. Z — 1.55 (decision 10A): an empty detail or note is not
+# printed, since an empty insert shows as "0".
 = PPS position
 
 {!<span class="pl-stamp">!}[+ pl_top_pps_stamp +]{!</span>!}
 
-[+ pl_top_pps_detail +]
+[? if pl_top_pps_detail : [+ pl_top_pps_detail +] ?]
 
 [? if pl_top_cash : **Resources:** [+ pl_top_cash +] [? if pl_top_cash_trend : {!<span class="pl-trend">!}[+ pl_top_cash_trend +]{!</span>!} ?] ?]
 
@@ -250,9 +251,9 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 **[+ pl_top_election +]**
 
-[+ pl_top_election_in +]
+[? if pl_top_election_in : [+ pl_top_election_in +] ?]
 
-[+ pl_top_election_note +]
+[? if pl_top_election_note : [+ pl_top_election_note +] ?]
 
 @politics
 on-arrival: {!

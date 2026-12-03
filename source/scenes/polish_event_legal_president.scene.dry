@@ -1,0 +1,42 @@
+title: The Election of the President
+subtitle: The National Assembly elects the President for seven years.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.legalPresidentDue(Q) !}
+on-arrival: {!
+// Z — 1.55 (decision 6A of 3 XII 2026): at the end of the seven years of the President on the path L the National Assembly votes
+// by clubs (PolishSecurity.legalPresidentChoose; art. 39 of the Constitution of 1921).
+PolishSecurity.legalPresidentView(Q);
+!}
+
+= The election of the President
+
+[+ pl_c2_lp_intro +]
+
+- @nominate
+- @centre
+
+@nominate
+title: [? if pl_c2_lp_ours = 1 : Back the re-election of Ignacy Daszyński ?][? if pl_c2_lp_ours = 0 : Put forward Ignacy Daszyński ?]
+subtitle: Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).
+on-arrival: {!
+PolishSecurity.legalPresidentChoose(Q, 'nominate');
+!}
+go-to: result
+
+@centre
+title: Back [+ pl_c2_lp_centre +] from the start
+subtitle: The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the Left is displeased (+2).
+on-arrival: {!
+PolishSecurity.legalPresidentChoose(Q, 'centre');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The election of the President
+
+[+ pl_c2_lp_result +]
+
+- @root: Continue.

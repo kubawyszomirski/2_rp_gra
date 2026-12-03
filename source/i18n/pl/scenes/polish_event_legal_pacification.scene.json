@@ -1,0 +1,24 @@
+{
+ "source": "scenes/polish_event_legal_pacification.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Pacification": "title: Pacyfikacja",
+  "subtitle: The police and the army in the Ukrainian villages.": "subtitle: Policja i wojsko w ukraińskich wsiach.",
+  "= The pacification": "= Pacyfikacja",
+  "[+ pl_c2_lpc_intro +]": "[+ pl_c2_lpc_intro +]",
+  "title: Condemn the methods": "title: Potęp metody",
+  "subtitle: The Ukrainians and the other Slavic minorities trust us more (+6) and the Left is pleased (−2), but the National Democrats move a little away (−2).": "subtitle: Ukraińcy i inne mniejszości słowiańskie ufają nam bardziej (+6), a Lewica jest zadowolona (−2), ale endecja trochę się oddala (−2).",
+  "title: Demand a committee of the Sejm": "title: Żądaj komisji sejmowej",
+  "subtitle: A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.": "subtitle: Łagodniejsza odpowiedź: mniejszości ufają nam trochę bardziej (+3), a autorytet Sejmu trochę rośnie.",
+  "title: Keep silent": "title: Milcz",
+  "subtitle: The minorities turn away from us (−5), and the Left is displeased (+3).": "subtitle: Mniejszości odwracają się od nas (−5), a Lewica jest niezadowolona (+3).",
+  "title: Forbid collective punishment": "title: Zakaż zbiorowego karania",
+  "subtitle: The Ukrainians trust us much more (+8) and the Left is pleased (−3), but the National Democrats (−5) and the Christian Democrats (−2) take it badly.": "subtitle: Ukraińcy ufają nam dużo bardziej (+8), a Lewica jest zadowolona (−3), ale endecja (−5) i chadecja (−2) przyjmują to źle.",
+  "title: Send the police only where the saboteurs hid": "title: Wyślij policję tylko tam, gdzie ukrywali się sabotażyści",
+  "subtitle: The Ukrainians trust us a little more (+2) and the National Democrats move a little away (−2), but the Left is a little displeased (+1).": "subtitle: Ukraińcy ufają nam trochę bardziej (+2), a endecja trochę się oddala (−2), ale Lewica jest trochę niezadowolona (+1).",
+  "title: Let the police and the army act": "title: Pozwól działać policji i wojsku",
+  "subtitle: The National Democrats come closer (+3), but the Ukrainians turn away from us (−8), and the Left (+6) and the Centre (+2) are displeased.": "subtitle: Endecja się zbliża (+3), ale Ukraińcy odwracają się od nas (−8), a Lewica (+6) i Centrum (+2) są niezadowolone.",
+  "[+ pl_c2_lpc_result +]": "[+ pl_c2_lpc_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

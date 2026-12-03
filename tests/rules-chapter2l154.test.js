@@ -5,6 +5,7 @@
 // not in the attacked cabinet), the card „Piłsudski w Sulejówku”, the reckoning of a PPS that backed Piłsudski, the amendment modelled on
 // the August amendment (two thirds of the votes), the Hromada, the election of 1928 without BBWR, the Marshal, the new cabinet (also of the
 // centre), May Day, and then the pause. The cards of the party of chapter II are the month's action (10A).
+// Z — 1.55: the path L no longer pauses; the tests stop where the pause was — the new cabinet after the election of 1928.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('fs');
@@ -56,13 +57,16 @@ function pick(engine, id) {
   assert.ok(c && c.ok, 'option ' + id + ' at ' + engine.state.sceneId);
   engine.choose(c.i);
 }
-// A player who organises every month and answers each page with the first of its preferences, until the pause of the path L or `until`.
+// Where the pause of 1.54 was: the election of 1928, its Marshal and a new cabinet formed after it, from June 1928.
+const newSejm = Q => !!Q.S.parliament.speaker && !Q.sejm_election_in_progress && !PolishGovernment.formationPending(Q) && Q.time >= T(1928, 6) &&
+  (Q.sejm_results || []).some(r => r.year === 1928) && !!Q.S.cabinet && Q.S.cabinet.status === 'active' && Q.S.cabinet.formed_at >= T(1928, 2);
+// A player who organises every month and answers each page with the first of its preferences, until the new Sejm (the pause of 1.54) or `until`.
 function play(engine, prefer, until, cards = []) {
   const Q = engine.state.qualities, met = [];
   quiet(() => {
     for (let steps = 0; steps < 3000; steps++) {
       const sid = engine.state.sceneId;
-      if (sid === 'polish_chapter_two.legal_pause' || (until && until(Q))) break;
+      if (until ? until(Q) : newSejm(Q)) break;
       if (sid === 'main') {
         const card = cards.find(id => PolishRules.mainActionAvailable(Q) && H.runPath(engine, [id]));
         if (card) met.push([H.ym(Q.time), card]);
@@ -121,14 +125,13 @@ test('Ścieżka L 1.54, PPS poza rządem: the crisis cabinet of Skrzyński, „P
   assert.deepEqual(at('polish_event_legal_reckoning'), [], 'no reckoning for a PPS that defended the cabinet');
   assert.deepEqual(S.chapter_two.amendment && [S.chapter_two.amendment.decrees, S.chapter_two.amendment.dissolution], [true, true]);
   // 7A: the election of 1928 at the end of the term, without BBWR; the Marshal is Daszyński or Rataj; the new cabinet; the pause.
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.legal_pause');
+  assert.equal(PolishSecurity.legalPauseDue(Q), false, '1.55: no pause');
   assert.ok(Q.time >= T(1928, 6));
   const r = Q.sejm_results.at(-1);
   assert.deepEqual([r.year, r.party_votes.bbwr], [1928, undefined]);
   assert.ok(!S.parliament.clubs.some(c => c.id === 'bbwr'));
   assert.ok(['Ignacy Daszyński', 'Maciej Rataj'].includes(S.parliament.speaker.name));
   assert.ok(S.cabinet.status === 'active' && S.cabinet.formed_at >= T(1928, 2) && !S.cabinet.crisis);
-  assert.match(page(engine), /The rest of the second chapter on this path is in preparation/);
   assert.deepEqual(PolishRules.validateState(S), []);
   // 7A: the card of an early election belongs to the path S.
   assert.equal(PolishSecurity.earlyElectionAvailable(Q), false);
@@ -149,7 +152,7 @@ test('Ścieżka L 1.54, PPS w rządzie: it governs on or calls for the crisis ca
   play(engine, ['silence', 'against', 'l_hromada', 'rataj_l', 'own', 'ports_next', 'submit'], q => PolishGovernment.formationPending(q));
   assert.equal(PolishGovernment.variantStatus(Q, 'centre').available, true, PolishGovernment.variantStatus(Q, 'centre').reason);
   play(engine, ['var_centre', 'ports_next', 'submit', 'rataj_l', 'own']);
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.legal_pause');
+  assert.equal(newSejm(Q), true);
   assert.deepEqual([S.cabinet.configuration_id, S.cabinet.partner_ids.slice().sort()], ['centre', ['npr', 'pps', 'pschd', 'psl_piast']]);
   // Decision 8: the premier comes from a party of the coalition, not from the experts of 1922–1926.
   assert.ok(S.cabinet.partner_ids.includes(S.cabinet.party), S.cabinet.pm_name);

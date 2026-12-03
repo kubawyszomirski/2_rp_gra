@@ -5628,17 +5628,25 @@
   // them, fights to persuade its partners — 2 resources, the cuts wait and the card comes back in a quarter — or leaves the cabinet.
   // An urgent card of the Government deck; it costs no month. Game values.
   const CUTS = Object.freeze({from: T(1926, 4), fight_cost: 2, again: 3, voters: 0.3, lewica_stay: 5, lewica_leave: -3, relation: -2, pool: 1});
+  // Z — 1.55 (decision 7A of 3 XII 2026): on the path L of chapter II the card comes back in the crisis of 1930, from April, while PPS sits
+  // in the cabinet; it keeps its own record (cuts_1930), so chapter I does not change. A PPS outside the cabinet meets the cut of the
+  // benefit instead (PolishSecurity.benefitCutChoose).
+  const CUTS_1930_FROM = T(1930, 4);
+  const cutsKey = S => (rules.chapterNumber(S) === 1 ? 'cuts_1926' : 'cuts_1930');
   function cutsState(S) {
-    if (!S.politics.cuts_1926) S.politics.cuts_1926 = {next_at: CUTS.from, rounds: 0, status: 'waiting', history: []};
-    return S.politics.cuts_1926;
+    const key = cutsKey(S);
+    if (!S.politics[key]) S.politics[key] = {next_at: key === 'cuts_1926' ? CUTS.from : CUTS_1930_FROM, rounds: 0, status: 'waiting', history: []};
+    return S.politics[key];
   }
   function cutsActive(Q) {
     const S = Q.S;
     if (!S || !S.politics || !S.chapter || S.chapter.status === 'ended' || government.formationPending(Q) || government.ppsStance(S) !== 'member') return false;
-    // Z — 1.50: the cuts of 1926 belong to chapter I.
-    if (rules.chapterNumber(S) !== 1) return false;
-    const st = S.politics.cuts_1926;
-    return (!st || st.status === 'waiting') && Q.time >= (st ? st.next_at : CUTS.from);
+    // Z — 1.50: the cuts of 1926 belong to chapter I; Z — 1.55: the cuts of 1930 to the path L of chapter II, before a dissolution.
+    const security = globalThis.PolishSecurity, chapter = rules.chapterNumber(S);
+    if (chapter === 2 && !(security && security.legalStage2(Q) && !S.chapter_two.dissolution)) return false;
+    if (chapter !== 1 && chapter !== 2) return false;
+    const st = S.politics[cutsKey(S)], from = chapter === 1 ? CUTS.from : CUTS_1930_FROM;
+    return (!st || st.status === 'waiting') && Q.time >= (st ? st.next_at : from);
   }
   function cutsStatus(Q, option) {
     if (!cutsActive(Q)) return no('');
@@ -5650,19 +5658,21 @@
   function cutsView(Q) {
     const S = Q.S, st = cutsState(S);
     Q.pl_cuts_intro = (st.rounds ? L('The cabinet comes back to its cuts of the budget and again expects PPS to back them.', 'Rząd wraca do cięć w budżecie i znów oczekuje, że PPS je poprze.') :
+      cutsKey(S) === 'cuts_1930' ? L('The crisis empties the treasury: the cabinet plans cuts of the budget, the benefit for the unemployed among them, and expects PPS to back them.',
+        'Kryzys opróżnia skarb: rząd planuje cięcia w budżecie, także zasiłku dla bezrobotnych, i oczekuje, że PPS je poprze.') :
       L('The cabinet plans cuts of the budget and expects PPS to back them.', 'Rząd planuje cięcia w budżecie i oczekuje, że PPS je poprze.')) + ' ' +
       L('We can put our name to them, fight to persuade our partners, or leave the cabinet.', 'Możemy je firmować, walczyć, żeby przekonać partnerów, albo wyjść z rządu.');
     Q.pl_cuts_fight_why = cutsStatus(Q, 'fight').reason || '';
   }
   function cutsChoose(Q, option) {
-    const S = Q.S, t = Q.time, st = cutsState(S), status = cutsStatus(Q, option);
+    const S = Q.S, t = Q.time, st = cutsState(S), status = cutsStatus(Q, option), key = cutsKey(S);
     if (!status.available) throw new Error('cutsChoose: ' + option + ': ' + status.reason);
-    const cause = {id: 'cuts_1926:' + option + ':t' + t, kind: 'cuts_1926', reverse: null};
+    const cause = {id: key + ':' + option + ':t' + t, kind: key, reverse: null};
     st.history.push({t: t, option: option});
-    S.history.actions.push({t: t, action_id: 'government.cuts_1926.' + option, cost_t: 0});
+    S.history.actions.push({t: t, action_id: 'government.' + key + '.' + option, cost_t: 0});
     if (option === 'stay') {
       st.status = 'stayed';
-      economy.changePool(S, CUTS.pool, t, 'cuts_1926', 'Budget cuts', 'Cięcia w budżecie');
+      economy.changePool(S, CUTS.pool, t, key, 'Budget cuts', 'Cięcia w budżecie');
       if (electorate.hasCells(S)) {
         electorate.shiftPps(S, electorate.filterOfList(['workers']), -CUTS.voters);
         electorate.writeClassMirrors(Q);

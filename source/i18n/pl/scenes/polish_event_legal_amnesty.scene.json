@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_legal_amnesty.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Amnesty": "title: Amnestia",
+  "subtitle: The Sejm prepares an amnesty for the tenth anniversary of independence.": "subtitle: Sejm przygotowuje amnestię na dziesięciolecie niepodległości.",
+  "= The amnesty": "= Amnestia",
+  "[+ pl_c2_am_intro +]": "[+ pl_c2_am_intro +]",
+  "title: Demand the broad amnesty": "title: Żądaj szerokiej amnestii",
+  "subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, Piłsudski leaves Sulejówek.": "subtitle: Relacje z Piłsudskim się poprawiają (+4), a Piłsudczycy są zadowoleni (−4), ale endecja (−3) i chadecja (−2) przyjmują to źle. Jeśli Sejm ją uchwali, Piłsudski opuści Sulejówek.",
+  "title: No amnesty for the coup": "title: Bez amnestii dla zamachowców",
+  "subtitle: The National Democrats are closer (+2), but the relation with Piłsudski worsens (−3), and the Piłsudczycy (+6) and the Left (+2) are displeased. The political prisoners stay in the prisons too.": "subtitle: Endecja zbliża się do nas (+2), ale relacje z Piłsudskim się pogarszają (−3), a Piłsudczycy (+6) i Lewica (+2) są niezadowoleni. Więźniowie polityczni też zostają w więzieniach.",
+  "[+ pl_c2_am_result +]": "[+ pl_c2_am_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -1,9 +1,9 @@
 {
   "scope": "M02 step 1: isolated consent calculations; NOT an integrated campaign",
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "6f78d9aeefb4abc2def24f8547a1907dd7cc4f23e2c6495972c2a22fef93ec3f",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "a343c4469a08fe5c9b7c515e4a5d5295bad6ecaeee75a09a35bb4bf2a8071eb9",
-    "analysis/m02-revision-13/results.json": "730a03c6d9e9f9c55fd587a6351b4b903bb216251fc81521b3a2a52c100b527c",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "e5ea600dd08976ec24b97b86bf6d0291763c3d778c0c08acfa665527eadc0d71",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "a6bcc6f08362d712493a7f548c3060b2e264edfe180df2f0a947e6a10eff1c85",
+    "analysis/m02-revision-13/results.json": "626c98c0725e0fa21f79b87a27dea01d04beb7084985125d5b32df0b28ae0d6f",
     "analysis/m02-revision-13/monthly.csv": "843ffa5512922c53997a53d5e2b2473ae6804dd7be36d42589f8d9aba088ae6d"
   },
   "assumptions": [

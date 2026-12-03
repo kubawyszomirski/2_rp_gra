@@ -1,0 +1,42 @@
+title: The Amnesty
+subtitle: The Sejm prepares an amnesty for the tenth anniversary of independence.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.amnestyDue(Q) !}
+on-arrival: {!
+// Z — 1.55 (decision 3A of 3 XII 2026): on the path L, from June 1928, while Piłsudski is in Sulejówek — an amnesty for the political
+// prisoners together with the coup, Piłsudski included: yes or no (PolishSecurity.amnestyChoose; PL-AMNESTY-1928).
+PolishSecurity.amnestyView(Q);
+!}
+
+= The amnesty
+
+[+ pl_c2_am_intro +]
+
+- @yes
+- @no
+
+@yes
+title: Demand the broad amnesty
+subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, Piłsudski leaves Sulejówek.
+on-arrival: {!
+PolishSecurity.amnestyChoose(Q, 'yes');
+!}
+go-to: result
+
+@no
+title: No amnesty for the coup
+subtitle: The National Democrats are closer (+2), but the relation with Piłsudski worsens (−3), and the Piłsudczycy (+6) and the Left (+2) are displeased. The political prisoners stay in the prisons too.
+on-arrival: {!
+PolishSecurity.amnestyChoose(Q, 'no');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The amnesty
+
+[+ pl_c2_am_result +]
+
+- @root: Continue.

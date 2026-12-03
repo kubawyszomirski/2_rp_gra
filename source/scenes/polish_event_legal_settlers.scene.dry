@@ -1,0 +1,81 @@
+title: Settlers in the East
+subtitle: The right wants the land in the Kresy for Polish settlers.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.rightCourseDue(Q, 'eastern_settlers') !}
+on-arrival: {!
+// Z — 1.55 (decisions 1A and 2A of 3 XII 2026): a bill of the course of the right on the path L, when the Polish majority has a majority
+// without PPS, or as a demand of our partners in the cabinet (PolishSecurity.rightCourseChoose).
+// PL-SETTLERS-1920.
+PolishSecurity.rightCourseView(Q, 'eastern_settlers');
+!}
+
+= Settlers in the east
+
+[+ pl_c2_rc_intro +] PPS must decide how it answers.
+
+- @sejm
+- @street
+- @alliance
+- @block
+- @soften
+
+@sejm
+title: Fight the bill in the Sejm
+subtitle: Cost: 0 resources. The club of PPS will try to win over NPR and PSL Piast, and the bill falls if they cross to our side. The National Democrats take it badly (−2).
+view-if: pl_c2_rc_partner = 0
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'eastern_settlers', 'sejm').available !}
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'eastern_settlers', 'sejm');
+!}
+go-to: result
+
+@street
+title: Call the workers to the streets
+subtitle: Cost: 1 resource. The marches may make the majority withdraw the bill, more easily with strong unions, but they may end in fights. The Left is pleased (−2).
+view-if: pl_c2_rc_partner = 0
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'eastern_settlers', 'street').available !}
+unavailable-subtitle: [+ pl_c2_rc_street_why +]
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'eastern_settlers', 'street');
+!}
+go-to: result
+
+@alliance
+title: Stand together with PSL Wyzwolenie
+subtitle: Cost: 0 resources. The bill will probably pass, but PSL Wyzwolenie comes closer to us (+5), and some peasants vote for PPS.
+view-if: pl_c2_rc_partner = 0
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'eastern_settlers', 'alliance').available !}
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'eastern_settlers', 'alliance');
+!}
+go-to: result
+
+@block
+title: Block the bill in the cabinet
+subtitle: Cost: 0 resources. The bill does not pass, but PSL Piast and the Christian Democrats move away from us (−5), and the coalition creaks.
+view-if: pl_c2_rc_partner = 1
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'eastern_settlers', 'block').available !}
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'eastern_settlers', 'block');
+!}
+go-to: result
+
+@soften
+title: Accept a softer bill
+subtitle: Cost: 0 resources. The cabinet backs a softer bill: the minorities suffer less, and the coalition holds, but the Left is displeased (+4).
+view-if: pl_c2_rc_partner = 1
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'eastern_settlers', 'soften').available !}
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'eastern_settlers', 'soften');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Settlers in the east
+
+[+ pl_c2_rc_result +]
+
+- @root: Continue.

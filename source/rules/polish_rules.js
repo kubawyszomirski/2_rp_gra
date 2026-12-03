@@ -149,6 +149,16 @@
     // Z — 1.54: the events of the first stage of the path L.
     polish_event_legal_reckoning: Object.freeze({definition_id: 'legal.reckoning', category: 5}),
     polish_event_legal_amendment: Object.freeze({definition_id: 'legal.amendment', category: 5}),
+    // Z — 1.55: the events of the second and third stage of the path L. The election of the President is an institutional succession (2);
+    // the pacification is background (6).
+    polish_event_legal_president: Object.freeze({definition_id: 'legal.president_1929', category: 2}),
+    polish_event_legal_amnesty: Object.freeze({definition_id: 'legal.amnesty', category: 5}),
+    polish_event_legal_numerus_clausus: Object.freeze({definition_id: 'legal.right_course.numerus_clausus', category: 5}),
+    polish_event_legal_kresy_schools: Object.freeze({definition_id: 'legal.right_course.kresy_schools', category: 5}),
+    polish_event_legal_settlers: Object.freeze({definition_id: 'legal.right_course.eastern_settlers', category: 5}),
+    polish_event_legal_inquiry: Object.freeze({definition_id: 'legal.inquiry', category: 5}),
+    polish_event_legal_benefit_cut: Object.freeze({definition_id: 'legal.benefit_cut', category: 5}),
+    polish_event_legal_pacification: Object.freeze({definition_id: 'legal.pacification', category: 6}),
   });
 
   const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&

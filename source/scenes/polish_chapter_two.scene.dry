@@ -12,6 +12,7 @@ on-arrival: {!
 // Z — 1.53 (decision G11A): no pause; after the balance of chapter II comes the page of chapter III in preparation.
 // Z — 1.54 (decision 1A of 3 XII 2026): on the path L the page of the cabinet after the coup, then month-by-month play until the election of
 // 1928 and the new cabinet, then the page of the pause (the rest of the path comes in 1.55).
+// Z — 1.55: the path L no longer pauses; a save made on the page of the pause continues from it to the end of chapter II.
 Q.pl_c2_next = typeof PolishSecurity === 'undefined' || !Q.S ? 'wait' : PolishSecurity.chapterTwoNext(Q);
 !}
 go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; polish_chapter_two_legal if pl_c2_next = "legal"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; legal_pause if pl_c2_next = "legal_pause"; three if pl_c2_next = "three"; wait if pl_c2_next = "wait"
@@ -42,9 +43,9 @@ new-page: true
 
 = The new Sejm
 
-The new Sejm has met, elected its Marshal, and the new cabinet governs. The rest of the second chapter on this path is in preparation; you can look at the state of the country and the Library, or save the game.
+The new Sejm has met, elected its Marshal, and the new cabinet governs. The second chapter goes on until the end of 1930.
 
-- @legal_pause: Read again.
+- @root: Continue.
 
 @three
 title: Chapter III

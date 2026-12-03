@@ -1,0 +1,90 @@
+title: The Pacification
+subtitle: The police and the army in the Ukrainian villages.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.legalPacificationDue(Q) !}
+on-arrival: {!
+// Z — 1.55 (decision 8A of 3 XII 2026): the pacification on the path L, from X 1930; a left or centre-left cabinet without our
+// Minister of the Interior does not do it (PolishSecurity.legalPacificationChoose; PL-PACIFICATION-1930).
+PolishSecurity.legalPacificationView(Q);
+!}
+
+= The pacification
+
+[+ pl_c2_lpc_intro +]
+
+- @condemn
+- @commission
+- @silent
+- @m_stop
+- @m_limit
+- @m_allow
+
+@condemn
+title: Condemn the methods
+subtitle: The Ukrainians and the other Slavic minorities trust us more (+6) and the Left is pleased (−2), but the National Democrats move a little away (−2).
+view-if: pl_c2_lpc_minister = 0
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'condemn').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'condemn');
+!}
+go-to: result
+
+@commission
+title: Demand a committee of the Sejm
+subtitle: A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.
+view-if: pl_c2_lpc_minister = 0
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'commission').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'commission');
+!}
+go-to: result
+
+@silent
+title: Keep silent
+subtitle: The minorities turn away from us (−5), and the Left is displeased (+3).
+view-if: pl_c2_lpc_minister = 0
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'silent').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'silent');
+!}
+go-to: result
+
+@m_stop
+title: Forbid collective punishment
+subtitle: The Ukrainians trust us much more (+8) and the Left is pleased (−3), but the National Democrats (−5) and the Christian Democrats (−2) take it badly.
+view-if: pl_c2_lpc_minister = 1
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_stop').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'm_stop');
+!}
+go-to: result
+
+@m_limit
+title: Send the police only where the saboteurs hid
+subtitle: The Ukrainians trust us a little more (+2) and the National Democrats move a little away (−2), but the Left is a little displeased (+1).
+view-if: pl_c2_lpc_minister = 1
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_limit').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'm_limit');
+!}
+go-to: result
+
+@m_allow
+title: Let the police and the army act
+subtitle: The National Democrats come closer (+3), but the Ukrainians turn away from us (−8), and the Left (+6) and the Centre (+2) are displeased.
+view-if: pl_c2_lpc_minister = 1
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_allow').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'm_allow');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The pacification
+
+[+ pl_c2_lpc_result +]
+
+- @root: Continue.

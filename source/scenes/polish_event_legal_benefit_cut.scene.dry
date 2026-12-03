@@ -1,0 +1,55 @@
+title: The Cut of the Benefit
+subtitle: The cabinet wants to cut the benefit for the unemployed.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.benefitCutDue(Q) !}
+on-arrival: {!
+// Z — 1.55 (decision 7A of 3 XII 2026): in the crisis of 1930 a cabinet without PPS cuts the benefit (PolishSecurity.benefitCutChoose;
+// an alternative course; PL-DEPRESSION-1929-30). A PPS in the cabinet meets the card „Cięcia w budżecie” instead.
+PolishSecurity.benefitCutView(Q);
+!}
+
+= The cut of the benefit
+
+The crisis empties the treasury, and the cabinet wants to cut the benefit for the unemployed. PPS is outside the cabinet and must decide how it fights the cut.
+
+- @sejm
+- @unions
+- @silent
+
+@sejm
+title: Vote against it in the Sejm
+subtitle: Cost: 0 resources. The cut falls only if the cabinet lacks a majority. The Centre is pleased (−1), and some workers come back to PPS.
+choose-if: {! return PolishSecurity.benefitCutStatus(Q, 'sejm').available !}
+on-arrival: {!
+PolishSecurity.benefitCutChoose(Q, 'sejm');
+!}
+go-to: result
+
+@unions
+title: Call the unions to protest
+subtitle: Cost: 1 resource. A protest may make the cabinet withdraw the cut, more easily with strong unions; if it fails, the unions lose some reach. The Left is pleased (−2).
+choose-if: {! return PolishSecurity.benefitCutStatus(Q, 'unions').available !}
+unavailable-subtitle: [+ pl_c2_bc_unions_why +]
+on-arrival: {!
+PolishSecurity.benefitCutChoose(Q, 'unions');
+!}
+go-to: result
+
+@silent
+title: Do not fight the cut
+subtitle: Cost: 0 resources. The benefit is cut, and the unemployed are angry; the Left (+4) and the Centre (+1) are displeased.
+choose-if: {! return PolishSecurity.benefitCutStatus(Q, 'silent').available !}
+on-arrival: {!
+PolishSecurity.benefitCutChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The cut of the benefit
+
+[+ pl_c2_bc_result +]
+
+- @root: Continue.

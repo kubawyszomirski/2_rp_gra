@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_event_legal_benefit_cut.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Cut of the Benefit": "title: Cięcie zasiłku",
+  "subtitle: The cabinet wants to cut the benefit for the unemployed.": "subtitle: Rząd chce obciąć zasiłek dla bezrobotnych.",
+  "= The cut of the benefit": "= Cięcie zasiłku",
+  "The crisis empties the treasury, and the cabinet wants to cut the benefit for the unemployed. PPS is outside the cabinet and must decide how it fights the cut.": "Kryzys opróżnia skarb, a rząd chce obciąć zasiłek dla bezrobotnych. PPS jest poza rządem i musi zdecydować, jak walczyć z cięciem.",
+  "title: Vote against it in the Sejm": "title: Głosuj przeciw w Sejmie",
+  "subtitle: Cost: 0 resources. The cut falls only if the cabinet lacks a majority. The Centre is pleased (−1), and some workers come back to PPS.": "subtitle: Koszt: 0 jednostek środków. Cięcie upadnie tylko wtedy, gdy rządowi zabraknie większości. Centrum jest zadowolone (−1), a część robotników wraca do PPS.",
+  "title: Call the unions to protest": "title: Wezwij związki do protestu",
+  "subtitle: Cost: 1 resource. A protest may make the cabinet withdraw the cut, more easily with strong unions; if it fails, the unions lose some reach. The Left is pleased (−2).": "subtitle: Koszt: 1 jednostka środków. Protest może zmusić rząd do wycofania cięcia, łatwiej przy silnych związkach; jeśli się nie uda, związki stracą część wpływów. Lewica jest zadowolona (−2).",
+  "unavailable-subtitle: [+ pl_c2_bc_unions_why +]": "unavailable-subtitle: [+ pl_c2_bc_unions_why +]",
+  "title: Do not fight the cut": "title: Nie walcz z cięciem",
+  "subtitle: Cost: 0 resources. The benefit is cut, and the unemployed are angry; the Left (+4) and the Centre (+1) are displeased.": "subtitle: Koszt: 0 jednostek środków. Zasiłek zostanie obcięty, a bezrobotni będą rozgoryczeni; Lewica (+4) i Centrum (+1) są niezadowolone.",
+  "[+ pl_c2_bc_result +]": "[+ pl_c2_bc_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

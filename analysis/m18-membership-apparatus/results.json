@@ -15,9 +15,9 @@
     "militiaCost": 0.1
   },
   "hashes": {
-    "docs/POLISH_TECHNICAL_REFERENCE.md": "6f78d9aeefb4abc2def24f8547a1907dd7cc4f23e2c6495972c2a22fef93ec3f",
-    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "a343c4469a08fe5c9b7c515e4a5d5295bad6ecaeee75a09a35bb4bf2a8071eb9",
-    "docs/POLISH_MECHANICS_AUDIT.md": "d9e6dfbef5484cf2f3ab968c0e525bafb065fbb43e1b41f851fdafd5eaab1e20",
+    "docs/POLISH_TECHNICAL_REFERENCE.md": "e5ea600dd08976ec24b97b86bf6d0291763c3d778c0c08acfa665527eadc0d71",
+    "docs/POLISH_DESCRIPTIVE_GUIDE.md": "a6bcc6f08362d712493a7f548c3060b2e264edfe180df2f0a947e6a10eff1c85",
+    "docs/POLISH_MECHANICS_AUDIT.md": "79d63f94d8d7da73ab7b12784ca6086a41356649d08d1fb13762b59f579bbd87",
     "analysis/m02-robustness/engine.cjs": "e0b544d65a4381ed7698f3f649fd54e41714a3a1027852a7ea455d0ad49b43cd"
   },
   "examples": {

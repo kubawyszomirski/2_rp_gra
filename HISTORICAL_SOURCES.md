@@ -3202,6 +3202,8 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Source (accessed 3 December 2026):** Dz.U. 1921 nr 44 poz. 267, [text](https://api.sejm.gov.pl/eli/acts/DU/1921/267/text.html).
 - **Historical fact (high):** art. 125 — a change of the constitution may be passed only with at least half of the statutory number of deputies or senators present, by a majority of two thirds of the votes; the second Sejm elected under the constitution may revise it by its own resolution passed by three fifths. Art. 26 — the Sejm may dissolve itself by a resolution of two thirds of the votes with half of the deputies present, or the President may dissolve it with the consent of three fifths of the Senate; the election follows within 90 days. Art. 39 — the National Assembly elects the President for seven years.
 - **Game use (1.54):** on the path L the amendment of the cabinet passes only with two thirds of the votes of the clubs of the Sejm (art. 125); the vote of the Senate and the quorum are not modelled (gameplay simplification). Art. 39 is the background of the presidential election of XII 1929 on the path L (1.55).
+- **Historical fact (high, checked 3 December 2026):** art. 39 also convenes the National Assembly in the last quarter of the seven years of the President, and the constitution does not forbid a second term. Stanisław Wojciechowski was elected on 20 XII 1922, so his term would have ended in December 1929.
+- **Game use (1.55):** on the path L the National Assembly votes in December 1929, seven years after the start of the term of the President in office, by the clubs of the Sejm and the Senate; the President in office may stand again. The candidates (the right, the centre, Daszyński) and the votes of the clubs are game design.
 
 ### Source entry PL-PATH-L-1926-28
 
@@ -3211,6 +3213,39 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Alternate-history outcome:** Piłsudski under house arrest in Sulejówek (1.49); a crisis cabinet above parties under Skrzyński until the election, backed by the clubs that did not stand with Piłsudski (the user's rule of 3 XII 2026); the legal cabinet bringing an amendment modelled on the August amendment; the cabinet settling the coup with a PPS that backed Piłsudski (the confiscation of „Robotnik”, the demand to disband the Milicja); the election of 1928 without BBWR; a cabinet of the centre (PPS, PSL Piast, the Christian Democrats, NPR).
 - **Gameplay simplification:** the game does not record the side of the other parties in the coup (historically PSL Wyzwolenie backed Piłsudski too); in chapter II Skrzyński is the only non-party premier and the experts of 1922–1926 no longer stand; against Rataj backed by PPS stands an unnamed candidate of the National Democrats; all reactions are game values.
 - **Unresolved research question:** who the right would have put forward for Marshal in 1928 without BBWR — TBD — historical research required.
+
+### Source entry PL-AMNESTY-1928
+
+- **Category / period:** the amnesty for the tenth anniversary of independence, VI 1928.
+- **Source (accessed 3 December 2026):** Ustawa z dnia 22 czerwca 1928 r. o amnestji z powodu dziesięciolecia odzyskania niepodległości przez Państwo Polskie, [text](https://api.sejm.gov.pl/eli/acts/DU/1928/641/text.html).
+- **Historical fact (high):** the act was passed on 22 VI 1928 for the tenth anniversary of independence (art. 1). It covered or reduced punishments for offences committed only from political, national, religious or social motives, but excluded espionage, offences spreading the communist system and the offences of soldiers (arts. 5, 6, 9); for communist propaganda it used the date 3 V 1926. The act does not name the coup of May 1926.
+- **Alternate-history outcome:** on the path L the left demands that the amnesty cover the political prisoners together with the soldiers and the leaders of the coup, Piłsudski included; the Sejm votes by clubs, and an amnesty that passes frees Piłsudski from Sulejówek.
+- **Gameplay simplification:** one vote of yes or no (the user's decision 3A of 3 XII 2026); the votes of the clubs and all reactions are game values.
+
+### Source entry PL-NUMERUS-CLAUSUS-1923
+
+- **Category / period:** numerus clausus at the universities, 1923–1927.
+- **Source (accessed 3 December 2026):** Z. Wordliczek, „Młodzież wyznania mojżeszowego na Uniwersytecie Jagiellońskim w latach 1918–1939”, *Krzysztofory*, [PDF](https://journals.akademicka.pl/krzysztofory/article/download/7065/6660/9691).
+- **Historical fact (high):** art. 86 of the act of 13 VII 1920 on the academic schools let the councils of the faculties limit the number of students with the consent of the ministry; in 1923 the minister let them do it without asking each time. A bill of 1923 that would have set the admission of students of the national minorities by their share of the population was not passed by the Sejm, nor was a bill of Izaak Grünbaum of 1927; the limits stayed with the faculties. In VII 1927 a ministry letter repeated that the limits must not be national or religious quotas.
+- **Unresolved:** who brought the bill of 1923 and how far it went in the Sejm — TBD — historical research required. The Lanckorona pact of 1923 named numerus clausus among its aims (PL-MINORITY-AUTONOMY-1922-1926).
+- **Game use (1.55):** the event „Numerus clausus na uczelniach” on the path L (~X 1928): the Polish majority brings such a bill again [alternate history]; PPS fights it in the Sejm, in the streets or together with the clubs of the minorities, or, in a cabinet with PSL Piast or the Christian Democrats, blocks or softens it.
+
+### Source entry PL-SETTLERS-1920
+
+- **Category / period:** the land for soldiers, XII 1920.
+- **Source (accessed 3 December 2026):** Ustawa z dnia 17 grudnia 1920 r. o nadaniu ziemi żołnierzom Wojska Polskiego, [text](https://api.sejm.gov.pl/eli/acts/DU/1921/18/text.html).
+- **Historical fact (high):** soldiers who defended the borders could receive land from the reserve created by another act of the same day on taking land into the property of the State in certain districts (art. 1); invalids, distinguished soldiers and front volunteers received it free (art. 2), the others for payment (art. 3); a holding was at most 45 ha (art. 5) and could not be divided or sold for 25 years (art. 10). The text of this act does not name the eastern lands.
+- **Unresolved:** which districts the reserve covered and how many settlers came to the Kresy by 1928 — TBD — historical research required. The settlement in the east was an aim of the Lanckorona pact (PL-MINORITY-AUTONOMY-1922-1926).
+- **Game use (1.55):** the event „Osadnicy na wschodzie” on the path L (~III 1930): the Polish majority brings a bill that would give the parcelled land in the Kresy to Polish settlers and not to the local peasants [alternate history]; the alliance answer is with PSL Wyzwolenie and builds the worker-peasant alliance.
+
+### Source entry PL-PATH-L-1928-30
+
+- **Category / period:** chapter II on the path L after the election of 1928, to the end of 1930 (alternate history).
+- **Sources:** PL-AMNESTY-1928, PL-NUMERUS-CLAUSUS-1923, PL-MINORITY-AUTONOMY-1922-1926 (the Lanckorona pact, the school act of 31 VII 1924), PL-SETTLERS-1920, PL-CONSTITUTION-1921-ARTICLES (arts. 26 and 39), PL-DEPRESSION-1929-30, PL-PACIFICATION-1930, PL-PATH-L-1926-28.
+- **Documented background:** the amnesty act of 22 VI 1928; the bills and aims of the right of the 1920s (numerus clausus, the school act of 1924, the settlement of soldiers); the seven years of the President ending in December 1929; the first signs of the crisis from 1929; the pacification of Eastern Galicia in IX–XI 1930.
+- **Alternate-history outcome:** the amnesty covering the coup and Piłsudski; Piłsudski free in 1928 and speaking against the Sejm, without a second coup in chapter II (decision 4A); the Polish majority bringing the three bills again in 1928–1930; an affair of the contracts of a ministry in 1929; the National Assembly of December 1929 voting by clubs; a cabinet without PPS cutting the benefit for the unemployed in 1930; the pacification ordered by the cabinet of the path L (none under a left or centre-left cabinet without our Minister of the Interior); an early election in the autumn of 1930 only after a long crisis of the cabinets.
+- **Gameplay simplification:** the dates of the events (about every eight months), the votes of the clubs, the chances and all reactions are game values; the dissolution needs a motion of the cabinet after the amendment or the consent of the Senate (art. 26), and the vote of the Senate is not counted.
+- **Unresolved research question:** how the parties of the Polish majority would have acted after 1928 without the camp of Piłsudski — TBD — historical research required.
 
 ### Source entry PL-KPRP-GOALS-1923
 

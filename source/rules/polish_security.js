@@ -1544,11 +1544,11 @@
 
   // The news of the month on the path S (Q7A): the founding of OWP (XII 1926), the works at Mościce (V 1927), the stabilisation loan (X 1927).
   const COUNTRY_NEWS = Object.freeze([
-    {t: rules.timeOf(1926, 12), text: ['Roman Dmowski has founded the Camp of Great Poland in Poznań, to unite the right against the rule of Piłsudski.',
+    {t: rules.timeOf(1926, 12), path: 'S', text: ['Roman Dmowski has founded the Camp of Great Poland in Poznań, to unite the right against the rule of Piłsudski.',
       'Roman Dmowski założył w Poznaniu Obóz Wielkiej Polski, który ma skupić prawicę przeciw rządom Piłsudskiego.']},
-    {t: rules.timeOf(1927, 5), text: ['At Mościce near Tarnów the building of the state works of nitrogen compounds has begun.',
+    {t: rules.timeOf(1927, 5), path: 'S', text: ['At Mościce near Tarnów the building of the state works of nitrogen compounds has begun.',
       'W Mościcach pod Tarnowem ruszyła budowa państwowej fabryki związków azotowych.']},
-    {t: rules.timeOf(1927, 10), text: ['The cabinet has signed a stabilisation loan in the United States, and an American financial adviser comes to Warsaw.',
+    {t: rules.timeOf(1927, 10), path: 'S', text: ['The cabinet has signed a stabilisation loan in the United States, and an American financial adviser comes to Warsaw.',
       'Rząd podpisał w Stanach Zjednoczonych pożyczkę stabilizacyjną, a do Warszawy przyjeżdża amerykański doradca finansowy.']},
     // Z — 1.53 (G9A, PL-DEPRESSION-1929-30): the crash in New York (X 1929) and the first signs of the crisis in Poland.
     {t: rules.timeOf(1929, 11), text: ['Share prices have collapsed on the stock exchange in New York. In Poland production has been falling since the summer, and prices are dropping.',
@@ -1557,9 +1557,13 @@
       'Zboże tanieje, gospodarstwa przynoszą straty, a fabryki zwalniają robotników: bezrobotnych zarejestrowano już prawie trzysta tysięcy.']},
   ]);
   function countryNotice(Q) {
-    if (!playingS(Q) || Q.time < (Q.S.chapter_two.started_at || 0)) return '';
+    const onS = playingS(Q);
+    // Z — 1.55 (7A): on the path L too, from the second stage — the news of the crisis and the news written by the game; the news of 1926–27
+    // belongs to the path S only.
+    if (!(onS || legalStage2(Q)) || Q.time < (Q.S.chapter_two.started_at || 0)) return '';
     // Z — 1.53: also the news written by the game itself — the dissolution of the Sejm, the closed session.
-    return COUNTRY_NEWS.concat(Q.S.chapter_two.notices || []).filter(n => n.t === Q.time).map(n => L(n.text[0], n.text[1])).join(' ');
+    return COUNTRY_NEWS.filter(n => onS || n.path !== 'S').concat(Q.S.chapter_two.notices || []).filter(n => n.t === Q.time)
+      .map(n => L(n.text[0], n.text[1])).join(' ');
   }
 
   // At each settlement on the path S: the press decree comes when the camp is strong enough, at most twice; Z — 1.51: BBWR is founded when the
@@ -2574,6 +2578,10 @@
     const S = Q.S;
     if (!S || rules.chapterNumber(S) !== 2 || !S.chapter_two) return '';
     const next = S.parliament.next_election, date = next ? rules.dateText(next.vote_date) : '';
+    if (dissolved(S) && S.chapter_two.path === 'L') {
+      return L('After a long crisis of the cabinets the President has dissolved the Sejm, and the election is held on ' + (next ? next.vote_date : '') + '. This election ends the second chapter: the balance of the chapter follows the result.',
+        'Po długim kryzysie rządów prezydent rozwiązał Sejm, a wybory odbywają się ' + date + '. Te wybory kończą drugi rozdział: po wyniku przyjdzie bilans rozdziału.');
+    }
     if (dissolved(S)) {
       return L('The President has dissolved the Sejm, and the election is held on ' + (next ? next.vote_date : '') + '. This election ends the second chapter: the balance of the chapter follows the result.',
         'Prezydent rozwiązał Sejm, a wybory odbywają się ' + date + '. Te wybory kończą drugi rozdział: po wyniku przyjdzie bilans rozdziału.');
@@ -2588,6 +2596,12 @@
   // chapter I.
   function chapterTwoRepublicVerdict(Q) {
     const S = Q.S, ev = stageEvents(S), seats = clubSeats(S, ['bbwr']);
+    // Z — 1.55 (9A): on the path L the Sejm governs; it may only have been dissolved after a long crisis of the cabinets.
+    if (S.chapter_two && S.chapter_two.path === 'L') {
+      return dissolved(S) ? L('the Republic kept its parliamentary rule, but the Sejm was dissolved after a long crisis of the cabinets',
+        'Rzeczpospolita zachowała rządy parlamentarne, ale po długim kryzysie rządów Sejm został rozwiązany') :
+        L('the Republic kept its parliamentary rule, and the Sejm sits on to the end of its term', 'Rzeczpospolita zachowała rządy parlamentarne, a Sejm obraduje do końca kadencji');
+    }
     if (ev.brest && ev.brest.won) return L('the camp of Piłsudski had to give way to the resistance of the opposition', 'obóz Piłsudskiego musiał ustąpić przed oporem opozycji');
     if (dissolved(S)) {
       return (ev.arrests && ev.arrests.happened ? L('the Sejm was dissolved and the leaders of the opposition arrested', 'Sejm został rozwiązany, a przywódcy opozycji aresztowani') :
@@ -2607,6 +2621,7 @@
         'PPS ma ' + mps + ', o ' + Math.abs(diff) + (diff > 0 ? ' więcej' : ' mniej') + ' niż na końcu rozdziału I.'));
     const bbwr = clubSeats(S, ['bbwr']);
     if (bbwr) parts.push(L('BBWR has ' + bbwr + ' MPs in the Sejm.', 'BBWR ma w Sejmie ' + bbwr + ' ' + rules.plural(bbwr, 'posła', 'posłów', 'posłów') + '.'));
+    if (S.chapter_two && S.chapter_two.path === 'L') parts.push(legalComparison(Q));
     const dem = S.politics.democracy - (one.politics ? one.politics.democracy : S.politics.democracy);
     parts.push(dem <= -8 ? L('Democracy is much weaker than in 1926.', 'Demokracja jest dużo słabsza niż w 1926 roku.') : dem <= -3 ? L('Democracy is weaker than in 1926.', 'Demokracja jest słabsza niż w 1926 roku.') :
       dem >= 3 ? L('Democracy is stronger than in 1926.', 'Demokracja jest silniejsza niż w 1926 roku.') : L('Democracy is about as strong as in 1926.', 'Demokracja jest mniej więcej tak silna jak w 1926 roku.'));
@@ -2614,6 +2629,9 @@
     parts.push(members >= 5 ? L('The party has more members than in 1926.', 'Partia ma więcej członków niż w 1926 roku.') : members <= -5 ? L('The party has fewer members than in 1926.', 'Partia ma mniej członków niż w 1926 roku.') :
       L('The party has about as many members as in 1926.', 'Partia ma mniej więcej tylu członków co w 1926 roku.'));
     const rel = S.actors.relations.pilsudski || 0;
+    if (S.chapter_two && S.chapter_two.path === 'L') parts.push(S.chapter_two.pilsudski === 'free' ?
+      L('Piłsudski is free after the amnesty and speaks against the Sejm.', 'Piłsudski jest wolny po amnestii i występuje przeciw Sejmowi.') :
+      L('Piłsudski is still under house arrest in Sulejówek.', 'Piłsudski wciąż przebywa w areszcie domowym w Sulejówku.'));
     parts.push(rel >= 70 ? L('Piłsudski counts on PPS.', 'Piłsudski liczy na PPS.') : rel >= 45 ? L('Relations with Piłsudski are cool.', 'Stosunki z Piłsudskim są chłodne.') :
       L('Piłsudski treats PPS as an enemy.', 'Piłsudski traktuje PPS jak wroga.'));
     return parts.join(' ');
@@ -2621,12 +2639,11 @@
 
   // ---- Z — 1.54 (decisions 1A–10A of 3 XII 2026; docs/POLISH_CHAPTER2_OUTLINE.md 7): the path L, stage 1 ---------------------------------------
   // After a victory of the legal government the President stays and Piłsudski is under house arrest in Sulejówek. Chapter II is played month
-  // by month from the cabinet after the coup to the election of 1928 and the new cabinet, then it pauses (the rest of the path comes in 1.55).
+  // by month from the cabinet after the coup to the election of 1928 and the new cabinet (1.55: and on to the end of the chapter).
   // The user's answer to 2: when PPS was not in the attacked cabinet, the President appoints a crisis cabinet above parties until the
   // election — a non-party premier and experts, backed by the clubs that did not stand with Piłsudski [A]; PPS backs it or stays in
   // opposition. When PPS sat in the cabinet, it governs on as before or calls for the crisis cabinet. Aleksander Skrzyński leads it, as the
   // game already uses him for the non-party premier the President appoints (decision 8; PL-1922-1926-PM-CANDIDATES). Reactions are game values (P).
-  const LEGAL_PAUSE_FROM = rules.timeOf(1928, 6), LEGAL_PAUSE_LATEST = rules.timeOf(1929, 1);
   const CRISIS_PREMIER = Object.freeze({pm: 'skrzynski', name: 'Aleksander Skrzyński'});
   const LEGAL_DEBT = 5;
   // The clubs of the legal side: all but PPS, the communists and the splinter of the Piłsudczycy. The game does not record the side of the
@@ -2726,15 +2743,10 @@
     return cabinet;
   }
 
-  // The pause of the path L (1.54): after the election of the chapter, its Marshal and the new cabinet, from June 1928 — or at the latest in
-  // January 1929, so that a long crisis of the cabinet cannot keep the path open.
+  // The pause of the path L (1.54) paused the play after the election of 1928, its Marshal and the new cabinet. Z — 1.55: the path goes on to
+  // the end of chapter II, so it no longer pauses; a save made on the page of the pause continues from it (polish_chapter_two.legal_pause).
   function legalPauseDue(Q) {
-    const S = Q.S;
-    if (!legalRule(Q) || S.chapter.status !== 'active' || typeof S.chapter_two.started_at !== 'number') return false;
-    if (Q.time >= LEGAL_PAUSE_LATEST && !Q.sejm_election_in_progress) return true;
-    const r = latestChapterTwoElection(Q);
-    if (!r || Q.time < LEGAL_PAUSE_FROM || Q.sejm_election_in_progress || !S.parliament.speaker || government.formationPending(Q)) return false;
-    return !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.formed_at >= rules.timeOf(Number(r.year), Number(r.month));
+    return false;
   }
 
   // ---- The card „Piłsudski w Sulejówku” (decision 4A): once, from the second month — PPS asks for an amnesty, for a trial, or says nothing.
@@ -2916,6 +2928,570 @@
     S.history.reasons.push({t: t, kind: 'legal_amendment', choice: choice, passes: votes.passes, yes: votes.yes, no: votes.no});
     government.writeGovernmentMirrors(Q);
     return stageEvents(S).amendment;
+  }
+
+  // ---- Z — 1.55 (decisions 1A–10A of 3 XII 2026; docs/POLISH_CHAPTER2_OUTLINE.md 7): the path L, stages 2 and 3 -----------------------------
+  // After the election of 1928 the path L goes on month by month to the end of chapter II: the amnesty of June 1928 (3A), the course of the
+  // right (1A, 2A), the inquiry (5A), the election of the President (6A), the crisis of 1930 (7A), the pacification (8A) and the end of the
+  // chapter (9A). Piłsudski does not try a second coup in chapter II (4A). The dates are game values close to the documented ones; what is
+  // fact and what is the alternative course is recorded in PL-PATH-L-1928-30. All reactions and chances are game values (P).
+  const legalStage2 = Q => playingL(Q) && !!latestChapterTwoElection(Q) && !!Q.S.parliament.speaker && !Q.sejm_election_in_progress;
+  const legalRecord = S => S.chapter_two.legal || (S.chapter_two.legal = {});
+  const tension = S => legalRecord(S).tension || 0;
+  function addTension(S, n, why, t) {
+    const record = legalRecord(S);
+    record.tension = (record.tension || 0) + n;
+    S.history.reasons.push({t: t, kind: 'legal_tension', why: why, tension: record.tension});
+  }
+  const cabinetClubs = S => (S.cabinet && S.cabinet.status === 'active' ?
+    S.cabinet.partner_ids.concat(S.cabinet.supporter_ids).filter((id, i, all) => id !== 'pps' && all.indexOf(id) === i) : []);
+  const otherClubs = (S, ids) => (S.parliament.clubs || []).filter(c => ids.indexOf(c.id) < 0).reduce((n, c) => n + c.seats, 0);
+  function raiseGrievance(S, identity, amount) {
+    if (!S.society || !Array.isArray(S.society.cells) || !amount) return;
+    for (const cell of S.society.cells) if (cell.identity_id === identity) cell.grievance = clip((cell.grievance || 0) + amount, 0, 100);
+  }
+  function shiftVoters(Q, label, national) {
+    const electorate = globalThis.PolishElectorate, S = Q.S;
+    if (!electorate || !electorate.hasCells || !electorate.hasCells(S)) return;
+    electorate.shiftPps(S, electorate.filterOfList([label]), national, 2);
+    electorate.writeClassMirrors(Q);
+  }
+
+  // ---- The amnesty (3A; PL-AMNESTY-1928): the act of 22 VI 1928 gave an amnesty for the tenth anniversary of independence, without the offences
+  // of soldiers [F]. On the path L the left wants it to cover the political prisoners together with the soldiers and the leaders of the coup of May, Piłsudski too [A]. The
+  // choice is simple, as the user asked: yes or no. Without PPS it covers neither; with PPS the clubs vote — the left and the minorities for,
+  // the National Democrats and the Christian Democrats against, PSL Piast, NPR and the others with PPS when they are close to it or sit with
+  // it in the cabinet (P). After an amnesty Piłsudski leaves Sulejówek and speaks against the Sejm (4A).
+  const AMNESTY_AT = rules.timeOf(1928, 6);
+  const AMNESTY_FOR = Object.freeze(['psl_wyzwolenie', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc', 'kpp', 'pps_dfr']);
+  const AMNESTY_SWING = Object.freeze(['psl_piast', 'npr', 'other']);
+  const AMNESTY_SWING_RELATION = 50;
+  const AMNESTY_VOICE = 4;
+  const AMNESTY_EFFECTS = Object.freeze({
+    yes: Object.freeze({relation: 4, relations: {zln: -3, pschd: -2, kpp: 2}, factions: {pilsudczycy: -4, lewica: -1}}),
+    no: Object.freeze({relation: -3, relations: {zln: 2, pschd: 1}, factions: {pilsudczycy: 6, lewica: 2}}),
+  });
+  const amnestyDue = Q => legalStage2(Q) && !dissolved(Q.S) && Q.time >= AMNESTY_AT && pilsudskiArrested(Q.S) && !stageEvents(Q.S).amnesty;
+  function amnestySwing(S, id) {
+    const cabinet = S.cabinet;
+    const together = !!cabinet && cabinet.status === 'active' && cabinet.pps_mode === 'member' && cabinet.partner_ids.indexOf(id) >= 0;
+    return together || (S.actors.relations[id] || 0) >= AMNESTY_SWING_RELATION;
+  }
+  function amnestyTally(Q) {
+    const S = Q.S, yes = ['pps'].concat(AMNESTY_FOR, AMNESTY_SWING.filter(id => amnestySwing(S, id)));
+    const votes = {yes: clubSeats(S, yes), no: otherClubs(S, yes)};
+    votes.passes = votes.yes > votes.no;
+    return votes;
+  }
+  function amnestyStatus(Q, choice) {
+    return amnestyDue(Q) && AMNESTY_EFFECTS[choice] ? OK : no('');
+  }
+  function amnestyView(Q) {
+    const S = Q.S, member = ppsMode(S) === 'member';
+    Q.pl_c2_am_intro = L('For the tenth anniversary of independence the Sejm prepares an amnesty. The left wants it to cover the political prisoners together with the soldiers and the leaders of the coup of May, Piłsudski too. ',
+      'Na dziesięciolecie niepodległości Sejm przygotowuje amnestię. Lewica chce, żeby objęła więźniów politycznych razem z żołnierzami i przywódcami zamachu majowego, także Piłsudskiego. ') +
+      (member ? L('PPS sits in the cabinet, so the cabinet brings such an amnesty only if we want it.', 'PPS zasiada w rządzie, więc rząd wniesie taką amnestię tylko wtedy, gdy jej chcemy.') :
+        L('Without PPS such an amnesty has no chance; with PPS it needs the votes of PSL Piast or NPR.', 'Bez PPS taka amnestia nie ma szans; z PPS potrzebuje głosów PSL „Piast” albo NPR.'));
+  }
+  function amnestyChoose(Q, choice) {
+    if (!amnestyStatus(Q, choice).available) throw new Error('amnestyChoose: ' + choice);
+    const S = Q.S, t = Q.time, cause = 'chapter_two:amnesty:' + choice, fate = S.chapter_two.pils_fate;
+    react(Q, AMNESTY_EFFECTS[choice], cause);
+    // Our word on the card „Piłsudski w Sulejówku” binds us: turning against it costs credibility.
+    if ((choice === 'yes' && fate === 'trial') || (choice === 'no' && fate === 'amnesty')) react(Q, {credibility: -2}, cause + ':turn');
+    const votes = choice === 'yes' ? amnestyTally(Q) : null, passes = !!votes && votes.passes;
+    stageEvents(S).amnesty = {choice: choice, t: t, yes: votes ? votes.yes : null, no: votes ? votes.no : null, passes: passes};
+    const count = votes ? L(votes.yes + ' for, ' + votes.no + ' against', votes.yes + ' za, ' + votes.no + ' przeciw') : '';
+    if (passes) {
+      S.chapter_two.pilsudski = 'free';
+      legalRecord(S).pils_voice_at = t + AMNESTY_VOICE;
+      relateClubs(Q, ['other_minorities_rep', 'jewish_rep', 'minorities_bloc'], 2, cause + ':prisoners');
+      S.history.reasons.push({t: t, kind: 'legal_amnesty', passes: true, yes: votes.yes, no: votes.no});
+      Q.pl_c2_am_result = L('The amnesty passes (' + count + '). The political prisoners leave the prisons, the officers of the coup go home, and Piłsudski leaves the house arrest in Sulejówek.',
+        'Amnestia przechodzi (' + count + '). Więźniowie polityczni wychodzą z więzień, oficerowie zamachu wracają do domów, a Piłsudski opuszcza areszt domowy w Sulejówku.');
+    } else {
+      S.history.reasons.push({t: t, kind: 'legal_amnesty', passes: false, yes: votes ? votes.yes : null, no: votes ? votes.no : null});
+      Q.pl_c2_am_result = votes ?
+        L('The broad amnesty does not win a majority (' + count + '): the political prisoners stay in the prisons, and Piłsudski in Sulejówek.',
+          'Szeroka amnestia nie zdobywa większości (' + count + '): więźniowie polityczni zostają w więzieniach, a Piłsudski w Sulejówku.') :
+        L('Without PPS the amnesty of the anniversary covers only common offences: the political prisoners stay in the prisons, and Piłsudski in Sulejówek.',
+          'Bez PPS amnestia na dziesięciolecie obejmuje tylko zwykłe przestępstwa: więźniowie polityczni zostają w więzieniach, a Piłsudski w Sulejówku.');
+    }
+    party.writeMirrors(Q);
+    return stageEvents(S).amnesty;
+  }
+
+  // ---- The course of the right (1A, 2A): the „Polish majority” of the Lanckorona pact — the National Democrats, the Christian Democrats, PSL Piast
+  // and NPR with the small clubs (PL-MINORITY-AUTONOMY-1922-1926: a Polish majority, numerus clausus, settlement in the east) — brings three bills of the
+  // right of the 1920s, about every eight months, whatever the cabinet, but only when it has a majority without PPS. With PPS in a cabinet
+  // with PSL Piast or the Christian Democrats the bill comes as a demand of our partners: we block it at the cost of a crisis of the coalition
+  // or accept it softened. The bills: numerus clausus at the universities (a bill of 1923 that never became law, PL-NUMERUS-CLAUSUS-1923), a
+  // sharper school act for the Kresy (the act of 31 VII 1924) and new settlers in the east (the acts of 17 XII 1920, PL-SETTLERS-1920) — their return after 1928
+  // is the alternative course. Each answer of PPS builds federalism; the settlers also the worker-peasant alliance (the user's note).
+  const RIGHT_BLOC = Object.freeze(['zln', 'pschd', 'psl_piast', 'npr', 'other']);
+  const RIGHT_PARTNERS = Object.freeze(['psl_piast', 'pschd']);
+  const RIGHT_COURSE = Object.freeze({
+    numerus_clausus: Object.freeze({at: rules.timeOf(1928, 10), grievance: {jewish: 5, other_minorities: 2}, ally: 'minorities', seeds: {federalism: 2}}),
+    kresy_schools: Object.freeze({at: rules.timeOf(1929, 6), grievance: {other_minorities: 6}, ally: 'minorities', seeds: {federalism: 2}}),
+    eastern_settlers: Object.freeze({at: rules.timeOf(1930, 3), grievance: {other_minorities: 5}, ally: 'peasants', seeds: {federalism: 2, worker_peasant: 2}}),
+  });
+  const RIGHT_IDS = Object.freeze(Object.keys(RIGHT_COURSE));
+  const RIGHT_COST = 1;
+  // A club of the bloc votes with PPS against a bill when it is close to PPS; parliamentarism helps by 5 (P). Either club is enough to sink it.
+  const RIGHT_DEFECT = Object.freeze({npr: 75, psl_piast: 75});
+  const RIGHT_REACTIONS = Object.freeze({
+    sejm: Object.freeze({relations: {zln: -2}, factions: {centrum: -1}}),
+    street: Object.freeze({relations: {zln: -3, pschd: -1}, factions: {lewica: -2, centrum: 1}}),
+    alliance: Object.freeze({relations: {zln: -2}, factions: {lewica: -1, centrum: 1}}),
+    block: Object.freeze({factions: {lewica: -2, centrum: -1}}),
+    soften: Object.freeze({factions: {lewica: 4, centrum: 1}}),
+  });
+  // The characteristics an answer builds besides those of the bill: the Sejm parliamentarism, the street strike action, the alliance federalism
+  // or the worker-peasant alliance; a softened bill builds reformism and not the characteristics of the bill.
+  const RIGHT_ANSWER_SEEDS = Object.freeze({sejm: {parliamentarism: 1}, street: {strike_action: 1.5}, block: {}, soften: {reformism: 1}});
+  const RIGHT_STREET = Object.freeze({base: 0.3, strike_action: 0.15, unionism: 0.1, clash: 0.3, violence: 3});
+  const rightDone = S => legalRecord(S).right || (legalRecord(S).right = {});
+  const rightNext = S => RIGHT_IDS.filter(id => !rightDone(S)[id])[0] || null;
+  function rightCourseMode(Q) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (cabinet && cabinet.status === 'active' && cabinet.pps_mode === 'member' && cabinet.partner_ids.some(id => RIGHT_PARTNERS.indexOf(id) >= 0)) return 'partner';
+    return clubSeats(S, RIGHT_BLOC) >= SEJM_MAJORITY ? 'sejm' : null;
+  }
+  function rightCourseDue(Q, id) {
+    const S = Q.S;
+    if (!RIGHT_COURSE[id] || !legalStage2(Q) || dissolved(S) || government.formationPending(Q) || rightNext(S) !== id || Q.time < RIGHT_COURSE[id].at) return false;
+    return !!rightCourseMode(Q);
+  }
+  function rightCourseStatus(Q, id, choice) {
+    if (!rightCourseDue(Q, id) || !RIGHT_REACTIONS[choice]) return no('');
+    const partner = rightCourseMode(Q) === 'partner';
+    if (partner !== (choice === 'block' || choice === 'soften')) return no('');
+    if (choice === 'street' && Q.S.party_orgs.cash + 1e-9 < RIGHT_COST) return no(L('PPS lacks the money for demonstrations.', 'PPS nie ma pieniędzy na demonstracje.'));
+    return OK;
+  }
+  const RIGHT_INTRO = Object.freeze({
+    numerus_clausus: ['The deputies of the National Democrats and the Christian Democrats bring a bill that would limit the number of students from the national minorities to their share of the population. A similar bill of 1923 never became law.',
+      'Posłowie endecji i chadecji wnoszą projekt ustawy, który ograniczyłby liczbę studentów z mniejszości narodowych do ich udziału w ludności. Podobny projekt z 1923 roku nie został ustawą.'],
+    kresy_schools: ['The deputies of the Polish majority want to sharpen the school act of 1924: in the Kresy fewer schools would teach in Ukrainian and Belarusian, and more in Polish.',
+      'Posłowie większości polskiej chcą zaostrzyć ustawę szkolną z 1924 roku: na Kresach mniej szkół uczyłoby po ukraińsku i białorusku, a więcej po polsku.'],
+    eastern_settlers: ['The deputies of the Polish majority bring a bill on new settlement in the Kresy: the parcelled land would go to Polish settlers, as it went to soldiers after the acts of 1920, and not to the local peasants.',
+      'Posłowie większości polskiej wnoszą projekt nowego osadnictwa na Kresach: rozparcelowana ziemia trafiłaby do polskich osadników, jak po ustawach z 1920 roku do żołnierzy, a nie do miejscowych chłopów.'],
+  });
+  function rightCourseView(Q, id) {
+    const partner = rightCourseMode(Q) === 'partner';
+    Q.pl_c2_rc_partner = partner ? 1 : 0;
+    Q.pl_c2_rc_intro = L(RIGHT_INTRO[id][0], RIGHT_INTRO[id][1]) + ' ' + (partner ?
+      L('PSL Piast and the Christian Democrats, our partners in the cabinet, demand that the cabinet back it.', 'PSL „Piast” i chadecja, nasi partnerzy w rządzie, żądają, żeby rząd go poparł.') :
+      L('With PSL Piast, NPR and the small clubs the right has a majority in the Sejm without us.', 'Z PSL „Piast”, NPR i mniejszymi klubami prawica ma w Sejmie większość bez nas.'));
+    Q.pl_c2_rc_street_why = rightCourseStatus(Q, id, 'street').reason;
+  }
+  function rightCourseTally(Q, persuade) {
+    const S = Q.S, bonus = persuade && parliamentarismOn(S) ? 5 : 0;
+    const defectors = persuade ? Object.keys(RIGHT_DEFECT).filter(id => clubSeats(S, [id]) > 0 && (S.actors.relations[id] || 0) >= RIGHT_DEFECT[id] - bonus) : [];
+    const yes = RIGHT_BLOC.filter(id => defectors.indexOf(id) < 0);
+    const votes = {yes: clubSeats(S, yes), no: otherClubs(S, yes), defectors: defectors};
+    votes.passes = votes.yes > votes.no;
+    return votes;
+  }
+  function rightCoursePass(Q, id, half) {
+    const S = Q.S, spec = RIGHT_COURSE[id], k = half ? 0.5 : 1;
+    for (const identity of Object.keys(spec.grievance)) raiseGrievance(S, identity, spec.grievance[identity] * k);
+    if (!half) S.politics.democracy = clip(S.politics.democracy - 1, 0, 100);
+  }
+  const ALLY_NAMES = Object.freeze({minorities: ['the clubs of the minorities', 'klubami mniejszości'], peasants: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”']});
+  function rightCourseChoose(Q, id, choice) {
+    const status = rightCourseStatus(Q, id, choice);
+    if (!status.available) throw new Error('rightCourseChoose: ' + id + ':' + choice + ': ' + status.reason);
+    const S = Q.S, t = Q.time, spec = RIGHT_COURSE[id], cause = 'chapter_two:right:' + id + ':' + choice;
+    react(Q, RIGHT_REACTIONS[choice], cause);
+    // The characteristics (the user's note of 3 XII 2026): every answer that opposes the bill builds those of the bill, and the answer its own.
+    const seeds = Object.assign({}, choice === 'soften' ? {} : spec.seeds);
+    const own = choice === 'alliance' ? (spec.ally === 'peasants' ? {worker_peasant: 2} : {federalism: 2}) : RIGHT_ANSWER_SEEDS[choice];
+    for (const p of Object.keys(own)) seeds[p] = (seeds[p] || 0) + own[p];
+    for (const p of Object.keys(seeds)) rules.seedProfile(Q, p, seeds[p], cause);
+    let passed = true, votes = null, clash = false, withdrawn = false, text;
+    if (choice === 'block') {
+      passed = false;
+      relateClubs(Q, S.cabinet.partner_ids.filter(p => RIGHT_PARTNERS.indexOf(p) >= 0), -5, cause);
+      addTension(S, 1, cause, t);
+      text = L('The ministers of PPS block the bill in the cabinet. Our partners give way, but the coalition creaks.', 'Ministrowie PPS blokują ustawę w rządzie. Partnerzy ustępują, ale koalicja trzeszczy.');
+    } else if (choice === 'soften') {
+      passed = 'softened';
+      rightCoursePass(Q, id, true);
+      text = L('The cabinet backs the bill in a softer form, and the Sejm passes it. The minorities feel wronged, and the Left of PPS is angry.',
+        'Rząd popiera ustawę w łagodniejszej formie, a Sejm ją uchwala. Mniejszości czują się skrzywdzone, a Lewica PPS jest zła.');
+    } else if (choice === 'street') {
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - RIGHT_COST);
+      const chance = clip(RIGHT_STREET.base + (rules.profileActive(S, 'strike_action') ? RIGHT_STREET.strike_action : 0) +
+        (rules.profileActive(S, 'unionism') ? RIGHT_STREET.unionism : 0), 0, 0.6);
+      withdrawn = rules.roll(S, 'chapter_two:right:' + id + ':street') < chance;
+      clash = rules.roll(S, 'chapter_two:right:' + id + ':clash') < RIGHT_STREET.clash;
+      passed = !withdrawn;
+      if (clash) {
+        S.politics.violence = clip(S.politics.violence + RIGHT_STREET.violence, 0, 100);
+        addTension(S, 1, cause + ':clash', t);
+      }
+      text = (withdrawn ? L('Workers and students march in the cities, and the majority withdraws the bill for now.', 'Robotnicy i studenci maszerują w miastach, a większość na razie wycofuje ustawę.') :
+        L('Workers and students march in the cities, but the majority passes the bill.', 'Robotnicy i studenci maszerują w miastach, ale większość uchwala ustawę.')) +
+        (clash ? ' ' + L('In some towns the marches end in fights with the police and the national youth.', 'W kilku miastach pochody kończą się bójkami z policją i młodzieżą narodową.') : '');
+    } else {
+      votes = rightCourseTally(Q, choice === 'sejm');
+      passed = votes.passes;
+      const count = L(votes.yes + ' for, ' + votes.no + ' against', votes.yes + ' za, ' + votes.no + ' przeciw');
+      if (choice === 'alliance') {
+        const allies = spec.ally === 'peasants' ? ['psl_wyzwolenie'] : ['jewish_rep', 'other_minorities_rep', 'minorities_bloc'];
+        relateClubs(Q, allies, 5, cause);
+        shiftVoters(Q, spec.ally === 'peasants' ? 'rural' : 'national_minorities', 0.15);
+        text = L('PPS stands against the bill together with ' + ALLY_NAMES[spec.ally][0] + ', and our common front wins us voters; the majority passes the bill (' + count + ').',
+          'PPS staje przeciw ustawie razem z ' + ALLY_NAMES[spec.ally][1] + ', a wspólny front zyskuje nam wyborców; większość uchwala ustawę (' + count + ').');
+        if (!passed) text = L('PPS stands against the bill together with ' + ALLY_NAMES[spec.ally][0] + ', and the bill falls (' + count + ').',
+          'PPS staje przeciw ustawie razem z ' + ALLY_NAMES[spec.ally][1] + ', a ustawa upada (' + count + ').');
+      } else {
+        const won = votes.defectors.map(p => government.actorName(p)).join(L(' and ', ' i '));
+        text = passed ? L('The club of PPS fights the bill in the Sejm, but the majority passes it (' + count + ').', 'Klub PPS walczy z ustawą w Sejmie, ale większość ją uchwala (' + count + ').') :
+          L('The club of PPS wins over ' + won + ', and the bill falls (' + count + ').', 'Klub PPS przekonuje ' + won + ' i ustawa upada (' + count + ').');
+      }
+    }
+    if (passed === true) {
+      rightCoursePass(Q, id, false);
+      addTension(S, 1, cause + ':passed', t);
+    } else if (passed === false && choice !== 'block') relateClubs(Q, ['zln', 'pschd'], -3, cause + ':fell');
+    rightDone(S)[id] = {choice: choice, t: t, passed: passed, yes: votes ? votes.yes : null, no: votes ? votes.no : null, clash: clash, withdrawn: withdrawn};
+    S.history.reasons.push({t: t, kind: 'right_course', id: id, choice: choice, passed: passed});
+    Q.pl_c2_rc_result = text + (passed === true ? ' ' + L('The act comes into force.', 'Ustawa wchodzi w życie.') : '');
+    party.writeMirrors(Q);
+    return rightDone(S)[id];
+  }
+  // At the settlement: a bill whose time has come while the right has no majority without PPS is dropped, so that the next may come.
+  function rightCourseSkip(Q, now) {
+    const S = Q.S, id = rightNext(S);
+    if (!id || now < RIGHT_COURSE[id].at || dissolved(S) || government.formationPending(Q) || rightCourseMode(Q)) return;
+    rightDone(S)[id] = {choice: null, t: now, passed: false, skipped: 'no_majority'};
+    S.history.reasons.push({t: now, kind: 'right_course', id: id, choice: null, passed: false, skipped: 'no_majority'});
+  }
+
+  // ---- The inquiry (5A): once in 1929, for a PPS outside the cabinet — abuses in the contracts of a ministry of the cabinet come to light [A].
+  // The Tribunal of State, a committee of the Sejm (stronger with parliamentarism) or silence, as in the affair of the abuses on the path S.
+  // The clubs of the cabinet vote against the Tribunal, the others for it (P).
+  const INQUIRY_FROM = rules.timeOf(1929, 3), INQUIRY_LAST = rules.timeOf(1929, 12);
+  const INQUIRY_EFFECTS = Object.freeze({
+    tribunal: Object.freeze({factions: {lewica: -2, centrum: -1}}),
+    committee: Object.freeze({factions: {lewica: -1}}),
+    silent: Object.freeze({factions: {lewica: 2, centrum: 1}}),
+  });
+  const inquiryDue = Q => legalStage2(Q) && !dissolved(Q.S) && !stageEvents(Q.S).inquiry && Q.time >= INQUIRY_FROM && Q.time <= INQUIRY_LAST &&
+    ppsMode(Q.S) !== 'member' && !!Q.S.cabinet && Q.S.cabinet.status === 'active' && !government.formationPending(Q);
+  const inquiryStatus = (Q, choice) => (inquiryDue(Q) && INQUIRY_EFFECTS[choice] ? OK : no(''));
+  function inquiryChoose(Q, choice) {
+    if (!inquiryStatus(Q, choice).available) throw new Error('inquiryChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_two:inquiry:' + choice, clubs = cabinetClubs(S);
+    react(Q, INQUIRY_EFFECTS[choice], cause);
+    let text;
+    if (choice === 'tribunal') {
+      const yes = (S.parliament.clubs || []).filter(c => clubs.indexOf(c.id) < 0).reduce((n, c) => n + c.seats, 0), no = clubSeats(S, clubs);
+      const passed = yes > no;
+      stageEvents(S).inquiry = {choice: choice, t: Q.time, yes: yes, no: no, passed: passed};
+      if (passed) {
+        react(Q, {authority: 1, credibility: 2}, cause + ':passed');
+        relateClubs(Q, clubs, -3, cause + ':passed');
+        addTension(S, 1, cause + ':passed', Q.time);
+      }
+      text = passed ? L('The Sejm puts the minister before the Tribunal of State (' + yes + ' to ' + no + '), and he resigns. The parties of the cabinet take it badly.',
+        'Sejm stawia ministra przed Trybunałem Stanu (' + yes + ' do ' + no + '), a minister ustępuje. Partie rządu przyjmują to źle.') :
+        L('The motion to put the minister before the Tribunal of State fails (' + yes + ' to ' + no + ').', 'Wniosek o postawienie ministra przed Trybunałem Stanu upada (' + yes + ' do ' + no + ').');
+    } else if (choice === 'committee') {
+      const strong = parliamentarismOn(S);
+      if (strong) react(Q, {authority: 1, credibility: 2}, cause + ':parliamentarism');
+      rules.seedProfile(Q, 'parliamentarism', 1, cause);
+      stageEvents(S).inquiry = {choice: choice, t: Q.time, strong: strong};
+      text = strong ? L('A committee of the Sejm examines the contracts in detail, and its report forces the minister to resign.', 'Komisja sejmowa szczegółowo bada zamówienia, a jej sprawozdanie zmusza ministra do dymisji.') :
+        L('A committee of the Sejm examines the contracts of the ministry.', 'Komisja sejmowa bada zamówienia ministerstwa.');
+    } else {
+      stageEvents(S).inquiry = {choice: choice, t: Q.time};
+      text = L('PPS says nothing about the contracts of the ministry.', 'PPS milczy o zamówieniach ministerstwa.');
+    }
+    Q.pl_c2_iq_result = text;
+    party.writeMirrors(Q);
+    return stageEvents(S).inquiry;
+  }
+
+  // ---- The election of the President (6A): the March Constitution gives the President seven years, and the National Assembly is convened in the
+  // last quarter of them (art. 39; it does not forbid a second term, PL-CONSTITUTION-1921-ARTICLES). The President elected in December 1922
+  // ends his term in December 1929 [F]; the vote is the game's, by the clubs of the Assembly (P): the candidate of the right (Adolf Bniński,
+  // the candidate of the right in 1926, PL-POST-COUP-1926-PPS), the President in office for the centre, and Ignacy Daszyński when PPS puts
+  // him forward. A President of the right in office stands for the right, and Wojciechowski for the centre.
+  const PRESIDENT_TERM = 7;
+  const PERSON_PARTY = Object.freeze({gabriel_narutowicz: 'psl_wyzwolenie', stanislaw_wojciechowski: 'psl_piast', maurycy_zamoyski: 'zln',
+    kazimierz_morawski: 'zln', ignacy_daszynski: 'pps', jan_baudouin_de_courtenay: 'minorities_bloc', maciej_rataj: 'psl_piast'});
+  const LEGAL_PRESIDENT_EFFECTS = Object.freeze({
+    nominate: Object.freeze({relations: {psl_piast: -2}, factions: {centrum: -1, lewica: -1}}),
+    centre: Object.freeze({relations: {psl_piast: 3}, factions: {lewica: 2}}),
+  });
+  function presidentTermEnd(Q) {
+    const head = Q.polish_presidency && Q.polish_presidency.current;
+    const since = head && typeof head.since === 'string' && ['incumbent', 'elected'].indexOf(head.status) >= 0 ? head.since : '1922-12';
+    return rules.timeOf(Number(since.slice(0, 4)) + PRESIDENT_TERM, Number(since.slice(5, 7)) || 12);
+  }
+  function legalPresidentCandidates(Q) {
+    const head = Q.polish_presidency && Q.polish_presidency.current;
+    const id = head && head.status !== 'acting' ? head.holder_id : null, party = id ? PERSON_PARTY[id] : null;
+    const right = party === 'zln' ? {id: id, name: head.holder_name, party: 'zln'} : {id: 'adolf_bninski', name: 'Adolf Bniński', party: 'zln'};
+    const ours = {id: 'ignacy_daszynski', name: 'Ignacy Daszyński', party: 'pps'};
+    const centre = party && ['zln', 'pps', 'minorities_bloc'].indexOf(party) < 0 ? {id: id, name: head.holder_name, party: party} :
+      {id: 'stanislaw_wojciechowski', name: 'Stanisław Wojciechowski', party: 'psl_piast'};
+    const incumbent = !id ? null : id === right.id ? 'right' : id === ours.id ? 'ours' : id === centre.id ? 'centre' : null;
+    return {right: right, centre: centre, ours: ours, incumbent: incumbent};
+  }
+  const legalPresidentDue = Q => legalStage2(Q) && !legalRecord(Q.S).president_1929 && Q.time >= presidentTermEnd(Q) && !government.formationPending(Q);
+  const legalPresidentStatus = (Q, choice) => (legalPresidentDue(Q) && LEGAL_PRESIDENT_EFFECTS[choice] ? OK : no(''));
+  function legalPresidentView(Q) {
+    const c = legalPresidentCandidates(Q), S = Q.S;
+    Q.pl_c2_lp_centre = c.centre.name;
+    Q.pl_c2_lp_ours = c.incumbent === 'ours' ? 1 : 0;
+    const head = Q.polish_presidency && Q.polish_presidency.current ? Q.polish_presidency.current.holder_name : '';
+    Q.pl_c2_lp_intro = L('The seven years of President ' + head + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
+      'Prezydent ' + head + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ') +
+      (c.incumbent === 'ours' ? L('The left backs the re-election of Ignacy Daszyński; the right puts forward ' + c.right.name + ', and the centre ' + c.centre.name + '.',
+        'Lewica popiera ponowny wybór Ignacego Daszyńskiego; kandydatem prawicy jest ' + c.right.name + ', a kandydatem centrum ' + c.centre.name + '.') :
+        L('The right puts forward ' + c.right.name + ', and the centre ' + c.centre.name + (c.incumbent === 'centre' ? ', who stands again' : '') + '.',
+          'Kandydatem prawicy jest ' + c.right.name + ', a kandydatem centrum ' + c.centre.name + (c.incumbent === 'centre' ? ', który ubiega się o ponowny wybór' : '') + '.'));
+    return legalRecord(S).president_1929 || null;
+  }
+  function legalPresidentProfile(Q, nominate) {
+    const S = Q.S, c = legalPresidentCandidates(Q), R = c.right.id, C = c.centre.id, O = c.ours.id;
+    const ourOn = !!nominate;
+    const rel = id => S.actors.relations[id] || 0;
+    const minorities = rules.profileActive(S, 'federalism') ? [O, C] : [C, O];
+    const left = rel('psl_wyzwolenie') >= 60 || rules.profileActive(S, 'worker_peasant') ? [O, C] : [C, O];
+    const institutions = globalThis.PolishInstitutions;
+    const candidates = [c.right, c.centre].concat(ourOn ? [c.ours] : []).map(p => ({id: p.id, name: p.name, party: p.party}));
+    const standing = list => list.filter(id => candidates.some(p => p.id === id)); // a club prefers only those who stand
+    const preferences = {zln: [R, C], pschd: [R, C], psl_piast: [C, rel('psl_piast') >= 55 ? O : R], npr: [C, R], other: [C, R],
+      psl_wyzwolenie: left, jewish_rep: minorities, other_minorities_rep: minorities, minorities_bloc: minorities, kpp: [], pps_dfr: [C],
+      pps: ourOn ? [O, C] : [C]};
+    for (const club of Object.keys(preferences)) preferences[club] = standing(preferences[club]);
+    return {id: 'chapter_two:president_1929_legal', office: 'president', chamber: 'national_assembly', procedure: 'elimination',
+      quorum: institutions.assemblyQuorum(S), candidates: candidates, preferences: preferences,
+      acting_holder: S.parliament.speaker ? {id: S.parliament.speaker.person_id, name: S.parliament.speaker.name} : {id: 'marszalek_senior', name: 'Marszałek Senior'}};
+  }
+  function legalPresidentChoose(Q, choice) {
+    if (!legalPresidentStatus(Q, choice).available) throw new Error('legalPresidentChoose: ' + choice);
+    const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, c = legalPresidentCandidates(Q);
+    const profile = legalPresidentProfile(Q, choice === 'nominate');
+    const run = institutions.resolveOfficeElection(S, 'president_1929_legal', profile, institutions.electorate(S, 'national_assembly'));
+    react(Q, LEGAL_PRESIDENT_EFFECTS[choice], 'chapter_two:president_1929:' + choice);
+    institutions.recordOfficeBallot(S, run, isoDay(t));
+    const record = {choice: choice, t: t, winner_id: run.winner_id, winner_name: run.winner_name, status: run.status,
+      rounds: run.rounds.length, final: run.final_ballot ? run.final_ballot.candidates.map(r => ({id: r.candidate_id, votes: r.votes})) : []};
+    legalRecord(S).president_1929 = record;
+    const lines = run.final_ballot ? run.final_ballot.candidates.map(r => r.candidate_name + ' — ' + r.votes + L(' votes', ' ' + rules.plural(r.votes, 'głos', 'głosy', 'głosów'))).join('; ') : '';
+    if (run.status !== 'elected') {
+      Q.pl_c2_lp_result = L('The Assembly does not elect a President; the President in office stays until the next vote.', 'Zgromadzenie nie wybiera prezydenta; urzędujący prezydent zostaje do następnego głosowania.');
+      return record;
+    }
+    const head = Q.polish_presidency.current;
+    const again = head && head.holder_id === run.winner_id;
+    Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: run.winner_id, holder_name: run.winner_name, status: 'incumbent', since: isoDay(t)};
+    Q.head_of_state_name = run.winner_name;
+    Q.polish_presidency.elections.push({id: 'president_1929_legal', date: isoDay(t), body: 'national_assembly', method: 'chapter_two_legal_v1',
+      rounds: run.rounds, final_ballot: run.final_ballot ? run.final_ballot.candidates : [], winner_id: run.winner_id, winner_name: run.winner_name,
+      status: run.status, pps_candidate: choice === 'nominate' ? 'ignacy_daszynski' : '', effects_applied: []});
+    S.history.reasons.push({t: t, kind: 'president_1929', winner: run.winner_id, pps: choice});
+    let after = '';
+    if (run.winner_id === c.ours.id) {
+      react(Q, {credibility: 5}, 'chapter_two:president_1929:ours');
+      // A Marshal elected President leaves the Marshal's office (7.3); the Sejm gives it to Maciej Rataj without a contest (P).
+      if (institutions.vacateSpeakerForPresidency(Q, run.winner_id, isoDay(t))) {
+        S.parliament.speaker = {person_id: 'maciej_rataj', name: 'Maciej Rataj', club_id: 'psl_piast', since_t: t, run_id: 'president_1929_legal', acting: false};
+        after = ' ' + L('The Sejm elects Maciej Rataj as its Marshal in his place.', 'Na jego miejsce Sejm wybiera marszałkiem Macieja Rataja.');
+      }
+    } else if (run.winner_id === c.right.id && !again) {
+      react(Q, {democracy: -1}, 'chapter_two:president_1929:right');
+    }
+    Q.pl_c2_lp_result = (again ? L(run.winner_name + ' is elected President again.', run.winner_name + ' zostaje ponownie wybrany prezydentem.') :
+      L(run.winner_name + ' is elected President.', run.winner_name + ' zostaje wybrany prezydentem.')) +
+      ' ' + L('Last vote: ', 'Ostatnie głosowanie: ') + lines + '.' + after;
+    government.writeGovernmentMirrors(Q);
+    return record;
+  }
+
+  // ---- The cut of the unemployment benefit (7A): in the crisis of 1930 a cabinet without PPS cuts the benefit; a PPS in the cabinet meets the
+  // card of the Government deck „Cięcia w budżecie” instead (PolishProjects). PPS fights the cut in the Sejm or with the unions (P).
+  const BENEFIT_CUT_AT = rules.timeOf(1930, 4), BENEFIT_CUT_COST = 1;
+  const BENEFIT_CUT_EFFECTS = Object.freeze({
+    sejm: Object.freeze({factions: {centrum: -1}}),
+    unions: Object.freeze({factions: {lewica: -2, centrum: 1}}),
+    silent: Object.freeze({factions: {lewica: 4, centrum: 1}}),
+  });
+  const benefitCutDue = Q => legalStage2(Q) && !dissolved(Q.S) && Q.time >= BENEFIT_CUT_AT && !stageEvents(Q.S).benefit_cut && ppsMode(Q.S) !== 'member' &&
+    !!Q.S.cabinet && Q.S.cabinet.status === 'active' && !government.formationPending(Q);
+  function benefitCutStatus(Q, choice) {
+    if (!benefitCutDue(Q) || !BENEFIT_CUT_EFFECTS[choice]) return no('');
+    if (choice === 'unions' && Q.S.party_orgs.cash + 1e-9 < BENEFIT_CUT_COST) return no(L('PPS lacks the money for a protest.', 'PPS nie ma pieniędzy na protest.'));
+    return OK;
+  }
+  function benefitCutView(Q) {
+    Q.pl_c2_bc_unions_why = benefitCutStatus(Q, 'unions').reason;
+  }
+  function benefitCutChoose(Q, choice) {
+    const status = benefitCutStatus(Q, choice);
+    if (!status.available) throw new Error('benefitCutChoose: ' + choice + ': ' + status.reason);
+    const S = Q.S, t = Q.time, cause = 'chapter_two:benefit_cut:' + choice, economy = globalThis.PolishEconomy;
+    react(Q, BENEFIT_CUT_EFFECTS[choice], cause);
+    let cut = true, text, votes = null;
+    if (choice === 'sejm') {
+      const yes = cabinetClubs(S).concat(RIGHT_BLOC).filter((id, i, all) => all.indexOf(id) === i && ['psl_wyzwolenie', 'kpp'].indexOf(id) < 0);
+      votes = {yes: clubSeats(S, yes), no: otherClubs(S, yes)};
+      cut = votes.yes > votes.no;
+      text = cut ? L('The club of PPS votes against, but the Sejm passes the cut (' + votes.yes + ' to ' + votes.no + ').', 'Klub PPS głosuje przeciw, ale Sejm uchwala cięcie (' + votes.yes + ' do ' + votes.no + ').') :
+        L('The Sejm rejects the cut (' + votes.yes + ' to ' + votes.no + '), and the benefit stays.', 'Sejm odrzuca cięcie (' + votes.yes + ' do ' + votes.no + '), a zasiłek zostaje.');
+    } else if (choice === 'unions') {
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - BENEFIT_CUT_COST);
+      const chance = clip(0.35 + (rules.profileActive(S, 'unionism') ? 0.2 : 0) + (rules.profileActive(S, 'strike_action') ? 0.1 : 0), 0, 0.7);
+      cut = rules.roll(S, 'chapter_two:benefit_cut') >= chance;
+      rules.seedProfile(Q, 'unionism', 1, cause);
+      if (cut) for (const uid of Object.keys(S.unions || {})) S.unions[uid].reach = clip(S.unions[uid].reach - 2, 0, 100);
+      text = cut ? L('The unions protest for a week, but the cabinet does not give way: the benefit is cut, and the unions lose some of their reach.',
+        'Związki protestują przez tydzień, ale rząd nie ustępuje: zasiłek zostaje obcięty, a związki tracą część wpływów.') :
+        L('The unions stop work in the factories, and the cabinet withdraws the cut.', 'Związki przerywają pracę w fabrykach, a rząd wycofuje cięcie.');
+    } else {
+      text = L('PPS does not fight the cut, and the benefit is cut.', 'PPS nie walczy z cięciem, a zasiłek zostaje obcięty.');
+    }
+    if (cut) {
+      if (economy && economy.changePool) economy.changePool(S, 1, t, 'benefit_cut_1930', 'Cut of the unemployment benefit', 'Cięcie zasiłku dla bezrobotnych');
+      if (S.society && Array.isArray(S.society.cells)) for (const cell of S.society.cells) if (cell.employment === 'unemployed') cell.grievance = clip((cell.grievance || 0) + 4, 0, 100);
+    }
+    if (choice !== 'silent') shiftVoters(Q, 'workers', 0.1);
+    stageEvents(S).benefit_cut = {choice: choice, t: t, cut: cut, yes: votes ? votes.yes : null, no: votes ? votes.no : null};
+    S.history.reasons.push({t: t, kind: 'benefit_cut_1930', choice: choice, cut: cut});
+    Q.pl_c2_bc_result = text;
+    party.writeMirrors(Q);
+    return stageEvents(S).benefit_cut;
+  }
+
+  // ---- The pacification on the path L (8A): after the sabotage of the Ukrainian nationalists in the summer of 1930 [F: PL-PACIFICATION-1930]
+  // the cabinet sends the police and the army to the villages of Eastern Galicia [A on this path]. A left or centre-left cabinet without our
+  // Minister of the Interior does not do it at all (the user's note); with our minister PPS decides; otherwise PPS answers as on the path S.
+  const LEFT_CONFIGURATIONS = Object.freeze(['left_minority', 'left_labour', 'centre_left', 'pps_majority', 'united_left', 'workers_front']);
+  const LEGAL_PACIFICATION_EFFECTS = Object.freeze({
+    condemn: Object.freeze({relations: {other_minorities_rep: 6, zln: -2}, factions: {lewica: -2}, credibility: 1}),
+    commission: Object.freeze({relations: {other_minorities_rep: 3, zln: -1}, factions: {lewica: -1}, authority: 1}),
+    silent: Object.freeze({relations: {other_minorities_rep: -5}, factions: {lewica: 3}}),
+    m_stop: Object.freeze({relations: {other_minorities_rep: 8, zln: -5, pschd: -2}, factions: {lewica: -3, pilsudczycy: 2}}),
+    m_limit: Object.freeze({relations: {other_minorities_rep: 2, zln: -2}, factions: {lewica: 1}}),
+    m_allow: Object.freeze({relations: {other_minorities_rep: -8, zln: 3}, factions: {lewica: 6, centrum: 2}}),
+  });
+  const LEGAL_PACIFICATION_GRIEVANCE = Object.freeze({condemn: 6, commission: 6, silent: 6, m_stop: 0, m_limit: 3, m_allow: 6});
+  function legalPacificationMode(S) {
+    const cabinet = S.cabinet;
+    const minister = !!cabinet && cabinet.status === 'active' && cabinet.pps_mode === 'member' && !!cabinet.portfolios && cabinet.portfolios.interior === 'pps';
+    if (minister) return 'minister';
+    if (cabinet && cabinet.status === 'active' && LEFT_CONFIGURATIONS.indexOf(cabinet.configuration_id) >= 0) return null;
+    return 'outside';
+  }
+  const legalPacificationDue = Q => legalRule(Q) && Q.S.chapter.status === 'active' && !stageEvents(Q.S).pacification && Q.time >= PACIFICATION_AT &&
+    !Q.sejm_election_in_progress && !!latestChapterTwoElection(Q) && !government.formationPending(Q) && !!legalPacificationMode(Q.S);
+  function legalPacificationStatus(Q, choice) {
+    if (!legalPacificationDue(Q) || !LEGAL_PACIFICATION_EFFECTS[choice]) return no('');
+    return (legalPacificationMode(Q.S) === 'minister') === (choice.slice(0, 2) === 'm_') ? OK : no('');
+  }
+  function legalPacificationView(Q) {
+    const minister = legalPacificationMode(Q.S) === 'minister', member = ppsMode(Q.S) === 'member';
+    Q.pl_c2_lpc_minister = minister ? 1 : 0;
+    Q.pl_c2_lpc_intro = L('After a wave of arson and sabotage by Ukrainian nationalists in Eastern Galicia, the police and the army want to punish whole villages: beat the peasants and close the Ukrainian reading rooms and cooperatives. ',
+      'Po fali podpaleń i sabotaży ukraińskich nacjonalistów w Małopolsce Wschodniej policja i wojsko chcą karać całe wsie: bić chłopów i zamykać ukraińskie czytelnie i spółdzielnie. ') +
+      (minister ? L('The Minister of the Interior is ours, so the decision is his.', 'Minister spraw wewnętrznych jest nasz, więc decyzja należy do niego.') :
+        member ? L('The Minister of the Interior is not ours and lets them do it; the ministers of PPS must decide how they answer.',
+          'Minister spraw wewnętrznych nie jest z naszej partii i im na to pozwala; ministrowie PPS muszą zdecydować, jak odpowiedzą.') :
+        L('The cabinet lets them do it, and PPS must decide how it answers.', 'Rząd im na to pozwala, a PPS musi zdecydować, jak odpowie.'));
+  }
+  function legalPacificationChoose(Q, choice) {
+    if (!legalPacificationStatus(Q, choice).available) throw new Error('legalPacificationChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_two:pacification:' + choice, member = ppsMode(S) === 'member';
+    react(Q, LEGAL_PACIFICATION_EFFECTS[choice], cause);
+    raiseGrievance(S, 'other_minorities', LEGAL_PACIFICATION_GRIEVANCE[choice]);
+    if (choice === 'condemn' || choice === 'm_stop') rules.seedProfile(Q, 'federalism', 2, cause);
+    stageEvents(S).pacification = {choice: choice, t: Q.time, path: 'L'};
+    S.history.reasons.push({t: Q.time, kind: 'pacification_1930', choice: choice});
+    Q.pl_c2_lpc_result = ({
+      condemn: member ? L('The ministers of PPS protest in the cabinet against the beating of the peasants, and "Robotnik" writes about it.', 'Ministrowie PPS protestują w rządzie przeciw biciu chłopów, a „Robotnik” o tym pisze.') :
+        L('"Robotnik" condemns the collective punishment of the Ukrainian villages, and the Ukrainian press notes it.', '„Robotnik” potępia zbiorowe karanie ukraińskich wsi, a prasa ukraińska to odnotowuje.'),
+      commission: L('The club of PPS demands a committee of the Sejm to examine the pacification.', 'Klub PPS żąda komisji sejmowej, która zbada pacyfikację.'),
+      silent: L('PPS says nothing about the pacification.', 'PPS milczy o pacyfikacji.'),
+      m_stop: L('Our minister forbids collective punishment: the police seek the saboteurs, and the villages are left alone. The National Democrats call it weakness.',
+        'Nasz minister zakazuje zbiorowego karania: policja szuka sabotażystów, a wsie zostają w spokoju. Endecja nazywa to słabością.'),
+      m_limit: L('Our minister sends the police only to the villages where the saboteurs hid; there are fewer beatings, but they do happen.',
+        'Nasz minister wysyła policję tylko do wsi, w których ukrywali się sabotażyści; bicia jest mniej, ale się zdarza.'),
+      m_allow: L('Our minister lets the police and the army pacify the villages; the minorities will not forget it, and the Left of PPS is outraged.',
+        'Nasz minister pozwala policji i wojsku pacyfikować wsie; mniejszości tego nie zapomną, a Lewica PPS jest oburzona.'),
+    })[choice];
+    party.writeMirrors(Q);
+    return stageEvents(S).pacification;
+  }
+
+  // ---- The end of chapter II on the path L (9A): the Sejm of 1928 has its term until 1933, so chapter II ends on 1 I 1931 without an election —
+  // unless a long crisis of the cabinets brings an early election in the autumn of 1930: two cabinets overthrown since the election of 1928
+  // (one is enough after two steps of tension: a bill of the right forced through, a fight in the streets, a minister before the Tribunal),
+  // or three months without a cabinet. The President dissolves the Sejm on a motion of the cabinet when the amendment has passed, otherwise
+  // with the consent of the Senate (art. 26; P). The election ends the chapter (PolishInstitutions.chapterTwoEndReason).
+  const LEGAL_DISSOLUTION_FROM = rules.timeOf(1930, 8), LEGAL_DISSOLUTION_LAST = rules.timeOf(1930, 10);
+  const LEGAL_CRISIS_MONTHS = 3, LEGAL_FALLS = 2, LEGAL_TENSION = 2;
+  function legalFalls(Q) {
+    const r = latestChapterTwoElection(Q);
+    if (!r) return 0;
+    const since = rules.timeOf(Number(r.year), Number(r.month));
+    return Q.S.history.cabinets.filter(c => c.end_reason === 'fall' && c.ended_at >= since).length;
+  }
+  function legalDissolutionDue(Q, now) {
+    const S = Q.S;
+    if (dissolved(S) || now < LEGAL_DISSOLUTION_FROM || now > LEGAL_DISSOLUTION_LAST || !latestChapterTwoElection(Q) || Q.sejm_election_in_progress) return false;
+    const crisis = S.cabinet_crisis && S.cabinet_crisis.status === 'open' && now - S.cabinet_crisis.opened_at >= LEGAL_CRISIS_MONTHS;
+    const falls = legalFalls(Q);
+    return !!crisis || falls >= LEGAL_FALLS || (falls >= 1 && tension(S) >= LEGAL_TENSION);
+  }
+  function legalDissolve(Q, now) {
+    const S = Q.S, institutions = globalThis.PolishInstitutions, day = isoDay(now);
+    const motion = !!S.chapter_two.amendment;
+    const record = institutions.scheduleElection({kind: 'dissolution', dissolved_at: day, announced_at: day, basis: motion ? 'cabinet_motion_amendment' : 'senate_consent_art26'});
+    S.parliament.next_election = record;
+    S.chapter_two.dissolution = {t: now, dissolved_at: day, vote_date: record.vote_date, early: true, basis: record.basis, falls: legalFalls(Q)};
+    S.history.reasons.push({t: now, kind: 'legal_dissolution', vote_date: record.vote_date, basis: record.basis});
+    notice(S, now, (motion ? 'On a motion of the cabinet' : 'With the consent of the Senate') + ' the President has dissolved the Sejm after a long crisis of the cabinets; the election is held on ' + record.vote_date + '.',
+      (motion ? 'Na wniosek rządu' : 'Za zgodą Senatu') + ' prezydent rozwiązał Sejm po długim kryzysie rządów; wybory odbędą się ' + rules.dateText(record.vote_date) + '.');
+    return S.chapter_two.dissolution;
+  }
+
+  // At each settlement on the path L in the second and third stage.
+  // The balance of chapter II on the path L (9A): the President elected in 1929 and the bills of the right that became law.
+  function legalComparison(Q) {
+    const S = Q.S, record = legalRecord(S), parts = [], done = record.right || {};
+    const president = record.president_1929;
+    if (president && president.status === 'elected') parts.push(L('In 1929 the National Assembly elected ' + president.winner_name + ' President.',
+      'W 1929 roku Zgromadzenie Narodowe wybrało prezydenta: ' + president.winner_name + '.'));
+    const came = RIGHT_IDS.filter(id => done[id] && !done[id].skipped);
+    if (came.length) {
+      const full = came.filter(id => done[id].passed === true).length, soft = came.filter(id => done[id].passed === 'softened').length, n = full + soft;
+      parts.push(!n ? L('None of the bills of the right became law.', 'Żadna z ustaw prawicy nie weszła w życie.') :
+        L('The right passed ' + n + (n === 1 ? ' bill' : ' bills') + (soft ? ', ' + soft + ' of them in a softer form' : '') + '.',
+          'Prawica przeprowadziła ' + n + ' ' + rules.plural(n, 'ustawę', 'ustawy', 'ustaw') + (soft ? ', w tym ' + soft + ' w łagodniejszej formie' : '') + '.'));
+    }
+    return parts.join(' ');
+  }
+  function legalSettle(Q, t) {
+    const S = Q.S, now = t + 1, record = legalRecord(S);
+    if (S.chapter.status !== 'active' || typeof S.chapter_two.started_at !== 'number') return;
+    if (now >= rules.timeOf(1929, 12)) depressionShocks(Q);
+    if (!latestChapterTwoElection(Q)) return;
+    rightCourseSkip(Q, now);
+    // Piłsudski after the amnesty (4A): an interview against the Sejm and the parties, repeated by the whole press [A].
+    if (record.pils_voice_at === now && S.chapter_two.pilsudski === 'free') {
+      react(Q, {authority: -1}, 'chapter_two:pils_voice');
+      notice(S, now, 'In an interview Piłsudski attacks the Sejm and the parties; the whole press repeats his words.',
+        'Piłsudski w wywiadzie atakuje Sejm i partie; jego słowa powtarza cała prasa.');
+    }
+    if (legalDissolutionDue(Q, now)) legalDissolve(Q, now);
+    const P = S.politics;
+    P.parliament_authority = rules.authorityFromLog(P.institutional_log, P.authority_at);
   }
 
   // The sequence F3–F11 is due from the declaration until the chapter ends with its report (19.1). Z — 1.47: the coup closes chapter I
@@ -3451,6 +4027,7 @@
     checkCoupGates(Q, t);
     settleArmyMood(Q, t);
     if (sanacjaRule(Q)) chapterTwoSettle(Q, t);
+    if (legalRule(Q)) legalSettle(Q, t);
   }
 
   // ---- Z — 1.10 (decision 4A of 8 XI 2026 and the user's note): the mood of the army in words ----------------------------------
@@ -3947,6 +4524,17 @@
     legalAmendmentTally: legalAmendmentTally,
     legalAmendmentView: legalAmendmentView,
     legalAmendmentChoose: legalAmendmentChoose,
+    legalStage2: legalStage2,
+    amnestyDue: amnestyDue, amnestyTally: amnestyTally, amnestyStatus: amnestyStatus, amnestyView: amnestyView, amnestyChoose: amnestyChoose,
+    RIGHT_COURSE: RIGHT_COURSE, rightCourseMode: rightCourseMode, rightCourseDue: rightCourseDue, rightCourseStatus: rightCourseStatus,
+    rightCourseView: rightCourseView, rightCourseTally: rightCourseTally, rightCourseChoose: rightCourseChoose,
+    inquiryDue: inquiryDue, inquiryStatus: inquiryStatus, inquiryChoose: inquiryChoose,
+    presidentTermEnd: presidentTermEnd, legalPresidentCandidates: legalPresidentCandidates, legalPresidentDue: legalPresidentDue,
+    legalPresidentStatus: legalPresidentStatus, legalPresidentView: legalPresidentView, legalPresidentChoose: legalPresidentChoose,
+    benefitCutDue: benefitCutDue, benefitCutStatus: benefitCutStatus, benefitCutView: benefitCutView, benefitCutChoose: benefitCutChoose,
+    legalPacificationMode: legalPacificationMode, legalPacificationDue: legalPacificationDue, legalPacificationStatus: legalPacificationStatus,
+    legalPacificationView: legalPacificationView, legalPacificationChoose: legalPacificationChoose,
+    legalFalls: legalFalls, legalDissolutionDue: legalDissolutionDue, legalSettle: legalSettle, legalComparison: legalComparison,
     hromadaView: hromadaView,
     hromadaMinistry: hromadaMinistry,
     CHAPTER_TWO_PATHS: CHAPTER_TWO_PATHS,

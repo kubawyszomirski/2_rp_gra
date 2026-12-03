@@ -907,7 +907,7 @@
     if (offer.members.indexOf(candidate.party) < 0) return {available: false, reason: L('His party is not in this cabinet.', 'Jego partii nie ma w tym gabinecie.')};
     if (seatsOf(S, candidate.party) <= 0) return {available: false, reason: L('His party has no MPs.', 'Jego partia nie ma posłów.')};
     const largest = offer.members.every(m => seatsOf(S, m) <= seatsOf(S, candidate.party));
-    const broadMission = candidateId === 'thugutt' && ['centre_left', 'broad_centre'].indexOf(draft.configuration_id) >= 0;
+    const broadMission = candidateId === 'thugutt' && ['centre_left', 'broad_centre'].indexOf(draft.configuration_id) >= 0 && !laterChapter(S);
     if (!largest && !broadMission) {
       return {available: false, reason: L(ACTOR_PROFILES[candidate.party].name + ' is not the largest club of this cabinet.',
         actorName(candidate.party) + ' nie jest największym klubem tego gabinetu.')};

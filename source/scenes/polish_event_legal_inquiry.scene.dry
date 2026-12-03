@@ -1,0 +1,50 @@
+title: The Affair of the Contracts
+subtitle: Abuses in the contracts of a ministry come to light.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.inquiryDue(Q) !}
+on-arrival: {!
+// Z — 1.55 (decision 5A of 3 XII 2026): once in 1929 on the path L, for a PPS outside the cabinet (PolishSecurity.inquiryChoose; an
+// alternative course).
+!}
+
+= The affair of the contracts
+
+The press reveals that the officials of a ministry gave state contracts to the firms of their friends at inflated prices. PPS is outside the cabinet and can demand that the minister answer for it.
+
+- @tribunal
+- @committee
+- @silent
+
+@tribunal
+title: Demand the Tribunal of State
+subtitle: If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).
+on-arrival: {!
+PolishSecurity.inquiryChoose(Q, 'tribunal');
+!}
+go-to: result
+
+@committee
+title: Demand a committee of the Sejm
+subtitle: A calmer way: a party used to the work of the Sejm can force the minister to resign through the committee. The Left is a little pleased (−1).
+on-arrival: {!
+PolishSecurity.inquiryChoose(Q, 'committee');
+!}
+go-to: result
+
+@silent
+title: Say nothing
+subtitle: The parties of the cabinet lose nothing, but the Left is displeased (+2).
+on-arrival: {!
+PolishSecurity.inquiryChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The affair of the contracts
+
+[+ pl_c2_iq_result +]
+
+- @root: Continue.

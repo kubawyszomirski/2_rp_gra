@@ -879,9 +879,10 @@
   // its result is certified, or on 1 I 1931 when the Sejm was not dissolved; a dissolution late in 1930 waits for its election.
   const CHAPTER_TWO_END = rules.timeOf(1931, 1);
   const resultTime = r => rules.timeOf(Number(r.year), Number(r.month));
+  // Z — 1.55 (decision 9A of 3 XII 2026): the same end on the path L — 1 I 1931, or the early election after a long crisis of the cabinets.
   function chapterTwoEndReason(Q) {
     const S = Q.S, record = S.chapter_two;
-    if (!record || record.path !== 'S' || S.chapter.status !== 'active') return null;
+    if (!record || ['S', 'L'].indexOf(record.path) < 0 || S.chapter.status !== 'active') return null;
     const d = record.dissolution, latest = latestElection(Q);
     const after = d && latest && resultTime(latest) >= d.t && latest.status === 'certified' ? latest : null;
     if (after) return 'chapter_two_election';

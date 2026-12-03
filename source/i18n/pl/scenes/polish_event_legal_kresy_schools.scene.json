@@ -1,0 +1,23 @@
+{
+ "source": "scenes/polish_event_legal_kresy_schools.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Schools in the Kresy": "title: Szkoły na Kresach",
+  "subtitle: The right wants fewer Ukrainian and Belarusian schools.": "subtitle: Prawica chce mniej szkół ukraińskich i białoruskich.",
+  "= The schools in the Kresy": "= Szkoły na Kresach",
+  "[+ pl_c2_rc_intro +] PPS must decide how it answers.": "[+ pl_c2_rc_intro +] PPS musi zdecydować, jak odpowie.",
+  "title: Fight the bill in the Sejm": "title: Walcz z ustawą w Sejmie",
+  "subtitle: Cost: 0 resources. The club of PPS will try to win over NPR and PSL Piast, and the bill falls if they cross to our side. The National Democrats take it badly (−2).": "subtitle: Koszt: 0 jednostek środków. Klub PPS spróbuje przekonać NPR i PSL „Piast”; jeśli przejdą na naszą stronę, ustawa upadnie. Endecja przyjmie to źle (−2).",
+  "title: Call the workers to the streets": "title: Wezwij robotników na ulice",
+  "subtitle: Cost: 1 resource. The marches may make the majority withdraw the bill, more easily with strong unions, but they may end in fights. The Left is pleased (−2).": "subtitle: Koszt: 1 jednostka środków. Pochody mogą skłonić większość do wycofania ustawy, łatwiej przy silnych związkach, ale mogą skończyć się bójkami. Lewica jest zadowolona (−2).",
+  "unavailable-subtitle: [+ pl_c2_rc_street_why +]": "unavailable-subtitle: [+ pl_c2_rc_street_why +]",
+  "title: Stand together with the clubs of the minorities": "title: Stań razem z klubami mniejszości",
+  "subtitle: Cost: 0 resources. The bill will probably pass, but the minorities come closer to us (+5), and some of their voters move to PPS.": "subtitle: Koszt: 0 jednostek środków. Ustawa prawdopodobnie przejdzie, ale mniejszości zbliżą się do nas (+5), a część ich wyborców przejdzie do PPS.",
+  "title: Block the bill in the cabinet": "title: Zablokuj ustawę w rządzie",
+  "subtitle: Cost: 0 resources. The bill does not pass, but PSL Piast and the Christian Democrats move away from us (−5), and the coalition creaks.": "subtitle: Koszt: 0 jednostek środków. Ustawa nie przejdzie, ale PSL „Piast” i chadecja oddalą się od nas (−5), a koalicja zatrzeszczy.",
+  "title: Accept a softer bill": "title: Zgódź się na łagodniejszą ustawę",
+  "subtitle: Cost: 0 resources. The cabinet backs a softer bill: the minorities suffer less, and the coalition holds, but the Left is displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Rząd poprze łagodniejszą ustawę: mniejszości ucierpią mniej, a koalicja przetrwa, ale Lewica będzie niezadowolona (+4).",
+  "[+ pl_c2_rc_result +]": "[+ pl_c2_rc_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}
