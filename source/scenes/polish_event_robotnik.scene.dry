@@ -1,0 +1,49 @@
+title: Confiscated Issues
+subtitle: The prosecutor seizes "Robotnik".
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.robotnikDue(Q) !}
+on-arrival: {!
+// Z — 1.53 (decision G10A of 3 XII 2026): the confiscations of "Robotnik" (PolishSecurity.robotnikChoose; PL-ROBOTNIK-CONFISCATIONS-1929-30).
+!}
+
+= Confiscated issues
+
+The prosecutor seizes issue after issue of "Robotnik" for its articles about the rule of the camp of Piłsudski, and the socialist papers count their confiscations in the hundreds. The editors must decide how to write from now on.
+
+- @blank
+- @tone
+- @defy
+
+@blank
+title: Print with blank spaces
+subtitle: The censored texts leave empty places that the readers understand. Our credibility grows, but the paper reaches fewer readers for a while.
+on-arrival: {!
+PolishSecurity.robotnikChoose(Q, 'blank');
+!}
+go-to: result
+
+@tone
+title: Write more cautiously
+subtitle: There are fewer confiscations and the relation with Piłsudski improves a little, but the Left is displeased and our credibility falls.
+on-arrival: {!
+PolishSecurity.robotnikChoose(Q, 'tone');
+!}
+go-to: result
+
+@defy
+title: Print the confiscated articles again
+subtitle: The Left is pleased and our credibility grows, but the editor may be tried and fined, and more issues seized.
+on-arrival: {!
+PolishSecurity.robotnikChoose(Q, 'defy');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Confiscated issues
+
+[+ pl_c2_rb_result +]
+
+- @root: Continue.

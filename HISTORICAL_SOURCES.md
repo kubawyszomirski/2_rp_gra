@@ -2806,6 +2806,14 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CZECHOWICZ-1929 | Chapter II / path S | The overspent budget, the Tribunal of State and the testimony of Piłsudski, 1929 | Researched (PAP, scholarly article) | 1.52, 3 December 2026 |
 | PL-COLONELS-1929 | Chapter II / path S | The cabinet of Świtalski, IV–XII 1929 | Researched (scholarly article, PAP) | 1.52, 3 December 2026 |
 | PL-CENTROLEW-1928-29 | Chapter II / path S | The commission for the defence of the Republic (XI 1928) and the Centrolew (IX 1929) | Researched (scholarly articles) | 1.52, 3 December 2026 |
+| PL-OFFICERS-1929 | Chapter II / path S | The officers in the Sejm (31 X 1929) and the session without sittings (V–VI 1930) | Researched (IPN, PAP); the session dates to be confirmed | 1.53, 3 December 2026 |
+| PL-SWITALSKI-FALL-1929 | Chapter II / path S | The vote of no confidence of 6 XII 1929 and the cabinets that followed | Researched (PAP, scholarly article) | 1.53, 3 December 2026 |
+| PL-KRAKOW-CONGRESS-1930 | Chapter II / path S | The Congress of the Defence of the Law and the Freedom of the People, Kraków, 29 VI 1930 | Researched (scholarly article, PAP) | 1.53, 3 December 2026 |
+| PL-BREST-1930 | Chapter II / path S | The arrests of 9/10 IX 1930 and the answer of PPS | Researched (PAP, secondary chapter) | 1.53, 3 December 2026 |
+| PL-ELECTION-1930 | Chapter II / path S | The Sejm election of 16 XI 1930, BBWR and the list of the Centrolew | Researched (secondary chapter, scholarly article; figures differ between sources) | 1.53, 3 December 2026 |
+| PL-ROBOTNIK-CONFISCATIONS-1929-30 | Chapter II / path S | The confiscations of „Robotnik” and the socialist press, 1929–1930 | Researched (scholarly articles); trials TBD | 1.53, 3 December 2026 |
+| PL-PACIFICATION-1930 | Chapter II / path S | The pacification of Eastern Galicia, IX–XI 1930, and the PPS press | Researched (scholarly article); PPS motions TBD | 1.53, 3 December 2026 |
+| PL-DEPRESSION-1929-30 | Chapter II / all paths | The first signs of the Great Depression in Poland, 1929–1930 | Researched (scholarly articles, Museum of Polish History) | 1.53, 3 December 2026 |
 | PL-KPRP-GOALS-1923 | Communists / strikes | Political goal of the KPRP in 1923: overthrow of the cabinet by a general strike | Researched and approved; implemented as the KPP goal | Stage 8, part 8f, 4 October 2026 |
 | PL-PPS-CURRENTS-1922-1926 | PPS factions | Support for the stance rules of the Piłsudczycy (strong) and the Centrum (partial) | Researched and approved; documentation only | Stage 8, part 8f, 4 October 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
@@ -3124,6 +3132,67 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November 2026):** K. Piskała and T. Sumara (above).
 - **Historical fact (medium-high):** on 14 XI 1928 PPS, PSL Wyzwolenie and the Peasant Party formed a commission for the defence of the Republic; on 14 IX 1929 PPS, the Peasant Party, PSL Wyzwolenie, the Christian Democrats, NPR and PSL Piast formed the Centrolew, with the defence of parliamentary democracy as its programme.
 - **Game use (1.52):** the card „W obronie Republiki”, from XI 1928 and only while PPS is in opposition: an agreement of the left (PSL Wyzwolenie, NPR) or a broad one (also PSL Piast and the Christian Democrats); each partner needs a relation of 55 (game values). The Peasant Party is not a party of the game. The congress and the joint list come in 1.53.
+
+### Source entry PL-OFFICERS-1929
+
+- **Category / period:** the pressure of the camp of Piłsudski on the Sejm, 1929–1930.
+- **Sources (accessed 29 November and 3 December 2026):** T. Panfil, IPN, [„Obrońca demokracji”](https://przystanekhistoria.pl/pa2/tematy/sanacja/57651,Obronca-demokracji.html); dzieje.pl (PAP), [node 2918](https://dzieje.pl/node/2918).
+- **Historical fact (high):** on 31 X 1929 armed officers gathered in the Sejm for the opening of the budget session; the Marshal Ignacy Daszyński refused to open the sitting under their pressure and put it off to 5 XII.
+- **Historical fact (medium):** in 1930 the session was opened on 23 V and adjourned the same day, and closed on 30 VI without a sitting; the Sejm and the Senate were dissolved on 30 VIII 1930. These dates come from the research of the chapter II outline (29 November 2026); their exact source is TBD — historical research required.
+- **Game use (1.53):** the event „Szable w Sejmie” opens the third stage in X 1929 (the officers), or in 1930 when the conflict ripens (the closed session): defend the Sejm, seek a settlement or go to the streets; a PPS in the cabinet calms the dispute, stands with Piłsudski or leaves the cabinet. Each variant is a precedent of going round the Sejm (game design).
+
+### Source entry PL-SWITALSKI-FALL-1929
+
+- **Category / period:** the votes of no confidence against the cabinets of the camp, 1929–1930.
+- **Sources (accessed 3 December 2026):** dzieje.pl (PAP), [node 2918](https://dzieje.pl/node/2918); T. Sumara, *Humanities and Cultural Studies* 4 (2023) nr 2, [PDF](https://journals.anstar.edu.pl/index.php/hcs/article/download/518/590/2531); the chapter „Rozbicie opozycji i «zwycięstwo» wyborcze BBWR w 1930 roku”, WBC Poznań, author not identified, [PDF](https://www.wbc.poznan.pl/Content/158974/PDF/11.%20Rozbicie%20opozycji%20i%20_zwyci%C4%99stwo_%20wyborcze%20BBWR%20w%201930%20roku.pdf).
+- **Historical fact (high):** the session opened on 5 XII 1929, and on 6 XII the Sejm passed the vote of no confidence moved by the opposition; the cabinet of Świtalski ended on 7 XII. The Poznań chapter gives the count as 243 to 119 (medium: a secondary source of the PRL era with some date errors). The fifth cabinet of Bartel (XII 1929 – III 1930) fell after a PPS motion against the minister Prystor; Sławek followed (III – VIII 1930), then Piłsudski (VIII – XII 1930).
+- **Unresolved:** which club formally tabled the motion of 6 XII 1929 — TBD — historical research required.
+- **Game use (1.53):** the card „Wotum nieufności” of the Parliament deck, for a PPS in opposition, at most twice and four months apart: the clubs vote (all but BBWR, the former Revolutionary Faction, the others, and NPR unless it is a partner of the Centrolew); Piłsudski appoints Bartel when the camp is weaker, otherwise Sławek, then himself. Each fallen cabinet adds to the conflict that can hasten the dissolution (game design).
+
+### Source entry PL-KRAKOW-CONGRESS-1930
+
+- **Category / period:** the congress of the Centrolew, 1930.
+- **Sources (accessed 3 December 2026):** P. Samuś, *Acta Universitatis Lodziensis. Folia Historica* (1995), [PDF](https://czasopisma.uni.lodz.pl/historica/article/download/22689/22880/53095); dzieje.pl (PAP), [node 2989](https://dzieje.pl/node/2989).
+- **Historical fact (high):** the Congress of the Defence of the Law and the Freedom of the People met in Kraków on 29 VI 1930 with tens of thousands of participants; its resolution vowed to fight until the dictatorship of Piłsudski was removed, backed a government with the confidence of the Sejm and society, demanded the resignation of Mościcki, and warned that a coup would meet the most ruthless resistance. Sławek called the resolution nonsense spreading anarchy; the prosecutors prepared a case but dropped the trial, and the resolution was confiscated.
+- **Game use (1.53):** the event „Kongres w Krakowie”, from VI 1930 (or before the lists of an earlier election) for a PPS in the agreement: the defence of democracy (the alliance holds), a social programme (PSL Piast and the Christian Democrats leave; an alternative course), or the fight to remove the dictatorship (the historical resolution; it mobilises the workers and makes arrests more likely). Then the list of the Centrolew on the list card.
+
+### Source entry PL-BREST-1930
+
+- **Category / period:** the arrests of the opposition, 1930.
+- **Sources (accessed 29 November and 3 December 2026):** dzieje.pl (PAP), [node 159857](https://dzieje.pl/node/159857); the Poznań chapter (above).
+- **Historical fact (high):** on the night of 9/10 IX 1930 the police arrested leaders of the opposition, among them Barlicki, Dubois, Lieberman, Pragier, Ciołkosz and Mastek of PPS, Witos and Kiernik; they were held in the fortress of Brest.
+- **Historical fact (medium; the Poznań chapter):** by 23 X „Robotnik” counted 65 former deputies (15 of PPS) and about 700 other activists arrested; at the rallies of 14 IX two people were killed and 74 wounded; a protest strike in Warsaw on 16 IX drew about 7,000 workers and the Central Executive Committee disowned it; on 18 IX the Supreme Council of PPS called the arrests fascisation but kept the party on the legal path.
+- **Game use (1.53):** after the dissolution and the congress, only against a PPS in opposition and only when the camp is strong, the arrests may come (more likely after the call to remove the dictatorship or a fight in the streets). The answers: protest (the historical one), a general strike (rarely won; a win frees the prisoners and halves the abuses), or armed resistance with a strong Milicja and partners — an alternative course, rare, and a defeat breaks the Milicja but leaves PPS legal (decision K6).
+
+### Source entry PL-ELECTION-1930
+
+- **Category / period:** the Sejm election of 16 XI 1930.
+- **Sources (accessed 29 November and 3 December 2026):** the Poznań chapter (above); J. Jachymek, *Annales UMCS, sectio K* 2–3 (1995–1996), [PDF](https://bazhum.muzhp.pl/media/texts/annales-universitatis-mariae-curie-skodowska-sectio-k-politologia/19951996-tom-23/annales_universitatis_mariae_curie_sklodowska_sectio_k_politologia-r1995_1996-t2_3-s47-61.pdf); [Wikipedia](https://en.wikipedia.org/wiki/1930_Polish_parliamentary_election) [W].
+- **Historical fact (medium-high):** BBWR won 46.7% of the valid votes and 249 seats; the list no. 7 of the Union for the Defence of the Law and the Freedom of the People (PPS, PSL Wyzwolenie, the Peasant Party, PSL Piast and NPR; the Christian Democrats stood apart; the agreement signed on 9 IX 1930) won 1,965,864 votes, about 17.3%, and 79 seats; PPS fell from 52 to 24 seats (Wikipedia: 23). Lists were annulled and voters pressed.
+- **Game use (1.53):** at the dissolution BBWR wins another share of the voters of the other parties, scaled by the strength of the camp and smaller for the parties of a joint list of the Centrolew; the abuses at the count reach up to eight points (more after precedents and arrests, half as much after a won strike). In the historical course of the game BBWR wins about 42–43% and with a weak camp much less (game calibration). A PPS beside the camp may go to the election with BBWR as a partner or on its list.
+
+### Source entry PL-ROBOTNIK-CONFISCATIONS-1929-30
+
+- **Category / period:** the confiscations of the socialist press, 1929–1930.
+- **Sources (accessed 3 December 2026):** R. Habielski, *Studia Medioznawcze* 4 (2013), [PDF](https://archiwum.studiamedioznawcze.eu/Numery/2013_4_55/habielski.pdf); the stenogram of the assembly of 26 XI 1929, *Rocznik Historii Czasopiśmiennictwa Polskiego* 5 (1966) nr 2, [PDF](https://bazhum.muzhp.pl/media/texts/rocznik-historii-czasopismiennictwa-polskiego/1966-tom-5-numer-2/rocznik_historii_czasopismiennictwa_polskiego-r1966-t5-n2-s229-251.pdf); P. Samuś (above); [Wikipedia](https://pl.wikipedia.org/wiki/Robotnik_(czasopismo)) [W].
+- **Historical fact (high):** the press decree of 10 V 1927 was applied until 28 II 1930, when the repeal of 1927 was finally published; then the older press laws were used. At the assembly of 26 XI 1929 Stanisław Dubois counted 132 confiscations of the socialist dailies in four months, and 261 with the weeklies and the union papers; Thugutt spoke of the white spaces seen daily in the press. Part of an article of 15 VII 1930 in „Robotnik” was confiscated. About 500 confiscations of „Robotnik” in 1928–1935 [W].
+- **Unresolved:** trials of the editors of „Robotnik” in 1929–1930 — TBD — historical research required.
+- **Game use (1.53):** the event „Skonfiskowane numery”, from XII 1929 for a PPS in opposition: print with blank spaces, write more cautiously, or print the confiscated articles again (the trial of the editor is game design).
+
+### Source entry PL-PACIFICATION-1930
+
+- **Category / period:** the pacification of Eastern Galicia, IX–XI 1930.
+- **Sources (accessed 3 December 2026):** R. Wysocki, *Res Historica* 52 (2021), [PDF](https://journals.umcs.pl/rh/article/download/12915/9489).
+- **Historical fact (medium-high):** after the sabotage of the Ukrainian nationalists the army and the police carried out the pacification from 16 IX to 30 XI 1930; „Robotnik” criticised the methods used against civilians and also blamed the Ukrainian press for its silence about the UVO; the Ukrainian „Diło” wrote that only the socialist papers gave a calm analysis. The Sejm was dissolved, so no interpellation could be filed during the action; the later motions came from the Ukrainian Club.
+- **Unresolved:** a PPS resolution or a call for a committee — TBD — historical research required.
+- **Game use (1.53):** the event „Pacyfikacja”, X 1930: condemn the methods (the historical line of „Robotnik”), promise a committee in the next Sejm, or keep silent.
+
+### Source entry PL-DEPRESSION-1929-30
+
+- **Category / period:** the first signs of the Great Depression in Poland.
+- **Sources (accessed 29 November and 3 December 2026):** Z. Klimiuk, *Historia i Polityka* (2022), [PDF](https://apcz.umk.pl/HiP/article/download/40566/33507/99627); P. Samuś (above); Muzeum Historii Polski, [dzieje.pl node 23030](https://dzieje.pl/node/23030); U. Zagóra-Jonszta, *Optimum* 2021 nr 1, [PDF](https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/10508/1/Optimum_1_2021_U_Zagora_Jonszta_Wielki_kryzys_gospodarczy.pdf).
+- **Historical fact (high):** production in Poland began to fall in June 1929 and prices from August 1929; the crisis lasted until 1935. On 22 III 1930 there were 297,440 registered unemployed; in IV 1930 the minister of agriculture called the farm crisis the key problem. Industrial production fell to 82 in 1930 (1929 = 100). How the Polish press reported the crash of New York — TBD — historical research required.
+- **Game use (1.53):** news in XI 1929 and III 1930, and from I 1930 a scenario shock that lowers growth and hurts farming: the economy turns to a decline, not yet a crisis (decision G9A).
 
 ### Source entry PL-KPRP-GOALS-1923
 

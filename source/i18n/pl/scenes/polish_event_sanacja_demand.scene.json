@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_sanacja_demand.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Piłsudski Demands Obedience": "title: Piłsudski żąda posłuszeństwa",
+  "subtitle: The price of our place beside the cabinet.": "subtitle: Cena naszego miejsca przy rządzie.",
+  "= Piłsudski demands obedience": "= Piłsudski żąda posłuszeństwa",
+  "[+ pl_c2_dm_intro +]": "[+ pl_c2_dm_intro +]",
+  "title: Give way": "title: Ustępujemy",
+  "subtitle: The relation with Piłsudski improves and the Piłsudczycy are pleased, but the Centre and the Left are displeased and our credibility falls. After the second concession Piłsudski offers us his list.": "subtitle: Relacja z Piłsudskim się poprawia, a Piłsudczycy są zadowoleni, ale Centrum i Lewica są niezadowolone, a nasza wiarygodność spada. Po drugim ustępstwie Piłsudski zaproponuje nam miejsca na swojej liście.",
+  "title: Refuse and show our strength": "title: Odmawiamy i pokazujemy siłę",
+  "subtitle: We lean on the unions, the Milicja and the other parties. When Piłsudski needs our votes he gives way; otherwise he may push us into opposition.": "subtitle: Opieramy się na związkach, Milicji i innych partiach. Gdy Piłsudski potrzebuje naszych głosów, ustąpi; w przeciwnym razie może zepchnąć nas do opozycji.",
+  "title: Leave and go into opposition": "title: Odchodzimy do opozycji",
+  "subtitle: Our credibility grows and the Left is pleased, but the relation with Piłsudski worsens and the Piłsudczycy are angry.": "subtitle: Rośnie nasza wiarygodność i Lewica jest zadowolona, ale relacja z Piłsudskim się psuje, a Piłsudczycy są oburzeni.",
+  "[+ pl_c2_dm_result +]": "[+ pl_c2_dm_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

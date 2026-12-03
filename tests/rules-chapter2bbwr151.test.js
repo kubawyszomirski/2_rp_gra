@@ -76,12 +76,13 @@ test('BBWR 1.51 (D1B, D2A): founded when the lists open, a party of its own with
   assert.deepEqual(PolishRules.validateState(S), []);
 });
 
-test('Wybory 1928 (D5A, D6A, D8A): BBWR wins about a quarter with the abuses, the cabinet of the camp stays, Daszyński may become Marshal, then the pause', () => {
+test('Wybory 1928 (D5A, D6A, D8A): BBWR wins about a quarter with the abuses, the cabinet of the camp stays, Daszyński may become Marshal, until October 1929', () => {
   const engine = enterS(PRO);
   const Q = engine.state.qualities, S = Q.S;
   const cabinet = S.cabinet.id;
-  play(engine, PRO);
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.pause');
+  // Z — 1.53: no pause in October 1929; the run stops where the third stage begins.
+  play(engine, PRO, q => q.time >= T(1929, 10));
+  assert.equal(Q.time, T(1929, 10));
   const r = Q.sejm_results[Q.sejm_results.length - 1];
   assert.equal(r.ballot_date, '1928-02-19');
   assert.ok(r.party_votes.bbwr > 20 && r.party_votes.bbwr < 27, 'BBWR votes ' + r.party_votes.bbwr);
@@ -100,6 +101,12 @@ test('Listy z obozem (D3A): a joint list when PPS is strong and the camp weak; t
   assert.equal(PolishGovernment.listWindow(Q).open, true);
   // A subordinated PPS: the camp can do without it, the relation is warm.
   S.actors.relations.pilsudski = 90;
+  assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
+  assert.equal(PolishSecurity.campListStatus(Q, 'bbwr_list').available, true);
+  // Z — 1.53 (the user's note to G8): a camp that values PPS (a relation of at least 70) offers the joint list as well, a cooler one only
+  // the list of BBWR.
+  assert.equal(PolishSecurity.campListStatus(Q, 'camp_joint').available, true);
+  S.actors.relations.pilsudski = 60;
   assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
   assert.equal(PolishSecurity.campListStatus(Q, 'camp_joint').available, false);
   assert.equal(PolishSecurity.campListStatus(Q, 'bbwr_list').available, true);

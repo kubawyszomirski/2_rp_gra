@@ -13,6 +13,8 @@ if (Q.polish_election_system && Q.sejm_election_due &&
     };
     Q.in_election = 1;
 }
+// Z — 1.53: an election of chapter II has its own introduction (the election of 1928 no longer says that it ends chapter I).
+Q.pl_c2_election_intro = typeof PolishSecurity !== 'undefined' && PolishSecurity.electionIntro ? PolishSecurity.electionIntro(Q) : '';
 !}
 go-to: results if sejm_forming_government; main if not sejm_election_in_progress
 
@@ -20,7 +22,9 @@ go-to: results if sejm_forming_government; main if not sejm_election_in_progress
 
 [? if not sejm_first_election_completed : The day of the Sejm election, 5 November 1922, has come: the votes will fill **444 seats**, a majority needs **223 MPs**, and the same result sets the 111-seat Senate. The National Democrats and the Christian Democrats stand together as the list of the Christian Union of National Unity. ?]
 
-[? if sejm_first_election_completed : The five-year term of the Sejm elected in 1922 has ended, and the election is held on Sunday 19 February 1928 under the same law, every list standing on its own. This election ends the first chapter: the balance of the chapter follows the result, before a new government is formed. ?]
+[? if sejm_first_election_completed and not pl_c2_election_intro : The five-year term of the Sejm elected in 1922 has ended, and the election is held on Sunday 19 February 1928 under the same law, every list standing on its own. This election ends the first chapter: the balance of the chapter follows the result, before a new government is formed. ?]
+
+[? if pl_c2_election_intro : [+ pl_c2_election_intro +] ?]
 
 - @calculate: Count the votes.
 
@@ -132,11 +136,15 @@ if (Q.sejm_pending && Q.sejm_pending.phase === 'results' && Q.S.chapter.status =
     Q.sejm_pending.phase = 'complete';
     Q.in_election = 0;
 }
+// Z — 1.53: the election after the dissolution of 1930 ends chapter II.
+Q.pl_chapter_two_end = PolishRules.chapterNumber(Q.S) === 2 ? 1 : 0;
 !}
 
 = The chapter ends
 
-The new Sejm has been elected. The first chapter ends here, before a new government is formed.
+[? if not pl_chapter_two_end : The new Sejm has been elected. The first chapter ends here, before a new government is formed. ?]
+
+[? if pl_chapter_two_end : The new Sejm has been elected. The second chapter ends here. ?]
 
 - @polish_chapter_report: Read the chapter report.
 

@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_pacification.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Pacification": "title: Pacyfikacja",
+  "subtitle: The army and the police in the Ukrainian villages.": "subtitle: Wojsko i policja w ukraińskich wsiach.",
+  "= The pacification": "= Pacyfikacja",
+  "After a wave of arson and sabotage by Ukrainian nationalists, the army and the police are punishing whole villages in Eastern Galicia: they beat the peasants and destroy Ukrainian reading rooms and cooperatives. The Sejm is dissolved, so PPS can speak only through its press and its people.": "Po fali podpaleń i sabotaży ukraińskich nacjonalistów wojsko i policja karzą całe wsie w Małopolsce Wschodniej: biją chłopów, niszczą ukraińskie czytelnie i spółdzielnie. Sejm jest rozwiązany, więc PPS może mówić tylko przez swoją prasę i swoich ludzi.",
+  "title: Condemn the methods": "title: Potępiamy te metody",
+  "subtitle: The Ukrainians and the other Slavic minorities trust us more, but the relation with Piłsudski worsens and the Piłsudczycy are displeased.": "subtitle: Ukraińcy i inne mniejszości słowiańskie bardziej nam ufają, ale relacja z Piłsudskim się psuje, a Piłsudczycy są niezadowoleni.",
+  "title: Promise a committee in the next Sejm": "title: Zapowiadamy komisję w nowym Sejmie",
+  "subtitle: A milder answer: the minorities trust us a little more, and the relation with Piłsudski falls only a little.": "subtitle: To łagodniejsza odpowiedź: mniejszości ufają nam trochę bardziej, a relacja z Piłsudskim spada tylko trochę.",
+  "title: Keep silent": "title: Milczymy",
+  "subtitle: Nothing changes with Piłsudski, but the minorities turn away from us and the Left is displeased.": "subtitle: W relacji z Piłsudskim nic się nie zmienia, ale mniejszości odwracają się od nas, a Lewica jest niezadowolona.",
+  "[+ pl_c2_pc_result +]": "[+ pl_c2_pc_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

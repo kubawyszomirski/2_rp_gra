@@ -64,16 +64,17 @@ const PRO = ['support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abst
 const OPPOSITION = ['opposition', 'own', 'right', 'reject', 'condemn', 'counter', 'expel', 'hromada', 'refuse', 'alone', 'daszynski_c2', 'fascism', 'tribunal', 'left'];
 const STANCE_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs'];
 
-test('Etap 2 (1.52): May Day once in April 1928, the International in August, the abuses in February 1929, the colonels in April, then the pause of October 1929', () => {
+test('Etap 2 (1.52): May Day once in April 1928, the International in August, the abuses in February 1929, the colonels in April, until October 1929', () => {
   const engine = enterS(PRO);
   const Q = engine.state.qualities, S = Q.S;
-  const met = play(engine, PRO, STANCE_CARDS);
+  // Z — 1.53: no pause; the run stops where the third stage begins.
+  const met = play(engine, PRO, STANCE_CARDS, q => q.time >= T(1929, 10));
   const at = id => met.filter(m => m[1] === id).map(m => m[0]);
   assert.deepEqual(at('polish_event_mayday'), ['1928-04'], 'once in chapter II (E2)');
   assert.deepEqual(at('polish_event_lsi_congress'), ['1928-08']);
   assert.deepEqual(at('polish_event_sanacja_abuses'), ['1929-02']);
   assert.deepEqual(at('polish_event_colonels'), ['1929-04']);
-  assert.deepEqual([engine.state.sceneId, Q.time], ['polish_chapter_two.pause', T(1929, 10)]);
+  assert.equal(Q.time, T(1929, 10));
   assert.equal(S.cabinet.pm_name, 'Kazimierz Świtalski');
   assert.deepEqual(PolishRules.validateState(S), []);
 });
@@ -81,7 +82,7 @@ test('Etap 2 (1.52): May Day once in April 1928, the International in August, th
 test('Rozłam (E1A): angering the Piłsudczycy in opposition opens their demand to back the cabinet of the camp; those who leave form the club of PPS – dawna Frakcja Rewolucyjna behind the cabinet', () => {
   const engine = enterS(OPPOSITION);
   const Q = engine.state.qualities, S = Q.S;
-  const met = play(engine, OPPOSITION, ['polish_party_centrolew'].concat(STANCE_CARDS));
+  const met = play(engine, OPPOSITION, ['polish_party_centrolew'].concat(STANCE_CARDS), q => q.time >= T(1929, 10));
   assert.ok(met.some(m => m[1] === 'polish_event_faction_split'), 'the split comes from the mechanics');
   const dfr = S.parliament.clubs.find(c => c.id === 'pps_dfr');
   assert.ok(dfr && dfr.seats > 0, 'the club of the former Revolutionary Faction');

@@ -1,0 +1,53 @@
+title: The Arrests
+subtitle: The camp of Piłsudski strikes at the opposition.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.brestDue(Q) !}
+on-arrival: {!
+// Z — 1.53 (decisions G5A and G6A of 3 XII 2026): after the dissolution the camp arrests the leaders of the opposition, and PPS answers
+// (PolishSecurity.brestChoose; PL-BREST-1930).
+PolishSecurity.brestView(Q);
+!}
+
+= The arrests
+
+In one night the police have arrested the leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. Hundreds of party workers are in prison, the issues of "Robotnik" are seized and the party funds run low.
+
+- @protest
+- @strike
+- @armed
+
+@protest
+title: Protest and go on with the campaign
+subtitle: We keep to the legal path. Our credibility grows, but the Left would like a stronger answer.
+on-arrival: {!
+PolishSecurity.brestChoose(Q, 'protest');
+!}
+go-to: result
+
+@strike
+title: Call a general strike
+subtitle: With ready unions the camp may give way and free the prisoners; a failed strike costs the unions members and trust.
+on-arrival: {!
+PolishSecurity.brestChoose(Q, 'strike');
+!}
+go-to: result
+
+@armed
+title: Resist with arms
+subtitle: Only with a strong Milicja and the partners of the Centrolew, and success is rare. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
+choose-if: {! return PolishSecurity.brestStatus(Q, 'armed').available !}
+unavailable-subtitle: [+ pl_c2_br_armed_why +]
+on-arrival: {!
+PolishSecurity.brestChoose(Q, 'armed');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The arrests
+
+[+ pl_c2_br_result +]
+
+- @root: Continue.

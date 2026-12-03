@@ -859,9 +859,36 @@
 
   // Once recorded, the trigger and the report never change (19.1); a second call returns the same. A coup resolved
   // before the vote is the boundary of the chapter (stage 7d); the election record stays in the report.
+  // Z — 1.53 (decisions G7A and G11A of 3 XII 2026): chapter II on the path S ends with the election after the dissolution of the Sejm, once
+  // its result is certified, or on 1 I 1931 when the Sejm was not dissolved; a dissolution late in 1930 waits for its election.
+  const CHAPTER_TWO_END = rules.timeOf(1931, 1);
+  const resultTime = r => rules.timeOf(Number(r.year), Number(r.month));
+  function chapterTwoEndReason(Q) {
+    const S = Q.S, record = S.chapter_two;
+    if (!record || record.path !== 'S' || S.chapter.status !== 'active') return null;
+    const d = record.dissolution, latest = latestElection(Q);
+    const after = d && latest && resultTime(latest) >= d.t && latest.status === 'certified' ? latest : null;
+    if (after) return 'chapter_two_election';
+    if (Q.time >= CHAPTER_TWO_END && !Q.sejm_election_in_progress && !d) return 'end_of_1930';
+    return null;
+  }
+  function endChapterTwoIfDue(Q) {
+    const S = Q.S;
+    if (S.chapter.status === 'ended') return S.chapter;
+    const reason = chapterTwoEndReason(Q);
+    if (!reason) return null;
+    const latest = latestElection(Q), byDate = reason === 'end_of_1930';
+    S.chapter.status = 'ended';
+    S.chapter.reason = reason;
+    S.chapter.trigger_id = byDate ? 'end_of_1930' : latest.id;
+    S.chapter.report = buildReport(Q, latest, null, byDate);
+    return S.chapter;
+  }
+
   function endChapterIfDue(Q) {
     const S = Q.S;
-    // Z — 1.50: these ends belong to chapter I; chapter II has its own end (1.53).
+    // Z — 1.50: these ends belong to chapter I; Z — 1.53: chapter II has its own end.
+    if (rules.chapterNumber(S) === 2) return endChapterTwoIfDue(Q);
     if (rules.chapterNumber(S) !== 1) return null;
     if (S.chapter.status === 'ended') return S.chapter;
     if (!chapterEnds(Q)) return null;
@@ -896,6 +923,8 @@
     'Government formation after the 1928 election belongs to the continuation.': 'Utworzenie rządu po wyborach 1928 roku należy do kontynuacji.',
     'Chapter II follows without a coup: the role of Piłsudski and the next election belong to it.':
       'Rozdział II następuje bez zamachu: należą do niego rola Piłsudskiego i następne wybory.',
+    'Chapter III follows: the Sejm elected in 1928 ends its term in it.': 'Następuje rozdział III: w nim kończy kadencję Sejm wybrany w 1928 roku.',
+    'Chapter III follows: the new Sejm and the crisis belong to it.': 'Następuje rozdział III: należą do niego nowy Sejm i kryzys.',
   });
   rules.registerStoredText(text => REPORT_TEXTS_PL[text]);
 
@@ -967,22 +996,27 @@
   // A deep copy of what exists now (19.2). Areas that later stages add are listed, not invented.
   function buildReport(Q, latest, coup, byDate) {
     const S = Q.S;
-    const first = Q.sejm_results[0];
+    // Z — 1.53 (G11A): the report of chapter II compares the Sejm with the first election of chapter II (1928), not with 1922.
+    const two = rules.chapterNumber(S) === 2;
+    const started = two && S.chapter_two && typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : null;
+    const first = two ? (Q.sejm_results.filter(r => resultTime(r) >= started)[0] || Q.sejm_results[0]) : Q.sejm_results[0];
     const presidency = Q.polish_presidency || {};
+    const dateEnd = two ? 'end_of_1930' : 'end_of_1926';
     // Z — 1.49: a state without any election (a test fixture past 1926) still gets its report.
     const electionPoint = latest ? {type: 'election', date: latest.ballot_date, sequence_after_opening: latest.sequence_after_opening,
       legal_basis: copy(latest.legal_basis), party_seats: copy(latest.party_seats), party_votes: copy(latest.party_votes),
       previous_election_id: first && first.id !== latest.id ? first.id : null,
       previous_party_seats: first && first.id !== latest.id ? copy(first.party_seats) : null} : null;
+    if (two && electionPoint && first && first.id !== latest.id) electionPoint.previous_year = Number(first.year);
     const lastSeats = latest ? latest.party_seats : {}, lastVotes = latest ? latest.party_votes : {};
     // Z — 1.49: the end of 1926 without a coup is a turning point of its own; the last election stays in the report, as after a coup.
-    const datePoint = {type: 'end_of_1926', date: monthIso(Q.time - 1)};
-    return {
-      report_id: 'report_' + (coup ? coup.attempt_id : byDate ? 'end_of_1926' : latest.id),
+    const datePoint = {type: dateEnd, date: monthIso(Q.time - 1)};
+    const report = {
+      report_id: 'report_' + (coup ? coup.attempt_id : byDate ? dateEnd : latest.id),
       schema_version: S.meta.schema_version, balance_id: S.meta.balance_id, scenario_id: S.meta.scenario_id,
-      trigger_id: coup ? coup.attempt_id : byDate ? 'end_of_1926' : latest.id, time: Q.time,
+      trigger_id: coup ? coup.attempt_id : byDate ? dateEnd : latest.id, time: Q.time,
       date: coup ? monthIso(coup.attempt.declared_at) : byDate ? datePoint.date : latest.ballot_date,
-      reason: coup ? 'coup' : byDate ? 'end_of_1926' : 'next_legal_election',
+      reason: coup ? 'coup' : byDate ? dateEnd : two ? 'chapter_two_election' : 'next_legal_election',
       state: {
         turning_point: coup ? coupTurningPoint(coup) : byDate ? datePoint : electionPoint,
         // A coup before the vote, or the end of 1926, leaves the last election in the report (19.1).
@@ -1058,10 +1092,20 @@
         'The dated inputs of the Normal scenario use historical dates: the dispute of the Naczelnik with the cabinet (VI 1922), the funeral of the assassin ' +
           '(II 1923), the military case from Piłsudski’s resignation of 2 VII 1923 and the officers’ demonstration (from XI 1925); what follows them depends on the game.'],
       not_modelled: NOT_MODELLED.slice(),
-      continuation_requirements: coup ? copy((coup.attempt && coup.attempt.continuation_requirements) || []) : byDate ?
+      continuation_requirements: two ? [byDate ? 'Chapter III follows: the Sejm elected in 1928 ends its term in it.' :
+        'Chapter III follows: the new Sejm and the crisis belong to it.'] : coup ? copy((coup.attempt && coup.attempt.continuation_requirements) || []) : byDate ?
         ['Chapter II follows without a coup: the role of Piłsudski and the next election belong to it.'] :
         ['Government formation after the 1928 election belongs to the continuation.'],
     };
+    // Z — 1.53: the report of chapter II carries its number, the record of the path and the seats of PPS at the first election of the chapter.
+    if (two) {
+      report.chapter = 2;
+      report.state.pps.seats_previous = first && first.party_seats ? first.party_seats.pps || 0 : null;
+      report.state.pps.previous_year = first ? Number(first.year) : null;
+      report.state.chapter_two = copy({path: S.chapter_two.path, precedents: S.chapter_two.precedents || [], events: S.chapter_two.events || {},
+        centrolew: S.chapter_two.centrolew || null, dissolution: S.chapter_two.dissolution || null, subordinated: S.chapter_two.subordinated || null});
+    }
+    return report;
   }
 
   // ---- Routing of the mandatory sequences (4.5 order, kept outside the queue until stage 7) -------

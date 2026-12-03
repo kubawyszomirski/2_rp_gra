@@ -7,7 +7,11 @@
   "The rest of the second chapter is in preparation. You can read the balance of the first chapter again, look at the state of the country and the Library, or save the game.": "Dalsza część drugiego rozdziału jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans pierwszego rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
   "- @polish_chapter_report: The balance of the first chapter.": "- @polish_chapter_report: Bilans pierwszego rozdziału.",
   "= October 1929": "= Październik 1929",
-  "The conflict of the camp of Piłsudski with the Sejm is coming to a head. The rest of the second chapter is in preparation; you can look at the state of the country and the Library, or save the game.": "Spór obozu Piłsudskiego z Sejmem dochodzi do szczytu. Dalsza część drugiego rozdziału jest w przygotowaniu; możesz przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
-  "- @pause: Read again.": "- @pause: Przeczytaj jeszcze raz."
+  "The conflict of the camp of Piłsudski with the Sejm is coming to a head. The second chapter goes on until the next election.": "Spór obozu Piłsudskiego z Sejmem dochodzi do szczytu. Drugi rozdział trwa do najbliższych wyborów.",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Chapter III": "title: Rozdział III",
+  "= Chapter III": "= Rozdział III",
+  "The third chapter is in preparation. You can read the balance of the second chapter again, look at the state of the country and the Library, or save the game.": "Trzeci rozdział jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans drugiego rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
+  "- @polish_chapter_report: The balance of the second chapter.": "- @polish_chapter_report: Bilans drugiego rozdziału."
  }
 }

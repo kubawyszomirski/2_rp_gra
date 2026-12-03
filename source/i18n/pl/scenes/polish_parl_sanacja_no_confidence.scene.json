@@ -1,0 +1,15 @@
+{
+ "source": "scenes/polish_parl_sanacja_no_confidence.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Vote of No Confidence": "title: Wotum nieufności",
+  "subtitle: While PPS is in opposition to the cabinet of the camp of Piłsudski: at most twice.": "subtitle: Gdy PPS jest w opozycji do rządu obozu Piłsudskiego; najwyżej dwa razy.",
+  "= A vote of no confidence": "= Wotum nieufności",
+  "[+ pl_c2_nc_intro +]": "[+ pl_c2_nc_intro +]",
+  "title: Move a vote of no confidence": "title: Zgłoś wniosek o wotum nieufności",
+  "subtitle: Cost: 0 resources. When the opposition has a majority the cabinet falls and the Sejm gains authority, but the relation with Piłsudski worsens, and each cabinet overthrown brings the dissolution of the Sejm closer.": "subtitle: Koszt: 0 jednostek środków. Gdy opozycja ma większość, rząd upada, a autorytet Sejmu rośnie, ale relacja z Piłsudskim się psuje, a każdy obalony rząd przybliża rozwiązanie Sejmu.",
+  "title: Do nothing now": "title: Nic nie robimy",
+  "[+ pl_c2_nc_result +]": "[+ pl_c2_nc_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

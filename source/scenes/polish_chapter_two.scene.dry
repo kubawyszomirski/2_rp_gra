@@ -9,9 +9,10 @@ on-arrival: {!
 // is played month by month until the Sejm ends its term in November 1927 (the pause).
 // Z — 1.51 (decision D8A): the pause comes after the election of 1928 and the Marshal of the new Sejm.
 // Z — 1.52 (decision E8): the pause comes in October 1929, before the third stage.
+// Z — 1.53 (decision G11A): no pause; after the balance of chapter II comes the page of chapter III in preparation.
 Q.pl_c2_next = typeof PolishSecurity === 'undefined' || !Q.S ? 'wait' : PolishSecurity.chapterTwoNext(Q);
 !}
-go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; wait if pl_c2_next = "wait"
+go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; three if pl_c2_next = "three"; wait if pl_c2_next = "wait"
 
 @wait
 title: Chapter II
@@ -29,6 +30,16 @@ new-page: true
 
 = October 1929
 
-The conflict of the camp of Piłsudski with the Sejm is coming to a head. The rest of the second chapter is in preparation; you can look at the state of the country and the Library, or save the game.
+The conflict of the camp of Piłsudski with the Sejm is coming to a head. The second chapter goes on until the next election.
 
-- @pause: Read again.
+- @root: Continue.
+
+@three
+title: Chapter III
+new-page: true
+
+= Chapter III
+
+The third chapter is in preparation. You can read the balance of the second chapter again, look at the state of the country and the Library, or save the game.
+
+- @polish_chapter_report: The balance of the second chapter.

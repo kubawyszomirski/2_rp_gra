@@ -1,0 +1,51 @@
+title: Piłsudski Demands Obedience
+subtitle: The price of our place beside the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.demandDue(Q) !}
+on-arrival: {!
+// Z — 1.53 (decision G2A of 3 XII 2026): about every six months Piłsudski demands obedience from a PPS that sits in his cabinet or backs it
+// (PolishSecurity.demandChoose).
+PolishSecurity.demandView(Q);
+!}
+
+= Piłsudski demands obedience
+
+[+ pl_c2_dm_intro +]
+
+- @yield
+- @resist
+- @leave
+
+@yield
+title: Give way
+subtitle: The relation with Piłsudski improves and the Piłsudczycy are pleased, but the Centre and the Left are displeased and our credibility falls. After the second concession Piłsudski offers us his list.
+on-arrival: {!
+PolishSecurity.demandChoose(Q, 'yield');
+!}
+go-to: result
+
+@resist
+title: Refuse and show our strength
+subtitle: We lean on the unions, the Milicja and the other parties. When Piłsudski needs our votes he gives way; otherwise he may push us into opposition.
+on-arrival: {!
+PolishSecurity.demandChoose(Q, 'resist');
+!}
+go-to: result
+
+@leave
+title: Leave and go into opposition
+subtitle: Our credibility grows and the Left is pleased, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
+on-arrival: {!
+PolishSecurity.demandChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski demands obedience
+
+[+ pl_c2_dm_result +]
+
+- @root: Continue.

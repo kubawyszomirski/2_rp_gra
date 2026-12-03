@@ -1,0 +1,45 @@
+title: A Vote of No Confidence
+subtitle: While PPS is in opposition to the cabinet of the camp of Piłsudski: at most twice.
+new-page: true
+is-card: true
+tags: parliament_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.noConfidenceAvailable(Q) !}
+on-arrival: {!
+// Card parliament.sanacja_no_confidence (Z — 1.53, decision G3A of 3 XII 2026): the month's action; the cabinet falls when the opposition
+// has a majority, and Piłsudski appoints the next one (PolishSecurity.noConfidenceChoose; PL-SWITALSKI-FALL-1929).
+PolishSecurity.noConfidenceView(Q);
+!}
+
+= A vote of no confidence
+
+[+ pl_c2_nc_intro +]
+
+- @motion
+- @nothing
+- @easy_discard
+
+@motion
+title: Move a vote of no confidence
+subtitle: Cost: 0 resources. When the opposition has a majority the cabinet falls and the Sejm gains authority, but the relation with Piłsudski worsens, and each cabinet overthrown brings the dissolution of the Sejm closer.
+choose-if: {! return PolishSecurity.noConfidenceAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
+on-arrival: {!
+PolishRules.commitMainAction(Q, 'parliament.sanacja_no_confidence', {cabinet: Q.S.cabinet.id, resource_cost: {R: 0}});
+PolishSecurity.noConfidenceChoose(Q);
+!}
+go-to: result
+
+@nothing
+title: Do nothing now
+on-arrival: {!
+PolishRules.skipCard(Q);
+!}
+go-to: root
+
+@result
+new-page: true
+
+= A vote of no confidence
+
+[+ pl_c2_nc_result +]
+
+- @root: Continue.

@@ -64,12 +64,13 @@ function enterS(prefer) {
   return engine;
 }
 
-test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to the pause of October 1929 the cards of the first stage come at their months', () => {
+test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to October 1929 the cards of the first stage come at their months', () => {
   const engine = enterS(['support', 'pilsudski', 'sanacja']);
   const Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([S.chapter.number, S.chapter.status, S.chapter_two.started_at, S.chapter_one.reason], [2, 'active', T(1926, 5), 'coup']);
   assert.equal(S.cabinet.sanacja, true);
-  const met = play(engine, ['dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour']);
+  // Z — 1.53: no pause in October 1929; the run stops where the third stage begins.
+  const met = play(engine, ['dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour'], q => q.time >= T(1929, 10));
   const at = id => met.filter(m => m[1] === id).map(m => m[0]);
   assert.deepEqual(at('polish_event_sanacja_amendment'), ['1926-07']);
   assert.deepEqual(at('polish_event_sanacja_confidence'), ['1926-09']);
@@ -78,8 +79,7 @@ test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to the pause of
   assert.deepEqual(at('polish_event_hromada'), ['1927-01']);
   assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05', '1927-11', '1928-05', '1928-11', '1929-05'], 'about every six months');
   assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01', '1928-01', '1929-01'], 'once a year');
-  // Z — 1.52 (E8): the pause comes in October 1929, after the election of February 1928, the Marshal and the second stage.
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.pause');
+  // Z — 1.52 (E8): the second stage ends in October 1929, after the election of February 1928 and the Marshal.
   assert.equal(Q.time, T(1929, 10));
   assert.ok(Q.parties.includes('bbwr') && S.parliament.clubs.some(c => c.id === 'bbwr' && c.seats > 0), 'BBWR was founded and won seats');
   assert.ok(S.parliament.speaker, 'the new Sejm has its Marshal');
@@ -92,7 +92,8 @@ test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to the pause of
   assert.deepEqual(PolishRules.validateState(S), []);
   const restored = dendry.saveAndRestore(engine);
   restored.goToScene('main');
-  assert.equal(restored.state.sceneId, 'polish_chapter_two.pause', 'the pause holds after a save');
+  assert.notEqual(restored.state.sceneId, 'polish_incompatible_save', 'the game goes on after a save');
+  assert.deepEqual(PolishRules.validateState(restored.state.qualities.S), []);
 });
 
 test('Rozdział II 1.50: the mechanisms of chapter I are closed — the cuts, the amendment of June 1926, the army mood, the old cards of the relation to the cabinet and the end of chapter I', () => {

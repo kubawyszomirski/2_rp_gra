@@ -138,6 +138,14 @@
     polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
     polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
     polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),
+    // Z — 1.53: the events of the third stage of the path S; the demand of Piłsudski may come three times. The arrests and the congress come
+    // before the lists of the same month.
+    polish_event_sejm_sabres: Object.freeze({definition_id: 'sanacja.sejm_pressure', category: 5}),
+    polish_event_sanacja_demand: Object.freeze({definition_id: 'sanacja.demand', category: 5, keyed_by: 'politics'}),
+    polish_event_brest: Object.freeze({definition_id: 'sanacja.arrests', category: 4, keyed_by: 'politics'}),
+    polish_event_centrolew_congress: Object.freeze({definition_id: 'chapter_two.centrolew_congress', category: 4}),
+    polish_event_robotnik: Object.freeze({definition_id: 'sanacja.robotnik_confiscations', category: 6}),
+    polish_event_pacification: Object.freeze({definition_id: 'chapter_two.pacification', category: 6}),
   });
 
   const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&
