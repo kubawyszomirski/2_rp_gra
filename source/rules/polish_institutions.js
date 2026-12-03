@@ -434,9 +434,11 @@
     marszalek_senior: 'the senior member (marszałek senior)',
     jozef_pilsudski: 'Józef Piłsudski',
     kazimierz_bartel: 'Kazimierz Bartel',
+    // Z — 1.54: a generic candidate, not a person — on the path L the right stands against Rataj backed by PPS (P).
+    zln_candidate: 'the candidate of the National Democrats',
   });
   // Names are stored in the records of S as written above (decision 5A); the displays translate the one English name.
-  const PEOPLE_PL = Object.freeze({'the senior member (marszałek senior)': 'marszałek senior'});
+  const PEOPLE_PL = Object.freeze({'the senior member (marszałek senior)': 'marszałek senior', 'the candidate of the National Democrats': 'kandydat endecji'});
   const personNameText = name => L(name, PEOPLE_PL[name] || name);
 
   function candidate(id, party) {
@@ -468,6 +470,20 @@
     // Z — 1.51 (the user's table): the Marshal of the Sejm elected in chapter II — Daszyński of PPS, Bartel of BBWR or Rataj of PSL Piast.
     // BBWR votes for Bartel; the left, PSL Wyzwolenie and the minorities for the candidate of the left; PSL Piast and the Christian Democrats
     // for Rataj or Daszyński; ZLN abstains between Daszyński and Bartel (P; PL-ELECTION-1928: Daszyński 206 to Bartel 141).
+    // Z — 1.54 (decision 7A of 3 XII 2026): on the path L there is no BBWR — Daszyński of PPS stands against Rataj, the Marshal of the outgoing
+    // Sejm, backed by the centre and the right; or PPS backs the re-election of Rataj and only the National Democrats stand against him (P).
+    if (kind === 'speaker' && ctx.chapter_two && ctx.path === 'L') {
+      const own = decision === 'rataj';
+      const rival = own ? candidate('zln_candidate', 'zln') : candidate('ignacy_daszynski', 'pps');
+      const left = own ? ['maciej_rataj'] : ['ignacy_daszynski'];
+      return {
+        id: OFFICE_PROFILE_ID + ':speaker_1928_legal', office: 'speaker', chamber: 'sejm', procedure: 'top_two_runoff',
+        quorum: 148, candidates: [candidate('maciej_rataj', 'psl_piast'), rival],
+        preferences: {pps: left, kpp: [], psl_wyzwolenie: left, minorities_bloc: left, psl_piast: ['maciej_rataj'], pschd: ['maciej_rataj'],
+          npr: ['maciej_rataj'], zln: own ? ['zln_candidate'] : ['maciej_rataj'], other: ['maciej_rataj']},
+        acting_holder: {id: 'marszalek_senior', name: PEOPLE.marszalek_senior},
+      };
+    }
     if (kind === 'speaker' && ctx.chapter_two) {
       const left = decision === 'rataj' ? 'maciej_rataj' : 'ignacy_daszynski';
       const candidates = decision === 'bartel' ? [candidate('kazimierz_bartel', 'bbwr'), candidate('maciej_rataj', 'psl_piast')] :
@@ -762,7 +778,7 @@
       run.commitment = {id: run.id + ':rataj_package', kind: 'speaker_package', partner: 'psl_piast',
         terms: ['defend_standing_orders', 'pps_committee_participation'], agreement_created: false};
     }
-    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo});
+    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo, path: chapterTwo && S.chapter_two ? S.chapter_two.path : null});
     const result = resolveOfficeElection(S, run.id, profile, electorate(S, 'sejm'));
     Object.assign(run, {office: result.office, chamber: result.chamber, profile_id: result.profile_id,
       procedure: result.procedure, eligible: result.eligible,
@@ -1120,6 +1136,8 @@
     // and the rest of the chapter come in 1.51.
     // Z — 1.51: the pause comes after the election of 1928 and the Marshal (PolishSecurity.chapterTwoPauseDue).
     if (rules.chapterNumber(Q.S) === 2 && globalThis.PolishSecurity && globalThis.PolishSecurity.chapterTwoPauseDue(Q)) return 'chapter_two_pause';
+    // Z — 1.54: the path L pauses after the election of 1928 and the new cabinet; the rest of the path comes in 1.55.
+    if (rules.chapterNumber(Q.S) === 2 && globalThis.PolishSecurity && globalThis.PolishSecurity.legalPauseDue(Q)) return 'chapter_two_wait';
     if (Q.sejm_election_in_progress) return 'sejm';
     if (Q.polish_presidential_in_progress) return 'presidency';
     if (speakerInProgress(Q.S)) return 'speaker';

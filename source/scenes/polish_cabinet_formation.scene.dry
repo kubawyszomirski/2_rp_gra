@@ -53,6 +53,7 @@ Choose what kind of cabinet we want and what PPS does in it. A majority in the S
 
 - @var_left_minority
 - @var_centre_left
+- @var_centre
 - @var_left_labour
 - @var_pps_majority
 - @var_broad_centre
@@ -84,6 +85,21 @@ choose-if: {! return PolishGovernment.variantStatus(Q, 'centre_left').available 
 unavailable-subtitle: [+ pl_cfg_centre_left_line +]
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'centre_left');
+var st = PolishGovernment.formationSteps(Q);
+Q.pl_form_need_premier = st.premier ? 1 : 0;
+Q.pl_form_need_ports = st.portfolios ? 1 : 0;
+!}
+go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and not pl_form_need_premier; summary if not pl_form_need_premier and not pl_form_need_ports
+
+@var_centre
+title: We enter a cabinet of the centre
+subtitle: [+ pl_cfg_centre_line +]
+view-if: {! return PolishRules.chapterNumber(Q.S) > 1 !}
+choose-if: {! return PolishGovernment.variantStatus(Q, 'centre').available !}
+unavailable-subtitle: [+ pl_cfg_centre_line +]
+on-arrival: {!
+// Z — 1.54 (decision 8A): the cabinet of the centre, from chapter II.
+PolishGovernment.chooseVariant(Q, 'centre');
 var st = PolishGovernment.formationSteps(Q);
 Q.pl_form_need_premier = st.premier ? 1 : 0;
 Q.pl_form_need_ports = st.portfolios ? 1 : 0;

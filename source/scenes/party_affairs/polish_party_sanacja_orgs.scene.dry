@@ -21,7 +21,8 @@ The camp of Piłsudski builds its own organisations and invites our unions to wo
 @cooperate
 title: Work with the organisations of the camp
 subtitle: Our unions gain members (+2 in each branch) and the relation with Piłsudski improves (+3), but the Left is displeased (+4).
-choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
+unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
 PolishSecurity.sanacjaOrgsChoose(Q, 'cooperate');
 !}
@@ -30,7 +31,8 @@ go-to: result
 @labour
 title: Work with them only in matters of work
 subtitle: A cautious middle way; the relation with Piłsudski improves a little (+1).
-choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
+unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
 PolishSecurity.sanacjaOrgsChoose(Q, 'labour');
 !}
@@ -39,7 +41,8 @@ go-to: result
 @refuse
 title: Refuse to work with them
 subtitle: The relation with Piłsudski worsens (−3) and the dissent of the Piłsudczycy rises (+6).
-choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) !}
+choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
+unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
 PolishSecurity.sanacjaOrgsChoose(Q, 'refuse');
 !}

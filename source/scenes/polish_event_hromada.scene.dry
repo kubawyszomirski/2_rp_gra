@@ -5,19 +5,28 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.hromadaDue(Q) !}
 on-arrival: {!
 // Z — 1.50: the arrests of the Hromada, about I 1927 (PolishSecurity.hromadaChoose; PL-HROMADA-1927).
+// Z — 1.54 (decision 9A): also on the path L; when PPS holds the Ministry of the Interior, the decision is its minister's.
+PolishSecurity.hromadaView(Q);
 !}
 
 = The Hromada
 
-The police have arrested hundreds of members of the Belarusian Peasant and Workers' Hromada, its deputies among them, and the cabinet announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.
+[+ pl_c2_h_intro +]
 
 - @legality
 - @hromada
 - @silent
+- @l_legality
+- @l_hromada
+- @l_silent
+- @m_release
+- @m_courts
+- @m_dissolve
 
 @legality
 title: Defend the immunity and the law
 subtitle: The authority of the Sejm grows and the minorities are a little closer (+2), but the relation with Piłsudski worsens (−2).
+view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'legality');
 !}
@@ -26,6 +35,7 @@ go-to: result
 @hromada
 title: Defend the Hromada
 subtitle: The minorities (+5) and the communists (+3) are closer, but the relation with Piłsudski worsens (−4) and the Piłsudczycy are displeased (+4).
+view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'hromada');
 !}
@@ -34,8 +44,63 @@ go-to: result
 @silent
 title: Say nothing
 subtitle: The minorities turn away (−3) and the Left is displeased (+2).
+view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'silent');
+!}
+go-to: result
+
+@l_legality
+title: Defend the immunity and the law
+subtitle: The authority of the Sejm grows and the minorities are a little closer (+2), but the National Democrats take it badly (−2).
+view-if: pl_c2_h_path = "l"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'l_legality');
+!}
+go-to: result
+
+@l_hromada
+title: Defend the Hromada
+subtitle: The minorities (+5) and the communists (+3) are closer, but the National Democrats (−4) and the Christian Democrats (−2) take it badly, and the Centre is displeased (+2).
+view-if: pl_c2_h_path = "l"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'l_hromada');
+!}
+go-to: result
+
+@l_silent
+title: Say nothing
+subtitle: The minorities turn away (−3) and the Left is displeased (+2).
+view-if: pl_c2_h_path = "l"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'l_silent');
+!}
+go-to: result
+
+@m_release
+title: Set the deputies free
+subtitle: The minorities (+6) and the communists (+2) are closer, but our partners in the cabinet (−4) and the National Democrats (−4) are angry.
+view-if: pl_c2_h_path = "m"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'm_release');
+!}
+go-to: result
+
+@m_courts
+title: Leave the charges to the courts
+subtitle: The deputies are released and the courts judge the charges; the minorities are a little closer (+2) and the partners hardly mind (−1).
+view-if: pl_c2_h_path = "m"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'm_courts');
+!}
+go-to: result
+
+@m_dissolve
+title: Dissolve the Hromada
+subtitle: The partners in the cabinet are pleased (+3), but the minorities turn away (−6) and the Left of the party protests (+5).
+view-if: pl_c2_h_path = "m"
+on-arrival: {!
+PolishSecurity.hromadaChoose(Q, 'm_dissolve');
 !}
 go-to: result
 

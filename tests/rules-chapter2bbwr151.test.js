@@ -113,7 +113,7 @@ test('Listy z obozem (D3A): a joint list when PPS is strong and the camp weak; t
   const lewica = S.actors.pps.factions.lewica.dissent;
   PolishSecurity.campListChoose(Q, 'bbwr_list');
   assert.deepEqual([S.actors.pps.strategy.pils_influence, S.actors.pps.strategy.form_of_power, S.actors.pps.strategy.main_opponent],
-    ['support', 'stronger_presidency', 'communists'], 'the party gives up its left policy');
+    ['support', 'strong_presidency', 'communists'], 'the party gives up its left policy');
   assert.equal(S.actors.pps.factions.lewica.dissent, Math.min(99, lewica + 15));
   const alliance = S.parliament.alliances[S.parliament.alliances.length - 1];
   assert.deepEqual([alliance.members, alliance.name], [['bbwr', 'pps'], 'BBWR']);

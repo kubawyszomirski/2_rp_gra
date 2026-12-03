@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_chapter_two_legal.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Cabinet after the Coup": "title: Rząd po zamachu",
+  "= The cabinet after the coup": "= Rząd po zamachu",
+  "[+ pl_c2_lg_intro +] PPS must decide how it stands towards the cabinet that governs until the election.": "[+ pl_c2_lg_intro +] PPS musi zdecydować, jak odnosi się do rządu, który będzie rządził do wyborów.",
+  "title: Stay in the cabinet": "title: Zostań w rządzie",
+  "subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).": "subtitle: Koszt: 0 jednostek środków. PPS rządzi dalej z partnerami, którzy cenią naszą lojalność (+4); sprzeciw Piłsudczyków rośnie (+2), a Centrum spada (−2).",
+  "title: Call for a cabinet above parties": "title: Wezwij do rządu ponadpartyjnego",
+  "subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties under Aleksander Skrzyński governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).": "subtitle: Koszt: 0 jednostek środków. Ministrowie partyjni ustępują, a do wyborów rządzi ponadpartyjny rząd Aleksandra Skrzyńskiego, który PPS popiera z zewnątrz; partie, które nie poparły Piłsudskiego, to doceniają (+2).",
+  "title: Back the cabinet of Skrzyński from outside": "title: Poprzyj rząd Skrzyńskiego z zewnątrz",
+  "subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).": "subtitle: Koszt: 0 jednostek środków. PPS głosuje za rządem bez własnych ministrów; popierające go partie to doceniają (+2), a sprzeciw Piłsudczyków rośnie (+3).",
+  "title: Stay in opposition": "title: Pozostań w opozycji",
+  "subtitle: Cost: 0 resources. PPS takes no responsibility for the cabinet of Skrzyński, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).": "subtitle: Koszt: 0 jednostek środków. PPS nie bierze odpowiedzialności za rząd Skrzyńskiego, a popierające go partie przyjmują to źle (−3); sprzeciw Piłsudczyków spada (−3), a Centrum rośnie (+2).",
+  "[+ pl_c2_lg_result +]": "[+ pl_c2_lg_result +]",
+  "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
+ }
+}

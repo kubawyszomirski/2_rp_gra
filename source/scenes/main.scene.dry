@@ -1,7 +1,7 @@
 title: Next month
 is-hand: true
 call: polish_opening_state
-go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; polish_chapter_two.pause if pl_route = "chapter_two_pause"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"
+go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; polish_chapter_two.pause if pl_route = "chapter_two_pause"; polish_chapter_two.legal_pause if pl_route = "chapter_two_wait"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"
 on-arrival: {!
 // Save compatibility (technical reference 19.3, Z — 0.40): a save without the current
 // state schema stops here instead of continuing with old state.

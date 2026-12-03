@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_legal_amendment.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Amendment of the Constitution": "title: Nowela konstytucji",
+  "subtitle: The cabinet asks the Sejm for stronger powers of the President.": "subtitle: Rząd prosi Sejm o wzmocnienie władzy prezydenta.",
+  "= The amendment of the constitution": "= Nowela konstytucji",
+  "[+ pl_c2_la_intro +]": "[+ pl_c2_la_intro +]",
+  "title: [? if pl_c2_la_postulates = 1 : Vote for it with our postulates ?][? if pl_c2_la_postulates = 0 : Vote for the amendment ?]": "title: [? if pl_c2_la_postulates = 1 : Głosuj za nią z naszymi postulatami ?][? if pl_c2_la_postulates = 0 : Głosuj za nowelą ?]",
+  "subtitle: The National Democrats, the Christian Democrats and PSL Piast are closer (+2) and the Piłsudczycy are pleased (−1), but the Left (+3) and the Centre of the party (+2) are displeased and democracy weakens a little (−1).": "subtitle: Endecja, chadecja i PSL „Piast” zbliżają się do nas (+2), a Piłsudczycy są zadowoleni (−1), ale Lewica (+3) i Centrum partii (+2) są niezadowolone, a demokracja trochę słabnie (−1).",
+  "title: Vote against the amendment": "title: Głosuj przeciw noweli",
+  "subtitle: The authority of the Sejm grows, but the National Democrats (−3), the Christian Democrats and PSL Piast (−2) take it badly, and the Piłsudczycy are a little displeased (+1).": "subtitle: Autorytet Sejmu rośnie, ale endecja (−3), chadecja i PSL „Piast” (−2) przyjmują to źle, a Piłsudczycy są trochę niezadowoleni (+1).",
+  "[+ pl_c2_la_result +]": "[+ pl_c2_la_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

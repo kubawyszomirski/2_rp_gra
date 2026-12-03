@@ -12,6 +12,8 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     Q.pl_speaker_phase = run.phase;
     // Z — 1.51: the Marshal of the Sejm elected in chapter II (the user's table).
     Q.pl_speaker_c2 = PolishRules.chapterNumber(Q.S) === 2 ? 1 : 0;
+    // Z — 1.54: on the path L (no BBWR) Daszyński against Rataj, or Rataj backed by PPS.
+    if (Q.pl_speaker_c2 && PolishSecurity.legalRule(Q)) Q.pl_speaker_c2 = 2;
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
     var options = PolishInstitutions.speakerOptions(Q);
     Q.pl_speaker_rataj_reason = options.rataj.reason;
@@ -19,9 +21,9 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     if (run.phase === 'result') {
         var ballot = run.final_ballot;
         Q.pl_speaker_result_lines = ballot ? ballot.candidates.map(function(row) {
-            return row.candidate_name + ' — ' + row.votes + PolishRules.L(' votes', ' ' + PolishRules.plural(row.votes, 'głos', 'głosy', 'głosów'));
+            return PolishInstitutions.personNameText(row.candidate_name) + ' — ' + row.votes + PolishRules.L(' votes', ' ' + PolishRules.plural(row.votes, 'głos', 'głosy', 'głosów'));
         }).join('; ') + PolishRules.L('; abstentions — ', '; wstrzymujący się — ') + ballot.abstain : '';
-        Q.pl_speaker_winner = run.winner_name || '';
+        Q.pl_speaker_winner = run.winner_name ? PolishInstitutions.personNameText(run.winner_name) : '';
         Q.pl_speaker_status = run.status;
         Q.pl_speaker_tie = run.tie_break ? 1 : 0;
         Q.pl_speaker_rounds = run.rounds.length;
@@ -29,7 +31,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     }
 }
 !}
-go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
+go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
 
 @choice
 new-page: true
@@ -113,6 +115,34 @@ go-to: polish_speaker_election
 title: Propose the neutral Rataj
 subtitle: It is easier to win the votes of Piast and part of the right; PSL Piast is closer (+4), but the more determined socialists are displeased (+2).
 choose-if: {! return PolishInstitutions.speakerOptions(Q).rataj.available !}
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
+!}
+go-to: polish_speaker_election
+
+@choice_l
+new-page: true
+
+= The Marshal of the new Sejm
+
+The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński against Maciej Rataj, the Marshal of the outgoing Sejm, whom the centre and the right back, or back the re-election of Rataj.
+
+- @daszynski_l
+- @rataj_l
+
+@daszynski_l
+title: Put forward Daszyński
+subtitle: A victory raises the authority of the Sejm and the prestige of PPS, but PSL Piast and the Christian Democrats take the contest badly (−3 and −2).
+choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
+unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
+!}
+go-to: polish_speaker_election
+
+@rataj_l
+title: Back the re-election of Rataj
+subtitle: Rataj will surely win; PSL Piast and the Christian Democrats are closer (+4 and +2), but the more determined socialists are displeased (+2).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
 !}

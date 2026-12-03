@@ -66,6 +66,7 @@
     "title: [+ pl_form_min_other_minorities_rep_mark +] The support of the other national minorities": "title: [+ pl_form_min_other_minorities_rep_mark +] Poparcie pozostałych mniejszości narodowych",
     "Each portfolio costs influence points. A partner keeps the portfolio without which it would refuse; the portfolios nobody takes go to the partners, and Military Affairs to a non-party general. Public works are part of Labour. PPS does not take Foreign Affairs.": "Każdy resort kosztuje punkty wpływu. Partner zachowuje resort, bez którego by odmówił; resorty, których nikt nie bierze, obejmują partnerzy, a Sprawy Wojskowe bezpartyjny generał. Roboty publiczne należą do resortu Pracy. PPS nie bierze Spraw Zagranicznych.",
     "[? if pl_form_promises : **What we promise.** [+ pl_form_promises +] ?]": "[? if pl_form_promises : **Co obiecujemy.** [+ pl_form_promises +] ?]",
-    "subtitle: The full protection for the unemployed by the fourth month and a wealth tax to pay for it. Needs a union branch of at least medium reach and fair relations with Grabski; he may still refuse.": "subtitle: Pełne zasiłki dla bezrobotnych od czwartego miesiąca, opłacone podatkiem majątkowym. Grabski może się zgodzić, jeśli mamy silne związki i poprawne z nim stosunki."
+    "subtitle: The full protection for the unemployed by the fourth month and a wealth tax to pay for it. Needs a union branch of at least medium reach and fair relations with Grabski; he may still refuse.": "subtitle: Pełne zasiłki dla bezrobotnych od czwartego miesiąca, opłacone podatkiem majątkowym. Grabski może się zgodzić, jeśli mamy silne związki i poprawne z nim stosunki.",
+    "title: We enter a cabinet of the centre": "title: Wchodzimy do rządu centrum"
   }
 }

@@ -146,6 +146,9 @@
     polish_event_centrolew_congress: Object.freeze({definition_id: 'chapter_two.centrolew_congress', category: 4}),
     polish_event_robotnik: Object.freeze({definition_id: 'sanacja.robotnik_confiscations', category: 6}),
     polish_event_pacification: Object.freeze({definition_id: 'chapter_two.pacification', category: 6}),
+    // Z — 1.54: the events of the first stage of the path L.
+    polish_event_legal_reckoning: Object.freeze({definition_id: 'legal.reckoning', category: 5}),
+    polish_event_legal_amendment: Object.freeze({definition_id: 'legal.amendment', category: 5}),
   });
 
   const isPlainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value) &&

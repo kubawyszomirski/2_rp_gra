@@ -9,6 +9,7 @@
   "title: Press for an early election": "title: Naciskaj na wcześniejsze wybory",
   "subtitle: If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).": "subtitle: Jeśli obóz jest słaby albo potrzebuje naszych głosów, prezydent rozwiązuje Sejm i wybory odbywają się za mniej więcej trzy miesiące; jeśli nie, obóz odmawia, a relacja z Piłsudskim spada (−3).",
   "[+ pl_c2_e_result +]": "[+ pl_c2_e_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "unavailable-subtitle: This month’s action has already been used.": "unavailable-subtitle: Decyzja na ten miesiąc już zapadła."
  }
 }

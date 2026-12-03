@@ -1256,6 +1256,8 @@
   function stanceAvailable(Q, cardId) {
     // Z — 1.50 (Q3A): on the path of Sanacja the line towards Piłsudski is the card „Stosunek do rządów Piłsudskiego” (PolishSecurity).
     if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S') return false;
+    // Z — 1.54 (decision 4A): on the path L Piłsudski is under arrest; the card „Piłsudski w Sulejówku” takes the place of the line.
+    if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'L') return false;
     return partyReady(Q) && !!STANCES[cardId] && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, stanceCooldownKey(cardId)) === 0;
   }
 
@@ -2955,7 +2957,9 @@
     club.faction_seats[factionId] -= moving;
     // Z — 1.52 (decision E1A of 3 XII 2026): once BBWR exists, the Piłsudczycy who leave form the club of PPS – dawna Frakcja Rewolucyjna, which
     // votes with the camp of Piłsudski (PL-PPS-SPLIT-1928: nine deputies in X 1928).
-    const dfr = factionId === 'pilsudczycy' && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0;
+    // Z — 1.54: on the path L too, where the club stands outside the cabinet, with the arrested Piłsudski.
+    const dfr = factionId === 'pilsudczycy' && ((Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0) ||
+      (rules.chapterNumber(S) === 2 && !!S.chapter_two && S.chapter_two.path === 'L'));
     const id = dfr ? 'pps_dfr' : 'pps_split_' + factionId;
     let splinter = S.parliament.clubs.find(c => c.id === id);
     if (!splinter) {
@@ -3027,6 +3031,8 @@
     if (reverse.kind === 'kpp_agreement') return !!S.actors.communist_cooperation.active_agreement;
     // Z — 1.52: on the path of Sanacja the Piłsudczycy demand that PPS back the cabinet of the camp while it stands in opposition.
     if (reverse.kind === 'sanacja_support') return !!S.cabinet && !!S.cabinet.sanacja && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'opposition';
+    // Z — 1.54 (decision 4A): on the path L the Piłsudczycy demand that PPS call for an amnesty for Piłsudski while he is under arrest.
+    if (reverse.kind === 'pils_amnesty') return !!S.chapter_two && S.chapter_two.path === 'L' && S.chapter_two.pilsudski === 'house_arrest' && S.chapter_two.pils_fate !== 'amnesty';
     return false;
   }
 
@@ -3061,6 +3067,7 @@
       'zakończenie udziału PPS w obecnym gabinecie albo poparcia dla niego');
     if (r.kind === 'kpp_agreement') return L('end the agreement with the KPP', 'zerwanie porozumienia z KPP');
     if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparcie rządu obozu Piłsudskiego');
+    if (r.kind === 'pils_amnesty') return L('a call of PPS for an amnesty for Piłsudski', 'wezwanie PPS do amnestii dla Piłsudskiego');
     return L('change the line', 'zmiana linii');
   }
   const mpsText = n => L(n + (n === 1 ? ' MP' : ' MPs'), n + ' ' + rules.plural(n, 'poseł', 'posłów', 'posłów'));
@@ -3120,6 +3127,10 @@
       government.writeGovernmentMirrors(Q);
     } else if (reverse.kind === 'kpp_agreement') {
       S.actors.communist_cooperation.active_agreement = null;
+    } else if (reverse.kind === 'pils_amnesty' && S.chapter_two) {
+      S.chapter_two.pils_fate = 'amnesty';
+      S.chapter_two.pils_fate_by = 'faction_demand';
+      S.history.reasons.push({t: Q.time, kind: 'pils_fate', choice: 'amnesty', by: 'faction_demand'});
     } else if (reverse.kind === 'sanacja_support' && S.cabinet) {
       S.cabinet.pps_mode = 'external_support';
       if (S.cabinet.supporter_ids.indexOf('pps') < 0) S.cabinet.supporter_ids = S.cabinet.supporter_ids.concat(['pps']);

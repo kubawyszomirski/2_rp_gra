@@ -1,0 +1,68 @@
+title: The Cabinet after the Coup
+new-page: true
+call: polish_opening_state
+on-arrival: {!
+// Z — 1.54 (the user's answer to 2 of 3 XII 2026): the first decision of chapter II on the path L. When PPS was not in the attacked cabinet,
+// the President has appointed a crisis cabinet above parties until the election, and PPS backs it or stays in opposition; when PPS sat in
+// the cabinet, it governs on as before or calls for the crisis cabinet.
+PolishSecurity.legalGovernmentView(Q);
+!}
+
+= The cabinet after the coup
+
+[+ pl_c2_lg_intro +] PPS must decide how it stands towards the cabinet that governs until the election.
+
+- @continue
+- @crisis_call
+- @crisis_support
+- @crisis_opposition
+
+@continue
+title: Stay in the cabinet
+subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).
+view-if: pl_c2_lg_member = 1
+choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'continue').available !}
+on-arrival: {!
+PolishSecurity.legalGovernmentChoose(Q, 'continue');
+!}
+go-to: result
+
+@crisis_call
+title: Call for a cabinet above parties
+subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties under Aleksander Skrzyński governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).
+view-if: pl_c2_lg_member = 1
+choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_call').available !}
+on-arrival: {!
+PolishSecurity.legalGovernmentChoose(Q, 'crisis_call');
+!}
+go-to: result
+
+@crisis_support
+title: Back the cabinet of Skrzyński from outside
+subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).
+view-if: pl_c2_lg_member = 0
+choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_support').available !}
+on-arrival: {!
+PolishSecurity.legalGovernmentChoose(Q, 'crisis_support');
+!}
+go-to: result
+
+@crisis_opposition
+title: Stay in opposition
+subtitle: Cost: 0 resources. PPS takes no responsibility for the cabinet of Skrzyński, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).
+view-if: pl_c2_lg_member = 0
+choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_opposition').available !}
+on-arrival: {!
+PolishSecurity.legalGovernmentChoose(Q, 'crisis_opposition');
+!}
+go-to: result
+
+@result
+title: The Cabinet after the Coup
+new-page: true
+
+= The cabinet after the coup
+
+[+ pl_c2_lg_result +]
+
+- @polish_chapter_two: Continue.

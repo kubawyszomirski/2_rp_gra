@@ -34,6 +34,7 @@ go-to: result
 title: Give the cabinet a credit of trust
 subtitle: PPS backs the cabinet without conditions; the relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−3), but the Left is displeased (+3).
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'trust').available !}
+unavailable-subtitle: [+ pl_c2_s_trust_why +]
 on-arrival: {!
 PolishSecurity.sanacjaStanceChoose(Q, 'trust');
 !}
@@ -43,6 +44,7 @@ go-to: result
 title: Back the cabinet on conditions
 subtitle: PPS demands the freedom of the press and respect for the Sejm; the cabinet accepts them only when it needs our votes.
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'conditions').available !}
+unavailable-subtitle: [+ pl_c2_s_conditions_why +]
 on-arrival: {!
 PolishSecurity.sanacjaStanceChoose(Q, 'conditions');
 !}
@@ -52,6 +54,7 @@ go-to: result
 title: [? if pl_c2_s_opposition = 1 : Stay in opposition ?][? if pl_c2_s_opposition = 0 : Go into opposition ?]
 subtitle: [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'opposition').available !}
+unavailable-subtitle: [+ pl_c2_s_opposition_why +]
 on-arrival: {!
 PolishSecurity.sanacjaStanceChoose(Q, 'opposition');
 !}

@@ -674,7 +674,7 @@ if (this.ui && this.ui.show_portraits) {
 if (typeof window !== "undefined" && window.generateBar) {
 }
 !}
-go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; polish_chapter_two.pause if pl_route = "chapter_two_pause"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"; polish_event_router if pl_route = "event"; main if pl_route = ""
+go-to: polish_incompatible_save if pl_route = "incompatible"; polish_chapter_report if pl_route = "report"; polish_chapter_two.pause if pl_route = "chapter_two_pause"; polish_chapter_two.legal_pause if pl_route = "chapter_two_wait"; sejm_election if pl_route = "sejm"; polish_speaker_election if pl_route = "speaker"; polish_presidential_sequence if pl_route = "presidency"; polish_cabinet_formation if pl_route = "cabinet"; polish_event_router if pl_route = "event"; main if pl_route = ""
 
 = [+ month : month +] [+ year +]
 

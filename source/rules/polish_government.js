@@ -613,7 +613,7 @@
   // Configurations of 8.6 with the fixed minimum programmes of decision 4 (P): land / fiscal /
   // institution positions on the scale −2..2; only the topics listed enter the agreement.
   const CONFIGURATION_NAMES_PL = Object.freeze({pps_majority: 'Rząd większościowy PPS', left_minority: 'PPS i PSL Wyzwolenie',
-    left_labour: 'PPS, PSL Wyzwolenie i NPR', centre_left: 'Centrolew', broad_centre: 'Szerokie centrum',
+    left_labour: 'PPS, PSL Wyzwolenie i NPR', centre_left: 'Centrolew', centre: 'Centrum', broad_centre: 'Szerokie centrum',
     skrzynski_broad: 'Szeroki gabinet Skrzyńskiego', national_unity: 'Jedność narodowa', united_left: 'Zjednoczona lewica z komunistami',
     workers_front: 'Front robotniczy z komunistami', expert: 'Gabinet fachowców', chjeno_piast: 'Chjeno-Piast'});
   const configName = id => (CONFIGURATIONS[id] ? L(CONFIGURATIONS[id].name, CONFIGURATION_NAMES_PL[id]) : L('Cabinet', 'Gabinet'));
@@ -627,6 +627,10 @@
       minority_support: true},
     centre_left: {name: 'Centre-left', members: ['pps', 'psl_wyzwolenie', 'psl_piast', 'npr'], programme: {land: 0, fiscal: 0, institution: 1},
       gates: [{actor: 'psl_wyzwolenie', min: 50}, {actor: 'psl_piast', min: 55}, {actor: 'npr', min: 55}], minority_support: true},
+    // Z — 1.54 (decision 8A of 3 XII 2026): from chapter II a cabinet of the centre — PPS with PSL Piast, the Christian Democrats and NPR,
+    // without PSL Wyzwolenie and without a crisis (docs/POLISH_CHAPTER2_OUTLINE.md 7: „rząd centrum (chadecja, Piast i PPS)”; P).
+    centre: {name: 'Centre', members: ['pps', 'psl_piast', 'pschd', 'npr'], programme: {land: 0, fiscal: 0, church: 0},
+      gates: [{actor: 'psl_piast', min: 55}, {actor: 'pschd', min: 55}, {actor: 'npr', min: 55}], minority_support: true, requires: 'later_chapter'},
     broad_centre: {name: 'Broad centre', members: ['pps', 'psl_wyzwolenie', 'psl_piast', 'npr', 'pschd'],
       programme: {land: 0, fiscal: 0, church: 0}, crisis: 'major', minority_support: true,
       gates: [{actor: 'psl_wyzwolenie', min: 50}, {actor: 'psl_piast', min: 55}, {actor: 'npr', min: 55}, {actor: 'pschd', min: 55}]},
@@ -646,7 +650,7 @@
     chjeno_piast: {name: 'Chjeno-Piast', members: ['zln', 'pschd', 'psl_piast'], programme: {land: 0, fiscal: -1}, gates: [],
       npc: true, lead_party: 'psl_piast', candidate: 'witos'},
   });
-  const PPS_CONFIGURATIONS = Object.freeze(['left_minority', 'centre_left', 'left_labour', 'pps_majority', 'broad_centre',
+  const PPS_CONFIGURATIONS = Object.freeze(['left_minority', 'centre_left', 'centre', 'left_labour', 'pps_majority', 'broad_centre',
     'skrzynski_broad', 'national_unity', 'united_left', 'workers_front', 'expert']);
 
   // Candidates of decision 3 (P): a party leader has the profile of his party; an expert has a
@@ -746,7 +750,13 @@
   }
   const EXPERTS = Object.freeze(CANDIDATE_ORDER.filter(id => !CANDIDATES[id].party));
 
-  function inWindow(candidateId, time) {
+  // Z — 1.54 (decision 8 of 3 XII 2026: the parties matter more than the premier): in chapter II the experts of 1922–1926 no longer stand;
+  // Aleksander Skrzyński is the one non-party premier the President appoints — of the crisis cabinet after the coup on the path L, and of a
+  // cabinet of experts or of a party cabinet none of whose leaders can lead it (P).
+  const CHAPTER_TWO_EXPERT = 'skrzynski';
+  const laterChapter = S => !!S && !!S.chapter && rules.chapterNumber(S) > 1;
+  function inWindow(candidateId, time, S) {
+    if (laterChapter(S)) return candidateId === CHAPTER_TWO_EXPERT;
     return CANDIDATES[candidateId].windows.some(w => time >= rules.timeOf(w[0], w[1]) && time <= rules.timeOf(w[2], w[3]));
   }
 
@@ -763,7 +773,10 @@
   }
   function ownCandidateStatus(Q, configId) {
     const config = CONFIGURATIONS[configId];
-    if (!config.candidate || inWindow(config.candidate, Q.time)) return {available: true, reason: ''};
+    // Z — 1.54: the broad cabinet of Skrzyński belongs to the autumn of 1925; in chapter II he leads only a cabinet of experts.
+    if (config.candidate && laterChapter(Q.S)) return {available: false, reason: L('Only while ' + CANDIDATES[config.candidate].name + ' stands: ' + windowWords(config.candidate) + '.',
+      'Tylko w okresie, gdy kandyduje ' + CANDIDATES[config.candidate].name + ': ' + windowWords(config.candidate) + '.')};
+    if (!config.candidate || inWindow(config.candidate, Q.time, Q.S)) return {available: true, reason: ''};
     const name = CANDIDATES[config.candidate].name;
     return {available: false, reason: L('Only while ' + name + ' stands: ' + windowWords(config.candidate) + '.',
       'Tylko w okresie, gdy kandyduje ' + name + ': ' + windowWords(config.candidate) + '.')};
@@ -818,6 +831,8 @@
   // An expert whose own cabinet fell is not proposed again (decision 3), also while that cabinet is
   // still caretaker during the formation of its successor.
   function expertFallen(S, candidateId) {
+    // Z — 1.54: the one non-party premier of chapter II stays a candidate after a fall of his cabinet (P).
+    if (laterChapter(S) && candidateId === CHAPTER_TWO_EXPERT) return false;
     const current = S.cabinet;
     if (current && current.pm === candidateId && current.fell_at !== undefined && current.fell_at !== null) return true;
     return S.history.cabinets.some(c => c.pm === candidateId && c.end_reason === 'fall');
@@ -880,7 +895,7 @@
   function expertPeriodStatus(Q, candidateId) {
     const S = Q.S;
     if (expertFallen(S, candidateId)) return {available: false, reason: L('His cabinet has fallen.', 'Jego gabinet upadł.')};
-    if (!inWindow(candidateId, Q.time)) return {available: false, reason: L('Not a candidate in this period.', 'W tym okresie nie kandyduje.')};
+    if (!inWindow(candidateId, Q.time, S)) return {available: false, reason: L('Not a candidate in this period.', 'W tym okresie nie kandyduje.')};
     const requirement = expertRequirement(Q, candidateId);
     return requirement ? {available: false, reason: requirement} : {available: true, reason: ''};
   }
@@ -934,7 +949,7 @@
         'Na czele tego gabinetu stoi ' + CANDIDATES[config.candidate].name + '.')};
     }
     if (config.candidate === candidateId) return ownCandidateStatus(Q, draft.configuration_id);
-    if (candidate.config_only) {
+    if (candidate.config_only && !(laterChapter(S) && candidateId === CHAPTER_TWO_EXPERT)) {
       return {available: false, reason: L('He leads only his own cabinet: ' + configName(candidate.config_only) + '.',
         'Stoi tylko na czele własnego gabinetu: ' + configName(candidate.config_only) + '.')};
     }
@@ -965,6 +980,8 @@
       if (CANDIDATE_ORDER.some(id => CANDIDATES[id].party && leaderStatus(Q, id, draft).available)) {
         return {available: false, reason: L('A party cabinet is led by the leader of its largest party.', 'Gabinet partyjny prowadzi lider jego największej partii.')};
       }
+      // Z — 1.54: in chapter II the non-party premier of the President leads such a cabinet without the stances of 1922–1926.
+      if (laterChapter(S) && candidateId === CHAPTER_TWO_EXPERT) return period;
       // Z — 0.88 (decision 4A of 24 X 2026; P): a non-party man leads a party cabinet only when every party of it backs him
       // (EXPERT_STANCES) — Grabski, the candidate of the centre and the right, never leads a cabinet with PPS.
       const backing = EXPERT_STANCES[candidateId] ? EXPERT_STANCES[candidateId].for : [];
@@ -990,7 +1007,7 @@
       // The faction candidates of PPS are shown only when PPS could give the premier at all (the largest club).
       const faction = candidate.party === 'pps' && id !== 'daszynski';
       const own = !!candidate.party && !config.expert && config.members.indexOf(candidate.party) >= 0 && (!faction || ppsLargest);
-      const period = !candidate.party && id !== 'pilsudski' && !candidate.config_only && inWindow(id, Q.time) && config.expert;
+      const period = !candidate.party && id !== 'pilsudski' && (!candidate.config_only || laterChapter(Q.S)) && inWindow(id, Q.time, Q.S) && config.expert;
       return {id: id, available: status.available, reason: status.reason, shown: status.available || own || period};
     }).filter(o => o.shown);
   }
@@ -1318,6 +1335,7 @@
     const own = ownCandidateStatus(Q, configId);
     if (!own.available) return own;
     if (config.requires === 'kpp_preparation' && !kppFrontPrepared(S)) return {available: false, reason: kppCabinetReason(S)};
+    if (config.requires === 'later_chapter' && !laterChapter(S)) return {available: false, reason: L('Only from chapter II.', 'Dopiero od rozdziału II.')};
     const chapterOne = chapterOneMemberStatus(Q, configId);
     if (!chapterOne.available) return chapterOne;
     if (config.crisis) {
@@ -1349,9 +1367,10 @@
     if (context && context.reason === 'post_election' && !config.expert && config.members.indexOf('pps') >= 0) {
       const own = seatsOfList(S, config.members);
       if (own < POST_ELECTION_OWN_SEATS) {
-        return {available: false, reason: L('After the election of 1922 a cabinet with PPS needs ' + POST_ELECTION_OWN_SEATS +
+        // Z — 1.54: the same rule after the election of chapter II, without the year 1922 in the text.
+        return {available: false, reason: L('After the election' + (laterChapter(S) ? '' : ' of 1922') + ' a cabinet with PPS needs ' + POST_ELECTION_OWN_SEATS +
           ' MPs of its own clubs, without the minority representations; this one has ' + own + '.',
-          'Po wyborach 1922 r. rząd z PPS musi mieć dość posłów we własnych klubach, bez przedstawicieli mniejszości; temu brakuje ' + (POST_ELECTION_OWN_SEATS - own) + ' ' + rules.plural(POST_ELECTION_OWN_SEATS - own, 'posła', 'posłów', 'posłów') + '.')};
+          'Po wyborach' + (laterChapter(S) ? '' : ' 1922 r.') + ' rząd z PPS musi mieć dość posłów we własnych klubach, bez przedstawicieli mniejszości; temu brakuje ' + (POST_ELECTION_OWN_SEATS - own) + ' ' + rules.plural(POST_ELECTION_OWN_SEATS - own, 'posła', 'posłów', 'posłów') + '.')};
       }
     }
     if (!config.expert) {
@@ -1400,6 +1419,7 @@
 
   function windowExpert(Q) {
     const S = Q.S;
+    if (laterChapter(S)) return CHAPTER_TWO_EXPERT;
     // Z — 0.71: the expert of the period with his conditions (decision 4A).
     return EXPERTS.filter(id => expertPeriodStatus(Q, id).available)[0] ||
       EXPERTS.filter(id => !expertFallen(S, id))[0] || 'nowak';
@@ -1422,7 +1442,7 @@
     const scores = evaluations.filter(e => e.accept).map(neutral);
     const average = scores.length ? scores.reduce((n, s) => n + s, 0) / scores.length : (offer.members.length === 1 && offer.members[0] === 'pps' ? 60 : null);
     if (average === null) return null;
-    return average + (inWindow(offer.candidate_id, Q.time) ? HISTORICAL_WINDOW_BONUS : 0);
+    return average + (inWindow(offer.candidate_id, Q.time, Q.S) ? HISTORICAL_WINDOW_BONUS : 0);
   }
 
   // Offers without PPS among the clubs not bound to another accepted offer (decision 7).
@@ -1448,7 +1468,7 @@
     };
     const inPeriod = EXPERTS.filter(id => expertPeriodStatus(Q, id).available);
     experts(inPeriod);
-    if (!entries.length) {
+    if (!entries.length && !laterChapter(S)) {
       experts(EXPERTS.filter(id => inPeriod.indexOf(id) < 0 && !expertFallen(S, id) && !CANDIDATES[id].config_only && !expertRequirement(Q, id)));
     }
     return entries;
@@ -1500,7 +1520,7 @@
     const available = CANDIDATE_ORDER.filter(id => candidateStatus(Q, id, draft).available);
     const party = available.filter(id => CANDIDATES[id].party)
       .sort((a, b) => seatsOf(Q.S, CANDIDATES[b].party) - seatsOf(Q.S, CANDIDATES[a].party))[0];
-    const window = available.filter(id => inWindow(id, Q.time))[0];
+    const window = available.filter(id => inWindow(id, Q.time, Q.S))[0];
     return party || window || available[0] || 'nowak';
   }
 
@@ -1986,6 +2006,8 @@
     left_minority: ['PPS and PSL Wyzwolenie', 'PPS i PSL „Wyzwolenie”'],
     left_labour: ['PPS, PSL Wyzwolenie and the National Workers’ Party', 'PPS, PSL „Wyzwolenie” i Narodowej Partii Robotniczej'],
     centre_left: ['the centre-left: PPS, both peasant parties and the National Workers’ Party', 'centrolewu: PPS, obu stronnictw ludowych i Narodowej Partii Robotniczej'],
+    centre: ['the centre: PPS, PSL Piast, the Christian Democrats and the National Workers’ Party',
+      'centrum: PPS, PSL „Piast”, chadecji i Narodowej Partii Robotniczej'],
     broad_centre: ['the broad centre: PPS, the peasant parties, the National Workers’ Party and the Christian Democrats',
       'szerokiego centrum: PPS, ludowców, Narodowej Partii Robotniczej i chadecji'],
     skrzynski_broad: ['a broad coalition from PPS to the National Democrats under Aleksander Skrzyński',
@@ -2036,8 +2058,8 @@
     }
     if (config.majority_alone) return L('PPS would need a majority of the Sejm on its own.', 'PPS potrzebowałaby do tego własnej większości w Sejmie.');
     if (context && context.reason === 'post_election' && config.members.indexOf('pps') >= 0 && seatsOfList(S, config.members) < POST_ELECTION_OWN_SEATS) {
-      return L('After the election of 1922 a cabinet with PPS must have at least ' + POST_ELECTION_OWN_SEATS + ' MPs of its own parties, without the minorities.',
-        'Po wyborach 1922 r. rząd z PPS musi mieć co najmniej ' + POST_ELECTION_OWN_SEATS + ' posłów własnych partii, bez mniejszości.');
+      return L('After the election' + (laterChapter(Q.S) ? '' : ' of 1922') + ' a cabinet with PPS must have at least ' + POST_ELECTION_OWN_SEATS + ' MPs of its own parties, without the minorities.',
+        'Po wyborach' + (laterChapter(Q.S) ? '' : ' 1922 r.') + ' rząd z PPS musi mieć co najmniej ' + POST_ELECTION_OWN_SEATS + ' posłów własnych partii, bez mniejszości.');
     }
     if (/realistic|realnego/.test(reason)) return L('It would not have enough support in the Sejm: its opponents would outnumber it.',
       'Nie miałby w Sejmie wystarczającego poparcia: przeciwników byłoby więcej niż zwolenników.');
@@ -5206,6 +5228,7 @@
     enterFormation: enterFormation,
     formationVisible: formationVisible,
     formationPending: formationPending,
+    windowExpert: windowExpert, // Z — 1.54: for the tests of the premier in chapter II
     draftPortfolioChoice: draftPortfolioChoice,
     formationResultView: formationResultView,
     describeProgramme: describeProgramme,

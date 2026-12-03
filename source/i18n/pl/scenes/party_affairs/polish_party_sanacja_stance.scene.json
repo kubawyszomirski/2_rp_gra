@@ -16,6 +16,9 @@
   "title: [? if pl_c2_s_opposition = 1 : Stay in opposition ?][? if pl_c2_s_opposition = 0 : Go into opposition ?]": "title: [? if pl_c2_s_opposition = 1 : Pozostań w opozycji ?][? if pl_c2_s_opposition = 0 : Przejdź do opozycji ?]",
   "subtitle: [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]": "subtitle: [? if pl_c2_s_opposition = 1 : PPS trzyma się swojego kursu; piłsudczycy są trochę niezadowoleni (+2). ?][? if pl_c2_s_opposition = 0 : Relacja z Piłsudskim spada (−6), a sprzeciw Piłsudczyków rośnie (+8). ?]",
   "[+ pl_c2_s_result +]": "[+ pl_c2_s_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "unavailable-subtitle: [+ pl_c2_s_trust_why +]": "unavailable-subtitle: [+ pl_c2_s_trust_why +]",
+  "unavailable-subtitle: [+ pl_c2_s_conditions_why +]": "unavailable-subtitle: [+ pl_c2_s_conditions_why +]",
+  "unavailable-subtitle: [+ pl_c2_s_opposition_why +]": "unavailable-subtitle: [+ pl_c2_s_opposition_why +]"
  }
 }

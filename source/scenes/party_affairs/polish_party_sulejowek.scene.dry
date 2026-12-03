@@ -1,0 +1,59 @@
+title: Piłsudski in Sulejówek
+subtitle: An amnesty, a trial or silence about the fate of the Marshal.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sulejowekAvailable(Q) !}
+on-arrival: {!
+// Z — 1.54 (decision 4A of 3 XII 2026): on the path L, once, from the second month of chapter II — the month's action. The Piłsudczycy
+// angered by a trial or silence demand an amnesty through the mechanics of the split (PolishSecurity.react, reverse pils_amnesty).
+PolishSecurity.sulejowekView(Q);
+!}
+
+= Piłsudski in Sulejówek
+
+[+ pl_c2_sj_intro +] The Piłsudczycy in the party want PPS to call for an amnesty, while the parties of the right demand a trial.
+
+- @amnesty
+- @trial
+- @silence
+- @easy_discard
+
+@amnesty
+title: Call for an amnesty
+subtitle: The Piłsudczycy are pleased (−5) and the relation with Piłsudski improves (+6). The National Democrats (−3), the Christian Democrats and PSL Piast (−2) take it badly, and the Centre and the Left are displeased (+2).
+choose-if: {! return PolishSecurity.sulejowekStatus(Q, 'amnesty').available !}
+unavailable-subtitle: [+ pl_c2_sj_why +]
+on-arrival: {!
+PolishSecurity.sulejowekChoose(Q, 'amnesty');
+!}
+go-to: result
+
+@trial
+title: Demand a trial
+subtitle: The right and the centre welcome it (+2), but the relation with Piłsudski falls sharply (−8) and the dissent of the Piłsudczycy rises (+10).
+choose-if: {! return PolishSecurity.sulejowekStatus(Q, 'trial').available !}
+unavailable-subtitle: [+ pl_c2_sj_why +]
+on-arrival: {!
+PolishSecurity.sulejowekChoose(Q, 'trial');
+!}
+go-to: result
+
+@silence
+title: Keep silent
+subtitle: PPS keeps away from the matter; the Piłsudczycy are displeased (+4).
+choose-if: {! return PolishSecurity.sulejowekStatus(Q, 'silence').available !}
+unavailable-subtitle: [+ pl_c2_sj_why +]
+on-arrival: {!
+PolishSecurity.sulejowekChoose(Q, 'silence');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski in Sulejówek
+
+[+ pl_c2_sj_result +]
+
+- @root: Continue.

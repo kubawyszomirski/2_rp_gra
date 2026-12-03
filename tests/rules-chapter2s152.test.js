@@ -146,6 +146,7 @@ test('Rząd pułkowników (E5A) and the Centrolew (E6A): joining the colonels ne
   assert.equal(S.chapter_two.centrolew, undefined, 'NPR refuses');
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'three months to wait');
   Q.time += 3;
+  S.turn.pending = null; Q.month_actions = 0; // Z — 1.54 (10A): the card is the month's action; a new month frees it
   S.actors.relations.npr = 60;
   S.actors.relations.psl_wyzwolenie = 60;
   PolishSecurity.centrolewChoose(Q, 'left');

@@ -2814,6 +2814,8 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-ROBOTNIK-CONFISCATIONS-1929-30 | Chapter II / path S | The confiscations of „Robotnik” and the socialist press, 1929–1930 | Researched (scholarly articles); trials TBD | 1.53, 3 December 2026 |
 | PL-PACIFICATION-1930 | Chapter II / path S | The pacification of Eastern Galicia, IX–XI 1930, and the PPS press | Researched (scholarly article); PPS motions TBD | 1.53, 3 December 2026 |
 | PL-DEPRESSION-1929-30 | Chapter II / all paths | The first signs of the Great Depression in Poland, 1929–1930 | Researched (scholarly articles, Museum of Polish History) | 1.53, 3 December 2026 |
+| PL-CONSTITUTION-1921-ARTICLES | Chapter II / all paths | The March Constitution: the change of the constitution (art. 125), the dissolution of the Sejm (art. 26), the term of the President (art. 39) | Researched (Dziennik Ustaw) | 1.54, 3 December 2026 |
+| PL-PATH-L-1926-28 | Chapter II / path L | The path of the legal government after a failed coup, 1926–1928: what is fact, simplification and alternate history | Game design on documented background; alternate history | 1.54, 3 December 2026 |
 | PL-KPRP-GOALS-1923 | Communists / strikes | Political goal of the KPRP in 1923: overthrow of the cabinet by a general strike | Researched and approved; implemented as the KPP goal | Stage 8, part 8f, 4 October 2026 |
 | PL-PPS-CURRENTS-1922-1926 | PPS factions | Support for the stance rules of the Piłsudczycy (strong) and the Centrum (partial) | Researched and approved; documentation only | Stage 8, part 8f, 4 October 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
@@ -3193,6 +3195,22 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November and 3 December 2026):** Z. Klimiuk, *Historia i Polityka* (2022), [PDF](https://apcz.umk.pl/HiP/article/download/40566/33507/99627); P. Samuś (above); Muzeum Historii Polski, [dzieje.pl node 23030](https://dzieje.pl/node/23030); U. Zagóra-Jonszta, *Optimum* 2021 nr 1, [PDF](https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/10508/1/Optimum_1_2021_U_Zagora_Jonszta_Wielki_kryzys_gospodarczy.pdf).
 - **Historical fact (high):** production in Poland began to fall in June 1929 and prices from August 1929; the crisis lasted until 1935. On 22 III 1930 there were 297,440 registered unemployed; in IV 1930 the minister of agriculture called the farm crisis the key problem. Industrial production fell to 82 in 1930 (1929 = 100). How the Polish press reported the crash of New York — TBD — historical research required.
 - **Game use (1.53):** news in XI 1929 and III 1930, and from I 1930 a scenario shock that lowers growth and hurts farming: the economy turns to a decline, not yet a crisis (decision G9A).
+
+### Source entry PL-CONSTITUTION-1921-ARTICLES
+
+- **Category / period:** the Constitution of 17 III 1921 (the March Constitution), articles used in chapter II.
+- **Source (accessed 3 December 2026):** Dz.U. 1921 nr 44 poz. 267, [text](https://api.sejm.gov.pl/eli/acts/DU/1921/267/text.html).
+- **Historical fact (high):** art. 125 — a change of the constitution may be passed only with at least half of the statutory number of deputies or senators present, by a majority of two thirds of the votes; the second Sejm elected under the constitution may revise it by its own resolution passed by three fifths. Art. 26 — the Sejm may dissolve itself by a resolution of two thirds of the votes with half of the deputies present, or the President may dissolve it with the consent of three fifths of the Senate; the election follows within 90 days. Art. 39 — the National Assembly elects the President for seven years.
+- **Game use (1.54):** on the path L the amendment of the cabinet passes only with two thirds of the votes of the clubs of the Sejm (art. 125); the vote of the Senate and the quorum are not modelled (gameplay simplification). Art. 39 is the background of the presidential election of XII 1929 on the path L (1.55).
+
+### Source entry PL-PATH-L-1926-28
+
+- **Category / period:** chapter II on the path L — the legal government wins the coup of May 1926 (alternate history), to the election of 1928.
+- **Sources:** PL-1922-1926-PM-CANDIDATES (Aleksander Skrzyński, prime minister XI 1925 – V 1926), PL-AUGUST-AMENDMENT-1926 (the content of the amendment), PL-CONSTITUTION-1921-ARTICLES (two thirds), PL-HROMADA-1927, PL-ELECTION-1928 (the calendar and the Marshal of 1928), PL-MAYDAY-1928.
+- **Documented background:** Skrzyński was a non-party prime minister appointed by the President in the crisis of 1925; the August amendment of 1926 gave the President the power to dissolve the chambers on a motion of the cabinet, decrees and the budget of the cabinet; Maciej Rataj was the Marshal of the Sejm of 1922–1928.
+- **Alternate-history outcome:** Piłsudski under house arrest in Sulejówek (1.49); a crisis cabinet above parties under Skrzyński until the election, backed by the clubs that did not stand with Piłsudski (the user's rule of 3 XII 2026); the legal cabinet bringing an amendment modelled on the August amendment; the cabinet settling the coup with a PPS that backed Piłsudski (the confiscation of „Robotnik”, the demand to disband the Milicja); the election of 1928 without BBWR; a cabinet of the centre (PPS, PSL Piast, the Christian Democrats, NPR).
+- **Gameplay simplification:** the game does not record the side of the other parties in the coup (historically PSL Wyzwolenie backed Piłsudski too); in chapter II Skrzyński is the only non-party premier and the experts of 1922–1926 no longer stand; against Rataj backed by PPS stands an unnamed candidate of the National Democrats; all reactions are game values.
+- **Unresolved research question:** who the right would have put forward for Marshal in 1928 without BBWR — TBD — historical research required.
 
 ### Source entry PL-KPRP-GOALS-1923
 

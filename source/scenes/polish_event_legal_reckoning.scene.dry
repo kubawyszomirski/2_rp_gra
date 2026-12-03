@@ -1,0 +1,56 @@
+title: The Cabinet Settles the Coup
+subtitle: The cabinet blames PPS for backing Piłsudski.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.reckoningDue(Q) !}
+on-arrival: {!
+// Z — 1.54 (decision 5A of 3 XII 2026): on the path L, in the first month, for a PPS that backed Piłsudski in the coup
+// (PolishSecurity.reckoningChoose); milder when the cabinet needs the votes of PPS (P; an alternative course).
+PolishSecurity.reckoningView(Q);
+!}
+
+= The cabinet settles the coup
+
+[+ pl_c2_rk_intro +] PPS must decide how it answers.
+
+- @disband
+- @defend
+- @protest
+
+@disband
+title: Disband the Milicja
+subtitle: Cost: 0 resources. Only the core of the Milicja stays and the confiscations stop; the parties that defended the cabinet are a little closer (+2), but the Piłsudczycy are angry (+6).
+choose-if: {! return PolishSecurity.reckoningStatus(Q, 'disband').available !}
+unavailable-subtitle: [+ pl_c2_rk_disband_why +]
+on-arrival: {!
+PolishSecurity.reckoningChoose(Q, 'disband');
+!}
+go-to: result
+
+@defend
+title: Defend the Milicja in the Sejm
+subtitle: Cost: 0 resources. The cabinet gives way only when it needs our votes; otherwise the Milicja is banned and "Robotnik" is confiscated for three months.
+choose-if: {! return PolishSecurity.reckoningStatus(Q, 'defend').available !}
+on-arrival: {!
+PolishSecurity.reckoningChoose(Q, 'defend');
+!}
+go-to: result
+
+@protest
+title: Call the unions to protest
+subtitle: Cost: 1 resource. A protest of the unions may make the cabinet give way, more easily when it needs our votes; if it fails, the Milicja is banned and the unions lose reach (−3).
+choose-if: {! return PolishSecurity.reckoningStatus(Q, 'protest').available !}
+unavailable-subtitle: [+ pl_c2_rk_protest_why +]
+on-arrival: {!
+PolishSecurity.reckoningChoose(Q, 'protest');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The cabinet settles the coup
+
+[+ pl_c2_rk_result +]
+
+- @root: Continue.

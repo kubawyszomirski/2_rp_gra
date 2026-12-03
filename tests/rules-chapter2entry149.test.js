@@ -103,11 +103,15 @@ test('Rozdział II 1.49, ścieżka L: after a victory of the legal government Pi
   assert.match(page(engine), /the legal government kept power\. Józef Piłsudski is under house arrest in Sulejówek/);
   assert.match(page(engine), /PPS defended the legal government, called the railway workers out on strike and sent its Milicja into the fighting\./);
   assert.match(page(engine), /The fighting strengthened militarism, unionism and reformism in the party\./);
-  assert.deepEqual([S.chapter_two.path, S.chapter_two.pilsudski, S.cabinet.id, S.coup.pressure], ['L', 'house_arrest', cabinet, 0]);
+  // Z — 1.54 (the user's answer to 2 of 3 XII 2026): PPS was not in the attacked cabinet, so the President appoints the crisis cabinet of Skrzyński.
+  assert.notEqual(S.cabinet.id, cabinet);
+  assert.deepEqual([S.chapter_two.path, S.chapter_two.pilsudski, S.cabinet.pm_name, S.cabinet.crisis, S.cabinet.pps_mode, S.coup.pressure],
+    ['L', 'house_arrest', 'Aleksander Skrzyński', true, 'opposition', 0]);
   assert.deepEqual(S.chapter_two.seeds.map(s => s.id), ['militarism', 'unionism', 'reformism']);
   assert.ok(S.actors.pps.profile.seeds.militarism > seeds.militarism && S.actors.pps.profile.seeds.reformism > seeds.reformism);
   dendry.choose(engine, 'polish_chapter_two');
-  assert.equal(engine.state.sceneId, 'polish_chapter_two.wait', 'no card of the cabinet outside the path S');
+  // Z — 1.54: on the path L the page of the cabinet after the coup comes next.
+  assert.equal(engine.state.sceneId, 'polish_chapter_two_legal');
 });
 
 test('Rozdział II 1.49, ścieżka C: a compromise keeps the cabinet; without a coup chapter I ends in December 1926 and chapter II opens in January 1927', () => {
