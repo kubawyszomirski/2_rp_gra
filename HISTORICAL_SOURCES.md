@@ -1,5 +1,13 @@
 # Historical Source Register
 
+## PL-PROFILES-SCALES-1.57 — the characteristics as five scales with two ends
+
+- **Authority:** the user’s decisions 1A–8A of 4 December 2026, the user’s note that the party of the towns should draw the intelligentsia, and the name „Wielonarodowość” (technical reference 1.57, section 23.130).
+- **Sources:** no new source; the poles name stances and methods already recorded in the game (the line on the Slavic minorities, the cooperation with the Bund, the character of the party, the ministry cards, the unions).
+- **Historical fact:** nothing new is claimed; the game does not say that PPS as a whole held any pole at a given date.
+- **Gameplay simplification (P):** the five scales, the names of the poles „Partia miast”, „Etatyzm” and „Wielonarodowość”, what builds each pole and what it gives (campaigns, the monthly drift of the intelligentsia, relations, the growth of the unions, the gain of the reforms), the threshold, the decay and the merge of strike action into unionism.
+- **Unresolved:** how the currents of PPS divided on the national question and on reform through the state or through the unions in 1922–1930 — TBD — historical research required.
+
 ## PL-PROFILES-1.07 — the characteristics of the party and the congress of PPS
 
 - **Authority:** the user’s decisions of 7–8 November 2026 (technical reference 1.07, sections 10.5 and 23.80).

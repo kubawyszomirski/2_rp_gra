@@ -1598,6 +1598,74 @@ ul.choices li.pl-portrait-choice.unavailable .pl-portrait {
   border-left: 1.5px solid var(--text-color);
 }
 
+/* Z — 1.57 (the user's idea and decisions 1A–8A of 4 XII 2026): the characteristics on five scales (the class pl-axis, as pl-scale belongs to the gauges). The two poles at the ends of the
+   block in small capitals (the working one in the red ink); under them a printed rule with a tick in the middle, two short marks of
+   the threshold and a round marker; the state in a word in italics under the rule. */
+.pl-axis-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 0.6em;
+}
+.pl-axis-pole {
+  font-weight: bold;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--unavailable-color);
+}
+.pl-axis-right {
+  text-align: right;
+}
+.pl-axis-pole.pl-axis-on {
+  color: var(--accent-color);
+}
+.pl-axis-rule {
+  position: relative;
+  display: block;
+  height: 0.9em;
+  margin: 0.1em 0.4em 0.1em;
+}
+.pl-axis-rule::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--hair-color);
+}
+.pl-axis-mid,
+.pl-axis-mark {
+  position: absolute;
+  top: 15%;
+  bottom: 15%;
+  border-left: 1px solid var(--hair-color);
+}
+.pl-axis-mid {
+  left: 50%;
+}
+.pl-axis-mark {
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px solid var(--text-color);
+}
+.pl-axis-dot {
+  position: absolute;
+  top: 50%;
+  width: 0.55em;
+  height: 0.55em;
+  margin: -0.275em 0 0 -0.275em;
+  border-radius: 50%;
+  background: var(--text-color);
+}
+.pl-profile-adopted .pl-axis-dot {
+  background: var(--accent-color);
+}
+.pl-axis .pl-profile-state {
+  display: block;
+  margin: 0 0 0.2em;
+  text-align: center;
+}
+
 /* Z — 1.08 (decision 3A of the user's notes): the money a choice spends ("Koszt: 1 jednostka środków.") in its own line at the
    start of the description, upright small capitals, so it is seen at once. */
 .pl-cost {

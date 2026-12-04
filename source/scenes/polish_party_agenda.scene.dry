@@ -54,7 +54,7 @@ go-to: result
 
 @organize_minorities
 title: Work among the minorities
-subtitle: Cost: 0 resources. The activists reach the voters of the national minorities. Builds federalism.
+subtitle: Cost: 0 resources. The activists reach the voters of the national minorities. Builds multinationality.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'minorities').available !}
 unavailable-subtitle: [+ pl_pa_work_minorities_why +]
 on-arrival: {!
@@ -74,7 +74,7 @@ go-to: result
 
 @organize_rallies
 title: Rallies in the factories
-subtitle: Cost: 0 resources. The speakers of the party address the workers, who become more ready to strike. Builds strike action.
+subtitle: Cost: 0 resources. The speakers of the party address the workers, who become more ready to strike. Builds unionism.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'rallies').available !}
 unavailable-subtitle: [+ pl_pa_work_rallies_why +]
 on-arrival: {!

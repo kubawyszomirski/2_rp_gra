@@ -45,7 +45,7 @@ go-to: result
 # Z — 1.34: the answers of two pairs of the characteristics; hidden without them.
 @declaration
 title: Declare with the clubs of the minorities that we will defend the Sejm
-subtitle: The officers calm down a little, democracy grows stronger, and our relations with the minorities improve. Available thanks to parliamentarism and federalism.
+subtitle: The officers calm down a little, democracy grows stronger, and our relations with the minorities improve. Available thanks to parliamentarism and multinationality.
 view-if: {! return PolishSecurity.unrestStatus(Q, 'declaration').available !}
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'declaration');
@@ -54,7 +54,7 @@ go-to: result
 
 @general_strike
 title: Declare that the workers will answer a coup with a general strike
-subtitle: The unrest in the army falls, but the right is stirred and Piłsudski is irritated. Available thanks to militarism and strike action.
+subtitle: The unrest in the army falls, but the right is stirred and Piłsudski is irritated. Available thanks to militarism and unionism.
 view-if: {! return PolishSecurity.unrestStatus(Q, 'general_strike').available !}
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'general_strike');

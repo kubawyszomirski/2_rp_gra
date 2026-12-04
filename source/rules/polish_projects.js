@@ -2207,6 +2207,7 @@
     if (!status.available) throw new Error('budgetPlanChoose: ' + kind + ': ' + status.reason);
     rules.commitMainAction(Q, 'government.budget_plan.' + kind, {instrument: kind});
     rules.seedProfile(Q, 'reformism', 1, 'budget_plan.' + kind);
+    rules.seedProfile(Q, 'etatism', 1, 'budget_plan.' + kind);
     const pkg = newPackage(Q, {instruments: [kind], necessary: false, reason: 'pps_plan', title: 'Budget law of PPS: ' + INSTRUMENTS[kind].name});
     pkg.pps_plan = true;
     pkg.pps_answer = 'plan';
@@ -4759,8 +4760,10 @@
     const domain = labels.map(l => DOMAIN_PROFILE[l]).filter(Boolean).concat(RADICAL_REFORMS.indexOf(key) >= 0 ? ['radicalism'] : []);
     const matching = [route].concat(domain).some(id => rules.profileActive(S, id));
     const credibility = 0.85 + 0.30 * clip(S.actors.pps.credibility, 0, 100) / 100;
+    // Z — 1.57 (3A): etatism — the reforms of our ministries win a fifth to two fifths more voters.
+    const etatism = by === 'law' ? 1 : 1 + rules.profileBonus(S, 'etatism') / 2;
     return (by === 'law' ? REFORM_SUPPORT.law : REFORM_SUPPORT.ministry) * (limited ? REFORM_SUPPORT.limited : 1) * credibility *
-      (matching ? REFORM_SUPPORT.matching : 1);
+      (matching ? REFORM_SUPPORT.matching : 1) * etatism;
   }
   // A reform of PPS comes into force: its gain waits for the next three settlements; the decision says who will appreciate it.
   // The groups of a reform: those its card option names (so the gain goes where the card said), else those of its type.
@@ -4872,8 +4875,21 @@
     if (stoppedKey) { const sup = supportState(S); sup.announce = withdrawReformGain(Q, stoppedKey); sup.announce_t = t; }
   }
 
+  // Z — 1.57: the dominance of the Polish language and the protection of the eastern border build nationalism instead of
+  // multinationality.
   const CARD_PROFILE_SEEDS = Object.freeze({minority_school_rights: ['federalism', 2], minorities_kresy: ['federalism', 2],
+    'minority_school_rights.polish_dominance': ['nationalism', 2], 'minorities_kresy.border': ['nationalism', 1],
     land_program: ['worker_peasant', 2], 'economic_democracy.works_councils': ['radicalism', 3], 'economic_democracy.socialise_mining': ['radicalism', 3]});
+  // Z — 1.57 (3A): the decisions the state carries out itself build etatism, those that leave the matter to the unions and the
+  // cooperatives build unionism — one point each, besides the seeds above. Devices of the game.
+  const ORGANISATION_SEEDS = Object.freeze({'labor_rights.inspection': 'etatism', 'labor_rights.collective': 'unionism',
+    'social_welfare.expand': 'etatism', 'social_welfare.insurance': 'etatism', 'investment_fund.public': 'etatism',
+    'investment_fund.cooperative': 'unionism', 'industrial_policy.orders': 'etatism', 'industrial_policy.rescue': 'etatism',
+    'industrial_policy.public_control': 'etatism', 'economic_democracy.works_councils': 'unionism',
+    'economic_democracy.cooperative_credit': 'unionism', 'economic_democracy.socialise_mining': 'etatism',
+    'public_works.employment': 'etatism', 'public_works.infrastructure': 'etatism', 'public_works.housing': 'etatism',
+    'agriculture_development.advisory': 'etatism', 'agriculture_development.consolidation': 'etatism',
+    'agriculture_development.cooperative_processing_sales': 'unionism'});
   function chooseOption(Q, cardId, option, extra) {
     const out = withObjections(Q, cardId + '.' + option, () => chooseOptionRun(Q, cardId, option, extra));
     // Z — 1.32: the voters — an unpopular decision costs its group at once; a reform that came into force announces its gain.
@@ -4899,6 +4915,7 @@
     rules.seedProfile(Q, 'reformism', 1, cardId + '.' + option);
     const extraSeed = CARD_PROFILE_SEEDS[cardId + '.' + option] || CARD_PROFILE_SEEDS[cardId];
     if (extraSeed) rules.seedProfile(Q, extraSeed[0], extraSeed[1], cardId + '.' + option);
+    if (ORGANISATION_SEEDS[cardId + '.' + option]) rules.seedProfile(Q, ORGANISATION_SEEDS[cardId + '.' + option], 1, cardId + '.' + option);
     government.syncRelations(Q);
     if (SAVINGS[cardId] && SAVINGS[cardId].option === option) {
       rules.commitMainAction(Q, actionId(cardId, option), {card: cardId, option: option});
@@ -5948,6 +5965,7 @@
     supportState: supportState,
     budgetHaltLoss: budgetHaltLoss,
     consumeAnnouncement: consumeAnnouncement,
+    reformGain: reformGain,
     REFORM_SUPPORT: REFORM_SUPPORT,
     groupWords: groupWords,
     groupSentence: groupSentence,

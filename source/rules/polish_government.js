@@ -2198,7 +2198,7 @@
     equality: ['A rule of the cabinet: no discrimination of the minorities.', 'Zasada rządu: żadnej dyskryminacji mniejszości.'],
     schools: ['The cabinet must open the minority schools within six months.', 'Rząd musi w ciągu sześciu miesięcy uruchomić szkoły mniejszości.'],
     autonomy: ['The cabinet must introduce self-government in the east within six months.', 'Rząd musi w ciągu sześciu miesięcy wprowadzić samorząd na wschodzie.'],
-    bloc: ['No promise is needed. Available thanks to the worker-peasant alliance and federalism.', 'Nie trzeba żadnej obietnicy. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu i federalizmowi.'],
+    bloc: ['No promise is needed. Available thanks to the worker-peasant alliance and multinationality.', 'Nie trzeba żadnej obietnicy. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu i wielonarodowości.'],
   });
   const concessionName = concession => (concession ? L(concession.name[0], concession.name[1]) : '');
 

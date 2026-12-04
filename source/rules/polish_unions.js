@@ -249,9 +249,10 @@
   // Z — 1.34 (the pairs of the characteristics; the user's decisions of 25 XI 2026).
   // Unionism and strike action — a general strike: once a chapter all three branches strike together; the pressure on the government
   // is 25 higher (the government almost surely gives way), the party pays the strike pay of every branch, the employers press harder
-  // (+8) and the right is stirred (+10).
+  // (+8) and the right is stirred (+10). Z — 1.57 (decision 7A of 4 XII 2026): strike action is part of unionism, so the general strike
+  // opens when unionism has strengthened (after two years of work).
   const GENERAL = Object.freeze({pressure: 25, business: 8, right: 10});
-  const generalShown = S => rules.pairActive(S, 'unionism', 'strike_action') && !(S.strikes.general_at >= 0);
+  const generalShown = S => rules.profileStage(S, 'unionism') >= 2 && !(S.strikes.general_at >= 0);
   // Unionism and militarism — the union guard: the Milicja protects a strike at no cost and loses no people in a clash.
   const unionGuard = S => rules.pairActive(S, 'unionism', 'militarism');
   const protectionCost = S => (unionGuard(S) ? 0 : PROTECTION_COST);
@@ -1819,9 +1820,9 @@
     const helper = solidarityBranch(S, rec);
     Q.pl_su_solidarity = rules.profileActive(S, 'strike_action') ? 1 : 0;
     Q.pl_su_s_yes_line = helper ? L('Cost: the strike pay of one branch more each month. ' + capitalFirst(SOLIDARITY_WORDS[helper][0]) +
-      ' strike with them: the government gives way more easily, but the employers press harder. Available thanks to strike action.',
+      ' strike with them: the government gives way more easily, but the employers press harder. Available thanks to unionism.',
       'Koszt: zasiłek strajkowy dla jednej gałęzi więcej co miesiąc. ' + capitalFirst(SOLIDARITY_WORDS[helper][1]) +
-      ' strajkują razem z nimi: rząd łatwiej ustępuje, ale przemysłowcy naciskają mocniej. Opcja dostępna dzięki akcji strajkowej.') : '';
+      ' strajkują razem z nimi: rząd łatwiej ustępuje, ale przemysłowcy naciskają mocniej. Opcja dostępna dzięki uzwiązkowieniu.') : '';
     Q.pl_su_s_yes_why = setupWhy(Q, 'solidarity', true).reason;
     Q.pl_su_communists = communistsShown(S) ? 1 : 0;
     const probe = Object.assign({}, rec, {level: st.goal === 'big' ? 'broad' : st.goal === 'political' ? 'structural' : 'limited'});

@@ -47,7 +47,7 @@ test('Kampanie 1.33: the joint campaign on land, the campaign of the nationaliti
     assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
     assert.equal(PolishParty.issueCampaignStatus(Q, id).available, false, id);
   }
-  assert.equal(PolishParty.issueCampaignStatus(Q, 'equal_rights').reason, 'Only with the characteristic Federalism.');
+  assert.equal(PolishParty.issueCampaignStatus(Q, 'equal_rights').reason, 'Only with the characteristic Multinationality.');
   // A joint campaign with PSL „Wyzwolenie” reaches the peasants more strongly than the plain one and improves the relations by 3.
   const plain = game();
   adopt(plain, 'worker_peasant'); adopt(Q, 'worker_peasant');
@@ -131,8 +131,8 @@ test('Strajk solidarnościowy 1.33: another branch strikes with them; the govern
   const rec = PolishUnions.disputeRecord(S);
   assert.ok(rec, 'a wage case');
   PolishUnions.setupState(S);
-  assert.equal(PolishUnions.setupWhy(Q, 'solidarity', true).available, false, 'only with strike action');
-  adopt(Q, 'strike_action');
+  assert.equal(PolishUnions.setupWhy(Q, 'solidarity', true).available, false, 'only with strike action, part of unionism since 1.57');
+  adopt(Q, 'unionism');
   assert.equal(PolishUnions.setupWhy(Q, 'solidarity', true).available, true);
   const chance = solidarity => PolishUnions.roundChance(S, Object.assign({}, rec, { status: 'active', solidarity: solidarity ? 'farm_labour' : null,
     participants: rec.branches.reduce((m, b) => Object.assign(m, { [b]: PolishUnions.participation(S, b) }), {}) }), 40).chance;

@@ -1454,6 +1454,7 @@
     m_courts: {relations: {other_minorities_rep: 2}, partners: -1, factions: {centrum: -1}, authority: 1},
     m_dissolve: {relations: {other_minorities_rep: -6, zln: 2}, partners: 3, factions: {centrum: 1, lewica: 5}},
   });
+  const HROMADA_NATIONALISM = Object.freeze({silent: 1, l_silent: 1, m_dissolve: 2});
   // Z — 1.56 (9A): on the path C the Hromada comes as on the path L.
   const legalSide = Q => legalRule(Q) || shadowRule(Q);
   const hromadaMinistry = Q => legalSide(Q) && !!Q.S.cabinet && Q.S.cabinet.pps_mode === 'member' && Q.S.cabinet.portfolios && Q.S.cabinet.portfolios.interior === 'pps';
@@ -1475,6 +1476,8 @@
     const partners = partnersOf(Q.S.cabinet);
     react(Q, spec, cause);
     if (spec.partners) relateClubs(Q, partners, spec.partners, cause);
+    // Z — 1.57 (2A): silence about the arrests builds nationalism, the dissolution of the Hromada by our minister more so.
+    if (HROMADA_NATIONALISM[choice]) rules.seedProfile(Q, 'nationalism', HROMADA_NATIONALISM[choice], cause);
     stageEvents(Q.S).hromada = {choice: choice, t: Q.time};
     Q.pl_c2_h_result = ({legality: L('PPS demands the evidence and says that a deputy may be arrested only when caught in the act of a crime.', 'PPS żąda dowodów i mówi, że posła wolno aresztować tylko na gorącym uczynku przestępstwa.'),
       hromada: L('PPS defends the Hromada and its right to act.', 'PPS broni Hromady i jej prawa do działania.'),
@@ -2604,6 +2607,9 @@
     if (!pacificationDue(Q) || !PACIFICATION_EFFECTS[choice]) throw new Error('pacificationChoose: ' + choice);
     const S = Q.S, member = ppsMode(S) === 'member';
     react(Q, PACIFICATION_EFFECTS[choice], 'chapter_two:pacification:' + choice);
+    // Z — 1.57 (2A): as on the path L — a condemnation builds multinationality, silence nationalism.
+    if (choice === 'condemn') rules.seedProfile(Q, 'federalism', 2, 'chapter_two:pacification:' + choice);
+    if (choice === 'silent') rules.seedProfile(Q, 'nationalism', 1, 'chapter_two:pacification:' + choice);
     stageEvents(S).pacification = {choice: choice, t: Q.time};
     Q.pl_c2_pc_result = ({
       condemn: member ? L('The ministers of PPS protest in the cabinet against the beating of the villagers, and "Robotnik" writes about it.', 'Ministrowie PPS protestują w rządzie przeciw biciu chłopów, a „Robotnik” o tym pisze.') :
@@ -3165,7 +3171,8 @@
   });
   // The characteristics an answer builds besides those of the bill: the Sejm parliamentarism, the street strike action, the alliance federalism
   // or the worker-peasant alliance; a softened bill builds reformism and not the characteristics of the bill.
-  const RIGHT_ANSWER_SEEDS = Object.freeze({sejm: {parliamentarism: 1}, street: {strike_action: 1.5}, block: {}, soften: {reformism: 1}});
+  // Z — 1.57 (2A): a softened bill of the right accepted builds nationalism too.
+  const RIGHT_ANSWER_SEEDS = Object.freeze({sejm: {parliamentarism: 1}, street: {strike_action: 1.5}, block: {}, soften: {reformism: 1, nationalism: 1}});
   const RIGHT_STREET = Object.freeze({base: 0.3, strike_action: 0.15, unionism: 0.1, clash: 0.3, violence: 3});
   const rightDone = S => legalRecord(S).right || (legalRecord(S).right = {});
   const rightNext = S => RIGHT_IDS.filter(id => !rightDone(S)[id])[0] || null;
@@ -3545,6 +3552,8 @@
     react(Q, LEGAL_PACIFICATION_EFFECTS[choice], cause);
     raiseGrievance(S, 'other_minorities', LEGAL_PACIFICATION_GRIEVANCE[choice]);
     if (choice === 'condemn' || choice === 'm_stop') rules.seedProfile(Q, 'federalism', 2, cause);
+    // Z — 1.57 (2A): silence builds nationalism, the pacification allowed by our minister more so.
+    if (choice === 'silent' || choice === 'm_allow') rules.seedProfile(Q, 'nationalism', choice === 'm_allow' ? 2 : 1, cause);
     stageEvents(S).pacification = {choice: choice, t: Q.time, path: 'L'};
     S.history.reasons.push({t: Q.time, kind: 'pacification_1930', choice: choice});
     Q.pl_c2_lpc_result = ({
@@ -4682,8 +4691,9 @@
   // Z — 1.24 (decision 8A of 22 XI 2026): the card of the unrest in the army is a decision of PPS, without this month's action — to back
   // a high post in the army for Piłsudski (only with PPS in the cabinet; he refuses while our relations are not good), to call him to
   // order, or to wave it off. A device of the game: historically Piłsudski left the army in 1923, so the post is an alternative.
+  // Z — 1.57 (decision 7A of 4 XII 2026): the pairs of militarism with strike action are pairs with unionism.
   const WORKERS_GUARD = 1.25;
-  const workersGuard = (S, militia, rail) => (militia && rail && rules.pairActive(S, 'militarism', 'strike_action') ? WORKERS_GUARD : 1);
+  const workersGuard = (S, militia, rail) => (militia && rail && rules.pairActive(S, 'militarism', 'unionism') ? WORKERS_GUARD : 1);
   const UNREST = Object.freeze({
     appoint: {relation_needed: 55, relief: 10, relation: 5, loyalty: 0.03, pilsudczycy: -5, centrum: 3, lewica: 3},
     call_to_order: {relation: -10, pressure: 3, pilsudczycy: 5},
@@ -4695,7 +4705,7 @@
   // Each answer once in the chapter.
   const UNREST_PAIRS = Object.freeze({
     declaration: {pair: ['parliamentarism', 'federalism'], relief: 6, democracy: 1, minorities: 2},
-    general_strike: {pair: ['militarism', 'strike_action'], relief: 8, right: 10, pilsudski: -3}});
+    general_strike: {pair: ['militarism', 'unionism'], relief: 8, right: 10, pilsudski: -3}});
   const UNREST_OPTIONS = Object.freeze(['appoint', 'call_to_order', 'ignore', 'declaration', 'general_strike']);
   function unrestStatus(Q, option) {
     const S = Q.S;

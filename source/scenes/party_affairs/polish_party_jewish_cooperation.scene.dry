@@ -22,7 +22,7 @@ The present line: **[+ pl_stance_current +]**. A new declaration changes no law 
 
 @broad
 title: Broad cooperation and rights in the programme
-subtitle: [? if pl_stance_broad_present = 1 : **Present line** [+ pl_line_confirm_jewish_cooperation +] ?][? if pl_stance_broad_present = 0 : Agreements on the rights of the Jews and joint actions, above all with the Bund. Grows every month: federalism. ?]
+subtitle: [? if pl_stance_broad_present = 1 : **Present line** [+ pl_line_confirm_jewish_cooperation +] ?][? if pl_stance_broad_present = 0 : Agreements on the rights of the Jews and joint actions, above all with the Bund. Grows every month: multinationality. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'jewish_cooperation', 'broad').available !}
 unavailable-subtitle: [+ pl_stance_broad_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 
 @none
 title: No cooperation
-subtitle: [? if pl_stance_none_present = 1 : **Present line** [+ pl_line_confirm_jewish_cooperation +] ?][? if pl_stance_none_present = 0 : No new joint actions; the Bund does not join our strikes. The existing rights of citizens stay. ?]
+subtitle: [? if pl_stance_none_present = 1 : **Present line** [+ pl_line_confirm_jewish_cooperation +] ?][? if pl_stance_none_present = 0 : No new joint actions; the Bund does not join our strikes. The existing rights of citizens stay. Grows every month: nationalism. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'jewish_cooperation', 'none').available !}
 unavailable-subtitle: [+ pl_stance_none_why +]
 on-arrival: {!

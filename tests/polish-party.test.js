@@ -220,7 +220,7 @@ test('Agenda 1.19: six kinds of work, each building a characteristic; no collect
   run('organize_rallies', ({S, seeds, grew, before}) => {
     assert.equal(grew(c => c.class_id === 'workers'), 1.65);
     assert.equal(S.unions.industry.readiness, before.unions.industry.readiness + 5);
-    assert.ok(seeds('strike_action') >= 1.5);
+    assert.ok(seeds('unionism') >= 1.5, 'strike action is part of unionism (1.57)');
   });
   run('kpp_work', ({S, seeds, centrum, kpp, text}) => {
     assert.equal(S.actors.relations.kpp, kpp + 5);

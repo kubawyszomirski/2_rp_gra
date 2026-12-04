@@ -411,8 +411,9 @@
 
   function expandBranch(S, branchId, amount) {
     const branch = S.unions[branchId];
-    // Z — 1.07: unionism makes the unions grow a quarter faster.
-    const gain = amount * expansionMultiplier(S, {kind: 'branch', id: branchId}) * rules.profileFactor(S, 'unionism');
+    // Z — 1.07: unionism makes the unions grow a quarter faster. Z — 1.57 (3A): etatism makes them grow more slowly (a fifth to two fifths).
+    const gain = amount * expansionMultiplier(S, {kind: 'branch', id: branchId}) * rules.profileFactor(S, 'unionism') *
+      (1 - rules.profileBonus(S, 'etatism') / 2);
     branch.reach = Math.min(100, branch.reach + gain);
     return gain;
   }
@@ -531,6 +532,8 @@
     // Z — 1.07: building the unions and the Milicja builds the characteristics of the party. Militarism grows more slowly (the
     // user's note: a steady building of the Milicja makes it ready in about a year, not in a few months).
     if (p.kind === 'organize') rules.seedProfile(Q, 'unionism', 2, 'organize:' + p.branch);
+    // Z — 1.57 (2A): the unions of industry are the unions of the towns.
+    if (p.kind === 'organize' && p.branch === 'industry') rules.seedProfile(Q, 'urban', 1, 'organize:' + p.branch);
     if (p.kind === 'recruit') rules.seedProfile(Q, 'militarism', 0.5, 'militia_recruit');
     if (p.kind === 'militarize') rules.seedProfile(Q, 'militarism', 1.5, 'militia_training');
     if (p.kind === 'organize') {
@@ -1978,8 +1981,9 @@
   const CAMPAIGN_RELATION_CEILING = 75;
   // Thanks to a characteristic: the sentence on the option it opens.
   const PROFILE_THANKS = Object.freeze({unionism: ['unionism', 'uzwiązkowieniu'], worker_peasant: ['the worker-peasant alliance', 'sojuszowi robotniczo-włościańskiemu'],
-    federalism: ['federalism', 'federalizmowi'], parliamentarism: ['parliamentarism', 'parlamentaryzmowi'], strike_action: ['strike action', 'akcji strajkowej'],
-    militarism: ['militarism', 'militaryzmowi'], reformism: ['reformism', 'reformizmowi'], radicalism: ['radicalism', 'radykalizmowi']});
+    federalism: ['multinationality', 'wielonarodowości'], parliamentarism: ['parliamentarism', 'parlamentaryzmowi'], strike_action: ['unionism', 'uzwiązkowieniu'],
+    militarism: ['militarism', 'militaryzmowi'], reformism: ['reformism', 'reformizmowi'], radicalism: ['radicalism', 'radykalizmowi'],
+    nationalism: ['nationalism', 'nacjonalizmowi'], urban: ['the party of the towns', 'partii miast'], etatism: ['etatism', 'etatyzmowi']});
   // Z — 1.34: one characteristic or a pair of them ("thanks to unionism and strike action").
   const thanksText = ids => {
     const list = [].concat(ids);
@@ -2345,11 +2349,14 @@
   const PROFILE_EXCLUSIVE = Object.freeze({reformism: 'radicalism', radicalism: 'reformism'});
   const PROFILES = Object.freeze({
     unionism: {name: ['Unionism', 'Uzwiązkowienie'], acc: ['unionism', 'uzwiązkowienie'], patron: 'centrum', rivals: {lewica: 5},
-      builds: ['building the unions and the work in them, courses for trade unionists, the help of the unions and won strikes', 'budowa związków i praca w nich, kursy dla związkowców, pomoc związków i wygrane strajki'],
-      gives: ['the unions grow faster and lose half as much trust after a defeat; strikes cost the party half as much', 'związki rosną szybciej i tracą o połowę mniej zaufania po porażce; strajki kosztują partię o połowę mniej'],
+      // Z — 1.57 (decision 1A of 4 XII 2026): strike action is part of unionism, so the pole builds and gives what both did.
+      builds: ['building the unions and the work in them, courses for trade unionists, the help of the unions, strikes (won ones count more), threats of a strike and factory rallies, and the decisions of our ministries that leave the matter to the unions and the cooperatives',
+        'budowa związków i praca w nich, kursy dla związkowców, pomoc związków, strajki (wygrane liczą się bardziej), groźby strajku i wiece w fabrykach oraz decyzje naszych resortów, które zostawiają sprawę związkom i spółdzielniom'],
+      gives: ['the unions grow faster and lose half as much trust after a defeat; strikes cost the party half as much; the threat of a strike carries more weight and the workers are ready to fight sooner; a solidarity strike of another union branch',
+        'związki rosną szybciej i tracą o połowę mniej zaufania po porażce; strajki kosztują partię o połowę mniej; groźba strajku waży więcej, a robotnicy szybciej są gotowi do walki; strajk solidarnościowy innej gałęzi związków'],
       resolution: ['Resolution on the trade unions', 'Uchwała o związkach zawodowych'],
-      text: ['The party stakes on the unions: they grow faster and bear lost strikes better. The Centre grows stronger, and the Left finds it too cautious.',
-        'Partia stawia na związki: rosną szybciej i lepiej znoszą przegrane strajki. Centrum się wzmacnia, a Lewica uważa to za zbyt ostrożne.']},
+      text: ['The party stakes on the unions and the strike: the unions grow faster and bear lost strikes better, and the threat of a strike carries more weight. The Centre grows stronger, and the Left finds the unions alone too little.',
+        'Partia stawia na związki i strajk: związki rosną szybciej i lepiej znoszą przegrane strajki, a groźba strajku waży więcej. Centrum się wzmacnia, a Lewica uważa, że same związki to za mało.']},
     worker_peasant: {name: ['The worker-peasant alliance', 'Sojusz robotniczo-włościański'], acc: ['the worker-peasant alliance', 'sojusz robotniczo-włościański'],
       patron: 'centrum', rivals: {}, relations: {psl_wyzwolenie: 10, zln: -5},
       builds: ['the work in the villages, the campaign “Land for the peasants”, a joint list or a cabinet with PSL “Wyzwolenie” and the land reform', 'praca na wsi, kampania „Ziemia dla chłopów”, wspólna lista albo rząd z PSL „Wyzwolenie” i reforma rolna'],
@@ -2357,12 +2364,15 @@
       resolution: ['Resolution on the worker-peasant alliance', 'Uchwała o sojuszu robotniczo-włościańskim'],
       text: ['The party goes to the villages together with the peasant movement: campaigns in the countryside are stronger and PSL “Wyzwolenie” comes closer; the landowners and the National Democrats turn hostile.',
         'Partia idzie na wieś razem z ruchem ludowym: kampanie na wsi są mocniejsze, a PSL „Wyzwolenie” bliższe; ziemianie i endecja stają się wrodzy.']},
-    federalism: {name: ['Federalism', 'Federalizm'], acc: ['federalism', 'federalizm'], patron: 'lewica', rivals: {centrum: 3}, relations: {minorities_bloc: 10, zln: -5},
+    // Z — 1.57: the pole of the scale with nationalism is called „Wielonarodowość” (the user's name of 4 XII 2026); the id stays.
+    federalism: {name: ['Multinationality', 'Wielonarodowość'], acc: ['multinationality', 'wielonarodowość'], patron: 'lewica', rivals: {centrum: 3},
+      // Z — 1.57: the clubs of the minorities by name — the bloc of 1922 is not an actor of the relations, so until 1.56 this part was left out.
+      relations: {jewish_rep: 10, other_minorities_rep: 10, zln: -5},
       builds: ['the work among the minorities, the rights of language and schools of the minorities, concessions to their clubs and autonomy', 'praca wśród mniejszości, prawa języka i szkoły mniejszości, ustępstwa wobec ich klubów i autonomia'],
       gives: ['stronger campaigns among the minorities and closer relations with their clubs; the campaign “Equal rights for the nationalities”', 'mocniejsze kampanie wśród mniejszości i bliższe stosunki z ich klubami; kampania „Równe prawa narodowości”'],
       resolution: ['Resolution on the nationalities', 'Uchwała w sprawie narodowościowej'],
-      text: ['The party stands for equal rights and self-government of the nationalities: the minorities trust it more; the National Democrats attack, and the Centre is uneasy.',
-        'Partia staje za równymi prawami i samorządem narodowości: mniejszości bardziej jej ufają; endecja atakuje, a Centrum jest zaniepokojone.']},
+      text: ['The party sees Poland as a state of many nations and stands for their equal rights and self-government: the minorities trust it more; the National Democrats attack, and the Centre is uneasy.',
+        'Partia uznaje Polskę za państwo wielu narodów i staje za ich równymi prawami i samorządem: mniejszości bardziej jej ufają; endecja atakuje, a Centrum jest zaniepokojone.']},
     parliamentarism: {name: ['Parliamentarism', 'Parlamentaryzm'], acc: ['parliamentarism', 'parlamentaryzm'], patron: 'centrum', rivals: {lewica: 3, pilsudczycy: 3},
       builds: ['bills of the legislative initiative (adopted ones count twice), constitutional motions, the defence of the Sejm and the work in the town councils', 'ustawy z inicjatywy (przyjęte liczą się podwójnie), wnioski konstytucyjne, obrona Sejmu i praca w radach miejskich'],
       gives: ['the bills of our initiative pass more easily; in opposition, once a year, a Sejm committee of inquiry into the government', 'ustawy z naszej inicjatywy łatwiej przechodzą; w opozycji raz w roku sejmowa komisja śledcza w sprawie rządu'],
@@ -2393,6 +2403,34 @@
       resolution: ['Resolution on the class struggle', 'Uchwała o walce klasowej'],
       text: ['The party breaks with reformism and bets on the class struggle and the councils: the workers and the unemployed listen more readily, and the communists come closer. The Left grows stronger; the Centre and the employers are alarmed.',
         'Partia zrywa z reformizmem i stawia na walkę klasową i rady: robotnicy i bezrobotni chętniej słuchają, a komuniści się zbliżają. Lewica się wzmacnia, a Centrum i przemysłowcy są zaniepokojeni.']},
+    // Z — 1.57 (decisions 2A and 3A of 4 XII 2026): the poles at the other end of the scales of federalism, of the worker-peasant
+    // alliance and of unionism. What they give is a device of the game, not a claim about the history of PPS.
+    nationalism: {name: ['Nationalism', 'Nacjonalizm'], acc: ['nationalism', 'nacjonalizm'], patron: 'pilsudczycy', rivals: {lewica: 5},
+      relations: {npr: 5, pschd: 5, jewish_rep: -10, other_minorities_rep: -10},
+      builds: ['Polonisation on the card of the line on the Slavic minorities, no cooperation with the Jewish organisations, the dominance of the Polish language in the schools and the protection of the eastern border in our ministries, silence about the repressions of the minorities or a part in them, and accepting the softened bills of the right',
+        'polonizacja na karcie linii o mniejszościach słowiańskich, brak współpracy z organizacjami żydowskimi, dominacja języka polskiego w szkołach i ochrona granicy wschodniej w naszych resortach, milczenie o represjach wobec mniejszości albo udział w nich oraz zgoda na złagodzone ustawy prawicy'],
+      gives: ['stronger Piłsudczycy, a closer NPR and Christian Democracy and stronger campaigns among the Polish petty bourgeoisie; the clubs of the minorities move away',
+        'silniejsi piłsudczycy, bliższe NPR i chadecja oraz mocniejsze kampanie wśród polskiego drobnomieszczaństwa; kluby mniejszości się oddalają'],
+      resolution: ['Resolution on the national state', 'Uchwała o państwie narodowym'],
+      text: ['The party sees Poland as the state of the Poles: the Piłsudczycy grow stronger, and NPR and the Christian Democrats come closer; the minorities turn away.',
+        'Partia widzi w Polsce państwo Polaków: piłsudczycy się wzmacniają, a NPR i chadecja się zbliżają; mniejszości się odwracają.']},
+    urban: {name: ['The party of the towns', 'Partia miast'], acc: ['the party of the towns', 'partię miast'], patron: 'centrum', rivals: {},
+      relations: {psl_wyzwolenie: -5, psl_piast: -5},
+      builds: ['the lines “A workers’ party” and “A broad democratic party” on the card Character of the Party and the organising in industry',
+        'linie „Partia robotnicza” i „Szeroka partia demokratyczna” na karcie „Na kogo stawiamy” oraz organizowanie przemysłu'],
+      gives: ['the intelligentsia in the towns slowly leans towards PPS, and campaigns among the workers and the intelligentsia in the towns are stronger; campaigns in the villages are weaker, and the peasant parties move away',
+        'inteligencja w miastach powoli przechyla się ku PPS, a kampanie wśród robotników i inteligencji w miastach są mocniejsze; kampanie na wsi są słabsze, a stronnictwa ludowe się oddalają'],
+      resolution: ['Resolution on the work in the towns', 'Uchwała o pracy w miastach'],
+      text: ['The party stakes on the towns: the workers and the intelligentsia listen more readily; the villages are left to the peasant parties.',
+        'Partia stawia na miasta: robotnicy i inteligencja chętniej słuchają; wieś zostaje stronnictwom ludowym.']},
+    etatism: {name: ['Etatism', 'Etatyzm'], acc: ['etatism', 'etatyzm'], patron: 'centrum', rivals: {lewica: 5},
+      builds: ['the decisions of our ministries of the economy and of social affairs that the state carries out itself, and the budget plans of PPS',
+        'decyzje naszych resortów gospodarczych i społecznych, które państwo wykonuje samo, oraz budżetowe plany PPS'],
+      gives: ['the reforms of our ministries win more voters; the unions grow more slowly, and the Left is unhappy',
+        'reformy naszych resortów zyskują więcej wyborców; związki rosną wolniej, a Lewica jest niezadowolona'],
+      resolution: ['Resolution on the reform through the state', 'Uchwała o reformie przez państwo'],
+      text: ['The party carries out its reforms through the state: our ministries do more; the unions lose their weight, and the Left protests.',
+        'Partia przeprowadza reformy przez państwo: nasze resorty robią więcej; związki tracą na znaczeniu, a Lewica protestuje.']},
   });
   const profileName = id => L(PROFILES[id].name[0], PROFILES[id].name[1]);
   const profileAcc = id => L(PROFILES[id].acc[0], PROFILES[id].acc[1]);
@@ -2520,55 +2558,54 @@
   function profileTooltip(id) {
     return L('Built by: ' + PROFILES[id].builds[0] + '. Gives: ' + PROFILES[id].gives[0] + '.', 'Buduje: ' + PROFILES[id].builds[1] + '. Daje: ' + PROFILES[id].gives[1] + '.');
   }
-  // Z — 1.20 (decisions 1A–4A of 22 XI 2026): each characteristic in its own block — the name with its state in a word, then what it
-  // gives and what builds it on lines of their own. Z — 1.41 (decisions C1A–C4A): a bar of the indicator with the mark of the threshold
-  // (no numbers); the working ones first, then the others from the strongest; the heading counts the working ones against three.
-  const PROFILE_BAR_FULL = 20;
-  function profileStage(S, id) {
-    const P = rules.profileState(S), seeds = P ? P.seeds[id] || 0 : 0;
-    if (rules.profileActive(S, id)) {
-      const since = rules.profileAdoptedAt(S, id), next = since + rules.PROFILE_STAGE_MONTHS;
-      const word = rules.profileStage(S, id) >= 2 ? L('works, strengthened since ' + rules.yearOf(next), 'działa, umocniona od ' + rules.yearOf(next)) :
-        L('works since ' + rules.yearOf(since) + ', strengthens in ' + rules.yearOf(next), 'działa od ' + rules.yearOf(since) + ', umocni się w ' + rules.yearOf(next));
-      return {key: 'adopted', rank: 0, seeds: seeds, word: word};
+  // Z — 1.20 (decisions 1A–4A of 22 XI 2026): each characteristic in its own block, with what it gives and what builds it on lines of
+  // their own. Z — 1.57 (decisions 1A–8A of 4 XII 2026): the five scales. A block of a scale: the two poles at its ends (the working one
+  // in the red ink), a printed rule with the middle, the two marks of the threshold and the marker; the state in a word, never a number;
+  // then each pole with what it gives and what builds it. The scales keep their order; the heading counts the working poles against five.
+  const PROFILE_SCALE_FULL = 20;
+  const profileDative = id => L(PROFILE_THANKS[id][0], PROFILE_THANKS[id][1]);
+  // The state of a scale: the pole the marker leans to (or none) and the words for it.
+  function scaleState(S, scale) {
+    const P = rules.profileState(S), seeds = P ? P.seeds : {};
+    const position = (seeds[scale.right] || 0) - (seeds[scale.left] || 0);
+    const lean = position > 0 ? scale.right : position < 0 ? scale.left : null, depth = Math.abs(position);
+    if (lean && rules.profileActive(S, lean)) {
+      const since = rules.profileAdoptedAt(S, lean), next = since + rules.PROFILE_STAGE_MONTHS;
+      return {key: 'adopted', lean: lean, position: position, word: L('works: ' + profileNameLower(lean) + ', since ' + rules.yearOf(since) +
+        '; stronger from ' + rules.yearOf(next), 'działa: ' + profileNameLower(lean) + ', od ' + rules.yearOf(since) + '; silniej od ' + rules.yearOf(next))};
     }
-    if (profileExcluded(S, id) && seeds >= rules.PROFILE_LOSS) return {key: 'excluded', rank: 2, seeds: seeds, word: L('blocked by ' + profileAcc(PROFILE_EXCLUSIVE[id]), 'blokuje ją ' + profileNameLower(PROFILE_EXCLUSIVE[id]))};
-    if (seeds >= rules.PROFILE_THRESHOLD) return {key: 'ready', rank: 1, seeds: seeds, word: L('above the threshold, but three already work', 'ponad progiem, ale działają już trzy')};
-    if (seeds >= rules.PROFILE_LOSS) return {key: 'growing', rank: 2, seeds: seeds, word: L('close to the threshold', 'blisko progu')};
-    if (seeds >= 3) return {key: 'growing', rank: 2, seeds: seeds, word: L('growing', 'rośnie')};
-    if (seeds > 0) return {key: 'growing', rank: 2, seeds: seeds, word: L('a seed', 'zalążek')};
-    return {key: 'none', rank: 3, seeds: 0, word: ''};
+    if (!lean || depth < 0.5) return {key: 'none', lean: null, position: position, word: L('in the middle', 'na środku')};
+    const toward = profileDative(lean);
+    if (depth >= rules.PROFILE_LOSS) return {key: 'growing', lean: lean, position: position, word: L('leans towards ' + toward + ', close to the threshold', 'skłania się ku ' + toward + ', blisko progu')};
+    if (depth >= 3) return {key: 'growing', lean: lean, position: position, word: L('leans towards ' + toward, 'skłania się ku ' + toward)};
+    return {key: 'growing', lean: lean, position: position, word: L('slightly towards ' + toward, 'lekko ku ' + toward)};
   }
-  function profileBar(seeds) {
-    const width = Math.round(100 * Math.min(1, Math.max(0, seeds) / PROFILE_BAR_FULL));
-    const mark = Math.round(100 * rules.PROFILE_THRESHOLD / PROFILE_BAR_FULL);
-    return '<span class="pl-profile-bar"><span class="pl-profile-fill" style="width:' + width + '%"></span><span class="pl-profile-mark" style="left:' + mark + '%"></span></span>';
+  function scaleRule(position) {
+    const at = x => Math.round(10 * (50 + 50 * Math.max(-1, Math.min(1, x / PROFILE_SCALE_FULL)))) / 10;
+    const threshold = rules.PROFILE_THRESHOLD;
+    return '<span class="pl-axis-rule"><span class="pl-axis-mid"></span><span class="pl-axis-mark" style="left:' + at(-threshold) + '%"></span>' +
+      '<span class="pl-axis-mark" style="left:' + at(threshold) + '%"></span><span class="pl-axis-dot" style="left:' + at(position) + '%"></span></span>';
   }
   function profileView(Q) {
     const S = Q.S, own = adoptedProfiles(S);
-    const stages = {};
-    for (const id of rules.PROFILE_IDS) stages[id] = profileStage(S, id);
-    const order = rules.PROFILE_IDS.slice().sort((a, b) => stages[a].rank - stages[b].rank ||
-      (stages[a].key === 'adopted' ? own.indexOf(a) - own.indexOf(b) : stages[b].seeds - stages[a].seeds) ||
-      rules.PROFILE_IDS.indexOf(a) - rules.PROFILE_IDS.indexOf(b));
     const line = (label, text) => '<span class="pl-profile-line"><span class="pl-profile-label">' + label + '</span> ' + escapeAttr(text) + '</span>';
+    const pole = (id, state, side) => '<span class="pl-axis-pole pl-axis-' + side + (state.key === 'adopted' && state.lean === id ? ' pl-axis-on' : '') + '">' + profileName(id) + '</span>';
     Q.pl_profile_html = '<span class="pl-profiles"><span class="pl-profile-count">' + L('Working: ', 'Działają: ') + own.length + L(' of ', ' z ') +
-      rules.PROFILE_MAX + '</span>' + order.map(id => {
-        const stage = stages[id], other = PROFILE_EXCLUSIVE[id], opposite = rules.PROFILE_OPPOSITE[id];
-        return '<span class="pl-profile pl-profile-' + stage.key + '"><span class="pl-profile-head"><span class="pl-profile-name">' + profileName(id) +
-          '</span>' + (stage.word ? '<span class="pl-profile-state">' + stage.word + '</span>' : '') + '</span>' + profileBar(stage.seeds) +
-          line(L('Gives:', 'Daje:'), L(PROFILES[id].gives[0], PROFILES[id].gives[1]) + '.') +
-          line(L('Built by:', 'Buduje:'), L(PROFILES[id].builds[0], PROFILES[id].builds[1]) + '.' +
-            (opposite ? L(' Weakened by what builds ' + profileAcc(opposite) + '.', ' Osłabia ją to, co buduje ' + profileAcc(opposite) + '.') : '') +
-            (other ? L(' It excludes ' + profileAcc(other) + '.', ' Wyklucza ' + profileAcc(other) + '.') : '')) + '</span>';
+      rules.PROFILE_MAX + '</span>' + rules.PROFILE_SCALES.map(scale => {
+        const state = scaleState(S, scale);
+        return '<span class="pl-profile pl-axis pl-profile-' + state.key + '"><span class="pl-axis-head">' + pole(scale.left, state, 'left') +
+          pole(scale.right, state, 'right') + '</span>' + scaleRule(state.position) + '<span class="pl-profile-state">' + state.word + '</span>' +
+          [scale.left, scale.right].map(id => line(profileName(id) + ':', L(PROFILES[id].gives[0], PROFILES[id].gives[1]) + '. ' +
+            L('Built by: ' + PROFILES[id].builds[0], 'Buduje: ' + PROFILES[id].builds[1]) + '.')).join('') + '</span>';
       }).join('') + '</span>';
-    Q.pl_top_profile = own.length ? L('Characteristics: ', 'Charakterystyka: ') + own.map(id => profileAcc(id)).join(', ') : '';
+    // Z — 1.57: the names in the nominative (the accusative of the party of the towns differs).
+    Q.pl_top_profile = own.length ? L('Characteristics: ', 'Charakterystyka: ') + own.map(id => profileNameLower(id)).join(', ') : '';
   }
+  // The Library: each scale with its two poles, what they give and what builds them.
   function profileLibrary(Q) {
-    Q.pl_profile_library = rules.PROFILE_IDS.map(id => '<strong>' + profileName(id) + (rules.profileActive(Q.S, id) ? L(' (works)', ' (działa)') : '') +
-      '.</strong> ' + profileTooltip(id) +
-      (rules.PROFILE_OPPOSITE[id] ? L(' Weakened by what builds ' + profileAcc(rules.PROFILE_OPPOSITE[id]) + '.', ' Osłabia ją to, co buduje ' + profileAcc(rules.PROFILE_OPPOSITE[id]) + '.') : '') +
-      (PROFILE_EXCLUSIVE[id] ? L(' It excludes ' + profileAcc(PROFILE_EXCLUSIVE[id]) + '.', ' Wyklucza ' + profileAcc(PROFILE_EXCLUSIVE[id]) + '.') : '')).join('<br><br>');
+    Q.pl_profile_library = rules.PROFILE_SCALES.map(scale => '<strong>' + profileName(scale.left) + ' — ' + profileName(scale.right) + '.</strong> ' +
+      [scale.left, scale.right].map(id => profileName(id) + (rules.profileActive(Q.S, id) ? L(' (works)', ' (działa)') : '') + '. ' +
+        L(PROFILES[id].text[0], PROFILES[id].text[1]) + ' ' + profileTooltip(id)).join(' ')).join('<br><br>');
   }
   // Z — 1.41: the balance names the characteristics that work at the end of the chapter, and since when.
   function profileSummary(S) {
@@ -2596,14 +2633,29 @@
     if (cell.class_id === 'rural') factor *= rules.profileFactor(S, 'worker_peasant');
     if (cell.identity_id === 'jewish' || cell.identity_id === 'other_minorities') factor *= rules.profileFactor(S, 'federalism');
     if (cell.class_id === 'workers' || cell.class_id === 'unemployed') factor *= rules.profileFactor(S, 'radicalism');
+    // Z — 1.57 (2A, 3A): nationalism among the Polish petty bourgeoisie; the party of the towns above all among the intelligentsia
+    // (the user's note of 4 XII 2026), half as much among the workers, who all live in the towns in this model, and a quarter less in
+    // the villages.
+    if (cell.class_id === 'old_middle' && cell.identity_id === 'polish') factor *= rules.profileFactor(S, 'nationalism');
+    if (cell.class_id === 'new_middle') factor *= rules.profileFactor(S, 'urban');
+    if (cell.class_id === 'workers') factor *= 1 + rules.profileBonus(S, 'urban') / 2;
+    if (cell.class_id === 'rural') factor *= 1 - rules.profileBonus(S, 'urban') / 4;
     return factor;
   }
+  const URBAN_DRIFT = 0.5;
   // The months that build a profile: reformism for each month in the cabinet, the alliance for a cabinet with PSL "Wyzwolenie".
   function profileMonth(Q) {
     const S = Q.S, cabinet = S.cabinet;
     if (cabinet && cabinet.status === 'active' && cabinet.partner_ids.indexOf('pps') >= 0) {
       rules.seedProfile(Q, 'reformism', 0.5, 'month_in_cabinet');
       if (cabinet.partner_ids.indexOf('psl_wyzwolenie') >= 0) rules.seedProfile(Q, 'worker_peasant', 0.5, 'cabinet_with_wyzwolenie');
+    }
+    // Z — 1.57 (2A; the user's note of 4 XII 2026): the party of the towns slowly draws the intelligentsia — every month 0.2 points of
+    // its support in each cell of the intelligentsia, up to 0.4 when the pole has worked for four years. A device of the game.
+    const urbanBonus = rules.profileBonus(S, 'urban');
+    if (urbanBonus > 0 && electorate.hasCells(S)) {
+      for (const cell of S.society.cells) if (cell.class_id === 'new_middle') electorate.gainForPps(cell, URBAN_DRIFT * urbanBonus, S.society.parties);
+      electorate.writeClassMirrors(Q);
     }
     // Z — 1.41 (decisions C3B, C4A): the indicators fade, the announced line feeds them, and the working characteristics are updated.
     rules.profileSettle(Q);

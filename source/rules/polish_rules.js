@@ -964,54 +964,116 @@
 
   // Called by the event router when it enters the chosen event.
   // ---- Z — 1.07 (the user's decisions of 7–8 XI 2026): the characteristics of the party ----------------------------------
-  // Eight profiles grow from the decisions that build them (their seeds) and are adopted by a resolution of a congress of PPS
+  // Eight profiles grew from the decisions that build them (their seeds) and were adopted by a resolution of a congress of PPS
   // (PolishParty). The seeds live here, at the foundation, so that every module can add to them without depending on the party
-  // module. A line of the party that matches a profile makes its seeds grow half as fast again (decision 5A; P).
-  const PROFILE_IDS = Object.freeze(['unionism', 'worker_peasant', 'federalism', 'parliamentarism', 'strike_action', 'militarism',
-    'reformism', 'radicalism']);
+  // module.
+  // Z — 1.57 (the user's idea and decisions 1A–8A of 4 XII 2026): the characteristics stand on five scales with a pole at each end.
+  // A decision for one pole moves the marker of its scale towards it, and so away from the other pole: the indicator (the seeds) of a
+  // pole is the distance of the marker from the middle on its side, so of the two poles of a scale only one has an indicator above
+  // zero. Strike action is part of unionism (1A). The new poles are nationalism, the party of the towns and etatism (2A, 3A; the
+  // name of the pole of federalism is „Wielonarodowość”). Each scale works on its own, so up to five poles work at once (4A); the
+  // strength of a working pole still grows with the time it works (5A); every marker starts in the middle in 1922 (6A).
+  const PROFILE_SCALES = Object.freeze([
+    Object.freeze({id: 'method', left: 'radicalism', right: 'reformism'}),
+    Object.freeze({id: 'power', left: 'parliamentarism', right: 'militarism'}),
+    Object.freeze({id: 'nations', left: 'nationalism', right: 'federalism'}),
+    Object.freeze({id: 'base', left: 'urban', right: 'worker_peasant'}),
+    Object.freeze({id: 'organisation', left: 'etatism', right: 'unionism'}),
+  ]);
+  const PROFILE_SCALES_VERSION = 1;
+  const PROFILE_IDS = Object.freeze([].concat.apply([], PROFILE_SCALES.map(s => [s.left, s.right])));
+  // The names of earlier characteristics that are now part of a pole.
+  const PROFILE_ALIAS = Object.freeze({strike_action: 'unionism'});
+  const profileId = id => PROFILE_ALIAS[id] || id;
+  const PROFILE_OPPOSITE = Object.freeze(PROFILE_SCALES.reduce((out, s) => {
+    out[s.left] = s.right;
+    out[s.right] = s.left;
+    return out;
+  }, {}));
+  const profileScale = id => PROFILE_SCALES.filter(s => s.left === profileId(id) || s.right === profileId(id))[0] || null;
+  // A line of the party that matches a profile feeds it every month (profileSettle; Z — 1.41, decision D3A).
   const PROFILE_LINE = Object.freeze({
-    direction: Object.freeze({parliamentary_socialism: ['parliamentarism', 'reformism'], class_independence: ['radicalism', 'strike_action'],
-      workers_gains: ['unionism', 'strike_action'], democratic_movement: ['federalism', 'worker_peasant']}),
+    direction: Object.freeze({parliamentary_socialism: ['parliamentarism', 'reformism'], class_independence: ['radicalism', 'unionism'],
+      workers_gains: ['unionism'], democratic_movement: ['federalism', 'worker_peasant']}),
     form_of_power: Object.freeze({parliamentarism: ['parliamentarism'], workers_councils: ['radicalism']}),
-    electoral_base: Object.freeze({workers: ['unionism'], workers_peasants: ['worker_peasant'], broad_democratic: ['federalism']}),
-    slavic_autonomy: Object.freeze({federation: ['federalism'], regional_autonomy: ['federalism']}),
-    jewish_cooperation: Object.freeze({broad: ['federalism']}),
+    // Z — 1.57: a workers' party and a broad democratic party build the party of the towns, polonisation and the end of the
+    // cooperation with the Jewish organisations build nationalism.
+    electoral_base: Object.freeze({workers: ['urban'], workers_peasants: ['worker_peasant'], broad_democratic: ['urban']}),
+    slavic_autonomy: Object.freeze({federation: ['federalism'], regional_autonomy: ['federalism'], polonisation: ['nationalism']}),
+    jewish_cooperation: Object.freeze({broad: ['federalism'], none: ['nationalism']}),
     pils_influence: Object.freeze({support: ['militarism']}),
     main_opponent: Object.freeze({capital_land: ['radicalism'], unconstitutional_force: ['militarism']}),
   });
-  // Z — 1.41 (decision D3A): the line no longer multiplies the seeds by 1.5; an announced line feeds them every month (profileSettle).
+  const round2 = x => Math.round(x * 100) / 100;
+  // The two poles of a scale set against each other: the marker stands on the side of the larger indicator, at their difference.
+  function balanceScale(seeds, scale) {
+    const net = round2((seeds[scale.right] || 0) - (seeds[scale.left] || 0));
+    seeds[scale.right] = Math.max(0, net);
+    seeds[scale.left] = Math.max(0, round2(-net));
+  }
+  // A save from before 1.57: strike action joins unionism (the larger indicator and the earlier start), the new poles start at zero,
+  // the two poles of each scale are set against each other, and a pole that falls below the lower limit stops working.
+  function profileToScales(P) {
+    const seeds = P.seeds || (P.seeds = {});
+    if (seeds.strike_action !== undefined) {
+      seeds.unionism = Math.max(seeds.unionism || 0, seeds.strike_action || 0);
+      delete seeds.strike_action;
+    }
+    for (const id of PROFILE_IDS) if (!Number.isFinite(seeds[id])) seeds[id] = 0;
+    for (const scale of PROFILE_SCALES) balanceScale(seeds, scale);
+    const adopted = [];
+    for (const a of P.adopted || []) {
+      const id = profileId(a.id), same = adopted.filter(b => b.id === id)[0];
+      if (same) same.t = Math.min(same.t, a.t);
+      else adopted.push({id: id, t: a.t});
+    }
+    P.dropped = P.dropped || [];
+    P.adopted = adopted.filter(a => {
+      if (seeds[a.id] >= PROFILE_LOSS) return true;
+      P.dropped.push({id: a.id, t: a.t, reason: 'scale'});
+      return false;
+    });
+    P.scales = PROFILE_SCALES_VERSION;
+  }
   function profileState(S) {
     const pps = S && S.actors && S.actors.pps;
     if (!pps) return null;
     if (!pps.profile) {
       const seeds = {};
       for (const id of PROFILE_IDS) seeds[id] = 0;
-      pps.profile = {seeds: seeds, adopted: [], dropped: [], congresses: [], log: []};
+      pps.profile = {seeds: seeds, adopted: [], dropped: [], congresses: [], log: [], scales: PROFILE_SCALES_VERSION};
     }
+    if (pps.profile.scales !== PROFILE_SCALES_VERSION) profileToScales(pps.profile);
     return pps.profile;
+  }
+  // The state of the characteristics without creating it (for the checks that read it).
+  function profileRead(S) {
+    const P = S && S.actors && S.actors.pps && S.actors.pps.profile;
+    if (P && P.scales !== PROFILE_SCALES_VERSION) profileToScales(P);
+    return P || null;
   }
   function profileLineMatch(S, id) {
     const strategy = S && S.actors && S.actors.pps && S.actors.pps.strategy;
     if (!strategy) return false;
     return Object.keys(PROFILE_LINE).some(field => {
       const list = PROFILE_LINE[field][strategy[field]];
-      return !!list && list.indexOf(id) >= 0;
+      return !!list && list.indexOf(profileId(id)) >= 0;
     });
   }
   const profileActive = (S, id) => {
-    const P = S && S.actors && S.actors.pps && S.actors.pps.profile;
-    return !!P && P.adopted.some(a => a.id === id);
+    const P = profileRead(S);
+    return !!P && P.adopted.some(a => a.id === profileId(id));
   };
-  // Z — 1.33 (decisions D1B and D2A of 25 XI 2026): an adopted profile grows stronger the longer the party holds it — adopted,
+  // Z — 1.33 (decisions D1B and D2A of 25 XI 2026): a working profile grows stronger the longer the party holds it — working,
   // strengthened after two years, rooted after four; in the first chapter it stops at strengthened. Its bonus is +40%, +60% and
-  // +80% (before 1.33 every bonus was +25%). Leaving a profile at a congress and adopting it again starts the time afresh.
+  // +80%. A profile that stops and works again starts the time afresh.
   const PROFILE_STAGE_MONTHS = 24;
   const PROFILE_STAGE_BONUS = Object.freeze([0, 0.4, 0.6, 0.8]);
   const PROFILE_STAGE_CAP = 2;
   const profileNow = S => (S && S.turn && Number.isFinite(S.turn.last_settled_time) ? S.turn.last_settled_time : 0);
   function profileAdoptedAt(S, id) {
-    const P = S && S.actors && S.actors.pps && S.actors.pps.profile;
-    const entry = P ? P.adopted.filter(a => a.id === id)[0] : null;
+    const P = profileRead(S);
+    const entry = P ? P.adopted.filter(a => a.id === profileId(id))[0] : null;
     return entry ? entry.t : null;
   }
   function profileStage(S, id, t) {
@@ -1022,48 +1084,37 @@
   }
   const profileBonus = (S, id, t) => PROFILE_STAGE_BONUS[profileStage(S, id, t)];
   const profileFactor = (S, id, t) => 1 + profileBonus(S, id, t);
-  // Z — 1.34: a pair of adopted characteristics opens an option of its own (the user's decisions of 25 XI 2026).
+  // Z — 1.34: a pair of working characteristics opens an option of its own (the user's decisions of 25 XI 2026). Z — 1.57 (7A): the
+  // pairs with strike action are pairs with unionism.
   const pairActive = (S, a, b) => profileActive(S, a) && profileActive(S, b);
-  // Z — 1.41 (decisions C1A, C2, C3B, C4A of 28 XI 2026 and D1A–D4A of the sketch): the characteristics work by themselves. Each has an
-  // indicator (the seeds) that decisions raise; above the threshold of 10 a characteristic works, below 7 it stops; at most three work
-  // at once — those with the highest indicators — and reformism and radicalism exclude each other. Without matching decisions an
-  // indicator loses half in a year and a half; a decision for one of a pair of opposites lowers the other by half of its gain; a line
-  // of the party that PPS has announced feeds its characteristics every month (alone it reaches the threshold in about a year and a
-  // half). The values are devices of the game. No congress adopts or leaves a characteristic any more.
+  // Z — 1.41 (decisions C1A, C2, C3B, C4A of 28 XI 2026 and D1A–D4A of the sketch): the characteristics work by themselves. Above the
+  // threshold of 10 a pole works, below 7 it stops. Without matching decisions an indicator loses half in a year and a half; a line of
+  // the party that PPS has announced feeds its poles every month (alone it reaches the threshold in about a year and a half). The
+  // values are devices of the game. Z — 1.57: no limit of three — each scale works on its own (4A); the exclusion of reformism and
+  // radicalism and the weakening of the opposites are the scales themselves.
   const PROFILE_THRESHOLD = 10;
   const PROFILE_LOSS = 7;
-  const PROFILE_MAX = 3;
+  const PROFILE_MAX = PROFILE_SCALES.length;
   const PROFILE_CEILING = 60;
   const PROFILE_DECAY = Math.pow(0.5, 1 / 18);
   const PROFILE_LINE_MONTHLY = 0.75;
-  const PROFILE_OPPOSITE = Object.freeze({reformism: 'radicalism', radicalism: 'reformism', parliamentarism: 'militarism', militarism: 'parliamentarism'});
-  const PROFILE_EXCLUSIVE_PAIRS = Object.freeze([['reformism', 'radicalism']]);
   const profileHooks = [];
   function registerProfileHook(fn) { profileHooks.push(fn); }
-  const round2 = x => Math.round(x * 100) / 100;
-  // The characteristics that work now: above the threshold, or still above the lower limit when already working; of two exclusive
-  // ones the stronger; then the three strongest (a working one keeps its place on a tie). Records the changes and tells the hooks.
+  // The poles that work now: above the threshold, or still above the lower limit when already working; one at most on each scale.
+  // Records the changes and tells the hooks.
   function profileRefresh(Q, cause) {
     const S = Q && Q.S, P = profileState(S);
     if (!P) return {gained: [], lost: []};
     const now = Number.isFinite(Q.time) ? Q.time : profileNow(S);
+    for (const scale of PROFILE_SCALES) balanceScale(P.seeds, scale);
     const working = P.adopted.map(a => a.id);
-    let candidates = PROFILE_IDS.filter(id => P.seeds[id] >= PROFILE_THRESHOLD || (working.indexOf(id) >= 0 && P.seeds[id] >= PROFILE_LOSS));
-    const better = (a, b) => P.seeds[a] - P.seeds[b] || (working.indexOf(a) >= 0) - (working.indexOf(b) >= 0) || PROFILE_IDS.indexOf(b) - PROFILE_IDS.indexOf(a);
-    for (const pair of PROFILE_EXCLUSIVE_PAIRS) {
-      if (candidates.indexOf(pair[0]) >= 0 && candidates.indexOf(pair[1]) >= 0) {
-        const weaker = better(pair[0], pair[1]) >= 0 ? pair[1] : pair[0];
-        candidates = candidates.filter(id => id !== weaker);
-      }
-    }
-    candidates.sort((a, b) => better(b, a));
-    const keep = candidates.slice(0, PROFILE_MAX);
+    const keep = PROFILE_IDS.filter(id => P.seeds[id] >= PROFILE_THRESHOLD || (working.indexOf(id) >= 0 && P.seeds[id] >= PROFILE_LOSS));
     const lost = working.filter(id => keep.indexOf(id) < 0), gained = keep.filter(id => working.indexOf(id) < 0);
     if (!lost.length && !gained.length) return {gained: gained, lost: lost};
     P.adopted = P.adopted.filter(a => keep.indexOf(a.id) >= 0).concat(gained.map(id => ({id: id, t: now})));
     P.changes = P.changes || [];
     for (const id of lost) {
-      const reason = P.seeds[id] < PROFILE_LOSS ? 'faded' : PROFILE_EXCLUSIVE_PAIRS.some(p => p.indexOf(id) >= 0 && keep.indexOf(p[0] === id ? p[1] : p[0]) >= 0) ? 'excluded' : 'crowded';
+      const reason = P.seeds[PROFILE_OPPOSITE[id]] > 0 ? 'reversed' : 'faded';
       P.dropped.push({id: id, t: now, reason: reason});
       P.changes.push({t: now, id: id, on: false, reason: reason, cause: cause || null});
     }
@@ -1072,16 +1123,22 @@
     for (const hook of profileHooks) hook(Q, gained, lost);
     return {gained: gained, lost: lost};
   }
-  // Raises the indicator of a characteristic (also of one that works); its opposite loses half of the gain. Returns the points added.
+  // Moves the marker of the scale of `id` towards it by `points` (up to the ceiling); returns how far it moved.
+  function pushPole(seeds, id, points) {
+    const opposite = PROFILE_OPPOSITE[id];
+    const before = (seeds[id] || 0) - (seeds[opposite] || 0);
+    const after = Math.min(PROFILE_CEILING, before + points);
+    seeds[id] = round2(Math.max(0, after));
+    seeds[opposite] = round2(Math.max(0, -after));
+    return round2(Math.max(0, after - before));
+  }
+  // A decision for a pole (also one that works): the marker moves towards it, first out of the opposite side. Returns the points moved.
   function seedProfile(Q, id, points, cause) {
+    id = profileId(id);
     if (PROFILE_IDS.indexOf(id) < 0) throw new Error('seedProfile: unknown profile ' + id);
     const S = Q && Q.S, P = profileState(S);
     if (!P || !(points > 0)) return 0;
-    const before = P.seeds[id];
-    P.seeds[id] = round2(Math.min(PROFILE_CEILING, P.seeds[id] + points));
-    const added = round2(P.seeds[id] - before);
-    const opposite = PROFILE_OPPOSITE[id];
-    if (opposite) P.seeds[opposite] = round2(Math.max(0, P.seeds[opposite] - points / 2));
+    const added = pushPole(P.seeds, id, points);
     P.log.push({t: Q.time, id: id, points: added, cause: cause || null});
     if (P.log.length > 200) P.log.splice(0, P.log.length - 200);
     profileRefresh(Q, cause);
@@ -1095,9 +1152,9 @@
     P.announced = P.announced || {};
     P.announced[field] = value;
   }
-  // The monthly feed of each characteristic from the announced line: a position that builds two characteristics (the card Political
-  // direction) gives each half (the user's decision of 28 XI 2026), so that alone it stays just below the threshold; a characteristic
-  // fed by several positions takes the largest share, not their sum.
+  // The monthly feed of each pole from the announced line: a position that builds two poles (the card Political direction) gives each
+  // half (the user's decision of 28 XI 2026), so that alone it stays just below the threshold; a pole fed by several positions takes
+  // the largest share, not their sum.
   function profileLineAmounts(S) {
     const P = profileState(S), strategy = S && S.actors && S.actors.pps && S.actors.pps.strategy;
     const out = {};
@@ -1110,17 +1167,15 @@
     return out;
   }
   const profileLineFeeds = S => PROFILE_IDS.filter(id => profileLineAmounts(S)[id] > 0);
-  // The month of the characteristics: the indicators fade, the announced line feeds its characteristics, and the working set is updated.
+  // The month of the characteristics: the markers drift towards the middle, the announced line moves them, and the working set is
+  // updated.
   function profileSettle(Q) {
     const S = Q && Q.S, P = profileState(S);
     if (!P) return;
     for (const id of PROFILE_IDS) P.seeds[id] = round2(P.seeds[id] * PROFILE_DECAY);
     const amounts = profileLineAmounts(S);
     for (const id of PROFILE_IDS) {
-      if (!(amounts[id] > 0)) continue;
-      P.seeds[id] = round2(Math.min(PROFILE_CEILING, P.seeds[id] + amounts[id]));
-      const opposite = PROFILE_OPPOSITE[id];
-      if (opposite) P.seeds[opposite] = round2(Math.max(0, P.seeds[opposite] - amounts[id] / 2));
+      if (amounts[id] > 0) pushPole(P.seeds, id, amounts[id]);
     }
     profileRefresh(Q, 'month');
   }
@@ -1336,6 +1391,11 @@
     PROFILE_LOSS: PROFILE_LOSS,
     PROFILE_MAX: PROFILE_MAX,
     PROFILE_OPPOSITE: PROFILE_OPPOSITE,
+    PROFILE_SCALES: PROFILE_SCALES,
+    PROFILE_ALIAS: PROFILE_ALIAS,
+    profileId: profileId,
+    profileScale: profileScale,
+    profileRead: profileRead,
     PROFILE_LINE_MONTHLY: PROFILE_LINE_MONTHLY,
     setLanguage: setLanguage,
     inLanguage: inLanguage,

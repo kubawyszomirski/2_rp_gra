@@ -38,11 +38,13 @@ const workersShare = S => {
 
 test('Pary 1.34: a pair needs both characteristics', () => {
   const Q = game();
-  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'strike_action'), false);
+  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'parliamentarism'), false);
   adopt(Q, 'unionism');
-  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'strike_action'), false);
-  adopt(Q, 'strike_action');
-  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'strike_action'), true);
+  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'parliamentarism'), false);
+  adopt(Q, 'parliamentarism');
+  assert.equal(PolishRules.pairActive(Q.S, 'unionism', 'parliamentarism'), true);
+  // Z — 1.57 (7A): strike action is part of unionism; the old name reads as unionism.
+  assert.equal(PolishRules.profileActive(Q.S, 'strike_action'), true);
 });
 
 test('Strajk powszechny 1.34: once in the chapter; 25 points more pressure; the strike pay of every branch; the right stirred', () => {
@@ -51,7 +53,10 @@ test('Strajk powszechny 1.34: once in the chapter; 25 points more pressure; the 
   const rec = wageCase(Q);
   PolishUnions.setupState(S);
   assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, false, 'only with the pair');
-  adopt(Q, 'unionism', 'strike_action');
+  // Z — 1.57 (7A): strike action is part of unionism; the general strike opens when unionism has worked for two years.
+  adopt(Q, 'unionism');
+  assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, false, 'unionism that has just started is not enough');
+  PolishRules.profileState(S).adopted[0].t = S.turn.last_settled_time - PolishRules.PROFILE_STAGE_MONTHS;
   assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, true);
   const chance = general => PolishUnions.roundChance(S, Object.assign({}, rec, { status: 'active', general,
     participants: rec.branches.reduce((m, b) => Object.assign(m, { [b]: PolishUnions.participation(S, b) }), {}) }), 40).chance;
@@ -150,7 +155,7 @@ test('Niepokój w wojsku 1.34: the declaration with the minorities and the readi
   const Q = game();
   const S = Q.S;
   for (const option of ['declaration', 'general_strike']) assert.equal(PolishSecurity.unrestStatus(Q, option).available, false, option);
-  adopt(Q, 'parliamentarism', 'federalism', 'militarism', 'strike_action');
+  adopt(Q, 'parliamentarism', 'federalism', 'militarism', 'unionism');
   S.coup.pressure = 45;
   const rel = S.actors.relations.jewish_rep, democracy = S.politics.democracy;
   PolishSecurity.unrestChoose(Q, 'declaration');

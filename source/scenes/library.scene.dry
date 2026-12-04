@@ -481,9 +481,9 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 **Characteristics of the party**
 
-A characteristic grows from the decisions that build it and works by itself once its bar passes the mark of the threshold; it stops when the bar falls clearly below it. Without matching decisions a bar fades, and decisions for an opposite weaken it; at most three characteristics work at once, those with the strongest bars, and reformism and radicalism exclude each other. A line of the party that PPS has announced on its card builds its characteristics every month.
+The characteristics stand on five scales, each with a pole at either end. A decision for one pole moves the marker of its scale towards it, and so away from the other pole. A pole works by itself once the marker passes the mark of the threshold on its side, and stops when the marker falls back clearly below it. Without matching decisions the marker drifts slowly back to the middle. Each scale works on its own, so up to five poles can work at once, but never both ends of one scale. A line of the party that PPS has announced on its card moves its scales every month.
 
-A working characteristic acts the more strongly the longer it works: it strengthens after two years and is fully rooted after four, which comes only in the second chapter. Each characteristic also opens an option of its own on one of the cards. A characteristic that stopped and works again starts afresh.
+A working pole acts the more strongly the longer it works: it strengthens after two years and is fully rooted after four, which comes only in the second chapter. Many poles also open an option of their own on one of the cards. A pole that stopped and works again starts afresh.
 
 [? if polish_party_rules : [+ pl_profile_library +] ?]
 

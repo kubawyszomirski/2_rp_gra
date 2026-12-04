@@ -4,8 +4,8 @@ const dendry = require('./helpers/dendry');
 
 // Z — 1.07 (the user's decisions of 7–8 XI 2026): the characteristics of the party; each working one changes other cards. Z — 1.41
 // (decisions C1A, C2, C3B, C4A and D1A–D4A of 28 XI 2026): they work by themselves above a threshold, fade without matching decisions,
-// lose to their opposites, at most three at once; an announced line feeds them every month; no congress. The views: the Party tab,
-// the Overview, the Library, the report.
+// lose to their opposites; an announced line feeds them every month; no congress. The views: the Party tab, the Overview, the Library,
+// the report. Z — 1.57 (decisions 1A–8A of 4 XII 2026): five scales with a pole at each end, no limit of three.
 let errors = [];
 beforeEach(() => { errors = dendry.watchEngineErrors(); });
 afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or condition errors'));
@@ -25,24 +25,30 @@ function work(Q, id) {
   R().profileRefresh(Q, 'fixture');
 }
 
-test('Charakterystyka 1.41: decisions raise the indicator, the opposite loses half; it works from 10 and stops below 7; no congress', () => {
+test('Skale 1.57: a decision moves the marker of its scale, first out of the opposite side; a pole works from 10 and stops below 7; no congress', () => {
   const Q = game();
   const S = Q.S, f = S.actors.pps.factions;
   const state = R().profileState(S);
   assert.deepEqual(Object.keys(state.seeds), R().PROFILE_IDS);
+  assert.deepEqual(R().PROFILE_SCALES.map(s => [s.left, s.right]), [['radicalism', 'reformism'], ['parliamentarism', 'militarism'],
+    ['nationalism', 'federalism'], ['urban', 'worker_peasant'], ['etatism', 'unionism']]);
+  assert.ok(R().PROFILE_IDS.every(id => state.seeds[id] === 0), 'every marker starts in the middle (6A)');
   S.actors.pps.strategy.direction = 'parliamentary_socialism';
   assert.equal(R().seedProfile(Q, 'reformism', 2, 'fixture'), 2, 'no multiplier of the line any more');
   state.seeds.radicalism = 5;
-  R().seedProfile(Q, 'reformism', 2, 'fixture');
-  assert.deepEqual([state.seeds.reformism, state.seeds.radicalism], [4, 4], 'the opposite loses half of the gain');
-  // The party's own decisions build it: building a union branch builds unionism.
+  assert.equal(R().seedProfile(Q, 'reformism', 2, 'fixture'), 2);
+  assert.deepEqual([state.seeds.reformism, state.seeds.radicalism], [0, 1], 'the marker first leaves the side of radicalism');
+  // The party's own decisions build it: building a union branch builds unionism; strike action is part of unionism (1A).
   free(Q);
   S.party_orgs.cash = 5;
   P().organizationsChoose(Q, ['union_organize_industry'], 'party.union_investments');
   assert.equal(state.seeds.unionism, 2);
+  assert.equal(R().seedProfile(Q, 'strike_action', 1, 'fixture'), 1);
+  assert.equal(state.seeds.unionism, 3);
+  assert.equal(state.seeds.strike_action, undefined);
   for (const id of ['centrum', 'lewica', 'pilsudczycy']) f[id].dissent = 20;
   const centrum = f.centrum.strength;
-  R().seedProfile(Q, 'unionism', 7.9, 'fixture');
+  R().seedProfile(Q, 'unionism', 6.9, 'fixture');
   assert.equal(R().profileActive(S, 'unionism'), false, 'below the threshold');
   R().seedProfile(Q, 'unionism', 0.1, 'fixture');
   assert.equal(R().profileActive(S, 'unionism'), true, 'from the threshold it works at once');
@@ -56,23 +62,43 @@ test('Charakterystyka 1.41: decisions raise the indicator, the opposite loses ha
   R().profileRefresh(Q);
   assert.equal(R().profileActive(S, 'unionism'), false);
   assert.equal(state.dropped.at(-1).reason, 'faded');
+  // Pushed across the middle: the opposite pole takes over the scale.
+  state.seeds.unionism = 12;
+  R().profileRefresh(Q);
+  assert.equal(R().seedProfile(Q, 'etatism', 15, 'fixture'), 15);
+  assert.deepEqual([state.seeds.unionism, state.seeds.etatism], [0, 3]);
+  assert.equal(R().profileActive(S, 'unionism'), false);
+  assert.equal(state.dropped.at(-1).reason, 'reversed');
   assert.equal(P().congressAvailable(Q), false, 'Z — 1.41 (decision D4A): no congress card');
 });
 
-test('Najwyżej trzy 1.41: of four above the threshold the three strongest work; of reformism and radicalism only the stronger', () => {
+test('Bez limitu 1.57: each scale works on its own, so more than three poles work; two poles of one scale cancel out', () => {
   const Q = game();
   const S = Q.S, seeds = R().profileState(S).seeds;
-  Object.assign(seeds, { unionism: 15, federalism: 12, strike_action: 11, worker_peasant: 10.5 });
+  Object.assign(seeds, { unionism: 15, federalism: 12, parliamentarism: 11, worker_peasant: 10.5 });
   R().profileRefresh(Q);
-  assert.deepEqual(R().profileState(S).adopted.map(a => a.id).sort(), ['federalism', 'strike_action', 'unionism']);
-  seeds.worker_peasant = 13;
-  R().profileRefresh(Q);
-  assert.deepEqual(R().profileState(S).adopted.map(a => a.id).sort(), ['federalism', 'unionism', 'worker_peasant']);
-  assert.equal(R().profileState(S).dropped.at(-1).reason, 'crowded');
+  assert.deepEqual(R().profileState(S).adopted.map(a => a.id).sort(), ['federalism', 'parliamentarism', 'unionism', 'worker_peasant']);
+  assert.equal(R().PROFILE_MAX, 5);
   const X = game(), xs = R().profileState(X.S).seeds;
   Object.assign(xs, { reformism: 12, radicalism: 14 });
   R().profileRefresh(X);
-  assert.deepEqual(R().profileState(X.S).adopted.map(a => a.id), ['radicalism'], 'the stronger of the two');
+  assert.deepEqual(R().profileState(X.S).adopted, [], 'the marker stands near the middle');
+  assert.deepEqual([xs.reformism, xs.radicalism], [0, 2]);
+});
+
+test('Stary zapis 1.57: strike action joins unionism, the two poles of a scale are set against each other, the new poles start at zero', () => {
+  const Q = game();
+  const S = Q.S;
+  S.actors.pps.profile = { seeds: { unionism: 8, worker_peasant: 3, federalism: 12, parliamentarism: 9, strike_action: 12, militarism: 2, reformism: 16, radicalism: 4 },
+    adopted: [{ id: 'strike_action', t: 5 }, { id: 'reformism', t: 3 }, { id: 'federalism', t: 4 }], dropped: [], congresses: [], log: [] };
+  assert.equal(R().profileActive(S, 'unionism'), true, 'read through the old name');
+  const state = R().profileState(S);
+  assert.equal(state.scales, 1);
+  assert.equal(state.seeds.strike_action, undefined);
+  assert.deepEqual(R().PROFILE_IDS.map(id => state.seeds[id]), [0, 12, 7, 0, 0, 12, 0, 3, 0, 12]);
+  assert.deepEqual(state.adopted, [{ id: 'unionism', t: 5 }, { id: 'reformism', t: 3 }, { id: 'federalism', t: 4 }]);
+  R().profileRefresh(Q);
+  assert.deepEqual(state.adopted.map(a => a.id), ['unionism', 'reformism', 'federalism'], 'parliamentarism (7) is below the threshold');
 });
 
 test('Miesiąc 1.41: an indicator loses half in a year and a half; the opening line feeds nothing, an announced line feeds it every month', () => {
@@ -84,12 +110,14 @@ test('Miesiąc 1.41: an indicator loses half in a year and a half; the opening l
   assert.deepEqual(R().profileLineFeeds(S), [], 'the opening line of 1922 feeds nothing');
   free(Q);
   P().stanceChoose(Q, 'direction', 'parliamentary_socialism'); // a confirmation announces it
-  assert.deepEqual(R().profileLineFeeds(S), ['parliamentarism', 'reformism']);
+  assert.deepEqual(R().profileLineFeeds(S).sort(), ['parliamentarism', 'reformism']);
   seeds.militarism = 5;
   R().profileSettle(Q);
   // The card Political direction builds two characteristics, so each takes half of the monthly feed (the user's decision of 28 XI 2026).
-  assert.deepEqual([seeds.parliamentarism, seeds.reformism, seeds.militarism], [0.38, 0.38, 4.62], 'half each; the opposite fades and loses');
-  for (let i = 0; i < 40; i++) R().profileSettle(Q);
+  // Z — 1.57: the feed of parliamentarism first moves the marker out of the side of militarism.
+  assert.deepEqual([seeds.parliamentarism, seeds.reformism], [0, 0.38], 'half each');
+  assert.ok(seeds.militarism > 4.4 && seeds.militarism < 4.5, 'the opposite fades and loses: ' + seeds.militarism);
+  for (let i = 0; i < 60; i++) R().profileSettle(Q);
   assert.ok(!R().profileActive(S, 'parliamentarism') && seeds.parliamentarism > 7, 'the direction alone stays below the threshold: ' + seeds.parliamentarism);
   // A card of one characteristic feeds it whole: the form of power alone reaches the threshold in about a year and a half.
   const F = game(), fs = R().profileState(F.S).seeds;
@@ -149,23 +177,99 @@ test('Linia partii 1.07: campaigns of the matching direction +25%; a cabinet aga
   assert.equal(P().strategyFactor(Q, 'democracy'), 1.30);
 });
 
-test('Charakterystyka w grze 1.41: the Party tab shows eight bars with the mark of the threshold, the working ones first; the month page, the Overview, the Library and the report name them', () => {
+// Z — 1.57 (decisions 2A and 3A of 4 XII 2026, the user's note on the intelligentsia): the poles nationalism, the party of the towns
+// and etatism — what builds them and what they give.
+test('Nowe końce 1.57: lines and decisions build nationalism, the party of the towns and etatism; each changes campaigns, relations, the unions or the reforms', () => {
+  const Q = game();
+  const S = Q.S, seeds = R().profileState(S).seeds, PR = globalThis.PolishProjects;
+  const adopt = id => { seeds[id] = 20; R().profileState(S).adopted.push({ id, t: Q.time }); };
+  // The lines: polonisation and no cooperation with the Jewish organisations feed nationalism, both town lines the party of the towns.
+  assert.deepEqual(R().PROFILE_LINE.slavic_autonomy.polonisation, ['nationalism']);
+  assert.deepEqual(R().PROFILE_LINE.jewish_cooperation.none, ['nationalism']);
+  assert.deepEqual([R().PROFILE_LINE.electoral_base.workers, R().PROFILE_LINE.electoral_base.broad_democratic], [['urban'], ['urban']]);
+  free(Q);
+  P().stanceChoose(Q, 'electoral_base', 'broad_democratic');
+  assert.deepEqual(R().profileLineFeeds(S), ['urban']);
+  // Campaigns: nationalism among the Polish petty bourgeoisie; the party of the towns among the intelligentsia (whole), the workers
+  // (half) and a quarter less in the villages.
+  const cell = (c, i) => S.society.cells.find(x => x.class_id === c && (!i || x.identity_id === i));
+  adopt('nationalism'); adopt('urban');
+  P().profileView(Q);
+  assert.equal(Q.pl_top_profile, 'Characteristics: nationalism, the party of the towns');
+  R().setLanguage('pl');
+  P().profileView(Q);
+  R().setLanguage('en');
+  assert.equal(Q.pl_top_profile, 'Charakterystyka: nacjonalizm, partia miast', 'the names in the nominative');
+  assert.equal(P().profileCampaignFactor(S, cell('old_middle', 'polish')), 1.4);
+  assert.equal(P().profileCampaignFactor(S, cell('old_middle', 'jewish')), 1);
+  assert.equal(P().profileCampaignFactor(S, cell('new_middle')), 1.4);
+  assert.equal(P().profileCampaignFactor(S, cell('workers')), 1.2);
+  assert.equal(P().profileCampaignFactor(S, cell('rural')), 0.9);
+  // The party of the towns draws the intelligentsia every month.
+  const nm = S.society.cells.filter(c => c.class_id === 'new_middle'), before = nm.map(c => c.propensity.pps);
+  P().settleMonth(Q, { t: Q.time });
+  assert.ok(nm.every((c, k) => c.propensity.pps > before[k] + 0.19), 'each cell of the intelligentsia gains about 0.2 points');
+  // Etatism: the reforms of our ministries win a fifth more voters, a law of the Sejm no more; the unions grow a fifth more slowly.
+  const ministry = PR.reformGain(S, 'public_works', 'ministry'), law = PR.reformGain(S, 'public_works', 'law');
+  free(Q); S.party_orgs.cash = 5;
+  const reach0 = S.unions.rail.reach;
+  P().organizationsChoose(Q, ['union_organize_rail'], 'party.union_investments');
+  const plain = S.unions.rail.reach - reach0;
+  adopt('etatism');
+  assert.ok(Math.abs(PR.reformGain(S, 'public_works', 'ministry') - ministry * 1.2) < 1e-9);
+  assert.equal(PR.reformGain(S, 'public_works', 'law'), law);
+  Q.time += 6; free(Q); S.party_orgs.cash = 5;
+  for (const k of Object.keys(S.cooldowns)) if (/organi|union/.test(k)) delete S.cooldowns[k];
+  const reach1 = S.unions.rail.reach;
+  P().organizationsChoose(Q, ['union_organize_rail'], 'party.union_investments');
+  assert.ok(Math.abs((S.unions.rail.reach - reach1) - plain * 0.8) < 1e-6, 'etatism: the unions grow a fifth more slowly');
+});
+
+test('Nowe końce 1.57: a pole that starts to work moves the relations it names; multinationality now reaches the clubs of the minorities', () => {
+  const Q = game();
+  const S = Q.S, rel = S.actors.relations;
+  const start = Object.assign({}, rel);
+  R().seedProfile(Q, 'nationalism', 12, 'fixture');
+  assert.ok(R().profileActive(S, 'nationalism'));
+  assert.deepEqual([rel.npr - start.npr, rel.pschd - start.pschd, rel.jewish_rep - start.jewish_rep, rel.other_minorities_rep - start.other_minorities_rep],
+    [5, 5, -10, -10]);
+  const F = game(), frel = F.S.actors.relations, fstart = Object.assign({}, frel);
+  R().seedProfile(F, 'federalism', 12, 'fixture');
+  assert.deepEqual([frel.jewish_rep - fstart.jewish_rep, frel.other_minorities_rep - fstart.other_minorities_rep], [10, 10]);
+  const U = game(), urel = U.S.actors.relations, ustart = Object.assign({}, urel);
+  R().seedProfile(U, 'urban', 12, 'fixture');
+  assert.deepEqual([urel.psl_wyzwolenie - ustart.psl_wyzwolenie, urel.psl_piast - ustart.psl_piast], [-5, -5]);
+  // Organising industry builds the party of the towns besides unionism.
+  free(U); U.S.party_orgs.cash = 5;
+  const seeds = R().profileState(U.S).seeds, urban0 = seeds.urban;
+  P().organizationsChoose(U, ['union_organize_industry'], 'party.union_investments');
+  assert.equal(seeds.urban - urban0, 1);
+});
+
+test('Skale w grze 1.57: the Party tab shows five scales with the marks of the threshold and the marker; the month page, the Overview, the Library and the report name the working poles', () => {
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities;
   const content = () => JSON.stringify(engine.ui.paragraphs);
+  const scales = () => [...Q.pl_profile_html.matchAll(/pl-profile pl-axis pl-profile-(\w+)"><span class="pl-axis-head"><span class="pl-axis-pole pl-axis-left( pl-axis-on)?">([^<]+)<\/span><span class="pl-axis-pole pl-axis-right( pl-axis-on)?">([^<]+)<\/span><\/span><span class="pl-axis-rule">(.*?)<\/span><\/span><span class="pl-profile-state">([^<]+)<\/span>/g)]
+    .map(m => ({ key: m[1], left: m[3] + (m[2] ? '*' : ''), right: m[5] + (m[4] ? '*' : ''), dot: (m[6].match(/pl-axis-dot" style="left:([\d.]+)%/) || [])[1], state: m[7] }));
   try {
     engine.goToScene('status');
     assert.match(content(), /Charakterystyka/);
-    assert.match(Q.pl_profile_html, /pl-profile-count">Działają: 0 z 3</);
+    assert.match(Q.pl_profile_html, /pl-profile-count">Działają: 0 z 5</);
     // The cards of the line say what the present line builds; the top bar, which reads every card, does not overwrite it.
     globalThis.PolishTopbar.overviewView(Q);
     assert.equal(Q.pl_line_confirm_direction, 'Po potwierdzeniu co miesiąc rosną: parlamentaryzm i reformizm.');
     assert.equal(Q.pl_line_confirm_ussr_position, 'Potwierdzenie niczego nie zmienia.');
-    assert.match(Q.pl_profile_html, /pl-profile pl-profile-none"><span class="pl-profile-head"><span class="pl-profile-name">Uzwiązkowienie<\/span><\/span><span class="pl-profile-bar"><span class="pl-profile-fill" style="width:0%"><\/span><span class="pl-profile-mark" style="left:50%"><\/span><\/span><span class="pl-profile-line"><span class="pl-profile-label">Daje:<\/span> związki rosną szybciej/);
+    assert.deepEqual(scales().map(x => x.left + ' — ' + x.right), ['Radykalizm — Reformizm', 'Parlamentaryzm — Militaryzm', 'Nacjonalizm — Wielonarodowość',
+      'Partia miast — Sojusz robotniczo-włościański', 'Etatyzm — Uzwiązkowienie']);
+    assert.ok(scales().every(x => x.key === 'none' && x.dot === '50' && x.state === 'na środku'), 'every marker in the middle');
+    assert.match(Q.pl_profile_html, /pl-axis-mark" style="left:25%"><\/span><span class="pl-axis-mark" style="left:75%"/);
+    assert.match(Q.pl_profile_html, /<span class="pl-profile-label">Uzwiązkowienie:<\/span> związki rosną szybciej/);
     assert.equal(Q.pl_top_profile, '');
     work(Q, 'unionism');
     engine.goToScene('status');
-    assert.match(Q.pl_profile_html, /^<span class="pl-profiles"><span class="pl-profile-count">Działają: 1 z 3<\/span><span class="pl-profile pl-profile-adopted"><span class="pl-profile-head"><span class="pl-profile-name">Uzwiązkowienie<\/span><span class="pl-profile-state">działa od 1922, umocni się w 1924<\/span>/, 'the working one first, with its stage');
+    assert.match(Q.pl_profile_html, /Działają: 1 z 5/);
+    assert.deepEqual(scales()[4], { key: 'adopted', left: 'Etatyzm', right: 'Uzwiązkowienie*', dot: '100', state: 'działa: uzwiązkowienie, od 1922; silniej od 1924' });
     assert.equal(Q.pl_top_profile, 'Charakterystyka: uzwiązkowienie');
     assert.equal(P().profileSummary(Q.S), 'Działają: uzwiązkowienie (od 1922).');
     assert.equal(P().profileNotices(Q), 'zaczyna działać uzwiązkowienie.');
@@ -173,23 +277,19 @@ test('Charakterystyka w grze 1.41: the Party tab shows eight bars with the mark 
     Q.time += 1;
     assert.equal(P().profileNotices(Q), '', 'shown once');
     engine.goToScene('library.characteristics');
-    assert.match(content(), /zaczyna działać sama, gdy jej pasek przekroczy kreskę progu/);
+    assert.match(content(), /Koniec zaczyna działać sam, gdy znacznik przekroczy kreskę progu po jego stronie/);
     assert.match(Q.pl_profile_library, /Uzwiązkowienie \(działa\)/);
-    // The states in words, never a number; the order: working, above the threshold, the others from the strongest, blocked.
+    assert.match(Q.pl_profile_library, /<strong>Nacjonalizm — Wielonarodowość\.<\/strong>/);
+    assert.match(Q.pl_profile_library, /Partia uznaje Polskę za państwo wielu narodów/);
+    // The states in words, never a number; the marker on the side of the pole it leans to.
     const seeds = R().profileState(Q.S).seeds;
-    for (const id of Object.keys(seeds)) seeds[id] = 0;
-    Object.assign(seeds, { unionism: 20, parliamentarism: 18, reformism: 16, federalism: 12, strike_action: 8, worker_peasant: 4, militarism: 1, radicalism: 11 });
+    Object.assign(seeds, { radicalism: 4, parliamentarism: 8, nationalism: 0.6 });
     R().profileRefresh(Q);
     engine.goToScene('status');
-    const blocks = [...Q.pl_profile_html.matchAll(/pl-profile pl-profile-(\w+)"><span class="pl-profile-head"><span class="pl-profile-name">([^<]+)<\/span>(?:<span class="pl-profile-state">([^<]+)<\/span>)?/g)]
-      .map(m => [m[2], m[1], m[3] || '']);
-    assert.deepEqual(blocks.map(b => b[0] + ':' + b[1]), ['Uzwiązkowienie:adopted', 'Parlamentaryzm:adopted', 'Reformizm:adopted', 'Federalizm:ready',
-      'Radykalizm:excluded', 'Akcja strajkowa:growing', 'Sojusz robotniczo-włościański:growing', 'Militaryzm:growing']);
-    assert.deepEqual(blocks.slice(3).map(b => b[2]), ['ponad progiem, ale działają już trzy', 'blokuje ją reformizm', 'blisko progu', 'rośnie', 'zalążek']);
-    assert.match(Q.pl_profile_html, /Działają: 3 z 3/);
-    assert.match(Q.pl_profile_html, /Osłabia ją to, co buduje militaryzm\./);
-    assert.match(Q.pl_profile_html, /Wyklucza radykalizm\./);
+    assert.deepEqual(scales().map(x => [x.state, x.dot]), [['skłania się ku radykalizmowi', '40'], ['skłania się ku parlamentaryzmowi, blisko progu', '30'],
+      ['lekko ku nacjonalizmowi', '48.5'], ['na środku', '50'], ['działa: uzwiązkowienie, od 1922; silniej od 1924', '100']]);
     assert.doesNotMatch(Q.pl_profile_html.replace(/style="[^"]*"/g, ''), /\d+(,\d+)? ?(pkt|punkt|%)|<br>/, 'no numbers and no run-on lines');
+    assert.doesNotMatch(Q.pl_profile_html + Q.pl_profile_library, /Akcja strajkowa|Federalizm|Wyklucza/);
     // The congress card is gone.
     assert.equal(P().congressAvailable(Q), false);
   } finally {
