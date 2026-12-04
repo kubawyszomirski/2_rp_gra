@@ -25,6 +25,7 @@ The state can help the unemployed from the budget and insure the workers from co
 
 - @expand
 - @insurance
+- @state_insurance
 - @limit
 - @nothing
 - @easy_discard
@@ -47,6 +48,18 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'social_welfare', 'insurance
 unavailable-subtitle: [+ pl_social_welfare_insurance_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'social_welfare', 'insurance');
+!}
+go-to: result
+
+# Z — 1.59: the pair of etatism and reformism.
+@state_insurance
+title: Create one state institution of social insurance
+subtitle: Cost: 1 budget unit. The same insurance of workers in one state office instead of separate funds: cheaper, and the workers are less discontented (−3), but the industrialists are displeased (+6) and the unions, which lose their say in the funds, object (+3). Available thanks to etatism and reformism. [? if pl_social_welfare_state_insurance_coalition : [+ pl_social_welfare_state_insurance_coalition +] ?]
+view-if: {! return PolishProjects.pairOptionShown(Q, 'social_welfare', 'state_insurance') !}
+choose-if: {! return PolishProjects.optionStatus(Q, 'social_welfare', 'state_insurance').available !}
+unavailable-subtitle: [+ pl_social_welfare_state_insurance_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'social_welfare', 'state_insurance');
 !}
 go-to: result
 

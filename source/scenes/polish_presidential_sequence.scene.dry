@@ -90,6 +90,7 @@ The candidates of the other groups are **Maurycy Zamoyski** for the right, **Sta
 - @decline_daszynski: Do not nominate a PPS candidate.
 
 @confirm_daszynski
+subtitle: Cost: 0 resources.
 choose-if: pl_daszynski_available
 unavailable-subtitle: Ignacy Daszyński has left PPS through the Centrum crisis, so the party cannot nominate him.
 on-arrival: {!
@@ -104,6 +105,7 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'fi
 go-to: first_vote
 
 @decline_daszynski
+subtitle: Cost: 0 resources.
 on-arrival: {!
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'first_nomination') {
     Q.polish_presidential_pending.first_pps_candidate = '';
@@ -275,6 +277,7 @@ The National Assembly reconvenes. **Stanisław Wojciechowski**, supported by PSL
 - @run_daszynski_second: Nominate Ignacy Daszyński as the PPS candidate.
 
 @do_not_run_daszynski_second
+subtitle: Cost: 0 resources.
 on-arrival: {!
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'second_nomination') {
     Q.polish_presidential_pending.second_pps_candidate = '';
@@ -287,6 +290,7 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'se
 go-to: second_vote
 
 @run_daszynski_second
+subtitle: Cost: 0 resources.
 choose-if: pl_daszynski_available
 unavailable-subtitle: Ignacy Daszyński has left PPS through the Centrum crisis, so the party cannot nominate him.
 on-arrival: {!

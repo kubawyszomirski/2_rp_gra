@@ -157,7 +157,7 @@ test('Kursy TUR 0.78: a card of its own once TUR works; one click per course wit
   // Z — 0.91 (decisions 3A and 4A of 24 X 2026): three courses, no preparation of a reform.
   assert.deepEqual(ids(engine), ['polish_party_tur.civil_rights', 'polish_party_tur.union_cadres', 'polish_party_tur.national_education',
     'polish_party_tur.nothing', 'easy_discard']);
-  assert.match(plain(choice(engine, 'polish_party_tur.civil_rights').subtitle), /^For the workers\. Trust in PPS in this group rises for good/);
+  assert.match(plain(choice(engine, 'polish_party_tur.civil_rights').subtitle), /^Cost: 1 resource\. For the workers\. Trust in PPS in this group rises for good/);
   assert.equal(choice(engine, 'polish_party_tur.union_cadres').canChoose, false, 'level 2');
   assert.equal(PolishParty.courseTarget(Q, 'union_cadres'), ['industry', 'rail', 'farm_labour'].sort((a, b) => Q.S.unions[a].trust - Q.S.unions[b].trust)[0]);
   choose(engine, 'polish_party_tur.civil_rights');
@@ -326,7 +326,7 @@ test('Bez płatnego braku wyboru: the organisations card returned to the hand co
   assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_party_organizations'], 'the card goes back to the hand');
   playFromHand(engine, 'polish_party_dues');
   assert.equal(choice(engine, 'polish_party_dues.keep').canChoose, true);
-  assert.match(plain(choice(engine, 'polish_party_dues.keep').subtitle), /^Present level The dues stay at 2, the collection brings 2 resources now, and the card waits six months\.$/);
+  assert.match(plain(choice(engine, 'polish_party_dues.keep').subtitle), /^Cost: 0 resources\. Present level The dues stay at 2, the collection brings 2 resources now, and the card waits six months\.$/);
   assert.deepEqual(bold(choice(engine, 'polish_party_dues.keep').subtitle), ['Present level']);
   assert.equal([].concat(choice(engine, 'easy_discard').title).join(''), 'Return to hand');
   choose(engine, 'easy_discard');
@@ -441,7 +441,7 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   assert.deepEqual(ids(engine), ['polish_party_campaign.eight_hours', 'polish_party_campaign.prices', 'polish_party_campaign.land',
     'polish_party_campaign.republic', 'polish_party_campaign.unemployed', 'easy_discard'], 'no rallies');
   assert.match(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle),
-    /^Very popular among employed workers \(\+[\d.]+\), popular among the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
+    /^Cost: 0 resources\. Very popular among employed workers \(\+[\d.]+\), popular among the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle), /points|in the whole country/);
   // The opening direction, parliamentary socialism, strengthens the land and the unemployed; a threat to democracy the Republic.
   assert.match(plain(choice(engine, 'polish_party_campaign.land').subtitle), /now it is strengthened by the direction of the party\./);
@@ -516,7 +516,7 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
     'polish_party_economic_program']) assert.ok(deck(engine).includes(id), id);
   playFromHand(engine, 'polish_party_pils_influence');
   assert.equal(choice(engine, 'polish_party_pils_influence.conditional').canChoose, true);
-  assert.match(plain(choice(engine, 'polish_party_pils_influence.conditional').subtitle), /^Present line Confirming it changes nothing/);
+  assert.match(plain(choice(engine, 'polish_party_pils_influence.conditional').subtitle), /^Cost: 0 resources\. Present line Confirming it changes nothing/);
   assert.deepEqual(bold(choice(engine, 'polish_party_pils_influence.conditional').subtitle), ['Present line'], 'the label is bold');
   assert.doesNotMatch(plain(choice(engine, 'polish_party_pils_influence.support').subtitle), /present line/i);
   choose(engine, 'easy_discard');
@@ -555,7 +555,7 @@ test('Program bez zmiany in the game (Z — 0.56, 0.57): six described prioritie
   assert.equal(empty.canChoose, false, 'no programme and nothing chosen');
   assert.equal(plain(empty.subtitle), 'Choose at least one priority.');
   choose(engine, 'polish_party_economic_program.toggle_public_works');
-  assert.match(plain(choice(engine, 'polish_party_economic_program.confirm').subtitle), /^The card then waits six months\.$/);
+  assert.match(plain(choice(engine, 'polish_party_economic_program.confirm').subtitle), /^Cost: 0 resources\. The card then waits six months\.$/);
   choose(engine, 'polish_party_economic_program');
   choose(engine, 'easy_discard');
   assert.deepEqual([Q.time, Q.month_actions], [1, 0], 'returning the card is free');

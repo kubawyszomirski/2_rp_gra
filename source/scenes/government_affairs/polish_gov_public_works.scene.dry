@@ -26,6 +26,7 @@ Public works give work to the unemployed with the money of the budget. Unemploym
 - @employment
 - @infrastructure
 - @housing
+- @gdynia
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -57,6 +58,18 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'housing').a
 unavailable-subtitle: [+ pl_public_works_housing_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'public_works', 'housing');
+!}
+go-to: result
+
+# Z — 1.59: the pair of nationalism and etatism.
+@gdynia
+title: Build the port of Gdynia and the railway to the coast
+subtitle: Cost: [+ pl_cost3 +]. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.
+view-if: {! return PolishProjects.pairOptionShown(Q, 'public_works', 'gdynia') !}
+choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'gdynia').available !}
+unavailable-subtitle: [+ pl_public_works_gdynia_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'public_works', 'gdynia');
 !}
 go-to: result
 

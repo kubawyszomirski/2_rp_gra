@@ -13,6 +13,8 @@
     "title: Promote officers loyal to the government": "title: Awansuj oficerów wiernych rządowi",
     "subtitle: Cost: 1 budget unit. The army leans less towards Piłsudski (−3 percentage points), but relations with Piłsudski worsen (−10) and the Piłsudczycy in PPS protest (+8).": "subtitle: Koszt: 1 jednostka budżetu. Wojsko słabiej sprzyja Piłsudskiemu (−3), ale stosunki z Piłsudskim się psują (−10), a piłsudczycy w PPS protestują (+8).",
     "title: Do nothing now": "title: Nic nie robimy",
-    "subtitle: Cost: 0 budget units. Brings the budget 2 units at once. The officers are indignant and the pressure towards a coup rises (+5).": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 2 jednostki. Oficerowie są oburzeni i groźba zamachu rośnie (+5)."
+    "subtitle: Cost: 0 budget units. Brings the budget 2 units at once. The officers are indignant and the pressure towards a coup rises (+5).": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 2 jednostki. Oficerowie są oburzeni i groźba zamachu rośnie (+5).",
+    "title: Build state arms factories": "title: Buduj państwowe zakłady zbrojeniowe",
+    "subtitle: Cost: [+ pl_cost2 +]. Once. For a year output rises a little and unemployment falls a little, and the army leans a little more to the legal authorities (+2 percentage points). Available thanks to etatism and militarism.": "subtitle: Koszt: [+ pl_cost2n +]. Jednorazowo. Przez rok produkcja trochę rośnie, a bezrobocie trochę spada. Wojsko bardziej sprzyja legalnym władzom (+2). Opcja dostępna dzięki etatyzmowi i militaryzmowi."
   }
 }

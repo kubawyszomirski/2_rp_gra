@@ -23,6 +23,7 @@ The army answers to the minister of military affairs, but many officers listen a
 - @raise_spending
 - @cut_spending
 - @promote_officers
+- @arms_factories
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -54,6 +55,18 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'promote_
 unavailable-subtitle: [+ pl_military_policy_promote_officers_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'military_policy', 'promote_officers');
+!}
+go-to: result
+
+# Z — 1.59: the pair of etatism and militarism.
+@arms_factories
+title: Build state arms factories
+subtitle: Cost: [+ pl_cost2 +]. Once. For a year output rises a little and unemployment falls a little, and the army leans a little more to the legal authorities (+2 percentage points). Available thanks to etatism and militarism.
+view-if: {! return PolishProjects.pairOptionShown(Q, 'military_policy', 'arms_factories') !}
+choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'arms_factories').available !}
+unavailable-subtitle: [+ pl_military_policy_arms_factories_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'military_policy', 'arms_factories');
 !}
 go-to: result
 

@@ -13,6 +13,8 @@
     "title: Build workers’ housing": "title: Buduj mieszkania robotnicze",
     "subtitle: Cost: [+ pl_cost2 +]. It creates no new jobs, but the discontent of the workers grows more slowly.": "subtitle: Koszt: [+ pl_cost2n +]. Nie daje nowych miejsc pracy, ale niezadowolenie robotników rośnie wolniej.",
     "- @root: Continue.": "- @root: Dalej.",
-    "title: Do nothing now": "title: Nic nie robimy"
+    "title: Do nothing now": "title: Nic nie robimy",
+    "title: Build the port of Gdynia and the railway to the coast": "title: Buduj port w Gdyni i kolej na Wybrzeże",
+    "subtitle: Cost: [+ pl_cost3 +]. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.": "subtitle: Koszt: [+ pl_cost3 +]. Mniej miejsc pracy niż przy szybkich robotach, ale produkcja rośnie najmocniej. Zyskujemy poparcie drobnomieszczaństwa i robotników, a endecja i chadecja są nam bliższe (+4). Opcja dostępna dzięki nacjonalizmowi i etatyzmowi."
   }
 }

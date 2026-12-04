@@ -139,13 +139,15 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
     // Z — 1.33: without a solidarity strike (its other step, with one, names its cost).
     'polish_union_agenda.scene.dry:s_no',
     'polish_event_credit_crisis.scene.dry:protection']);
+  // Z — 1.59: the six priorities of the programme are switches on its menu and „Ułóż program” only opens it; the cost stands on „Przyjmij”.
+  const MENU = /^party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)$/;
   const problems = [];
   for (const file of walk(path.join(ROOT, 'source/scenes')).filter(f => f.endsWith('.scene.dry') && !/unemployment_bill/.test(f))) {
     const rel = path.relative(path.join(ROOT, 'source/scenes'), file);
     const blocks = fs.readFileSync(file, 'utf8').split(/\n(?=@[a-z0-9_]+\n)/).slice(1).map(b => ({ id: b.split('\n', 1)[0].slice(1), sub: (b.match(/^subtitle: (.*)$/m) || [])[1] }));
     if (!blocks.some(b => b.sub && b.sub.startsWith('Cost:'))) continue;
     for (const b of blocks) {
-      if (!b.sub || NAV.has(b.id) || SUBSTEPS.has(rel + ':' + b.id) || b.sub.startsWith('Cost:') || /^\[\? if pl_tur_level/.test(b.sub)) continue;
+      if (!b.sub || NAV.has(b.id) || SUBSTEPS.has(rel + ':' + b.id) || MENU.test(rel + ':' + b.id) || b.sub.startsWith('Cost:') || /^\[\? if pl_tur_level/.test(b.sub)) continue;
       if (/^\[\+ pl_\w+ \+\]$/.test(b.sub)) continue; // a line written by the rules (checked in their own tests)
       problems.push(rel + ': ' + b.id + ': ' + b.sub.slice(0, 60));
     }
@@ -153,6 +155,40 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
   assert.deepEqual(problems, []);
   assert.equal(rules().markEffectNumbers('Koszt: 0 jednostek środków. Sprzeciw spada (−3).'),
     '<span class="pl-cost">Koszt: 0 jednostek środków.</span>Sprzeciw spada<span class="pl-fx"> (−3)</span>.');
+});
+
+// Z — 1.59 (decision 4A of 4 XII 2026): every decision of the Polish cards of chapters I and II names its cost, also on cards where
+// nothing costs anything, in both languages. Exempt: moving around, the switches of a menu, the sub-steps of the strike page, the pages
+// of the formation and the chapter report, and the cards no longer dealt (the congress since 1.41, the constitution project since 0.82,
+// the old unemployment bill). A line written by the rules is checked in its own tests.
+test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, also on cards without any costs', () => {
+  const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish']);
+  const PAGES = /^(polish_cabinet_formation|polish_chapter_report|polish_constitution_project|polish_unemployment_bill|party_affairs\/polish_party_congress)\.scene\.dry$/;
+  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+))$/;
+  const maps = {};
+  const translation = (rel, key) => {
+    const file = path.join(ROOT, 'source/i18n/pl/scenes', rel.replace(/\.dry$/, '.json'));
+    if (!(rel in maps)) { const d = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {}; maps[rel] = d.lines || d; }
+    return maps[rel][key];
+  };
+  const problems = [];
+  let checked = 0;
+  for (const file of walk(path.join(ROOT, 'source/scenes')).filter(f => f.endsWith('.scene.dry'))) {
+    const rel = path.relative(path.join(ROOT, 'source/scenes'), file);
+    if (!/(^|\/)(polish_|inter_party_relationships)/.test(rel) || PAGES.test(rel)) continue;
+    const blocks = fs.readFileSync(file, 'utf8').split(/\n(?=@[a-z0-9_]+\n)/).slice(1)
+      .map(b => ({ id: b.split('\n', 1)[0].slice(1), title: (b.match(/^title: (.*)$/m) || [])[1], sub: (b.match(/^subtitle: (.*)$/m) || [])[1] }));
+    for (const b of blocks) {
+      if (!b.title || !b.sub || NAV.has(b.id) || SUBSTEPS.test(rel + ':' + b.id) || /^\[\? if pl_tur_level/.test(b.sub)) continue;
+      if (/^(\[\+ pl_\w+ \+\] ?)+$/.test(b.sub)) continue;
+      checked++;
+      if (!b.sub.startsWith('Cost:')) problems.push(rel + ': ' + b.id + ': ' + b.sub.slice(0, 60));
+      const pl = translation(rel, 'subtitle: ' + b.sub);
+      if (typeof pl === 'string' && !/^subtitle: Koszt/.test(pl)) problems.push('pl ' + rel + ': ' + b.id + ': ' + pl.slice(10, 70));
+    }
+  }
+  assert.ok(checked > 300, 'the guard reads the Polish cards (' + checked + ')');
+  assert.deepEqual(problems, []);
 });
 
 // Z — 1.21 (the user's play notes of 22 XI 2026): "Do nothing" has no description; the eight cards of the party line say plainly what

@@ -21,7 +21,7 @@ PolishUnions.offerCardView(Q);
 
 @accept
 title: Accept the offer
-subtitle: The strike ends on the agreed terms; the settlement is due next month. The workers' wages rise for two months.
+subtitle: Cost: 0 resources. The strike ends on the agreed terms; the settlement is due next month. The workers' wages rise for two months.
 view-if: pl_off_has_offer = 1
 on-arrival: {!
 Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'accept');
@@ -38,7 +38,7 @@ go-to: result
 
 @end
 title: End the strike without a settlement
-subtitle: The unions feel let down: their dissent rises (+10) and their trust falls (−8).
+subtitle: Cost: 0 resources. The unions feel let down: their dissent rises (+10) and their trust falls (−8).
 on-arrival: {!
 Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'end');
 !}

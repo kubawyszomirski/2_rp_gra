@@ -135,7 +135,7 @@ test('Nominacja (awanse 1.02, Z — 1.03): without Military Affairs no card; the
   const S = Q.S;
   assert.equal(PolishProjects.cardAvailable(Q, 'military_policy'), false, 'no competence');
   withPortfolios(ppsMajority(Q), 'reichswehr');
-  assert.deepEqual(PolishProjects.CARDS.military_policy.options, ['raise_spending', 'cut_spending', 'promote_officers']);
+  assert.deepEqual(PolishProjects.CARDS.military_policy.options, ['raise_spending', 'cut_spending', 'promote_officers', 'arms_factories'], 'Z — 1.59: and the option of a pair');
   const target = army(S), pils0 = target.loyalty_pils, legal0 = target.loyalty_legal, known0 = S.security.known.army.pils_center;
   assert.equal(PolishSecurity.promotionTarget(S).id, 'army');
   const pool0 = S.economy.budget, rel = S.actors.relations.pilsudski, dP = dissent(S, 'pilsudczycy'), laws = S.parliament.laws.length;

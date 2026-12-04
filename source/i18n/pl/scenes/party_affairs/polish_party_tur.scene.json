@@ -7,12 +7,14 @@
   "= TUR courses": "= Kursy TUR",
   "The Workers' University Society runs reading rooms, libraries and courses for workers, and people who learn with us trust the party more. A course costs 1 resource, and its result shows after two months.": "Towarzystwo Uniwersytetu Robotniczego prowadzi czytelnie, biblioteki i kursy dla robotników, a ludzie, którzy się u nas uczą, bardziej ufają partii. Kurs kosztuje 1 jednostkę środków, a jego wynik widać po dwóch miesiącach.",
   "title: Run a civic course": "title: Poprowadź kurs obywatelski",
-  "subtitle: [+ pl_tur_civil_rights_target +] Trust in PPS in this group rises for good (+4), so our campaigns reach it better.": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_civil_rights_target +] Ta grupa od razu trochę przychylniej patrzy na PPS, a po kursie trwale bardziej nam ufa (+4), więc nasze kampanie trafiają tam lepiej.",
+  "subtitle: Cost: 1 resource. [+ pl_tur_civil_rights_target +] Trust in PPS in this group rises for good (+4), so our campaigns reach it better.": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_civil_rights_target +] Ta grupa od razu trochę przychylniej patrzy na PPS, a po kursie trwale bardziej nam ufa (+4), więc nasze kampanie trafiają tam lepiej.",
   "title: Run a course for trade unionists": "title: Poprowadź kurs dla związkowców",
-  "subtitle: [+ pl_tur_union_cadres_target +] The union trusts PPS more (+3) and objects less (−4).": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_union_cadres_target +] Związek bardziej ufa PPS (+3) i mniej się sprzeciwia (−4).",
+  "subtitle: Cost: 1 resource. [+ pl_tur_union_cadres_target +] The union trusts PPS more (+3) and objects less (−4).": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_union_cadres_target +] Związek bardziej ufa PPS (+3) i mniej się sprzeciwia (−4).",
   "title: Run a national education campaign": "title: Poprowadź kampanię oświatową w całym kraju",
-  "subtitle: [+ pl_tur_national_education_target +] Trust in PPS rises in all three groups (+4).": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_national_education_target +] Wszystkie trzy grupy od razu trochę przychylniej patrzą na PPS, a po kampanii trwale bardziej nam ufają (+4).",
+  "subtitle: Cost: 1 resource. [+ pl_tur_national_education_target +] Trust in PPS rises in all three groups (+4).": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_national_education_target +] Wszystkie trzy grupy od razu trochę przychylniej patrzą na PPS, a po kampanii trwale bardziej nam ufają (+4).",
   "- @root: Continue.": "- @root: Dalej.",
-  "title: Do nothing now": "title: Nic nie robimy"
+  "title: Do nothing now": "title: Nic nie robimy",
+  "title: Run a course for white-collar workers": "title: Poprowadź kurs dla pracowników umysłowych",
+  "subtitle: Cost: 1 resource. [+ pl_tur_white_collar_target +] The intelligentsia comes closer to PPS at once, and its trust in PPS rises for good (+6). Available thanks to the party of the towns and reformism.": "subtitle: Koszt: 1 jednostka środków. [+ pl_tur_white_collar_target +] Inteligencja od razu zbliża się do PPS, a jej zaufanie do partii trwale rośnie (+6). Opcja dostępna dzięki partii miast i reformizmowi."
  }
 }

@@ -241,7 +241,7 @@ test('TUR 0.91: an older save loses the cadres, the date and the prepared campai
   assert.deepEqual(Object.keys(Q.S.party_orgs.tur).sort(), ['active_build', 'active_course', 'completed_courses', 'level']);
   assert.equal(Q.S.party_orgs.tur.active_course, null);
   assert.equal(Q.S.party_orgs.tur.completed_courses[0].course, 'social_reform');
-  assert.deepEqual(Object.keys(PolishParty.COURSES), ['civil_rights', 'union_cadres', 'national_education']);
+  assert.deepEqual(Object.keys(PolishParty.COURSES), ['civil_rights', 'union_cadres', 'national_education', 'white_collar'], 'Z — 1.59: and the course of a pair');
 });
 
 test('Zmiana formatu prasy: popular, journal, popular again: one current modifier, no stacked +10 and no second penalty', () => {

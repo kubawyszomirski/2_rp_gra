@@ -103,7 +103,10 @@
         housing: {price: 2, units: 0, output_pp: 0, relief: 2, beneficiaries: ['workers']},
         // Z — 0.81 (decision 4B): the limited variants of the legislative initiative.
         employment_small: {price: 1, units: 1, output_pp: 0.15},
-        housing_coop: {price: 1, units: 0, output_pp: 0, relief: 1, beneficiaries: ['workers']}}},
+        housing_coop: {price: 1, units: 0, output_pp: 0, relief: 1, beneficiaries: ['workers']},
+        // Z — 1.59 (the pair of nationalism and etatism): the port of Gdynia and the railway to the coast — dearer and with fewer jobs
+        // than the quick works, but more output; the national democrats and the Christian Democrats come closer (+4) once it starts.
+        gdynia: {price: 3, units: 1, output_pp: 0.40, relations: {zln: 4, pschd: 4}}}},
     credit_instrument: {name: 'Credit instrument', card: 'investment_fund', portfolios: ['finance', 'economic'], klass: 'large',
       investment: true, ongoing: true, beneficiaries: ['workers', 'old_middle'], law: null,
       variants: {public: {price: 2, credit_support: 5},
@@ -117,7 +120,14 @@
       beneficiaries: ['rural'], law: {title: 'Execution of the land reform'},
       variants: {compensated: {price: 3, business: 8, programme: {land: 0}},
         accelerated: {price: 2, business: 12, programme: {land: 1}},
-        expropriation: {price: 1, business: 25, programme: {land: 2}}}},
+        expropriation: {price: 1, business: 25, programme: {land: 2}},
+        // Z — 1.59 (the pair of etatism and the worker-peasant alliance): the credit of the Państwowy Bank Rolny pays part of the
+        // compensation, so the parcellation costs the budget less.
+        bank_credit: {price: 2, business: 8, programme: {land: 0}},
+        // Z — 1.59 (the pair of radicalism and nationalism): the parcellation starts with the German estates of Wielkopolska and Pomorze
+        // (the liquidation allowed by the Treaty of Versailles); cheaper and less painful to the Polish landowners, it brings PSL Piast and
+        // the national democrats closer (+4) and the clubs of the minorities further (−4).
+        german_estates: {price: 2, business: 5, programme: {land: 0}, relations: {psl_piast: 4, zln: 4, jewish_rep: -4, other_minorities_rep: -4}}}},
     agriculture_development: {name: 'Modernisation of agriculture', card: 'agriculture_development', portfolios: ['agriculture'],
       klass: 'large', investment: true, tranches: 3, beneficiaries: ['rural'], law: null,
       variants: {advisory: {price: 1, agrarian: -2, rural: 3},
@@ -232,7 +242,11 @@
       ongoing: true, on_launch: 'operating', caretaker_allowed: true, beneficiaries: ['workers'], law: null,
       // Z — 0.94: the card “Benefits and Insurance” of Labour files the law of the full insurance itself (the initiative starts it by its bill).
       variants: {pension_all: {price: 2, relief_start: -2, business: 6, law: {title: 'Old-age insurance of workers', programme: {fiscal: 2}}},
-        pension_industry: {price: 1, relief_start: -1, business: 3}}},
+        pension_industry: {price: 1, relief_start: -1, business: 3},
+        // Z — 1.59 (the pair of etatism and reformism): one state institution of social insurance — cheaper than the separate funds and
+        // better received by the workers, but the unions lose their say in the funds (their dissent +3 in industry and on the railways).
+        pension_state: {price: 1, relief_start: -3, business: 6, union_dissent: 3,
+          law: {title: 'One state institution of social insurance', programme: {fiscal: 2}}}}},
     // Z — 0.94 (the user's decisions of 24 X 2026): the card “Economic Democracy” of Industry and Trade (P). Works councils by a
     // law for the larger plants; the state credit of the cooperatives; the socialisation of coal mining, once in the game.
     works_councils: {name: 'Works councils', card: 'economic_democracy', portfolios: ['economic'], klass: 'small', investment: false,
@@ -262,6 +276,8 @@
     limited: 'limited benefit', employment: 'quick employment of the unemployed', infrastructure: 'transport and infrastructure',
     housing: 'workers’ housing', public: 'public fund', banks: 'agreement with banks and industry', cooperative: 'cooperative financing',
     orders: 'orders for a threatened industry', compensated: 'parcelation with compensation', accelerated: 'accelerated parcelation with compensation',
+    bank_credit: 'parcelation on the credit of the Państwowy Bank Rolny', german_estates: 'parcelation of the German estates first',
+    gdynia: 'the port of Gdynia and the railway to the coast',
     expropriation: 'expropriation without compensation', advisory: 'advice, tools and cooperative modernisation',
     consolidation: 'voluntary consolidation of land', cooperative_processing_sales: 'cooperative processing and sales',
     rural_access: 'village schools', urban_worker_adult_access: 'education of the poor and adults in workers’ centres',
@@ -280,7 +296,7 @@
     limited_redress: 'the review of a named abuse', industry_only: 'inspection in large industry only',
     regional_sejm: 'autonomy of Eastern Galicia with a regional diet', employment_small: 'a smaller programme of employment',
     housing_coop: 'cooperative houses on state credit', rent_freeze: 'no further rent rises and protection against eviction',
-    rent_suspension: 'rent rises suspended for nine months', pension_all: 'insurance of all workers', pension_industry: 'insurance of the workers of large industry and the railways',
+    rent_suspension: 'rent rises suspended for nine months', pension_all: 'insurance of all workers', pension_state: 'one state institution of social insurance', pension_industry: 'insurance of the workers of large industry and the railways',
     works_councils: 'works councils in the larger plants', cooperative_credit: 'state credit for the cooperatives', socialise_mining: 'socialisation of coal mining',
     church_separation: 'the separation of the Church and the state', referendum: 'the popular referendum',
     labour_chamber: 'a Chamber of Labour in place of the Senate', unicameral: 'one chamber: the abolition of the Senate',
@@ -315,6 +331,8 @@
     limited: 'ograniczony zasiłek', employment: 'szybkie zatrudnienie bezrobotnych', infrastructure: 'transport i infrastruktura',
     housing: 'mieszkania robotnicze', public: 'fundusz publiczny', banks: 'porozumienie z bankami i przemysłem', cooperative: 'finansowanie spółdzielcze',
     orders: 'zamówienia dla zagrożonego przemysłu', compensated: 'parcelacja z odszkodowaniem', accelerated: 'przyspieszona parcelacja z odszkodowaniem',
+    bank_credit: 'parcelacja na kredyt Państwowego Banku Rolnego', german_estates: 'parcelacja zaczynająca się od majątków niemieckich',
+    gdynia: 'port w Gdyni i kolej na Wybrzeże',
     expropriation: 'wywłaszczenie bez odszkodowania', advisory: 'doradztwo, narzędzia i modernizacja spółdzielcza',
     consolidation: 'dobrowolna komasacja gruntów', cooperative_processing_sales: 'spółdzielcze przetwórstwo i sprzedaż',
     rural_access: 'szkoły wiejskie', urban_worker_adult_access: 'oświata ubogich i dorosłych w ośrodkach robotniczych',
@@ -333,7 +351,7 @@
     limited_redress: 'rewizja wymienionego nadużycia', industry_only: 'inspekcja tylko w wielkim przemyśle',
     regional_sejm: 'autonomia Galicji Wschodniej z sejmem krajowym', employment_small: 'mniejszy program zatrudnienia',
     housing_coop: 'domy spółdzielcze z kredytem państwa', rent_freeze: 'bez dalszych podwyżek czynszu i z ochroną przed eksmisją',
-    rent_suspension: 'podwyżki czynszu zawieszone na dziewięć miesięcy', pension_all: 'ubezpieczenie wszystkich robotników',
+    rent_suspension: 'podwyżki czynszu zawieszone na dziewięć miesięcy', pension_all: 'ubezpieczenie wszystkich robotników', pension_state: 'jedna państwowa instytucja ubezpieczeń społecznych',
     pension_industry: 'ubezpieczenie robotników wielkiego przemysłu i kolei',
     works_councils: 'rady zakładowe w większych zakładach', cooperative_credit: 'kredyt państwa dla spółdzielni', socialise_mining: 'uspołecznienie górnictwa węglowego',
     church_separation: 'rozdział Kościoła od państwa', referendum: 'referendum ludowe', labour_chamber: 'Izba Pracy w miejsce Senatu',
@@ -1269,12 +1287,19 @@
   const ARMY_CUT = Object.freeze({pool: 2, pressure: 5});
   // Z — 1.03 (decision 1B): the promotions act on the one army, 0.03 of its loyalty from Piłsudski to the government.
   const PROMOTION = Object.freeze({price: 1, loyalty: 0.03, relation: -10, pilsudczycy: 8});
+  // Z — 1.59 (the pair of etatism and militarism): state arms factories — 2 budget units once in the game; output rises a little for a
+  // year (+0.15, as a recovery), so unemployment falls a little, and the army leans a little more to the legal authorities (+0.02).
+  const ARMS_FACTORIES = Object.freeze({price: 2, output: 0.15, months: 12, loyalty: 0.02});
 
   function militaryOptionStatus(Q, option) {
     const S = Q.S, security = securityModule();
     if (!security || !S.security || !S.security.forces.length || !S.coup) return no(L('Needs the forces of the state of stage 7.', 'Ta decyzja nie jest teraz dostępna.'));
     if (option === 'raise_spending') return affordStatus(Q, ARMY_SPENDING.price);
     if (option === 'cut_spending') return OK;
+    if (option === 'arms_factories') {
+      if (S.history.reasons.some(r => r.kind === 'arms_factories')) return no(L('The state arms factories already work.', 'Państwowe zakłady zbrojeniowe już działają.'));
+      return affordStatus(Q, ARMS_FACTORIES.price);
+    }
     if (option === 'promote_officers') {
       if (!security.promotionTarget(S)) return no(L('The army no longer leans towards Piłsudski.', 'Wojsko nie sprzyja już Piłsudskiemu.'));
       return affordStatus(Q, PROMOTION.price);
@@ -1292,6 +1317,16 @@
         Math.abs(ARMY_SPENDING.pressure) + '), but the Left of PPS protests (+' + ARMY_SPENDING.lewica + ').', 'Wojsko dostaje więcej pieniędzy; kosztuje to ' +
         unitsText(ARMY_SPENDING.price) + '. Oficerowie są zadowoleni i presja na zamach spada (−' + Math.abs(ARMY_SPENDING.pressure) + '), ale Lewica PPS ' +
         'protestuje (+' + ARMY_SPENDING.lewica + ').'));
+    }
+    if (option === 'arms_factories') {
+      economy.changePool(S, -profilePrice(S, null, ARMS_FACTORIES.price, 'pps'), t, id, 'State arms factories', 'Państwowe zakłady zbrojeniowe');
+      economy.addShock(S.economy, {id: id + ':output', channel: 'output', value: ARMS_FACTORIES.output, starts_at: t, ends_at: t + ARMS_FACTORIES.months});
+      const army = security.forceOf(S, security.ARMY);
+      const moved = army ? security.shiftLoyalty(army, 'loyalty_legal', ARMS_FACTORIES.loyalty) : 0;
+      S.history.reasons.push({t: t, kind: 'arms_factories', moved: round(moved, 4)});
+      return result(Q, L('The state takes over and builds arms factories; it costs ' + unitsText(ARMS_FACTORIES.price) + '. For a year output rises a little and ' +
+        'unemployment falls with it, and the army leans a little more to the legal authorities.', 'Państwo przejmuje i buduje zakłady zbrojeniowe; kosztuje to ' +
+        unitsText(ARMS_FACTORIES.price) + '. Przez rok produkcja trochę rośnie, a bezrobocie trochę spada, wojsko zaś bardziej sprzyja legalnym władzom.'));
     }
     if (option === 'cut_spending') {
       economy.changePool(S, ARMY_CUT.pool, t, id, 'Cuts in the army', 'Cięcia w wojsku');
@@ -1846,6 +1881,12 @@
         });
       }
       if (variant.grievance_start) pend(project, {system: 'grievance', stage: 7, value: variant.grievance_start, when: 'law', note: 'recipients, once'});
+      // Z — 1.59: one state institution of social insurance takes the say in the funds from the unions.
+      if (variant.union_dissent && S.unions) {
+        applyOnce(project, 'union_dissent', () => {
+          for (const b of ['industry', 'rail']) if (S.unions[b]) S.unions[b].dissent = Math.min(100, S.unions[b].dissent + variant.union_dissent);
+        });
+      }
       if (project.type === 'press_law') applyOnce(project, 'press_law', () => pressLawEnacted(Q, project, m));
     }
     if (bill.package_id) applyPackage(Q, bill.package_id, m, bill.id);
@@ -3296,8 +3337,35 @@
   const returnMonths = S => (rules.pairActive(S, 'parliamentarism', 'reformism') ? PAIR_RETURN_MONTHS : INITIATIVE_RETURN_MONTHS);
   const returnWords = S => (returnMonths(S) === PAIR_RETURN_MONTHS ? ['three months', 'trzy miesiące'] : ['nine months', 'dziewięć miesięcy']);
   const ownBill = bill => !!bill && !!bill.initiative_bill && bill.sponsor === 'pps';
+  // Z — 1.59 (decision 1A of 4 XII 2026 and the user's extra pair): nationalism and parliamentarism — „Polska większość”: PSL Piast, NPR and
+  // the Christian Democrats view our bills more kindly (+10) and both clubs of the minorities less kindly (−10); parliamentarism and the
+  // worker-peasant alliance — „Ludowcy za ustawami”: both PSL view our bills more kindly (+10), and our land reform once more (+10).
+  const POLISH_MAJORITY = Object.freeze({clubs: Object.freeze(['psl_piast', 'npr', 'pschd']), bonus: 10,
+    minorities: Object.freeze(['jewish_rep', 'other_minorities_rep']), malus: -10});
+  const PEASANTS_FOR_BILLS = Object.freeze({clubs: Object.freeze(['psl_piast', 'psl_wyzwolenie']), bonus: 10, land: 10});
   function pairStanceBonus(S, clubId, bill) {
-    return ownBill(bill) && rules.pairActive(S, 'parliamentarism', 'reformism') && CENTRE_KIND.clubs.indexOf(clubId) >= 0 ? CENTRE_KIND.bonus : 0;
+    if (!ownBill(bill)) return 0;
+    let bonus = 0;
+    if (rules.pairActive(S, 'parliamentarism', 'reformism') && CENTRE_KIND.clubs.indexOf(clubId) >= 0) bonus += CENTRE_KIND.bonus;
+    if (rules.pairActive(S, 'nationalism', 'parliamentarism')) {
+      if (POLISH_MAJORITY.clubs.indexOf(clubId) >= 0) bonus += POLISH_MAJORITY.bonus;
+      if (POLISH_MAJORITY.minorities.indexOf(clubId) >= 0) bonus += POLISH_MAJORITY.malus;
+    }
+    if (rules.pairActive(S, 'parliamentarism', 'worker_peasant') && PEASANTS_FOR_BILLS.clubs.indexOf(clubId) >= 0) {
+      bonus += PEASANTS_FOR_BILLS.bonus + (bill.law_id === 'land_reform' ? PEASANTS_FOR_BILLS.land : 0);
+    }
+    return bonus;
+  }
+  // The sentence of the card of the legislative initiative on the pairs that change how the clubs view our bills.
+  function billPairsLine(S) {
+    const out = [];
+    if (rules.pairActive(S, 'nationalism', 'parliamentarism')) out.push(L('Thanks to nationalism and parliamentarism, PSL Piast, NPR and the Christian Democrats ' +
+      'view our bills more kindly, and the clubs of the minorities less kindly.', 'Dzięki nacjonalizmowi i parlamentaryzmowi PSL „Piast”, Narodowa Partia ' +
+      'Robotnicza i chadecja oceniają nasze projekty życzliwiej, a kluby mniejszości mniej życzliwie.'));
+    if (rules.pairActive(S, 'parliamentarism', 'worker_peasant')) out.push(L('Thanks to parliamentarism and the worker-peasant alliance, both PSL view our ' +
+      'bills more kindly, and our land reform most of all.', 'Dzięki parlamentaryzmowi i sojuszowi robotniczo-włościańskiemu oba PSL oceniają nasze projekty ' +
+      'życzliwiej, a naszą reformę rolną najżyczliwiej.'));
+    return out.join(' ');
   }
   const radicalBill = bill => bill.law_id === 'progressive_tax' || (bill.law_id === 'land_reform' && bill.variant === 'expropriation');
   function pairVote(S, clubId, bill) {
@@ -3490,6 +3558,10 @@
       available: Q => {
         const pol = politicsModule(), security = securityModule(), a = security ? security.pilsAgreement(Q.S) : null;
         if (a && a.status === 'active') return L('An agreement with Piłsudski is in force.', 'Obowiązuje porozumienie z Piłsudskim.');
+        // Z — 1.59 (decision 3A of 4 XII 2026): in chapter II the coup itself, or Piłsudski waiting outside the government, is the dispute
+        // about the army on the paths L and C; on the path S the camp of Piłsudski commands the army and the bill does not come.
+        if (rules.chapterNumber(Q.S) > 1) return Q.S.chapter_two && Q.S.chapter_two.path === 'S' ?
+          L('The camp of Piłsudski commands the army.', 'Wojskiem dowodzi obóz Piłsudskiego.') : '';
         return pol && pol.openMilitaryCase(Q.S) ? '' : L('There is no open dispute about the army.', 'Nie ma otwartego sporu o wojsko.');
       },
       filing: [{type: 'faction', faction: 'pilsudczycy', dissent: 8}, {type: 'relation', actor: 'pilsudski', value: -10}],
@@ -3561,8 +3633,11 @@
       raise: ['A land reform with compensation is carried out today; the law turns it into expropriation without compensation (business +13).',
         'Dziś trwa reforma z odszkodowaniem; ustawa zmienia ją w wywłaszczenie bez odszkodowania (niezadowolenie przemysłowców +13).'],
       variants: [{key: 'expropriation', name: ['expropriation without compensation', 'wywłaszczenie bez odszkodowania'], programme: {land: 2}, flags: ['pps_land_reform']},
-        {key: 'accelerated', name: ['an accelerated reform with compensation', 'przyspieszona reforma z odszkodowaniem'], programme: {land: 1}, flags: ['pps_land_reform']}],
-      level: S => projectLevel(S, 'land_program', ['expropriation'], ['compensated', 'accelerated']),
+        {key: 'accelerated', name: ['an accelerated reform with compensation', 'przyspieszona reforma z odszkodowaniem'], programme: {land: 1}, flags: ['pps_land_reform']},
+        // Z — 1.59 (the user's answer of 4 XII 2026): without our ministry of agriculture the pair of radicalism and nationalism opens a
+        // third variant (BILL_PAIR_VARIANTS) — the parcellation with compensation that starts with the German estates.
+        {key: 'german_estates', name: ['a reform that starts with the German estates', 'reforma zaczynająca się od majątków niemieckich'], programme: {land: 0}, flags: ['pps_land_reform']}],
+      level: S => projectLevel(S, 'land_program', ['expropriation'], ['compensated', 'accelerated', 'bank_credit', 'german_estates']),
       available: Q => nextTranche(Q.S, 'land_program', 'accelerated') !== null || projectsOf(Q.S, 'land_program', liveProject).length ? '' :
         L('The whole countryside is already covered.', 'Reforma objęła już całą wieś.'),
       // Z — 1.09: no gain with PSL Piast at the filing, as it votes against a land reform of PPS outside a cabinet with it (decision 6c).
@@ -3570,7 +3645,7 @@
       enact: (Q, variant, bill, m, raise) => {
         const S = Q.S;
         if (raise) {
-          const running = projectsOf(S, 'land_program', p => p.status === 'executing' && (p.variant === 'compensated' || p.variant === 'accelerated'))[0];
+          const running = projectsOf(S, 'land_program', p => p.status === 'executing' && ['compensated', 'accelerated', 'bank_credit', 'german_estates'].indexOf(p.variant) >= 0)[0];
           if (running) {
             setVariant(running, 'expropriation');
             running.history.push({t: m, kind: 'raised', variant: 'expropriation', via: 'legislative_initiative'});
@@ -3580,8 +3655,17 @@
         }
         const tranche = nextTranche(S, 'land_program', variant);
         if (tranche === null) return L('The whole countryside is already covered.', 'Reforma objęła już całą wieś.');
-        startByLaw(Q, 'land_program', variant, {executor: 'agriculture', tranche: tranche, policy_choices: {access: 'equal'}}, bill, m);
-        return L('The ministry of agriculture carries out the reform in the next part of the countryside.', 'Resort Rolnictwa przeprowadza reformę w kolejnej części wsi.');
+        const project = startByLaw(Q, 'land_program', variant, {executor: 'agriculture', tranche: tranche, policy_choices: {access: 'equal'}}, bill, m);
+        // Z — 1.59: the parcellation of the German estates brings PSL Piast and the National Democrats closer and the minorities further.
+        const relations = PROJECT_TYPES.land_program.variants[variant].relations;
+        if (relations) {
+          applyOnce(project, 'relations', () => {
+            for (const party of Object.keys(relations).sort()) government.changeRelation(Q, party, relations[party], 'land_program:' + project.id);
+          });
+        }
+        return L('The ministry of agriculture carries out the reform in the next part of the countryside.', 'Resort Rolnictwa przeprowadza reformę w kolejnej części wsi.') +
+          (relations ? L(' PSL Piast and the National Democrats come closer (+4), and the clubs of the minorities move away (−4).',
+            ' PSL „Piast” i endecja są nam bliższe (+4), a kluby mniejszości się oddalają (−4).') : '');
       }},
     {id: 'public_works', costs_budget: true, portfolio: 'labor', name: ['Public works for the unemployed', 'Roboty publiczne dla bezrobotnych'],
       text: ['Work for the unemployed: it costs 2 budget units; two units of employment from the end of the month.',
@@ -3632,7 +3716,7 @@
       raise: ['Only the workers of large industry and the railways are insured today; the law covers all workers.', 'Dziś ubezpieczeni są tylko robotnicy wielkiego przemysłu i kolei; ustawa obejmuje wszystkich robotników.'],
       variants: [{key: 'pension_all', name: ['the insurance of all workers', 'ubezpieczenie wszystkich robotników'], programme: {fiscal: 2}},
         {key: 'pension_industry', name: ['the insurance of large industry and the railways', 'ubezpieczenie wielkiego przemysłu i kolei'], programme: {fiscal: 1}}],
-      level: S => projectLevel(S, 'old_age_insurance', ['pension_all'], ['pension_industry']),
+      level: S => projectLevel(S, 'old_age_insurance', ['pension_all', 'pension_state'], ['pension_industry']),
       enact: (Q, variant, bill, m, raise) => {
         if (raise) {
           const p = upgradeProject(Q, 'old_age_insurance', ['pension_industry'], 'pension_all', m);
@@ -3819,6 +3903,7 @@
   function initiativeView(Q) {
     const S = Q.S;
     // Z — 1.34: when a bill comes back — after three months with parliamentarism and reformism.
+    Q.pl_ini_pairs = billPairsLine(S);
     Q.pl_ini_return = L('after ' + returnWords(S)[0], 'po ' + (returnMonths(S) === PAIR_RETURN_MONTHS ? 'trzech miesiącach' : 'dziewięciu miesiącach')) +
       (returnMonths(S) === PAIR_RETURN_MONTHS ? ' ' + L('(thanks to parliamentarism and reformism)', '(dzięki parlamentaryzmowi i reformizmowi)') : '');
     for (const law of INITIATIVES) {
@@ -3928,13 +4013,14 @@
       record.history.push({t: t, kind: 'rejected', law_id: bill.id});
       return L('The bill is rejected. ', 'Projekt został odrzucony. ') + billAfterVote(Q, record, false);
     }
-    record.level = enactedIndex === 1 ? 'limited' : 'full';
+    // Z — 1.59: the variant of a pair (index 2) is a limited reform too.
+    record.level = enactedIndex === 0 ? 'full' : 'limited';
     record.history.push({t: t, kind: 'enacted', variant: law.variants[enactedIndex].key, law_id: bill.id});
     rules.seedProfile(Q, 'parliamentarism', 2, 'enacted:' + law.id); // Z — 1.30 (decision 6A): 2 instead of 4
     const effect = lastInitiativeText;
     lastInitiativeText = '';
     return L('The law is in force from this month. ', 'Ustawa obowiązuje od tego miesiąca. ') + effect +
-      (enactedIndex === 1 ? ' ' + L('Its full version can come in a later chapter.', 'Jej pełna wersja może przyjść w następnym rozdziale.') : '') +
+      (enactedIndex >= 1 ? ' ' + L('Its full version can come in a later chapter.', 'Jej pełna wersja może przyjść w następnym rozdziale.') : '') +
       (supportState(Q.S).announce_t === t ? ' ' + consumeAnnouncement(Q.S, t) : '');
   }
   // The effects of an enacted law of the initiative (lawEnactedHooks). The sentence for the result page is kept outside the
@@ -4085,14 +4171,25 @@
     const partners = [S.cabinet.party].concat(S.cabinet.partner_ids || []).filter((p, i, all) => p && p !== 'pps' && all.indexOf(p) === i && !!government.ACTOR_PROFILES[p]);
     return partners.filter(p => government.redLineViolations(p, offer).length || !(government.programmeStance(S, p, offer) >= BILL_CONSENT));
   }
-  // which: 'file' (our club's bill, or the full variant proposed to the partners) or 'limited' (the limited variant to the partners).
+  // Z — 1.59 (the user's answer of 4 XII 2026 to the open point of the pair of radicalism and nationalism): with our ministry of
+  // agriculture the pair opens the German estates on the card „Reforma rolna” (A); without it, the third variant of the bill on land
+  // reform (B) — in our club's bill or proposed to the partners, while no land reform runs yet.
+  const BILL_PAIR_VARIANTS = Object.freeze({land_reform: Object.freeze({which: 'german_estates', index: 2, pair: Object.freeze(['radicalism', 'nationalism'])})});
+  const billPairSpec = (id, which) => BILL_PAIR_VARIANTS[id] && BILL_PAIR_VARIANTS[id].which === which ? BILL_PAIR_VARIANTS[id] : null;
+  function billPairShown(Q, id) {
+    const spec = BILL_PAIR_VARIANTS[id];
+    return !!(spec && Q.S && rules.pairActive(Q.S, spec.pair[0], spec.pair[1]) && initiativeStatus(Q, id).offer === 'both');
+  }
+  // which: 'file' (our club's bill, or the full variant proposed to the partners), 'limited' (the limited variant to the partners) or
+  // the variant of a pair (BILL_PAIR_VARIANTS).
   function billFileStatus(Q, id, which) {
     const S = Q.S, law = INITIATIVE_BY_ID[id];
     if (!billCardAvailable(Q, id)) return no(L('The card does not lie now.', 'Karty teraz nie ma.'));
-    const status = initiativeStatus(Q, id), mode = billMode(Q, id);
+    const status = initiativeStatus(Q, id), mode = billMode(Q, id), pair = billPairSpec(id, which);
     if (!status.available) return no(status.reason || '');
-    if (mode === 'club') return which === 'file' ? OK : no('');
-    const index = which === 'limited' ? 1 : 0;
+    if (pair && !billPairShown(Q, id)) return no(L('Only with the characteristics Radicalism and Nationalism.', 'Tylko przy charakterystykach „Radykalizm” i „Nacjonalizm”.'));
+    if (mode === 'club') return which === 'file' || pair ? OK : no('');
+    const index = pair ? pair.index : which === 'limited' ? 1 : 0;
     if (index === 1 && (status.offer === 'full' || !law.variants[1])) return no('');
     const refusing = billRefusals(Q, law, index);
     if (refusing.length) {
@@ -4127,7 +4224,9 @@
       Q.pl_bill_limited_title = L('We propose its limited version', 'Proponujemy wersję okrojoną');
       Q.pl_bill_limited_line = Q.pl_bill_limited_show ? cost + L('The limited version: ', 'Wersja okrojona: ') + v(1) + '. ' + billForecast(Q, law, 1, 'cabinet') + effects : '';
     } else {
-      Q.pl_bill_intro = what + ' ' + L('The club of PPS files the bill, and the Sejm votes on it next month.', 'Klub PPS wnosi projekt, a Sejm zagłosuje nad nim w przyszłym miesiącu.');
+      const pairs = billPairsLine(S);
+      Q.pl_bill_intro = what + ' ' + L('The club of PPS files the bill, and the Sejm votes on it next month.', 'Klub PPS wnosi projekt, a Sejm zagłosuje nad nim w przyszłym miesiącu.') +
+        (pairs ? ' ' + pairs : '');
       Q.pl_bill_file_title = L('We file the bill', 'Wnosimy projekt');
       Q.pl_bill_file_line = cost + forecastText(Q, law, status.offer) + crisis + effects;
       Q.pl_bill_limited_show = 0;
@@ -4136,6 +4235,23 @@
     }
     Q.pl_bill_file_why = billFileStatus(Q, id, 'file').reason || '';
     Q.pl_bill_limited_why = billFileStatus(Q, id, 'limited').reason || '';
+    // Z — 1.59: the variant of a pair (the German estates on the bill on land reform).
+    const spec = BILL_PAIR_VARIANTS[id];
+    Q.pl_bill_pair_show = billPairShown(Q, id) ? 1 : 0;
+    Q.pl_bill_pair_title = '';
+    Q.pl_bill_pair_line = '';
+    Q.pl_bill_pair_why = '';
+    if (Q.pl_bill_pair_show) {
+      const partners = mode === 'partners';
+      Q.pl_bill_pair_title = partners ? L('We propose to our partners: the German estates first', 'Proponujemy partnerom: najpierw majątki niemieckie') :
+        L('We file the bill: the German estates first', 'Wnosimy projekt: najpierw majątki niemieckie');
+      Q.pl_bill_pair_line = cost + L('The parcellation with compensation starts with the estates of German owners in Wielkopolska and Pomorze (2 budget units; ' +
+        'the industrialists displeased, +5). When it takes effect, PSL Piast and the National Democrats come closer (+4) and the clubs of the minorities move away (−4). ',
+        'Parcelacja z odszkodowaniem zaczyna się od majątków niemieckich właścicieli w Wielkopolsce i na Pomorzu (2 jednostki budżetu; przemysłowcy niezadowoleni, +5). ' +
+        'Gdy ustawa wejdzie w życie, PSL „Piast” i endecja będą nam bliższe (+4), a kluby mniejszości się oddalą (−4). ') +
+        billForecast(Q, law, spec.index, partners ? 'cabinet' : 'pps') + effects + L(' Available thanks to radicalism and nationalism.', ' Opcja dostępna dzięki radykalizmowi i nacjonalizmowi.');
+      Q.pl_bill_pair_why = billFileStatus(Q, id, spec.which).reason || '';
+    }
   }
   // Taking the bill up: this month's action and 1 unit; the vote of the next month.
   function billFile(Q, id, which) {
@@ -4152,14 +4268,15 @@
     record.filings += 1;
     record.window_from = null;
     record.window_until = null;
-    const partners = mode === 'partners';
-    const index = partners && which === 'limited' ? 1 : 0;
+    const partners = mode === 'partners', pair = billPairSpec(id, which);
+    const index = pair ? pair.index : partners && which === 'limited' ? 1 : 0;
     record.history.push({t: Q.time, kind: 'filed', offer: offer, mode: mode, index: index});
     initiativeState(S).pending = {id: id, filed_at: Q.time, offer: partners ? (index === 1 ? 'limited' : 'full_only') : offer, sponsor: partners ? 'cabinet' : 'pps', index: index,
       raise: offer === 'full' && index === 0};
-    return (partners ? L('Our partners agree, and the cabinet files the bill “' + lawName(law) + '”; the Sejm votes on it next month.',
-      'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + lawName(law) + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.') :
-      L('PPS files its bill “' + lawName(law) + '”; the Sejm votes on it next month.', 'PPS wnosi projekt ustawy „' + lawName(law) + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.')) +
+    const name = lawName(law) + (pair ? L(' (' + law.variants[index].name[0] + ')', ' (' + law.variants[index].name[1] + ')') : '');
+    return (partners ? L('Our partners agree, and the cabinet files the bill “' + name + '”; the Sejm votes on it next month.',
+      'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + name + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.') :
+      L('PPS files its bill “' + name + '”; the Sejm votes on it next month.', 'PPS wnosi projekt ustawy „' + name + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.')) +
       (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '');
   }
   // After a vote: a law passed in full is done for the game, a limited one, a rejected or a withdrawn one for the chapter; with
@@ -4177,7 +4294,7 @@
   const CARDS = Object.freeze({
     labor_rights: {portfolios: ['labor'], options: ['inspection', 'collective', 'derogation']},
     // Z — 0.94 (decisions of 24 X 2026): “Benefits and Insurance” — benefits, the old-age insurance and the cut; no focused variant.
-    social_welfare: {portfolios: ['labor'], options: ['expand', 'insurance', 'limit']},
+    social_welfare: {portfolios: ['labor'], options: ['expand', 'insurance', 'limit', 'state_insurance']},
     // Z — 0.93 (decision 3A of 24 X 2026): one Treasury card, “Taxes and Loans”, with five instruments; the wealth tax, the broader
     // base, the customs duties, the cut of the benefit (the Labour card has it) and the better collection left the card.
     finance_package: {portfolios: ['finance'], options: ['progressive', 'indirect', 'loan', 'emission', 'admin_cuts']},
@@ -4189,10 +4306,10 @@
     economic_democracy: {portfolios: ['economic'], options: ['works_councils', 'cooperative_credit', 'socialise_mining']},
     // An event card of Industry and Trade: the customs war with Germany from June 1925, one decision (customsWarAvailable).
     customs_war: {portfolios: ['economic'], options: ['retaliation', 'new_markets', 'concessions']},
-    public_works: {portfolios: ['labor'], options: ['employment', 'infrastructure', 'housing']},
+    public_works: {portfolios: ['labor'], options: ['employment', 'infrastructure', 'housing', 'gdynia']},
     // Z — 0.97 (decision 1 of the sketch of 7 XI 2026): the preference for Polish settlers is the third option instead of the
     // page of access to land, and the expropriation without compensation (always blocked in this chapter) left the card.
-    land_program: {portfolios: ['agriculture'], options: ['compensated', 'accelerated', 'settlers']},
+    land_program: {portfolios: ['agriculture'], options: ['compensated', 'accelerated', 'settlers', 'bank_credit', 'german_estates']},
     agriculture_development: {portfolios: ['agriculture'], options: ['advisory', 'consolidation', 'cooperative_processing_sales', 'farm_aid_cuts']},
     education_program: {portfolios: ['education'], options: ['rural_access', 'urban_worker_adult_access', 'secular', 'delay_schools']},
     minority_school_rights: {portfolios: ['education'], options: ['own_language', 'agreed_bilingual', 'polish_dominance']},
@@ -4206,11 +4323,24 @@
     minorities_kresy: {portfolios: ['interior'], options: ['official_languages', 'self_government', 'border']},
     civil_liberties: {portfolios: ['interior'], options: ['press_freedom', 'assembly', 'squads']},
     // Z — 1.02 (the user's decisions of 7 XI 2026, as the German Military Policy): three permanent options.
-    military_policy: {portfolios: ['reichswehr'], options: ['raise_spending', 'cut_spending', 'promote_officers']},
+    military_policy: {portfolios: ['reichswehr'], options: ['raise_spending', 'cut_spending', 'promote_officers', 'arms_factories']},
     // Z — 0.97: the card Culture and Science instead of “Wawel or the Royal Castle” — the restoration of Wawel and then of the
     // Royal Castle, the support of the universities and the public radio.
     heritage_restoration: {portfolios: ['education'], options: ['heritage', 'science', 'radio']},
   });
+  // Z — 1.59 (decision 1A of 4 XII 2026 and the user's extra pairs): the options of the ministry cards that a pair of working poles opens.
+  const PAIR_OPTIONS = Object.freeze({'public_works.gdynia': ['nationalism', 'etatism'], 'social_welfare.state_insurance': ['etatism', 'reformism'],
+    'military_policy.arms_factories': ['etatism', 'militarism'], 'land_program.bank_credit': ['etatism', 'worker_peasant'],
+    'land_program.german_estates': ['radicalism', 'nationalism']});
+  const POLE_NAMES = Object.freeze({nationalism: ['Nationalism', 'Nacjonalizm'], etatism: ['Etatism', 'Etatyzm'], reformism: ['Reformism', 'Reformizm'],
+    militarism: ['Militarism', 'Militaryzm'], worker_peasant: ['The worker-peasant alliance', 'Sojusz robotniczo-włościański'], radicalism: ['Radicalism', 'Radykalizm']});
+  function pairOptionStatus(S, cardId, option) {
+    const pair = PAIR_OPTIONS[cardId + '.' + option];
+    if (!pair || rules.pairActive(S, pair[0], pair[1])) return OK;
+    return no(L('Only with the characteristics ' + POLE_NAMES[pair[0]][0] + ' and ' + POLE_NAMES[pair[1]][0] + '.',
+      'Tylko przy charakterystykach „' + POLE_NAMES[pair[0]][1] + '” i „' + POLE_NAMES[pair[1]][1] + '”.'));
+  }
+  const pairOptionShown = (Q, cardId, option) => !!(Q.S && pairOptionStatus(Q.S, cardId, option).available);
 
   // Z — 0.66 (decision 2A of 7 X 2026): every government card is marked with its ministry — a badge on the card in the hand
   // and a first line on its page. The scenes of the cards (the Treasury family has two since decision 1A: taxes, and the
@@ -4439,6 +4569,8 @@
     const S = Q.S, E = S.economy, t = Q.time;
     if (!cardAvailable(Q, cardId)) return no(cardUnavailableReason(Q, cardId));
     if (CARDS[cardId].options.indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    const pairStatus = pairOptionStatus(S, cardId, option);
+    if (!pairStatus.available) return pairStatus;
     const pol = politicsModule();
     if (RIGHT_TRIGGERS[cardId + '.' + option] && pol && pol.rightPaused(S, t)) return no(pol.rightPauseReason(S));
     if (SAVINGS[cardId] && SAVINGS[cardId].option === option) return rules.mainActionAvailable(Q) ? OK :
@@ -4477,10 +4609,12 @@
           // Z — 1.01: a new protection pays the full price; a wider scope pays the full price once more.
           return affordStatus(Q, PROJECT_TYPES.worker_protection.variants.full.price);
         }
-        if (option === 'insurance') {
+        if (option === 'insurance' || option === 'state_insurance') {
+          // Z — 1.59: the state institution is the other form of the same insurance; a prepared project keeps its own form.
+          const variant = option === 'insurance' ? 'pension_all' : 'pension_state';
           const prepared = projectsOf(S, 'old_age_insurance', p => preparedProject(p) && p.sponsor === 'pps')[0] || null;
           if (!prepared && projectsOf(S, 'old_age_insurance', p => liveProject(p)).length) return no(L('The insurance of workers is already in force.', 'Ubezpieczenie robotników już obowiązuje.'));
-          return launchStatus(Q, 'old_age_insurance', 'pension_all', prepared);
+          return launchStatus(Q, 'old_age_insurance', variant, prepared && prepared.variant === variant ? prepared : null);
         }
         const blocked = instrumentBlocked(Q, 'benefit_cut');
         return blocked ? no(blocked) : OK;
@@ -4518,6 +4652,9 @@
         return launchStatus(Q, 'credit_instrument', financing, instrument && instrument.variant === financing ? instrument : null);
       }
       case 'public_works': {
+        if (option === 'gdynia' && projectsOf(S, 'public_works', p => p.variant === 'gdynia' && !preparedProject(p)).length) {
+          return no(L('The port and the railway to the coast are already being built.', 'Port i kolej na Wybrzeże są już w budowie.'));
+        }
         const prepared = projectsOf(S, 'public_works', p => preparedProject(p) && p.sponsor === 'pps')[0];
         return launchStatus(Q, 'public_works', option, prepared && prepared.variant === option ? prepared : null);
       }
@@ -4645,7 +4782,8 @@
   // The disputed reform in the words of the crisis card ("Wstrzymaj …", "nie zgadza się na …").
   const REFORM_NAMES = Object.freeze({
     'labor_rights.inspection': ['the labour inspection', 'inspekcję pracy'], 'social_welfare.expand': ['the wider benefits', 'rozszerzenie zasiłków'],
-    'social_welfare.insurance': ['the old-age insurance', 'ubezpieczenie na starość'], 'social_welfare.limit': ['the cut of the benefits', 'ograniczenie zasiłków'],
+    'social_welfare.insurance': ['the old-age insurance', 'ubezpieczenie na starość'],
+    'social_welfare.state_insurance': ['the state institution of social insurance', 'państwową instytucję ubezpieczeń'], 'social_welfare.limit': ['the cut of the benefits', 'ograniczenie zasiłków'],
     'industrial_policy.public_control': ['the public control of a plant', 'kontrolę publiczną zakładu'],
     'economic_democracy.works_councils': ['the works councils', 'rady zakładowe'], 'economic_democracy.socialise_mining': ['the socialisation of mining', 'uspołecznienie górnictwa'],
     'finance_package.progressive': ['the progressive tax', 'podatek progresywny'], 'finance_package.indirect': ['the indirect taxes', 'podatki pośrednie'],
@@ -4722,7 +4860,7 @@
   const REFORM_SUPPORT = Object.freeze({ministry: 0.4, law: 0.2, limited: 0.5, months: 3, withdraw: 1.5, unpopular: 0.15, matching: 1.25});
   const REFORM_GROUPS = Object.freeze({labor_inspection: ['workers'], works_councils: ['workers'], old_age_insurance: ['workers'],
     worker_protection: ['unemployed', 'workers'], 'public_works:employment': ['unemployed', 'workers'], 'public_works:infrastructure': ['workers'],
-    'public_works:housing': ['urban_workers'], tenant_protection: ['urban_workers'], land_program: ['rural'], agriculture_development: ['rural'],
+    'public_works:housing': ['urban_workers'], 'public_works:gdynia': ['old_middle', 'workers'], tenant_protection: ['urban_workers'], land_program: ['rural'], agriculture_development: ['rural'],
     cooperative_credit: ['workers'], education_program: ['workers', 'rural'], minority_schools: ['minorities'],
     official_languages: ['minorities'], limited_autonomy: ['minorities'], press_law: ['new_middle'], jury_courts: ['new_middle'],
     amnesty: ['workers'], legal_aid: ['workers'], civil_marriage: ['new_middle', 'workers'], women_rights: ['new_middle'], science: ['new_middle'],
@@ -4737,7 +4875,8 @@
   const RADICAL_REFORMS = Object.freeze(['works_councils', 'mining_socialisation', 'cooperative_credit', 'law:progressive_tax']);
   // The options of the ministry cards: the groups a reform serves (gain) and the decisions that hurt a group (loss).
   const OPTION_VOTERS = Object.freeze({'labor_rights.inspection': ['workers'], 'social_welfare.expand': ['unemployed', 'workers'],
-    'social_welfare.insurance': ['workers'], 'public_works.employment': ['unemployed', 'workers'], 'public_works.infrastructure': ['workers'],
+    'social_welfare.insurance': ['workers'], 'social_welfare.state_insurance': ['workers'], 'public_works.gdynia': ['old_middle', 'workers'],
+    'land_program.bank_credit': ['rural'], 'land_program.german_estates': ['rural'], 'public_works.employment': ['unemployed', 'workers'], 'public_works.infrastructure': ['workers'],
     'public_works.housing': ['urban_workers'], 'land_program.compensated': ['rural'], 'land_program.accelerated': ['rural'],
     'land_program.settlers': ['rural'], 'agriculture_development.advisory': ['rural'], 'agriculture_development.consolidation': ['rural'],
     'agriculture_development.cooperative_processing_sales': ['rural'], 'education_program.rural_access': ['rural'],
@@ -4897,6 +5036,8 @@
   // cooperatives build unionism — one point each, besides the seeds above. Devices of the game.
   const ORGANISATION_SEEDS = Object.freeze({'labor_rights.inspection': 'etatism', 'labor_rights.collective': 'unionism',
     'social_welfare.expand': 'etatism', 'social_welfare.insurance': 'etatism', 'investment_fund.public': 'etatism',
+    'social_welfare.state_insurance': 'etatism', 'public_works.gdynia': 'etatism', 'military_policy.arms_factories': 'etatism',
+    'land_program.bank_credit': 'etatism',
     'investment_fund.cooperative': 'unionism', 'industrial_policy.orders': 'etatism', 'industrial_policy.rescue': 'etatism',
     'industrial_policy.public_control': 'etatism', 'economic_democracy.works_councils': 'unionism',
     'economic_democracy.cooperative_credit': 'unionism', 'economic_democracy.socialise_mining': 'etatism',
@@ -4995,8 +5136,9 @@
           return result(Q, L('The protection now covers scope ' + protection.scope + '; it costs ' + unitsText(extra) + '.',
             'Zasiłki obejmują teraz więcej bezrobotnych; kosztuje to ' + unitsText(extra) + '.'));
         }
-        if (option === 'insurance') {
-          const project = prepareProject(Q, 'old_age_insurance', 'pension_all', ppsFields, {match: p => p.sponsor === 'pps'});
+        if (option === 'insurance' || option === 'state_insurance') {
+          const variant = option === 'insurance' ? 'pension_all' : 'pension_state';
+          const project = prepareProject(Q, 'old_age_insurance', variant, ppsFields, {match: p => p.sponsor === 'pps'});
           return result(Q, launchPrepared(Q, project));
         }
         const law = adoptInstrument(Q, 'benefit_cut');
@@ -5089,7 +5231,16 @@
       }
       case 'public_works': {
         const project = prepareProject(Q, 'public_works', option, ppsFields, {match: p => p.sponsor === 'pps'});
-        return result(Q, launchPrepared(Q, project));
+        let text = launchPrepared(Q, project);
+        // Z — 1.59: the port of Gdynia and the railway to the coast bring the national democrats and the Christian Democrats closer.
+        const relations = PROJECT_TYPES.public_works.variants[option].relations;
+        if (relations && project.status !== 'prepared') {
+          applyOnce(project, 'relations', () => {
+            for (const party of Object.keys(relations).sort()) government.changeRelation(Q, party, relations[party], 'public_works:' + project.id);
+            text += L(' The National Democrats and the Christian Democrats come closer to us (+' + relations.zln + ').', ' Endecja i chadecja są nam bliższe (+' + relations.zln + ').');
+          });
+        }
+        return result(Q, text);
       }
       case 'land_program': {
         const {variant, access} = landChoice(option);
@@ -5856,6 +6007,7 @@
     billRefusals: (Q, law, index) => billRefusals(Q, typeof law === 'string' ? INITIATIVE_BY_ID[law] : law, index),
     billFileStatus: billFileStatus,
     billCardView: billCardView,
+    billPairShown: billPairShown,
     billFile: billFile,
     INITIATIVE_CARD: INITIATIVE_CARDS.economy,
     initiativeState: initiativeState,
@@ -5970,6 +6122,10 @@
     responseRemedy: responseRemedy,
     landAccessStatus: landAccessStatus,
     optionStatus: optionStatus,
+    pairOptionShown: pairOptionShown,
+    pairStanceBonus: pairStanceBonus,
+    billPairsLine: billPairsLine,
+    PAIR_OPTIONS: PAIR_OPTIONS,
     chooseOption: chooseOption,
     policeOrders: policeOrders,
     stoppable: stoppable,

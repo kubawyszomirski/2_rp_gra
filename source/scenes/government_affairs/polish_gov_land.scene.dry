@@ -28,6 +28,8 @@ The land reform divides the great estates among peasants and farm workers, one o
 - @compensated
 - @accelerated
 - @settlers
+- @bank_credit
+- @german_estates
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -59,6 +61,30 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'land_program', 'settlers').
 unavailable-subtitle: [+ pl_land_program_settlers_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'land_program', 'settlers');
+!}
+go-to: result
+
+# Z — 1.59: the pair of etatism and the worker-peasant alliance.
+@bank_credit
+title: Divide the land on the credit of the State Agricultural Bank
+subtitle: Cost: [+ pl_cost2 +]. Like the parcellation with compensation, but the bank lends the peasants part of the price, so the budget pays less. Available thanks to etatism and the worker-peasant alliance.
+view-if: {! return PolishProjects.pairOptionShown(Q, 'land_program', 'bank_credit') !}
+choose-if: {! return PolishProjects.optionStatus(Q, 'land_program', 'bank_credit').available !}
+unavailable-subtitle: [+ pl_land_program_bank_credit_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'land_program', 'bank_credit');
+!}
+go-to: result
+
+# Z — 1.59: the pair of radicalism and nationalism.
+@german_estates
+title: Divide the German estates first
+subtitle: Cost: [+ pl_cost2 +]. The parcellation starts with the estates of German owners in Wielkopolska and Pomorze. The Polish landowners lose less, so the industrialists are less displeased (+5), and PSL Piast and the National Democrats come closer (+4), but the clubs of the minorities move away (−4). Available thanks to radicalism and nationalism.
+view-if: {! return PolishProjects.pairOptionShown(Q, 'land_program', 'german_estates') !}
+choose-if: {! return PolishProjects.optionStatus(Q, 'land_program', 'german_estates').available !}
+unavailable-subtitle: [+ pl_land_program_german_estates_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'land_program', 'german_estates');
 !}
 go-to: result
 

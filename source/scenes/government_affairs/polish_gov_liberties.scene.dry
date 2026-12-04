@@ -32,7 +32,7 @@ The constitution guarantees the freedom of the press and of assembly, but the ad
 
 @press_freedom
 title: Limit the confiscation of the press
-subtitle: No cost to the budget. For a year the authorities confiscate no paper of PPS, even under a government of the right, and democracy grows stronger (+1). [? if pl_civil_liberties_press_freedom_coalition : [+ pl_civil_liberties_press_freedom_coalition +] ?]
+subtitle: Cost: 0 budget units. For a year the authorities confiscate no paper of PPS, even under a government of the right, and democracy grows stronger (+1). [? if pl_civil_liberties_press_freedom_coalition : [+ pl_civil_liberties_press_freedom_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'civil_liberties', 'press_freedom').available !}
 unavailable-subtitle: [+ pl_civil_liberties_press_freedom_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 
 @assembly
 title: Make rallies and marches easier
-subtitle: No cost to the budget. The campaigns of PPS work better (+10%), but clashes in the streets become more frequent (+3). [? if pl_civil_liberties_assembly_coalition : [+ pl_civil_liberties_assembly_coalition +] ?]
+subtitle: Cost: 0 budget units. The campaigns of PPS work better (+10%), but clashes in the streets become more frequent (+3). [? if pl_civil_liberties_assembly_coalition : [+ pl_civil_liberties_assembly_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'civil_liberties', 'assembly').available !}
 unavailable-subtitle: [+ pl_civil_liberties_assembly_why +]
 on-arrival: {!
@@ -52,7 +52,7 @@ go-to: result
 
 @squads
 title: Dissolve the squads of the far right and the communists
-subtitle: No cost to the budget. Political violence falls (−10), but our relations with the National Democrats (−5) and the communists (−10) worsen; the PPS Militia stays.
+subtitle: Cost: 0 budget units. Political violence falls (−10), but our relations with the National Democrats (−5) and the communists (−10) worsen; the PPS Militia stays.
 choose-if: {! return PolishProjects.optionStatus(Q, 'civil_liberties', 'squads').available !}
 unavailable-subtitle: [+ pl_civil_liberties_squads_why +]
 on-arrival: {!

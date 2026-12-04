@@ -27,7 +27,7 @@ Dues are [+ dues +] (from 1 to 4). Every option collects the dues at once.
 
 @keep
 title: Keep the present dues
-subtitle: **Present level** The dues stay at [+ dues +], the collection brings [+ pl_dues_keep_gain +] now, and the card waits six months.
+subtitle: Cost: 0 resources. **Present level** The dues stay at [+ dues +], the collection brings [+ pl_dues_keep_gain +] now, and the card waits six months.
 choose-if: {! return PolishParty.duesStatus(Q, 'keep').available !}
 unavailable-subtitle: [+ pl_dues_keep_why +]
 on-arrival: {!
@@ -37,7 +37,7 @@ go-to: result
 
 @raise
 title: Raise the dues by 1
-subtitle: The collection brings [+ pl_dues_raise_gain +] now; the membership falls at once, more in hard times (×0.98; ×0.95 when real wages are below 90 or unemployment is 8% or more). The target of membership falls for every level above 2 (−5% each).
+subtitle: Cost: 0 resources. The collection brings [+ pl_dues_raise_gain +] now; the membership falls at once, more in hard times (×0.98; ×0.95 when real wages are below 90 or unemployment is 8% or more). The target of membership falls for every level above 2 (−5% each).
 choose-if: {! return PolishParty.duesStatus(Q, 'raise').available !}
 unavailable-subtitle: [+ pl_dues_raise_why +]
 on-arrival: {!
@@ -47,7 +47,7 @@ go-to: result
 
 @lower
 title: Lower the dues by 1
-subtitle: The collection brings [+ pl_dues_lower_gain +] now; membership rises at once (+2), and at level 1 the target of membership rises too (+5%).
+subtitle: Cost: 0 resources. The collection brings [+ pl_dues_lower_gain +] now; membership rises at once (+2), and at level 1 the target of membership rises too (+5%).
 choose-if: {! return PolishParty.duesStatus(Q, 'lower').available !}
 unavailable-subtitle: [+ pl_dues_lower_why +]
 on-arrival: {!

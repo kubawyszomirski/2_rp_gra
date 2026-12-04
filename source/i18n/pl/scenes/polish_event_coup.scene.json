@@ -9,17 +9,17 @@
     "= Where PPS stands": "= Po której stronie stoi PPS",
     "The factions of the party react as soon as we decide; a faction that is too angry may leave in part when the attempt is over.": "Frakcje partii reagują od razu po naszej decyzji; zbyt rozgniewana frakcja może częściowo odejść, gdy zamach się skończy.",
     "title: Support Piłsudski": "title: Poprzyj Piłsudskiego",
-    "subtitle: Factions: [+ pl_coup_support_pils_preview +]. The relation with Piłsudski improves at the end (+12, and +8 more for an executed share); the parties of the attacked cabinet the opposite.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_support_pils_preview +]. Piłsudski to zapamięta (+12), zwłaszcza jeśli nasze organizacje naprawdę ruszą do walki (+8); partie obalanego rządu — przeciwnie.",
+    "subtitle: Cost: 0 resources. Factions: [+ pl_coup_support_pils_preview +]. The relation with Piłsudski improves at the end (+12, and +8 more for an executed share); the parties of the attacked cabinet the opposite.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_support_pils_preview +]. Piłsudski to zapamięta (+12), zwłaszcza jeśli nasze organizacje naprawdę ruszą do walki (+8); partie obalanego rządu — przeciwnie.",
     "title: Defend the legal government": "title: Broń legalnego rządu",
-    "subtitle: Factions: [+ pl_coup_defend_legal_preview +]. The relation with Piłsudski worsens at the end (−4, and −4 more for an executed share); the parties of the attacked cabinet the opposite.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_defend_legal_preview +]. Piłsudski nam tego nie zapomni (−4), zwłaszcza jeśli nasze organizacje naprawdę ruszą do walki (−4); partie zaatakowanego rządu — przeciwnie.",
+    "subtitle: Cost: 0 resources. Factions: [+ pl_coup_defend_legal_preview +]. The relation with Piłsudski worsens at the end (−4, and −4 more for an executed share); the parties of the attacked cabinet the opposite.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_defend_legal_preview +]. Piłsudski nam tego nie zapomni (−4), zwłaszcza jeśli nasze organizacje naprawdę ruszą do walki (−4); partie zaatakowanego rządu — przeciwnie.",
     "title: Stay neutral": "title: Zachowaj neutralność",
-    "subtitle: Factions: [+ pl_coup_mediate_preview +]. No change of relations; the Milicja may only protect our own people.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_mediate_preview +]. Stosunki z nikim się nie zmieniają; Milicja może tylko chronić naszych ludzi.",
+    "subtitle: Cost: 0 resources. Factions: [+ pl_coup_mediate_preview +]. No change of relations; the Milicja may only protect our own people.": "subtitle: Koszt: 0 jednostek środków. Frakcje: [+ pl_coup_mediate_preview +]. Stosunki z nikim się nie zmieniają; Milicja może tylko chronić naszych ludzi.",
     "= The organisations of PPS": "= Organizacje PPS",
     "title: Do not engage our organisations": "title: Nie angażuj naszych organizacji",
     "title: Call the railway workers to strike": "title: Wezwij kolejarzy do strajku",
-    "subtitle: A political strike of the railway workers; it costs the party nothing.": "subtitle: Koszt: 0 jednostek środków. Polityczny strajk kolejarzy.",
+    "subtitle: Cost: 0 resources. A political strike of the railway workers.": "subtitle: Koszt: 0 jednostek środków. Polityczny strajk kolejarzy.",
     "title: Call the Milicja": "title: Wezwij Milicję",
-    "subtitle: One task: to fight on the side we support, or, if we stay neutral, to protect our own people.": "subtitle: Koszt: 0 jednostek środków. Jedno zadanie: walczyć po stronie, którą popieramy, albo — jeśli zachowujemy neutralność — chronić naszych ludzi.",
+    "subtitle: Cost: 0 resources. One task: to fight on the side we support, or, if we stay neutral, to protect our own people.": "subtitle: Koszt: 0 jednostek środków. Jedno zadanie: walczyć po stronie, którą popieramy, albo — jeśli zachowujemy neutralność — chronić naszych ludzi.",
     "title: Call both the railway workers and the Milicja": "title: Wezwij i kolejarzy, i Milicję",
     "= The coup d’état: how it ended": "= Zamach stanu: rozstrzygnięcie",
     "= What follows": "= Co dalej",
@@ -28,6 +28,7 @@
     "[+ pl_coup_intro +] [+ pl_coup_army +]": "[+ pl_coup_intro +] [+ pl_coup_army +]",
     "[+ pl_coup_militia_forecast +] [? if pl_coup_rail_forecast : [+ pl_coup_rail_forecast +] ?] [+ pl_coup_f5_note +]": "[+ pl_coup_militia_forecast +] [? if pl_coup_rail_forecast : [+ pl_coup_rail_forecast +] ?] [+ pl_coup_f5_note +]",
     "- @polish_chapter_report: The balance of the first chapter.": "- @polish_chapter_report: Bilans pierwszego rozdziału.",
-    "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
+    "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej.",
+    "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków."
   }
 }

@@ -20,7 +20,7 @@ The faction [+ pl_e3_faction +] is on the verge of a split. Its leaders demand t
 
 @accept
 title: Accept the demand and keep unity
-subtitle: We make the change at once; the faction calms down (−5), and the other parties react to our new course.
+subtitle: Cost: 0 resources. We make the change at once; the faction calms down (−5), and the other parties react to our new course.
 on-arrival: {!
 PolishParty.factionSplitAccept(Q);
 !}
@@ -28,7 +28,7 @@ go-to: result
 
 @refuse
 title: Keep the line of PPS and accept the split
-subtitle: A large part of the faction leaves the party with its voters and deputies (−40%); those who stay calm down.
+subtitle: Cost: 0 resources. A large part of the faction leaves the party with its voters and deputies (−40%); those who stay calm down.
 on-arrival: {!
 PolishParty.factionSplitRefuse(Q);
 !}

@@ -11,9 +11,9 @@
   "Leaving this card without an answer changes nothing.": "Wyjście z tej karty bez odpowiedzi niczego nie zmienia.",
   "- view-if: pl_resp_kind != \"motion\"": "- view-if: pl_resp_kind != \"motion\"",
   "title: Support the motion to dismiss the cabinet": "title: Popieramy wniosek o odwołanie gabinetu",
-  "subtitle: The motion passes if more MPs vote for it than against, with at least 148 present.": "subtitle: Wniosek przechodzi, jeśli więcej posłów głosuje za niż przeciw, a na sali jest co najmniej 148 posłów.",
+  "subtitle: Cost: 0 resources. The motion passes if more MPs vote for it than against, with at least 148 present.": "subtitle: Koszt: 0 jednostek środków. Wniosek przechodzi, jeśli więcej posłów głosuje za niż przeciw, a na sali jest co najmniej 148 posłów.",
   "title: Do not take part in bringing the cabinet down": "title: Nie bierzemy udziału w obaleniu gabinetu",
-  "subtitle: PPS abstains; the motion is voted on now.": "subtitle: PPS wstrzymuje się od głosu; wniosek trafia teraz pod głosowanie.",
+  "subtitle: Cost: 0 resources. PPS abstains; the motion is voted on now.": "subtitle: Koszt: 0 jednostek środków. PPS wstrzymuje się od głosu; wniosek trafia teraz pod głosowanie.",
   "title: Not now": "title: Nie teraz",
   "subtitle: The case stays open; the card stays in the hand.": "subtitle: Sprawa pozostaje otwarta; karta zostaje w ręce.",
   "- view-if: pl_resp_kind = \"review\" or pl_resp_kind = \"renewal\"": "- view-if: pl_resp_kind = \"review\" or pl_resp_kind = \"renewal\""

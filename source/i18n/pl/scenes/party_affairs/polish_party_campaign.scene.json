@@ -16,6 +16,16 @@
   "title: Equal rights for the nationalities": "title: Równe prawa narodowości",
   "title: Joint rallies with the KPP": "title: Wspólne wiece z KPP",
   "title: Worker and peasant together": "title: Robotnik i chłop razem",
-  "Meetings, rallies and the unions: a campaign costs no money and reaches several groups of voters at once. [+ pl_campaign_line +]": "Zebrania, wiece i związki: kampania nie kosztuje pieniędzy i trafia naraz do kilku grup wyborców. [+ pl_campaign_line +]"
+  "Meetings, rallies and the unions: a campaign costs no money and reaches several groups of voters at once. [+ pl_campaign_line +]": "Zebrania, wiece i związki: kampania nie kosztuje pieniędzy i trafia naraz do kilku grup wyborców. [+ pl_campaign_line +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_eight_hours_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_eight_hours_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_prices_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_prices_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_land_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_land_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_republic_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_republic_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_unemployed_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_unemployed_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_land_wyzwolenie_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_land_wyzwolenie_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_land_piast_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_land_piast_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_equal_rights_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_equal_rights_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_kpp_rallies_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_kpp_rallies_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_issue_worker_peasant_together_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_issue_worker_peasant_together_effect +]"
  }
 }

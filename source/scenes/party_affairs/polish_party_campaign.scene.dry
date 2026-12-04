@@ -30,7 +30,7 @@ Meetings, rallies and the unions: a campaign costs no money and reaches several 
 
 @eight_hours
 title: In defence of the eight-hour day
-subtitle: [+ pl_issue_eight_hours_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_eight_hours_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'eight_hours').available !}
 unavailable-subtitle: [+ pl_issue_eight_hours_why +]
 on-arrival: {!
@@ -40,7 +40,7 @@ go-to: result
 
 @prices
 title: Against high prices: wages must keep up with prices
-subtitle: [+ pl_issue_prices_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_prices_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'prices').available !}
 unavailable-subtitle: [+ pl_issue_prices_why +]
 on-arrival: {!
@@ -50,7 +50,7 @@ go-to: result
 
 @land
 title: Land for the peasants
-subtitle: [+ pl_issue_land_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_land_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land').available !}
 unavailable-subtitle: [+ pl_issue_land_why +]
 on-arrival: {!
@@ -60,7 +60,7 @@ go-to: result
 
 @republic
 title: In defence of the Republic
-subtitle: [+ pl_issue_republic_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_republic_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'republic').available !}
 unavailable-subtitle: [+ pl_issue_republic_why +]
 on-arrival: {!
@@ -70,7 +70,7 @@ go-to: result
 
 @unemployed
 title: Work and benefits for the unemployed
-subtitle: [+ pl_issue_unemployed_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_unemployed_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'unemployed').available !}
 unavailable-subtitle: [+ pl_issue_unemployed_why +]
 on-arrival: {!
@@ -81,7 +81,7 @@ go-to: result
 # Z — 1.33 (the user's decisions of 25 XI 2026): campaigns opened by an adopted characteristic; hidden without it.
 @land_wyzwolenie
 title: Land for the peasants, together with PSL “Wyzwolenie”
-subtitle: [+ pl_issue_land_wyzwolenie_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_land_wyzwolenie_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'land_wyzwolenie') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_wyzwolenie').available !}
 unavailable-subtitle: [+ pl_issue_land_wyzwolenie_why +]
@@ -92,7 +92,7 @@ go-to: result
 
 @land_piast
 title: Land for the peasants, together with PSL “Piast”
-subtitle: [+ pl_issue_land_piast_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_land_piast_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'land_piast') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_piast').available !}
 unavailable-subtitle: [+ pl_issue_land_piast_why +]
@@ -103,7 +103,7 @@ go-to: result
 
 @equal_rights
 title: Equal rights for the nationalities
-subtitle: [+ pl_issue_equal_rights_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_equal_rights_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'equal_rights') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'equal_rights').available !}
 unavailable-subtitle: [+ pl_issue_equal_rights_why +]
@@ -114,7 +114,7 @@ go-to: result
 
 @kpp_rallies
 title: Joint rallies with the KPP
-subtitle: [+ pl_issue_kpp_rallies_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_kpp_rallies_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'kpp_rallies') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'kpp_rallies').available !}
 unavailable-subtitle: [+ pl_issue_kpp_rallies_why +]
@@ -126,7 +126,7 @@ go-to: result
 # Z — 1.34: the campaign of the pair of the worker-peasant alliance and radicalism.
 @worker_peasant_together
 title: Worker and peasant together
-subtitle: [+ pl_issue_worker_peasant_together_effect +]
+subtitle: Cost: 0 resources. [+ pl_issue_worker_peasant_together_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'worker_peasant_together') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'worker_peasant_together').available !}
 unavailable-subtitle: [+ pl_issue_worker_peasant_together_why +]

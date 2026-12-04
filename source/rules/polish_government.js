@@ -2696,7 +2696,7 @@
     const plan = [];
     if (programme.land === 0 || programme.land === 1) {
       plan.push(planItem(cabinetId, 'land', {position: programme.land, required_project: 'land_program',
-        required_variants: programme.land === 1 ? ['accelerated'] : ['compensated', 'accelerated'], required_stage: 'completed',
+        required_variants: programme.land === 1 ? ['accelerated'] : ['compensated', 'accelerated', 'bank_credit', 'german_estates'], required_stage: 'completed',
         portfolio: 'agriculture', due_at: t + 6}));
     }
     if (programme.fiscal >= 1 && (!config || !config.expert)) {
@@ -3166,7 +3166,7 @@
       programme: Object.freeze({fiscal: 1}), required_project: 'public_works', required_variants: Object.freeze(['housing']),
       required_stage: 'launched', portfolio: 'labor', weight: 1, months: 3}),
     reform_old_age: Object.freeze({id: 'reform_old_age', name: 'Old-age insurance of workers', name_pl: 'ubezpieczenie robotników na starość', reform: true,
-      programme: Object.freeze({fiscal: 2}), required_project: 'old_age_insurance', required_variants: Object.freeze(['pension_all']),
+      programme: Object.freeze({fiscal: 2}), required_project: 'old_age_insurance', required_variants: Object.freeze(['pension_all', 'pension_state']),
       required_stage: 'launched', portfolio: 'labor', weight: 1, months: 3}),
   });
   const TEST_PROGRAMME = POSTULATES.worker_protection;
@@ -3402,6 +3402,8 @@
   const REFORM_STANCES = Object.freeze({
     'labor_rights.inspection': {topic: 'fiscal', position: 1}, 'social_welfare.expand': {topic: 'fiscal', position: 1},
     'social_welfare.insurance': {topic: 'fiscal', position: 2}, 'social_welfare.limit': {topic: 'fiscal', position: -2},
+    // Z — 1.59: the one state institution of social insurance (the pair of etatism and reformism), as the insurance of workers.
+    'social_welfare.state_insurance': {topic: 'fiscal', position: 2},
     'industrial_policy.public_control': {topic: 'fiscal', position: 2}, 'economic_democracy.works_councils': {topic: 'fiscal', position: 1},
     'economic_democracy.socialise_mining': {topic: 'fiscal', position: 2}, 'finance_package.progressive': {topic: 'fiscal', position: 2},
     'finance_package.indirect': {topic: 'fiscal', position: -1}, 'currency_stabilisation.rapid_cuts': {topic: 'fiscal', position: -1},

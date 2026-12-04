@@ -22,7 +22,7 @@ The partners on the right want to cut the benefit for the unemployed, whatever t
 
 @bargain
 title: Demand the full protection, or we end our support
-subtitle: The partners will weigh how much they need us; those who give in will think less of us (−3).
+subtitle: Cost: 0 resources. The partners will weigh how much they need us; those who give in will think less of us (−3).
 on-arrival: {!
 var out = PolishProjects.austerityChoose(Q, 'bargain');
 Q.pl_aus_threat = out.threat ? 1 : 0;
@@ -33,7 +33,7 @@ go-to: threat if pl_aus_threat; result if not pl_aus_threat
 
 @persuade
 title: Persuade them without a threat
-subtitle: Relations do not suffer; if the partners refuse, the Sejm votes on the cut.
+subtitle: Cost: 0 resources. Relations do not suffer; if the partners refuse, the Sejm votes on the cut.
 on-arrival: {!
 var out = PolishProjects.austerityChoose(Q, 'persuade');
 Q.pl_aus_result = out.accepted ? 'The partners accept: the full protection stays. ' + PolishGovernment.describeAnswers({evaluations: out.evaluations}) :
@@ -43,7 +43,7 @@ go-to: result
 
 @maintain
 title: Keep our support despite the dispute
-subtitle: We stay in the cabinet, and the Sejm votes on the cut.
+subtitle: Cost: 0 resources. We stay in the cabinet, and the Sejm votes on the cut.
 on-arrival: {!
 var out = PolishProjects.austerityChoose(Q, 'maintain');
 Q.pl_aus_result = out.cut.status === 'rejected' ? 'The cut finds no majority; the full protection stays.' : 'The Sejm adopts the cut: the protection falls to the limited benefit.';
@@ -52,7 +52,7 @@ go-to: result
 
 @withdraw
 title: Withdraw our support
-subtitle: PPS leaves the cabinet; it may survive without us.
+subtitle: Cost: 0 resources. PPS leaves the cabinet; it may survive without us.
 on-arrival: {!
 var out = PolishProjects.austerityChoose(Q, 'withdraw');
 Q.pl_aus_result = out.fell ? 'PPS leaves and the cabinet resigns.' : 'PPS leaves the cabinet. It governs without PPS unless the Sejm dismisses it.';
@@ -73,6 +73,7 @@ A threat must be carried out, or it is worth nothing. We decide now.
 
 @carry_out
 title: Carry out the threat: end our support
+subtitle: Cost: 0 resources.
 on-arrival: {!
 var out = PolishProjects.austerityThreat(Q, 'carry_out');
 Q.pl_aus_result = out.fell ? 'PPS leaves and the cabinet resigns.' : 'PPS leaves the cabinet.';
@@ -81,7 +82,7 @@ go-to: result
 
 @back_down
 title: Back down
-subtitle: Our credibility falls (−5), the Sejm votes on the cut, and this cabinet will not take our threats seriously again.
+subtitle: Cost: 0 resources. Our credibility falls (−5), the Sejm votes on the cut, and this cabinet will not take our threats seriously again.
 on-arrival: {!
 var out = PolishProjects.austerityThreat(Q, 'back_down');
 Q.pl_aus_result = out.cut.status === 'rejected' ? 'We back down. The cut finds no majority; the protection stays.' : 'We back down. The Sejm adopts the cut: the protection falls to the limited benefit.';

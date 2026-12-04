@@ -62,7 +62,7 @@ Leaving this card without an answer changes nothing.
 
 @motion_support
 title: Support the motion to dismiss the cabinet
-subtitle: The motion passes if more MPs vote for it than against, with at least 148 present.
+subtitle: Cost: 0 resources. The motion passes if more MPs vote for it than against, with at least 148 present.
 view-if: pl_resp_kind = "motion"
 choose-if: {! return PolishGovernment.dismissalSupportStatus(Q).available !}
 unavailable-subtitle: [+ pl_sup_motion_reason +]
@@ -73,7 +73,7 @@ go-to: polish_government_support.vote_result
 
 @motion_refuse
 title: Do not take part in bringing the cabinet down
-subtitle: PPS abstains; the motion is voted on now.
+subtitle: Cost: 0 resources. PPS abstains; the motion is voted on now.
 view-if: pl_resp_kind = "motion"
 on-arrival: {!
 PolishGovernment.answerMotion(Q, 'refuse');

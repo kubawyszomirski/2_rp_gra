@@ -19,11 +19,12 @@ The present line: **[+ pl_stance_current +]**. A new declaration changes no law 
 - @regional_autonomy
 - @cultural_rights
 - @polonisation
+- @slavic_front
 - @easy_discard
 
 @federation
 title: Federation
-subtitle: [? if pl_stance_federation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_federation_present = 0 : The programme of a federal state, the furthest-reaching line on autonomy. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_federation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_federation_present = 0 : The programme of a federal state, the furthest-reaching line on autonomy. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'federation').available !}
 unavailable-subtitle: [+ pl_stance_federation_why +]
 on-arrival: {!
@@ -33,7 +34,7 @@ go-to: result
 
 @regional_autonomy
 title: Autonomy of the voivodeships
-subtitle: [? if pl_stance_regional_autonomy_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_regional_autonomy_present = 0 : A unitary state with self-governing voivodeships. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_regional_autonomy_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_regional_autonomy_present = 0 : A unitary state with self-governing voivodeships. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'regional_autonomy').available !}
 unavailable-subtitle: [+ pl_stance_regional_autonomy_why +]
 on-arrival: {!
@@ -43,7 +44,7 @@ go-to: result
 
 @cultural_rights
 title: Freedom of language, schools and organisations without autonomy
-subtitle: [? if pl_stance_cultural_rights_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_cultural_rights_present = 0 : Freedom of language, schools and organisations, without political autonomy. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_cultural_rights_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_cultural_rights_present = 0 : Freedom of language, schools and organisations, without political autonomy. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'cultural_rights').available !}
 unavailable-subtitle: [+ pl_stance_cultural_rights_why +]
 on-arrival: {!
@@ -53,11 +54,23 @@ go-to: result
 
 @polonisation
 title: Polonisation
-subtitle: [? if pl_stance_polonisation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_polonisation_present = 0 : No autonomy and no separate national institutions. Grows every month: nationalism. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_polonisation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_polonisation_present = 0 : No autonomy and no separate national institutions. Grows every month: nationalism. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'polonisation').available !}
 unavailable-subtitle: [+ pl_stance_polonisation_why +]
 on-arrival: {!
 PolishParty.stanceChoose(Q, 'slavic_autonomy', 'polonisation');
+!}
+go-to: result
+
+# Z — 1.59: the pair of radicalism and multinationality.
+@slavic_front
+title: A joint front with the Hromada and the communists
+subtitle: Cost: 1 resource. Once, for this month's action: a joint call for the self-determination of nations. The Ukrainian and Belarusian peasants and the KPP come closer, but the right is stirred, Piłsudski and the Piłsudczycy are angered, the Centre of PPS protests, and the police may break up our meetings. Available thanks to radicalism and multinationality.
+view-if: {! return PolishParty.pairActionShown(Q, 'slavic_front') !}
+choose-if: {! return PolishParty.pairActionStatus(Q, 'slavic_front').available !}
+unavailable-subtitle: [+ pl_pair_slavic_front_why +]
+on-arrival: {!
+PolishParty.pairActionChoose(Q, 'slavic_front');
 !}
 go-to: result
 

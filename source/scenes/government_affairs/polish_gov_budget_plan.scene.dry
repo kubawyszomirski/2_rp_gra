@@ -23,7 +23,7 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_budget_plan');
 
 @progressive
 title: A higher tax on high incomes and wealth
-subtitle: [+ pl_plan_progressive_line +]
+subtitle: Cost: 0 budget units. [+ pl_plan_progressive_line +]
 choose-if: {! return PolishProjects.budgetPlanStatus(Q, 'progressive').available !}
 unavailable-subtitle: [+ pl_plan_progressive_why +]
 on-arrival: {!
@@ -33,7 +33,7 @@ go-to: result
 
 @loan
 title: A domestic loan
-subtitle: [+ pl_plan_loan_line +]
+subtitle: Cost: 0 budget units. [+ pl_plan_loan_line +]
 choose-if: {! return PolishProjects.budgetPlanStatus(Q, 'loan').available !}
 unavailable-subtitle: [+ pl_plan_loan_why +]
 on-arrival: {!
@@ -43,7 +43,7 @@ go-to: result
 
 @admin_cuts
 title: Cuts in the administration
-subtitle: [+ pl_plan_admin_cuts_line +]
+subtitle: Cost: 0 budget units. [+ pl_plan_admin_cuts_line +]
 choose-if: {! return PolishProjects.budgetPlanStatus(Q, 'admin_cuts').available !}
 unavailable-subtitle: [+ pl_plan_admin_cuts_why +]
 on-arrival: {!
@@ -53,7 +53,7 @@ go-to: result
 
 @emission
 title: Print money
-subtitle: [+ pl_plan_emission_line +]
+subtitle: Cost: 0 budget units. [+ pl_plan_emission_line +]
 choose-if: {! return PolishProjects.budgetPlanStatus(Q, 'emission').available !}
 unavailable-subtitle: [+ pl_plan_emission_why +]
 on-arrival: {!

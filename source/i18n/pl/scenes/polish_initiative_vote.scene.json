@@ -7,9 +7,9 @@
   "= The vote on our bill": "= Głosowanie nad naszym projektem",
   "title: Continue": "title: Dalej",
   "title: We accept the limited variant": "title: Zgadzamy się na okrojoną ustawę",
-  "subtitle: [+ pl_iv_limited +]: the law takes effect at once.": "subtitle: [+ pl_iv_limited +]: ustawa obowiązuje od razu.",
+  "subtitle: Cost: 0 resources. [+ pl_iv_limited +]: the law takes effect at once.": "subtitle: Koszt: 0 jednostek środków. [+ pl_iv_limited +]: ustawa obowiązuje od razu.",
   "title: We withdraw the bill": "title: Wycofujemy projekt",
-  "subtitle: [+ pl_iv_withdraw +]": "subtitle: [+ pl_iv_withdraw +]",
+  "subtitle: Cost: 0 resources. [+ pl_iv_withdraw +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_iv_withdraw +]",
   "- @root: Continue.": "- @root: Dalej."
  }
 }

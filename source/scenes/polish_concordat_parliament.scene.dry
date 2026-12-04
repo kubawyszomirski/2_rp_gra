@@ -19,7 +19,7 @@ The cabinet has signed a concordat with the Holy See: Catholic instruction will 
 
 @against
 title: Vote against and demand the separation of the Church and the state
-subtitle: The Left of the party is with us (−3), but we lose among Catholic voters in the countryside.
+subtitle: Cost: 0 resources. The Left of the party is with us (−3), but we lose among Catholic voters in the countryside.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'against');
 !}
@@ -27,7 +27,7 @@ go-to: result
 
 @abstain
 title: Abstain, so as not to provoke the partners
-subtitle: PSL “Piast” will appreciate it (+3), but the Left of the party protests.
+subtitle: Cost: 0 resources. PSL “Piast” will appreciate it (+3), but the Left of the party protests.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'abstain');
 !}

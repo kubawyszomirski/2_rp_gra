@@ -636,6 +636,11 @@
   // Z — 1.35 (decision D4A): when no side prevails clearly and no settlement can be made, the stronger side wins after weeks of
   // fighting, with greater destruction and more victims (6 rounds of losses instead of 2).
   const LONG_FIGHT_ROUNDS = 6;
+  // Z — 1.59 (decision 2 of 4 XII 2026: Piłsudski should win about three in five when PPS defends): in the coup in the Sejm of chapter II a
+  // PPS that defends the government brings the workers of Warsaw into the streets beside the defenders of the Sejm, and the side of the
+  // government counts 1.3 times its force (a gameplay simplification). Calibrated on the 44 games of the path C rejecting the ultimatum and
+  // defending with the Milicja: Piłsudski won 40 without it, about 58% with it; without the defence of PPS nothing changes.
+  const SEJM_DEFENCE = 1.3;
 
   // cfg: strength, readiness, command, loyalty {pils, legal}, turnout {pils, legal}, stance ('pils'|'legal'|'neutral'), militia_F,
   // rail_base, settlement (institutions able to carry one), offers (feasible ids), objective {pils, legal}, no_pps (the
@@ -650,6 +655,7 @@
     if (fighting) {
       F[side] += militiaF;
       F[oppSide(side)] *= 1 - strike;
+      if (side === 'legal' && cfg.sejm_defence > 1) F.legal *= cfg.sejm_defence;
     }
     // No force on either side is no military advantage of anyone.
     const ratio = F.legal > 0 ? F.pils / F.legal : F.pils > 0 ? Infinity : 1;
@@ -3560,8 +3566,12 @@
     if (cabinet && cabinet.status === 'active' && LEFT_CONFIGURATIONS.indexOf(cabinet.configuration_id) >= 0) return null;
     return 'outside';
   }
-  const legalPacificationDue = Q => legalRule(Q) && Q.S.chapter.status === 'active' && !stageEvents(Q.S).pacification && Q.time >= PACIFICATION_AT &&
-    !Q.sejm_election_in_progress && !!latestChapterTwoElection(Q) && !government.formationPending(Q) && !!legalPacificationMode(Q.S);
+  // Z — 1.59: after an early dissolution on the path L the pacification may come from IX 1930, when the action began (16 IX 1930;
+  // PL-PACIFICATION-1930), so that an election in October, which ends the chapter, does not pass it over.
+  const LEGAL_PACIFICATION_EARLY = rules.timeOf(1930, 9);
+  const legalPacificationDue = Q => legalRule(Q) && Q.S.chapter.status === 'active' && !stageEvents(Q.S).pacification &&
+    Q.time >= (dissolved(Q.S) ? LEGAL_PACIFICATION_EARLY : PACIFICATION_AT) && !Q.sejm_election_in_progress && !!latestChapterTwoElection(Q) &&
+    !government.formationPending(Q) && !!legalPacificationMode(Q.S);
   function legalPacificationStatus(Q, choice) {
     if (!legalPacificationDue(Q) || !LEGAL_PACIFICATION_EFFECTS[choice]) return no('');
     return (legalPacificationMode(Q.S) === 'minister') === (choice.slice(0, 2) === 'm_') ? OK : no('');
@@ -4116,6 +4126,7 @@
       rail_base: rail ? rail.base * workersGuard(S, militia, rail) : 0, rail_strong: !!rail && railStrong(S),
       // Z — 1.56 (4A): the second coup on the path C cannot end in a settlement — the stronger side wins.
       settlement: A.democracy >= COUP_SETTLEMENT_DEMOCRACY && rules.chapterNumber(S) === 1, offers: feasibleOffers(Q),
+      sejm_defence: rules.chapterNumber(S) === 2 ? SEJM_DEFENCE : 1,
       objective: {pils: cabinetOk, legal: !!head && !!head.holder_id && cabinetOk}};
     A.cfg = cfg;
     A.resolution = resolveCoup(cfg);
@@ -4415,8 +4426,12 @@
       'Żołnierze wierni Józefowi Piłsudskiemu wchodzą do Sejmu i przerywają obrady, a ich oficerowie aresztują posłów prawicy; Piłsudski żąda władzy, a rząd odmawia.') :
       L('Units loyal to Józef Piłsudski march on the capital and demand that the government step down; the government refuses.',
         'Oddziały wierne Józefowi Piłsudskiemu maszerują na stolicę i żądają dymisji rządu; rząd odmawia.');
-    Q.pl_coup_f5_note = second ? L('The Milicja fights on the side we support, or protects our own people if we stay neutral. A declaration alone, without the Milicja, does not change the course of the fighting.',
-      'Milicja walczy po stronie, którą popieramy, a jeśli zostajemy neutralni, chroni naszych ludzi. Sama deklaracja, bez Milicji, nie zmienia przebiegu walk.') :
+    // Z — 1.59: in the coup in the Sejm the defence of PPS itself brings the workers of Warsaw beside the defenders of the Sejm.
+    Q.pl_coup_f5_note = second ? (C.stance === 'defend_legal' ?
+      L('Our call brings the workers of Warsaw into the streets beside the defenders of the Sejm, which clearly strengthens the government. If we call it, the Milicja fights beside them.',
+        'Nasze wezwanie wyprowadza robotników Warszawy na ulice obok obrońców Sejmu, co wyraźnie wzmacnia rząd. Jeśli ją wezwiemy, Milicja walczy razem z nimi.') :
+      L('The Milicja fights on the side we support, or protects our own people if we stay neutral. A declaration alone, without the Milicja, does not change the course of the fighting.',
+        'Milicja walczy po stronie, którą popieramy, a jeśli zostajemy neutralni, chroni naszych ludzi. Sama deklaracja, bez Milicji, nie zmienia przebiegu walk.')) :
       L('A strike of the railway workers holds back the trains with troops of the side we oppose; the Milicja fights on the side we support, or protects our own people if we stay neutral. A declaration alone, without calling the railway workers or the Milicja, does not change the course of the fighting.',
         'Strajk kolejarzy zatrzymuje pociągi z wojskiem strony, przeciw której występujemy; Milicja walczy po stronie, którą popieramy, a jeśli zostajemy neutralni, chroni naszych ludzi. Sama deklaracja, bez wezwania kolejarzy albo Milicji, nie zmienia przebiegu walk.');
     for (const stance of Object.keys(STANCE_SIDE)) {
@@ -5160,6 +5175,7 @@
     initialStrikeForce: initialStrikeForce,
     COUP_VICTORY: COUP_VICTORY,
     MILITIA_COUP_FACTOR: MILITIA_COUP_FACTOR,
+    SEJM_DEFENCE: SEJM_DEFENCE,
     FORCE_PROFILE_ID: FORCE_PROFILE_ID,
     FORCES: FORCES,
     LOGISTICS: LOGISTICS,

@@ -262,7 +262,11 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
   assert.deepEqual(optionIds(engine, 'polish_event_strike_response'), ['demands', 'settlement', 'order'], 'one menu for B11+B12');
   // Z — 1.58: the termination of pregnancy has a card too, from 1930 in a later chapter (not in chapter I, U3B).
   assert.deepEqual(Object.keys(PolishProjects.BILL_CARDS).sort(), PolishProjects.INITIATIVE_IDS.slice().sort(), 'twelve bills with a card of their own');
-  for (const card of Object.values(PolishProjects.BILL_CARDS)) assert.deepEqual(optionIds(engine, card).filter(id => id !== 'result'), ['file', 'limited', 'easy_discard'], card);
+  // Z — 1.59: the bill on land reform has a third variant of the pair of radicalism and nationalism (without our ministry of agriculture).
+  for (const card of Object.values(PolishProjects.BILL_CARDS)) {
+    assert.deepEqual(optionIds(engine, card).filter(id => id !== 'result'), card === 'polish_bill_land_reform' ? ['file', 'limited', 'german_estates', 'easy_discard'] :
+      ['file', 'limited', 'easy_discard'], card);
+  }
 });
 
 test('Katalog rządowy: 20 families in the pool, the agenda and the triggers; no extra menus of B10 or B20; no cards for Foreign Affairs; the credit crisis leads to the proper policies', () => {

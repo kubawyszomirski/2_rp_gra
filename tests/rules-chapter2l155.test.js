@@ -87,8 +87,10 @@ test('Ścieżka L 1.55/1.58, PPS poza rządem: amnestia, trzy ustawy prawicy, af
   assert.deepEqual(at(met, 'polish_event_legal_president'), ['1929-12']);
   assert.deepEqual(at(met, 'polish_event_legal_settlers'), ['1930-03']);
   assert.deepEqual(at(met, 'polish_event_legal_benefit_cut'), ['1930-04']);
-  // 1.58 (2A): the election of the autumn after the dissolution comes before the pacification (no pacification while an election is under way).
-  assert.deepEqual(at(met, 'polish_event_legal_pacification'), []);
+  // 1.59: after the dissolution of VIII 1930 the pacification comes in IX 1930, when the action began, before the election of the autumn
+  // ends the chapter (1.58 passed it over); the cabinet of Chjeno-Piast pacifies and PPS outside condemns it.
+  assert.deepEqual(at(met, 'polish_event_legal_pacification'), ['1930-09']);
+  assert.equal(S.chapter_two.events.pacification.choice, 'condemn');
   assert.deepEqual(at(met, 'polish_gov_budget_cuts'), [], 'the cuts card belongs to a PPS in the cabinet');
   // 3A: the broad amnesty frees Piłsudski; four months later he speaks against the Sejm.
   assert.equal(S.chapter_two.events.amnesty.passes, true);

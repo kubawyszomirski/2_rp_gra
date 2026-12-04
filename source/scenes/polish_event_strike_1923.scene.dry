@@ -22,7 +22,7 @@ PolishUnions.caseView(Q);
 
 @negotiate
 title: Negotiate before the protest spreads
-subtitle: A limited wage offer (threshold 40); the government answers now. Without a strike the party pays no strike pay, but the pressure is weaker; a refusal is no concession.
+subtitle: Cost: 0 resources. A limited wage offer (threshold 40); the government answers now. Without a strike the party pays no strike pay, but the pressure is weaker; a refusal is no concession.
 choose-if: {! return PolishUnions.caseStatus(Q, 'negotiate').available !}
 unavailable-subtitle: [+ pl_case_negotiate_why +]
 on-arrival: {!
@@ -32,7 +32,7 @@ go-to: result
 
 @economic_strike
 title: A limited strike for wages and working conditions
-subtitle: The covered branches strike for the agreed demands (threshold 40); every month of the strike the party pays the strike pay for each branch (half a unit, a quarter while the workers’ consumer cooperative works).
+subtitle: Cost: half a resource for each branch every month of the strike (a quarter while the workers’ consumer cooperative works). The covered branches strike for the agreed demands (threshold 40).
 choose-if: {! return PolishUnions.caseStatus(Q, 'economic_strike').available !}
 unavailable-subtitle: [+ pl_case_economic_strike_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: polish_strike_steps
 
 @cabinet_resignation
 title: Join the strike to a demand that the cabinet resign
-subtitle: A political goal (threshold 80): under the class line Lewica dissent falls (−3), without it Centrum dissent rises (+8). A resignation needs a real departure or a vote.
+subtitle: Cost: 0 resources. A political goal (threshold 80): under the class line Lewica dissent falls (−3), without it Centrum dissent rises (+8). A resignation needs a real departure or a vote.
 choose-if: {! return PolishUnions.caseStatus(Q, 'cabinet_resignation').available !}
 unavailable-subtitle: [+ pl_case_cabinet_resignation_why +]
 on-arrival: {!

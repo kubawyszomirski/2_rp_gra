@@ -43,8 +43,8 @@ const options = cardId => PolishProjects.CARDS[cardId].options;
 test('Karty Pracy i Przemysłu 0.94: the options of each card; the general credit and the representation left Industry', () => {
   game(); // the rules modules are loaded with the game
   assert.deepEqual(options('labor_rights'), ['inspection', 'collective', 'derogation']);
-  assert.deepEqual(options('social_welfare'), ['expand', 'insurance', 'limit']);
-  assert.deepEqual(options('public_works'), ['employment', 'infrastructure', 'housing']);
+  assert.deepEqual(options('social_welfare'), ['expand', 'insurance', 'limit', 'state_insurance'], 'Z — 1.59: and the option of a pair');
+  assert.deepEqual(options('public_works'), ['employment', 'infrastructure', 'housing', 'gdynia'], 'Z — 1.59: and the option of a pair');
   assert.deepEqual(options('industrial_policy'), ['orders', 'rescue', 'public_control', 'halt_orders'], 'Z — 1.11: and a saving');
   assert.deepEqual(options('economic_democracy'), ['works_councils', 'cooperative_credit', 'socialise_mining']);
   assert.deepEqual(options('investment_fund'), ['public', 'banks', 'cooperative']);

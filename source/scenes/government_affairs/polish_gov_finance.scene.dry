@@ -34,7 +34,7 @@ One instrument per decision; each fills the budget at once, and one instrument o
 
 @progressive
 title: Tax high incomes and wealth: a progressive tax
-subtitle: Taxes rise one level, which brings the budget 2 units at once; the displeasure of the industrialists grows (+4); Lewica dissent falls (−3). [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]
+subtitle: Cost: 0 budget units. Taxes rise one level, which brings the budget 2 units at once; the displeasure of the industrialists grows (+4); Lewica dissent falls (−3). [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'progressive').available !}
 unavailable-subtitle: [+ pl_finance_package_progressive_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @indirect
 title: Tax broad groups: indirect taxes
-subtitle: Taxes rise one level, which brings the budget 2 units at once; the discontent of poor recipients grows (+3); Lewica dissent rises (+3). [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]
+subtitle: Cost: 0 budget units. Taxes rise one level, which brings the budget 2 units at once; the discontent of poor recipients grows (+3); Lewica dissent rises (+3). [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'indirect').available !}
 unavailable-subtitle: [+ pl_finance_package_indirect_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @loan
 title: Domestic loan
-subtitle: Brings the budget 3 units at once; a year later it takes back 2. Needs credit of at least 40.
+subtitle: Cost: 0 budget units. Brings the budget 3 units at once; a year later it takes back 2. Needs credit of at least 40.
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'loan').available !}
 unavailable-subtitle: [+ pl_finance_package_loan_why +]
 on-arrival: {!
@@ -64,7 +64,7 @@ go-to: result
 
 @emission
 title: Emission financing
-subtitle: Brings the budget 2 units at once, but inflation rises for three months; after the złoty: transitional coinage, 1 unit.
+subtitle: Cost: 0 budget units. Brings the budget 2 units at once, but inflation rises for three months; after the złoty: transitional coinage, 1 unit.
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'emission').available !}
 unavailable-subtitle: [+ pl_finance_package_emission_why +]
 on-arrival: {!
@@ -74,7 +74,7 @@ go-to: result
 
 @admin_cuts
 title: Savings in named administrative spending
-subtitle: Brings the budget 1 unit at once; the discontent of the public employees named grows (+4).
+subtitle: Cost: 0 budget units. Brings the budget 1 unit at once; the discontent of the public employees named grows (+4).
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'admin_cuts').available !}
 unavailable-subtitle: [+ pl_finance_package_admin_cuts_why +]
 on-arrival: {!

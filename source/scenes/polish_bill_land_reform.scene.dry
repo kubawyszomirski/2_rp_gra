@@ -18,6 +18,7 @@ PolishProjects.billCardView(Q, 'land_reform');
 
 - @file
 - @limited
+- @german_estates
 - @easy_discard
 
 @file
@@ -38,6 +39,18 @@ choose-if: {! return PolishProjects.billFileStatus(Q, 'land_reform', 'limited').
 unavailable-subtitle: [+ pl_bill_limited_why +]
 on-arrival: {!
 Q.pl_ini_result = PolishProjects.billFile(Q, 'land_reform', 'limited');
+!}
+go-to: result
+
+# Z — 1.59: the pair of radicalism and nationalism without our ministry of agriculture (with it, the option is on the card „Reforma rolna”).
+@german_estates
+title: [+ pl_bill_pair_title +]
+subtitle: [+ pl_bill_pair_line +]
+view-if: pl_bill_pair_show = 1
+choose-if: {! return PolishProjects.billFileStatus(Q, 'land_reform', 'german_estates').available !}
+unavailable-subtitle: [+ pl_bill_pair_why +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billFile(Q, 'land_reform', 'german_estates');
 !}
 go-to: result
 

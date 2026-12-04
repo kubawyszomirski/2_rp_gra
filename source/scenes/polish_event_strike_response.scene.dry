@@ -22,7 +22,7 @@ PolishUnions.responseView(Q);
 
 @demands
 title: Demand the end of repression and concessions for the workers
-subtitle: [? if pl_resp_offer : The offer lapses; the next round asks for the fuller package. ?][? if not pl_resp_offer : The demands are put to the government now. ?] The thresholds and the executor's consent still apply.
+subtitle: Cost: 0 resources. [? if pl_resp_offer : The offer lapses; the next round asks for the fuller package. ?][? if not pl_resp_offer : The demands are put to the government now. ?] The thresholds and the executor's consent still apply.
 choose-if: {! return PolishUnions.responseStatus(Q, 'demands').available !}
 unavailable-subtitle: [+ pl_resp_demands_why +]
 on-arrival: {!
@@ -32,7 +32,7 @@ go-to: result
 
 @settlement
 title: Seek a settlement and end the strike on agreed terms
-subtitle: [? if pl_resp_offer : PPS accepts the offer and calls for the agreed end. ?][? if not pl_resp_offer : PPS puts one limited package; if it is accepted, the agreed end follows. ?] No second acceptance.
+subtitle: Cost: 0 resources. [? if pl_resp_offer : PPS accepts the offer and calls for the agreed end. ?][? if not pl_resp_offer : PPS puts one limited package; if it is accepted, the agreed end follows. ?] No second acceptance.
 on-arrival: {!
 PolishUnions.responseChoose(Q, 'settlement');
 !}
@@ -40,7 +40,7 @@ go-to: result
 
 @order
 title: Back the restoration of order and call for the end of the strike
-subtitle: PPS withdraws its support without new concessions: the union's dissent rises (+10) and its trust falls (−8), once. The call does not end the protest and is no order to the police.
+subtitle: Cost: 0 resources. PPS withdraws its support without new concessions: the union's dissent rises (+10) and its trust falls (−8), once. The call does not end the protest and is no order to the police.
 on-arrival: {!
 PolishUnions.responseChoose(Q, 'order');
 !}

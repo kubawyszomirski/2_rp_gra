@@ -602,6 +602,25 @@
   // readier to fight (+8) and from then on a training of the Milicja waits one month, not two. Each once, cost 1.
   const RED_GUARD = Object.freeze({members: 200, kpp: 5, centrum: 5, right: 5, cost: 1});
   const DISTRICTS = Object.freeze({readiness: 8, cost: 1});
+  // Z — 1.59 (the pairs of the new poles of the scales; decision 1A of 4 XII 2026 and the three pairs the user added). Each once in the
+  // game, for 1 resource and the month's action; the values are devices of the game (HISTORICAL_SOURCES: PL-PAIRS-1.59).
+  // Nationalism and militarism: a joint training with Związek Strzelecki — one level of training at once, the Piłsudczycy calmer (−5)
+  // and Piłsudski closer (+3), the Left of PPS angered (+4) and the clubs of the minorities further away (−3).
+  const STRZELEC = Object.freeze({cost: 1, pilsudczycy: -5, pilsudski: 3, lewica: 4, minorities: -3});
+  // The party of the towns and multinationality: joint actions with the Bund in the towns — the Jewish workers come closer (an impulse
+  // one and a half times a TUR course), the Jewish club too (+5), and the national democrats move away (−5).
+  // Radicalism and multinationality: a joint front with the Hromada and the communists for the self-determination of nations — the
+  // Ukrainian and Belarusian peasants come closer (the same impulse), the KPP and the club of the other minorities too (+5); the right is
+  // stirred (+5), the Piłsudczycy (+5) and the Centre (+3) are angered and Piłsudski moves away (−5); one time in three the police break
+  // up the joint meetings (democracy −2, the Centre +3 more).
+  // The party of the towns and unionism: union men on the boards of the kasy chorych — the reach of the industrial union rises (+5) and
+  // its trust in PPS (+3), the workers come closer (the same impulse), and the industrialists press harder (+5).
+  const PAIR_ACTIONS = Object.freeze({
+    sick_funds: Object.freeze({poles: ['urban', 'unionism'], cost: 1, impulse: 1.5, relations: {}, reach: 5, trust: 3, business: 5}),
+    bund: Object.freeze({poles: ['urban', 'federalism'], cost: 1, impulse: 1.5, relations: {jewish_rep: 5, zln: -5}}),
+    slavic_front: Object.freeze({poles: ['radicalism', 'federalism'], cost: 1, impulse: 1.5, relations: {kpp: 5, other_minorities_rep: 5, pilsudski: -5},
+      right: 5, pilsudczycy: 5, centrum: 3, repression: 1 / 3, democracy: -2, centrum_repression: 3}),
+  });
   const MILITIA_DISCIPLINE = Object.freeze({1: 0.80, 2: 0.95});
 
   // The level of the training: the nearest of the five values (an older save may hold another number).
@@ -655,6 +674,13 @@
     if (m.banned) return no(L('Milicja is banned.', 'Milicja jest zakazana.'));
     if (option === 'recruit') return packageStatus(Q, 'militia_recruit', 0);
     if (option === 'militarize') return packageStatus(Q, 'militia_militarize', 0);
+    if (option === 'strzelec') {
+      if (!rules.pairActive(S, 'nationalism', 'militarism')) return no(L('Only with the characteristics Nationalism and Militarism.', 'Tylko przy charakterystykach „Nacjonalizm” i „Militaryzm”.'));
+      if (m.strzelec_at >= 0) return no(L('Done already.', 'To już się stało.'));
+      if (militiaLevel(m) >= MILITIA_LEVELS.length) return no(L('The Milicja already has the highest training.', 'Milicja ma już najwyższe wyszkolenie.'));
+      if (S.party_orgs.cash + 1e-9 < STRZELEC.cost) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+      return OK;
+    }
     if (option === 'communists' || option === 'districts') {
       if (!rules.pairActive(S, 'militarism', 'radicalism')) return no(L('Only with the characteristics Militarism and Radicalism.', 'Tylko przy charakterystykach „Militaryzm” i „Radykalizm”.'));
       if (m[option + '_at'] >= 0) return no(L('Done already.', 'To już się stało.'));
@@ -680,7 +706,8 @@
     return no(L('Unknown option.', 'Nieznana opcja.'));
   }
 
-  const pairMilitiaShown = (Q, option) => !!(Q.S && rules.pairActive(Q.S, 'militarism', 'radicalism') && !(Q.S.militia[option + '_at'] >= 0));
+  const pairMilitiaShown = (Q, option) => !!(Q.S && rules.pairActive(Q.S, option === 'strzelec' ? 'nationalism' : 'militarism',
+    option === 'strzelec' ? 'militarism' : 'radicalism') && !(Q.S.militia[option + '_at'] >= 0));
   const veteransShown = Q => !!(Q.S && rules.profileActive(Q.S, 'militarism') && (Q.S.militia.veterans_at === null || Q.S.militia.veterans_at === undefined));
   function militiaAvailable(Q) {
     return partyReady(Q) && Q.S.chapter.status !== 'ended' && !Q.S.militia.banned;
@@ -705,6 +732,20 @@
       text = L('Communist fighters join the Milicja: ' + gain + ' members more. Our relations with the KPP improve, but the Centre of PPS is outraged and the right is restless.',
         'Komunistyczni bojowcy wstępują do Milicji: ' + gain + ' ' + rules.plural(gain, 'członek', 'członków', 'członków') +
         ' więcej. Stosunki z KPP się poprawiają, ale Centrum PPS jest oburzone, a prawica się niepokoi.');
+    } else if (option === 'strzelec') {
+      rules.commitMainAction(Q, 'militia.strzelec', {resource_cost: {R: STRZELEC.cost}});
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - STRZELEC.cost);
+      const m = S.militia, level = Math.min(MILITIA_LEVELS.length, militiaLevel(m) + 1);
+      m.militancy = MILITIA_LEVELS[level - 1];
+      m.strzelec_at = t;
+      government.changeRelation(Q, 'pilsudski', STRZELEC.pilsudski, 'militia_strzelec');
+      for (const club of ['jewish_rep', 'other_minorities_rep']) government.changeRelation(Q, club, STRZELEC.minorities, 'militia_strzelec');
+      factionReaction(Q, 'pilsudczycy', {dissent: STRZELEC.pilsudczycy}, {id: 'militia.strzelec', kind: 'militarization', reverse: null});
+      factionReaction(Q, 'lewica', {dissent: STRZELEC.lewica}, {id: 'militia.strzelec', kind: 'militarization', reverse: null});
+      text = L('The Milicja trains together with Związek Strzelecki: training level ' + level + ' of 5. The Piłsudczycy in PPS are content and Piłsudski ' +
+        'thinks better of us, but the Left of PPS protests and the clubs of the minorities move away.',
+        'Milicja szkoli się razem ze Związkiem Strzeleckim: wyszkolenie na poziomie ' + level + ' z 5. Piłsudczycy w PPS są zadowoleni, a Piłsudski ' +
+        'myśli o nas lepiej, ale Lewica PPS protestuje, a kluby mniejszości się od nas oddalają.');
     } else if (option === 'districts') {
       rules.commitMainAction(Q, 'militia.districts', {resource_cost: {R: DISTRICTS.cost}});
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - DISTRICTS.cost);
@@ -1020,9 +1061,13 @@
     civil_rights: {level: 1, name: 'A civic course', audience: 'class'},
     union_cadres: {level: 2, name: 'A course for trade unionists', audience: 'branch'},
     national_education: {level: 3, name: 'A national education campaign', audience: 'classes'},
+    // Z — 1.59 (the pair of the party of the towns and reformism): a course for the white-collar workers — the intelligentsia comes
+    // closer at once twice as much as with a civic course, and its trust in PPS rises by 6 instead of 4 when the course ends.
+    white_collar: {level: 1, name: 'A course for white-collar workers', audience: 'class', pair: ['urban', 'reformism']},
   });
   const COURSE_NAMES_PL = Object.freeze({civil_rights: 'Kurs obywatelski', union_cadres: 'Kurs dla związkowców',
-    national_education: 'Ogólnokrajowa kampania oświatowa'});
+    national_education: 'Ogólnokrajowa kampania oświatowa', white_collar: 'Kurs dla pracowników umysłowych'});
+  const WHITE_COLLAR = Object.freeze({impulse: 2, trust: 6});
   // A running preparation of a reform of an older save keeps its name until it ends without an effect.
   const courseName = id => COURSES[id] ? L(COURSES[id].name, COURSE_NAMES_PL[id]) : L('Preparation of a social reform', 'Przygotowanie reformy społecznej');
 
@@ -1039,6 +1084,9 @@
   function courseStatus(Q, courseId, target) {
     const S = Q.S, tur = S.party_orgs.tur, course = COURSES[courseId];
     if (!course) return no(L('Unknown course.', 'Nieznany kurs.'));
+    if (course.pair && !rules.pairActive(S, course.pair[0], course.pair[1])) {
+      return no(L('Only with the characteristics The party of the towns and Reformism.', 'Tylko przy charakterystykach „Partia miast” i „Reformizm”.'));
+    }
     if (tur.level < course.level) return no(L('Needs TUR level ' + course.level + '.', 'Wymaga Towarzystwa Uniwersytetu Robotniczego na poziomie ' + course.level + '.'));
     if (tur.active_course) return no(L('A course is already running.', 'Kurs już trwa.'));
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
@@ -1062,6 +1110,7 @@
     if (courseId === 'civil_rights') return CHARACTER_CLASS[S.actors.pps.strategy.electoral_base] || 'workers';
     if (courseId === 'union_cadres') return BRANCHES.slice().sort((a, b) => S.unions[a].trust - S.unions[b].trust)[0];
     if (courseId === 'national_education') return 'workers,rural,new_middle';
+    if (courseId === 'white_collar') return 'new_middle';
     return undefined;
   }
 
@@ -1070,8 +1119,10 @@
     if (courseId === 'civil_rights') return L('For ' + electorate.CLASS_NAMES[target] + '.', 'Dla ' + electorate.CLASS_NAMES_PL_GENITIVE[target] + '.');
     if (courseId === 'union_cadres') return L('For the ' + BRANCH_NAMES[target].toLowerCase() + ' branch, which trusts the party least.',
       'Dla branży ' + BRANCH_PL_GENITIVE[target] + ', która najmniej ufa partii.');
+    if (courseId === 'white_collar') return L('For the clerks, teachers and other white-collar workers.', 'Dla urzędników, nauczycieli i innych pracowników umysłowych.');
     return L('For the workers, the peasants and the intelligentsia.', 'Dla robotników, chłopów i inteligencji.');
   }
+  const turCourseShown = (Q, courseId) => !COURSES[courseId].pair || !!(Q.S && rules.pairActive(Q.S, COURSES[courseId].pair[0], COURSES[courseId].pair[1]));
 
   function turCardAvailable(Q) {
     return partyReady(Q) && Q.S.chapter.status !== 'ended' && Q.S.party_orgs.tur.level >= 1;
@@ -1099,11 +1150,12 @@
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - 1);
     tur.active_course = {course: courseId, target: target || null, started_at: t, paid_months: 0, effect_id: 'tur:' + courseId + ':t' + t};
     if (courseId === 'union_cadres') rules.seedProfile(Q, 'unionism', 2, 'tur_union_cadres');
+    if (courseId === 'white_collar') rules.seedProfile(Q, 'urban', 1, 'tur_white_collar');
     // Z — 1.30 (decision 5A of 24 XI 2026): a civic course or the education campaign wins its groups a little at once; the trust
     // that strengthens later campaigns still comes when the course ends.
-    if ((courseId === 'civil_rights' || courseId === 'national_education') && electorate.hasCells(S)) {
+    if ((courseId === 'civil_rights' || courseId === 'national_education' || courseId === 'white_collar') && electorate.hasCells(S)) {
       const classes = courseClasses(courseId, target || null);
-      impulse(Q, cell => classes.indexOf(cell.class_id) >= 0, TUR_IMPULSE);
+      impulse(Q, cell => classes.indexOf(cell.class_id) >= 0, courseId === 'white_collar' ? TUR_IMPULSE * WHITE_COLLAR.impulse : TUR_IMPULSE);
     }
     S.cooldowns['party.tur_course'] = t + 4;
     writeMirrors(Q);
@@ -1119,13 +1171,74 @@
     if (run.course === 'union_cadres' && S.unions[run.target]) {
       S.unions[run.target].trust = Math.min(100, S.unions[run.target].trust + 3);
       S.unions[run.target].dissent = Math.max(0, S.unions[run.target].dissent - 4);
-    } else if ((run.course === 'civil_rights' || run.course === 'national_education') && electorate.hasCells(S)) {
+    } else if ((run.course === 'civil_rights' || run.course === 'national_education' || run.course === 'white_collar') && electorate.hasCells(S)) {
       const classes = courseClasses(run.course, run.target);
+      const gain = run.course === 'white_collar' ? WHITE_COLLAR.trust : TUR_TRUST;
       for (const cell of S.society.cells) {
-        if (classes.indexOf(cell.class_id) >= 0 && cell.trust_pps < TUR_TRUST_CAP) cell.trust_pps = Math.min(TUR_TRUST_CAP, cell.trust_pps + TUR_TRUST);
+        if (classes.indexOf(cell.class_id) >= 0 && cell.trust_pps < TUR_TRUST_CAP) cell.trust_pps = Math.min(TUR_TRUST_CAP, cell.trust_pps + gain);
       }
     }
     S.history.reasons.push({t: t, kind: 'tur_course', course: run.course, target: run.target});
+  }
+
+  // ---- Z — 1.59: the pair actions on the cards of the line (joint actions with the Bund, the front with the Hromada) ----------------
+  const pairActionDone = (S, id) => !!(S.actors.pps.pair_actions && S.actors.pps.pair_actions[id] !== undefined);
+  const PAIR_ACTION_NAMES = Object.freeze({sick_funds: ['The party of the towns and Unionism', '„Partia miast” i „Uzwiązkowienie”'], bund: ['The party of the towns and Multinationality', '„Partia miast” i „Wielonarodowość”'],
+    slavic_front: ['Radicalism and Multinationality', '„Radykalizm” i „Wielonarodowość”']});
+  function pairActionStatus(Q, id) {
+    const S = Q.S, a = PAIR_ACTIONS[id];
+    if (!a) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!rules.pairActive(S, a.poles[0], a.poles[1])) return no(L('Only with the characteristics ' + PAIR_ACTION_NAMES[id][0] + '.', 'Tylko przy charakterystykach ' + PAIR_ACTION_NAMES[id][1] + '.'));
+    if (pairActionDone(S, id)) return no(L('Done already.', 'To już się stało.'));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (S.party_orgs.cash + 1e-9 < a.cost) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+    return OK;
+  }
+  const pairActionShown = (Q, id) => !!(Q.S && PAIR_ACTIONS[id] && rules.pairActive(Q.S, PAIR_ACTIONS[id].poles[0], PAIR_ACTIONS[id].poles[1]) &&
+    !pairActionDone(Q.S, id));
+  function pairActionChoose(Q, id) {
+    syncMirrors(Q);
+    const status = pairActionStatus(Q, id);
+    if (!status.available) throw new Error('pairActionChoose: ' + status.reason);
+    const S = Q.S, t = Q.time, a = PAIR_ACTIONS[id], cause = 'pair_action:' + id;
+    rules.commitMainAction(Q, 'party.pair.' + id, {resource_cost: {R: a.cost}});
+    S.party_orgs.cash = Math.max(0, S.party_orgs.cash - a.cost);
+    S.actors.pps.pair_actions = S.actors.pps.pair_actions || {};
+    S.actors.pps.pair_actions[id] = t;
+    for (const party of Object.keys(a.relations).sort()) government.changeRelation(Q, party, a.relations[party], cause);
+    let text;
+    if (id === 'sick_funds') {
+      const union = S.unions.industry;
+      union.reach = Math.min(100, union.reach + a.reach);
+      union.trust = Math.min(100, union.trust + a.trust);
+      if (electorate.hasCells(S)) impulse(Q, cell => cell.class_id === 'workers', a.impulse);
+      economy.changeBusinessPressure(S, a.business, cause + ':t' + t, t, 'pair_sick_funds');
+      rules.seedProfile(Q, 'unionism', 1, cause);
+      text = L('Union men of PPS sit on the boards of the sick funds. The industrial union reaches more workers and trusts PPS more, and the workers ' +
+        'come closer to the party, but the industrialists are displeased.', 'Związkowcy PPS zasiadają w zarządach kas chorych. Związek w przemyśle ' +
+        'dociera do większej liczby robotników i bardziej ufa PPS, a robotnicy zbliżają się do partii, ale przemysłowcy są niezadowoleni.');
+    } else if (id === 'bund') {
+      if (electorate.hasCells(S)) impulse(Q, cell => cell.identity_id === 'jewish' && cell.class_id === 'workers', a.impulse);
+      text = L('PPS and the Bund hold joint meetings and May Day marches in the towns. The Jewish workers come closer to PPS, and so does the Jewish club, ' +
+        'but the national democrats move away.', 'PPS i Bund organizują w miastach wspólne wiece i pochody pierwszomajowe. Robotnicy żydowscy zbliżają się do PPS, ' +
+        'Koło Żydowskie także, ale endecja się od nas oddala.');
+    } else {
+      if (electorate.hasCells(S)) impulse(Q, cell => cell.identity_id === 'other_minorities' && cell.class_id === 'rural', a.impulse);
+      const politics = globalThis.PolishPolitics;
+      if (politics && politics.rightMobilise) politics.rightMobilise(Q, a.right, cause);
+      factionReaction(Q, 'pilsudczycy', {dissent: a.pilsudczycy}, {id: cause, kind: 'stance', reverse: null});
+      const raided = rules.roll(S, cause + ':t' + t + ':repression') < a.repression;
+      factionReaction(Q, 'centrum', {dissent: a.centrum + (raided ? a.centrum_repression : 0)}, {id: cause, kind: 'stance', reverse: null});
+      if (raided && politics && politics.democracyEffect) politics.democracyEffect(Q, cause + ':repression', a.democracy, 'pair_repression');
+      text = L('PPS, the Hromada and the communists call together for the self-determination of nations. The Ukrainian and Belarusian peasants and the KPP ' +
+        'come closer, but the right is stirred, Piłsudski and the Piłsudczycy are angered and the Centre of PPS protests.',
+        'PPS, Hromada i komuniści wspólnie wzywają do samostanowienia narodów. Chłopi ukraińscy i białoruscy oraz KPP zbliżają się do nas, ale prawica się ' +
+        'burzy, Piłsudski i piłsudczycy są oburzeni, a Centrum PPS protestuje.') +
+        (raided ? L(' The police break up our joint meetings, and democracy weakens.', ' Policja rozpędza nasze wspólne wiece, a demokracja słabnie.') : '');
+    }
+    S.history.reasons.push({t: t, kind: 'pair_action', id: id});
+    writeMirrors(Q);
+    return result(Q, text);
   }
 
   // ---- The workers' consumer cooperative (13.2; card 5.1) ------------------------------------------------
@@ -1376,6 +1489,8 @@
       Q['pl_stance_' + value + '_present'] = value === current ? 1 : 0;
     }
     Q.pl_stance_current = card.values[current] ? stanceValue(cardId, current) : L('not declared', 'nie zadeklarowano');
+    // Z — 1.59: the pair actions on the cards of the line (the Bund, the front with the Hromada).
+    for (const id of Object.keys(PAIR_ACTIONS)) Q['pl_pair_' + id + '_why'] = pairActionStatus(Q, id).reason;
     // Z — 1.41 (decision C4A): the present line says what it builds every month, or that confirming it will start that.
     const builds = ((rules.PROFILE_LINE[card.field] || {})[current] || []).map(profileName).map(n => n.charAt(0).toLowerCase() + n.slice(1));
     const P = rules.profileState(Q.S), announced = !!(P && P.announced && P.announced[card.field] === current);
@@ -4016,6 +4131,7 @@
   function unionInvestmentsView(Q) {
     organizationsView(Q);
     const S = Q.S;
+    Q.pl_pair_sick_funds_why = pairActionStatus(Q, 'sick_funds').reason;
     for (const id of PACKAGE_ORDER) {
       if (cardOfPackage(id) !== UNION_CARD) continue;
       Q['pl_uni_' + id + '_why'] = selectionStatus(Q, [id], UNION_CARD).reason;
@@ -4176,6 +4292,11 @@
     MILITIA_MAX: MILITIA_MAX,
     veteransShown: veteransShown,
     pairMilitiaShown: pairMilitiaShown,
+    pairActionStatus: pairActionStatus,
+    pairActionShown: pairActionShown,
+    pairActionChoose: pairActionChoose,
+    turCourseShown: turCourseShown,
+    PAIR_ACTIONS: PAIR_ACTIONS,
     allocateProtection: allocateProtection,
     duesStatus: duesStatus,
     duesAvailable: duesAvailable,

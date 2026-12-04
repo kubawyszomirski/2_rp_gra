@@ -17,7 +17,7 @@ Józef Piłsudski has resigned his last military function and, in the hotel Bris
 
 @farewell
 title: Take leave of the Marshal with respect
-subtitle: The Piłsudczycy in the party are pleased (−5), but the Centre sees it as homage to an opponent of the Sejm.
+subtitle: Cost: 0 resources. The Piłsudczycy in the party are pleased (−5), but the Centre sees it as homage to an opponent of the Sejm.
 on-arrival: {!
 Q.pl_dep_result = PolishPolitics.departureChoose(Q, 'farewell');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: No cost and no gain.
+subtitle: Cost: 0 resources. No gain and no loss.
 on-arrival: {!
 Q.pl_dep_result = PolishPolitics.departureChoose(Q, 'silent');
 !}

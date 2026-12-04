@@ -20,6 +20,7 @@ PPS has [+ pl_org_cash_words +]. [+ pl_uni_bonus +] Choose one branch to organis
 - @union_organize_rail
 - @union_organize_farm_labour
 - @union_organize_farm_joint
+- @sick_funds
 - @nothing
 - @easy_discard
 
@@ -32,6 +33,18 @@ choose-if: {! return PolishParty.selectionStatus(Q, ['union_organize_farm_joint'
 unavailable-subtitle: [+ pl_uni_union_organize_farm_joint_why +]
 on-arrival: {!
 PolishParty.organizationsChoose(Q, ['union_organize_farm_joint'], 'party.union_investments');
+!}
+go-to: result
+
+# Z — 1.59: the pair of the party of the towns and unionism.
+@sick_funds
+title: Union men on the boards of the sick funds
+subtitle: Cost: 1 resource. Once, for this month's action: the industrial union reaches more workers and trusts PPS more, and the workers come closer to the party, but the industrialists are displeased. Available thanks to the party of the towns and unionism.
+view-if: {! return PolishParty.pairActionShown(Q, 'sick_funds') !}
+choose-if: {! return PolishParty.pairActionStatus(Q, 'sick_funds').available !}
+unavailable-subtitle: [+ pl_pair_sick_funds_why +]
+on-arrival: {!
+PolishParty.pairActionChoose(Q, 'sick_funds');
 !}
 go-to: result
 

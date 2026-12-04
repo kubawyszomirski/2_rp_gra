@@ -11,6 +11,10 @@
     "title: Not now": "title: Nie teraz",
     "subtitle: The card comes back next month while the budget is below zero.": "subtitle: Karta wróci w przyszłym miesiącu, jeśli budżet będzie poniżej zera.",
     "= Budget in crisis: our plan": "= Budżet w kryzysie: nasz plan",
-    "- @root: Continue.": "- @root: Dalej."
+    "- @root: Continue.": "- @root: Dalej.",
+    "subtitle: Cost: 0 budget units. [+ pl_plan_progressive_line +]": "subtitle: Koszt: 0 jednostek budżetu. [+ pl_plan_progressive_line +]",
+    "subtitle: Cost: 0 budget units. [+ pl_plan_loan_line +]": "subtitle: Koszt: 0 jednostek budżetu. [+ pl_plan_loan_line +]",
+    "subtitle: Cost: 0 budget units. [+ pl_plan_admin_cuts_line +]": "subtitle: Koszt: 0 jednostek budżetu. [+ pl_plan_admin_cuts_line +]",
+    "subtitle: Cost: 0 budget units. [+ pl_plan_emission_line +]": "subtitle: Koszt: 0 jednostek budżetu. [+ pl_plan_emission_line +]"
   }
 }

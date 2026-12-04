@@ -24,7 +24,7 @@ PolishProjects.budgetCrisisView(Q);
 
 @support
 title: Support
-subtitle: [+ pl_bud_support_line +]
+subtitle: Cost: 0 resources. [+ pl_bud_support_line +]
 on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'support');
 !}
@@ -32,7 +32,7 @@ go-to: result
 
 @refuse
 title: Vote against
-subtitle: [+ pl_bud_refuse_line +]
+subtitle: Cost: 0 resources. [+ pl_bud_refuse_line +]
 on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'refuse');
 !}
@@ -40,7 +40,7 @@ go-to: result
 
 @abstain
 title: Abstain
-subtitle: [+ pl_bud_abstain_line +]
+subtitle: Cost: 0 resources. [+ pl_bud_abstain_line +]
 on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'abstain');
 !}
