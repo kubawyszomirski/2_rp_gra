@@ -8,11 +8,11 @@
   "It has come to light that the cabinet spent hundreds of millions of złoty beyond the budget, eight million of them from the secret fund of the head of the cabinet for the campaign of BBWR. The opposition can bring the minister before the Tribunal of State.": "Wyszło na jaw, że rząd wydał setki milionów złotych ponad budżet, w tym osiem milionów z funduszu dyspozycyjnego szefa rządu na kampanię BBWR. Opozycja może postawić ministra przed Trybunałem Stanu.",
   "unavailable-subtitle: [+ pl_c2_ab_why +]": "unavailable-subtitle: [+ pl_c2_ab_why +]",
   "title: Move to bring the minister before the Tribunal of State": "title: Wnieś o postawienie ministra przed Trybunałem Stanu",
-  "subtitle: The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but the relation with Piłsudski worsens (−6) and he attacks the Sejm.": "subtitle: Głosują kluby Sejmu; jeśli wniosek przejdzie, autorytet Sejmu rośnie, ale relacja z Piłsudskim spada (−6), a on atakuje Sejm.",
+  "subtitle: Cost: 0 resources. The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but the relation with Piłsudski worsens (−6) and he attacks the Sejm.": "subtitle: Koszt: 0 jednostek środków. Głosują kluby Sejmu; jeśli wniosek przejdzie, autorytet Sejmu rośnie, ale relacja z Piłsudskim spada (−6), a on atakuje Sejm.",
   "title: Demand a committee of the Sejm": "title: Żądaj komisji sejmowej",
-  "subtitle: A milder way; the relation with Piłsudski worsens (−3), and with parliamentarism the committee weighs more.": "subtitle: Łagodniejsza droga; relacja z Piłsudskim spada (−3), a z parlamentaryzmem komisja waży więcej.",
+  "subtitle: Cost: 0 resources. A milder way; the relation with Piłsudski worsens (−3), and with parliamentarism the committee weighs more.": "subtitle: Koszt: 0 jednostek środków. Łagodniejsza droga; relacja z Piłsudskim spada (−3), a z parlamentaryzmem komisja waży więcej.",
   "title: Say nothing": "title: Milcz",
-  "subtitle: The relation with Piłsudski improves a little (+1), but the Left is displeased (+2).": "subtitle: Relacja z Piłsudskim trochę rośnie (+1), ale Lewica jest niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves a little (+1), but the Left is displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim trochę rośnie (+1), ale Lewica jest niezadowolona (+2).",
   "[+ pl_c2_ab_result +]": "[+ pl_c2_ab_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

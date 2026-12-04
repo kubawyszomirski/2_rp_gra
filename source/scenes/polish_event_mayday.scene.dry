@@ -17,7 +17,7 @@ On the first of May the workers march through the cities. The communists call fo
 
 @joint
 title: March together with the communists
-subtitle: No fight in the streets, the communists are closer (+6) and the Left is pleased (−4), but the Centre is displeased (+4).
+subtitle: Cost: 0 resources. No fight in the streets, the communists are closer (+6) and the Left is pleased (−4), but the Centre is displeased (+4).
 on-arrival: {!
 PolishSecurity.maydayChoose(Q, 'joint');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @own
 title: March on our own
-subtitle: The communists are a little cooler (−2), and there may be scuffles at the end of the day.
+subtitle: Cost: 0 resources. The communists are a little cooler (−2), and there may be scuffles at the end of the day.
 on-arrival: {!
 PolishSecurity.maydayChoose(Q, 'own');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @guarded
 title: March on our own, guarded by the Milicja
-subtitle: The Centre is pleased (−1), but the communists are cooler (−4), and the marches may clash with shots and dead.
+subtitle: Cost: 0 resources. The Centre is pleased (−1), but the communists are cooler (−4), and the marches may clash with shots and dead.
 on-arrival: {!
 PolishSecurity.maydayChoose(Q, 'guarded');
 !}

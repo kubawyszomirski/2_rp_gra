@@ -3963,12 +3963,19 @@
   const BILL_CARDS = Object.freeze({unemployment: 'polish_bill_unemployment', labor_inspection: 'polish_bill_labor_inspection',
     progressive_tax: 'polish_bill_progressive_tax', public_works: 'polish_bill_public_works', workers_housing: 'polish_bill_workers_housing',
     tenants: 'polish_bill_tenants', old_age: 'polish_bill_old_age', army_oversight: 'polish_bill_army_oversight', secular_school: 'polish_bill_secular_school',
-    autonomy: 'polish_bill_autonomy', land_reform: 'polish_bill_land_reform'});
+    autonomy: 'polish_bill_autonomy', land_reform: 'polish_bill_land_reform', abortion: 'polish_bill_abortion'});
   const BILL_WINDOW = 3;
   // Z — 1.50 (Q4B): the bills whose moment is only a date; in a later chapter they come one at a time, the first about three months after
   // the chapter starts, then every four months (P).
   const BILL_DATED = Object.freeze(['old_age', 'tenants', 'workers_housing', 'secular_school', 'land_reform', 'autonomy']);
-  const BILL_DATED_FIRST = 3, BILL_DATED_GAP = 4;
+  const BILL_DATED_FIRST = 3;
+  // Z — 1.58 (decision 4A of 4 XII 2026): in a later chapter the bills of a date come about every six months, so that they spread over
+  // the whole chapter; the oversight of the army and the termination of pregnancy join them; the bills of the economic situation wait for
+  // 1929, the year of the crisis (P).
+  const BILL_DATED_LATER = Object.freeze(['army_oversight', 'abortion']);
+  const BILL_DATED_GAP_LATER = 6;
+  const BILL_ECONOMIC = Object.freeze(['unemployment', 'labor_inspection', 'progressive_tax', 'public_works']);
+  const BILL_ECONOMIC_FROM = T(1929, 1);
   const BILL_SHOWINGS = 2;
   const BILL_MOMENTS = Object.freeze({
     // The May Day resolution of PPS of 1924 demanded the protection of the unemployed (HISTORICAL_SOURCES.md); the threshold is ours.
@@ -3988,6 +3995,9 @@
     autonomy: (S, now) => now >= T(1924, 9),
     // The Sejm worked on the land reform passed on 28 XII 1925 (HISTORICAL_SOURCES.md).
     land_reform: (S, now) => now >= T(1925, 10),
+    // Z — 1.58: not in chapter I (U3B); Boy-Żeleński's „Piekło kobiet” (1930) during the work on the penal code of 11 VII 1932
+    // (HISTORICAL_SOURCES.md).
+    abortion: (S, now) => rules.chapterNumber(S) > 1 && now >= T(1930, 1),
   });
   const PORTFOLIO_WORDS = Object.freeze({labor: ['the ministry of labour', 'resort pracy'], finance: ['the treasury', 'resort skarbu'],
     reichswehr: ['the ministry of military affairs', 'resort spraw wojskowych'], education: ['the ministry of education', 'resort oświaty'],
@@ -4038,13 +4048,16 @@
         continue;
       }
       if (record.chapter_shown || record.shown_count >= BILL_SHOWINGS || !moment || !moment(S, now) || !billOpenable(Q, id, now)) continue;
-      // Z — 1.50 (decision Q4B of 29 XI 2026): in a later chapter the bills of a date come one at a time, about every four months.
-      const dated = rules.chapterNumber(S) > 1 && BILL_DATED.indexOf(id) >= 0;
+      // Z — 1.50 (decision Q4B of 29 XI 2026): in a later chapter the bills of a date come one at a time, about every four months
+      // (every six from 1.58).
+      const later = rules.chapterNumber(S) > 1;
+      if (later && BILL_ECONOMIC.indexOf(id) >= 0 && now < BILL_ECONOMIC_FROM) continue;
+      const dated = later && (BILL_DATED.indexOf(id) >= 0 || BILL_DATED_LATER.indexOf(id) >= 0);
       if (dated) {
         const state = initiativeState(S);
         if (state.dated_next_at === undefined || state.dated_next_at === null) state.dated_next_at = now + BILL_DATED_FIRST;
         if (now < state.dated_next_at) continue;
-        state.dated_next_at = now + BILL_DATED_GAP;
+        state.dated_next_at = now + BILL_DATED_GAP_LATER;
       }
       record.chapter_shown = true;
       record.shown_count += 1;

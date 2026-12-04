@@ -1,5 +1,5 @@
 title: Support for the Government
-subtitle: While PPS tolerates the cabinet from outside: end our support, or make a demand with or without a threat.
+subtitle: [? if pl_opp_motion : The opposition moves to dismiss the cabinet: PPS decides whether to vote with it. ?][? if not pl_opp_motion : While PPS tolerates the cabinet from outside: end our support, or make a demand with or without a threat. ?]
 new-page: true
 is-card: true
 tags: parliament_affairs
@@ -12,6 +12,9 @@ on-arrival: {!
 // cabinet; opening and closing the card are free. Answers to a partner's warning or ultimatum use the
 // pinned card polish_government_response for 0 T.
 Q.pl_sup_mode = 'ordinary';
+// Z — 1.58 (decision 2A): the opposition's motion against a cabinet without PPS; only the two answers of the motion are shown.
+Q.pl_sup_outsider = PolishGovernment.outsiderMotionOpen(Q) ? 1 : 0;
+Q.pl_sup_motion_reason = PolishGovernment.dismissalSupportStatus(Q).reason;
 // Z — 0.56: why the card is in the deck now (half a year, or an act of the cabinet against PPS).
 Q.pl_sup_reason = PolishGovernment.supportReason(Q);
 Q.pl_sup_member = PolishGovernment.ppsStance(Q.S) === 'member' ? 1 : 0;
@@ -25,7 +28,9 @@ Q.pl_sup_reform_shown = Q.pl_sup_reform_id && !Q.pl_sup_member && PolishRules.pr
 Q.pl_sup_reform_reason = Q.pl_sup_reform_id ? PolishGovernment.supportOptionStatus(Q, 'bargain', 'ordinary', Q.pl_sup_reform_id).reason : '';
 !}
 
-= Our support for the government
+= [? if pl_sup_outsider : The motion of no confidence ?][? if not pl_sup_outsider : Our support for the government ?]
+
+[? if pl_sup_outsider : The opposition has gathered the signatures for a motion of no confidence in the cabinet, and the Sejm votes on it at the beginning of next month. PPS is not bound to this cabinet and decides whether to vote with the opposition. ?]
 
 [? if pl_sup_reason : [+ pl_sup_reason +] ?]
 
@@ -33,6 +38,8 @@ Prime minister: [+ prime_minister_display +]. PPS position: [+ pps_government_po
 
 [? if pl_cabinet_support_display : Declared support: [+ pl_cabinet_support_display +]. ?]
 
+- @outsider_support
+- @outsider_refuse
 - @withdraw
 - @bargain
 - @persuade
@@ -42,7 +49,28 @@ Prime minister: [+ prime_minister_display +]. PPS position: [+ pps_government_po
 - @persuade_reform
 - @easy_discard
 
+@outsider_support
+view-if: {! return !!Q.pl_sup_outsider !}
+title: Support the motion to dismiss the cabinet
+subtitle: The motion passes if more MPs vote for it than against, with at least 148 present.
+choose-if: {! return PolishGovernment.dismissalSupportStatus(Q).available !}
+unavailable-subtitle: [+ pl_sup_motion_reason +]
+on-arrival: {!
+PolishGovernment.decideDismissal(Q, 'support');
+!}
+go-to: vote_result
+
+@outsider_refuse
+view-if: {! return !!Q.pl_sup_outsider !}
+title: Do not take part in bringing the cabinet down
+subtitle: PPS abstains; the motion is still voted on.
+on-arrival: {!
+PolishGovernment.decideDismissal(Q, 'refuse');
+!}
+go-to: vote_result
+
 @withdraw
+view-if: {! return !Q.pl_sup_outsider !}
 title: [? if pl_sup_member : Leave the cabinet with our ministers ?][? if not pl_sup_member : End our support of the cabinet ?]
 subtitle: [? if pl_sup_member : Our ministers resign and our coalition agreements end. ?][? if not pl_sup_member : Our agreements with the cabinet end at once. ?] Right after, we decide whether to support a motion to dismiss the cabinet.
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'withdraw', Q.pl_sup_mode).available !}
@@ -54,6 +82,7 @@ Q.pl_sup_fell = left.fell ? 1 : 0;
 go-to: motion if not pl_sup_fell; fallen if pl_sup_fell
 
 @bargain
+view-if: {! return !Q.pl_sup_outsider !}
 title: [? if pl_sup_member : Put financed worker protection to the Council of Ministers, or we leave the cabinet ?][? if not pl_sup_member : Demand financed worker protection, or we end our support ?]
 subtitle: [? if pl_sup_member : Our coalition partners weigh how much they need us. ?][? if not pl_sup_member : The government weighs how much it needs us. ?] After a refusal we must carry the threat out or back down; parties that give in under a threat think less of us (−3 relation).
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'bargain', Q.pl_sup_mode).available !}
@@ -67,6 +96,7 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 go-to: demand_result if pl_sup_accepted; threat if not pl_sup_accepted
 
 @persuade
+view-if: {! return !Q.pl_sup_outsider !}
 title: [? if pl_sup_member : Propose financed worker protection in the Council of Ministers, without a threat ?][? if not pl_sup_member : Ask for financed worker protection, without a threat ?]
 subtitle: No threat, no relation change either way; [? if pl_sup_member : if refused, we stay in the cabinet as before. ?][? if not pl_sup_member : if refused, our support stays as it is. ?]
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'persuade', Q.pl_sup_mode).available !}
@@ -80,7 +110,7 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 go-to: demand_result
 
 @bargain_military
-view-if: {! return PolishGovernment.militaryCaseOpen(Q) !}
+view-if: {! return !Q.pl_sup_outsider && PolishGovernment.militaryCaseOpen(Q) !}
 title: [? if pl_sup_member : Demand a compromise with Piłsudski under civilian control, or we leave the cabinet ?][? if not pl_sup_member : Demand a compromise with Piłsudski under civilian control, or we end our support ?]
 subtitle: The cabinet carries it out itself at its next review, if Piłsudski accepts a military function under civilian control. Parties that give in under a threat think less of us (−3 relation).
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'bargain', Q.pl_sup_mode, 'military_compromise').available !}
@@ -94,7 +124,7 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 go-to: demand_result if pl_sup_accepted; threat if not pl_sup_accepted
 
 @persuade_military
-view-if: {! return PolishGovernment.militaryCaseOpen(Q) !}
+view-if: {! return !Q.pl_sup_outsider && PolishGovernment.militaryCaseOpen(Q) !}
 title: [? if pl_sup_member : Propose a compromise with Piłsudski in the Council of Ministers, without a threat ?][? if not pl_sup_member : Ask the cabinet for a compromise with Piłsudski, without a threat ?]
 subtitle: The cabinet carries it out itself at its next review, if Piłsudski accepts. No threat and no relation change either way.
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'persuade', Q.pl_sup_mode, 'military_compromise').available !}
@@ -108,7 +138,7 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 go-to: demand_result
 
 @bargain_reform
-view-if: pl_sup_reform_shown = 1
+view-if: {! return !Q.pl_sup_outsider && Q.pl_sup_reform_shown === 1 !}
 title: Demand a reform of ours, [+ pl_sup_reform_name +], or we end our support
 subtitle: The cabinet carries it out itself, and once it comes into force it counts as a reform of PPS. Parties that give in under a threat think less of us. Available thanks to reformism.
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'bargain', Q.pl_sup_mode, Q.pl_sup_reform_id).available !}
@@ -122,7 +152,7 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 go-to: demand_result if pl_sup_accepted; threat if not pl_sup_accepted
 
 @persuade_reform
-view-if: pl_sup_reform_shown = 1
+view-if: {! return !Q.pl_sup_outsider && Q.pl_sup_reform_shown === 1 !}
 title: Ask for a reform of ours, [+ pl_sup_reform_name +], without a threat
 subtitle: No threat, no change of relations either way; if refused, our support stays as it is. Available thanks to reformism.
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'persuade', Q.pl_sup_mode, Q.pl_sup_reform_id).available !}

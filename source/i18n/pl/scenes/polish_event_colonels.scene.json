@@ -7,12 +7,12 @@
   "= The Cabinet of the Colonels": "= Rząd pułkowników",
   "Piłsudski has appointed a cabinet in which most portfolios are held by his officers, with Colonel Kazimierz Świtalski at its head. The opposition speaks of the rule of the colonels.": "Piłsudski powołał rząd, w którym większość tek mają jego oficerowie, z pułkownikiem Kazimierzem Świtalskim na czele. Opozycja mówi o rządach pułkowników.",
   "title: Condemn the rule of the officers": "title: Potęp rządy oficerów",
-  "subtitle: The authority of the Sejm grows and the Left is pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).": "subtitle: Autorytet Sejmu rośnie, a Lewica jest zadowolona (−2), ale relacja z Piłsudskim spada (−5), a piłsudczycy są niezadowoleni (+6).",
+  "subtitle: Cost: 0 resources. The authority of the Sejm grows and the Left is pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).": "subtitle: Koszt: 0 jednostek środków. Autorytet Sejmu rośnie, a Lewica jest zadowolona (−2), ale relacja z Piłsudskim spada (−5), a piłsudczycy są niezadowoleni (+6).",
   "title: Take note of the new cabinet": "title: Przyjmij nowy rząd do wiadomości",
-  "subtitle: No change of course; the Left is a little displeased (+2).": "subtitle: Bez zmiany kursu; Lewica jest trochę niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. No change of course; the Left is a little displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Bez zmiany kursu; Lewica jest trochę niezadowolona (+2).",
   "unavailable-subtitle: [+ pl_c2_co_why +]": "unavailable-subtitle: [+ pl_c2_co_why +]",
   "title: Join the cabinet": "title: Wejdź do rządu",
-  "subtitle: Only for a party of militarism with a warm relation with Piłsudski: PPS takes the Ministry of Labour, but the Centre (+4) and the Left (+6) are displeased.": "subtitle: Tylko dla partii militaryzmu w dobrych stosunkach z Piłsudskim: PPS obejmuje resort pracy, ale Centrum (+4) i Lewica (+6) są niezadowolone.",
+  "subtitle: Cost: 0 resources. Only for a party of militarism with a warm relation with Piłsudski: PPS takes the Ministry of Labour, but the Centre (+4) and the Left (+6) are displeased.": "subtitle: Koszt: 0 jednostek środków. Tylko dla partii militaryzmu w dobrych stosunkach z Piłsudskim: PPS obejmuje resort pracy, ale Centrum (+4) i Lewica (+6) są niezadowolone.",
   "[+ pl_c2_co_result +]": "[+ pl_c2_co_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

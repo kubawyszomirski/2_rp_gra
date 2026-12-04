@@ -7,11 +7,11 @@
   "= Confiscated issues": "= Skonfiskowane numery",
   "The prosecutor seizes issue after issue of \"Robotnik\" for its articles about the rule of the camp of Piłsudski, and the socialist papers count their confiscations in the hundreds. The editors must decide how to write from now on.": "Prokurator konfiskuje numer po numerze „Robotnika” za artykuły o rządach obozu Piłsudskiego, a pisma socjalistyczne liczą konfiskaty już w setkach. Redakcja musi zdecydować, jak pisać dalej.",
   "title: Print with blank spaces": "title: Drukujemy z białymi plamami",
-  "subtitle: The censored texts leave empty places that the readers understand. Our credibility grows, but the paper reaches fewer readers for a while.": "subtitle: Po skreślonych tekstach zostają puste miejsca, które czytelnicy dobrze rozumieją. Rośnie nasza wiarygodność, ale przez pewien czas pismo dociera do mniejszej liczby czytelników.",
+  "subtitle: Cost: 0 resources. The censored texts leave empty places that the readers understand. Our credibility grows, but the paper reaches fewer readers for a while.": "subtitle: Koszt: 0 jednostek środków. Po skreślonych tekstach zostają puste miejsca, które czytelnicy dobrze rozumieją. Rośnie nasza wiarygodność, ale przez pewien czas pismo dociera do mniejszej liczby czytelników.",
   "title: Write more cautiously": "title: Piszemy ostrożniej",
-  "subtitle: There are fewer confiscations and the relation with Piłsudski improves a little, but the Left is displeased and our credibility falls.": "subtitle: Konfiskat jest mniej, a relacja z Piłsudskim trochę się poprawia, ale Lewica jest niezadowolona, a nasza wiarygodność spada.",
+  "subtitle: Cost: 0 resources. There are fewer confiscations and the relation with Piłsudski improves a little, but the Left is displeased and our credibility falls.": "subtitle: Koszt: 0 jednostek środków. Konfiskat jest mniej, a relacja z Piłsudskim trochę się poprawia, ale Lewica jest niezadowolona, a nasza wiarygodność spada.",
   "title: Print the confiscated articles again": "title: Przedrukowujemy skonfiskowane artykuły",
-  "subtitle: The Left is pleased and our credibility grows, but the editor may be tried and fined, and more issues seized.": "subtitle: Lewica jest zadowolona i rośnie nasza wiarygodność, ale redaktor może stanąć przed sądem i zapłacić grzywnę, a kolejne numery mogą zostać skonfiskowane.",
+  "subtitle: Cost: 0 resources. The Left is pleased and our credibility grows, but the editor may be tried and fined, and more issues seized.": "subtitle: Koszt: 0 jednostek środków. Lewica jest zadowolona i rośnie nasza wiarygodność, ale redaktor może stanąć przed sądem i zapłacić grzywnę, a kolejne numery mogą zostać skonfiskowane.",
   "[+ pl_c2_rb_result +]": "[+ pl_c2_rb_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

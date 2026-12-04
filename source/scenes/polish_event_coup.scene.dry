@@ -40,7 +40,7 @@ The factions of the party react as soon as we decide; a faction that is too angr
 
 @support_pils
 title: Support Piłsudski
-subtitle: Factions: [+ pl_coup_support_pils_preview +]. The relation with Piłsudski improves at the end (+4, and +4 more for an executed share); the parties of the attacked cabinet the opposite.
+subtitle: Factions: [+ pl_coup_support_pils_preview +]. The relation with Piłsudski improves at the end (+12, and +8 more for an executed share); the parties of the attacked cabinet the opposite.
 choose-if: {! return PolishSecurity.coupStanceStatus(Q, 'support_pils').available !}
 on-arrival: {!
 PolishSecurity.coupStance(Q, 'support_pils');

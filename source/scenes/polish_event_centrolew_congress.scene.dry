@@ -18,7 +18,7 @@ The parties of the agreement in defence of the Republic call a congress of the d
 
 @democracy
 title: The defence of democracy
-subtitle: The whole alliance stands behind it and the intelligentsia listens; the Centre of PPS is pleased.
+subtitle: Cost: 0 resources. The whole alliance stands behind it and the intelligentsia listens; the Centre of PPS is pleased.
 on-arrival: {!
 PolishSecurity.congressChoose(Q, 'democracy');
 !}
@@ -26,7 +26,7 @@ go-to: result
 
 @social
 title: A social and economic programme
-subtitle: Workers and peasants listen more closely and the Left is pleased, but PSL Piast and the Christian Democrats leave the agreement.
+subtitle: Cost: 0 resources. Workers and peasants listen more closely and the Left is pleased, but PSL Piast and the Christian Democrats leave the agreement.
 on-arrival: {!
 PolishSecurity.congressChoose(Q, 'social');
 !}
@@ -34,7 +34,7 @@ go-to: result
 
 @dictatorship
 title: A fight to remove the dictatorship
-subtitle: The workers are roused and the Left is pleased, but the Centre is afraid, the relation with Piłsudski breaks down, and the camp gets a pretext for arrests.
+subtitle: Cost: 0 resources. The workers are roused and the Left is pleased, but the Centre is afraid, the relation with Piłsudski breaks down, and the camp gets a pretext for arrests.
 on-arrival: {!
 PolishSecurity.congressChoose(Q, 'dictatorship');
 !}

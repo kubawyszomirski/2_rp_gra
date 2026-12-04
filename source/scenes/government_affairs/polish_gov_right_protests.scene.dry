@@ -20,7 +20,7 @@ PolishPolitics.rightView(Q);
 
 @concede
 title: Make concessions
-subtitle: No new reforms for the minorities or in the matters of the Church for half a year; the crowds go home, but the minorities trust PPS less.
+subtitle: Cost: 0 resources. No new reforms for the minorities or in the matters of the Church for half a year; the crowds go home, but the minorities trust PPS less.
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'concede');
 !}
@@ -28,7 +28,7 @@ go-to: result
 
 @wait
 title: Wait it out
-subtitle: Clashes in the streets bring more violence, and the tension with our partners on the right grows; after three months on the streets the government falls.
+subtitle: Cost: 0 resources. Clashes in the streets bring more violence, and the tension with our partners on the right grows; after three months on the streets the government falls.
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'wait');
 !}
@@ -36,7 +36,7 @@ go-to: result
 
 @force
 title: Disperse the demonstrations by force
-subtitle: The right withdraws, but there is more violence, democracy weakens, and the National and the Christian Democrats turn against us.
+subtitle: Cost: 0 resources. The right withdraws, but there is more violence, democracy weakens, and the National and the Christian Democrats turn against us.
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'force');
 !}

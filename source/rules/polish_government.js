@@ -557,9 +557,14 @@
   function powerRecord(Q) {
     const S = Q.S, t = Q.time, list = S.history.cabinets.concat(S.cabinet ? [S.cabinet] : []);
     const record = {member: 0, support: 0, premier: false, portfolios: [], now: 'opposition'};
+    // Z — 1.58: in a later chapter the record counts only the months of that chapter; before, the balance of chapter II named the
+    // toleration of chapter I as its verdict for a PPS in opposition since 1926.
+    const two = rules.chapterNumber(S) > 1 && S.chapter_two ? S.chapter_two : null;
+    const from = two ? (typeof two.started_at === 'number' ? two.started_at : two.entered_at || 0) : 0;
     for (const c of list) {
       const end = c.ended_at !== null && c.ended_at !== undefined ? c.ended_at : t;
-      const months = Math.max(0, end - (c.formed_at || 0));
+      const months = Math.max(0, end - Math.max(c.formed_at || 0, from));
+      if (from && end <= from) continue;
       if (c.pps_mode === 'member') {
         record.member += months;
         for (const key of Object.keys(c.portfolios || {})) if (c.portfolios[key] === 'pps' && record.portfolios.indexOf(key) < 0) record.portfolios.push(key);
@@ -1462,7 +1467,9 @@
       const evaluations = evaluateOffer(Q, chjeno, {});
       if (evaluations.every(e => e.accept)) {
         const fc = forecast(Q, chjeno, chjeno.members, against);
-        if (fc.viable) entries.push({offer: chjeno, evaluations: evaluations, forecast: fc, rank: rankOf(Q, chjeno, evaluations)});
+        // Z — 1.58: after its competing compromise brought the cabinet down (a later chapter), the head of state appoints it first.
+        const first = laterChapter(S) && S.cabinet_crisis && S.cabinet_crisis.competing === 'chjeno_piast' ? COMPETING_FIRST : 0;
+        if (fc.viable) entries.push({offer: chjeno, evaluations: evaluations, forecast: fc, rank: rankOf(Q, chjeno, evaluations) + first});
       }
     }
     // Z — 0.71 (decision 4A): the head of state proposes the expert of the period first; only when neither he nor a cabinet of
@@ -1489,6 +1496,10 @@
     if (withPPS) { offer.by = 'pps_expert'; offer.pps_mode = 'external_support'; }
     const evaluations = [];
     const guarantors = [];
+    // Z — 1.58 (decision 1A): on the path L after the election of chapter II the National Democrats and the club of Piłsudski stay in
+    // opposition to the non-party premier: they sign no support and vote against his cabinet, which is then a minority cabinet.
+    const opposed = legalOppositionClubs(Q).filter(id => seatsOf(S, id) > 0 && bound.indexOf(id) < 0);
+    bound = bound.concat(opposed);
     for (const club of S.parliament.clubs) {
       if (!ACTOR_PROFILES[club.id] || club.id === 'pps' || club.id === 'kpp' || bound.indexOf(club.id) >= 0) continue;
       const evaluation = evaluateCabinetPartner(S, club.id, offer);
@@ -1502,6 +1513,17 @@
     return {offer: offer, evaluations: evaluations, signed: signed, forecast: fc, ok: ok,
       forecastSummary: {yes: fc.yes, no: fc.no, abstain: fc.abstain, majority: fc.majority, viable: fc.viable, minority_reaction: fc.minority_reaction},
       reason: !signed.length ? 'no club signs support for the expert' : 'too few votes for the budget and against dismissal'};
+  }
+
+  // Z — 1.58 (decision 1A): the clubs that stay in opposition to a non-party cabinet on the path L once the Sejm of chapter II is elected
+  // (the National Democrats, and the ZNR when it sits in the Sejm) (P).
+  const LEGAL_OPPOSITION = Object.freeze(['zln', 'bbwr']);
+  function legalOppositionClubs(Q) {
+    const S = Q.S, two = S && S.chapter_two;
+    if (!laterChapter(S) || !two || two.path !== 'L') return [];
+    const started = typeof two.started_at === 'number' ? two.started_at : Infinity;
+    const results = Q.sejm_results || [], r = results[results.length - 1];
+    return r && rules.timeOf(Number(r.year), Number(r.month)) >= started ? LEGAL_OPPOSITION.slice() : [];
   }
 
   function pickBest(entries) {
@@ -3356,6 +3378,17 @@
       openOppositionMotion(Q, t);
       events.push({kind: 'opposition_motion'});
     }
+    // Z — 1.58 (decision 2A, mechanics of chapter I only): on the path L after the election of chapter II the competing compromise of
+    // Piast and the right of 17.16.3 is evaluated every half year against a cabinet without the right; it dismisses the cabinet only when
+    // its clubs accept it and it can govern, as in 1923.
+    if (S.cabinet && legalCompetingDue(Q, t)) {
+      S.cabinet.competing_checked_at = t;
+      if (rules.roll(S, 'chapter_two:competing:' + S.cabinet.id + ':t' + t) < LEGAL_COMPETING_CHANCE) {
+        const record = competingOffer(Q, 'chjeno_piast', 'witos');
+        S.history.reasons.push({t: t, kind: 'legal_competing_offer', status: record.status, forecast: record.forecast || null});
+        if (record.status === 'motion' || record.status === 'cabinet_resigned') events.push({kind: 'competing_offer', status: record.status});
+      }
+    }
     S.history.reasons.push({t: t, kind: 'agreements_settled', events: events.length});
     return events;
   }
@@ -3522,18 +3555,31 @@
   // signatures: the motion is voted at the next settlement, and in the month between PPS can answer on the urgent card. After a vote
   // the opposition waits half a year before a new motion.
   const OPPOSITION_MOTION_REST = 6;
+  // Z — 1.58 (decision 2A): in a later chapter the opposition also moves against a cabinet without PPS (not the camp's cabinet), and PPS in
+  // opposition decides on the card „Poparcie dla rządu” whether to vote with it; a cabinet that PPS only supports stays out, as before.
+  const outsiderMotionChapter = (Q, cabinet) => laterChapter(Q.S) && !sanacjaCabinet(Q.S) && cabinet.partner_ids.indexOf('pps') < 0 &&
+    cabinet.supporter_ids.indexOf('pps') < 0;
   function oppositionMotionDue(Q, t) {
     const S = Q.S, cabinet = S.cabinet;
-    if (!cabinet || cabinet.status !== 'active' || cabinet.partner_ids.indexOf('pps') < 0 || formationPending(Q)) return false;
+    if (!cabinet || cabinet.status !== 'active' || formationPending(Q)) return false;
+    if (cabinet.partner_ids.indexOf('pps') < 0 && !outsiderMotionChapter(Q, cabinet)) return false;
     if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') return false;
     if (cabinet.opposition_motion_at !== undefined && cabinet.opposition_motion_at !== null && t - cabinet.opposition_motion_at < OPPOSITION_MOTION_REST) return false;
-    const fc = forecast(Q, cabinetAsOffer(S), cabinet.partner_ids.concat(cabinet.supporter_ids), oppositionClubs(S));
+    const fc = forecast(Q, cabinetAsOffer(S), cabinet.partner_ids.concat(cabinet.supporter_ids), motionMovers(Q, cabinet));
     return fc.no > fc.yes;
+  }
+  // The clubs that gather the signatures: those whose patience ran out, and against a cabinet without PPS in a later chapter also the
+  // clubs that stay in opposition on the path L (legalOppositionClubs).
+  function motionMovers(Q, cabinet) {
+    const bound = cabinet.partner_ids.concat(cabinet.supporter_ids);
+    const extra = outsiderMotionChapter(Q, cabinet) ? legalOppositionClubs(Q).filter(id => seatsOf(Q.S, id) > 0 && bound.indexOf(id) < 0) : [];
+    return oppositionClubs(Q.S).concat(extra.filter(id => oppositionClubs(Q.S).indexOf(id) < 0));
   }
   function openOppositionMotion(Q, t) {
     const S = Q.S, cabinet = S.cabinet;
+    const outsider = outsiderMotionChapter(Q, cabinet);
     cabinet.dismissal_motion = {id: 'motion-' + cabinet.id + '-t' + t + '-opposition', opened_at: t, after_withdrawal_of: null, by_opposition: true,
-      status: 'open', pps_vote: null, ballot_id: null, successor: null, answer: null};
+      status: 'open', pps_vote: null, ballot_id: null, successor: null, answer: null, outsider: outsider, movers: outsider ? motionMovers(Q, cabinet) : []};
     cabinet.opposition_motion_at = t;
     S.history.reasons.push({t: t, kind: 'opposition_motion', cabinet_id: cabinet.id, motion_id: cabinet.dismissal_motion.id});
     return cabinet.dismissal_motion;
@@ -3888,6 +3934,18 @@
   // and it must be able to govern (8.6 forecast); then they leave the sitting cabinet's basis (9.4) and move its
   // dismissal, which the ordinary vote decides (7.1). PPS answers the motion as usual and may offer a better
   // alternative in the formation that follows a fall.
+  // Z — 1.58 (decision 2A of 4 XII 2026): on the path L after the election of 1928 Piast and the right may present the same offer
+  // every six months (a chance of one in five each time, P), but only against a cabinet without the ministers of PPS and of Piast
+  // (Piast does not leave its own cabinet).
+  const LEGAL_COMPETING_EVERY = 6, LEGAL_COMPETING_CHANCE = 0.2;
+  const COMPETING_FIRST = 100;
+  function legalCompetingDue(Q, t) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || !legalOppositionClubs(Q).length) return false;
+    if (cabinet.configuration_id === 'chjeno_piast' || ['zln', 'pps', 'psl_piast'].some(id => cabinet.partner_ids.indexOf(id) >= 0)) return false;
+    const since = typeof cabinet.competing_checked_at === 'number' ? cabinet.competing_checked_at : (cabinet.formed_at || 0);
+    return t - since >= LEGAL_COMPETING_EVERY;
+  }
   function competingOffer(Q, configId, candidateId) {
     const S = Q.S, cabinet = S.cabinet, t = Q.time;
     const record = {t: t, configuration_id: configId, candidate_id: candidateId, status: null};
@@ -4037,7 +4095,13 @@
     motion.status = ballot.result === 'passed' ? 'passed' : 'failed';
     S.history.reasons.push({t: Q.time, kind: 'dismissal_vote', motion_id: motion.id, result: ballot.result, yes: ballot.yes,
       no: ballot.no, abstain: ballot.abstain});
-    if (ballot.result === 'passed') cabinetFalls(Q, 'dismissal');
+    // Z — 1.58: the result of an answered motion of the opposition, as for an unanswered one (the line of the next month).
+    if (motion.by_opposition && choice !== 'unanswered') cabinet.opposition_vote = {t: Q.time, result: ballot.result, yes: ballot.yes, no: ballot.no};
+    if (ballot.result === 'passed') {
+      cabinetFalls(Q, 'dismissal');
+      // Z — 1.58: in a later chapter the clubs of a competing compromise that brought the cabinet down are asked first in the formation.
+      if (motion.competing_offer && laterChapter(S) && S.cabinet_crisis) S.cabinet_crisis.competing = motion.competing_offer;
+    }
     return ballot;
   }
 
@@ -4087,8 +4151,15 @@
     return !!supportProvocation(Q) || supportReviewDue(Q);
   }
 
+  // Z — 1.58 (decision 2A): the opposition's motion against a cabinet without PPS in a later chapter waits for the answer of PPS on this
+  // card, with the two options of chapter I after a withdrawal: to support the motion, or to stay out of bringing the cabinet down.
+  function outsiderMotionOpen(Q) {
+    const S = Q.S, m = S && S.cabinet && S.cabinet.dismissal_motion;
+    if (!m || m.status !== 'open' || m.answer || !(m.outsider || (laterChapter(S) && m.competing_offer))) return false;
+    return ppsStance(S) === 'opposition' && S.chapter.status !== 'ended' && !formationPending(Q) && !sanacjaCabinet(S);
+  }
   function supportCardAvailable(Q) {
-    return relationCardDue(Q, 'supporter') && !sanacjaCabinet(Q.S);
+    return (relationCardDue(Q, 'supporter') && !sanacjaCabinet(Q.S)) || outsiderMotionOpen(Q);
   }
 
   // Z — Koalicja (the card „Spory w koalicji”, approved on 7 XI 2026; like „Coalition Affairs” of the original): it comes only when a
@@ -5090,7 +5161,8 @@
     againstNaczelnik: againstNaczelnik,
     AGAINST_NACZELNIK: AGAINST_NACZELNIK,
     headCandidate: headCandidate,
-    supportCardAvailable: supportCardAvailable,
+    supportCardAvailable: supportCardAvailable, outsiderMotionOpen: outsiderMotionOpen,
+    legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
     sanacjaCabinet: sanacjaCabinet,
     campName: campName,
     syncCampLabel: syncCampLabel,

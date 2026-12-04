@@ -1132,8 +1132,9 @@
     var bold = function(text, cls) { return $('<b>').addClass(cls || '').text(text); };
     var text = function(value) { return document.createTextNode(value); };
     item(bold(Q.pl_top_date || ''));
-    // The surname of the prime minister keeps the line short.
-    item(text(uiText('tick_government') + ': '), bold(String(Q.pl_top_pm).split(' ').pop()), text(' — '), bold(Q.pl_top_pps_stamp, 'pl-red'));
+    // The surname of the prime minister keeps the line short; the party or "(bezpartyjny)" in brackets after the name is dropped (1.58).
+    var pmName = String(Q.pl_top_pm).replace(/\s*\(.*\)\s*$/, '');
+    item(text(uiText('tick_government') + ': '), bold(pmName.split(' ').pop()), text(' — '), bold(Q.pl_top_pps_stamp, 'pl-red'));
     item(bold(Q.pl_top_pps_seats, 'pl-red'), text('/' + (Q.sejm_total_seats || '')));
     if (Q.pl_top_direction) {
       item(text(Q.pl_top_direction));

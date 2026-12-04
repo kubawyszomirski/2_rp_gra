@@ -22,7 +22,7 @@ PolishSecurity.sabresView(Q);
 
 @defend
 title: Defend the Sejm
-subtitle: Our Marshal refuses to open the sitting under sabres, or our club protests. The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
+subtitle: Cost: 0 resources. Our Marshal refuses to open the sitting under sabres, or our club protests. The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'defend').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'defend').available !}
 on-arrival: {!
@@ -32,7 +32,7 @@ go-to: result
 
 @compromise
 title: Seek a settlement
-subtitle: The dispute calms down and the relation with Piłsudski improves a little, but the Left is displeased, and the camp sees that the Sejm can be frightened.
+subtitle: Cost: 0 resources. The dispute calms down and the relation with Piłsudski improves a little, but the Left is displeased, and the camp sees that the Sejm can be frightened.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'compromise').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'compromise').available !}
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 
 @street
 title: Take the fight to the streets
-subtitle: The workers march. The Left is pleased, but the Centre is afraid, violence grows, and the camp may strike at the party later.
+subtitle: Cost: 0 resources. The workers march. The Left is pleased, but the Centre is afraid, violence grows, and the camp may strike at the party later.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'street').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'street').available !}
 on-arrival: {!
@@ -52,7 +52,7 @@ go-to: result
 
 @soften
 title: Calm the dispute inside the cabinet
-subtitle: The ministers of PPS hold the camp back from inside. The relation with Piłsudski falls a little, and the currents of the party take it calmly.
+subtitle: Cost: 0 resources. The ministers of PPS hold the camp back from inside. The relation with Piłsudski falls a little, and the currents of the party take it calmly.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'soften').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'soften').available !}
 on-arrival: {!
@@ -62,7 +62,7 @@ go-to: result
 
 @with_pils
 title: Stand with Piłsudski
-subtitle: The relation with Piłsudski improves, but the Centre and the Left are outraged, and our credibility falls.
+subtitle: Cost: 0 resources. The relation with Piłsudski improves, but the Centre and the Left are outraged, and our credibility falls.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'with_pils').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'with_pils').available !}
 on-arrival: {!
@@ -72,7 +72,7 @@ go-to: result
 
 @leave
 title: Leave the cabinet in protest
-subtitle: PPS goes into opposition. Our credibility grows and the Left is pleased, but the relation with Piłsudski breaks down and the Piłsudczycy are angry.
+subtitle: Cost: 0 resources. PPS goes into opposition. Our credibility grows and the Left is pleased, but the relation with Piłsudski breaks down and the Piłsudczycy are angry.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'leave').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'leave').available !}
 on-arrival: {!

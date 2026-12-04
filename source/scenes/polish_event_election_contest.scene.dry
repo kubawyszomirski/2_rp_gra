@@ -18,7 +18,7 @@ BBWR has lost the election heavily, and the camp of Piłsudski claims that the v
 
 @defend
 title: Defend the result
-subtitle: The authority of the Sejm grows, but the relation with Piłsudski worsens (−6); the result stands only if democracy is strong enough.
+subtitle: Cost: 0 resources. The authority of the Sejm grows, but the relation with Piłsudski worsens (−6); the result stands only if democracy is strong enough.
 on-arrival: {!
 PolishSecurity.contestChoose(Q, 'defend');
 !}
@@ -26,7 +26,7 @@ go-to: result
 
 @repeat
 title: Agree to repeat the vote
-subtitle: The relation with Piłsudski improves (+4), but BBWR wins the repeated vote and the dissent of the Centre and the Left rises (+5).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4), but BBWR wins the repeated vote and the dissent of the Centre and the Left rises (+5).
 on-arrival: {!
 PolishSecurity.contestChoose(Q, 'repeat');
 !}
@@ -34,7 +34,7 @@ go-to: result
 
 @mediate
 title: Mediate between the sides
-subtitle: If Piłsudski needs our votes, he accepts the result; otherwise the vote is repeated in a few districts.
+subtitle: Cost: 0 resources. If Piłsudski needs our votes, he accepts the result; otherwise the vote is repeated in a few districts.
 on-arrival: {!
 PolishSecurity.contestChoose(Q, 'mediate');
 !}

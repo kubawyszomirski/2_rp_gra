@@ -84,7 +84,7 @@ Many reforms of PPS can come into force by more than one route; which one is ope
 
 **A decision of a PPS minister** (PPS in the cabinet with the ministry): the card of the ministry in the Government Affairs deck. The reform comes into force without a vote in the Sejm and usually costs the budget; clubs outside the cabinet may object to it, and reformism softens the objections of the coalition partners.
 
-**A bill** (after the election of 1922): each bill has its own card in the Parliament deck, which comes at its moment — a date or a situation, such as unemployment above 5% for the protection of the unemployed — and lies three months, once a chapter. Outside the cabinet the club of PPS files it; in a cabinet without the ministry it concerns PPS proposes it to its partners, and the cabinet files it when all of them agree. The Sejm votes the next month, and the bill may fall or pass only in a limited version; a law wins fewer voters than a decision of a minister, and parliamentarism raises its chances.
+**A bill** (after the election of 1922): each bill has its own card in the Parliament deck, which comes at its moment — a date or a situation, such as unemployment above 5% for the protection of the unemployed — and lies three months, once a chapter. Outside the cabinet the club of PPS files it; in a cabinet without the ministry it concerns PPS proposes it to its partners, and the cabinet files it when all of them agree. The Sejm votes the next month, and the bill may fall or pass only in a limited version; a law wins fewer voters than a decision of a minister, and parliamentarism raises its chances. In chapter II the bills of a date come one at a time, about every six months, the bills of the economy from 1929 and the termination of pregnancy from 1930.
 
 **A demand on the cabinet** (PPS tolerates the cabinet): the card “Support for the Government” in the Parliament deck. If the cabinet accepts the demand, it brings in the protection of the unemployed itself; with reformism PPS can also demand labour inspection, workers’ housing or old-age insurance, and such a reform counts in the record of PPS.
 
@@ -364,7 +364,9 @@ The following parties take part in elections, polling and the formation of cabin
 
 [? if pl_znr : **ZNR:** the Union for the Repair of the Republic. Historically a group of the followers of Piłsudski formed after the coup of May 1926, which wanted him as President and a stronger government. In this game, when Piłsudski stays out of power, it is founded before the election of 1928 and puts up his list. ?]
 
-Parties and blocs formed after this chapter — BBWR, OZN, SL, PPS-L, PPS–dawna Frakcja Rewolucyjna, Socjaldemokratyczna Partia Pracy, the later Centrolew and Sanacja — are not part of the first chapter.
+[? if not pl_later_chapter : Parties and blocs formed after this chapter — BBWR, OZN, SL, PPS-L, PPS–dawna Frakcja Rewolucyjna, Socjaldemokratyczna Partia Pracy, the later Centrolew and Sanacja — are not part of the first chapter. ?]
+
+[? if pl_later_chapter : OZN, SL, PPS-L and the Socjaldemokratyczna Partia Pracy do not appear in this chapter. ?]
 
 @paramilitaries
 on-arrival: {!

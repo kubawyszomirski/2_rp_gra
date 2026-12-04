@@ -7,11 +7,11 @@
   "= The affair of the contracts": "= Afera zamówień",
   "The press reveals that the officials of a ministry gave state contracts to the firms of their friends at inflated prices. PPS is outside the cabinet and can demand that the minister answer for it.": "Prasa ujawnia, że urzędnicy jednego z ministerstw dawali państwowe zamówienia firmom swoich znajomych po zawyżonych cenach. PPS jest poza rządem i może żądać, żeby minister za to odpowiedział.",
   "title: Demand the Tribunal of State": "title: Żądaj Trybunału Stanu",
-  "subtitle: If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).": "subtitle: Jeśli Sejm postawi ministra przed Trybunałem, wzrośnie autorytet Sejmu i nasza wiarygodność, ale partie rządu oddalą się od nas (−3). Lewica jest zadowolona (−2).",
+  "subtitle: Cost: 0 resources. If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).": "subtitle: Koszt: 0 jednostek środków. Jeśli Sejm postawi ministra przed Trybunałem, wzrośnie autorytet Sejmu i nasza wiarygodność, ale partie rządu oddalą się od nas (−3). Lewica jest zadowolona (−2).",
   "title: Demand a committee of the Sejm": "title: Żądaj komisji sejmowej",
-  "subtitle: A calmer way: a party used to the work of the Sejm can force the minister to resign through the committee. The Left is a little pleased (−1).": "subtitle: Spokojniejsza droga: partia obeznana z pracą sejmową może przez komisję zmusić ministra do dymisji. Lewica jest trochę zadowolona (−1).",
+  "subtitle: Cost: 0 resources. A calmer way: a party used to the work of the Sejm can force the minister to resign through the committee. The Left is a little pleased (−1).": "subtitle: Koszt: 0 jednostek środków. Spokojniejsza droga: partia obeznana z pracą sejmową może przez komisję zmusić ministra do dymisji. Lewica jest trochę zadowolona (−1).",
   "title: Say nothing": "title: Milcz",
-  "subtitle: The parties of the cabinet lose nothing, but the Left is displeased (+2).": "subtitle: Partie rządu nic nie tracą, ale Lewica jest niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. The parties of the cabinet lose nothing, but the Left is displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Partie rządu nic nie tracą, ale Lewica jest niezadowolona (+2).",
   "[+ pl_c2_iq_result +]": "[+ pl_c2_iq_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

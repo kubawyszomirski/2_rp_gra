@@ -17,7 +17,7 @@ Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the 
 
 @condemn
 title: Condemn the alliance with the landowners
-subtitle: The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).
+subtitle: Cost: 0 resources. The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'condemn');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: The Left is a little displeased (+2).
+subtitle: Cost: 0 resources. The Left is a little displeased (+2).
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'silent');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @accept
 title: Call it a matter of the state
-subtitle: The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'accept');
 !}

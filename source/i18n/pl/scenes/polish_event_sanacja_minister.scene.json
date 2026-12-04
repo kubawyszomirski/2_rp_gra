@@ -7,11 +7,11 @@
   "= Our Man in the Cabinet": "= Nasz człowiek w rządzie",
   "[+ pl_c2_m_intro +]": "[+ pl_c2_m_intro +]",
   "title: Let him enter the cabinet": "title: Zgódź się na jego wejście do rządu",
-  "subtitle: The relation with Piłsudski improves (+5) and the Piłsudczycy are pleased (−5), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Relacja z Piłsudskim rośnie (+5), a piłsudczycy są zadowoleni (−5), ale sprzeciw Centrum i Lewicy rośnie (+4, +5).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5) and the Piłsudczycy are pleased (−5), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+5), a piłsudczycy są zadowoleni (−5), ale sprzeciw Centrum i Lewicy rośnie (+4, +5).",
   "title: Suspend him as a member of the party": "title: Zawieś go w prawach członka partii",
-  "subtitle: The relation with Piłsudski worsens a little (−2) and the Piłsudczycy are displeased (+4).": "subtitle: Relacja z Piłsudskim trochę spada (−2), a piłsudczycy są niezadowoleni (+4).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens a little (−2) and the Piłsudczycy are displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim trochę spada (−2), a piłsudczycy są niezadowoleni (+4).",
   "title: Expel him from the party": "title: Wyklucz go z partii",
-  "subtitle: The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises sharply (+10).": "subtitle: Relacja z Piłsudskim spada (−4), a sprzeciw Piłsudczyków gwałtownie rośnie (+10).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises sharply (+10).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim spada (−4), a sprzeciw Piłsudczyków gwałtownie rośnie (+10).",
   "[+ pl_c2_m_result +]": "[+ pl_c2_m_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

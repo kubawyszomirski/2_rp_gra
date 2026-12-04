@@ -18,7 +18,7 @@ It has come to light that the cabinet spent hundreds of millions of złoty beyon
 
 @tribunal
 title: Move to bring the minister before the Tribunal of State
-subtitle: The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but the relation with Piłsudski worsens (−6) and he attacks the Sejm.
+subtitle: Cost: 0 resources. The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but the relation with Piłsudski worsens (−6) and he attacks the Sejm.
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'tribunal').available !}
 unavailable-subtitle: [+ pl_c2_ab_why +]
 on-arrival: {!
@@ -28,7 +28,7 @@ go-to: result
 
 @committee
 title: Demand a committee of the Sejm
-subtitle: A milder way; the relation with Piłsudski worsens (−3), and with parliamentarism the committee weighs more.
+subtitle: Cost: 0 resources. A milder way; the relation with Piłsudski worsens (−3), and with parliamentarism the committee weighs more.
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'committee').available !}
 unavailable-subtitle: [+ pl_c2_ab_why +]
 on-arrival: {!
@@ -38,7 +38,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: The relation with Piłsudski improves a little (+1), but the Left is displeased (+2).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves a little (+1), but the Left is displeased (+2).
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'silent').available !}
 on-arrival: {!
 PolishSecurity.abusesChoose(Q, 'silent');

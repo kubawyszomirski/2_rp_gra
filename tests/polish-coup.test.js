@@ -260,7 +260,8 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
   // Z — 1.51: the push for an early election is a card of the Party deck of chapter II on the path of Sanacja, not C8 of chapter I.
   assert.ok(!topScenes(engine).some(id => /early_election|zyrardow|dissolution/.test(id) && id !== 'polish_party_early_election'), 'no card of early elections (C8) and no Żyrardów (B15)');
   assert.deepEqual(optionIds(engine, 'polish_event_strike_response'), ['demands', 'settlement', 'order'], 'one menu for B11+B12');
-  assert.deepEqual(Object.keys(PolishProjects.BILL_CARDS).sort(), PolishProjects.INITIATIVE_IDS.filter(id => id !== 'abortion').sort(), 'eleven bills with a card of their own; the termination of pregnancy not in chapter I');
+  // Z — 1.58: the termination of pregnancy has a card too, from 1930 in a later chapter (not in chapter I, U3B).
+  assert.deepEqual(Object.keys(PolishProjects.BILL_CARDS).sort(), PolishProjects.INITIATIVE_IDS.slice().sort(), 'twelve bills with a card of their own');
   for (const card of Object.values(PolishProjects.BILL_CARDS)) assert.deepEqual(optionIds(engine, card).filter(id => id !== 'result'), ['file', 'limited', 'easy_discard'], card);
 });
 

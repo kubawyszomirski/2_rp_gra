@@ -1,0 +1,47 @@
+title: Piłsudski as Prime Minister
+subtitle: Offer Piłsudski the premiership of a legal cabinet.
+new-page: true
+is-card: true
+tags: govt_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.premierCardAvailable(Q) !}
+on-arrival: {!
+// Card government.pils_premier (Z — 1.58, decision 7 of 4 XII 2026): the premiership of 16.7 as a card of the whole cabinet, in chapter I
+// and on the path C, for a PPS in the cabinet whatever its ministries; it left the card „Piłsudski i wojsko” in 1.02. An own initiative
+// costs this month's action, the answer in the political crisis of a coup none; the prime minister resigns at once and PPS can name
+// Piłsudski on the card of the formation (the user's answer A to part 7).
+PolishSecurity.premierView(Q);
+!}
+
+= Piłsudski as prime minister
+
+Piłsudski stands outside the cabinet, and his followers in the army and in PPS want him back in power. We can offer him the premiership of a cabinet answerable to the Sejm.
+
+- @propose
+- @nothing
+- @easy_discard
+
+@propose
+title: Offer Piłsudski the premiership
+subtitle: Cost: 0 budget units. The prime minister resigns, and we form a new cabinet with Piłsudski at its head if our partners agree. The threat of a coup falls (−20) once he is appointed; needs good relations with Piłsudski.
+choose-if: {! return PolishSecurity.concessionStatus(Q, 'pils_premier').available !}
+unavailable-subtitle: [+ pl_pils_premier_why +]
+on-arrival: {!
+PolishSecurity.concessionChoose(Q, 'pils_premier');
+!}
+go-to: result
+
+@nothing
+title: Do nothing now
+on-arrival: {!
+PolishRules.skipCard(Q);
+!}
+go-to: root
+
+@result
+new-page: true
+
+= Piłsudski as prime minister
+
+[+ pl_pils_result +]
+
+- @root: Continue.

@@ -18,7 +18,7 @@ The Sejm elected in 1922 sits until the end of its term, and the camp of Piłsud
 
 @push
 title: Press for an early election
-subtitle: If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).
+subtitle: Cost: 0 resources. If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).
 choose-if: {! return PolishSecurity.earlyElectionAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!

@@ -239,9 +239,13 @@ test('Ustępstwa a linia: under support all concessions; under the conditional l
     Q.S.actors.relations.pilsudski = 70;
     lines[line] = Q;
   }
-  for (const variant of ['military_function', 'inspectorate', 'pils_premier', 'refuse']) {
+  for (const variant of ['military_function', 'inspectorate', 'refuse']) {
     assert.equal(PolishSecurity.concessionStatus(lines.support, variant).available, true, 'support: ' + variant);
   }
+  // Z — 1.58 (decision 7): the premiership is a card of the whole cabinet, not while Piłsudski is Naczelnik.
+  assert.equal(PolishSecurity.concessionStatus(lines.support, 'pils_premier').available, false, 'not while he is Naczelnik');
+  for (const G of Object.values(lines)) G.polish_presidency.current.holder_id = 'stanislaw_wojciechowski';
+  assert.equal(PolishSecurity.concessionStatus(lines.support, 'pils_premier').available, true, 'support: pils_premier');
   assert.equal(PolishSecurity.concessionStatus(lines.conditional, 'inspectorate').available, true);
   assert.match(PolishSecurity.concessionStatus(lines.oppose_military_interference, 'inspectorate').reason, /opposes military interference/);
   for (const variant of ['military_function', 'pils_premier', 'refuse']) {

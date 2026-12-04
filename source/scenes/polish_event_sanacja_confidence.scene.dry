@@ -17,7 +17,7 @@ The Sejm has passed a vote of no confidence in two ministers, and the whole cabi
 
 @condemn
 title: Condemn going round the vote
-subtitle: The authority of the Sejm grows, the Centre and the Left are pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+subtitle: Cost: 0 resources. The authority of the Sejm grows, the Centre and the Left are pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'condemn');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @tolerate
 title: Tolerate the cabinet for a concession
-subtitle: PPS demands the end of the purges in the administration; good relations with the camp (+2), but the promise may be broken.
+subtitle: Cost: 0 resources. PPS demands the end of the purges in the administration; good relations with the camp (+2), but the promise may be broken.
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'tolerate');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @legal
 title: Recognise the decision of the President as lawful
-subtitle: The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the dissent of the Centre and the Left rises (+4).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the dissent of the Centre and the Left rises (+4).
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'legal');
 !}

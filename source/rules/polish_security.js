@@ -313,12 +313,27 @@
     return S.cabinet.partner_ids.indexOf('pps') >= 0 && S.cabinet.portfolios.reichswehr === 'pps';
   }
 
+  // Z — 1.58 (decision 7 of 4 XII 2026): „Piłsudski premierem” is a card of the whole cabinet, not of Military Affairs. It comes to a PPS
+  // that sits in a cabinet, in chapter I and on the path C, while Piłsudski is neither Naczelnik, nor premier, nor an agreed candidate. The
+  // rules of the premiership stay those of 16.7: a relation of 65 and his score of 60, the candidate of the next formation of a cabinet,
+  // and the relief (−20) only after his real appointment.
+  function premierCardAvailable(Q) {
+    const S = Q.S;
+    if (!ready(Q) || S.chapter.status === 'ended' || !S.cabinet || S.cabinet.status !== 'active' || government.formationPending(Q)) return false;
+    if (rules.chapterNumber(S) > 1 && !shadowPath(S)) return false;
+    if (S.coup.attempt_id !== null && ['attempt_declared', 'pps_stance', 'organization_commitment', 'execution_and_transport'].indexOf(S.coup.phase) >= 0) return false;
+    const head = Q.polish_presidency && Q.polish_presidency.current;
+    if (head && head.holder_id === 'jozef_pilsudski') return false;
+    return S.cabinet.partner_ids.indexOf('pps') >= 0 && S.cabinet.pm !== 'pilsudski' && !premierAwaiting(S);
+  }
+
   // The coup is in its political crisis: the answer then costs no month (16.7).
   const inCrisis = S => S.coup && S.coup.phase === 'political_crisis';
 
   function concessionStatus(Q, variant) {
     const S = Q.S, spec = CONCESSIONS[variant], line = S.actors.pps.strategy.pils_influence;
-    if (!pilsCardAvailable(Q)) return no(L('Needs PPS in the cabinet with Military Affairs; toleration or a party line are not enough.', 'Wymaga PPS w gabinecie z resortem Spraw Wojskowych; tolerowanie ani linia partii nie wystarczą.'));
+    if (variant === 'pils_premier' && !premierCardAvailable(Q)) return no(L('Needs PPS in the cabinet while Piłsudski is not prime minister.', 'Wymaga PPS w rządzie, gdy Piłsudski nie jest premierem.'));
+    if (variant !== 'pils_premier' && !pilsCardAvailable(Q)) return no(L('Needs PPS in the cabinet with Military Affairs; toleration or a party line are not enough.', 'Wymaga PPS w gabinecie z resortem Spraw Wojskowych; tolerowanie ani linia partii nie wystarczą.'));
     if (variant === 'refuse') return OK;
     if (!spec) return no(L('Unknown concession.', 'Nieznane ustępstwo.'));
     if (!inCrisis(S) && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
@@ -382,9 +397,14 @@
     if (variant === 'military_function' || variant === 'inspectorate') executeAgreement(Q, agreement, t);
     else if (variant === 'pils_premier') {
       agreement.law_id = null;
-      Q.pl_pils_result = L('Piłsudski accepts the premiership on the programme of a legal cabinet. He becomes a candidate of the next formation of a ' +
-        'cabinet (8.8), which costs no second action; the relief comes only after his real appointment.', 'Piłsudski przyjmuje premierostwo na programie ' +
-        'legalnego rządu. Zostanie kandydatem przy najbliższym tworzeniu rządu; wojsko uspokoi się dopiero wtedy, gdy rzeczywiście zostanie premierem.');
+      // Z — 1.58 (the user's answer A to part 7 of 4 XII 2026): the prime minister resigns at once and the formation of a cabinet opens, in
+      // which PPS can name Piłsudski; the partners must agree, otherwise the crisis goes on as after any fall.
+      const pm = S.cabinet.pm_name;
+      government.cabinetFalls(Q, 'pils_premier');
+      Q.pl_pils_result = L('Piłsudski accepts the premiership on the programme of a legal cabinet. Prime minister ' + pm + ' resigns, and on the card of ' +
+        'the formation of the cabinet we can name Piłsudski prime minister, without a second action, if our partners agree. The army calms down when he is appointed.',
+        'Piłsudski przyjmuje premierostwo na programie legalnego rządu. Premier ' + pm + ' podaje się do dymisji, a na karcie tworzenia rządu możemy ' +
+        'wskazać Piłsudskiego na premiera, bez drugiej decyzji w tym miesiącu, jeśli zgodzą się nasi partnerzy. Wojsko uspokoi się, gdy zostanie premierem.');
     }
     party.writeMirrors(Q);
     return agreement;
@@ -541,6 +561,12 @@
     const a = pilsAgreement(S);
     if (!a || a.status !== 'active' || a.execution_started_at === null || t < a.execution_started_at || a.open_breach) return false;
     if (a.variant === 'pils_premier') return !!S.cabinet && S.cabinet.pm === 'pilsudski' && S.cabinet.status === 'active';
+    // Z — 1.58 (the user's answer A to part 4 of 4 XII 2026): on the path C an agreement holds the ultimatum off only until its first review
+    // in chapter II, six months after the chapter or the agreement starts; its renewals no longer call the preparations off.
+    if (shadowPath(S)) {
+      const from = typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : (S.chapter_two.entered_at || 0);
+      if (t >= Math.max(a.execution_started_at, from) + REVIEW_MONTHS) return false;
+    }
     return t < a.review_at;
   }
 
@@ -3393,6 +3419,7 @@
       (c.camp ? L(' The followers of Piłsudski put forward ' + c.camp.name + '.', ' Zwolennicy Piłsudskiego wysuwają ' + c.camp.name.replace('Ignacy Mościcki', 'Ignacego Mościckiego') + '.') : '');
     return legalRecord(S).president_1929 || null;
   }
+  const CENTRE_TO_DASZYNSKI = 70;
   function legalPresidentProfile(Q, nominate) {
     const S = Q.S, c = legalPresidentCandidates(Q), R = c.right.id, C = c.centre.id, O = c.ours.id;
     const ourOn = nominate === true, K = c.camp ? c.camp.id : null;
@@ -3402,7 +3429,10 @@
     const institutions = globalThis.PolishInstitutions;
     const candidates = [c.right, c.centre].concat(ourOn ? [c.ours] : [], c.camp ? [c.camp] : []).map(p => ({id: p.id, name: p.name, party: p.party}));
     const standing = list => list.filter(id => candidates.some(p => p.id === id)); // a club prefers only those who stand
-    const preferences = {zln: [R, C], pschd: [R, C], psl_piast: [C, rel('psl_piast') >= 55 ? O : R], npr: [C, R], other: [C, R],
+    // Z — 1.58 (the user's answer to 3: between leaving the arithmetic and a real chance for Daszyński, who keeps a smaller chance than the
+    // President in office): PSL Piast and NPR give him their second votes only when PPS has good relations with both (70; P).
+    const centreToUs = rel('psl_piast') >= CENTRE_TO_DASZYNSKI && rel('npr') >= CENTRE_TO_DASZYNSKI;
+    const preferences = {zln: [R, C], pschd: [R, C], psl_piast: [C, centreToUs ? O : R], npr: [C, centreToUs ? O : R], other: [C, R],
       psl_wyzwolenie: left, jewish_rep: minorities, other_minorities_rep: minorities, minorities_bloc: minorities, kpp: [], pps_dfr: K ? [K, C] : [C],
       pps: ourOn ? [O, C] : nominate === 'camp' && K ? [K, C] : [C], bbwr: K ? [K, C] : [C]};
     for (const club of Object.keys(preferences)) preferences[club] = standing(preferences[club]);
@@ -3655,7 +3685,7 @@
   const SHADOW_PRESSURE = 55;
   // 2A: chaotic governments — every fall of a cabinet on the path C strengthens Piłsudski (+5 to the pressure, P). 7A: after a settlement that
   // changed the cabinet no cabinet of the right is formed for six months (PolishGovernment.rightBarred).
-  const SHADOW_FALL = 5, SHADOW_RIGHT_BAR = 6;
+  const SHADOW_FALL = 5, SHADOW_RIGHT_BAR = 6, SHADOW_DRIFT = 1;
   function shadowTrigger(S, now) {
     if (!shadowPath(S) || S.chapter.status !== 'active' || typeof S.chapter_two.started_at !== 'number' || now >= SHADOW_COUP_LAST) return null;
     if (rightCoalition(S)) return 'right_coalition';
@@ -3711,10 +3741,12 @@
     const S = Q.S, record = S.chapter_two, sh = record.shadow, next = S.parliament.next_election;
     if (!sh || S.chapter.status !== 'active') return;
     for (const r of S.history.reasons) {
-      if (r.kind !== 'cabinet_fell' || r.reason === 'coup_settlement' || r.t < record.started_at || sh.falls.indexOf(r.cabinet_id) >= 0) continue;
+      if (r.kind !== 'cabinet_fell' || r.reason === 'coup_settlement' || r.reason === 'pils_premier' || r.t < record.started_at || sh.falls.indexOf(r.cabinet_id) >= 0) continue;
       sh.falls.push(r.cabinet_id);
       politics.applyImpulse(Q, 'shadow_fall:' + r.cabinet_id, SHADOW_FALL, 'cabinet_fall');
     }
+    // Z — 1.58 (answer A to part 4): without a cabinet of the right the pressure still grows slowly, one point a month (P).
+    if (!rightCoalition(S) && !(S.cabinet && S.cabinet.pm === 'pilsudski')) politics.applyImpulse(Q, 'shadow_drift:t' + t, SHADOW_DRIFT, 'shadow_drift');
     if (!bbwrFounded(Q) && next && t + 1 >= next.time - 2 && foundBBWR(Q, {name: 'ZNR', scale: SHADOW_CAMP})) {
       notice(S, t + 1, 'The followers of Piłsudski found the Union for the Repair of the Republic and put up their own list for the Sejm.',
         'Zwolennicy Piłsudskiego zakładają Związek Naprawy Rzeczypospolitej i wystawiają własną listę do Sejmu.');
@@ -3803,8 +3835,12 @@
     const path = C.outcome === 'pils_victory' ? 'S' : 'L';
     shadowSwitch(Q, path, 'coup');
     record.coup_id = C.attempt_id;
-    if (path === 'S') afterPilsVictory(Q, record);
-    else {
+    // Z — 1.58: the cabinet of Bartel after a second coup is the camp's cabinet, as after the first (chapterTwoStart); without the mark
+    // the formation after the election of 1928 replaced it with a cabinet of the Sejm and the events of the camp did not come.
+    if (path === 'S') {
+      afterPilsVictory(Q, record);
+      if (S.cabinet) S.cabinet.sanacja = true;
+    } else {
       record.pilsudski = 'house_arrest';
       afterLegalVictory(Q, record);
     }
@@ -4875,6 +4911,12 @@
     Q.pl_pils_result = '';
   }
 
+  // Z — 1.58: the card „Piłsudski premierem” (premierCardAvailable).
+  function premierView(Q) {
+    Q.pl_pils_premier_why = concessionStatus(Q, 'pils_premier').reason;
+    Q.pl_pils_result = '';
+  }
+
   // The candidate of 16.7 in the formation of 8.8: an agreed, not yet executed premiership (read by the government
   // module from S.agreements, so the formation needs no new dependency).
   function premierAwaiting(S) {
@@ -5101,6 +5143,8 @@
     chapterTwoComparison: chapterTwoComparison,
     controlSteps: controlSteps,
     coupDeterred: coupDeterred,
+    premierCardAvailable: premierCardAvailable, premierView: premierView,
+    legalPresidentProfile: legalPresidentProfile,
     railStrong: railStrong,
     militiaStrong: militiaStrong,
     workersGuard: workersGuard,

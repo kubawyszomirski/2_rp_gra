@@ -19,7 +19,7 @@ The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the le
 
 @left
 title: Propose an agreement of the left
-subtitle: With PSL Wyzwolenie and NPR: a clear programme; each needs a relation of at least 55. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
+subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme; each needs a relation of at least 55. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
 choose-if: {! return PolishSecurity.centrolewAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
@@ -29,7 +29,7 @@ go-to: result
 
 @broad
 title: Propose a broad agreement with the centre
-subtitle: Also with PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
+subtitle: Cost: 0 resources. Also with PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
 choose-if: {! return PolishSecurity.centrolewAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!

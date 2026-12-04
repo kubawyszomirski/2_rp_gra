@@ -17,7 +17,7 @@ The cabinet has brought an amendment of the constitution: the President could di
 
 @whole
 title: Vote for the whole amendment
-subtitle: The Piłsudczycy are pleased (−3), but the dissent of the Centre and the Left rises (+4, +5).
+subtitle: Cost: 0 resources. The Piłsudczycy are pleased (−3), but the dissent of the Centre and the Left rises (+4, +5).
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'whole');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @dissolution
 title: Vote only for the dissolution of the Sejm
-subtitle: For the power of the President to dissolve the Sejm, against the decrees; the Piłsudczycy are a little displeased (+2).
+subtitle: Cost: 0 resources. For the power of the President to dissolve the Sejm, against the decrees; the Piłsudczycy are a little displeased (+2).
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'dissolution');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @reject
 title: Vote against the amendment
-subtitle: The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises (+6).
+subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises (+6).
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'reject');
 !}

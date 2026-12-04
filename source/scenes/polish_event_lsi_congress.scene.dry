@@ -17,7 +17,7 @@ At the congress of the Labour and Socialist International the socialists of othe
 
 @dictatorship
 title: Call it a dictatorship, not fascism
-subtitle: A careful answer; the Centre is pleased (−1) and the relation with Piłsudski worsens a little (−1).
+subtitle: Cost: 0 resources. A careful answer; the Centre is pleased (−1) and the relation with Piłsudski worsens a little (−1).
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'dictatorship');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @fascism
 title: Call it fascism
-subtitle: The Left is pleased (−4), but the relation with Piłsudski worsens (−8) and the Piłsudczycy are displeased (+6).
+subtitle: Cost: 0 resources. The Left is pleased (−4), but the relation with Piłsudski worsens (−8) and the Piłsudczycy are displeased (+6).
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'fascism');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @defend
 title: Defend the cabinet against the charges
-subtitle: The relation with Piłsudski improves (+5), but the dissent of the Centre and the Left rises (+4, +5).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5), but the dissent of the Centre and the Left rises (+4, +5).
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'defend');
 !}

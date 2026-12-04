@@ -7,11 +7,11 @@
   "= The result contested": "= Wynik zakwestionowany",
   "BBWR has lost the election heavily, and the camp of Piłsudski claims that the vote was falsified in a part of the country. It demands that the election be annulled and repeated there.": "BBWR przegrał wybory wysoko, a obóz Piłsudskiego twierdzi, że w części kraju głosowanie zostało sfałszowane. Żąda unieważnienia wyborów i powtórzenia ich tam.",
   "title: Defend the result": "title: Broń wyniku wyborów",
-  "subtitle: The authority of the Sejm grows, but the relation with Piłsudski worsens (−6); the result stands only if democracy is strong enough.": "subtitle: Autorytet Sejmu rośnie, ale relacja z Piłsudskim spada (−6); wynik się utrzyma tylko przy dość silnej demokracji.",
+  "subtitle: Cost: 0 resources. The authority of the Sejm grows, but the relation with Piłsudski worsens (−6); the result stands only if democracy is strong enough.": "subtitle: Koszt: 0 jednostek środków. Autorytet Sejmu rośnie, ale relacja z Piłsudskim spada (−6); wynik się utrzyma tylko przy dość silnej demokracji.",
   "title: Agree to repeat the vote": "title: Zgódź się na powtórzenie głosowania",
-  "subtitle: The relation with Piłsudski improves (+4), but BBWR wins the repeated vote and the dissent of the Centre and the Left rises (+5).": "subtitle: Relacja z Piłsudskim rośnie (+4), ale BBWR wygrywa powtórzone głosowanie, a sprzeciw Centrum i Lewicy rośnie (+5).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4), but BBWR wins the repeated vote and the dissent of the Centre and the Left rises (+5).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+4), ale BBWR wygrywa powtórzone głosowanie, a sprzeciw Centrum i Lewicy rośnie (+5).",
   "title: Mediate between the sides": "title: Pośrednicz między stronami",
-  "subtitle: If Piłsudski needs our votes, he accepts the result; otherwise the vote is repeated in a few districts.": "subtitle: Jeśli Piłsudski potrzebuje naszych głosów, przyjmie wynik; jeśli nie, głosowanie zostanie powtórzone w kilku okręgach.",
+  "subtitle: Cost: 0 resources. If Piłsudski needs our votes, he accepts the result; otherwise the vote is repeated in a few districts.": "subtitle: Koszt: 0 jednostek środków. Jeśli Piłsudski potrzebuje naszych głosów, przyjmie wynik; jeśli nie, głosowanie zostanie powtórzone w kilku okręgach.",
   "[+ pl_c2_x_result +]": "[+ pl_c2_x_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

@@ -18,7 +18,7 @@ The press reveals that the officials of a ministry gave state contracts to the f
 
 @tribunal
 title: Demand the Tribunal of State
-subtitle: If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).
+subtitle: Cost: 0 resources. If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).
 on-arrival: {!
 PolishSecurity.inquiryChoose(Q, 'tribunal');
 !}
@@ -26,7 +26,7 @@ go-to: result
 
 @committee
 title: Demand a committee of the Sejm
-subtitle: A calmer way: a party used to the work of the Sejm can force the minister to resign through the committee. The Left is a little pleased (−1).
+subtitle: Cost: 0 resources. A calmer way: a party used to the work of the Sejm can force the minister to resign through the committee. The Left is a little pleased (−1).
 on-arrival: {!
 PolishSecurity.inquiryChoose(Q, 'committee');
 !}
@@ -34,7 +34,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: The parties of the cabinet lose nothing, but the Left is displeased (+2).
+subtitle: Cost: 0 resources. The parties of the cabinet lose nothing, but the Left is displeased (+2).
 on-arrival: {!
 PolishSecurity.inquiryChoose(Q, 'silent');
 !}

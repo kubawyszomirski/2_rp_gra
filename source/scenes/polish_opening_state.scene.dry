@@ -374,6 +374,10 @@ try {
 Q.pl_bbwr = Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 ? 1 : 0;
 // Z — 1.56: on the path C the party of the camp is the ZNR (PolishSecurity.foundBBWR); the tabs and the Library use its name.
 if (typeof PolishSecurity !== 'undefined' && PolishSecurity.writeCampMirrors) PolishSecurity.writeCampMirrors(Q);
+// Z — 1.58: the Library names the parties that come after the chapter being played.
+Q.pl_later_chapter = S && typeof PolishRules !== 'undefined' && PolishRules.chapterNumber(S) > 1 ? 1 : 0;
+// Z — 1.58: the card „Poparcie dla rządu” for a PPS in opposition answering the opposition's motion (its subtitle in the hand).
+Q.pl_opp_motion = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.outsiderMotionOpen && PolishGovernment.outsiderMotionOpen(Q) ? 1 : 0;
 Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
 if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
 Q.pl_route = typeof PolishInstitutions === 'undefined' ? 'incompatible' : PolishInstitutions.route(Q);

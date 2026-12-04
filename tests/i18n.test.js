@@ -48,7 +48,7 @@ const COMPLETE = ['scenes/root.scene.dry', 'scenes/main.scene.dry', 'scenes/stat
   'scenes/polish_legislative_initiative.scene.dry', 'scenes/polish_legislative_initiative_state.scene.dry', 'scenes/polish_initiative_vote.scene.dry',
   // Z — 1.45: the cards of the bills.
   ...['unemployment', 'labor_inspection', 'progressive_tax', 'public_works', 'workers_housing', 'tenants', 'old_age', 'army_oversight', 'secular_school',
-    'autonomy', 'land_reform'].map(id => 'scenes/polish_bill_' + id + '.scene.dry'), 'scenes/polish_constitution_vote.scene.dry',
+    'autonomy', 'land_reform', 'abortion'].map(id => 'scenes/polish_bill_' + id + '.scene.dry'), 'scenes/polish_constitution_vote.scene.dry',
   'scenes/polish_parliament_army_oversight.scene.dry', 'scenes/polish_event_stabilization.scene.dry', 'scenes/polish_event_credit_crisis.scene.dry',
   'scenes/polish_event_austerity_1926.scene.dry',
   // Part 5: politics, security, the coup, the chapter report and the headings of the Credits (their lists stay original, 7A).

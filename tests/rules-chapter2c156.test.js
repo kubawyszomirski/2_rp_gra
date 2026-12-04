@@ -41,6 +41,12 @@ function play(engine, strategy, prefer, until, at) {
     for (let steps = 0; steps < 6000; steps++) {
       const sid = engine.state.sceneId;
       if ((until && until(Q)) || (Q.S.chapter.number === 2 && Q.S.chapter.status === 'ended')) break;
+      // Z — 1.58 (answer A to part 4): the ultimatum comes on the path C without a coup too, by X 1927; a player who wants the election of 1928
+      // mediates, and here the mediation succeeds, so the camp waits for the election.
+      if (sid === 'polish_event_shadow_ultimatum' && prefer.includes('mediate')) {
+        Q.S.rng.rolls['shadow_mediation:' + Q.S.politics.due.polish_event_shadow_ultimatum] = 0;
+        Q.S.party_orgs.cash = Math.max(Q.S.party_orgs.cash, 1);
+      }
       if (at && !seen[sid + '|' + Q.time]) {
         seen[sid + '|' + Q.time] = true;
         if (at(engine, sid)) continue;
@@ -79,7 +85,7 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
   assert.equal(S.chapter_two.path, 'C');
   assert.equal(S.chapter_two.variant, 'no_coup');
   let list = null, amnesty = null;
-  const met = play(engine, 'N_C', ['alone', 'l_legality', 'joint', 'yes_prisoners'], q => q.time >= T(1928, 8), (e, sid) => {
+  const met = play(engine, 'N_C', ['alone', 'l_legality', 'mediate', 'joint', 'yes_prisoners'], q => q.time >= T(1928, 8), (e, sid) => {
     if (sid === 'polish_list_agreement') list = { ids: choices(e).map(c => c.id), znr: choices(e).find(c => c.id.endsWith('.znr_joint')) };
     if (sid === 'polish_event_legal_amnesty') amnesty = choices(e).map(c => c.id);
     return false;
@@ -103,7 +109,8 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
   assert.equal(S.chapter_two.pilsudski, 'shadow');
   assert.equal(S.chapter_two.shadow.end.via, 'election');
   assert.equal(S.chapter_two.path_started_at, T(1928, 2));
-  assert.equal(S.coup.pressure, 0);
+  // The pressure is reset when the path L starts (1.58: a later month without a cabinet adds to it again, without a coup on the path L).
+  assert.equal(S.coup.history.find(h => h.t === T(1928, 2)).pressure, 0);
   assert.ok(S.history.cabinets.some(c => c.end_reason === 'post_election' && c.ended_at === T(1928, 2)), 'the Sejm forms a cabinet after the election');
   assert.deepEqual(when(met, 'polish_event_legal_reckoning'), []);
   // The amnesty of June 1928 concerns only the political prisoners.
@@ -119,7 +126,7 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
 test('Ścieżka C, ZNR z największym klubem 1.56: prezydent powierza rząd Piłsudskiemu, gra przechodzi na S bez sporu o wynik i bez afery nadużyć, a w 1929 staje kandydat Piłsudskiego', () => {
   const engine = chapterTwo('N_C', 7), Q = engine.state.qualities, S = Q.S;
   let boosted = false, government = '', speaker = '', president = null, cabinet = null;
-  const met = play(engine, 'N_C', ['alone', 'l_legality', 'support', 'joint', 'camp'], q => q.time >= T(1930, 2), (e, sid) => {
+  const met = play(engine, 'N_C', ['alone', 'l_legality', 'mediate', 'support', 'joint', 'camp'], q => q.time >= T(1930, 2), (e, sid) => {
     if (!boosted && PolishSecurity.bbwrFounded(Q)) { boosted = true; strongCamp(e); }
     if (sid === 'polish_chapter_two_government') { government = page(e); cabinet = JSON.parse(JSON.stringify(Q.S.cabinet)); }
     if (sid === 'polish_speaker_election.choice_c2') speaker = page(e);
@@ -207,7 +214,7 @@ test('Ultimatum 1.56: PPS w rządzie albo popierająca go — ustąpienie oddaje
 test('Lista ze ZNR 1.56: przy dobrych stosunkach z Piłsudskim lista jest możliwa; samodzielny start budzi żądanie Piłsudczyków, póki listy są otwarte', () => {
   const engine = chapterTwo('N_C', 7), Q = engine.state.qualities, S = Q.S;
   let done = false;
-  play(engine, 'N_C', ['alone', 'l_legality'], () => done, (e, sid) => {
+  play(engine, 'N_C', ['alone', 'l_legality', 'mediate'], () => done, (e, sid) => {
     if (sid !== 'polish_list_agreement') return false;
     S.actors.relations.pilsudski = 75;
     e.goToScene('polish_list_agreement');

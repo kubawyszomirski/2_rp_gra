@@ -7,11 +7,11 @@
   "= The Congress of the International": "= Kongres Międzynarodówki",
   "At the congress of the Labour and Socialist International the socialists of other countries ask whether the rule of Piłsudski is already fascism. The delegates of PPS must answer.": "Na kongresie Socjalistycznej Międzynarodówki Robotniczej socjaliści z innych krajów pytają, czy rządy Piłsudskiego to już faszyzm. Delegaci PPS muszą odpowiedzieć.",
   "title: Call it a dictatorship, not fascism": "title: Nazwij je dyktaturą, ale nie faszyzmem",
-  "subtitle: A careful answer; the Centre is pleased (−1) and the relation with Piłsudski worsens a little (−1).": "subtitle: Ostrożna odpowiedź; Centrum jest zadowolone (−1), a relacja z Piłsudskim trochę spada (−1).",
+  "subtitle: Cost: 0 resources. A careful answer; the Centre is pleased (−1) and the relation with Piłsudski worsens a little (−1).": "subtitle: Koszt: 0 jednostek środków. Ostrożna odpowiedź; Centrum jest zadowolone (−1), a relacja z Piłsudskim trochę spada (−1).",
   "title: Call it fascism": "title: Nazwij je faszyzmem",
-  "subtitle: The Left is pleased (−4), but the relation with Piłsudski worsens (−8) and the Piłsudczycy are displeased (+6).": "subtitle: Lewica jest zadowolona (−4), ale relacja z Piłsudskim spada (−8), a piłsudczycy są niezadowoleni (+6).",
+  "subtitle: Cost: 0 resources. The Left is pleased (−4), but the relation with Piłsudski worsens (−8) and the Piłsudczycy are displeased (+6).": "subtitle: Koszt: 0 jednostek środków. Lewica jest zadowolona (−4), ale relacja z Piłsudskim spada (−8), a piłsudczycy są niezadowoleni (+6).",
   "title: Defend the cabinet against the charges": "title: Broń rządu przed zarzutami",
-  "subtitle: The relation with Piłsudski improves (+5), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Relacja z Piłsudskim rośnie (+5), ale sprzeciw Centrum i Lewicy rośnie (+4, +5).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+5), ale sprzeciw Centrum i Lewicy rośnie (+4, +5).",
   "[+ pl_c2_i_result +]": "[+ pl_c2_i_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

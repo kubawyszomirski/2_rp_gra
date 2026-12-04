@@ -341,7 +341,10 @@
       if (power.member) parts.push(L('in the cabinet: ' + months(power.member), 'w rządzie: ' + months(power.member)) +
         (power.portfolio_names.length ? L(' (portfolios: ', ' (resorty: ') + power.portfolio_names.join(', ') + ')' : ''));
       if (power.support) parts.push(L('support of cabinets from outside: ' + months(power.support), 'tolerowanie rządów z zewnątrz: ' + months(power.support)));
-      Q.pl_record_power = (parts.length ? parts.join(L('; ', '; ')) : L('PPS has had no ministers yet', 'PPS nie miała jeszcze ministrów')) +
+      // Z — 1.58: in a later chapter the record counts only that chapter (government.powerRecord).
+      const later = rules.chapterNumber(S) > 1;
+      Q.pl_record_power = (parts.length ? parts.join(L('; ', '; ')) : later ? L('PPS has had no ministers in this chapter', 'w tym rozdziale PPS nie miała ministrów') :
+        L('PPS has had no ministers yet', 'PPS nie miała jeszcze ministrów')) +
         (power.premier ? L('; PPS gave the cabinet its premier.', '; PPS dała rządowi premiera.') : L('; no premier of PPS.', '; premiera z PPS nie było.'));
       Q.pl_record_power = Q.pl_record_power.charAt(0).toUpperCase() + Q.pl_record_power.slice(1);
       Q.pl_verdict_power = power.premier ? L('a premier of PPS', 'premier z PPS') : power.member ? L('PPS governed', 'PPS współrządziła') :

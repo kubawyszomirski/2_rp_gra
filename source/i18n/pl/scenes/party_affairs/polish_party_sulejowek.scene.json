@@ -7,12 +7,12 @@
   "= Piłsudski in Sulejówek": "= Piłsudski w Sulejówku",
   "[+ pl_c2_sj_intro +] The Piłsudczycy in the party want PPS to call for an amnesty, while the parties of the right demand a trial.": "[+ pl_c2_sj_intro +] Piłsudczycy w partii chcą, by PPS wezwała do amnestii, a partie prawicy domagają się procesu.",
   "title: Call for an amnesty": "title: Wezwij do amnestii",
-  "subtitle: The Piłsudczycy are pleased (−5) and the relation with Piłsudski improves (+6). The National Democrats (−3), the Christian Democrats and PSL Piast (−2) take it badly, and the Centre and the Left are displeased (+2).": "subtitle: Piłsudczycy są zadowoleni (−5), a relacja z Piłsudskim rośnie (+6). Endecja (−3), chadecja i PSL „Piast” (−2) przyjmują to źle, a Centrum i Lewica są niezadowolone (+2).",
+  "subtitle: Cost: 0 resources. The Piłsudczycy are pleased (−5) and the relation with Piłsudski improves (+6). The National Democrats (−3), the Christian Democrats and PSL Piast (−2) take it badly, and the Centre and the Left are displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Piłsudczycy są zadowoleni (−5), a relacja z Piłsudskim rośnie (+6). Endecja (−3), chadecja i PSL „Piast” (−2) przyjmują to źle, a Centrum i Lewica są niezadowolone (+2).",
   "unavailable-subtitle: [+ pl_c2_sj_why +]": "unavailable-subtitle: [+ pl_c2_sj_why +]",
   "title: Demand a trial": "title: Zażądaj procesu",
-  "subtitle: The right and the centre welcome it (+2), but the relation with Piłsudski falls sharply (−8) and the dissent of the Piłsudczycy rises (+10).": "subtitle: Prawica i centrum przyjmują to dobrze (+2), ale relacja z Piłsudskim mocno spada (−8), a sprzeciw Piłsudczyków rośnie (+10).",
+  "subtitle: Cost: 0 resources. The right and the centre welcome it (+2), but the relation with Piłsudski falls sharply (−8) and the dissent of the Piłsudczycy rises (+10).": "subtitle: Koszt: 0 jednostek środków. Prawica i centrum przyjmują to dobrze (+2), ale relacja z Piłsudskim mocno spada (−8), a sprzeciw Piłsudczyków rośnie (+10).",
   "title: Keep silent": "title: Zachowaj milczenie",
-  "subtitle: PPS keeps away from the matter; the Piłsudczycy are displeased (+4).": "subtitle: PPS trzyma się z dala od tej sprawy; Piłsudczycy są niezadowoleni (+4).",
+  "subtitle: Cost: 0 resources. PPS keeps away from the matter; the Piłsudczycy are displeased (+4).": "subtitle: Koszt: 0 jednostek środków. PPS trzyma się z dala od tej sprawy; Piłsudczycy są niezadowoleni (+4).",
   "[+ pl_c2_sj_result +]": "[+ pl_c2_sj_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

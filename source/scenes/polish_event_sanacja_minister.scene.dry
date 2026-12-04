@@ -18,7 +18,7 @@ PolishSecurity.sanacjaMinisterView(Q);
 
 @agree
 title: Let him enter the cabinet
-subtitle: The relation with Piłsudski improves (+5) and the Piłsudczycy are pleased (−5), but the dissent of the Centre and the Left rises (+4, +5).
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5) and the Piłsudczycy are pleased (−5), but the dissent of the Centre and the Left rises (+4, +5).
 on-arrival: {!
 PolishSecurity.sanacjaMinisterChoose(Q, 'agree');
 !}
@@ -26,7 +26,7 @@ go-to: result
 
 @suspend
 title: Suspend him as a member of the party
-subtitle: The relation with Piłsudski worsens a little (−2) and the Piłsudczycy are displeased (+4).
+subtitle: Cost: 0 resources. The relation with Piłsudski worsens a little (−2) and the Piłsudczycy are displeased (+4).
 on-arrival: {!
 PolishSecurity.sanacjaMinisterChoose(Q, 'suspend');
 !}
@@ -34,7 +34,7 @@ go-to: result
 
 @expel
 title: Expel him from the party
-subtitle: The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises sharply (+10).
+subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises sharply (+10).
 on-arrival: {!
 PolishSecurity.sanacjaMinisterChoose(Q, 'expel');
 !}

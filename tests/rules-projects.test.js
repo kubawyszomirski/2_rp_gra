@@ -130,7 +130,9 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   assert.equal(open(Q, 'unemployment'), true, 'unemployment above 5%');
   assert.equal(proj.billDeadline(Q, 'unemployment'), Q.time + 2, 'the card lies three months');
   for (const id of ['old_age', 'tenants', 'secular_school', 'autonomy', 'land_reform', 'army_oversight', 'public_works', 'workers_housing']) assert.equal(open(Q, id), false, id + ' waits for its moment');
-  assert.equal(proj.BILL_CARDS.abortion, undefined, 'the termination of pregnancy has no card in chapter I (U3B)');
+  // 1.58: the termination of pregnancy has a card, but it does not come in chapter I (U3B; tests/rules-chapter2-158.test.js).
+  assert.equal(proj.BILL_CARDS.abortion, 'polish_bill_abortion');
+  assert.equal(open(Q, 'abortion'), false, 'the termination of pregnancy waits');
   proj.billFile(Q, 'unemployment', 'file');
   fix(Q, 0.99, 0);
   assert.equal(Q.month_actions, 1, 'taking a law up costs this month’s action');

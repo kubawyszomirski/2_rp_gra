@@ -74,7 +74,7 @@ function play(engine, prefer, until) {
 }
 const at = (met, id) => met.filter(m => m[1] === id).map(m => m[0]);
 
-test('Ścieżka L 1.55, PPS poza rządem: amnestia, trzy ustawy prawicy, afera, wybór prezydenta, cięcie zasiłku, pacyfikacja i koniec rozdziału II 1 I 1931', () => {
+test('Ścieżka L 1.55/1.58, PPS poza rządem: amnestia, trzy ustawy prawicy, afera, wybór prezydenta, cięcie zasiłku; upadek Skrzyńskiego (1.58) i przedterminowe wybory jesienią 1930', () => {
   const engine = legalCoup('leave', 'defend_legal', ['rail']);
   const Q = engine.state.qualities, S = Q.S;
   const met = play(engine, ['crisis_opposition', 'var_opposition', 'against', 'rataj_l', 'own', 'yes', 'sejm', 'tribunal', 'nominate', 'unions', 'condemn']);
@@ -87,7 +87,8 @@ test('Ścieżka L 1.55, PPS poza rządem: amnestia, trzy ustawy prawicy, afera, 
   assert.deepEqual(at(met, 'polish_event_legal_president'), ['1929-12']);
   assert.deepEqual(at(met, 'polish_event_legal_settlers'), ['1930-03']);
   assert.deepEqual(at(met, 'polish_event_legal_benefit_cut'), ['1930-04']);
-  assert.deepEqual(at(met, 'polish_event_legal_pacification'), ['1930-10']);
+  // 1.58 (2A): the election of the autumn after the dissolution comes before the pacification (no pacification while an election is under way).
+  assert.deepEqual(at(met, 'polish_event_legal_pacification'), []);
   assert.deepEqual(at(met, 'polish_gov_budget_cuts'), [], 'the cuts card belongs to a PPS in the cabinet');
   // 3A: the broad amnesty frees Piłsudski; four months later he speaks against the Sejm.
   assert.equal(S.chapter_two.events.amnesty.passes, true);
@@ -105,9 +106,16 @@ test('Ścieżka L 1.55, PPS poza rządem: amnestia, trzy ustawy prawicy, afera, 
   const president = S.chapter_two.legal.president_1929;
   assert.equal(president.status, 'elected');
   assert.equal(Q.polish_presidency.current.holder_name, president.winner_name);
-  // 9A: no long crisis of the cabinets, so chapter II ends on 1 I 1931 without an election, with the balance of the path L.
-  assert.deepEqual([S.chapter.status, S.chapter.reason, S.chapter_two.dissolution], ['ended', 'end_of_1930', undefined]);
-  assert.match(PolishSecurity.chapterTwoRepublicVerdict(Q), /kept its parliamentary rule/);
+  // 1.58 (2A): the minority cabinet of Skrzyński, without ZLN and the ZNR, falls in IX 1929 to the competing offer of Piast and the right
+  // (a chance every six months; in this course the third), and Witos forms the cabinet of Chjeno-Piast.
+  const fallen = S.history.cabinets.filter(c => c.end_reason === 'fall' && c.ended_at >= T(1928, 1));
+  assert.deepEqual(fallen.map(c => [c.pm_name, H.ym(c.ended_at)]), [['Aleksander Skrzyński', '1929-09']]);
+  assert.deepEqual([S.cabinet.pm_name, S.cabinet.configuration_id], ['Wincenty Witos', 'chjeno_piast']);
+  // 9A: one fall and the tension of the bills of the right forced through the Sejm are a long crisis of the cabinets: the Sejm is dissolved
+  // in VIII 1930 with the consent of the Senate, and chapter II ends with the election of the autumn and the balance of the path L.
+  assert.deepEqual([S.chapter.status, S.chapter.reason], ['ended', 'chapter_two_election']);
+  assert.deepEqual([S.chapter_two.dissolution.dissolved_at, S.chapter_two.dissolution.falls, S.chapter_two.dissolution.basis], ['1930-08-01', 1, 'senate_consent_art26']);
+  assert.match(PolishSecurity.chapterTwoRepublicVerdict(Q), /kept its parliamentary rule, but the Sejm was dissolved/);
   const compare = PolishSecurity.chapterTwoComparison(Q);
   assert.match(compare, /Piłsudski is free after the amnesty/);
   assert.match(compare, /In 1929 the National Assembly elected/);

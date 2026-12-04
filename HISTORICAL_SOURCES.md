@@ -1,5 +1,14 @@
 # Historical Source Register
 
+## PL-CHAPTER2-TUNING-1.58 — the tuning of chapter II with the cards of chapter I
+
+- **Authority:** the user’s decisions 1A, 2A, 3, 4A and 7 of 4 December 2026 (chapter II reuses the cards and the mechanics of chapter I; each bill once in a chapter; one or two new bills for the story; „Piłsudski premierem” as a card of the whole cabinet).
+- **Sources (accessed 4 December 2026):** for the termination of pregnancy, the penal code of 11 VII 1932 (Dz.U. 1932 nr 60 poz. 571, already in PL-LEGISLATIVE-INITIATIVE-1922-1926); an article in *Czasopismo Prawno-Historyczne* (https://pressto.amu.edu.pl/index.php/cph/article/download/34684/30060/73740) and an article in *Studia Iuridica Toruniensia* (https://apcz.umk.pl/SIT/article/download/35760/30063) on the debate before the code, read through search summaries, not in full; for the competing offer, PL-STAGE8-NORMAL-SCENARIO-2026-10-04 (Chjeno-Piast of 1923).
+- **Historical fact (medium, secondary):** Tadeusz Boy-Żeleński published his feuilletons against the punishment of the termination of pregnancy as the collection *Piekło kobiet* in 1930, before the penal code of 1932, and attacked the work of the Codification Commission on it; the code of 1932 allowed a termination by a doctor for the woman’s health or after a crime (art. 233). Piłsudski was prime minister only after the coup of May 1926 (X 1926–VI 1928 and VIII–XII 1930).
+- **Gameplay simplification (P):** the card of the termination of pregnancy comes in a later chapter from January 1930 (the year of *Piekło kobiet*); the bills of a date come about every six months and the bills of the economy from 1929, the year of the crisis; on the path L after the election of 1928 Piast and the right may present the competing offer of 1923 again every six months with a chance of one in five, only against a cabinet without the ministers of PPS and Piast; PSL Piast and NPR give their second votes in the election of the President in 1929 to Daszyński only at relations of 70 with both; all are game values.
+- **Alternate-history outcome:** a bill of PPS on the termination of pregnancy in the Sejm in 1930; a minority cabinet of Skrzyński after 1928 brought down by Piast and the right; a premiership of Piłsudski agreed with PPS before May 1926 or on the path C.
+- **Unresolved:** whether the club of PPS moved a bill on the termination of pregnancy before 1932, and how its deputies voted on the work of the Codification Commission — TBD — historical research required.
+
 ## PL-PROFILES-SCALES-1.57 — the characteristics as five scales with two ends
 
 - **Authority:** the user’s decisions 1A–8A of 4 December 2026, the user’s note that the party of the towns should draw the intelligentsia, and the name „Wielonarodowość” (technical reference 1.57, section 23.130).

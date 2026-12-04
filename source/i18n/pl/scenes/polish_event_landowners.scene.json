@@ -7,11 +7,11 @@
   "= Piłsudski with the Landowners": "= Piłsudski u ziemian",
   "Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the conservative landowners; the camp of the government seeks their support. Among the socialists and the peasant parties it causes alarm.": "Piłsudski odwiedził zamek Radziwiłłów w Nieświeżu i spotkał się z konserwatywnymi ziemianami; obóz rządowy szuka ich poparcia. Wśród socjalistów i ludowców budzi to niepokój.",
   "title: Condemn the alliance with the landowners": "title: Potęp sojusz z ziemiaństwem",
-  "subtitle: The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).": "subtitle: Lewica jest zadowolona (−3), ale relacja z Piłsudskim spada (−3), a piłsudczycy są niezadowoleni (+4).",
+  "subtitle: Cost: 0 resources. The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Lewica jest zadowolona (−3), ale relacja z Piłsudskim spada (−3), a piłsudczycy są niezadowoleni (+4).",
   "title: Say nothing": "title: Przemilcz spotkanie",
-  "subtitle: The Left is a little displeased (+2).": "subtitle: Lewica jest trochę niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. The Left is a little displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Lewica jest trochę niezadowolona (+2).",
   "title: Call it a matter of the state": "title: Uznaj to za sprawę państwa",
-  "subtitle: The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).": "subtitle: Relacja z Piłsudskim rośnie (+2), ale sprzeciw Lewicy rośnie (+4).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+2), ale sprzeciw Lewicy rośnie (+4).",
   "[+ pl_c2_l_result +]": "[+ pl_c2_l_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

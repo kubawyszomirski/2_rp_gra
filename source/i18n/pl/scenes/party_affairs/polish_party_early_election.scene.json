@@ -7,7 +7,7 @@
   "= An early election": "= Wcześniejsze wybory",
   "The Sejm elected in 1922 sits until the end of its term, and the camp of Piłsudski is in no hurry to face the voters. A strong PPS can press it to call the election earlier, while the camp is still weak.": "Sejm wybrany w 1922 roku zasiada do końca kadencji, a obóz Piłsudskiego nie spieszy się do wyborów. Silna PPS może naciskać, by rozpisał je wcześniej, póki obóz jest jeszcze słaby.",
   "title: Press for an early election": "title: Naciskaj na wcześniejsze wybory",
-  "subtitle: If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).": "subtitle: Jeśli obóz jest słaby albo potrzebuje naszych głosów, prezydent rozwiązuje Sejm i wybory odbywają się za mniej więcej trzy miesiące; jeśli nie, obóz odmawia, a relacja z Piłsudskim spada (−3).",
+  "subtitle: Cost: 0 resources. If the camp is weak or needs our votes, the President dissolves the Sejm and the election comes in about three months; otherwise it refuses, and the relation with Piłsudski worsens (−3).": "subtitle: Koszt: 0 jednostek środków. Jeśli obóz jest słaby albo potrzebuje naszych głosów, prezydent rozwiązuje Sejm i wybory odbywają się za mniej więcej trzy miesiące; jeśli nie, obóz odmawia, a relacja z Piłsudskim spada (−3).",
   "[+ pl_c2_e_result +]": "[+ pl_c2_e_result +]",
   "- @root: Continue.": "- @root: Dalej.",
   "unavailable-subtitle: This month’s action has already been used.": "unavailable-subtitle: Decyzja na ten miesiąc już zapadła."

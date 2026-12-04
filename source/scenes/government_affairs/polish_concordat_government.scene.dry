@@ -19,7 +19,7 @@ The talks with the Holy See are over. The concordat would make Catholic instruct
 
 @accept
 title: Accept the concordat
-subtitle: [? if pl_conc_catholic : The Catholic partners in the cabinet are pleased, but ?][? if not pl_conc_catholic : No partner in the cabinet objects, but ?] the Left of the party protests (+8).
+subtitle: Cost: 0 resources. [? if pl_conc_catholic : The Catholic partners in the cabinet are pleased, but ?][? if not pl_conc_catholic : No partner in the cabinet objects, but ?] the Left of the party protests (+8).
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'accept');
 !}
@@ -27,7 +27,7 @@ go-to: result
 
 @reject
 title: Reject the concordat
-subtitle: The Left of the party is with us, [? if pl_conc_catholic : but the Catholic partners in the cabinet are outraged (+20). ?][? if not pl_conc_catholic : but we lose among Catholic voters in the countryside. ?]
+subtitle: Cost: 0 resources. The Left of the party is with us, [? if pl_conc_catholic : but the Catholic partners in the cabinet are outraged (+20). ?][? if not pl_conc_catholic : but we lose among Catholic voters in the countryside. ?]
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'reject');
 !}

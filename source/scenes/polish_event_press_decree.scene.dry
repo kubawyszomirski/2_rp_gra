@@ -18,7 +18,7 @@ PolishSecurity.pressDecreeView(Q);
 
 @counter
 title: Fight the decree
-subtitle: The freedom of the press and the authority of the Sejm grow, but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+subtitle: Cost: 0 resources. The freedom of the press and the authority of the Sejm grow, but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
 on-arrival: {!
 PolishSecurity.pressDecreeChoose(Q, 'counter');
 !}
@@ -26,7 +26,7 @@ go-to: result
 
 @abstain
 title: Abstain
-subtitle: PPS keeps its relations with Piłsudski, but loses its democratic credibility (−3) and the Centre is displeased (+2).
+subtitle: Cost: 0 resources. PPS keeps its relations with Piłsudski, but loses its democratic credibility (−3) and the Centre is displeased (+2).
 on-arrival: {!
 PolishSecurity.pressDecreeChoose(Q, 'abstain');
 !}
@@ -34,7 +34,7 @@ go-to: result
 
 @support
 title: Support the decree
-subtitle: The relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises sharply (+6); later the law may be used against "Robotnik".
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises sharply (+6); later the law may be used against "Robotnik".
 on-arrival: {!
 PolishSecurity.pressDecreeChoose(Q, 'support');
 !}

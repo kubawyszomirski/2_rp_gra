@@ -1,0 +1,16 @@
+{
+ "source": "scenes/government_affairs/polish_pils_premier_government.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Piłsudski as Prime Minister": "title: Piłsudski premierem",
+  "subtitle: Offer Piłsudski the premiership of a legal cabinet.": "subtitle: Zaproponować Piłsudskiemu stanowisko premiera legalnego rządu.",
+  "= Piłsudski as prime minister": "= Piłsudski premierem",
+  "Piłsudski stands outside the cabinet, and his followers in the army and in PPS want him back in power. We can offer him the premiership of a cabinet answerable to the Sejm.": "Piłsudski stoi poza rządem, a jego zwolennicy w wojsku i w PPS chcą, żeby wrócił do władzy. Możemy zaproponować mu stanowisko premiera rządu, który odpowiada przed Sejmem.",
+  "title: Offer Piłsudski the premiership": "title: Proponujemy Piłsudskiemu stanowisko premiera",
+  "subtitle: Cost: 0 budget units. The prime minister resigns, and we form a new cabinet with Piłsudski at its head if our partners agree. The threat of a coup falls (−20) once he is appointed; needs good relations with Piłsudski.": "subtitle: Koszt: 0 jednostek budżetu. Premier podaje się do dymisji, a my tworzymy nowy rząd z Piłsudskim na czele, jeśli zgodzą się nasi partnerzy. Groźba zamachu zmaleje (−20), gdy zostanie premierem; wymaga dobrych stosunków z Piłsudskim.",
+  "unavailable-subtitle: [+ pl_pils_premier_why +]": "unavailable-subtitle: [+ pl_pils_premier_why +]",
+  "title: Do nothing now": "title: Nic nie robimy",
+  "[+ pl_pils_result +]": "[+ pl_pils_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}
