@@ -111,8 +111,9 @@ test('Związki zawodowe jako zwykła karta (Z — 0.57; 0.87): the card of a dis
   S.unions.rail.dissent_causes.push({ id: 'fixture', amount: 12, status: 'open' });
   assert.deepEqual([PolishUnions.disputeCardAvailable(Q), PolishUnions.disputeUrgent(Q)], [true, false], 'an ordinary card');
   playDispute(engine);
-  assert.deepEqual(ids(engine), ['polish_union_agenda.mediate', 'easy_discard']);
-  assert.match(JSON.stringify(engine.ui.paragraphs), /Railways is in dispute with the leadership of PPS/);
+  // Z — 1.65 (decision 2B): the meeting with the activists, or „Do not give way”; the card names the union and the cause.
+  assert.deepEqual(ids(engine), ['polish_union_agenda.mediate', 'polish_union_agenda.firm', 'easy_discard']);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /The railwaymen’s union holds a grudge against the leadership of PPS for a decision taken over the heads of the union men\./);
   choose(engine, 'polish_union_agenda.mediate');
   choose(engine, 'root');
   toMain(engine);

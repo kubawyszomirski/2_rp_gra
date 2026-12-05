@@ -1,0 +1,11 @@
+{
+ "source": "scenes/polish_event_bbwr_founded.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Camp of Piłsudski before the Election": "title: Obóz Piłsudskiego przed wyborami",
+  "subtitle: The followers of Piłsudski found a party of their own for the election.": "subtitle: Zwolennicy Piłsudskiego zakładają własne ugrupowanie na wybory.",
+  "= [+ pl_bbwr_heading +]": "= [+ pl_bbwr_heading +]",
+  "[+ pl_bbwr_text +]": "[+ pl_bbwr_text +]",
+  "- @root: We take note.": "- @root: Przyjmujemy do wiadomości."
+ }
+}

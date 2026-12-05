@@ -27,18 +27,22 @@ test('the talks card: one partner, the month is spent, the partner waits three m
   playFromHand(engine, 'inter_party_relationships');
   assert.equal(engine.state.sceneId, 'inter_party_relationships');
   assert.equal(choice(engine, 'inter_party_relationships.kpp'), undefined, 'no talks with the KPP before a contact');
-  assert.equal(choice(engine, 'inter_party_relationships.kpp_contact').canChoose, true);
+  // Z — 1.65 (decision 7b): the contact with the KPP is a card of its own, not an option of the talks.
+  assert.equal(choice(engine, 'inter_party_relationships.kpp_contact'), undefined);
   choose(engine, 'easy_discard');
   assert.deepEqual([Q.time, Q.month_actions], [1, 0], 'closing the card costs nothing');
+  // Z — 1.65 (decision 7): one talk with the parliamentary left improves PSL Wyzwolenie and NPR.
+  const npr = Q.S.actors.relations.npr;
   playFromHand(engine, 'inter_party_relationships');
-  choose(engine, 'inter_party_relationships.psl_wyzwolenie');
+  choose(engine, 'inter_party_relationships.left');
   assert.equal(Q.S.actors.relations.psl_wyzwolenie, 69);
+  assert.equal(Q.S.actors.relations.npr, npr + (npr >= 70 ? 2 : 4));
   choose(engine, 'root');
   assert.equal(engine.state.sceneId, 'main');
   assert.equal(Q.time, 2, 'one month settled');
   assert.equal(Q.S.history.actions.at(-1).action_id, 'party.outreach');
   playFromHand(engine, 'inter_party_relationships');
-  assert.equal(choice(engine, 'inter_party_relationships.psl_wyzwolenie').canChoose, false);
+  assert.equal(choice(engine, 'inter_party_relationships.left').canChoose, false);
   assert.equal(choice(engine, 'inter_party_relationships.psl_piast').canChoose, true);
   // Z — 0.56: no upkeep, and the talk costs none; Z — 1.19: the dues bring money every month, so the money only grows.
   assert.ok(Q.resources > resources - 1e-9, 'no resources are spent on the talk');

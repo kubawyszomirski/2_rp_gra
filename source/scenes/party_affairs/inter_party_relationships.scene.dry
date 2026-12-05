@@ -16,6 +16,12 @@ for (var id of PolishGovernment.PARTNERS) {
 Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
 // Z — 1.64 (decision 2A of 5 XII 2026): one talk with the clubs of the national minorities.
 Q.pl_out_minorities_reason = PolishGovernment.minorityTalkStatus(Q).reason;
+// Z — 1.65 (decision 7 of 5 XII 2026): the talks with the parliamentary left, the right and the party of the camp of Piłsudski; the contact
+// with the KPP is the card polish_party_kpp_contact.
+Q.pl_out_left_reason = PolishGovernment.groupTalkStatus(Q, 'left').reason;
+Q.pl_out_right_reason = PolishGovernment.groupTalkStatus(Q, 'right').reason;
+Q.pl_out_camp_reason = PolishGovernment.groupTalkStatus(Q, 'camp').reason;
+Q.pl_out_pilsudski_relation = Math.round(Q.S.actors.relations.pilsudski || 0);
 // Z — 1.61 (decision 11A of 5 XII 2026): the cooperation with the communists came here from the card Party Work, in place of the talks with the KPP.
 if (Q.polish_party_rules) {
     Q.pl_pa_work_kpp_why = PolishParty.agendaWorkStatus(Q, 'kpp').reason;
@@ -25,17 +31,52 @@ if (Q.polish_party_rules) {
 
 = Talks with other parties
 
-PPS has no majority of its own: talks improve our relations with one party or with the clubs of the minorities, less once the relations are good, and we can return to the same partner after three months.
+PPS has no majority of its own: talks improve our relations with a party or a group of parties, less once the relations are good, and we can return to the same partners after three months.
 
-- @psl_wyzwolenie
+- @left
 - @psl_piast
-- @npr
-- @pschd
-- @zln
+- @right
 - @minorities
 - @kpp_work
-- @kpp_contact
+- @camp
 - @easy_discard
+
+@left
+title: Talk to the parliamentary left
+subtitle: Cost: 0 resources. We talk to PSL Wyzwolenie and NPR. Our relations with PSL Wyzwolenie: [+ pl_out_psl_wyzwolenie_relation : relationships +], with NPR: [+ pl_out_npr_relation : relationships +]; the talks improve both.
+choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'left').available !}
+unavailable-subtitle: [+ pl_out_left_reason +]
+on-arrival: {!
+PolishGovernment.groupTalk(Q, 'left');
+!}
+
+PPS meets the deputies of PSL Wyzwolenie and NPR.
+
+@right
+title: Talk to the right
+subtitle: Cost: 0 resources. We talk to the Christian Democrats and the National Democrats. Our relations with the Christian Democrats: [+ pl_out_pschd_relation : relationships +], with the National Democrats: [+ pl_out_zln_relation : relationships +]; the talks improve both.
+choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'right').available !}
+unavailable-subtitle: [+ pl_out_right_reason +]
+on-arrival: {!
+PolishGovernment.groupTalk(Q, 'right');
+!}
+
+PPS holds careful parliamentary talks with the Christian Democrats and the National Democrats. They create no coalition.
+
+@camp
+title: Talk to [+ pl_camp_name +]
+subtitle: Cost: 0 resources. [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them.
+view-if: {! return !!Q.S && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 !}
+choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'camp').available !}
+unavailable-subtitle: [+ pl_out_camp_reason +]
+on-arrival: {!
+PolishGovernment.groupTalk(Q, 'camp');
+!}
+
+PPS meets the activists of the camp of Piłsudski.
+
+# Z — 1.65: the separate talks with PSL Wyzwolenie, NPR, the Christian Democrats and the National Democrats, and the contact with the KPP,
+# left the list (the contact is a card of its own); their blocks stay for older saves.
 
 @psl_wyzwolenie
 title: Talk to PSL Wyzwolenie
@@ -127,7 +168,7 @@ PolishGovernment.outreach(Q, 'other_minorities_rep');
 PPS meets the other national-minority deputies of the minority bloc.
 
 @kpp_work
-title: Cooperation with the communists
+title: Talk to the communists
 subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly, so only joint strikes can improve them; the party still gets used to working with the communists, and the Centre of the party is displeased.?] Builds radicalism.
 view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.agendaAvailable(Q) !}
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'kpp').available !}

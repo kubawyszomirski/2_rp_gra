@@ -99,7 +99,7 @@ go-to: camp_result
 
 @camp_joint
 title: A joint list with the camp of Piłsudski
-subtitle: Cost: 0 resources. As a partner, when the camp needs our votes or values our support: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
+subtitle: Cost: 0 resources. PPS goes to the election as a partner of the camp: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'camp_joint').available !}
 unavailable-subtitle: [+ pl_list_camp_joint_reason +]
@@ -110,7 +110,7 @@ go-to: camp_result
 
 @bbwr_list
 title: Stand on the list of BBWR
-subtitle: Cost: 0 resources. When the camp does not need our votes, or after we have given way to Piłsudski; it means giving up the left policy, the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
+subtitle: Cost: 0 resources. The candidates of PPS stand on the list of the camp, which means giving up the left policy: the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'bbwr_list').available !}
 unavailable-subtitle: [+ pl_list_bbwr_list_reason +]

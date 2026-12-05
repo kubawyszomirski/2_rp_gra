@@ -212,7 +212,7 @@ test('9.11 in the game: a financial crisis without a reform queues the stabilisa
   Q.S.economy.inflation_m = 30; // the settlement's own reading stays at 20% a month or more
   engine.state.currentHands.main = [{ id: 'inter_party_relationships', title: 'Talks' }];
   engine.playCard('inter_party_relationships');
-  choose(engine, 'inter_party_relationships.psl_wyzwolenie');
+  choose(engine, 'inter_party_relationships.left');
   choose(engine, 'root');
   assert.equal(engine.state.sceneId, 'polish_event_stabilization');
   // Z — 1.04 (decision 4A of the event audit): without the Treasury only the party answers are shown, both real choices.

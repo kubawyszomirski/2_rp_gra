@@ -77,7 +77,7 @@ test('Pasek boczny: pogrubione etykiety, rozbite wiersze i liczby bez zbędnych 
   // Z — 1.61 (decision 6): the government is on the State tab.
   for (const label of ['Głowa państwa:', 'Premier:']) assert.ok(bold(government).includes(label), label);
   assert.ok(!bold(main).includes('Premier:'));
-  for (const label of ['Poparcie dla demokracji:', 'Autorytet Sejmu:', 'Publiczne niezadowolenie:', 'Publiczna przemoc:', 'Presja na zamach:', 'PPS:',
+  for (const label of ['Poparcie dla demokracji:', 'Autorytet Sejmu:', 'Publiczne niezadowolenie:', 'Przemoc uliczna:', 'Presja na zamach:', 'PPS:',
     'Posłowie mniejszości:', 'Następne wybory do Sejmu:', 'Wymagana większość:', 'ZLN:']) {
     assert.ok(bold(politics).includes(label), label);
   }

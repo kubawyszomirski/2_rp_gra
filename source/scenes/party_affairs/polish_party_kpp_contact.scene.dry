@@ -1,0 +1,30 @@
+title: Contact with the KPP
+subtitle: A channel to the communists for joint strikes.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && !!Q.S.actors && !!Q.S.actors.kpp_channel && !Q.S.actors.kpp_channel.contact_open && PolishGovernment.kppContactStatus(Q).available !}
+on-arrival: {!
+// Card kpp.contact (Z — 1.65, decision 7b of 5 XII 2026): the contact with the KPP left the card of the talks and is a card of its own, in the
+// hand while the contact is closed and our relations with the KPP are at least 10; opening it is the month's decision (PolishGovernment.kppContact).
+PolishGovernment.syncRelations(Q);
+Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
+!}
+
+= Contact with the KPP
+
+The communists have their people in some of the trade unions and want a joint struggle. A steady contact with the KPP would let them cooperate fully in our strikes.
+
+- @open
+- @easy_discard
+
+@open
+title: Open a contact with the KPP
+subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, and our relations with the KPP improve a little.
+choose-if: {! return PolishGovernment.kppContactStatus(Q).available !}
+unavailable-subtitle: [+ pl_out_kpp_contact_reason +]
+on-arrival: {!
+PolishGovernment.kppContact(Q);
+!}
+
+A first, careful contact with the communists is made.

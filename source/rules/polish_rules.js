@@ -133,6 +133,8 @@
     polish_event_sanacja_minister: Object.freeze({definition_id: 'sanacja.minister', category: 5}),
     polish_event_landowners: Object.freeze({definition_id: 'sanacja.landowners', category: 6}),
     polish_event_hromada: Object.freeze({definition_id: 'sanacja.hromada', category: 6}),
+    // Z — 1.65 (decision 6A): the founding of BBWR or of the ZNR, once, before the lists of the same month (category 4, as the lists).
+    polish_event_bbwr_founded: Object.freeze({definition_id: 'chapter_two.bbwr_founded', category: 4}),
     // Z — 1.51 (decision D7A): the contest of a lost election by the camp, once, before the Marshal.
     polish_event_election_contest: Object.freeze({definition_id: 'sanacja.election_contest', category: 2}),
     // Z — 1.52: the events of the second stage of the path S.

@@ -499,35 +499,52 @@
   // Z — 1.64 (decision 2A of 5 XII 2026): one talk with the clubs of the national minorities instead of two separate talks — the
   // relations with the Jewish representation and with the other minorities both improve by the gain of one talk (+4, or +2 from 70),
   // and the next talk with them waits three months. The separate talks stay in the rules for an older save.
+  // Z — 1.65 (decision 7 of 5 XII 2026): the same for the parliamentary left (PSL Wyzwolenie and NPR) and for the right (the Christian
+  // Democrats and the National Democrats); a party without seats gains nothing. The talks with BBWR (or the ZNR on the path C) come once
+  // the camp has founded its party: BBWR has no relation of its own that the game uses, so the talks improve our relations with Piłsudski
+  // (decision 7c A). PSL Piast keeps its own talk (outreach).
   const MINORITY_CLUBS = Object.freeze(['jewish_rep', 'other_minorities_rep']);
-  function minorityTalkStatus(Q) {
+  const TALK_GROUPS = Object.freeze({
+    left: Object.freeze(['psl_wyzwolenie', 'npr']),
+    right: Object.freeze(['pschd', 'zln']),
+    minorities: MINORITY_CLUBS,
+    camp: Object.freeze(['pilsudski'])});
+  const campFounded = Q => Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0;
+  const talkMembers = (S, group) => (group === 'camp' ? TALK_GROUPS.camp : TALK_GROUPS[group].filter(id => seatsOf(S, id) > 0));
+  function groupTalkStatus(Q, group) {
     const S = Q.S;
-    if (!MINORITY_CLUBS.some(id => seatsOf(S, id) > 0)) return {available: false, reason: L('The minorities have no clubs in the current parliament.', 'Mniejszości nie mają klubów w obecnym Sejmie.')};
-    const wait = rules.cooldownRemaining(Q, 'outreach.minorities');
+    if (!TALK_GROUPS[group]) return {available: false, reason: L('Not a partner for talks.', 'To nie jest partner do rozmów.')};
+    if (group === 'camp' ? !campFounded(Q) : !talkMembers(S, group).length) {
+      return {available: false, reason: group === 'minorities' ? L('The minorities have no clubs in the current parliament.', 'Mniejszości nie mają klubów w obecnym Sejmie.') :
+        group === 'camp' ? L('The camp of Piłsudski has no party of its own yet.', 'Obóz Piłsudskiego nie ma jeszcze własnego ugrupowania.') :
+          L('None of these parties is in the current parliament.', 'Żadnej z tych partii nie ma w obecnym Sejmie.')};
+    }
+    const wait = rules.cooldownRemaining(Q, 'outreach.' + group);
     if (wait > 0) {
       return {available: false, reason: L('Talked recently: ' + wait + (wait === 1 ? ' month' : ' months') + ' before the next talk.',
         'Niedawna rozmowa: następna za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.')};
     }
     return {available: true, reason: ''};
   }
-  function minorityTalk(Q) {
+  function groupTalk(Q, group) {
     syncRelations(Q);
-    const status = minorityTalkStatus(Q);
-    if (!status.available) throw new Error('minorityTalk: ' + status.reason);
-    rules.commitMainAction(Q, 'party.outreach', {partner: 'minorities'});
+    const status = groupTalkStatus(Q, group);
+    if (!status.available) throw new Error('groupTalk: ' + group + ' (' + status.reason + ')');
+    rules.commitMainAction(Q, 'party.outreach', {partner: group});
     const gains = {};
-    for (const id of MINORITY_CLUBS) {
-      if (seatsOf(Q.S, id) <= 0) continue;
+    for (const id of talkMembers(Q.S, group)) {
       gains[id] = relation(Q.S, id) >= 70 ? 2 : 4;
       changeRelation(Q, id, gains[id], 'party.outreach');
     }
-    Q.S.cooldowns['outreach.minorities'] = Q.time + OUTREACH_COOLDOWN_MONTHS;
+    Q.S.cooldowns['outreach.' + group] = Q.time + OUTREACH_COOLDOWN_MONTHS;
     return gains;
   }
+  const minorityTalkStatus = Q => groupTalkStatus(Q, 'minorities');
+  const minorityTalk = Q => groupTalk(Q, 'minorities');
 
+  // Z — 1.65: the card of the talks offers PSL Piast alone and the four groups; the contact with the KPP is a card of its own.
   function outreachAvailable(Q) {
-    return PARTNERS.filter(id => MINORITY_CLUBS.indexOf(id) < 0).some(id => outreachStatus(Q, id).available) ||
-      minorityTalkStatus(Q).available || kppContactStatus(Q).available;
+    return outreachStatus(Q, 'psl_piast').available || Object.keys(TALK_GROUPS).some(group => groupTalkStatus(Q, group).available);
   }
 
   // One talk with one partner: 1 T, 0 R, cd 3 M for this partner; +4, or +2 from relation 70 (8.1).
@@ -5397,6 +5414,9 @@
     outreachAvailable: outreachAvailable,
     minorityTalkStatus: minorityTalkStatus,
     minorityTalk: minorityTalk,
+    groupTalkStatus: groupTalkStatus,
+    groupTalk: groupTalk,
+    TALK_GROUPS: TALK_GROUPS,
     outreach: outreach,
     kppContact: kppContact,
   });

@@ -1,0 +1,14 @@
+{
+ "source": "scenes/party_affairs/polish_party_kpp_contact.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Contact with the KPP": "title: Kontakt z KPP",
+  "subtitle: A channel to the communists for joint strikes.": "subtitle: Kanał do komunistów na wypadek wspólnych strajków.",
+  "= Contact with the KPP": "= Kontakt z KPP",
+  "The communists have their people in some of the trade unions and want a joint struggle. A steady contact with the KPP would let them cooperate fully in our strikes.": "Komuniści mają swoich ludzi w części związków zawodowych i chcą wspólnej walki. Stały kontakt z KPP pozwoli im w pełni współpracować przy naszych strajkach.",
+  "title: Open a contact with the KPP": "title: Nawiąż kontakt z KPP",
+  "subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, and our relations with the KPP improve a little.": "subtitle: Koszt: 0 jednostek środków. Komuniści będą mogli w pełni współpracować przy naszych strajkach, a nasze stosunki z KPP trochę się poprawią.",
+  "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]": "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]",
+  "A first, careful contact with the communists is made.": "Dochodzi do pierwszego, ostrożnego kontaktu z komunistami."
+ }
+}

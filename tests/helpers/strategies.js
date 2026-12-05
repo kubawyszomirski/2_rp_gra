@@ -43,7 +43,10 @@ const P = {
   // The press distribution is offered only on the card of the organisations (the media card no longer has it).
   distribution: () => P.orgs('press_distribution'),
   // Z — 1.64 (decision 2A): one talk with the clubs of the minorities instead of the two separate talks.
-  talk: party => ['inter_party_relationships', 'inter_party_relationships.' + (party === 'jewish_rep' || party === 'other_minorities_rep' ? 'minorities' : party)],
+  // Z — 1.64/1.65: the talks are by groups — the minorities, the parliamentary left (PSL Wyzwolenie and NPR), the right (the Christian
+  // Democrats and the National Democrats); PSL Piast alone.
+  talk: party => ['inter_party_relationships', 'inter_party_relationships.' + ({jewish_rep: 'minorities', other_minorities_rep: 'minorities',
+    psl_wyzwolenie: 'left', npr: 'left', pschd: 'right', zln: 'right'}[party] || party)],
   // Z — 0.87: the card of a dispute; a strike goes through its page (the goal, no communists, no Milicja) to the announcement.
   union: step => ['polish_union_agenda', 'polish_union_agenda.' + step],
   strike: goal => ['polish_union_agenda', 'polish_union_agenda.start', 'polish_union_agenda.g_' + goal, 'polish_union_agenda.launch'],

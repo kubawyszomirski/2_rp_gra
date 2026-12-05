@@ -1,5 +1,22 @@
 # Historical Source Register
 
+## PL-CARDS-1.65 — the second set of the player's notes: the trade union's grudge, the talks by groups, the contact with the KPP and the founding of BBWR
+
+- **Authority:** the user's decisions 1B, 2B, 3A, 4A, 5A, 6A, 7 (with 7a, 7b and 7c A) and 9A of 5 December 2026 and the note on the missing hemicycle after the election of 1928 (8).
+- **Sources:** no new source beyond the entries named here. The Hromada: A. Szyc (PL-HROMADA-1927), now read in the text. The reappointment of the same cabinet in IX 1926: PL-POST-COUP-1926-COURSE, and art. 58 of the March Constitution (PL-MARCH-CONSTITUTION-CABINETS). BBWR and Walery Sławek: PL-ELECTION-1928.
+- **Historical fact:** none new beyond the entries named above.
+- **Gameplay simplification (P):**
+  - **The trade union's grudge:** the card „Związek zawodowy ma żal do PPS” names the branch and the cause of the grudge in a plain sentence. The causes are an order to end a strike without the demands won, a settlement the union did not accept, and strikers left without benefits. The two answers and their effects are game values:
+    - a meeting with the activists answers every open cause of the branch;
+    - „Nie ustępuj” closes the dispute at the cost of the union's trust and leaves the dissent.
+  - **The talks:** the card „Rozmowy z innymi partiami” groups the partners as the user named them: the parliamentary left (PSL Wyzwolenie and NPR), PSL „Piast”, the right (the Christian Democrats and the National Democrats), the clubs of the national minorities, the communists, and the party of the camp of Piłsudski once it exists. One talk improves the relation with every party of the group that has seats, and the talk with BBWR or the ZNR improves only the relation with Piłsudski. These groups are a gameplay grouping, not historical blocs.
+  - **The contact with the KPP:** it is a one-off card of its own, „Kontakt z KPP”, with the same effect as the earlier option.
+  - **The list of BBWR:** PPS may start from it only when the relation with Piłsudski is very friendly (75); the threshold is a game value.
+  - **The founding page:** the founding of BBWR or of the ZNR is announced on a page with no choice. The page names Walery Sławek for BBWR; the game founds the camp two months before its election date (XII 1927 on the path S), not on 19 I 1928.
+  - **Interface changes that claim nothing historical:** the label „Przemoc uliczna” in place of „Publiczna przemoc”; the title „Zgłoś własnego kandydata” on the card of the presidential election; the hemicycle and the results of the election of 1928, which stay on the page when the cabinet of the camp stays.
+- **Alternate-history outcome:** PPS on the list of BBWR; the ZNR as the party of the camp on the path C.
+- **Unresolved:** none new.
+
 ## PL-KPP-LETTERS-1.61 — the open letters of the communists to PPS (1923 and 1926) and the state of the country under longer names
 
 - **Authority:** the user’s decisions 0A, 2A, 3C, 4A, 5–8, 9A, 10A and 11A of 5 December 2026 and the answers „Groźba buntu prawicy” and „List otwarty KPP” (a rare card of cooperation with the communists, once or twice in a chapter, which PPS may accept or refuse).
@@ -2872,6 +2889,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-KPRP-GOALS-1923 | Communists / strikes | Political goal of the KPRP in 1923: overthrow of the cabinet by a general strike | Researched and approved; implemented as the KPP goal | Stage 8, part 8f, 4 October 2026 |
 | PL-PPS-CURRENTS-1922-1926 | PPS factions | Support for the stance rules of the Piłsudczycy (strong) and the Centrum (partial) | Researched and approved; documentation only | Stage 8, part 8f, 4 October 2026 |
 | PL-CKW-THIRD-LEFT-1.64 | PPS leadership / gameplay | Adam Próchnik as the third candidate of the Left for the Committee in chapter I | Gameplay simplification; historical membership TBD | 1.64, 5 December 2026 |
+| PL-CARDS-1.65 | Cards / gameplay | The trade union's grudge, the talks by groups, the contact with the KPP as a card of its own, the list of BBWR at a very friendly relation, the founding page of BBWR or the ZNR | Gameplay simplification; no new historical claim | 1.65, 5 December 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
 | PL-LEGISLATIVE-INITIATIVE-1922-1926 | Laws / PPS initiatives | The acts, the PPS motion on tenants of 1925, the May Day demands of 1924 and the penal code of 1932 behind the twelve laws of the card Legislative Initiative | Researched; implemented with the gaps marked TBD | 0.81, 20 October 2026 |
 | PL-CONSTITUTION-DEBATE-1924-1926 | Constitution / debate | Art. 125, the left's demands (one chamber, Chamber of Labour, referendum, separation of the Church), the motions of 1926 and the August Novelization behind the seven motions of the debate | Researched; implemented with the gaps marked TBD | 0.82, 21 October 2026 |
@@ -3109,6 +3127,10 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November 2026):** IPN, brochure on Kazimierz Bartel, [PDF](https://ipn.gov.pl/download/1/26738/KazimierzBartelspistresci.pdf); dzieje.pl, [node 92731](https://dzieje.pl/node/92731); JTA, 29 IX 1926, [Polish Cabinet Reinstated by President Moscicki](https://www.jta.org/archive/polish-cabinet-reinstated-by-president-moscicki); K. Piskała, *Przegląd Historyczny* 117 (2026) nr 2, [PDF](https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2026/06/PH_2026_2_Piskala.pdf); „Ilustrowana Republika” nr 352, 21 XII 1926, [PDF](https://bc.wbp.lodz.pl//Content/23206/IlustrowanaRepublika1926Nr352.pdf); A. Gołota, *Dzieje Najnowsze* 1995, [PDF](https://rcin.org.pl//Content/47620/PDF/WA303_63692_A507-DN-R-27-3_Golota.pdf).
 - **Historical fact (medium-high):** the cabinets of Bartel ran 15 V – 4 VI, 8 VI – 24 IX and 27–30 IX 1926; on 24 IX 1926 the Sejm passed the motion of the Christian Democrats against the ministers Młodzianowski and Sujkowski, the cabinet resigned, and on 27 IX President Mościcki appointed the same cabinet again; Piłsudski became prime minister on 2 X 1926. Jędrzej Moraczewski of PPS became Minister of Public Works on 2 X 1926; PPS said he went in as a private person, the CKW suspended him after the press decree of 4 XI 1926, and he was expelled in 1927 (the exact date only in Wikipedia). The CKW took PPS into opposition on 10 XI 1926; the council of 19–20 XII 1926 endorsed it as an opposition seeking to rebuild the cabinet, not to overthrow it (Ziemięcki for a matter-of-fact stance, Zaremba for a sharper opposition). How PPS voted on 24 IX 1926: TBD — historical research required.
 - **Game use (1.50):** on the path S the event „Ten sam rząd jeszcze raz” (the reappointment, a precedent; Piłsudski then heads the cabinet), the event „Nasz człowiek w rządzie” (a Piłsudczyk of the CKW invited into the cabinet: consent, suspension or expulsion) and the card „Stosunek do rządów Piłsudskiego” (credit of trust, conditions or opposition) follow this course. Their timing counts from the start of chapter II; the reactions are game values; a vote against the cabinet with a President of the right does not lead to the reappointment (gameplay simplification).
+- **Game use 1.65 (5 December 2026, the user's decision 3A):** the first page of the event „Ten sam rząd jeszcze raz” now explains the case in three plain sentences:
+  - the cabinet of the camp of Piłsudski has no majority in the Sejm;
+  - the Sejm voted no confidence in two ministers, the cabinet resigned, and the President appointed it again with the same ministers;
+  - the March Constitution requires the cabinet to resign on the demand of the Sejm (art. 58, PL-MARCH-CONSTITUTION-CABINETS), and appointing the same people „obchodzi ten przepis”. The game does not call it a breach of the letter of the constitution.
 
 ### Source entry PL-AUGUST-AMENDMENT-1926
 
@@ -3137,6 +3159,15 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November 2026):** A. Szyc, *Studia Białorutenistyczne* 2013, [PDF](https://journals.umcs.pl/sb/article/download/1068/851); „Kurjer Zachodni”, 27 I 1927, [JBC](https://jbc.bj.uj.edu.pl/Content/817702).
 - **Historical fact (medium-high):** arrests began in the night of 14/15 I 1927, about 800 people, five deputies among them; the Hromada was dissolved on 21 III 1927; Marshal Rataj asked the Minister of Justice whether the deputies had been caught in the act; on 26 I 1927 PPS demanded the evidence and held that a deputy may be arrested only when caught in a common crime — it defended legality and immunity, not the Hromada itself.
 - **Game use (1.50):** the event „Hromada” on the path S: defend the immunity and the law (the historical stance), defend the Hromada, or say nothing.
+- **Read in the text 1.65 (5 December 2026, Szyc, pp. 49–55):**
+  - the Communist Party of Poland and the Communist Party of Western Belarus (KPZB) favoured the founding of the club of the Hromada in the Sejm (pp. 49–50);
+  - Bronisław Taraszkiewicz, the head of the club, chose to work with the communists and became a member of the KPZB (pp. 49–50);
+  - the Hromada „nawiązała ścisłe stosunki współpracy z komunistami”, and the Polish authorities treated its aims as the aims of the communists (p. 55).
+- **Game use 1.65 (the user's decision 4A):** the event „Hromada” opens with one sentence: the Hromada is a mass movement of Belarusian peasants and workers which works closely with the communists.
+- **Conflict in the source:** the article dates the dissolution of the Hromada twice:
+  - in its periodisation, to 21 III 1927 (pp. 51–52), the date this entry keeps;
+  - on p. 55, to February 1927.
+  The game does not name the date.
 
 ### Source entry PL-SANACJA-NEWS-1926-27
 
@@ -3151,6 +3182,9 @@ Add one row whenever an entry above is assigned a stable Source ID.
 - **Sources (accessed 29 November 2026):** dzieje.pl (PAP), the declaration of BBWR, [node 145521](https://dzieje.pl/node/145521); M. Szukała (PAP), [node 2918](https://dzieje.pl/node/2918); T. Panfil, IPN Przystanek Historia, [Obrońca demokracji](https://przystanekhistoria.pl/pa2/tematy/sanacja/57651,Obronca-demokracji.html); K. Piskała, *Przegląd Historyczny* 117 (2026) nr 2, [PDF](https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2026/06/PH_2026_2_Piskala.pdf); dzieje.pl (PAP) on the Czechowicz affair, [node 105780](https://dzieje.pl/node/105780) (the 8 million złoty for the campaign of BBWR); Wikipedia, [1928 Polish parliamentary election](https://en.wikipedia.org/wiki/1928_Polish_parliamentary_election) (a pointer only).
 - **Historical fact (medium-high; the figures differ between sources):** the declaration of BBWR came out on 19 I 1928, with Walery Sławek at its head and on list no. 1. The Sejm was elected on 4 III 1928 (the Senate on 11 III): BBWR won about 21% and 122 seats on its own list, about 130 with its allies; PPS about 13% and 64 seats, the second force; the abuses included pressure on state employees, invalidated lists and 8 million złoty of state money for the campaign of BBWR. On 27 III 1928 Ignacy Daszyński was elected Marshal of the Sejm against Kazimierz Bartel by 206 votes to 141. A walk-out of Piłsudski from the hall is not confirmed.
 - **Game use (1.51):** on the path S BBWR is a party of its own, founded two months before the vote; it takes a share of the voters of the other parties scaled by the strength of the camp, and the abuses move up to four points to it at the count (gameplay simplification calibrated to about 23% and 118 seats in the historical course). The election date stays the game calendar (19 II 1928, not the historical 4 III). The Marshal of the new Sejm: Daszyński, Bartel or Rataj, voted by the clubs (a game profile, not the historical votes of the clubs). The joint list with the camp, the start of PPS on the list of BBWR (giving up the left policy), the push for an early election and the contest of a lost election by the camp are alternative courses.
+- **Game use 1.65 (5 December 2026, the user's decisions 5A and 6A):**
+  - the founding of BBWR is announced on a page of its own with no choice, which names Walery Sławek at its head; on the path C the page announces the ZNR, the party of the camp of the game. The game founds the camp in XII 1927 on the path S, two months before its election date, not on 19 I 1928 (gameplay simplification);
+  - PPS may start from the list of BBWR only when the relation with Piłsudski is at least 75 (very friendly), a game value.
 
 ### Source entry PL-PPS-SPLIT-1928
 

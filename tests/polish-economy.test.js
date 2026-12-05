@@ -58,7 +58,7 @@ function talkMonth(engine) {
   // A month spent on talks with PSL Wyzwolenie (card 6.1): it changes a relation, never a class row.
   engine.state.currentHands.main = [{ id: 'inter_party_relationships', title: 'Talks' }];
   engine.playCard('inter_party_relationships');
-  choose(engine, 'inter_party_relationships.psl_wyzwolenie');
+  choose(engine, 'inter_party_relationships.left');
   choose(engine, 'root');
 }
 

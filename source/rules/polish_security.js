@@ -1493,11 +1493,15 @@
   const hromadaDue = Q => (playingS(Q) || playingL(Q) || playingC(Q)) && !stageEvents(Q.S).hromada && sinceStart(Q, 8);
   function hromadaView(Q) {
     Q.pl_c2_h_path = legalSide(Q) ? (hromadaMinistry(Q) ? 'm' : 'l') : 's';
-    Q.pl_c2_h_intro = hromadaMinistry(Q) ?
-      L('The police have arrested hundreds of members of the Belarusian Peasant and Workers\' Hromada, its deputies among them, on charges of working with the communists. Our Minister of the Interior must decide what happens to the Hromada.',
-        'Policja zatrzymała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, pod zarzutem współpracy z komunistami. Nasz minister spraw wewnętrznych musi zdecydować, co dalej z Hromadą.') :
-      L('The police have arrested hundreds of members of the Belarusian Peasant and Workers\' Hromada, its deputies among them, and the cabinet announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.',
-        'Policja aresztowała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.');
+    // Z — 1.65 (decision 4A of 5 XII 2026): the first sentence says what the Hromada was — a mass movement that worked closely with the
+    // communists (S. Szyc 2013, pp. 49–50 and 55; PL-HROMADA-1927).
+    const who = L('The Belarusian Peasant and Workers\' Hromada is a mass movement of Belarusian peasants and workers that works closely with the communists. ',
+      'Białoruska Włościańsko-Robotnicza Hromada to masowy ruch chłopów i robotników białoruskich, który ściśle współpracuje z komunistami. ');
+    Q.pl_c2_h_intro = who + (hromadaMinistry(Q) ?
+      L('The police have detained hundreds of its members, its deputies among them; our Minister of the Interior must decide what happens to the Hromada.',
+        'Policja zatrzymała setki jej działaczy, w tym posłów; nasz minister spraw wewnętrznych musi zdecydować, co dalej z Hromadą.') :
+      L('The police have arrested hundreds of its members, its deputies among them, and the Minister of the Interior announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.',
+        'Policja aresztowała setki jej działaczy, w tym posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.'));
   }
   function hromadaChoose(Q, choice) {
     const legal = legalSide(Q), ministry = hromadaMinistry(Q);
@@ -1677,6 +1681,22 @@
   // Z — 1.56 (the user's answer to 5): on the path C the list of Piłsudski stands from outside the power as the Związek Naprawy Rzeczypospolitej
   // (ZNR; historically a group of his followers formed after the coup of 1926, PL-ZNR-1926) — the same party of the game under another name,
   // with fewer voters (P).
+  // Z — 1.65 (decision 6A of 5 XII 2026): a page on the founding of BBWR (the path S) or of the ZNR (the path C) in the month it is founded,
+  // without a choice — only „Przyjmujemy do wiadomości”. A save that founded the camp's party long before shows no page (P).
+  function bbwrNoticeDue(Q) {
+    const S = Q && Q.S, b = S && S.chapter_two && S.chapter_two.bbwr;
+    return !!b && !b.noticed && S.chapter.status !== 'ended' && rules.chapterNumber(S) === 2 && Q.time <= b.founded_at + 2;
+  }
+  function bbwrNoticeView(Q) {
+    const S = Q.S, b = S.chapter_two && S.chapter_two.bbwr, znr = campName(S) === 'ZNR';
+    if (b && !b.noticed) b.noticed = Q.time;
+    Q.pl_bbwr_heading = znr ? L('The ZNR is founded', 'Powstaje ZNR') : L('BBWR is founded', 'Powstaje BBWR');
+    Q.pl_bbwr_text = znr ?
+      L('Before the election the followers of Piłsudski found the Union for the Repair of the Republic and put up their own list for the Sejm. The list will take votes from many parties, PPS among them.',
+        'Przed wyborami zwolennicy Piłsudskiego zakładają Związek Naprawy Rzeczypospolitej i wystawiają własną listę do Sejmu. Lista odbierze głosy wielu partiom, także PPS.') :
+      L('Before the election the followers of Piłsudski found the Nonpartisan Bloc for Cooperation with the Government, headed by Walery Sławek. The bloc goes to the election with a list of its own and will take votes from many parties, PPS among them.',
+        'Przed wyborami zwolennicy Piłsudskiego zakładają Bezpartyjny Blok Współpracy z Rządem, na którego czele staje Walery Sławek. Blok idzie do wyborów z własną listą i odbierze głosy wielu partiom, także PPS.');
+  }
   function foundBBWR(Q, opts) {
     const S = Q.S, electorate = globalThis.PolishElectorate, znr = !!(opts && opts.name === 'ZNR');
     if (bbwrFounded(Q) || !electorate || !S.society || !Array.isArray(S.society.cells)) return null;
@@ -1745,6 +1765,7 @@
   // When PPS passes over a joint list with the ZNR that it could have had, the Piłsudczycy are displeased and demand it (PolishParty).
   const ZNR_PASSED = Object.freeze({factions: {pilsudczycy: 4}});
   const CAMP_JOINT_RELATION = 70;
+  const BBWR_LIST_RELATION = 75;
   function campListWindow(Q) {
     const govt = globalThis.PolishGovernment;
     return govt && govt.listWindow ? govt.listWindow(Q) : {open: false};
@@ -1775,6 +1796,9 @@
     }
     if (id === 'bbwr_list') {
       if (mode === 'opposition') return no(L('Only when PPS backs the cabinet or sits in it.', 'Tylko gdy PPS popiera rząd albo w nim zasiada.'));
+      // Z — 1.65 (decision 5A of 5 XII 2026): the list of BBWR only for a PPS on very friendly terms with Piłsudski (75, the word „bardzo
+      // przyjazne”), also after PPS has yielded to him twice.
+      if ((S.actors.relations.pilsudski || 0) < BBWR_LIST_RELATION) return no(L('Needs very friendly relations with Piłsudski.', 'Wymaga bardzo przyjaznych stosunków z Piłsudskim.'));
       if (needs && !S.chapter_two.subordinated) return no(L('PPS is strong enough to stand as a partner, not on the list of ' + campName(S) + '.', 'PPS jest dość silna, by iść jako partner, a nie z listy ' + campName(S) + '.'));
       return OK;
     }
@@ -3837,10 +3861,8 @@
     }
     // Z — 1.58 (answer A to part 4): without a cabinet of the right the pressure still grows slowly, one point a month (P).
     if (!rightCoalition(S) && !(S.cabinet && S.cabinet.pm === 'pilsudski')) politics.applyImpulse(Q, 'shadow_drift:t' + t, SHADOW_DRIFT, 'shadow_drift');
-    if (!bbwrFounded(Q) && next && t + 1 >= next.time - 2 && foundBBWR(Q, {name: 'ZNR', scale: SHADOW_CAMP})) {
-      notice(S, t + 1, 'The followers of Piłsudski found the Union for the Repair of the Republic and put up their own list for the Sejm.',
-        'Zwolennicy Piłsudskiego zakładają Związek Naprawy Rzeczypospolitej i wystawiają własną listę do Sejmu.');
-    }
+    // Z — 1.65 (decision 6A): the founding of the ZNR has its own page (bbwrNoticeView) instead of a line of the news.
+    if (!bbwrFounded(Q) && next && t + 1 >= next.time - 2) foundBBWR(Q, {name: 'ZNR', scale: SHADOW_CAMP});
   }
 
   // The user's answer to 5: after the election of 1928 without a coup the path C ends. When the ZNR has the largest club, the President
@@ -5174,6 +5196,8 @@
     BBWR_SOURCES: BBWR_SOURCES,
     bbwrFounded: bbwrFounded,
     foundBBWR: foundBBWR,
+    bbwrNoticeDue: bbwrNoticeDue,
+    bbwrNoticeView: bbwrNoticeView,
     electionAbuse: electionAbuse,
     CAMP_LISTS: CAMP_LISTS,
     campListStatus: campListStatus,

@@ -109,6 +109,11 @@ test('Listy z obozem (D3A): a joint list when PPS is strong and the camp weak; t
   S.actors.relations.pilsudski = 60;
   assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
   assert.equal(PolishSecurity.campListStatus(Q, 'camp_joint').available, false);
+  // Z — 1.65 (decision 5A): the list of BBWR needs very friendly relations with Piłsudski (75).
+  assert.equal(PolishSecurity.campListStatus(Q, 'bbwr_list').reason, 'Needs very friendly relations with Piłsudski.');
+  S.actors.relations.pilsudski = 74;
+  assert.equal(PolishSecurity.campListStatus(Q, 'bbwr_list').available, false);
+  S.actors.relations.pilsudski = 75;
   assert.equal(PolishSecurity.campListStatus(Q, 'bbwr_list').available, true);
   const lewica = S.actors.pps.factions.lewica.dissent;
   PolishSecurity.campListChoose(Q, 'bbwr_list');

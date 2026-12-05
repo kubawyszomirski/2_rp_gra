@@ -1,5 +1,5 @@
 title: Trade Unions: a Dispute
-subtitle: The workers demand a rise; PPS decides whether to fight for it.
+subtitle: The workers demand a rise, or a union holds a grudge against the party; PPS decides what to do.
 is-card: true
 tags: party_affairs
 card-image: img/polish/polish_event_strike_1923.jpg
@@ -21,10 +21,13 @@ PolishUnions.disputeView(Q);
 
 [? if pl_dsp_has_dispute : [+ pl_dsp_note +] ?]
 
+[? if pl_dsp_grudge : [+ pl_dsp_grudge +] ?]
+
 - @start
 - @threaten
 - @drop
 - @mediate
+- @firm
 - @arbitrate
 - @easy_discard
 
@@ -57,13 +60,25 @@ Q.pl_union_result = PolishUnions.dropDispute(Q);
 go-to: result
 
 @mediate
-title: Mediate the dispute with the leadership
-subtitle: Cost: 0 resources. The branch's dissent over a concrete change falls (−8).
+title: Meet the union's activists
+subtitle: Cost: 0 resources. The leadership explains its decision, and the union calms down and heeds the calls of the party more readily.
 view-if: pl_dsp_has_leadership = 1
 choose-if: {! return PolishUnions.mediateStatus(Q, PolishUnions.disputeLeadershipBranch(Q)).available !}
 unavailable-subtitle: [+ pl_dsp_mediate_why +]
 on-arrival: {!
 PolishUnions.mediate(Q, PolishUnions.disputeLeadershipBranch(Q));
+!}
+go-to: result
+
+# Z — 1.65 (decision 2B of 5 XII 2026): the leadership stands by its decision; the dispute ends without the month's decision.
+@firm
+title: Do not give way
+subtitle: Cost: 0 resources. The dispute ends, but the union trusts us less and still heeds the calls of the party less.
+view-if: pl_dsp_has_leadership = 1
+choose-if: {! return PolishUnions.standFirmStatus(Q, PolishUnions.disputeLeadershipBranch(Q)).available !}
+unavailable-subtitle: [+ pl_dsp_firm_why +]
+on-arrival: {!
+Q.pl_union_result = PolishUnions.standFirm(Q, PolishUnions.disputeLeadershipBranch(Q));
 !}
 go-to: result
 

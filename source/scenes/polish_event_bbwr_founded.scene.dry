@@ -1,0 +1,16 @@
+title: The Camp of Piłsudski before the Election
+subtitle: The followers of Piłsudski found a party of their own for the election.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.bbwrNoticeDue(Q) !}
+on-arrival: {!
+// Z — 1.65 (decision 6A of 5 XII 2026): the founding of BBWR on the path S, or of the ZNR on the path C, two months before the election;
+// a page without a choice (PolishSecurity.bbwrNoticeView; PL-ELECTION-1928).
+PolishSecurity.bbwrNoticeView(Q);
+!}
+
+= [+ pl_bbwr_heading +]
+
+[+ pl_bbwr_text +]
+
+- @root: We take note.

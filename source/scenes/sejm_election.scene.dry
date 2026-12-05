@@ -121,8 +121,8 @@ The new Sejm has [+ sejm_total_seats +] MPs; a majority needs [+ sejm_majority_r
 view-if: not sejm_forming_government
 go-to: root
 
+# Z — 1.65: no new page here, so the hemicycle and the table of the results stay above (the new page wiped them after the election of 1928).
 @sanacja
-new-page: true
 
 = The cabinet stays
 

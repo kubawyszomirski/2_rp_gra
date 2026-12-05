@@ -1296,9 +1296,33 @@
     const branch = Q.S.unions[branchId];
     rules.commitMainAction(Q, 'union.mediate', {branch: branchId});
     branch.dissent = clip(branch.dissent - MEDIATE_STEP, 0, 100);
-    openCause(branch).status = 'answered';
-    return result(Q, L(BRANCH_NAMES[branchId] + ': the dispute with the leadership is mediated; dissent ' + fmt(branch.dissent) + '.',
-      branchName(branchId) + ': spór z kierownictwem rozstrzygnięty w mediacji; związek się uspokaja.'));
+    // Z — 1.65 (decision 2B of 5 XII 2026): the card names one dispute, so the meeting answers every open cause of the branch (the months
+    // of a strike without strike pay used to leave one cause each, and each needed its own mediation).
+    for (const cause of branch.dissent_causes) if (cause.status === 'open') cause.status = 'answered';
+    return result(Q, L(BRANCH_NAMES[branchId] + ': the leadership meets the union’s activists and explains its decision; the union calms down (dissent ' + fmt(branch.dissent) + ').',
+      'Kierownictwo PPS spotyka się z działaczami związku i tłumaczy swoją decyzję. Związek się uspokaja i chętniej słucha wezwań partii.'));
+  }
+
+  // Z — 1.65 (decision 2B of 5 XII 2026): „Nie ustępuj” — the leadership stands by its decision. The dispute ends and the card leaves the
+  // hand, but the union trusts PPS less (−3, as when PPS does not take up a fight) and its dissent stays, so it heeds the calls of the
+  // party less. It costs nothing and is not the decision of the month, like not taking up a fight.
+  function standFirmStatus(Q, branchId) {
+    const base = baseStatus(Q, branchId);
+    if (!base.available) return base;
+    if (!openCause(Q.S.unions[branchId])) return no(L('Needs a dispute with the leadership.', 'Wymaga sporu z kierownictwem partii.'));
+    return OK;
+  }
+  function standFirm(Q, branchId) {
+    party.syncMirrors(Q);
+    const status = standFirmStatus(Q, branchId);
+    if (!status.available) throw new Error('standFirm: ' + status.reason);
+    const S = Q.S, branch = S.unions[branchId];
+    S.history.actions.push({t: Q.time, action_id: 'union.stand_firm', branch: branchId, cost_t: 0});
+    branch.trust = clip(branch.trust - trustLoss(S, DROP_TRUST), 0, 100);
+    for (const cause of branch.dissent_causes) if (cause.status === 'open') cause.status = 'refused';
+    party.writeMirrors(Q);
+    return result(Q, L(BRANCH_NAMES[branchId] + ': the leadership stands by its decision; the dispute ends, but the union trusts PPS less (trust −' + DROP_TRUST + ').',
+      'Kierownictwo PPS nie zmienia zdania i spór się kończy, ale związek mniej nam ufa i nadal gorzej słucha wezwań partii.'));
   }
 
   function strikeStatus(Q, branchId) {
@@ -1657,11 +1681,31 @@
   };
   const chanceWord = chance => (chance >= 0.6 ? L('high', 'wysoka') : chance >= 0.35 ? L('medium', 'średnia') : chance >= 0.15 ? L('low', 'niska') : L('very low', 'bardzo niska'));
 
+  // Z — 1.65 (decision 2B of 5 XII 2026): the grudge of a branch in two plain sentences — the union, the cause of its oldest open dispute
+  // (an order to end a strike, an end imposed without the agreed conditions, a month of a strike without strike pay) and its effect.
+  const GRUDGE_SUBJECT = Object.freeze({
+    industry: ['The union men of industry hold a grudge against the leadership of PPS', 'Związkowcy z przemysłu mają żal do kierownictwa PPS'],
+    rail: ['The railwaymen’s union holds a grudge against the leadership of PPS', 'Związek kolejarzy ma żal do kierownictwa PPS'],
+    farm_labour: ['The union of the agricultural labourers holds a grudge against the leadership of PPS', 'Związek robotników rolnych ma żal do kierownictwa PPS']});
+  const GRUDGE_CAUSE = Object.freeze({
+    order: ['for calling off a strike without the conditions it fought for', 'o to, że wezwało do zakończenia strajku bez wywalczonych warunków'],
+    imposed_end: ['for accepting a settlement the union did not agree to', 'o to, że przyjęło ugodę, na którą związek się nie zgadzał'],
+    underfunded: ['for leaving the strikers without strike pay', 'o to, że zostawiło strajkujących bez zasiłków'],
+    other: ['for a decision taken over the heads of the union men', 'o decyzję podjętą ponad głowami związkowców']});
+  function grudgeText(S, id) {
+    const cause = openCause(S.unions[id]), kind = cause ? String(cause.id).split(':')[0] : 'other';
+    const words = GRUDGE_CAUSE[kind] || GRUDGE_CAUSE.other, subject = GRUDGE_SUBJECT[id] || GRUDGE_SUBJECT.industry;
+    return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, the workers of the branch heed the calls of the party to strike and to end a strike less.',
+      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, robotnicy tej branży gorzej słuchają wezwań partii do strajku i do jego zakończenia.');
+  }
+
   function disputeView(Q) {
     if (!ready(Q)) return;
     const S = Q.S, rec = disputeRecord(S), lead = leadershipBranch(S);
     Q.pl_dsp_has_dispute = rec ? 1 : 0;
     Q.pl_dsp_has_leadership = lead ? 1 : 0;
+    // Z — 1.65: with a wage dispute on the card as well, the grudge of a union has its own paragraph.
+    Q.pl_dsp_grudge = rec && lead ? grudgeText(S, lead) : '';
     if (rec) {
       Q.pl_dsp_title = disputeTitle(rec);
       Q.pl_dsp_text = disputeCause(S, rec) + (rec.pps_answered ? ' ' + L('The government has rejected the threat of a strike.', 'Rząd odrzucił groźbę strajku.') : '');
@@ -1671,9 +1715,9 @@
           strikePayWords(S).en + ' for each branch', 'Wygrany strajk podnosi płace na dwa miesiące i zjednuje PPS związki i wyborców, a każdy miesiąc strajku kosztuje partię ' +
           strikePayWords(S).acc + ' za każdą branżę') + (strikePayRest(S) ? '; ' + strikePayRest(S) : '') + '.';
     } else {
-      Q.pl_dsp_title = L('A dispute with the leadership of PPS', 'Spór z kierownictwem PPS');
-      Q.pl_dsp_text = lead ? L(BRANCH_NAMES[lead] + ' is in dispute with the leadership of PPS over a concrete change (dissent ' + fmt(S.unions[lead].dissent) + ').',
-        branchName(lead) + ' jest w sporze z kierownictwem PPS o konkretną zmianę.') : '';
+      // Z — 1.65 (decision 2B of 5 XII 2026): the card says which union holds a grudge, why, and what the grudge does.
+      Q.pl_dsp_title = L('A trade union holds a grudge against PPS', 'Związek zawodowy ma żal do PPS');
+      Q.pl_dsp_text = lead ? grudgeText(S, lead) : '';
     }
     Q.pl_dsp_start_why = startStatus(Q).reason;
     Q.pl_dsp_threat_why = threatStatus(Q).reason;
@@ -1687,6 +1731,7 @@
       'Zaufanie związków spada (−' + DROP_TRUST + '); spór może wrócić za trzy miesiące, jeśli będzie trwał.') :
       L('The union’s trust falls (−' + DROP_TRUST + ').', 'Zaufanie związku spada (−' + DROP_TRUST + ').')) : '';
     Q.pl_dsp_mediate_why = lead ? mediateStatus(Q, lead).reason : '';
+    Q.pl_dsp_firm_why = lead ? standFirmStatus(Q, lead).reason : '';
   }
 
   // The chance that the government gives way to a threat now (half the pressure of a strike, the small goal).
@@ -2285,6 +2330,8 @@
     align: align,
     mediateStatus: mediateStatus,
     mediate: mediate,
+    standFirmStatus: standFirmStatus,
+    standFirm: standFirm,
     strikeStatus: strikeStatus,
     startStrike: startStrike,
     offerStatus: offerStatus,

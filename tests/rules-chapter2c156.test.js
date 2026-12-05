@@ -97,7 +97,10 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
   assert.equal(Q.party_names.bbwr, 'ZNR');
   assert.ok(S.chapter_two.bbwr.factor < 0.8, 'fewer voters than BBWR: ' + S.chapter_two.bbwr.factor);
   assert.equal(S.chapter_two.abuse, undefined);
-  assert.ok(S.chapter_two.notices.some(n => /Union for the Repair of the Republic/.test(n.text[0])));
+  // Z — 1.65 (decision 6A): the founding of the ZNR at the settlement of XI 1927 has its own page at the start of the next month, before the
+  // card of the lists.
+  assert.deepEqual(met.filter(m => m[1] === 'polish_event_bbwr_founded').map(m => m[0]), ['1927-12']);
+  assert.equal(S.chapter_two.bbwr.noticed, T(1927, 12));
   // The list card shows the joint list with the ZNR, greyed while the relation with Piłsudski is below 70.
   assert.ok(list && list.znr, 'the option of the ZNR is on the list card');
   assert.equal(list.znr.ok, S.actors.relations.pilsudski >= 70);

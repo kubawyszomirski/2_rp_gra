@@ -87,7 +87,7 @@ Test „Ta sama rozgrywka w obu językach” gra każdą z 13 strategii do końc
 | authority of the Sejm | autorytet Sejmu |
 | grievance (public discontent) | niezadowolenie; na pasku: publiczne niezadowolenie (Z — 1.61) |
 | radicalisation | radykalizacja |
-| violence (public violence) | przemoc; na pasku: publiczna przemoc (Z — 1.61) |
+| violence (street violence) | przemoc; na pasku: przemoc uliczna (Z — 1.65; 1.61–1.64 publiczna przemoc) |
 | factions; strength; dissent; cohesion | frakcje; siła; sprzeciw; spójność |
 | party money, dues, membership, apparatus | kasa partii, składki, członkostwo, aparat |
 | press, reach, credibility | prasa, zasięg, wiarygodność |

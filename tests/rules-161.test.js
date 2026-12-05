@@ -97,7 +97,9 @@ test('1.61 (11A): „Praca partyjna” ma cztery opcje; „Współpraca z komuni
   assert.ok(ids(engine).includes('inter_party_relationships.kpp_work'));
   assert.ok(!ids(engine).includes('inter_party_relationships.kpp'), 'no talks with the KPP');
   assert.match(subtitle(engine, 'inter_party_relationships.kpp_work'), /^Koszt: 0 jednostek środków\. Stosunki z KPP się poprawiają, a partia oswaja się ze współpracą z komunistami/);
-  assert.match(subtitle(engine, 'inter_party_relationships.kpp_contact'), /komuniści mogą w pełni współpracować w naszych strajkach/);
+  // Z — 1.65 (decision 7b): the contact with the KPP is a card of its own.
+  engine.goToScene('polish_party_kpp_contact');
+  assert.match(subtitle(engine, 'polish_party_kpp_contact.open'), /Komuniści będą mogli w pełni współpracować przy naszych strajkach/);
   assert.equal(PolishParty.AGENDA_KINDS.includes('rallies'), false);
 });
 
@@ -121,7 +123,7 @@ test('1.61 (3C, 4A, 5–8, 10A): Przegląd bez Piłsudskiego, nowe nazwy stanu k
   const Q = engine.state.qualities;
   const overview = display(engine, 'status.overview');
   assert.doesNotMatch(overview, /Piłsudski: /, 'no line of Piłsudski on the Overview');
-  for (const label of ['Poparcie dla demokracji:', 'Publiczne niezadowolenie:', 'Publiczna przemoc:', 'Nastroje w wojsku: spokojne', 'Groźba buntu prawicy: niska']) {
+  for (const label of ['Poparcie dla demokracji:', 'Publiczne niezadowolenie:', 'Przemoc uliczna:', 'Nastroje w wojsku: spokojne', 'Groźba buntu prawicy: niska']) {
     assert.ok(overview.includes(label), label);
   }
   assert.doesNotMatch(overview, /\nDemokracja:|\nNiezadowolenie:|\nPrzemoc:|\nWojsko:|\nPrawica:/);

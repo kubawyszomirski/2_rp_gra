@@ -3,7 +3,7 @@
   "status": "complete",
   "lines": {
     "title: Trade Unions: a Dispute": "title: Związki zawodowe: spór",
-    "subtitle: The workers demand a rise; PPS decides whether to fight for it.": "subtitle: Robotnicy żądają podwyżek; PPS decyduje, czy podjąć walkę.",
+    "subtitle: The workers demand a rise, or a union holds a grudge against the party; PPS decides what to do.": "subtitle: Robotnicy żądają podwyżek albo związek ma żal do partii; PPS decyduje, co dalej.",
     "= [+ pl_dsp_title +]": "= [+ pl_dsp_title +]",
     "[+ pl_dsp_text +]": "[+ pl_dsp_text +]",
     "[? if pl_dsp_has_dispute : [+ pl_dsp_numbers +] ?]": "[? if pl_dsp_has_dispute : [+ pl_dsp_numbers +] ?]",
@@ -13,7 +13,7 @@
     "subtitle: [+ pl_dsp_threat_line +]": "subtitle: [+ pl_dsp_threat_line +]",
     "title: Do not take up the fight": "title: Nie podejmuj walki",
     "subtitle: [+ pl_dsp_drop_line +]": "subtitle: [+ pl_dsp_drop_line +]",
-    "title: Mediate the dispute with the leadership": "title: Mediacja w sporze związku z kierownictwem partii",
+    "title: Meet the union's activists": "title: Spotkaj się z działaczami związku",
     "= [+ pl_su_title +]": "= [+ pl_su_title +]",
     "Mark the goal of the strike, the cooperation with the communists and the protection of the Milicja, then announce the strike.": "Zaznacz cel strajku, współpracę z komunistami i ochronę Milicji, a potem ogłoś strajk.",
     "title: [+ pl_su_g_small_mark +] Wages and working conditions": "title: [+ pl_su_g_small_mark +] Płace i warunki pracy",
@@ -41,7 +41,7 @@
     "unavailable-subtitle: [+ pl_dsp_start_why +]": "unavailable-subtitle: [+ pl_dsp_start_why +]",
     "unavailable-subtitle: [+ pl_dsp_threat_why +]": "unavailable-subtitle: [+ pl_dsp_threat_why +]",
     "unavailable-subtitle: [+ pl_dsp_mediate_why +]": "unavailable-subtitle: [+ pl_dsp_mediate_why +]",
-    "subtitle: Cost: 0 resources. The branch's dissent over a concrete change falls (−8).": "subtitle: Koszt: 0 jednostek środków. Sprzeciw branży w sprawie konkretnej zmiany spada (−8).",
+    "subtitle: Cost: 0 resources. The leadership explains its decision, and the union calms down and heeds the calls of the party more readily.": "subtitle: Koszt: 0 jednostek środków. Kierownictwo tłumaczy swoją decyzję, a związek się uspokaja i chętniej słucha wezwań partii.",
     "subtitle: Cost: [+ pl_dsp_strike_cost +] for each branch every month of the strike. You choose the goal of the strike, the cooperation with the communists and the protection of the Milicja.": "subtitle: Koszt: [+ pl_dsp_strike_cost +] za każdą branżę co miesiąc strajku. Wybierzesz cel strajku, współpracę z komunistami i ochronę Milicji.",
     "title: [+ pl_su_s_no_mark +] Without a solidarity strike": "title: [+ pl_su_s_no_mark +] Bez strajku solidarnościowego",
     "subtitle: Only the branches of the dispute strike.": "subtitle: Strajkują tylko gałęzie objęte sporem.",
@@ -50,6 +50,10 @@
     "title: Hand the dispute to a state arbitrator": "title: Oddaj spór rozjemcy państwowemu",
     "subtitle: Cost: 0 resources. Wages rise by half of what a won strike would bring, without a strike and without its risk. Available thanks to unionism and reformism.": "subtitle: Koszt: 0 jednostek środków. Płace rosną o połowę tego, co dałby wygrany strajk, bez strajku i bez ryzyka porażki. Opcja dostępna dzięki uzwiązkowieniu i reformizmowi.",
     "title: [+ pl_su_gs_yes_mark +] A general strike": "title: [+ pl_su_gs_yes_mark +] Strajk powszechny",
-    "subtitle: Cost: the strike pay of all three branches each month. Once in the chapter all three branches strike together: the government will hardly hold out, but the industrialists and the right are furious. Available when unionism has worked for at least two years.": "subtitle: Koszt: zasiłek strajkowy dla wszystkich trzech gałęzi co miesiąc. Raz w rozdziale wszystkie trzy gałęzie strajkują razem: rząd raczej nie wytrzyma, ale przemysłowcy i prawica są wściekli. Opcja dostępna, gdy uzwiązkowienie działa od co najmniej dwóch lat."
+    "subtitle: Cost: the strike pay of all three branches each month. Once in the chapter all three branches strike together: the government will hardly hold out, but the industrialists and the right are furious. Available when unionism has worked for at least two years.": "subtitle: Koszt: zasiłek strajkowy dla wszystkich trzech gałęzi co miesiąc. Raz w rozdziale wszystkie trzy gałęzie strajkują razem: rząd raczej nie wytrzyma, ale przemysłowcy i prawica są wściekli. Opcja dostępna, gdy uzwiązkowienie działa od co najmniej dwóch lat.",
+    "[? if pl_dsp_grudge : [+ pl_dsp_grudge +] ?]": "[? if pl_dsp_grudge : [+ pl_dsp_grudge +] ?]",
+    "title: Do not give way": "title: Nie ustępuj",
+    "subtitle: Cost: 0 resources. The dispute ends, but the union trusts us less and still heeds the calls of the party less.": "subtitle: Koszt: 0 jednostek środków. Spór się kończy, ale związek mniej nam ufa i nadal gorzej słucha wezwań partii.",
+    "unavailable-subtitle: [+ pl_dsp_firm_why +]": "unavailable-subtitle: [+ pl_dsp_firm_why +]"
   }
 }
