@@ -1003,7 +1003,8 @@ test('Budżet w rządzie 1.11: a ministry of PPS spends down to −3 B and the c
     assert.equal(R.S.economy.budget, before.pool + 1, option + ': +1 B');
     assert.equal(R.month_actions, 1, option + ': the action of the month');
     assert.match(text, /^The budget gains 1 unit at once\./);
-    if (option === 'police_cuts') assert.ok(R.S.security.police.capacity < before.capacity, 'the police are weaker');
+    // Z — 1.62 (decision P2A): the cut no longer touches the capacity of the police, which had no effect.
+    if (option === 'police_cuts') assert.equal(R.S.security.police.capacity, before.capacity, 'the police value is left alone');
     if (option === 'halt_orders') assert.ok(R.S.economy.shocks.some(s => s.channel === 'output' && s.value < 0), 'output falls');
     if (option === 'farm_aid_cuts') assert.ok(R.S.actors.relations.psl_wyzwolenie < before.wyzwolenie, 'PSL is less friendly');
   }

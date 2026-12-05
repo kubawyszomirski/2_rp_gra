@@ -1,5 +1,5 @@
 title: Police
-subtitle: The Interior: training, the pursuit of political violence, the protection of rallies and strikes.
+subtitle: The Interior: the pursuit of political violence, the protection of rallies and strikes, cuts in the establishment.
 new-page: true
 is-card: true
 tags: govt_affairs
@@ -8,7 +8,9 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishProjects.cardAvai
 on-arrival: {!
 // Card government.internal_security (technical reference 16.3, 17.12.2; card catalogue 8.12). Opening and closing the card are
 // free; a confirmed option costs this month's action. The police stay an organ of the state. Z — 0.99 (the sketch and
-// the user's decisions of 7 XI 2026): three permanent options; one gain and one cost each.
+// the user's decisions of 7 XI 2026): three permanent options; one gain and one cost each. Z — 1.62 (decisions P1A and P2A of
+// 5 XII 2026): the training of the police left the card, as the command and the lawfulness of the police had no effect in the game,
+// and the page no longer shows them; the cut of the establishment keeps its real effects, the budget and the violence.
 PolishProjects.cardView(Q, 'internal_security');
 // Z — 0.66 (decision 2A): the ministry of this card, on its page and as a badge in the hand.
 Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_interior');
@@ -18,29 +20,18 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_interior');
 
 *[+ pl_gc_ministry +]*
 
-The state police answer to the minister of the interior, but many commanders still remember the old order. The command of the police stands at [+ pl_gc_police_command +] and its lawfulness at [+ pl_gc_police_lawful +] of 100.
+The state police answer to the minister of the interior, but many commanders still remember the old order. The minister decides whom the police pursue and whom they protect.
 
 [+ pl_gc_budget +]
 
 [? if pl_gc_projects : [+ pl_gc_projects +] ?]
 
-- @training
 - @prosecute
 - @protect
 - @police_cuts
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
-
-@training
-title: Train the police
-subtitle: Cost: 1 budget unit. The command and the lawfulness of the police rise (+5); the training can be repeated.
-choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'training').available !}
-unavailable-subtitle: [+ pl_internal_security_training_why +]
-on-arrival: {!
-PolishProjects.chooseOption(Q, 'internal_security', 'training');
-!}
-go-to: result
 
 @prosecute
 title: Pursue the perpetrators of political violence
@@ -64,7 +55,7 @@ go-to: result
 
 @police_cuts
 title: Cut the police establishment
-subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The police are weaker, and there is a little more violence in the country (+2).
+subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'police_cuts').available !}
 unavailable-subtitle: [+ pl_internal_security_police_cuts_why +]
 on-arrival: {!

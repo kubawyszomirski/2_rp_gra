@@ -106,28 +106,21 @@ test('Zdolność a demokracja: the synthetic capacity falls as democracy rises, 
   assert.match(PolishSecurity.armyWords(S), /officers|army/);
 });
 
-test('Policja 0.99: the training gives command and lawful compliance +5 at the settlement of its month (protection 12.5 → 15.125); it can be repeated; a save keeps it', () => {
+test('Policja 1.62 (decision P1A of 5 XII 2026): the training of the police left the card; a training under way in an old save still ends', () => {
   const engine = dendry.startGame();
   const Q = withPortfolios(quiet(engine), 'interior');
   const S = Q.S;
-  close(PolishSecurity.protectionCapacity(S, null, Q.time), 12.5, 1e-9, 'capacity × command × lawful compliance at 50/50/50');
-  PolishProjects.chooseOption(Q, 'internal_security', 'training');
-  const project = Object.values(S.projects).find(p => p.type === 'police_training');
-  assert.deepEqual([project.status, project.price_B, project.duration_months], ['executing', 1, 1], 'Z — 1.01: 1 B once, one settlement');
-  assert.deepEqual([S.security.police.command, S.security.police.lawful_compliance], [50, 50], 'nothing before the settlement');
-  free(Q);
-  assert.match(PolishProjects.optionStatus(Q, 'internal_security', 'training').reason, /under way/);
-  settle(Q);
-  assert.equal(project.status, 'completed');
-  assert.deepEqual([S.security.police.capacity, S.security.police.command, S.security.police.lawful_compliance], [50, 55, 55]);
-  close(PolishSecurity.protectionCapacity(S, null, Q.time), 50 * 0.55 * 0.55, 1e-9, 'a change of the parameters, not a bonus');
-  free(Q);
-  // Z — 0.99: the training can be repeated.
-  PolishProjects.chooseOption(Q, 'internal_security', 'training');
-  settle(Q);
-  assert.deepEqual([S.security.police.command, S.security.police.lawful_compliance], [60, 60]);
-  const restored = dendry.saveAndRestore(engine).state.qualities;
-  assert.deepEqual([restored.S.security.police.command, restored.S.security.police.lawful_compliance], [60, 60]);
+  assert.deepEqual(PolishProjects.CARDS.internal_security.options, ['prosecute', 'protect', 'police_cuts']);
+  assert.equal(PolishProjects.optionStatus(Q, 'internal_security', 'training').available, false, 'no training on the card');
+  assert.throws(() => PolishProjects.chooseOption(Q, 'internal_security', 'training'), /Unknown option/);
+  // An old save with a training under way: the project type stays, so it ends at the settlement as before.
+  const project = PolishProjects.createProject(Q, 'police_training', 'training', {sponsor: 'pps', responsibility: {pps: 0.70}});
+  PolishProjects.launchProject(Q, project, {sponsor: 'pps'});
+  const Q2 = dendry.saveAndRestore(engine).state.qualities;
+  settle(Q2);
+  const restored = Object.values(Q2.S.projects).find(p => p.type === 'police_training');
+  assert.equal(restored.status, 'completed');
+  assert.deepEqual([Q2.S.security.police.command, Q2.S.security.police.lawful_compliance], [55, 55]);
 });
 
 test('Nominacja (awanse 1.02, Z — 1.03): without Military Affairs no card; the promotion moves 0.03 of the army from Piłsudski to the legal authorities and the known estimate follows; 1 B, Piłsudski −10, the Piłsudczycy +8', () => {

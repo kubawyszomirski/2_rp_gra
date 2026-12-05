@@ -1059,8 +1059,10 @@
 
   // ---- Z — 0.99: the three cards of the Interior (the sketch approved on 7 XI 2026) ------------------------------------------
 
-  // Police: the training (repeatable), the pursuit of political violence, the protection of rallies and strikes for half a year.
-  const POLICE_TRAINING = 5, PROSECUTION_RELATION = -3, POLICE_ORDERS_MONTHS = 6, POLICE_ORDERS_BUSINESS = 3;
+  // Police: the pursuit of political violence and the protection of rallies and strikes for half a year. Z — 1.62 (decision P1A of
+  // 5 XII 2026): the training left the card, as the command and the lawfulness of the police it raised had no effect in the game; a
+  // training already under way in an old save still ends as before (the project type police_training stays).
+  const PROSECUTION_RELATION = -3, POLICE_ORDERS_MONTHS = 6, POLICE_ORDERS_BUSINESS = 3;
   // Civil liberties: easier rallies (campaigns ×1.10, violence +3 once), the squads of the far right and the communists dissolved
   // (violence −10; the national democrats −5, the communists −10).
   const ASSEMBLY_VIOLENCE = 3, SQUADS_VIOLENCE = -10, SQUADS_RELATIONS = Object.freeze({zln: -5, kpp: -10});
@@ -1073,12 +1075,6 @@
   function securityOptionStatus(Q, option) {
     const S = Q.S, t = Q.time;
     if (!securityModule() || !S.security || !S.politics) return no(L('Needs the forces of the state of stage 7.', 'Ta decyzja nie jest teraz dostępna.'));
-    if (option === 'training') {
-      if (projectsOf(S, 'police_training', p => liveProject(p)).length) return no(L('A training of the police is under way.', 'Szkolenie policji już trwa.'));
-      const police = S.security.police;
-      if (police.command >= 100 && police.lawful_compliance >= 100) return no(L('The police cannot be trained further.', 'Policji nie da się już lepiej wyszkolić.'));
-      return affordStatus(Q, 1);
-    }
     if (option === 'prosecute') {
       if (projectsOf(S, 'police_investigation', p => p.variant === 'prosecution' && liveProject(p)).length) return no(L('The pursuit of political violence is under way.', 'Ściganie przemocy politycznej już trwa.'));
       return affordStatus(Q, 1);
@@ -1093,12 +1089,6 @@
 
   function securityChoose(Q, option) {
     const S = Q.S, t = Q.time, fields = {sponsor: 'pps', responsibility: {pps: 0.70}};
-    if (option === 'training') {
-      const project = createProject(Q, 'police_training', 'training', fields);
-      launchProject(Q, project, {sponsor: 'pps'});
-      return result(Q, L('The police are trained; it costs ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + ', and command and lawfulness rise (+' + POLICE_TRAINING + ') at the end of the month.',
-        'Policja przechodzi szkolenie; kosztuje to ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + ', a dowodzenie i praworządność rosną (+' + POLICE_TRAINING + ') pod koniec miesiąca.'));
-    }
     if (option === 'prosecute') {
       // The pursuit settles the latest recorded case of political violence too, if there is one.
       const c = investigationTarget(S, 'far_right') || investigationTarget(S, 'communist');
@@ -1243,7 +1233,7 @@
     education_program: {option: 'delay_schools', name: ['The building of schools postponed', 'Odłożona budowa szkół']},
     justice_policy: {option: 'court_savings', name: ['Savings in the courts', 'Oszczędności w sądach']},
   });
-  const SAVING_EFFECTS = Object.freeze({police_capacity: -5, violence: 2, output: -0.3, output_months: 3, trust: -3, peasant_relation: -3, democracy: -1});
+  const SAVING_EFFECTS = Object.freeze({violence: 2, output: -0.3, output_months: 3, trust: -3, peasant_relation: -3, democracy: -1});
   function savingChoose(Q, cardId) {
     const S = Q.S, t = Q.time, spec = SAVINGS[cardId], id = 'saving_' + spec.option + ':t' + t, pol = politicsModule();
     economy.changePool(S, SAVING_POOL, t, id, spec.name[0], spec.name[1]);
@@ -1253,10 +1243,10 @@
     };
     const gain = L('The budget gains 1 unit at once. ', 'Budżet od razu zyskuje 1 jednostkę. ');
     if (cardId === 'internal_security') {
-      if (S.security) S.security.police.capacity = Math.max(0, S.security.police.capacity + SAVING_EFFECTS.police_capacity);
+      // Z — 1.62 (decision P2A of 5 XII 2026): the cut no longer lowers the capacity of the police, which had no effect in the game.
       if (pol) pol.violenceEffect(Q, id, SAVING_EFFECTS.violence, 'police_cuts');
-      return result(Q, gain + L('The police are weaker, and there is a little more violence in the country (+' + SAVING_EFFECTS.violence + ').',
-        'Policja słabnie, a przemocy w kraju trochę przybywa (+' + SAVING_EFFECTS.violence + ').'));
+      return result(Q, gain + L('There is a little more violence in the country (+' + SAVING_EFFECTS.violence + ').',
+        'Przemocy w kraju trochę przybywa (+' + SAVING_EFFECTS.violence + ').'));
     }
     if (cardId === 'industrial_policy') {
       economy.addShock(S.economy, {id: id + ':output', channel: 'output', value: SAVING_EFFECTS.output, starts_at: t, ends_at: t + SAVING_EFFECTS.output_months});
@@ -4340,7 +4330,8 @@
     family_law: {portfolios: ['justice'], options: ['civil_marriage', 'women_rights']},
     // Stage 7: cards 12 and 14 of 17.11 (catalogue 8.12, 8.14); the agreement with Piłsudski (card 15) is PolishSecurity's.
     // Z — 0.99 (the sketch of 7 XI 2026): three permanent cards of the Interior with three permanent options each.
-    internal_security: {portfolios: ['interior'], options: ['training', 'prosecute', 'protect', 'police_cuts']},
+    // Z — 1.62 (decision P1A): the training of the police left the card.
+    internal_security: {portfolios: ['interior'], options: ['prosecute', 'protect', 'police_cuts']},
     minorities_kresy: {portfolios: ['interior'], options: ['official_languages', 'self_government', 'border']},
     civil_liberties: {portfolios: ['interior'], options: ['press_freedom', 'assembly', 'squads']},
     // Z — 1.02 (the user's decisions of 7 XI 2026, as the German Military Policy): three permanent options.
@@ -5429,11 +5420,7 @@
     if (cardId === 'agriculture_development') Q.pl_gc_agrarian = String(Math.round(S.society.agrarian_pressure));
     if (cardId === 'land_program') Q.pl_gc_land_left = landTranchesLeft(S);
     if (cardId === 'heritage_restoration') Q.pl_gc_heritage_object = heritageName(heritageTarget(S) || 'zamek', 'acc');
-    // Z — 0.99: the cards of the Interior.
-    if (cardId === 'internal_security' && S.security) {
-      Q.pl_gc_police_command = String(Math.round(S.security.police.command));
-      Q.pl_gc_police_lawful = String(Math.round(S.security.police.lawful_compliance));
-    }
+    // Z — 0.99: the cards of the Interior. Z — 1.62: the card „Policja” no longer names the command and the lawfulness of the police.
     if (cardId === 'minorities_kresy' && S.politics) Q.pl_gc_minorities = String(Math.round(politicsModule().grievanceOf(S, cell => cell.identity_id !== 'polish')));
     // Z — 1.13 (the user's note of 8 XI 2026): the card names the promise to the minorities.
     Q.pl_gc_promise = (cardId === 'minorities_kresy' || cardId === 'minority_school_rights') ? minorityPromiseText(Q) : '';
@@ -5446,10 +5433,6 @@
     if (cardId === 'labor_rights') Q.pl_gc_business_words = band(S.economy.business_pressure, [40, 60], ['są na razie spokojni', 'są już niezadowoleni', 'wstrzymują inwestycje']);
     if (cardId === 'social_welfare') Q.pl_gc_protection_words = ['', 'Zasiłki dla bezrobotnych są skromne.', 'Zasiłki obejmują wielu bezrobotnych.', 'Zasiłki obejmują wszystkich bezrobotnych.'][Math.min(3, Q.pl_gc_protection_level || 0)];
     if (cardId === 'agriculture_development') Q.pl_gc_agrarian_words = band(S.society.agrarian_pressure, [30, 60], ['wieś jest na razie spokojna', 'chłopi tracą cierpliwość', 'chłopi są bliscy buntu']);
-    if (cardId === 'internal_security' && S.security) {
-      const sec = securityModule();
-      Q.pl_gc_police_words = sec && sec.policeWords ? 'Policja dziś: ' + sec.policeWords(S.security.police) : '';
-    }
     if (cardId === 'minorities_kresy' && S.politics) Q.pl_gc_minorities_words = band(politicsModule().grievanceOf(S, cell => cell.identity_id !== 'polish'), [30, 60], ['są na razie spokojne', 'są coraz bardziej rozgoryczone', 'są bliskie buntu']);
     if (cardId === 'civil_liberties' && S.politics) Q.pl_gc_violence_words = band(S.politics.violence, [20, 40], ['Starcia zdarzają się na razie rzadko.', 'Starcia zdarzają się coraz częściej.', 'Przemoc polityczna jest na porządku dziennym.']);
     if (cardId === 'military_policy' && S.coup) {

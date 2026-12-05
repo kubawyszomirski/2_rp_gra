@@ -4920,19 +4920,8 @@
 
   // ---- Views for the scenes ---------------------------------------------------------------------------------
 
-  const policeWords = police => [
-    police.capacity < 40 ? L('weak', 'słaba') : police.capacity < 70 ? L('moderately capable', 'przeciętnie sprawna') : L('capable', 'sprawna'),
-    police.command < 40 ? L('it hardly obeys the cabinet', 'słabo słucha rządu') : police.command < 70 ? L('it obeys the cabinet', 'posłuszna rządowi') :
-      L('fully obedient to the cabinet', 'w pełni posłuszna rządowi'),
-    police.lawful_compliance < 40 ? L('it often breaks the law', 'często łamie prawo') : police.lawful_compliance < 70 ?
-      L('it does not always keep to the law', 'nie zawsze przestrzega prawa') : L('lawful', 'praworządna')].join(', ') + '.';
-  // The police of 16.3 as the Interior sees it; the capacity of protection at the current command and compliance.
-  function policeLine(Q) {
-    const S = Q.S, police = S.security.police;
-    return L('Police: capacity ' + fmt(police.capacity) + ', command ' + fmt(police.command) + ', lawful compliance ' + fmt(police.lawful_compliance) +
-      '; protection of one gathering ' + fmt(protectionCapacity(S, null, Q.time)) + ' of 100.',
-      'Policja: ' + policeWords(police));
-  }
+  // Z — 1.62 (the user's decisions of 5 XII 2026): the police are no longer described in the top bar, on the card „Policja” or in the
+  // status line; their capacity, command and lawfulness had no effect in the game (the panel left the State tab in 1.61).
 
   // Z — 1.02 (the user's decisions of 7 XI 2026): the card „Piłsudski i wojsko” from curbing his influence to the independent
   // inspectorate; the premiership and the refusal left the card (their rules stay for older games). P: the numbers are game values.
@@ -5041,7 +5030,6 @@
       ' (an unlawful restriction)'), 'zakazana przez gabinet od ' + rules.monthYear(ban.imposed_at, 'gen') +
       (ban.lawful ? ' (legalne ograniczenie po udowodnionej przemocy)' : ' (bezprawne ograniczenie)')) :
       L('legal', 'legalna');
-    Q.pl_def_police = policeLine(Q);
     // Z — 1.03 (decision 4A of 7 XI 2026): the army in words, without numbers.
     Q.pl_def_army = armyWords(S);
     Q.pl_def_forces = Q.pl_def_army;
@@ -5058,27 +5046,18 @@
     Q.pl_def_members = String(m.strength);
     // Z — 0.89: the training in levels; the condition and the attachment of the Milicja left the game.
     Q.pl_def_efficiency = L('level ' + level + '\u00a0of\u00a05', 'poziom ' + level + '\u00a0z\u00a05');
-    const police = S.security.police;
-    Q.pl_def_police_capacity = fmt(police.capacity);
-    Q.pl_def_police_command = fmt(police.command);
-    Q.pl_def_police_lawful = fmt(police.lawful_compliance);
-    Q.pl_def_police_protection = fmt(protectionCapacity(S, null, Q.time)) + L('\u00a0of\u00a0100', '\u00a0na\u00a0100');
-    // Z — 1.23 (decision 6A of 22 XI 2026): the police in one line of words — how capable, how obedient to the cabinet, how lawful.
-    const words = policeWords(police);
-    Q.pl_def_police_words = words.charAt(0).toUpperCase() + words.slice(1);
   }
 
   function statusLine(Q) {
-    const S = Q.S, police = S.security.police;
+    const S = Q.S;
     const warning = S.coup.phase === 'political_crisis' ? L('Political crisis: preparations for a coup are reported. ',
       'Kryzys polityczny: napływają doniesienia o przygotowaniach do zamachu. ') : '';
     const a = pilsAgreement(S);
     // Z — 1.03 (decision 4A): the army in words.
-    return warning + L(armyWords(S) + ' Police: command ' +
-      fmt(police.command) + ', lawful compliance ' + fmt(police.lawful_compliance) + '.' +
+    return warning + L(armyWords(S) +
       (a && a.status === 'active' ? ' Agreement with Piłsudski: ' + concessionName(a.variant) + (a.execution_started_at === null ? ' (not yet executed).' :
         ', review ' + dateOf(a.review_at) + '.') : ''),
-      armyWords(S) + ' Policja: ' + policeWords(police) +
+      armyWords(S) +
       (a && a.status === 'active' ? ' Porozumienie z Piłsudskim: ' + concessionName(a.variant) + (a.execution_started_at === null ?
         ' (jeszcze niewykonane).' : ', przegląd w ' + rules.monthYear(a.review_at, 'loc') + '.') : ''));
   }
@@ -5089,7 +5068,6 @@
     armyMoodLevel: armyMoodLevel,
     settleArmyMood: settleArmyMood,
     armyMoodWord: armyMoodWord,
-    policeWords: policeWords,
     UNREST_OPTIONS: UNREST_OPTIONS,
     unrestStatus: unrestStatus,
     coupWarningDue: coupWarningDue,
@@ -5329,7 +5307,6 @@
     coupView: coupView,
     coupStep: coupStep,
 
-    policeLine: policeLine,
     pilsView: pilsView,
     PILS_OPTIONS: PILS_OPTIONS,
     fileInspectorate: fileInspectorate,
