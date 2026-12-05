@@ -724,8 +724,18 @@
   // H: on 2 VII 1923 Piłsudski resigned his last military function and on 3 VII took his leave of politics at a banquet in the
   // hotel Bristol, attacking the right and its press; he settled in Sulejówek (HISTORICAL_SOURCES.md, PL-EVENTS-1.05). P: the event
   // comes with the military case, once, in its first three months; two answers, without the month's action.
+  // Z — 1.64 (decision 4A of 5 XII 2026): the farewell is a delegation of PPS to Sulejówek for 1 resource — the same reactions of the
+  // currents and Piłsudski closer (+5); the general farewell stays for an older save. P: a gameplay choice, not a recorded delegation.
   const DEPARTURE = Object.freeze({farewell: Object.freeze([{faction: 'pilsudczycy', dissent: -5}, {faction: 'centrum', dissent: 3}]),
+    delegation: Object.freeze([{faction: 'pilsudczycy', dissent: -5}, {faction: 'centrum', dissent: 3}]),
     silent: Object.freeze([])});
+  const DELEGATION = Object.freeze({cost: 1, pilsudski: 5});
+  function departureStatus(Q, choice) {
+    if (!DEPARTURE[choice]) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
+    if (!departureDue(Q)) return no(L('The event is not due.', 'To wydarzenie nie jest teraz aktualne.'));
+    if (choice === 'delegation' && Q.S.party_orgs.cash + 1e-9 < DELEGATION.cost) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+    return OK;
+  }
   const DEPARTURE_WINDOW = 2;
   function departureDue(Q) {
     if (!ready(Q) || Q.S.chapter.status === 'ended') return false;
@@ -735,13 +745,23 @@
   function departureChoose(Q, choice) {
     if (!DEPARTURE[choice]) throw new Error('departureChoose: unknown answer ' + choice);
     if (!departureDue(Q)) throw new Error('departureChoose: the event is not due');
+    const status = departureStatus(Q, choice);
+    if (!status.available) throw new Error('departureChoose: ' + status.reason);
     const S = Q.S;
     party.syncMirrors(Q);
     S.politics.pils_departure = {t: Q.time, choice: choice};
     if (DEPARTURE[choice].length) government.factionReactions(Q, DEPARTURE[choice].map(r => Object.assign({}, r)), {id: 'pils_departure', kind: 'pils_departure', reverse: null});
-    if (choice === 'farewell') lineContrary(Q, 'pils_influence', 'oppose_military_interference', 'lewica', 'pils_departure');
+    if (choice === 'farewell' || choice === 'delegation') lineContrary(Q, 'pils_influence', 'oppose_military_interference', 'lewica', 'pils_departure');
+    if (choice === 'delegation') {
+      S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - DELEGATION.cost, 6));
+      government.changeRelation(Q, 'pilsudski', DELEGATION.pilsudski, 'pils_departure_delegation');
+    }
     S.history.actions.push({t: Q.time, action_id: 'event.pils_departure.' + choice, cost_t: 0});
     party.writeMirrors(Q);
+    if (choice === 'delegation') {
+      return L('A delegation of PPS goes to Sulejówek to take its leave of the Marshal. The Piłsudczycy in the party are pleased and Piłsudski grows closer to us; the Centre sees it as homage to an opponent of the Sejm.',
+        'Delegacja PPS jedzie do Sulejówka pożegnać Marszałka. Piłsudczycy w partii są zadowoleni, a Piłsudski staje się nam bliższy; Centrum widzi w tym hołd dla przeciwnika Sejmu.');
+    }
     return choice === 'farewell' ?
       L('PPS takes its leave of the Marshal with respect. The Piłsudczycy in the party are pleased; the Centre sees it as homage to an opponent of the Sejm.',
         'PPS żegna Marszałka z szacunkiem. Piłsudczycy w partii są zadowoleni; Centrum widzi w tym hołd dla przeciwnika Sejmu.') :
@@ -1689,6 +1709,8 @@
   function inquiryOpen(Q) {
     const S = Q && Q.S;
     if (!S || !S.politics || !rules.profileActive(S, 'parliamentarism') || S.chapter.status === 'ended') return false;
+    // Z — 1.64 (decision 3B of 5 XII 2026): no committee of inquiry in chapter I; in chapter II once a year as before.
+    if (rules.chapterNumber(S) === 1) return false;
     if (government.ppsStance(S) !== 'opposition' || !inquiryParties(S).length) return false;
     // Z — 1.60 (audit of chapter II): a dissolved Sejm moves no committee.
     if (S.chapter_two && S.chapter_two.dissolution) return false;
@@ -1827,6 +1849,7 @@
     openingDispute: openingDispute,
     departureDue: departureDue,
     departureChoose: departureChoose,
+    departureStatus: departureStatus,
     CONCORDAT_WINDOW: CONCORDAT_WINDOW,
     concordatParliamentActive: concordatParliamentActive,
     concordatGovernmentActive: concordatGovernmentActive,

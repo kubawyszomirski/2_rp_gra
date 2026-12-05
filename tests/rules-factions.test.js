@@ -147,18 +147,19 @@ test('Piłsudczycy (Z — 1.42): with three seats their members — Jaworowski, 
 
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
 // the name of this test of 21.1 stays, its body checks the new rule.
-test('Efekty czasowe (Z — 1.42): the defence of the constitution adds +5 to democracy at the next settlement and, for six months, angers the Centre at an authoritarian project', () => {
+// Z — 1.64 (decision 1A of 5 XII 2026): the card of the defence of the constitution left the game, so it adds no effects.
+test('Efekty czasowe (Z — 1.42, 1.64): the card of the defence of the constitution is gone and adds no effects', () => {
   const Q = game(), S = Q.S;
-  PolishParty.defenceChoose(Q);
-  assert.deepEqual(S.actors.pps.pending_effects.at(-1), { id: 'party.constitution_defence:t' + Q.time, system: 'democracy', stage: 7, value: 5 });
-  const effect = S.advisors.effects.find(e => e.kind === 'authoritarian_support_penalty');
-  assert.deepEqual([effect.value, effect.expires_at - effect.starts_at], [5, 6]);
-  assert.ok(S.unions.rail.alignment.legal_institutions >= 55);
+  assert.equal(PolishParty.defenceAvailable(Q), false);
+  assert.throws(() => PolishParty.defenceChoose(Q), /The card rests/);
+  assert.ok(!(S.actors.pps.pending_effects || []).some(e => /constitution_defence/.test(e.id)));
+  assert.ok(!S.advisors.effects.some(e => e.kind === 'authoritarian_support_penalty'));
 });
 
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
 // the name of this test of 21.1 stays, its body checks the new rule.
-test('KPP i Lewica (Z — 1.42): the Left holds at most two seats, Zaremba and Czapiński; no member of the Committee shields the workers from the KPP any more', () => {
+// Z — 1.64 (the user's note to decision 6A, „dajmy trzech”): the Left has three candidates, Zaremba, Czapiński and Próchnik.
+test('KPP i Lewica (Z — 1.42, 1.64): the Left can hold all three seats, Zaremba, Czapiński and Próchnik; no member of the Committee shields the workers from the KPP any more', () => {
   const Q = game();
   assert.equal(PolishParty.advisorActionStatus(Q, 'czapinski', 'socialist_education').available, false);
   const ckw = (Q, seats) => {
@@ -170,16 +171,23 @@ test('KPP i Lewica (Z — 1.42): the Left holds at most two seats, Zaremba and C
     for (const f of seats) PolishParty.ckwPick(Q, f);
     return PolishParty.ckwConfirm(Q, false);
   };
-  assert.throws(() => ckw(Q, ['lewica', 'lewica', 'lewica']), /The Left of PPS has no more candidates/);
+  ckw(Q, ['lewica', 'lewica', 'lewica']);
+  assert.deepEqual([Q.zaremba_advisor, Q.czapinski_advisor, Q.prochnik_advisor, Q.daszynski_advisor], [1, 1, 1, 0]);
+  assert.throws(() => ckw(Q, ['lewica', 'lewica', 'lewica', 'lewica']), /All three seats are filled/);
   ckw(Q, ['lewica', 'lewica', 'pilsudczycy']);
-  assert.deepEqual([Q.zaremba_advisor, Q.czapinski_advisor, Q.jaworowski_advisor, Q.daszynski_advisor], [1, 1, 1, 0]);
+  assert.deepEqual([Q.zaremba_advisor, Q.czapinski_advisor, Q.prochnik_advisor, Q.jaworowski_advisor, Q.daszynski_advisor], [1, 1, 0, 1, 0]);
+  // A Left that has lost Próchnik after a split has two candidates again.
+  Q.prochnik_left_adviser_pool = 1;
+  assert.throws(() => ckw(Q, ['lewica', 'lewica', 'lewica']), /The Left of PPS has no more candidates/);
 });
 
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
 // the name of this test of 21.1 stays, its body checks the new rule.
-test('Późni doradcy (Z — 1.42): Próchnik, Drobner and Dubois are never candidates in chapter 1; Perl gives way to Niedziałkowski after III 1927', () => {
+// Z — 1.64: Próchnik is the third candidate of the Left from chapter I; Drobner and Dubois stay out.
+test('Późni doradcy (Z — 1.42, 1.64): Drobner and Dubois are never candidates in chapter 1, Próchnik is the third of the Left; Perl gives way to Niedziałkowski after III 1927', () => {
   const Q = game();
-  for (const id of ['prochnik', 'drobner', 'dubois']) assert.ok(!Object.values(PolishParty.CKW_CANDIDATES).flat().includes(id), id);
+  for (const id of ['drobner', 'dubois']) assert.ok(!Object.values(PolishParty.CKW_CANDIDATES).flat().includes(id), id);
+  assert.deepEqual(PolishParty.CKW_CANDIDATES.lewica, ['zaremba', 'czapinski', 'prochnik']);
   Q.time = PolishRules.timeOf(1927, 4);
   PolishParty.ckwPortraits(Q);
   assert.deepEqual([Q.perl_advisor, Q.niedzialkowski_advisor, Q.daszynski_advisor, Q.puzak_advisor], [0, 1, 1, 1]);

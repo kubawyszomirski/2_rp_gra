@@ -69,8 +69,8 @@ test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda s
   assert.equal(Q.month_actions, 1);
   // Z — 0.56: no upkeep; Z — 1.19 (decision 2B): the dues bring a third of a collection every month, to 0.1 R.
   const ledger = PolishParty.settleParty(Q, Q.time);
-  assert.equal(ledger.dues, 0.3, 'Z — 1.30: a sixth of the collection of 2 R');
-  assert.equal(Q.S.party_orgs.cash, 0.3);
+  assert.equal(ledger.dues, 0.2, 'Z — 1.64 (decision 5C): a ninth of the collection of 2 R');
+  assert.equal(Q.S.party_orgs.cash, 0.2); // Z — 1.64 (decision 5C)
   assert.deepEqual([ledger.income, ledger.paid, ledger.unpaid], [undefined, undefined, undefined], 'no other income or upkeep');
   assert.ok(Object.values(Q.S.party_orgs.arrears).every(v => v === 0) && !('arrears' in Q.S.militia), 'no arrears');
 });

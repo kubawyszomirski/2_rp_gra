@@ -138,7 +138,10 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
     'polish_union_agenda.scene.dry:c_no', 'polish_union_agenda.scene.dry:c_yes', 'polish_union_agenda.scene.dry:p_no',
     // Z — 1.33: without a solidarity strike (its other step, with one, names its cost).
     'polish_union_agenda.scene.dry:s_no',
-    'polish_event_credit_crisis.scene.dry:protection']);
+    'polish_event_credit_crisis.scene.dry:protection',
+    // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps; the cost stands on confirming.
+    'party_affairs/polish_party_advisers.scene.dry:centrum', 'party_affairs/polish_party_advisers.scene.dry:lewica',
+    'party_affairs/polish_party_advisers.scene.dry:pilsudczycy', 'party_affairs/polish_party_advisers.scene.dry:restart']);
   // Z — 1.59: the six priorities of the programme are switches on its menu and „Ułóż program” only opens it; the cost stands on „Przyjmij”.
   const MENU = /^party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)$/;
   const problems = [];
@@ -164,7 +167,8 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
 test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, also on cards without any costs', () => {
   const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish']);
   const PAGES = /^(polish_cabinet_formation|polish_chapter_report|polish_constitution_project|polish_unemployment_bill|party_affairs\/polish_party_congress)\.scene\.dry$/;
-  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+))$/;
+  // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps of the card.
+  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|restart))$/;
   const maps = {};
   const translation = (rel, key) => {
     const file = path.join(ROOT, 'source/i18n/pl/scenes', rel.replace(/\.dry$/, '.json'));

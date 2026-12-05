@@ -105,13 +105,17 @@ test('Nowy skład CKW 0.75 (Z — 1.42): the card fills three seats by currents,
     playFromHand(engine, 'polish_party_advisers');
     const title = id => plain(choice(engine, 'polish_party_advisers.' + id).title);
     assert.equal(Q.pl_ckw_now, 'Ignacy Daszyński, Kazimierz Pużak i Feliks Perl z Centrum PPS');
-    assert.deepEqual(['centrum', 'lewica', 'pilsudczycy'].map(title), ['Centrum PPS: Ignacy Daszyński', 'Lewica PPS: Zygmunt Zaremba', 'Piłsudczycy: Rajmund Jaworowski']);
+    // Z — 1.64 (decision 6A of 5 XII 2026): the buttons name the current with a count, no names; the summary names the people.
+    assert.deepEqual(['centrum', 'lewica', 'pilsudczycy'].map(title), ['Kandydat Centrum PPS (wybrano: 0)', 'Kandydat Lewicy PPS (wybrano: 0)', 'Kandydat piłsudczyków (wybrano: 0)']);
+    assert.equal(plain(choice(engine, 'polish_party_advisers.centrum').subtitle), 'Umiarkowani socjaliści z Sejmu i związków.', 'no cost line on a sub-step');
+    assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 0/3</strong></span>');
     assert.match(plain(choice(engine, 'polish_party_advisers.keep').subtitle), /^Koszt: 0 jednostek środków\./);
     dendry.choose(engine, 'polish_party_advisers.lewica');
-    assert.equal(title('lewica'), 'Lewica PPS: Kazimierz Czapiński');
+    assert.equal(title('lewica'), 'Kandydat Lewicy PPS (wybrano: 1)');
+    assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 1/3</strong></span><span class="pl-ckw-member">Lewica PPS: Zygmunt Zaremba</span>');
     dendry.choose(engine, 'polish_party_advisers.lewica');
-    assert.equal(PolishParty.ckwSeatStatus(Q, 'lewica').reason, 'Lewica PPS nie ma więcej kandydatów.');
     dendry.choose(engine, 'polish_party_advisers.pilsudczycy');
+    assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 3/3</strong></span><span class="pl-ckw-member">Lewica PPS: Zygmunt Zaremba</span><span class="pl-ckw-member">Lewica PPS: Kazimierz Czapiński</span><span class="pl-ckw-member">Piłsudczycy: Rajmund Jaworowski</span>');
     assert.equal(Q.pl_ckw_draft_text, 'Dotąd wybrani: Zygmunt Zaremba i Kazimierz Czapiński z Lewicy PPS oraz Rajmund Jaworowski spośród piłsudczyków.');
     assert.equal(Q.month_actions, 0, 'the picks are not yet the decision of the month');
     assert.match(plain(choice(engine, 'polish_party_advisers.confirm').subtitle), /^Koszt: 0 jednostek środków\./);
@@ -178,7 +182,7 @@ test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; th
   const work = ['organize_unions', 'organize_rural', 'organize_minorities', 'organize_councils'];
   assert.deepEqual(ids(engine).filter(id => id !== 'easy_discard'), work.map(id => 'polish_party_agenda.' + id));
   for (const id of work) assert.match(plain(choice(engine, 'polish_party_agenda.' + id).subtitle), /^Cost: 0 resources\. .+ Builds [a-z -]+\.$/, id);
-  assert.match(plain(engine.ui.paragraphs.map(p => p.content)), /Party money: 2 resources\. The dues bring 0\.3 resources every month\./);
+  assert.match(plain(engine.ui.paragraphs.map(p => p.content)), /Party money: 2 resources\. The dues bring 0\.2 resources every month\./);
   choose(engine, 'easy_discard');
   // Each kind of work in a fresh game: what it moves and the characteristic it seeds (a party of the workers: ×1.10 among them).
   const run = (option, check, card) => {
@@ -246,7 +250,8 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   playFromHand(engine, 'polish_party_unity');
   const text = content(engine);
   // Z — 1.61 (decision 2A of 5 XII 2026): two sentences — the faction and its demand, then what threatens — without numbers or the calm factions.
-  assert.match(text, /In the Centre of PPS discontent is growing, and the faction demands: withdraw the declaration on the Soviet state\. If the discontent grows further, the faction will raise its demand, and that may end in a split\./);
+  // Z — 1.64 (decision 8A of 5 XII 2026): the demand in plain words, without the names of the lines and of the cards.
+  assert.match(text, /In the Centre of PPS discontent is growing: they want PPS to withdraw its declaration on the Soviet state\. If the discontent grows further, the faction will press its demand, and that may end in a split\./);
   assert.doesNotMatch(text, /uncommitted|Calm|dissent 44|communists/);
   assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum', 'easy_discard'],
     'no options for the calm factions, no postponement below 45, no line on the communists (1.61)');
@@ -254,6 +259,23 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   PolishRules.setLanguage('pl');
   try {
     assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^wycofanie deklaracji w sprawie państwa sowieckiego$/);
+  } finally {
+    PolishRules.setLanguage('en');
+  }
+});
+
+// Z — 1.64 (decision 8A of 5 XII 2026, the user's note on „popierała Piłsudskiego pod warunkami”): the demand of the Piłsudczycy in
+// plain Polish, without the name of the line or of the card.
+test('Jedność i kierownictwo 1.64: the demand of a faction in plain words', () => {
+  const engine = dendry.startGame(1922, 'pl');
+  const Q = engine.state.qualities;
+  try {
+    PolishParty.stanceChoose(Q, 'pils_influence', 'oppose_military_interference');
+    Q.S.actors.pps.factions.pilsudczycy.dissent = 35;
+    PolishParty.unityView(Q);
+    assert.equal(Q.pl_unity_intro, 'Wśród piłsudczyków rośnie niezadowolenie: chcą, żeby PPS znów współpracowała z Piłsudskim, choć na własnych warunkach. ' +
+      'Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
+    assert.doesNotMatch(Q.pl_unity_intro, /linii|„|Wpływ Piłsudskiego/);
   } finally {
     PolishRules.setLanguage('en');
   }
@@ -286,7 +308,7 @@ test('Powody niedostępności 0.79 (Z — 1.42): the card of the Committee and t
     if (Q.S.turn.pending) { Q.S.turn.pending.phase = 'settled'; Q.S.turn.pending = null; }
     Q.month_actions = 0;
     assert.equal(PolishParty.ckwSeatStatus(Q, 'centrum').reason, 'Skład Komitetu ustala się raz w roku.');
-    PolishParty.defenceChoose(Q);
+    // Z — 1.64 (decision 1A): the card of the defence of the constitution is gone and only says that it rests.
     assert.equal(PolishParty.defenceStatus(Q).reason, 'Karta odpoczywa.');
   } finally {
     PolishRules.setLanguage('en');
@@ -371,7 +393,7 @@ test('the Milicja card recruits for 1 R and settles the month; the larger Milicj
   assert.equal(ledger.t, 1);
   // Z — 1.19 (decision 2B): the dues of the settled month come in.
   assert.ok(Math.abs(Q.S.party_orgs.cash - (cash - 1 + ledger.dues)) < 1e-9, 'only the 1 R of the recruitment');
-  assert.equal(ledger.dues, 0.3); // Z — 1.30: a sixth of a collection
+  assert.equal(ledger.dues, 0.2); // Z — 1.64 (decision 5C): a ninth of a collection
   engine.goToScene('status');
   // The top bar (7 XI 2026): the Party tab shows the Milicja PPS under its own heading.
   assert.match(content(engine), /Organised members:[^0-9]{0,20}350/);

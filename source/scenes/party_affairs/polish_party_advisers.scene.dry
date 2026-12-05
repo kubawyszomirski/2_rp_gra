@@ -9,12 +9,16 @@ on-arrival: {!
 // Card party.ckw (Z — 1.42, decision K1A of 28 XI 2026, reworked the same day): once a year the three seats of the Committee; for each
 // seat the player picks a current and the current names the person. It replaced the composition card with its list of candidates
 // and the actions of the members. Confirming the composition is the month's decision; the card rests a year.
+// Z — 1.64 (decision 6A of 5 XII 2026): the buttons name the current and count its chosen seats; the summary above names the people.
+// Choosing a candidate and starting again are sub-steps without a cost line; the cost stands on confirming or keeping the Committee.
 PolishParty.ckwView(Q, true);
 !}
 
 = The Central Executive Committee
 
 The Committee now consists of [+ pl_ckw_now +]. For each of its three seats we choose a current, and the current names its candidate; a current that gains seats grows stronger and calmer, and one that loses them is displeased.
+
+[+ pl_ckw_summary +]
 
 - @centrum
 - @lewica
@@ -30,7 +34,9 @@ PolishParty.ckwView(Q, false);
 
 = The new Committee
 
-[+ pl_ckw_draft_text +] [+ pl_ckw_left_text +]
+[+ pl_ckw_summary +]
+
+[? if pl_ckw_left_text : [+ pl_ckw_left_text +] ?]
 
 - @centrum
 - @lewica
@@ -41,7 +47,7 @@ PolishParty.ckwView(Q, false);
 
 @centrum
 title: [+ pl_ckw_title_centrum +]
-subtitle: Cost: 0 resources. The moderate socialists of the Sejm and the unions.
+subtitle: The moderate socialists of the Sejm and the unions.
 view-if: pl_ckw_draft_n < 3
 choose-if: {! return PolishParty.ckwSeatStatus(Q, 'centrum').available !}
 unavailable-subtitle: [+ pl_ckw_centrum_why +]
@@ -52,7 +58,7 @@ go-to: compose
 
 @lewica
 title: [+ pl_ckw_title_lewica +]
-subtitle: Cost: 0 resources. The supporters of a clearer class politics.
+subtitle: The supporters of a clearer class politics.
 view-if: pl_ckw_draft_n < 3
 choose-if: {! return PolishParty.ckwSeatStatus(Q, 'lewica').available !}
 unavailable-subtitle: [+ pl_ckw_lewica_why +]
@@ -63,7 +69,7 @@ go-to: compose
 
 @pilsudczycy
 title: [+ pl_ckw_title_pilsudczycy +]
-subtitle: Cost: 0 resources. The former fighters close to Piłsudski.
+subtitle: The former fighters close to Piłsudski.
 view-if: pl_ckw_draft_n < 3
 choose-if: {! return PolishParty.ckwSeatStatus(Q, 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_ckw_pilsudczycy_why +]
@@ -95,7 +101,7 @@ go-to: result
 
 @restart
 title: We start again
-subtitle: Cost: 0 resources. The chosen seats are cleared.
+subtitle: The chosen seats are cleared.
 view-if: pl_ckw_draft_n > 0
 on-arrival: {!
 PolishParty.ckwReset(Q);

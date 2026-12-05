@@ -83,11 +83,14 @@ test('Kampanie 1.33: the joint campaign on land, the campaign of the nationaliti
 test('Komisja śledcza 1.33: once a year in opposition — the parties of a cabinet lose about a point and −3; the clubs of a cabinet of experts half', () => {
   const Q = game();
   const S = Q.S;
-  // Ponikowski's cabinet of experts, supported by PSL Piast and NPR, with PPS in opposition (decision 1A: the clubs pay half).
+  // A cabinet of experts, supported by PSL Piast and NPR, with PPS in opposition (decision 1A: the clubs pay half).
   S.cabinet.supporter_ids = ['psl_piast', 'npr'];
   assert.equal(PolishGovernment.ppsStance(S), 'opposition');
   assert.equal(PolishPolitics.inquiryOpen(Q), false, 'only with parliamentarism');
   adopt(Q, 'parliamentarism');
+  // Z — 1.64 (decision 3B of 5 XII 2026): no committee of inquiry in chapter I; the rule of chapter II is unchanged.
+  assert.equal(PolishPolitics.inquiryOpen(Q), false, 'not in chapter I');
+  S.chapter.number = 2;
   assert.equal(PolishPolitics.inquiryOpen(Q), true);
   let before = national(S, 'psl_piast') + national(S, 'npr');
   let rel = [S.actors.relations.psl_piast, S.actors.relations.npr];

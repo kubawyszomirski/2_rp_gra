@@ -288,7 +288,9 @@
   // Z — 1.19 (decision 2B of 22 XI 2026): the monthly income from the dues, a third of a collection, to 0.1 R.
   // Z — 1.30 (decision 2 of 24 XI 2026, chosen after measuring the money of eight campaigns): a sixth of a collection a month
   // instead of a third, so that the money of the party stays short and its costs matter.
-  const DUES_MONTHLY_SHARE = 1 / 6;
+  // Z — 1.64 (decision 5C of 5 XII 2026, the user's note „wciąż mamy za dużo środków, na wszystko nas stać”): a ninth of a collection a
+  // month instead of a sixth, a third less money from the dues.
+  const DUES_MONTHLY_SHARE = 1 / 9;
   const monthlyDues = S => round(collectionGain(S) * DUES_MONTHLY_SHARE, MONEY_DIGITS);
 
   // Z — 0.92: one workers' consumer cooperative, founded once (`founded_at`); an older save keeps its operating workers'
@@ -3336,6 +3338,62 @@
     return L('change the line', 'zmiana linii');
   }
   const mpsText = n => L(n + (n === 1 ? ' MP' : ' MPs'), n + ' ' + rules.plural(n, 'poseł', 'posłów', 'posłów'));
+  // Z — 1.64 (decision 8A of 5 XII 2026): on the card Unity and Leadership the demand of a faction is a plain clause that ends the
+  // sentence "they want PPS to …" / „chcą, żeby PPS …”, without the names of the lines and of the cards.
+  const DEMAND_WISH = Object.freeze({
+    direction: {parliamentary_socialism: ['put its trust in the work of the Sejm and in reforms again', 'znów stawiała na pracę w Sejmie i reformy'],
+      class_independence: ['return to an independent class politics', 'wróciła do niezależnej polityki klasowej'],
+      workers_gains: ['put the defence of the workers’ gains first again', 'znów stawiała na pierwszym miejscu obronę zdobyczy robotniczych'],
+      democratic_movement: ['build a broad democratic movement again', 'znów budowała szeroki ruch demokratyczny']},
+    main_opponent: {nationalist_right: ['treat the national right as its main opponent again', 'znów uważała prawicę narodową za głównego przeciwnika'],
+      communists: ['treat the communists as its main opponent again', 'znów uważała komunistów za głównego przeciwnika'],
+      capital_land: ['treat the defenders of capital and of the great estates as its main opponent again', 'znów uważała obrońców kapitału i wielkiej własności ziemskiej za głównego przeciwnika'],
+      unconstitutional_force: ['treat anyone who uses force against the constitution as its main opponent again', 'znów uważała za głównego przeciwnika każdego, kto sięga po przemoc przeciw konstytucji']},
+    pils_influence: {support: ['openly stand by Piłsudski again', 'znów otwarcie stała przy Piłsudskim'],
+      conditional: ['work with Piłsudski again, though on terms of its own', 'znów współpracowała z Piłsudskim, choć na własnych warunkach'],
+      oppose_military_interference: ['oppose again the interference of the army in politics', 'znów sprzeciwiała się mieszaniu się wojska do polityki']},
+    form_of_power: {parliamentarism: ['defend the parliamentary system again', 'znów broniła ustroju parlamentarnego'],
+      strong_presidency: ['call again for a stronger power of the President', 'znów domagała się silniejszej władzy prezydenta'],
+      workers_councils: ['call again for the power of workers’ councils', 'znów domagała się władzy rad robotniczych']},
+    electoral_base: {workers: ['be above all a party of the workers again', 'znów była przede wszystkim partią robotników'],
+      workers_peasants: ['be a party of the workers and the peasants again', 'znów była partią robotników i chłopów'],
+      broad_democratic: ['be a broad democratic party again', 'znów była szeroką partią demokratyczną'],
+      allied_reach: ['keep a profile of its own again and reach further through its allies', 'znów zachowała własny profil i szukała poparcia przez sojuszników']},
+    slavic_autonomy: {federation: ['support a federation for the lands of the Slavic minorities again', 'znów popierała federację dla ziem mniejszości słowiańskich'],
+      regional_autonomy: ['support the autonomy of the voivodeships of the Slavic minorities again', 'znów popierała autonomię województw, w których żyją mniejszości słowiańskie'],
+      cultural_rights: ['defend again the freedom of the language, schools and organisations of the minorities, without autonomy', 'znów broniła swobody języka, szkół i organizacji mniejszości, ale bez autonomii'],
+      polonisation: ['support the polonisation of the Slavic minorities again', 'znów popierała polonizację mniejszości słowiańskich']},
+    jewish_cooperation: {broad: ['cooperate broadly with the Jewish organisations again', 'znów szeroko współpracowała z organizacjami żydowskimi'],
+      labour_only: ['cooperate again only with the Jewish workers’ organisations', 'znów współpracowała tylko z żydowskimi organizacjami robotniczymi'],
+      none: ['stop cooperating with the Jewish organisations again', 'znów nie współpracowała z organizacjami żydowskimi']},
+    ussr_position: {sympathetic: ['show solidarity with the Soviet state again', 'znów okazywała solidarność z państwem sowieckim'],
+      independent: ['keep its independence of the Soviet model again', 'znów zachowała niezależność od wzoru sowieckiego'],
+      critical: ['condemn the Soviet authoritarianism again', 'znów potępiała sowiecki autorytaryzm'],
+      uncommitted: ['withdraw its declaration on the Soviet state', 'wycofała swoją deklarację w sprawie państwa sowieckiego']},
+  });
+  const DEMAND_TOPIC = Object.freeze({direction: ['on the direction of the party', 'w sprawie kierunku partii'],
+    main_opponent: ['on the main opponent', 'w sprawie głównego przeciwnika'], pils_influence: ['towards Piłsudski', 'wobec Piłsudskiego'],
+    form_of_power: ['on the system of power', 'w sprawie ustroju'], electoral_base: ['on the character of the party', 'w sprawie charakteru partii'],
+    slavic_autonomy: ['on the autonomy of the Slavic minorities', 'w sprawie autonomii mniejszości słowiańskich'],
+    jewish_cooperation: ['on the cooperation with the Jewish organisations', 'w sprawie współpracy z organizacjami żydowskimi'],
+    ussr_position: ['towards the Soviet state', 'wobec państwa sowieckiego']});
+  function demandWish(Q, demand) {
+    const r = demand.reverse;
+    if (r.kind === 'strategy') {
+      const cardId = STANCE_ORDER.find(id => STANCES[id].field === r.field);
+      const wish = cardId && DEMAND_WISH[cardId] && DEMAND_WISH[cardId][r.value];
+      if (wish) return L(wish[0], wish[1]);
+      if (r.value === 'uncommitted' && cardId && DEMAND_TOPIC[cardId]) return L('withdraw its position ' + DEMAND_TOPIC[cardId][0], 'wycofała się ze stanowiska ' + DEMAND_TOPIC[cardId][1]);
+      return L('change its line', 'zmieniła linię');
+    }
+    if (r.kind === 'press_format') return L('publish its press as a party journal again', 'znów wydawała swoją prasę jako pismo partyjne');
+    if (r.kind === 'leave_cabinet') return L('leave the present cabinet or stop supporting it', 'wyszła z obecnego rządu albo przestała go popierać');
+    if (r.kind === 'kpp_agreement') return L('break its agreement with the KPP', 'zerwała porozumienie z KPP');
+    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparła rząd obozu Piłsudskiego');
+    if (r.kind === 'pils_amnesty') return L('call for an amnesty for Piłsudski', 'wezwała do amnestii dla Piłsudskiego');
+    if (r.kind === 'znr_list') return L('go to the elections on a joint list with the Union for the Repair of the Republic', 'poszła do wyborów na wspólnej liście ze Związkiem Naprawy Rzeczypospolitej');
+    return L('change its line', 'zmieniła linię');
+  }
 
   // Once a month (and when the queue looks for an event): a faction with dissent of 60 or more and a concrete
   // demand gets one case; a postponed case returns after its three months; a case whose cause is gone lapses.
@@ -3574,17 +3632,18 @@
     const level = f.dissent >= 60 ? L(' there is great discontent', ' panuje wielkie niezadowolenie') :
       f.dissent >= 45 ? L(' there is clear discontent', ' panuje wyraźne niezadowolenie') : L(' discontent is growing', ' rośnie niezadowolenie');
     const head = L(FACTION_AMONG_EN[id], FACTION_AMONG_PL[id]) + level;
+    // Z — 1.64 (decision 8A of 5 XII 2026): the demand in plain words, „chcą, żeby PPS …”, without the names of the lines and cards.
     if (current && current.status === 'postponed') {
-      return head + L(', and the faction has raised its demand: ' + describeDemand(Q, demand) + '. It has agreed to wait until ' + rules.monthYear(current.postponed_until) + '.',
-        ', a frakcja postawiła swoje żądanie: ' + describeDemand(Q, demand) + '. Zgodziła się poczekać do ' + rules.monthYear(current.postponed_until, 'gen') + '.');
+      return head + L(': the faction demands that PPS ' + demandWish(Q, demand) + ', but it has agreed to wait until ' + rules.monthYear(current.postponed_until) + '.',
+        ': frakcja żąda, żeby PPS ' + demandWish(Q, demand) + ', ale zgodziła się poczekać do ' + rules.monthYear(current.postponed_until, 'gen') + '.');
     }
     if (current) {
-      return head + L(', and the faction has raised its demand: ' + describeDemand(Q, demand) + '. While the discontent lasts, a split threatens.',
-        ', a frakcja postawiła swoje żądanie: ' + describeDemand(Q, demand) + '. Dopóki niezadowolenie trwa, grozi rozłam.');
+      return head + L(': the faction firmly demands that PPS ' + demandWish(Q, demand) + '. While the discontent lasts, a split threatens.',
+        ': frakcja stanowczo żąda, żeby PPS ' + demandWish(Q, demand) + '. Dopóki niezadowolenie trwa, grozi rozłam.');
     }
     if (demand) {
-      return head + L(', and the faction demands: ' + describeDemand(Q, demand) + '. If the discontent grows further, the faction will raise its demand, and that may end in a split.',
-        ', a żądanie frakcji to ' + describeDemand(Q, demand) + '. Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
+      return head + L(': they want PPS to ' + demandWish(Q, demand) + '. If the discontent grows further, the faction will press its demand, and that may end in a split.',
+        ': chcą, żeby PPS ' + demandWish(Q, demand) + '. Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
     }
     return head + L(', though the faction has no concrete demand yet. A concession can calm it before the discontent grows.',
       ', choć frakcja nie stawia jeszcze konkretnego żądania. Ustępstwo może ją uspokoić, zanim niezadowolenie urośnie.');
@@ -3940,8 +3999,12 @@
   // one that loses seats is displeased, and an unchanged composition calms its currents a little. The portraits of the main page show
   // the members with a short biography and no actions; the defence of the constitution of Niedziałkowski became a card of its own.
   // The sizes are devices of the game.
-  const CKW_CANDIDATES = Object.freeze({centrum: ['daszynski', 'puzak', 'perl', 'niedzialkowski', 'arciszewski'], lewica: ['zaremba', 'czapinski'],
+  // Z — 1.64 (the user's note to decision 6A of 5 XII 2026, „dajmy trzech”): the Left has a third candidate, Adam Próchnik, a man of
+  // the Left of the continuation cast (M17), here already in chapter I — a gameplay simplification (HISTORICAL_SOURCES.md,
+  // PL-CKW-THIRD-LEFT-1.64); whether he sat in the leadership of PPS before 1926 is TBD — historical research required.
+  const CKW_CANDIDATES = Object.freeze({centrum: ['daszynski', 'puzak', 'perl', 'niedzialkowski', 'arciszewski'], lewica: ['zaremba', 'czapinski', 'prochnik'],
     pilsudczycy: ['jaworowski', 'moraczewski', 'ziemiecki', 'malinowski']});
+  const CKW_EXTRA = Object.freeze(['prochnik']);
   const CKW_FACTIONS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
   const CKW_SEATS = 3;
   const CKW_REST = 12;
@@ -3966,7 +4029,8 @@
   const FACTION_AMONG = Object.freeze({centrum: ['in the Centre of PPS', 'w Centrum PPS'], lewica: ['in the Left of PPS', 'w Lewicy PPS'], pilsudczycy: ['among the Piłsudczycy', 'wśród piłsudczyków']});
   const SEAT_WORDS = Object.freeze({1: ['one seat', 'jedno miejsce'], 2: ['two seats', 'dwa miejsca'], 3: ['three seats', 'trzy miejsca']});
   // The candidates of a current now, in their order: Perl only until III 1927, and nobody who left the party after a split.
-  const leadersOf = (Q, faction) => (CKW_CANDIDATES[faction] || []).filter(id => adviserInPool(Q, id));
+  const ckwInPool = (Q, id) => adviserInPool(Q, id) || (CKW_EXTRA.indexOf(id) >= 0 && !!ADVISERS[id] && !Q[id + '_left_adviser_pool']);
+  const leadersOf = (Q, faction) => (CKW_CANDIDATES[faction] || []).filter(id => ckwInPool(Q, id));
   const listText = (items, last) => (items.length > 1 ? items.slice(0, -1).join(', ') + last + items[items.length - 1] : items.join(''));
   const ckwOrder = seats => CKW_FACTIONS.reduce((out, f) => out.concat(seats.filter(s => s === f)), []);
   function ckwCount(seats) {
@@ -4041,18 +4105,27 @@
     if (ckwDraft(Q).length < CKW_SEATS) return no(L('Fill all three seats first.', 'Najpierw obsadźmy wszystkie trzy miejsca.'));
     return OK;
   }
+  // Z — 1.64 (decision 6A of 5 XII 2026, the user's design): three buttons, one for the candidate of each current, each with the count
+  // of its seats chosen so far, and no names on them; above them the summary „Wybrani: 1/3” with the current and the name of each person.
+  const CKW_CANDIDATE_OF = Object.freeze({centrum: ['A candidate of the Centre of PPS', 'Kandydat Centrum PPS'],
+    lewica: ['A candidate of the Left of PPS', 'Kandydat Lewicy PPS'], pilsudczycy: ['A candidate of the Piłsudczycy', 'Kandydat piłsudczyków']});
+  function ckwSummary(Q, draft) {
+    const lines = ckwMembers(Q, draft).map(id => L(FACTION_NAMES_EN[ADVISERS[id].faction].replace(/^the /, '').replace(/^./, c => c.toUpperCase()),
+      FACTION_NAMES_PL[ADVISERS[id].faction]) + ': ' + ADVISERS[id].name);
+    // Each line a block of its own, so the heading and the names share the indent of the paragraph.
+    const line = text => '<span class="pl-ckw-member">' + text + '</span>';
+    return line('<strong>' + L('Chosen: ', 'Wybrani: ') + draft.length + '/' + CKW_SEATS + '</strong>') + lines.map(line).join('');
+  }
   function ckwView(Q, fresh) {
     if (fresh || Q.pl_ckw_draft_t !== Q.time) ckwReset(Q);
     const state = ckwState(Q), draft = ckwDraft(Q), count = ckwCount(draft), left = CKW_SEATS - draft.length;
     Q.pl_ckw_now = ckwText(Q, state.seats);
     Q.pl_ckw_draft_n = draft.length;
+    Q.pl_ckw_summary = ckwSummary(Q, draft);
     Q.pl_ckw_draft_text = draft.length ? L('Chosen so far: ', 'Dotąd wybrani: ') + ckwText(Q, draft) + '.' : L('No seat is filled yet.', 'Żadne miejsce nie jest jeszcze obsadzone.');
-    Q.pl_ckw_left_text = left === 0 ? L('All three seats are filled; we can confirm the composition or start again.', 'Wszystkie trzy miejsca są obsadzone; możemy zatwierdzić skład albo zacząć od nowa.')
-      : L(left === 1 ? 'One seat is left.' : SEAT_WORDS[left][0].charAt(0).toUpperCase() + SEAT_WORDS[left][0].slice(1) + ' are left.',
-        left === 1 ? 'Zostało jedno miejsce.' : 'Zostały ' + SEAT_WORDS[left][1] + '.');
+    Q.pl_ckw_left_text = left === 0 ? L('All three seats are filled; we can confirm the composition or start again.', 'Wszystkie trzy miejsca są obsadzone; możemy zatwierdzić skład albo zacząć od nowa.') : '';
     for (const f of CKW_FACTIONS) {
-      const next = leadersOf(Q, f)[count[f]];
-      Q['pl_ckw_title_' + f] = L(FACTION_NAMES_EN[f].charAt(0).toUpperCase() + FACTION_NAMES_EN[f].slice(1), FACTION_NAMES_PL[f]) + (next ? ': ' + ADVISERS[next].name : '');
+      Q['pl_ckw_title_' + f] = L(CKW_CANDIDATE_OF[f][0] + ' (chosen: ' + count[f] + ')', CKW_CANDIDATE_OF[f][1] + ' (wybrano: ' + count[f] + ')');
       Q['pl_ckw_' + f + '_why'] = ckwSeatStatus(Q, f).reason;
     }
     Q.pl_ckw_confirm_why = ckwConfirmStatus(Q, false).reason;
@@ -4128,7 +4201,11 @@
   // democracy grows at the next settlement (+5), and for six months backing an openly authoritarian project angers the Centre. Builds
   // parliamentarism. The card rests nine months.
   const DEFENCE_REST = 9;
+  // Z — 1.64 (decision 1A of 5 XII 2026): the card of the defence of the constitution, a former action of the Committee, left the game;
+  // its rules stay for the record and for the tests of an older save.
+  const DEFENCE_RETIRED = true;
   function defenceAvailable(Q) {
+    if (DEFENCE_RETIRED) return false;
     return partyReady(Q) && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, 'party.constitution_defence') === 0;
   }
   function defenceStatus(Q) {

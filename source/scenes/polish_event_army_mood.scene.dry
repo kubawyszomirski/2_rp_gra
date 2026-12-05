@@ -9,6 +9,8 @@ on-arrival: {!
 // the screen, with the causes of the last month and what eases the tension. It changes nothing by itself.
 PolishSecurity.armyMoodView(Q);
 // Z — 1.24 (decision 8A of 22 XI 2026): the event is a decision with three answers, without this month's action.
+// Z — 1.64 (decisions 7a–7d of 5 XII 2026): in chapter I the card comes from XI 1925, "call to order" is a criticism of Piłsudski,
+// and the joint declaration with the minorities is gone.
 PolishSecurity.unrestView(Q);
 !}
 
@@ -20,7 +22,6 @@ PolishSecurity.unrestView(Q);
 
 - @appoint
 - @call_to_order
-- @declaration
 - @general_strike
 - @ignore
 
@@ -35,14 +36,15 @@ PolishSecurity.unrestChoose(Q, 'appoint');
 go-to: result
 
 @call_to_order
-title: Call Piłsudski to order
-subtitle: Cost: 0 resources. We publicly demand that the army keep out of politics. Piłsudski is irritated: relations with him worsen, the pressure towards a coup rises a little, and the Piłsudczycy in PPS are displeased.
+title: Criticise Piłsudski
+subtitle: Cost: 0 resources. We oppose the pressure that the military put on the government and the Sejm. Piłsudski is irritated: relations with him worsen, the pressure towards a coup rises a little, and the Piłsudczycy in PPS are displeased.
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'call_to_order');
 !}
 go-to: result
 
-# Z — 1.34: the answers of two pairs of the characteristics; hidden without them.
+# Z — 1.34: the answers of two pairs of the characteristics; hidden without them. Z — 1.64 (decision 7dA of 5 XII 2026): the joint
+# declaration with the clubs of the minorities left the list of answers; its block stays for older saves.
 @declaration
 title: Declare with the clubs of the minorities that we will defend the Sejm
 subtitle: Cost: 0 resources. The officers calm down a little, democracy grows stronger, and our relations with the minorities improve. Available thanks to parliamentarism and multinationality.

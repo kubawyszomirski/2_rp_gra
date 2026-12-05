@@ -496,8 +496,38 @@
     return {available: true, reason: ''};
   }
 
+  // Z — 1.64 (decision 2A of 5 XII 2026): one talk with the clubs of the national minorities instead of two separate talks — the
+  // relations with the Jewish representation and with the other minorities both improve by the gain of one talk (+4, or +2 from 70),
+  // and the next talk with them waits three months. The separate talks stay in the rules for an older save.
+  const MINORITY_CLUBS = Object.freeze(['jewish_rep', 'other_minorities_rep']);
+  function minorityTalkStatus(Q) {
+    const S = Q.S;
+    if (!MINORITY_CLUBS.some(id => seatsOf(S, id) > 0)) return {available: false, reason: L('The minorities have no clubs in the current parliament.', 'Mniejszości nie mają klubów w obecnym Sejmie.')};
+    const wait = rules.cooldownRemaining(Q, 'outreach.minorities');
+    if (wait > 0) {
+      return {available: false, reason: L('Talked recently: ' + wait + (wait === 1 ? ' month' : ' months') + ' before the next talk.',
+        'Niedawna rozmowa: następna za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.')};
+    }
+    return {available: true, reason: ''};
+  }
+  function minorityTalk(Q) {
+    syncRelations(Q);
+    const status = minorityTalkStatus(Q);
+    if (!status.available) throw new Error('minorityTalk: ' + status.reason);
+    rules.commitMainAction(Q, 'party.outreach', {partner: 'minorities'});
+    const gains = {};
+    for (const id of MINORITY_CLUBS) {
+      if (seatsOf(Q.S, id) <= 0) continue;
+      gains[id] = relation(Q.S, id) >= 70 ? 2 : 4;
+      changeRelation(Q, id, gains[id], 'party.outreach');
+    }
+    Q.S.cooldowns['outreach.minorities'] = Q.time + OUTREACH_COOLDOWN_MONTHS;
+    return gains;
+  }
+
   function outreachAvailable(Q) {
-    return PARTNERS.some(id => outreachStatus(Q, id).available) || kppContactStatus(Q).available;
+    return PARTNERS.filter(id => MINORITY_CLUBS.indexOf(id) < 0).some(id => outreachStatus(Q, id).available) ||
+      minorityTalkStatus(Q).available || kppContactStatus(Q).available;
   }
 
   // One talk with one partner: 1 T, 0 R, cd 3 M for this partner; +4, or +2 from relation 70 (8.1).
@@ -5365,6 +5395,8 @@
     outreachStatus: outreachStatus,
     kppContactStatus: kppContactStatus,
     outreachAvailable: outreachAvailable,
+    minorityTalkStatus: minorityTalkStatus,
+    minorityTalk: minorityTalk,
     outreach: outreach,
     kppContact: kppContact,
   });

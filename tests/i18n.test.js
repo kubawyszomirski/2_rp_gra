@@ -182,7 +182,7 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
     sidebar[id] = flat(engine._makeDisplayContent(scene.content, true));
     assert.deepEqual(englishLeft(sidebar[id]), [], `sidebar ${id}`);
   }
-  assert.match(sidebar.status, /Środki partii: 3,9\s*\nWpływy ze składek co miesiąc: 0,4\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues');
+  assert.match(sidebar.status, /Środki partii: 3,9\s*\nWpływy ze składek co miesiąc: 0,2\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues; Z — 1.64: a ninth of a collection');
   // Z — 1.61 (decision 6): the government is on the State tab.
   assert.match(sidebar['status.government'], /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
   assert.doesNotMatch(sidebar.status, /Głowa państwa|Cele rozdziału|Kierunek:/, 'Z — 1.61 (decisions 5, 6 and 8): no government, goals or line on the Party tab');

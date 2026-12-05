@@ -4627,13 +4627,17 @@
     return ARMY_MOOD_FROM.filter(v => C.pressure >= v).length;
   }
   const armyMoodWord = S => L(ARMY_MOOD_WORDS[armyMoodLevel(S)][0], ARMY_MOOD_WORDS[armyMoodLevel(S)][1]);
+  // Z — 1.64 (decision 7aA of 5 XII 2026): in chapter I the card comes no earlier than XI 1925, the month of the gathering of the
+  // officers in Sulejówek that its text recalls (HISTORICAL_SOURCES.md, PL-MILITARY-CASE-1923-1926); an army agitated earlier waits for it.
+  const ARMY_CARD_FROM = rules.timeOf(1925, 11);
   function settleArmyMood(Q, t) {
     const S = Q.S, C = S.coup, level = armyMoodLevel(S), before = C.mood || 0;
     C.mood = level;
     if (level !== before) C.mood_change = {t: t, from: before, to: level};
     // Z — 1.24 (decision 8A of 22 XI 2026): one urgent card when the army first becomes agitated (or more) — no second card at
     // "ready for a coup"; it comes again only after the army has calmed down.
-    if (level >= 2 && (C.mood_announced || 0) < 2) {
+    const early = rules.chapterNumber(S) === 1 && t + 1 < ARMY_CARD_FROM;
+    if (level >= 2 && (C.mood_announced || 0) < 2 && !early) {
       C.mood_announced = level;
       S.politics.due.polish_event_army_mood = 'army:' + level + ':t' + t;
     }
@@ -4786,7 +4790,8 @@
     return [L('The officers are calm.', 'Oficerowie są spokojni.'),
       L('The mood in the army is restless: officers criticise the government and the Sejm more and more loudly.',
         'Nastroje w wojsku są niespokojne: oficerowie coraz głośniej krytykują rząd i Sejm.'),
-      L('The army is agitated: officers openly talk of a march on Warsaw.', 'Wojsko jest wzburzone: oficerowie otwarcie mówią o marszu na Warszawę.'),
+      // Z — 1.64 (decision 7b of 5 XII 2026): no "march on Warsaw", which the officers did not say in these words.
+      L('The army is agitated: officers loyal to Piłsudski openly attack the government and the Sejm.', 'Wojsko jest wzburzone: oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm.'),
       L('The army is ready for a coup: reports of preparations come from the garrisons.', 'Wojsko jest gotowe do zamachu: z garnizonów napływają doniesienia o przygotowaniach.')][ch.to];
   }
   // The event of a rise to "seething" or "ready for a coup".
@@ -4809,10 +4814,14 @@
     Q.pl_army_title = L('Unrest in the army', 'Niepokój w wojsku');
     // Z — 1.38 (decision D1A of 25 XI 2026): one sentence on the mood and what pushes the officers, one on what eases it.
     const push = causes.length ? L('; they are pushed by this: ' + join(causes) + '.', '; popycha ich to, że ' + join(causes) + '.') : '.';
+    // Z — 1.64 (decision 7b of 5 XII 2026): instead of the talk of a march on Warsaw, the words of the gathering of the officers in
+    // Sulejówek of 15 XI 1925 (HISTORICAL_SOURCES.md, PL-MILITARY-CASE-1923-1926) — in chapter I, while Piłsudski is not the premier.
+    const sabres = rules.chapterNumber(S) === 1 && !(S.cabinet && S.cabinet.pm === 'pilsudski');
     Q.pl_army_text = level >= 3 ?
       L('From the garrisons come reports that units loyal to Piłsudski practise their march and a coup may come within months', 'Z garnizonów napływają doniesienia, że oddziały wierne Piłsudskiemu ćwiczą wymarsz, a zamach może przyjść w ciągu kilku miesięcy') + push :
-      L('In the officers’ messes there is talk of a march on Warsaw, and officers loyal to Piłsudski openly attack the government and the Sejm',
-        'W kasynach oficerskich mówi się o marszu na Warszawę, a oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push;
+      sabres ? L('At a gathering of officers in Sulejówek General Gustaw Orlicz-Dreszer offered the Marshal “sure sabres, tempered in victories”, and officers loyal to Piłsudski openly attack the government and the Sejm',
+        'Na spotkaniu oficerów w Sulejówku generał Gustaw Orlicz-Dreszer ofiarował Marszałkowi „pewne, w zwycięstwach zaprawione szable”, a oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push :
+      L('Officers loyal to Piłsudski openly attack the government and the Sejm', 'Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push;
     // Z — 1.60 (audit of chapter II): the second coup of the path C is fought without the railway workers; our Milicja and the workers
     // of Warsaw count (1.56, 1.59).
     Q.pl_army_help = rules.chapterNumber(S) === 2 ?
@@ -4887,9 +4896,10 @@
       politics.applyImpulse(Q, 'army_unrest_order:' + key, spec.pressure, 'army_unrest');
       government.changeRelation(Q, 'pilsudski', spec.relation, 'army_unrest_order:' + key);
       government.factionReactions(Q, [{faction: 'pilsudczycy', dissent: spec.pilsudczycy}], {id: 'army_unrest_order:' + key, kind: 'cabinet_policy', reverse: null});
-      Q.pl_unrest_result = L('PPS publicly demands that the army keep out of politics.<br>Piłsudski is irritated: relations with him worsen, and the pressure towards a coup rises a little.<br>' +
+      // Z — 1.64 (decision 7c of 5 XII 2026): a criticism of Piłsudski — we oppose the pressure of the military.
+      Q.pl_unrest_result = L('PPS criticises Piłsudski and opposes the pressure that the military put on the government and the Sejm.<br>Piłsudski is irritated: relations with him worsen, and the pressure towards a coup rises a little.<br>' +
         'The Piłsudczycy in PPS are displeased.',
-        'PPS publicznie żąda, by wojsko trzymało się z dala od polityki.<br>Piłsudski jest rozdrażniony: stosunki z nim się psują, a presja na zamach trochę rośnie.<br>' +
+        'PPS krytykuje Piłsudskiego i wyraża sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm.<br>Piłsudski jest rozdrażniony: stosunki z nim się psują, a presja na zamach trochę rośnie.<br>' +
         'Piłsudczycy w PPS są niezadowoleni.');
     } else if (option === 'declaration') {
       const spec = UNREST_PAIRS.declaration;

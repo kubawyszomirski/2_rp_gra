@@ -142,7 +142,8 @@ test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues
   const none = run('none'), apparatus = run('apparatus'), reach = run('reach');
   // Z — 1.19 (decision 2B): the dues bring money every month; there is no other income and no upkeep.
   for (const [S, start] of [[none, 10], [apparatus, 4], [reach, 7]]) close(S.party_orgs.cash - S.dues_total, start, 1e-6);
-  assert.ok(none.dues_total > 15, 'about 0.3 R a month (Z — 1.30: a sixth of a collection)');
+  // Z — 1.64 (decision 5C): a ninth of a collection a month, about 0.2 R.
+  assert.ok(none.dues_total > 9 && none.dues_total < 13, 'about 0.2 R a month (Z — 1.64: a ninth of a collection): ' + none.dues_total);
   close(PolishParty.collectionGain(apparatus) / PolishParty.collectionGain(none), 1, 0.005); // Z — 1.18: the level has no effect
   assert.ok(PolishParty.collectionGain(reach) > PolishParty.collectionGain(none) + 0.05, 'more members after the expansions');
 });

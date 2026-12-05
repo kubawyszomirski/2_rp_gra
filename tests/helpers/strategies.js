@@ -42,7 +42,8 @@ const P = {
   press: option => ['polish_party_media', 'polish_party_media.' + option],
   // The press distribution is offered only on the card of the organisations (the media card no longer has it).
   distribution: () => P.orgs('press_distribution'),
-  talk: party => ['inter_party_relationships', 'inter_party_relationships.' + party],
+  // Z — 1.64 (decision 2A): one talk with the clubs of the minorities instead of the two separate talks.
+  talk: party => ['inter_party_relationships', 'inter_party_relationships.' + (party === 'jewish_rep' || party === 'other_minorities_rep' ? 'minorities' : party)],
   // Z — 0.87: the card of a dispute; a strike goes through its page (the goal, no communists, no Milicja) to the announcement.
   union: step => ['polish_union_agenda', 'polish_union_agenda.' + step],
   strike: goal => ['polish_union_agenda', 'polish_union_agenda.start', 'polish_union_agenda.g_' + goal, 'polish_union_agenda.launch'],

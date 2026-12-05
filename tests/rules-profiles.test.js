@@ -347,15 +347,15 @@ test('Reformizm w tekstach 1.07: the cards say the lower price; the pool check u
 // description say which one; the actions that open a ministry card build it when the card is opened.
 // Z — 1.42 (decision K2A): the actions of the Committee are gone; the defence of the constitution, a card of its own, builds
 // parliamentarism and says so.
-test('Obrona konstytucji 1.42: the card builds parliamentarism and says so; the portraits build nothing', () => {
+// Z — 1.64 (decision 1A of 5 XII 2026): the card of the defence of the constitution left the game; it is never offered and builds nothing.
+test('Obrona konstytucji 1.42 (Z — 1.64): the card is gone; the portraits build nothing', () => {
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities, seeds = () => R().profileState(Q.S).seeds;
   try {
     const before = seeds().parliamentarism;
-    engine.goToScene('polish_party_constitution_defence');
-    assert.match(plainText((engine.getCurrentChoices() || []).find(c => c.id === 'polish_party_constitution_defence.defend').subtitle), /Buduje parlamentaryzm\.$/);
-    P().defenceChoose(Q);
-    assert.equal(seeds().parliamentarism, before + 1.5);
+    assert.equal(P().defenceAvailable(Q), false);
+    assert.throws(() => P().defenceChoose(Q), /Karta odpoczywa/);
+    assert.equal(seeds().parliamentarism, before);
     assert.equal(P().advisorActionStatus(Q, 'zaremba', 'worker_peasant_front').available, false);
   } finally {
     R().setLanguage('en');

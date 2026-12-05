@@ -14,6 +14,8 @@ for (var id of PolishGovernment.PARTNERS) {
     Q['pl_out_' + id + '_gain'] = PolishGovernment.relation(Q.S, id) >= 70 ? 2 : 4;
 }
 Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
+// Z — 1.64 (decision 2A of 5 XII 2026): one talk with the clubs of the national minorities.
+Q.pl_out_minorities_reason = PolishGovernment.minorityTalkStatus(Q).reason;
 // Z — 1.61 (decision 11A of 5 XII 2026): the cooperation with the communists came here from the card Party Work, in place of the talks with the KPP.
 if (Q.polish_party_rules) {
     Q.pl_pa_work_kpp_why = PolishParty.agendaWorkStatus(Q, 'kpp').reason;
@@ -23,15 +25,14 @@ if (Q.polish_party_rules) {
 
 = Talks with other parties
 
-PPS has no majority of its own: talks improve our relation with one party, less once the relation is good, and we can return to the same party after three months.
+PPS has no majority of its own: talks improve our relations with one party or with the clubs of the minorities, less once the relations are good, and we can return to the same partner after three months.
 
 - @psl_wyzwolenie
 - @psl_piast
 - @npr
 - @pschd
 - @zln
-- @jewish_rep
-- @other_minorities_rep
+- @minorities
 - @kpp_work
 - @kpp_contact
 - @easy_discard
@@ -91,6 +92,18 @@ PolishGovernment.outreach(Q, 'zln');
 
 PPS holds limited parliamentary talks with the national democrats. They create no coalition.
 
+@minorities
+title: Talk to the clubs of the national minorities
+subtitle: Cost: 0 resources. Relations now: the Jewish representation [+ pl_out_jewish_rep_relation +], the other minorities [+ pl_out_other_minorities_rep_relation +]; both improve.
+choose-if: {! return PolishGovernment.minorityTalkStatus(Q).available !}
+unavailable-subtitle: [+ pl_out_minorities_reason +]
+on-arrival: {!
+PolishGovernment.minorityTalk(Q);
+!}
+
+PPS meets the Jewish deputies and the deputies of the other national minorities.
+
+# Z — 1.64: the two separate talks with the minorities left the list; their blocks stay for older saves.
 @jewish_rep
 title: Talk to the Jewish representation
 subtitle: Cost: 0 resources. Relation now [+ pl_out_jewish_rep_relation +]; it improves (+[+ pl_out_jewish_rep_gain +]).

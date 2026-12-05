@@ -7,19 +7,20 @@
   "= The Central Executive Committee": "= Centralny Komitet Wykonawczy",
   "The Committee now consists of [+ pl_ckw_now +]. For each of its three seats we choose a current, and the current names its candidate; a current that gains seats grows stronger and calmer, and one that loses them is displeased.": "W Komitecie zasiadają teraz [+ pl_ckw_now +]. Dla każdego z trzech miejsc wybieramy nurt, a kandydata wskazuje sam nurt; nurt, który zyska miejsca, się wzmacnia i uspokaja, a ten, który je straci, jest niezadowolony.",
   "= The new Committee": "= Nowy skład Komitetu",
-  "[+ pl_ckw_draft_text +] [+ pl_ckw_left_text +]": "[+ pl_ckw_draft_text +] [+ pl_ckw_left_text +]",
+  "[? if pl_ckw_left_text : [+ pl_ckw_left_text +] ?]": "[? if pl_ckw_left_text : [+ pl_ckw_left_text +] ?]",
   "title: [+ pl_ckw_title_centrum +]": "title: [+ pl_ckw_title_centrum +]",
-  "subtitle: Cost: 0 resources. The moderate socialists of the Sejm and the unions.": "subtitle: Koszt: 0 jednostek środków. Umiarkowani socjaliści z Sejmu i związków.",
+  "subtitle: The moderate socialists of the Sejm and the unions.": "subtitle: Umiarkowani socjaliści z Sejmu i związków.",
   "title: [+ pl_ckw_title_lewica +]": "title: [+ pl_ckw_title_lewica +]",
-  "subtitle: Cost: 0 resources. The supporters of a clearer class politics.": "subtitle: Koszt: 0 jednostek środków. Zwolennicy wyraźniejszej polityki klasowej.",
+  "subtitle: The supporters of a clearer class politics.": "subtitle: Zwolennicy wyraźniejszej polityki klasowej.",
   "title: [+ pl_ckw_title_pilsudczycy +]": "title: [+ pl_ckw_title_pilsudczycy +]",
-  "subtitle: Cost: 0 resources. The former fighters close to Piłsudski.": "subtitle: Koszt: 0 jednostek środków. Dawni bojowcy bliscy Piłsudskiemu.",
+  "subtitle: The former fighters close to Piłsudski.": "subtitle: Dawni bojowcy bliscy Piłsudskiemu.",
   "title: We keep the present Committee": "title: Zostawiamy obecny skład Komitetu",
   "subtitle: Cost: 0 resources. Its currents calm a little.": "subtitle: Koszt: 0 jednostek środków. Jego nurty trochę się uspokajają.",
   "title: We confirm the new Committee": "title: Zatwierdzamy nowy skład Komitetu",
   "subtitle: Cost: 0 resources. The currents that gain seats grow stronger and calmer, and those that lose them are displeased.": "subtitle: Koszt: 0 jednostek środków. Nurty, które zyskują miejsca, się wzmacniają i uspokajają, a te, które je tracą, są niezadowolone.",
   "title: We start again": "title: Zaczynamy od nowa",
-  "subtitle: Cost: 0 resources. The chosen seats are cleared.": "subtitle: Koszt: 0 jednostek środków. Wybrane miejsca zostają zwolnione.",
-  "- @root: Continue.": "- @root: Dalej."
+  "subtitle: The chosen seats are cleared.": "subtitle: Wybrane miejsca zostają zwolnione.",
+  "- @root: Continue.": "- @root: Dalej.",
+  "[+ pl_ckw_summary +]": "[+ pl_ckw_summary +]"
  }
 }

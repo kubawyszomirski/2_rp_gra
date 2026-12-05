@@ -30,6 +30,9 @@
   "title: Open a contact with the KPP": "title: Nawiąż kontakt z KPP",
   "subtitle: Cost: 0 resources. With an open contact the communists can cooperate fully in our strikes, and our relations with the KPP improve a little.": "subtitle: Koszt: 0 jednostek środków. Przy otwartym kontakcie komuniści mogą w pełni współpracować w naszych strajkach, a stosunki z KPP trochę się poprawiają.",
   "A first, careful contact with the communists is made. Further cooperation needs separate steps.": "Dochodzi do pierwszego, ostrożnego kontaktu z komunistami. Dalsza współpraca wymaga osobnych kroków.",
-  "PPS has no majority of its own: talks improve our relation with one party, less once the relation is good, and we can return to the same party after three months.": "PPS nie ma własnej większości: rozmowy poprawiają nasze stosunki z jedną partią, przy dobrych stosunkach coraz mniej, a do tej samej partii wracamy po trzech miesiącach."
+  "PPS has no majority of its own: talks improve our relations with one party or with the clubs of the minorities, less once the relations are good, and we can return to the same partner after three months.": "PPS nie ma własnej większości: rozmowy poprawiają nasze stosunki z jedną partią albo z klubami mniejszości, przy dobrych stosunkach coraz mniej, a do tego samego partnera wracamy po trzech miesiącach.",
+  "title: Talk to the clubs of the national minorities": "title: Rozmowy z klubami mniejszości narodowych",
+  "subtitle: Cost: 0 resources. Relations now: the Jewish representation [+ pl_out_jewish_rep_relation +], the other minorities [+ pl_out_other_minorities_rep_relation +]; both improve.": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z reprezentacją żydowską: [+ pl_out_jewish_rep_relation : relationships +], z pozostałymi mniejszościami: [+ pl_out_other_minorities_rep_relation : relationships +]; rozmowy poprawią jedne i drugie.",
+  "PPS meets the Jewish deputies and the deputies of the other national minorities.": "PPS spotyka się z posłami żydowskimi i posłami pozostałych mniejszości narodowych."
  }
 }

@@ -10,6 +10,8 @@
   "subtitle: Cost: 0 resources. The Piłsudczycy in the party are pleased (−5), but the Centre sees it as homage to an opponent of the Sejm.": "subtitle: Koszt: 0 jednostek środków. Piłsudczycy w PPS są zadowoleni i się uspokajają (−5), ale Centrum widzi w tym hołd dla przeciwnika Sejmu.",
   "title: Say nothing": "title: Nie zabieraj głosu",
   "subtitle: Cost: 0 resources. No gain and no loss.": "subtitle: Koszt: 0 jednostek środków. Bez korzyści i bez strat.",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Send a delegation of PPS to Sulejówek": "title: Wyślij delegację PPS do Sulejówka",
+  "subtitle: Cost: 1 resource. The Piłsudczycy in the party are pleased and Piłsudski grows closer to us, but the Centre sees it as homage to an opponent of the Sejm.": "subtitle: Koszt: 1 jednostka środków. Piłsudczycy w PPS są zadowoleni, a Piłsudski staje się nam bliższy, ale Centrum widzi w tym hołd dla przeciwnika Sejmu."
  }
 }

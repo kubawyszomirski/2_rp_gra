@@ -93,7 +93,8 @@ test('Rozdział II 1.49: joining the cabinet of the camp of Piłsudski needs his
 });
 
 test('Rozdział II 1.49, ścieżka L: after a victory of the legal government Piłsudski is under house arrest; defending it with the railway workers and the Milicja builds militarism, unionism and reformism', () => {
-  const run = quiet(() => strategies.runCampaign('constitutional_defense', 7));
+  // Z — 1.64: seed 10 — without the card of the defence of the constitution (decision 1A) seed 7 ends in a compromise.
+  const run = quiet(() => strategies.runCampaign('constitutional_defense', 10));
   const engine = run.engine, Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([S.coup.outcome, S.coup.stance, S.coup.commitments], ['legal_victory', 'defend_legal', ['rail', 'militia']]);
   const cabinet = S.cabinet.id;
