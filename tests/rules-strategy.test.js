@@ -11,8 +11,9 @@ afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or 
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
-function game() {
-  return dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function game(january = false) {
+  return (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
 }
 function free(Q) {
   if (Q.S.turn.pending) { Q.S.turn.pending.phase = 'settled'; Q.S.turn.pending = null; }
@@ -320,22 +321,22 @@ test('Program gospodarczy and Program bez zmiany: three priorities in one month;
 // among the groups it serves; a matching measure taking effect while PPS governs or supports the cabinet wins them +1 pp
 // for PPS; a contrary measure taking effect with the votes of PPS loses −1 pp; once per measure and priority.
 test('Program w praktyce (Z — 0.57): campaigns +10% among the groups served; +1 for a matching measure under a cabinet PPS supports; −1 for a contrary one PPS votes for', () => {
-  const A = game(), B = game();
+  const A = game(true), B = game(true);
   B.S.actors.pps.strategy.economic_priorities = ['agrarian_labour'];
   const plain = PolishParty.campaignEffect(A, 'press', 'class', 'rural');
   const served = PolishParty.campaignEffect(B, 'press', 'class', 'rural');
   close(served.moved / plain.moved, 1.10, 1e-9);
   assert.doesNotMatch(plain.text, /programme/);
   assert.match(served.text, /The economic programme of PPS makes it stronger among the peasants\.$/);
-  const C = game();
+  const C = game(true);
   C.S.actors.pps.strategy.economic_priorities = ['agrarian_labour'];
   const other = PolishParty.campaignEffect(C, 'press', 'class', 'bourgeois_landowners');
-  close(other.moved, PolishParty.campaignEffect(game(), 'press', 'class', 'bourgeois_landowners').moved, 1e-12);
+  close(other.moved, PolishParty.campaignEffect(game(true), 'press', 'class', 'bourgeois_landowners').moved, 1e-12);
   assert.doesNotMatch(other.text, /programme/, 'no bonus outside the groups served');
 
   const unemployed = Q => PolishElectorate.aggregate(Q.S, PolishElectorate.AUDIENCES.unemployed.filter, 'pps');
   // In opposition a matching project brings nothing.
-  const O = game();
+  const O = game(true);
   O.S.actors.pps.strategy.economic_priorities = ['public_works'];
   O.S.cabinet.supporter_ids = O.S.cabinet.supporter_ids.filter(id => id !== 'pps');
   O.S.cabinet.partner_ids = O.S.cabinet.partner_ids.filter(id => id !== 'pps');
@@ -346,7 +347,7 @@ test('Program w praktyce (Z — 0.57): campaigns +10% among the groups served; +
   assert.equal((O.S.actors.pps.programme_log || []).length, 0);
 
   // Supporting the cabinet: the same project wins the unemployed and the workers +1 pp, once.
-  const Q = game();
+  const Q = game(true);
   Q.S.actors.pps.strategy.economic_priorities = ['public_works', 'stabilisation_with_protection'];
   assert.equal(PolishGovernment.ppsStance(Q.S), 'supporter', 'PPS supports the cabinet of January 1922 in the opening state');
   const start = unemployed(Q);
@@ -362,7 +363,7 @@ test('Program w praktyce (Z — 0.57): campaigns +10% among the groups served; +
   close(unemployed(Q) - mid, -1, 1e-9);
   assert.deepEqual(Q.S.actors.pps.programme_log.at(-1), {t: Q.time, priority: 'stabilisation_with_protection', sign: -1, kind: 'instrument', instrument: 'benefit_cut'});
   // Without the votes of PPS a contrary measure brings no reaction.
-  const R = game();
+  const R = game(true);
   R.S.actors.pps.strategy.economic_priorities = ['stabilisation_with_protection'];
   const r0 = unemployed(R);
   PolishProjects.applyInstrument(R, 'benefit_cut', R.time, {sponsor: 'cabinet', pps_answers: false});

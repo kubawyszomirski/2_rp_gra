@@ -207,7 +207,7 @@ test('Ustępstwo Piłsudskiemu: the military function, then the inspectorate ren
 });
 
 test('Pula ustępstw wojskowych: no card of concessions in opposition or under toleration; access with PPS in the cabinet holding Military Affairs; the Sejm still votes the laws', () => {
-  const Q = quiet();
+  const Q = quiet(dendry.startJanuaryGame());
   const S = Q.S;
   assert.equal(S.cabinet.pps_mode, 'external_support', 'the opening toleration of Ponikowski');
   assert.equal(PolishSecurity.pilsCardAvailable(Q), false, 'toleration');
@@ -342,7 +342,7 @@ test('Przegląd ugody chroniącej: an agreement executed for 6 months is extende
 });
 
 test('Sprawiedliwość: a confirmed unlawful act lifts only its restriction (democracy +1 once); no grounds and no execution lift nothing; no review clears all repression', () => {
-  const Q = withPortfolios(quiet(), 'justice');
+  const Q = withPortfolios(quiet(dendry.startJanuaryGame()), 'justice');
   const S = Q.S;
   // Decision 3A: executed violence of a PPS organisation opens a case; only a repressive cabinet (14.4) bans the Milicja.
   const own = PolishPolitics.organisationViolence(Q, { id: 'militia:fixture_1', subject: 'a fixture clash with Milicja PPS' });

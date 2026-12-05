@@ -15,7 +15,8 @@ test('Drogi do reform 1.39: the closed Government deck names the bills of the Pa
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities;
   PolishGovernment.deckReasons(Q);
-  assert.equal(Q.pl_deck_govt_why, 'PPS toleruje rząd, ale nie ma ministerstw.', 'before the election of 1922 the club files no bills');
+  // Z — 1.63: PPS outside the opening cabinet of Nowak holds no ministry.
+  assert.equal(Q.pl_deck_govt_why, 'PPS nie ma teraz ministerstwa, które otwiera kartę rządową.', 'before the election of 1922 the club files no bills');
   Q.sejm_first_election_completed = 1;
   Q.polish_opening_government_active = 0;
   Q.time = 20;

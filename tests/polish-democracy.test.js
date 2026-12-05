@@ -21,7 +21,8 @@ function spendMonth(engine) {
   choose(engine, 'root');
 }
 
-// June 1922 with the dated inputs of the scenario: the cabinet crisis (B1, category 2) and its formation first.
+// June 1922 with the dated inputs of the scenario: the cabinet crisis (B1, category 2) and its formation first. Z — 1.63: a new game opens
+// in July 1922, after the crisis; the tests of B1 play a game saved by 1.62 in January 1922 (dendry.startJanuaryGame).
 function toJune1922(engine) {
   for (let m = 1; m <= 5; m++) {
     spendMonth(engine);
@@ -40,8 +41,39 @@ function formationAfterB1(engine, mode) {
 // Z — 0.56 (item 5 of 5 X 2026): B2 is a card of the Parliament deck for three months; it shows an authentic quotation of
 // Piłsudski without its date, the answer costs the month, and returning the card is free.
 const offered = engine => (engine._compileChoices(engine.game.scenes['main.parliament']) || []).filter(c => c.canChoose !== false).map(c => c.id);
-test('Karta B2: the speech of June 1922 opens a Parliament card with an authentic quotation; the answer costs the month', () => {
+// Z — 1.63 (decision 3B of 5 XII 2026): a new game opens in July 1922 after the dispute of the summer, settled by the cabinet of Nowak:
+// there is no B1 and no formation, Piłsudski's speech is given in the opening month, and B2 can be answered in VII, VIII and IX 1922.
+test('Start w lipcu 1922 (1.63): no B1 and no cabinet crisis; the speech of the dispute opens B2 in the first month for three months', () => {
   const engine = dendry.startGame();
+  const Q = engine.state.qualities, S = Q.S;
+  assert.deepEqual([Q.time, Q.year, Q.month], [7, 1922, 7]);
+  assert.deepEqual([S.cabinet.id, S.cabinet.status, S.cabinet.pps_mode, S.cabinet_crisis], ['nowak_1922', 'active', 'opposition', null]);
+  assert.deepEqual([S.politics.cases.dispute_1922.status, S.politics.cases.dispute_1922.closed_by], ['closed', 'nowak_compromise']);
+  assert.equal(S.politics.cases.dispute_1922.subject, 'the dispute of the Naczelnik with the Sejm over the appointment of the cabinet');
+  assert.equal(PolishPolitics.cabinet1922Due(Q), false, 'no B1');
+  assert.deepEqual(S.politics.speeches.map(sp => [sp.id, sp.t, sp.response]), [['speech_1922_dispute', 7, null]]);
+  assert.ok(offered(engine).includes('polish_event_pils_criticism'), 'B2 in the first month');
+  assert.equal(PolishPolitics.criticismUntil(Q), 9, 'the last month is September 1922');
+  engine.state.currentHands.main = [{ id: 'polish_event_pils_criticism', title: 'B2' }];
+  engine.playCard('polish_event_pils_criticism');
+  const page = JSON.stringify(engine.ui.paragraphs);
+  assert.ok(page.includes(PolishPolitics.QUOTES[0][0]), 'the first and mildest quotation');
+  choose(engine, 'easy_discard');
+  assert.deepEqual([Q.time, Q.month_actions || 0], [7, 0], 'returning the card costs nothing');
+  for (let m = 0; m < 2; m++) {
+    spendMonth(engine);
+    // The electoral lists of September 1922 are answered with their first open option.
+    while (engine.state.sceneId !== 'main') choose(engine, (engine.getCurrentChoices() || []).find(c => c.canChoose !== false && !/back/.test(c.id)).id);
+    assert.ok(offered(engine).includes('polish_event_pils_criticism'), 'month ' + Q.time);
+  }
+  spendMonth(engine);
+  assert.equal(Q.time, 10);
+  assert.equal(S.politics.speeches[0].response, 'silence', 'silence from October');
+  assert.equal(S.history.negotiations.length, 0, 'no formation before the election');
+});
+
+test('Karta B2: the speech of June 1922 opens a Parliament card with an authentic quotation; the answer costs the month', () => {
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   toJune1922(engine);
   formationAfterB1(engine, 'opposition');
@@ -69,7 +101,7 @@ test('Karta B2: the speech of June 1922 opens a Parliament card with an authenti
 // Z — 0.56: without an answer for three months the speech is silence, recorded in the journal with no weight; an open
 // cabinet crisis half a year after the last speech brings another speech with the next quotation.
 test('Milczenie i kolejne wystąpienia B2: silence after three months; a later cabinet crisis brings another, sharper quotation', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities, S = Q.S;
   PolishPolitics.scheduleSpeech(Q, 'speech_1922_dispute', Q.time);
   const authority = S.politics.parliament_authority;
@@ -93,7 +125,7 @@ test('Milczenie i kolejne wystąpienia B2: silence after three months; a later c
 });
 
 test('B1/B2: the dispute of June 1922 leads into one free formation where PPS answers; the reformist answer of B2 creates no project, unlocks no variant and gives no votes', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities, S = Q.S;
   toJune1922(engine);
   // Z — 0.72 (decision 1A of 8 X 2026): the event tells what has happened; PPS answers once, in the formation.
@@ -152,7 +184,7 @@ test('B1/B2: the dispute of June 1922 leads into one free formation where PPS an
   assert.equal(PolishProjects.justiceGuaranteesStatus(Q).reason, guarantees, 'no variant or path unlocked');
   assert.equal(PolishProjects.constitutionDebateOpen(S), false, 'no constitutional debate either');
   // With another cabinet in office the sequence is not replayed: one case of the dispute, no fall.
-  const other = dendry.startGame().state.qualities;
+  const other = dendry.startJanuaryGame().state.qualities;
   other.S.cabinet.id = 'fixture_other_cabinet';
   other.time = PolishRules.timeOf(1922, 6); other.month = 6;
   PolishPolitics.afterEvents(other);
@@ -163,7 +195,7 @@ test('B1/B2: the dispute of June 1922 leads into one free formation where PPS an
 // Z — 0.76 (decision 5 of 8 X 2026): a cabinet of experts led by another man than the Naczelnik's own candidate goes against
 // Piłsudski: the offer costs relation with Piłsudski −5 and 1 R for the talks, said beforehand and on the result.
 test('Wbrew Naczelnikowi 0.76: Nowak instead of Śliwiński costs relation with Piłsudski −5 and 1 R; without 1 R he is greyed', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities, S = Q.S;
   toJune1922(engine);
   choose(engine, 'polish_event_cabinet_1922.formation');
@@ -181,7 +213,7 @@ test('Wbrew Naczelnikowi 0.76: Nowak instead of Śliwiński costs relation with 
   assert.equal(S.actors.relations.pilsudski, relation - 5);
   assert.match(JSON.stringify(engine.ui.paragraphs), /against the Naczelnik’s candidate: relations with Piłsudski worsen \(−5\) and the talks cost 1 unit of party money/);
   // Supporting the Naczelnik's own candidate costs nothing; without 1 R Nowak cannot be proposed.
-  const poor = dendry.startGame();
+  const poor = dendry.startJanuaryGame();
   const P = poor.state.qualities;
   toJune1922(poor);
   choose(poor, 'polish_event_cabinet_1922.formation');

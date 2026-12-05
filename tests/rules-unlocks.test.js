@@ -13,8 +13,9 @@ let errors = [];
 beforeEach(() => { errors = dendry.watchEngineErrors(); });
 afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or condition errors'));
 
-function game() {
-  return dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function game(january = false) {
+  return (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
 }
 function free(Q) {
   if (Q.S.turn.pending) { Q.S.turn.pending.phase = 'settled'; Q.S.turn.pending = null; }
@@ -165,7 +166,7 @@ test('Byli żołnierze 1.33: once, 300 members and one level of training more; t
 });
 
 test('Reformizm 1.33: while PPS tolerates the cabinet it may demand a reform; started by the cabinet it counts as a reform of PPS', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S;
   assert.equal(PolishGovernment.ppsStance(S), 'supporter');
   assert.equal(PolishGovernment.nextReformDemand(S), 'reform_labor_inspection');
@@ -193,7 +194,7 @@ test('Reformizm 1.33: while PPS tolerates the cabinet it may demand a reform; st
   assert.deepEqual(PolishProjects.ppsReforms(S).map(r => r.key), ['labor_inspection'], 'in the record of PPS');
   assert.ok(S.actors.pps.support.given.labor_inspection > 0.4, 'its voters will appreciate it as a reform of ours');
   // Shadow cabinet: 20 influence points more at the forming of a cabinet.
-  const R = game();
+  const R = game(true);
   const draft = { configuration_id: 'centre_left' };
   const plain = PolishGovernment.influencePoints(R, draft).points;
   adopt(R, 'reformism');

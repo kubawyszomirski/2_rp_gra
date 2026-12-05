@@ -109,9 +109,10 @@ test('the campaign formula of 5.3: gain = 4 × (0.5 + reach/200) × trust/100 ×
   const reach = 0.3 * S.unions.farm_labour.reach + 0.3 * PolishParty.pressEffective(S).reach + 0.4 * cell.base_reach_pps;
   close(PolishParty.cellReach(S, cell, 'press'), reach);
   const expected = 4 * (0.5 + reach / 200) * 0.5 * (1 - Q.dissent) * (1 - share / 100) * (0.5 + 0.5 * 60 / 100);
+  const cash = S.party_orgs.cash;
   PolishParty.campaign(Q, 'press', 'class', 'rural');
   close(cell.propensity.pps - share, expected, 1e-9);
-  assert.equal(S.party_orgs.cash, 1, '1 R');
+  close(S.party_orgs.cash, cash - 1, 1e-9, '1 R');
   assert.equal(Q.month_actions, 1, '1 T');
 });
 

@@ -20,14 +20,14 @@ function at1926(engine) {
 }
 
 test('Powrót prawicy 1.40: at the beginning of 1926 the cabinet falls without the support of PPS; it stays when PPS tolerates it or the right governs', () => {
-  const kept = at1926(dendry.startGame()), K = kept.S;
+  const kept = at1926(dendry.startJanuaryGame()), K = kept.S;
   assert.equal(PolishGovernment.ppsStance(K), 'supporter');
   assert.deepEqual([PolishPolitics.scanCabinetFall1926(kept).kind, K.cabinet.status], ['cabinet_kept', 'active'], 'a tolerated cabinet stays');
-  const right = at1926(dendry.startGame()), R = right.S;
+  const right = at1926(dendry.startJanuaryGame()), R = right.S;
   R.cabinet.configuration_id = 'chjeno_piast';
   R.cabinet.supporter_ids = R.cabinet.supporter_ids.filter(id => id !== 'pps');
   assert.equal(PolishPolitics.scanCabinetFall1926(right).reason, 'right_in_power');
-  const fall = at1926(dendry.startGame()), F = fall.S;
+  const fall = at1926(dendry.startJanuaryGame()), F = fall.S;
   F.cabinet.supporter_ids = F.cabinet.supporter_ids.filter(id => id !== 'pps');
   const episode = PolishPolitics.scanCabinetFall1926(fall);
   assert.equal(episode.kind, 'cabinet_resignation');

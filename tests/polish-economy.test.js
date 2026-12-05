@@ -25,13 +25,14 @@ test('a new game owns the economy in S.economy; the inherited fields are its mir
   const Q = engine.state.qualities;
   assert.equal(Q.polish_economy_system, 1);
   assert.equal(Q.S.meta.schema_version, 8);
-  assert.deepEqual([Q.budget, Q.inflation, Q.economic_growth, Q.unemployed], [4, 4, 0, 3], 'Z — 1.01: a budget pool of 4');
+  // Z — 1.63 (decision 4A): the game opens in July 1922 with the economy a passive PPS reached by then (PolishRules.OPENING_JULY_1922).
+  assert.deepEqual([Q.budget, Q.inflation, Q.economic_growth, Q.unemployed], [4, 7.53, -0.03, 3], 'Z — 1.01: a budget pool of 4');
   assert.equal(Q.S.economy.currency_regime, 'marka');
   assert.deepEqual(PolishRules.validateState(Q.S), []);
 });
 
 test('one month is settled once in the order of 4.2: the economy of January, then the living-conditions flow and the record', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const records = Q.party_support_records.length;
   spendMonth(engine);
@@ -62,7 +63,7 @@ function talkMonth(engine) {
 }
 
 test('Stare reguły poparcia: the German erosion, NSDAP flows, drifts and the high-inflation scene change no Polish preference', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   // Conditions under which the inherited German block moved support every month.
   Q.pro_republic = 5; Q.year = 1930; Q.high_inflation_timer = 0; Q.spd_in_government = 1;
@@ -99,7 +100,7 @@ test('the German economy and welfare cards are switched off in the Polish econom
 });
 
 test('Status shows the Polish budget, currency, prices, output, credit, unemployment, countryside and business; not the German lines', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   engine.goToScene('status.economy');
   const text = content(engine);
   // Z — 1.01: the budget pool, one number; its last changes are in the Library.

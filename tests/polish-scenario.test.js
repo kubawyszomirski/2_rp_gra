@@ -11,8 +11,9 @@ let errors = [];
 beforeEach(() => { errors = dendry.watchEngineErrors(); });
 afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or condition errors'));
 
-function quiet() {
-  const Q = dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function quiet(january = false) {
+  const Q = (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
   for (const key of Object.keys(Q.S.scenario.inputs)) Q.S.scenario.inputs[key] = false;
   Q.S.economy.budget = 10; // Z — 1.01: a pool of 10 units
   return Q;
@@ -47,7 +48,7 @@ function m02Sejm(Q) {
 const militaryCase = Q => PolishPolitics.openCase(Q, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
 
 test('Kompromis przez gabinet: a supporting PPS asks for a compromise with Piłsudski; the cabinet carries out the military function at its next review, with the relief −12 once; the full card stays closed', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   assert.equal(PolishGovernment.ppsStance(S), 'supporter', 'the opening toleration of Ponikowski');
   assert.equal(PolishGovernment.supportOptionStatus(Q, 'persuade', 'ordinary', 'military_compromise').available, false, 'no military case yet');
@@ -74,7 +75,7 @@ test('Kompromis przez gabinet: a supporting PPS asks for a compromise with Piłs
 });
 
 test('Kompromis przez gabinet: when Piłsudski refuses, the promise lapses with its reason, without an agreement, relief or breach', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   militaryCase(Q);
   PolishGovernment.supportDemand(Q, 'persuade', 'military_compromise', 'ordinary');
@@ -91,7 +92,7 @@ test('Kompromis przez gabinet: when Piłsudski refuses, the promise lapses with 
 test('Oferta Chjeno-Piasta 1923: from V 1923 the competing compromise is evaluated once; where it can govern, Piast leaves and the bloc’s motion dismisses the cabinet; the date alone dismisses nothing', () => {
   // Where the bloc cannot govern — the cabinet's own basis has a majority against it — the evaluation is recorded once
   // and changes nothing.
-  const Q1 = quiet();
+  const Q1 = quiet(true);
   const computed = { kpp: 23, pps: 62, npr: 24, psl_wyzwolenie: 59, psl_piast: 61, pschd: 33, zln: 58, jewish_rep: 34, other_minorities_rep: 68, other: 22 };
   for (const club of Q1.S.parliament.clubs) if (computed[club.id] !== undefined) club.seats = computed[club.id];
   Q1.S.cabinet.supporter_ids = ['pps', 'psl_wyzwolenie', 'npr', 'jewish_rep', 'other_minorities_rep'];
@@ -108,7 +109,7 @@ test('Oferta Chjeno-Piasta 1923: from V 1923 the competing compromise is evaluat
   assert.equal(Q1.S.politics.episodes.filter(e => e.id === 'competing_1923').length, 1, 'evaluated once');
   assert.equal(Q1.S.cabinet.id, cabinet, 'the sitting cabinet stays');
   // In the base Sejm of M02 the bloc has 230 MPs: Piast leaves the supporters and the motion passes.
-  const Q = m02Sejm(quiet());
+  const Q = m02Sejm(quiet(true));
   const S = Q.S;
   S.scenario.inputs.chjeno_piast_1923 = true;
   S.cabinet.supporter_ids.push('psl_piast');
@@ -275,7 +276,7 @@ test('Żądanie dymisji przy niezadowoleniu 47 (21.2c): in an open rejected disp
 // Stage 8, part 8f: the dated inputs of the Normal scenario from the sources (HISTORICAL_SOURCES.md, PL-MILITARY-CASE-1923-1926,
 // PL-1922-CABINET-CRISIS, PL-NIEWIADOMSKI-CULT-1923).
 test('Daty ze źródeł (8f): the military case opens in VII 1923 with the event of Piłsudski leaving (Z — 1.05: no speech any more); the public episode of military pressure waits for a cabinet crisis from XI 1925; the speech of 1922 is about the right to appoint the cabinet', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   const I = PolishPolitics.SCENARIO_INPUTS;
   assert.deepEqual([I.dispute_1922, I.niewiadomski_cult, I.military_case, I.military_escalation],
@@ -306,7 +307,7 @@ test('Daty ze źródeł (8f): the military case opens in VII 1923 with the event
 // Stage 8, decisions A1–A3: the chain of 1925 (17.16.8) — Grabski's resignation as a dated input, the portfolio of NPR in
 // the broad cabinet of 8.9, and the review of an agreement that the cabinet carries out.
 test('Dymisja Grabskiego (A1): from XI 1925 Grabski resigns once if he governs during the credit crisis; not before, not with another premier, not after the crisis; the formation card names the cause', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   S.scenario.inputs.grabski_resignation_1925 = true;
   S.cabinet.pm = 'grabski'; // fixture: Grabski governs
@@ -322,13 +323,13 @@ test('Dymisja Grabskiego (A1): from XI 1925 Grabski resigns once if he governs d
   assert.match(PolishPolitics.crisisNote(Q), /Grabski has resigned: the credit crisis of autumn 1925/);
   assert.equal(PolishPolitics.scanGrabskiResignation(Q), null, 'once per chapter');
   // Another premier in XI 1925, or Grabski only after the crisis: nothing happens.
-  const Q2 = quiet();
+  const Q2 = quiet(true);
   Q2.S.scenario.inputs.grabski_resignation_1925 = true;
   Q2.S.economy.currency_regime = 'zloty';
   at(Q2, 1925, 11);
   settle(Q2);
   assert.equal(Q2.S.cabinet.status, 'active', 'the cabinet of another premier stays');
-  const Q3 = quiet();
+  const Q3 = quiet(true);
   Q3.S.scenario.inputs.grabski_resignation_1925 = true;
   Q3.S.cabinet.pm = 'grabski';
   Q3.S.economy.currency_regime = 'zloty';
@@ -350,7 +351,7 @@ test('Resort NPR (A2, 8.9): in the broad cabinet of Skrzyński NPR accepts Indus
 
 test('Przegląd porozumienia (A3): an agreement carried out by the cabinet is extended at its review while that cabinet governs and Piłsudski scores it at least 60; with another cabinet it expires, without +8', () => {
   const run = sameCabinet => {
-    const Q = quiet();
+    const Q = quiet(true);
     const S = Q.S;
     militaryCase(Q);
     PolishGovernment.supportDemand(Q, 'persuade', 'military_compromise', 'ordinary');

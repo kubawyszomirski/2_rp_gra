@@ -87,20 +87,22 @@ test('Immersja 0.80: polskie teksty scen bez uwag warsztatowych, a TUR tylko w t
   assert.ok(files.length > 90, 'the Polish scenes are read');
 });
 
-// Z — 0.83 (the user's notes of 24 X 2026): the opening page tells the situation of January 1922 in the voice of the game — who
-// supports Ponikowski, the Sejm Ustawodawczy since 1919 — without notes on the Library, approximations, actions or rules.
-test('Otwarcie 0.83: dwie strony otwarcia bez uwag o Bibliotece, przybliżeniach i akcjach; kto popiera rząd Ponikowskiego', () => {
+// Z — 0.83 (the user's notes of 24 X 2026): the opening page tells the situation in the voice of the game, without notes on the Library,
+// approximations, actions or rules. Z — 1.63 (decisions 1A, 2A of 5 XII 2026): the game opens in July 1922, after the dispute of the summer
+// over the cabinet, with the cabinet of Nowak and PPS outside it.
+test('Otwarcie 0.83 (1.63): dwie strony otwarcia bez uwag o Bibliotece, przybliżeniach i akcjach; spór o rząd latem 1922 i rząd Nowaka', () => {
   const root = path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'root.scene.json');
   const lines = Object.values(JSON.parse(fs.readFileSync(root, 'utf8')).lines);
-  const at = lines.findIndex(v => /^\*\*Józef Piłsudski\*\* jest Naczelnikiem Państwa\./.test(v));
+  const at = lines.findIndex(v => /^\*\*Józef Piłsudski\*\* jest Naczelnikiem Państwa, a ustawy uchwala \*\*Sejm Ustawodawczy\*\*\./.test(v));
   assert.ok(at >= 0, 'the opening page');
-  const page = lines.slice(at, at + 4).join(' ');
-  assert.match(page, /Sejm Ustawodawczy\*\*, wybrany w styczniu 1919 roku/);
-  assert.match(page, /opiera się na poparciu Naczelnika, na centrum, a przede wszystkim na tolerancji lewicy, która nie chce rządu endecji/);
-  assert.match(page, /nowy Sejm będzie liczył 444 posłów, a do większości potrzeba 223/);
-  assert.doesNotMatch(page, /Bibliote|przybliżen|zwykłych zasad|a nie prezydentem|akcji|nadal/);
-  // The second page ("January 1922") opens the play without repeating the offices and the rules.
-  const second = lines.findIndex(v => /^Do wyborów zostało dziesięć miesięcy\./.test(v));
+  const page = lines.slice(at, at + 3).join(' ');
+  assert.match(page, /Sejm obalił rząd Artura Śliwińskiego, a Piłsudski nie zgodził się na premiera Wojciecha Korfantego/);
+  assert.match(page, /18 lipca PPS zorganizowała w Warszawie strajk demonstracyjny/);
+  assert.match(page, /\*\*Nie wchodzimy do rządu Nowaka i nie wiążemy się z nim żadnym porozumieniem\.\*\*/);
+  assert.match(page, /Wybory do Sejmu odbędą się 5 listopada 1922, a do Senatu tydzień później, za cztery miesiące\./);
+  assert.doesNotMatch(page, /Bibliote|przybliżen|zwykłych zasad|a nie prezydentem|akcji|nadal|Ponikowsk|stycz/);
+  // The second page ("July 1922") opens the play without repeating the offices and the rules.
+  const second = lines.findIndex(v => /^Do wyborów zostały cztery miesiące\./.test(v));
   assert.ok(second > at);
   assert.doesNotMatch(lines.slice(second, second + 2).join(' '), /Premier:|akcj|agend|Kampania zaczyna się/);
 });
@@ -154,12 +156,12 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   const engine = dendry.createEngine(1922, 'pl');
   assert.match(flat(engine.ui.paragraphs), /PPS: historia alternatywna/);
   // Z — 1.47: the start menu offers the chapters; the third is in preparation.
-  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(0, 5), ['Rozdział I: od stycznia 1922', 'Rozdział II: Rzeczpospolita po zamachu, maj 1926', 'Rozdział III', 'Symulacja wyborów', 'Twórcy i licencje']);
+  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(0, 5), ['Rozdział I: od lipca 1922', 'Rozdział II: Rzeczpospolita po zamachu, maj 1926', 'Rozdział III', 'Symulacja wyborów', 'Twórcy i licencje']);
   dendry.choose(engine, 'root.start');
-  assert.match(flat(engine.ui.paragraphs), /Polska, styczeń 1922/);
+  assert.match(flat(engine.ui.paragraphs), /Polska, lipiec 1922/);
   dendry.choose(engine, 'root.1928_main');
   const month = flat(engine.ui.paragraphs);
-  assert.match(month, /Styczeń 1922/);
+  assert.match(month, /Lipiec 1922/);
   assert.deepEqual(englishLeft(month), [], 'the month page');
   const titles = engine.getCurrentChoices().map(c => flat(c.title));
   // Z — 0.60: no separate card for discarding; the three decks are always shown, a closed one cannot be chosen.
@@ -169,10 +171,10 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   for (const title of ['Praca partyjna', 'Związki zawodowe: spór']) assert.ok(!titles.includes(title), title);
   // Z — 0.87: the card of the unions is the card of a dispute.
   assert.deepEqual(['polish_party_agenda', 'polish_union_agenda'].map(id => flat(engine.game.scenes[id].title)), ['Praca partyjna', 'Związki zawodowe: spór']);
-  // Z — 0.56: in January 1922 the Parliament deck has no card yet (the constitutional debate opens in XII 1924, the review of
-  // the cabinet comes after half a year). Z — 0.60: it is shown but closed, with its reason.
-  assert.equal(engine.getCurrentChoices().find(c => c.id === 'main.parliament').canChoose, false, 'the empty Parliament deck is closed');
-  assert.equal(engine.state.qualities.pl_deck_parliament_why, 'Teraz nie ma żadnej karty parlamentarnej do zagrania.');
+  // Z — 1.63 (decision 3B): in July 1922 the Parliament deck holds the card B2, the answer to Piłsudski's speech of the summer.
+  assert.equal(engine.getCurrentChoices().find(c => c.id === 'main.parliament').canChoose, true, 'the Parliament deck holds B2');
+  assert.deepEqual(engine._compileChoices(engine.game.scenes['main.parliament']).filter(c => c.canChoose !== false && engine.game.scenes[c.id].isCard)
+    .map(c => c.id), ['polish_event_pils_criticism']);
   const sidebar = {};
   for (const id of ['status', 'status.politics', 'status.government', 'status.economy', 'status.paramilitaries', 'status.polls']) {
     const scene = engine.game.scenes[id];
@@ -180,7 +182,7 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
     sidebar[id] = flat(engine._makeDisplayContent(scene.content, true));
     assert.deepEqual(englishLeft(sidebar[id]), [], `sidebar ${id}`);
   }
-  assert.match(sidebar.status, /Środki partii: 2\s*\nWpływy ze składek co miesiąc: 0,3\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues');
+  assert.match(sidebar.status, /Środki partii: 3,9\s*\nWpływy ze składek co miesiąc: 0,4\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues');
   // Z — 1.61 (decision 6): the government is on the State tab.
   assert.match(sidebar['status.government'], /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
   assert.doesNotMatch(sidebar.status, /Głowa państwa|Cele rozdziału|Kierunek:/, 'Z — 1.61 (decisions 5, 6 and 8): no government, goals or line on the Party tab');

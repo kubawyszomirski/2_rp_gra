@@ -428,7 +428,7 @@ if (Q.economic_growth) {
 
 [? if polish_economy_system : **Inflation:** [+ pl_eco_inflation +] ?]
 
-[? if polish_economy_system : **Real wages (index, 100 at the opening):** [+ pl_eco_wage +] ?]
+[? if polish_economy_system : **Real wages (index, January 1922 = 100):** [+ pl_eco_wage +] ?]
 
 [? if polish_economy_system : **Output (index):** [+ pl_eco_output +] ?]
 

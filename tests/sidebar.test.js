@@ -39,7 +39,7 @@ const bold = content => {
 for (const lang of ['en', 'pl']) {
   test(`Pasek boczny po wczytaniu zapisu sprzed 0.54 od razu pokazuje wartości (${lang})`, () => {
     const errors = dendry.watchEngineErrors();
-    const engine = dendry.startGame(1922, lang);
+    const engine = dendry.startJanuaryGame(1922, lang);
     const expected = {status: sidebar(engine, 'status'), 'status.politics': sidebar(engine, 'status.politics')};
     const saved = dendry.clone(engine.getExportableState());
     const removed = Object.keys(saved.qualities).filter(k => NEW_FIELDS.test(k));

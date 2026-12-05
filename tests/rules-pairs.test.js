@@ -16,8 +16,9 @@ let errors = [];
 beforeEach(() => { errors = dendry.watchEngineErrors(); });
 afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or condition errors'));
 
-function game() {
-  return dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function game(january = false) {
+  return (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
 }
 function free(Q) {
   if (Q.S.turn.pending) { Q.S.turn.pending.phase = 'settled'; Q.S.turn.pending = null; }
@@ -82,7 +83,7 @@ test('Straż związkowa 1.34: the Milicja protects a strike at no cost and loses
 });
 
 test('Rozjemca państwowy 1.34: while PPS tolerates the cabinet a dispute ends with half the rise, without a strike', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S;
   const rec = wageCase(Q);
   assert.equal(PolishUnions.arbitrationStatus(Q).available, false, 'only with the pair');

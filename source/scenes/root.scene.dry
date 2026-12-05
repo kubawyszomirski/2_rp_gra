@@ -8,13 +8,13 @@ go-to: start_menu_2
 
 = PPS: An Alternate History
 
-You play as the **PPS (Polska Partia Socjalistyczna)** in the Second Republic. The first chapter runs from January 1922 and ends with the coup and its balance or, without a coup, at the end of 1926; the second begins after the coup of May 1926.
+You play as the **PPS (Polska Partia Socjalistyczna)** in the Second Republic. The first chapter runs from July 1922 and ends with the coup and its balance or, without a coup, at the end of 1926; the second begins after the coup of May 1926.
 
 Your goals in the first chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.
 
 @start_menu_2
 
-- @start: Chapter I: from January 1922
+- @start: Chapter I: from July 1922
 - @chapter2_intro
 - @chapter3
 - @election_simulation: Election simulation
@@ -69,10 +69,10 @@ The twenty achievements of the first chapter. The marked ones were earned in a g
 call: polish_opening_state
 on-arrival: {!
 Q.started = 1;
-// time elapsed (in months)
-Q.time = 1;
+// time elapsed (in months); 1.63 (decision 1A): the game opens in July 1922, time 7.
+Q.time = 7;
 Q.year = 1922;
-Q.month = 1;
+Q.month = 7;
 // how many actions have been taken this month?
 Q.month_actions = 0;
 
@@ -86,8 +86,8 @@ Q.old_demographics = 0;
 // TODO: not yet implemented
 Q.use_decimals = 0;
 
-// party resources
-Q.resources = 2;
+// party resources; 1.63 (decision 4A): what a passive PPS holds in July 1922.
+Q.resources = 3.9;
 // party dues
 Q.dues = 2;
 
@@ -574,15 +574,16 @@ Q.party_support_records = [];
 Q.economic_records = [];
 
 
-// January 1922 opening. Legacy office keys remain for unconverted consumers;
-// Piłsudski is NOT put in the presidency or connected to PPS faction state.
-Q.polish_opening_government_active = 1;
-Q.polish_cabinet_id = 'ponikowski_1';
+// July 1922 opening (1.63, decisions 1A and 2A): the compromise cabinet of Julian Nowak, PPS outside it with no
+// agreement. Legacy office keys remain for unconverted consumers; Piłsudski is NOT put in the presidency or
+// connected to PPS faction state.
+Q.polish_opening_government_active = 0;
+Q.polish_cabinet_id = 'nowak_1922';
 Q.head_of_state_office = 'naczelnik_panstwa';
 Q.head_of_state_name = 'Józef Piłsudski';
-Q.pps_external_toleration = 1;
+Q.pps_external_toleration = 0;
 Q.president = '';
-Q.chancellor = 'Antoni Ponikowski';
+Q.chancellor = 'Julian Nowak';
 Q.chancellor_party = 'expert_cabinet';
 Q.spd_in_government = 0;
 Q.spd_caretaker = 0;
@@ -771,7 +772,7 @@ Q.no_majority_elections = 0;
 Q.in_election = 1;
 Q.next_election_year = 1922;
 Q.next_election_month = 11;
-// January 1922 is time 1; the first Sejm election is November, time 11.
+// January 1922 is time 1 (the game opens in July, time 7); the first Sejm election is November, time 11.
 Q.next_election_time = 11;
 // government affairs timers
 Q.agricultural_policy_timer = 0;
@@ -927,20 +928,23 @@ Q.polish_politics_rules = 1;
 // uncertain assessment of their loyalty and the agreement with Piłsudski.
 PolishSecurity.attachSecurityState(Q);
 Q.polish_security_rules = 1;
+// 1.63 (decisions 3B and 4A): the world of July 1922 as a passive PPS leaves it after six months — the unions, the
+// economy, the institutions and the pressure on the land; the events of I–VI 1922 count as past.
+PolishRules.applyOpening(Q);
+PolishEconomy.writeEconomyMirrors(Q);
+PolishPolitics.openingDispute(Q);
 // Z — 0.56: the polls of the Status tab are computed at the opening, not only at the first post_event (they showed 0%).
 PolishElectorate.recomputeSupport(Q);
 !}
 new-page: true
 
-= Poland, January 1922
+= Poland, July 1922
 
-**Józef Piłsudski** is Naczelnik Państwa. The laws are passed by the **Sejm Ustawodawczy**, elected in January 1919. The March Constitution of 1921 is already in force, but there is no Senate and no President yet: they will come only after the elections in the autumn of 1922.
+**Józef Piłsudski** is Naczelnik Państwa, and the laws are passed by the **Sejm Ustawodawczy**. This summer the Naczelnik and the right in the Sejm quarrelled over the government: the Sejm brought down the cabinet of Artur Śliwiński, and Piłsudski refused to accept Wojciech Korfanty as premier. On 18 July PPS held a demonstrative strike in Warsaw. The crisis ended with the compromise cabinet of the Kraków conservative Julian Nowak.
 
-The government is led by **Antoni Ponikowski**, rector of the Warsaw Polytechnic, at the head of a cabinet of mostly non-party experts. It has no majority in the Sejm: it rests on the backing of the Naczelnik, on the centre and above all on the toleration of the left, which does not want a government of the National Democrats.
+**We are not entering Nowak's government and we bind ourselves to it by no agreement.**
 
-**We tolerate Ponikowski's government, but we are outside the cabinet and hold no ministry.** We therefore have no say over the administration or the police.
-
-**The first elections to the Sejm and the Senate will take place in November 1922: the new Sejm will have 444 deputies, and a majority needs 223.** Right after the elections the parties will negotiate a new government. In December the Sejm will elect its Marshal, and the National Assembly, the Sejm and the Senate together, the President; the votes of the clubs will decide both offices.
+The elections to the Sejm will take place on 5 November 1922 and to the Senate a week later, in four months.
 
 - @1928_main: Begin
 
@@ -950,8 +954,8 @@ The government is led by **Antoni Ponikowski**, rector of the Warsaw Polytechnic
 new-page: true
 go-to: main
 
-= January 1922
+= July 1922
 
-Ten months remain until the elections. PPS has to decide where to begin: with agitation among the voters, with talks with the other parties or with building its own organisations.
+Four months remain until the elections. PPS has to decide where to begin: with agitation among the voters, with talks with the other parties or with building its own organisations.
 
 Each month the party has the strength for one larger undertaking.

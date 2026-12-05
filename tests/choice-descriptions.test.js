@@ -110,7 +110,7 @@ test('Przegląd i „Nic nie robimy” 1.08: the Overview shows the resources an
   const Q = engine.state.qualities, S = Q.S;
   try {
     globalThis.PolishTopbar.overviewView(Q);
-    assert.equal(Q.pl_top_cash, '2,0');
+    assert.equal(Q.pl_top_cash, '3,9', 'Z — 1.63 (decision 4A): the money of a passive PPS in July 1922');
     assert.equal(Q.pl_top_economy, 'zastój', 'no growth at the start');
     S.economy.last_growth = 0.5;
     globalThis.PolishTopbar.overviewView(Q);

@@ -11,8 +11,9 @@ afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or 
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
-function game() {
-  const engine = dendry.startGame();
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922 (dendry.startJanuaryGame), with the money and the unions of January.
+function game(january = false) {
+  const engine = january ? dendry.startJanuaryGame() : dendry.startGame();
   return engine.state.qualities;
 }
 // The month's action was committed by the rules; a test that acts again in the same month frees it.
@@ -27,7 +28,8 @@ function at(Q, year, month) {
 test('a new game has the party of 13.1–13.3 and the factions of 10.1 in Q.S; the inherited fields are mirrors', () => {
   const Q = game();
   const S = Q.S;
-  assert.deepEqual([S.party_orgs.cash, S.party_orgs.dues, S.party_orgs.apparatus.level, S.party_orgs.apparatus.member_index], [2, 2, 1, 100]);
+  // Z — 1.63 (decision 4A): the game opens in July 1922 with the money a passive PPS holds by then.
+  assert.deepEqual([S.party_orgs.cash, S.party_orgs.dues, S.party_orgs.apparatus.level, S.party_orgs.apparatus.member_index], [3.9, 2, 1, 100]);
   assert.deepEqual([S.party_orgs.press.reach, S.party_orgs.press.credibility, S.party_orgs.press.format], [30, 60, 'party_journal']);
   // Z — 0.91 (decision 1A of 24 X 2026): no cadres and no recorded date; the level alone works.
   assert.deepEqual(S.party_orgs.tur, {level: 0, active_build: null, active_course: null, completed_courses: []});
@@ -35,8 +37,9 @@ test('a new game has the party of 13.1–13.3 and the factions of 10.1 in Q.S; t
   // militarised mark of the Milicja left the state.
   assert.deepEqual([S.militia.strength, S.militia.militancy, S.militia.stage, PolishParty.militiaLevel(S.militia)], [200, 0.10, 1, 1]);
   assert.deepEqual(['fatigue', 'dissent', 'repressed', 'alignment', 'militarized', 'arrears', 'unpaid_last'].filter(k => k in S.militia), []);
-  // Z — 0.86: PPS is strongest in the towns — the agricultural labourers start at reach 10; the unions have no funds.
-  assert.deepEqual(PolishParty.BRANCHES.map(id => S.unions[id].reach), [20, 20, 10]);
+  // Z — 0.86: PPS is strongest in the towns — the agricultural labourers start lowest; the unions have no funds. Z — 1.63 (decision 4A):
+  // in July 1922 the reach of a passive PPS, 26.6, 26.6 and 16.6 (20, 20 and 10 in January).
+  assert.deepEqual(PolishParty.BRANCHES.map(id => S.unions[id].reach), [26.6, 26.6, 16.6]);
   for (const id of PolishParty.BRANCHES) assert.deepEqual([S.unions[id].trust, S.unions[id].autonomy, S.unions[id].fund], [50, 60, 0]);
   assert.deepEqual(Object.keys(S.actors.pps.factions), ['centrum', 'lewica', 'pilsudczycy']);
   close(Q.dissent, 0.0475);
@@ -48,13 +51,13 @@ test('a new game has the party of 13.1–13.3 and the factions of 10.1 in Q.S; t
   // A legacy write to a mirror is taken over once, not lost and not counted twice.
   Q.resources += 1;
   PolishParty.syncMirrors(Q);
-  assert.equal(S.party_orgs.cash, 3);
+  close(S.party_orgs.cash, 4.9);
   PolishParty.syncMirrors(Q);
-  assert.equal(S.party_orgs.cash, 3);
+  close(S.party_orgs.cash, 4.9);
 });
 
 test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda stays available; the dues bring money every month (1.19)', () => {
-  const Q = game();
+  const Q = game(true);
   Q.S.party_orgs.cash = 0;
   PolishParty.writeMirrors(Q);
   for (const id of PolishParty.PACKAGE_ORDER) assert.equal(PolishParty.packageStatus(Q, id, 0).available, false, id);
@@ -74,7 +77,7 @@ test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda s
 
 test('Składki: a rise at real wages 89 or 91 multiplies membership by 0.95 or 0.98; every option collects the dues at once (Z — 0.56)', () => {
   for (const [wage, factor] of [[89, 0.95], [91, 0.98]]) {
-    const Q = game();
+    const Q = game(true);
     Q.S.economy.real_wage = wage;
     Q.S.economy.unemployment = 3;
     const cash = Q.S.party_orgs.cash;
@@ -87,7 +90,7 @@ test('Składki: a rise at real wages 89 or 91 multiplies membership by 0.95 or 0
     free(Q);
     assert.match(PolishParty.duesStatus(Q, 'lower').reason, /Available again in 6 months/);
   }
-  const keep = game(), lower = game();
+  const keep = game(true), lower = game(true);
   const [k0, l0] = [keep.S.party_orgs.cash, lower.S.party_orgs.cash];
   PolishParty.duesChoose(keep, 'keep');
   PolishParty.duesChoose(lower, 'lower');
@@ -131,7 +134,7 @@ test('Zbliżanie członkostwa: 100 at a target of 137.5 becomes 101.875; 120 at 
 // Z — 0.86 (decisions 2A, 3A and 6A of 24 X 2026): strong unions add to every collection; the towns read the industrial and the
 // railway branches, the countryside the agricultural labourers' union.
 test('Silne związki 0.86: +1% to every collection for each point of the average reach above 20; the workers read industry and rail, the countryside 30% of the agricultural union', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S;
   assert.equal(PolishParty.unionCollectionBonus(S), 0, 'average 16.7 at the start');
   const base = PolishParty.collectionGain(S);
@@ -150,7 +153,7 @@ test('Silne związki 0.86: +1% to every collection for each point of the average
 // Z — 1.18 (decision A of 22 XI 2026): the party apparatus left the game; a collection is dues × membership / 100, whatever level an
 // older save keeps.
 test('Bez aparatu 1.18: a collection does not read the level of the apparatus; the agenda has no build-up', () => {
-  const Q = game();
+  const Q = game(true);
   close(PolishParty.collectionGain(Q.S), 2); // dues 2 × membership 100 / 100
   Q.S.party_orgs.apparatus.level = 4;
   close(PolishParty.collectionGain(Q.S), 2); // an older save keeps its level without effect
@@ -158,13 +161,13 @@ test('Bez aparatu 1.18: a collection does not read the level of the apparatus; t
 });
 
 // Z — 0.58 (the user's decision of 5 X 2026): TUR can be founded from the start; January 1923 is not a gate.
-test('TUR od startu (Z — 0.58): in January 1922 PPS can found TUR; the historical date is not a gate', () => {
+test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS can found TUR; the historical date is not a gate', () => {
   const Q = game();
-  assert.equal(Q.time, 1);
+  assert.equal(Q.time, 7);
   Q.S.party_orgs.cash = 2;
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).available, true);
   PolishParty.organizationsChoose(Q, ['tur']);
-  assert.deepEqual(Q.S.party_orgs.tur.active_build, {target_level: 1, started_at: 1, paid_months: 0});
+  assert.deepEqual(Q.S.party_orgs.tur.active_build, {target_level: 1, started_at: 7, paid_months: 0});
   PolishParty.partyDisplay(Q);
   assert.match(Q.pl_party_tur, /being founded \(0\/2 months\)/);
 });

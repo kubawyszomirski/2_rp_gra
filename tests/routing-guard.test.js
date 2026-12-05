@@ -24,7 +24,7 @@ for (const [globalName, fn] of [['PolishGovernment', 'governmentDisplay'], ['Pol
   ['PolishEconomy', 'economyDisplay'], ['PolishParty', 'partyDisplay']]) {
   test(`a failing ${globalName}.${fn} does not stop the cabinet crisis, the election and the presidency`, () => {
     const errors = dendry.watchEngineErrors();
-    const engine = dendry.startGame(1922, 'pl');
+    const engine = dendry.startJanuaryGame(1922, 'pl');
     breakFunction(globalName, fn);
     const seen = {};
     const { engine: end } = dendry.walk(engine, { variant: 1, maxSteps: 1500, lastYear: 1923, onStep: e => {

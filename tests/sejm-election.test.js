@@ -46,6 +46,12 @@ function create(start = true) {
   if (start) { choose(engine, 'root.start'); choose(engine, 'root.1928_main'); }
   return engine;
 }
+// Z — 1.63: a new game opens in July 1922; the months from January are played on the game saved by 1.62 in January 1922.
+function createJanuary() {
+  const engine = create(false);
+  engine.setState(JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'january1922_en.json'), 'utf8')));
+  return engine;
+}
 function choose(engine, id) {
   const choices = engine.getCurrentChoices();
   const index = choices.findIndex((choice) => choice.id === id);
@@ -97,7 +103,7 @@ function campaign(engine, option = 'eight_hours') {
 }
 
 test('January through October campaigning preserves parliament and November resolves once', () => {
-  const engine = create();
+  const engine = createJanuary();
   const Q = engine.state.qualities;
   Q.resources = 100; // isolate the election path from fundraising/draw randomness
   Q.S.scenario.inputs.dispute_1922 = false; // and from the dated dispute of 1922 (decision 1A of stage 7)

@@ -66,7 +66,7 @@ function launch(engine, goal, extra) {
 }
 
 test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it describes the case; the strike page sets the goal; the strike costs the month and half a unit a month for each branch', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const S = Q.S;
   for (const id of ['industry', 'rail']) { S.unions[id].reach = 50; S.unions[id].readiness = 40; }
@@ -101,7 +101,7 @@ test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it descr
 });
 
 test('Związki zawodowe jako zwykła karta (Z — 0.57; 0.87): the card of a dispute is urgent while a case waits; a dispute of a branch with the leadership makes it an ordinary card with the mediation', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const S = Q.S;
   engine.goToScene('main');
@@ -120,7 +120,7 @@ test('Związki zawodowe jako zwykła karta (Z — 0.57; 0.87): the card of a dis
 });
 
 test('Groźba i rezygnacja 0.87: a refused threat readies the workers and leaves the strike; a threat that works settles at once; not taking up the fight costs trust and the case can return', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const S = Q.S;
   let rec = wageCase(Q);
@@ -141,7 +141,7 @@ test('Groźba i rezygnacja 0.87: a refused threat readies the workers and leaves
   assert.deepEqual([Q.time, rec.status, rec.outcome, S.unions.industry.trust], [2, 'ended', 'dropped', trust - 3], 'not fighting costs no month');
   assert.equal(S.strikes.wage_watch.latched, false, 'the case can come back');
   // A threat the government gives way to: a settlement at once and more support among the workers.
-  const other = dendry.startGame();
+  const other = dendry.startJanuaryGame();
   const R = other.state.qualities;
   rec = wageCase(R);
   R.S.rng.rolls[`strike:${rec.id}:round:1`] = 0.01;
@@ -287,7 +287,7 @@ function playFromHand(engine, cardId) {
 // Z — 0.94 (decisions of 24 X 2026): no branch submenu — the agreement goes to the branch where our union is strongest; the
 // derogation needs no inspection law; Industry has orders, the rescue and public control.
 test('the plant cards in the game: Labour signs a collective agreement in its strongest branch for one month; Industry shows the plants and starts a rescue', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const S = Q.S;
   S.cabinet.partner_ids.push('pps');

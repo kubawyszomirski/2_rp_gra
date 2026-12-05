@@ -93,15 +93,15 @@ Many reforms of PPS can come into force by more than one route; which one is ope
 @government
 go-to: menu
 
-= Poland in January 1922
+= Poland in July 1922
 
 The March Constitution has been adopted, but its transitional arrangements preserve the **Sejm Ustawodawczy** and the office of **Naczelnik Państwa**, held by Józef Piłsudski. The transitional act of 18 May 1921 continued the Naczelnik's earlier powers pending the new presidency. There is no operating Senate or presidential officeholder at the opening. Piłsudski's state office is independent of the Piłsudczycy faction inside PPS.
 
-**Antoni Ponikowski** leads a predominantly expert/administrative cabinet. This does not mean every minister was personally non-party. In this approved gameplay opening, PPS tolerates the cabinet from outside and holds no ministries. The exact historical basis for January PPS toleration remains **TBD — historical research required**.
+**Julian Nowak**, a Kraków conservative, leads a compromise cabinet appointed after the summer dispute between the Naczelnik and the Sejm over who appoints the government. PPS does not enter it and binds itself to it by no agreement, so at the opening it holds no ministries. Historically the cabinet was appointed on 31 July 1922; in the game it is in office from the first month (a simplification). How PPS spoke and voted on the cabinet of Nowak remains **TBD — historical research required**.
 
-Toleration is not executive control. You can organize PPS, campaign, act through the Central Executive Committee and develop Milicja PPS, but cannot direct government taxation, appoint ministers or command the police through inherited Prussian powers. Cabinet portfolios can be inspected without joining the government. A seat on the Central Executive Committee is a party post, not a ministry.
+Staying outside the cabinet means no executive power. You can organize PPS, campaign, act through the Central Executive Committee and develop Milicja PPS, but cannot direct government taxation, appoint ministers or command the police. Cabinet portfolios can be inspected without joining the government. A seat on the Central Executive Committee is a party post, not a ministry.
 
-The opening **444-MP** parliament is an approved simplification: rounded August 1922 club percentages are normalized and allocated as whole seats, not asserted to be the historical January roster. Existing party IDs stand for simplified parliamentary categories. Minority deputies are an aggregate, not a claim that a single minority electoral bloc already existed in January. Campaigning changes public support, not sitting MPs.
+The opening **444-MP** parliament is an approved simplification: rounded August 1922 club percentages are normalized and allocated as whole seats, not asserted to be the historical roster of July 1922. Existing party IDs stand for simplified parliamentary categories. Minority deputies are an aggregate, not a claim that a single minority electoral bloc already existed in July: the joint electoral committee of the minorities was agreed on 17 August 1922. Campaigning changes public support, not sitting MPs.
 
 **The parliamentary election:** November 1922, 444 Sejm MPs, a 223-MP majority and the approved national seat heuristic. ChZJN combines ZLN and PSChD votes and seats for display, while its constituent parties remain separate. Voting and government formation take place within one monthly sequence.
 
@@ -123,7 +123,7 @@ Current head of state: **[+ head_of_state_display +]**.
 
 Under the March Constitution, the Sejm and Senate elect the President together as the National Assembly for a seven-year term. Government acts require countersignature by the prime minister and responsible minister. The President appoints the prime minister and appoints other ministers on the prime minister's proposal. The office has no separate legislative veto or inherited German emergency-decree mechanic; dissolution of the Sejm requires the constitutionally specified Senate consent.
 
-[? if not sejm_first_election_completed : The presidency does not operate at the January opening. The November Sejm election must take place before the December presidential sequence. ?]
+[? if not sejm_first_election_completed : The presidency does not operate at the July opening. The November Sejm election must take place before the December presidential sequence. ?]
 
 [? if sejm_first_election_completed and not polish_first_presidential_election_recorded : The mandatory December 1922 presidential sequence has not yet begun. ?]
 
@@ -148,7 +148,7 @@ go-to: menu
 
 = Poland 1919–1922
 
-Documented facts only, each recorded in the register of historical sources (HISTORICAL_SOURCES.md, entry in brackets); the game starts in January 1922.
+Documented facts only, each recorded in the register of historical sources (HISTORICAL_SOURCES.md, entry in brackets); the game starts in July 1922.
 
 **20 February 1919**: the Legislative Sejm entrusts Józef Piłsudski with the office of Naczelnik Państwa (OPENING-CONSTITUTION-1922).
 
@@ -158,7 +158,17 @@ Documented facts only, each recorded in the register of historical sources (HIST
 
 **19 September 1921 – 5 March 1922**: the first cabinet of Antoni Ponikowski (PONIKOWSKI-FIRST-CABINET).
 
+**6 June 1922**: the Naczelnik accepts the resignation of the cabinet of Antoni Ponikowski (PL-1922-CABINET-CRISIS).
+
+**7 July 1922**: the Sejm refuses confidence to the cabinet of Artur Śliwiński (PL-1922-CABINET-CRISIS).
+
+**14 July 1922**: the Main Commission of the Sejm designates Wojciech Korfanty as premier; Piłsudski does not appoint him (PL-1922-CABINET-CRISIS).
+
+**18 July 1922**: PPS holds a demonstrative strike in Warsaw (PL-1922-CABINET-CRISIS).
+
 **28 July 1922**: the electoral law: 444 MPs, 372 from district lists and 72 from national lists (SEJM-1922-ELECTION-DESIGN).
+
+**31 July 1922**: the cabinet of Julian Nowak is appointed (PL-1922-CABINET-CRISIS).
 
 **17 August 1922**: representatives of the national minorities agree on a joint electoral committee (BMN-1922-ELECTORAL-ALLIANCE).
 
@@ -495,7 +505,7 @@ go-to: menu
 
 The Central Executive Committee (CKW) was the executive body of PPS. In the game it has three seats: once a year from 1923 the card “The Central Executive Committee” fills them, and for each seat we choose a current — the Centre, the Left or the Piłsudczycy — while the current names its candidate. Confirming the composition is the month's decision; a current that gains seats grows stronger and calmer, one that loses them is displeased, and an unchanged Committee calms its currents a little. This is a gameplay simplification, not the historical membership of the committee.
 
-In January 1922 all three seats belong to the Centre: **Ignacy Daszyński**, **Kazimierz Pużak** and **Feliks Perl**.
+At the start of the game, in July 1922, all three seats belong to the Centre: **Ignacy Daszyński**, **Kazimierz Pużak** and **Feliks Perl**.
 
 **Centrum PPS** names in turn Daszyński, Pużak and Perl, then Mieczysław Niedziałkowski and Tomasz Arciszewski; Perl leaves in April 1927.
 
@@ -575,7 +585,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
 
 = [+ parliament_heading +]
 
-[? if opening_sejm_active : Each dot represents one MP in the approved 444-seat opening approximation, using August club shares from January. These are seats, not current opinion polls. ?]
+[? if opening_sejm_active : Each dot represents one MP in the approved 444-seat opening approximation, using August 1922 club shares. These are seats, not current opinion polls. ?]
 
 [? if not opening_sejm_active : Each dot represents one MP in the recorded [+ sejm_total_seats +]-seat result, not current polling. Majority: [+ sejm_majority_required +] MPs. [? if sejm_has_chzjn : ChZJN is displayed as one bloc; ZLN and PSChD remain separate political parties. ?] ?]
 
@@ -631,7 +641,7 @@ The presidential succession of December 1922 is a separate sequence after the el
 
 [? if polish_presidential_sequence_completed : March Constitution: the President is elected by the Sejm and Senate together as the National Assembly. Government acts require countersignature. ?]
 
-[? if opening_sejm_active : Approved simplification: August 1922 club shares scaled to 444 MPs from January, not an exact historical January roster. Campaigning changes public support, not these seats. ?]
+[? if opening_sejm_active : Approved simplification: August 1922 club shares scaled to 444 MPs, not an exact historical roster of July 1922. Campaigning changes public support, not these seats. ?]
 
 ChZJN (ZLN + PSChD) is a joint list; the parties remain separate for government formation.
 

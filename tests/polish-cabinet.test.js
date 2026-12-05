@@ -21,7 +21,7 @@ function playFromHand(engine, cardId) {
 }
 
 test('the talks card: one partner, the month is spent, the partner waits three months; closing is free', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const resources = Q.resources;
   playFromHand(engine, 'inter_party_relationships');
@@ -112,7 +112,7 @@ const NO_PARTNERS = { kpp: 60, pps: 20, other: 20 };
 // Z — 0.71 (decisions 0 and 1A–5A of 7 X 2026): the formation is a wizard — an introduction, the variant with the role of PPS,
 // the prime minister and the portfolios when there is a choice, and a summary that keeps the offer apart from what follows.
 test('C1 0.71: the introduction, the variant, the prime minister, the portfolios and the summary; Back on every step; one commit', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   november(engine, LEFT_SEJM_ROWS);
   PolishGovernment.changeRelation(Q, 'npr', 60 - Q.S.actors.relations.npr, 'fixture');
@@ -312,7 +312,7 @@ test('the own initiative in a crisis: the Parliament deck, the same refused offe
 });
 
 test('a due mandatory formation is routed before events, cannot be closed and costs no month', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   // Fixture for a real fall (the fall itself comes with the government-support card): an open
   // crisis without any attempt yet makes the formation mandatory (8.7).
@@ -411,7 +411,7 @@ function agreementOf(Q, party) {
 }
 
 test('Kryzys koalicyjny: an overdue promise of a member opens the urgent crisis card (0 T, a deadline, no discard); talks once, then the crisis goes on', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = centreLeft(engine);
   assert.equal(PolishGovernment.coalitionCardAvailable(Q), false, 'not in the first half-year of the cabinet');
   Q.S.cabinet.formed_at = Q.time - 6;
@@ -472,7 +472,7 @@ test('Ostrzeżenie w koalicji (Z — Koalicja): a partner’s warning to a membe
 });
 
 test('Zerwij koalicję (Z — Koalicja): PPS leaves from the coalition card; the faction that dislikes concessions is glad; the motion and the vote follow', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = centreLeft(engine);
   agreementOf(Q, 'npr').tension = 30; // a partner feels tension, so the card comes
   Q.S.cabinet.formed_at = Q.time - 6;
@@ -501,7 +501,7 @@ test('Zerwij koalicję (Z — Koalicja): PPS leaves from the coalition card; the
 });
 
 test('C7, C8 and the legal calendar: toppling the opening cabinet opens a new formation, never an early election', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const next = clone(Q.S.parliament.next_election);
   playFromHand(engine, 'polish_government_support');
@@ -704,14 +704,14 @@ test('save and load in the middle of the formation keeps the offer; the restored
 // while PPS tolerates the cabinet, and "Coalition Affairs" in the Government deck while PPS sits in it, with the options
 // worded for a coalition and the concession to the partners.
 test('Sprawy koalicji 0.64: a member gets the coalition card with the concession; a toleration keeps the support card', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const tolerated = engine.state.qualities;
   assert.equal(PolishGovernment.ppsStance(tolerated.S), 'supporter');
   tolerated.S.cabinet.formed_at = tolerated.time - 6;
   assert.deepEqual([PolishGovernment.supportCardAvailable(tolerated), PolishGovernment.coalitionCardAvailable(tolerated)], [true, false]);
   assert.ok(engine.game.scenes.polish_government_support.tags.includes('parliament_affairs'));
   assert.ok(engine.game.scenes.polish_coalition_affairs.tags.includes('govt_affairs'), 'the coalition card lies in the Government deck');
-  const other = dendry.startGame();
+  const other = dendry.startJanuaryGame();
   const Q = centreLeft(other);
   Q.S.cabinet.formed_at = Q.time - 6;
   // Z — Koalicja: the card „Spory w koalicji” comes when a partner feels tension. Tension with NPR 30 and with PSL Wyzwolenie 10:

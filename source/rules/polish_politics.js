@@ -72,6 +72,7 @@
   const SUBJECTS_PL = Object.freeze({
     [MILITARY_CASE_SUBJECT]: 'organizacja naczelnych władz wojskowych',
     'the dispute of the Naczelnik with the cabinet of Ponikowski': 'spór Naczelnika Państwa z gabinetem Ponikowskiego',
+    'the dispute of the Naczelnik with the Sejm over the appointment of the cabinet': 'spór Naczelnika Państwa z Sejmem o powoływanie rządu',
     'a clash at the gathering in defence of the republic': 'starcie podczas zgromadzenia w obronie Rzeczypospolitej',
     'a retaliatory confrontation of Milicja PPS after the assassination': 'odwetowe starcie Milicji PPS po zamachu',
     'an uncontrolled confrontation at the commemoration of the assassin': 'niekontrolowane starcie podczas uroczystości ku czci zamachowca',
@@ -902,6 +903,16 @@
     }
   }
 
+  // Z — 1.63 (decision 3B of 5 XII 2026): a game opened in July 1922 begins with the dispute of the summer settled by the cabinet of
+  // Nowak, and Piłsudski's speech of that dispute is given in the opening month, so the card B2 can be answered from the first month
+  // for its three months, as in the game that opened in January. Called once by the root scene.
+  function openingDispute(Q) {
+    if (!ready(Q)) return null;
+    scanDispute(Q);
+    scanSpeeches(Q);
+    return Q.S.politics.speeches.filter(s => s.id === 'speech_1922_dispute')[0] || null;
+  }
+
   // Z — 1.50 (decision Q6A of 29 XI 2026): on the path of Sanacja Piłsudski speaks against the Sejm after a precedent (the reappointment of a
   // dismissed cabinet, a decree), at most once in six months; the card of criticism answers him as in chapter I.
   function sanacjaSpeech(Q, id) {
@@ -977,16 +988,19 @@
   function scanDispute(Q) {
     const S = Q.S, P = S.politics;
     if (!inputOn(S, 'dispute_1922') || Q.time < SCENARIO_INPUTS.dispute_1922 || Q.time >= T(1922, 11) || P.cases.dispute_1922) return null;
-    const c = openCase(Q, {id: 'dispute_1922', kind: 'naczelnik_dispute', subject: 'the dispute of the Naczelnik with the cabinet of Ponikowski'});
+    // Z — 1.63 (decision 3B of 5 XII 2026): a game opened in July 1922 begins after the crisis; the case records the dispute with the
+    // Sejm, closed by the compromise cabinet of Nowak, and Piłsudski's speech of scanSpeeches still comes in the opening month.
+    const cabinet = S.cabinet, july = !!(cabinet && cabinet.opening && cabinet.pm === 'nowak');
+    const c = openCase(Q, {id: 'dispute_1922', kind: 'naczelnik_dispute', subject: july ? 'the dispute of the Naczelnik with the Sejm over the appointment of the cabinet' :
+      'the dispute of the Naczelnik with the cabinet of Ponikowski'});
     c.profile_id = SCENARIO_INPUTS.profile_id;
-    const cabinet = S.cabinet;
     if (cabinet && cabinet.id === OPENING_CABINET && cabinet.status === 'active' && !S.cabinet_crisis) {
       government.cabinetFalls(Q, 'naczelnik_dispute');
       P.episodes.push({id: 'cabinet_1922', kind: 'cabinet_1922', t: Q.time, case_id: c.id, crisis_id: S.cabinet_crisis.id, response: null,
         profile_id: SCENARIO_INPUTS.profile_id});
       P.due.polish_event_cabinet_1922 = 'cabinet_1922';
     }
-    closeCase(Q, c.id, cabinet && cabinet.id === OPENING_CABINET ? 'ponikowski_resigned' : 'no_opening_cabinet');
+    closeCase(Q, c.id, cabinet && cabinet.id === OPENING_CABINET ? 'ponikowski_resigned' : july ? 'nowak_compromise' : 'no_opening_cabinet');
     return c;
   }
 
@@ -1810,6 +1824,7 @@
     militaryCases: militaryCases,
     openMilitaryCase: openMilitaryCase,
     scheduleSpeech: scheduleSpeech,
+    openingDispute: openingDispute,
     departureDue: departureDue,
     departureChoose: departureChoose,
     CONCORDAT_WINDOW: CONCORDAT_WINDOW,

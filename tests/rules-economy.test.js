@@ -257,7 +257,9 @@ test('Przepływ pogorszenia: −3 and −8 points under ZLN–PSChD–Piast with
 
 test('Przepływ poprawy: +3 and +8 points while PPS tolerates the cabinet: the responsible gain 0.15 and 0.25 pp; PPS with weight 0.5', () => {
   const Q = fixture();
-  assert.deepEqual(econ.responsibilityWeights(Q.S, PARTIES).pps, 0.5, 'the opening toleration of Ponikowski');
+  // Z — 1.63: the opening cabinet of Nowak has no support of PPS; the fixture tolerates it as PPS tolerated Ponikowski until 1.62.
+  cabinet(Q, { pps_mode: 'external_support', supporter_ids: ['pps'] });
+  assert.deepEqual(econ.responsibilityWeights(Q.S, PARTIES).pps, 0.5, 'a toleration of PPS');
   for (const [change, gain] of [[3, 0.15], [8, 0.25]]) {
     const { shares, applied } = flowAfter(Q, change);
     close(applied, gain, 1e-12);

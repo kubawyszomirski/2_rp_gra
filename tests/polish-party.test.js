@@ -54,7 +54,7 @@ test('Charakter partii (Z — 0.57): three lines, each with its environment; "ou
 // Z — 0.78 (decision 2A of 8 X 2026): the card of the organisations takes one investment on one page, carried out at once;
 // Milicja is on its own card. Money is counted to the grosz (decision 1A): a cash shown as "1 R" pays for a 1 R option.
 test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, no Milicja; a shown 1 R pays for 1 R', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   Q.S.party_orgs.cash = 3;
   PolishParty.writeMirrors(Q);
@@ -68,7 +68,7 @@ test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, n
   choose(engine, 'root');
   assert.equal(Q.time, 2, 'one month');
   // A collection of 0.9972 R was shown as "1 R" but could not pay 1 R; now the cash is kept to the grosz.
-  const other = dendry.startGame();
+  const other = dendry.startJanuaryGame();
   const O = other.state.qualities;
   O.S.party_orgs.cash = 0.9972;
   PolishParty.writeMirrors(O);
@@ -143,7 +143,7 @@ test('Obecny skład CKW 0.78 (Z — 1.42): keeping the present Committee calms i
 // Z — 0.78 (decision 5A of 8 X 2026): the TUR courses are a card of their own once TUR works, one click each; the game picks
 // the target; the party agenda has no courses any more.
 test('Kursy TUR 0.78: a card of its own once TUR works; one click per course with a target chosen by the game', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   assert.ok(!deck(engine).includes('polish_party_tur'), 'no card before TUR is founded');
   playFromHand(engine, 'polish_party_agenda');
@@ -172,7 +172,7 @@ test('Kursy TUR 0.78: a card of its own once TUR works; one click per course wit
 // KPP left the card, and the dues bring money every month. Z — 1.61 (decision 11A of 5 XII 2026): four kinds — the factory rallies
 // joined the work in the unions, and the cooperation with the communists moved to the card Talks with Other Parties.
 test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; the cooperation with the communists on the card of the talks', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_agenda');
   const work = ['organize_unions', 'organize_rural', 'organize_minorities', 'organize_councils'];
@@ -182,7 +182,7 @@ test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; th
   choose(engine, 'easy_discard');
   // Each kind of work in a fresh game: what it moves and the characteristic it seeds (a party of the workers: ×1.10 among them).
   const run = (option, check, card) => {
-    const e = dendry.startGame(), q = e.state.qualities, S = q.S;
+    const e = dendry.startJanuaryGame(), q = e.state.qualities, S = q.S;
     const before = {seeds: Object.assign({}, S.actors.pps.profile.seeds), reach: {}, unions: {}, acceptance: Object.assign({}, S.actors.communist_cooperation.pps_internal_acceptance)};
     for (const c of S.society.cells) before.reach[c.id] = c.base_reach_pps;
     for (const id of Object.keys(S.unions)) before.unions[id] = {reach: S.unions[id].reach, readiness: S.unions[id].readiness};
@@ -228,7 +228,7 @@ test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; th
     assert.deepEqual(Object.values(S.actors.communist_cooperation.pps_internal_acceptance), Object.values(before.acceptance).map(v => v + 5));
     assert.match(text, /our relations with the KPP improve, and the party gets used to the cooperation/);
   }, 'inter_party_relationships');
-  const talks = dendry.startGame();
+  const talks = dendry.startJanuaryGame();
   playFromHand(talks, 'inter_party_relationships');
   assert.ok(ids(talks).includes('inter_party_relationships.kpp_work') && !ids(talks).includes('inter_party_relationships.kpp'), 'the work in place of the talks with the KPP');
   assert.match(plain(choice(talks, 'inter_party_relationships.kpp_work').subtitle), /^Cost: 0 resources\. Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased\. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party\. Builds radicalism\.$/);
@@ -295,7 +295,7 @@ test('Powody niedostępności 0.79 (Z — 1.42): the card of the Committee and t
 
 // Z — 0.56 (item 4 of 5 X 2026): the union packages have a card of their own; one investment in one action.
 test('Związki zawodowe — organizowanie (Z — 0.86): a card of its own with three branches, their reach and purpose and the addition to collections; one investment costs the month', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_organizations');
   assert.ok(ids(engine).length <= 7, 'the organisations card has at most seven choices');
@@ -322,7 +322,7 @@ test('Związki zawodowe — organizowanie (Z — 0.86): a card of its own with t
 });
 
 test('Bez płatnego braku wyboru: the organisations card returned to the hand costs nothing; keeping the present dues is a decision for the month (Z — 0.51)', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_organizations');
   choose(engine, 'easy_discard');
@@ -343,7 +343,7 @@ test('Bez płatnego braku wyboru: the organisations card returned to the hand co
 });
 
 test('Brak gotówki in the game: with an empty cash box the party agenda still offers organisational work, which spends the month and no money', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   Q.S.party_orgs.cash = 0;
   PolishParty.writeMirrors(Q);
@@ -359,7 +359,7 @@ test('Brak gotówki in the game: with an empty cash box the party agenda still o
 });
 
 test('the Milicja card recruits for 1 R and settles the month; the larger Milicja needs no upkeep (Z — 0.56)', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_militia');
   assert.equal(choice(engine, 'polish_party_militia.form_as').canChoose, false);
@@ -392,7 +392,7 @@ test('a year of play keeps the party consistent: cash never negative, one ledger
 // Z — 0.77: the same matter twice within six months gains less among the same voters (saturation); the card's rest of three
 // months does not stop a card already in the hand.
 test('Kampania bez odnowienia karty: the same matter twice in consecutive months; the second gains less', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   Q.S.party_orgs.cash = 5;
   PolishParty.writeMirrors(Q);
@@ -411,7 +411,7 @@ test('Kampania bez odnowienia karty: the same matter twice in consecutive months
 });
 
 test('Konfiskata in the game: a restricted press weakens the press campaign; the Campaign card goes through the unions, and since Z — 0.90 its press support falls too', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const free = PolishParty.pressCampaignPreview(Q);
   const campaign = PolishParty.issuePreview(Q, 'eight_hours');
@@ -438,7 +438,7 @@ test('Konfiskata in the game: a restricted press weakens the press campaign; the
 // Z — 0.80 (the user's note of 20 X 2026): the preview in words ("very popular among …", the change in parentheses) and no
 // rallies on the card any more.
 test('Kampania 0.77: five matters over several groups at once, a preview with the sum, boosts from the line and the situation, rallies before the vote', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   assert.ok(deck(engine).includes('polish_party_campaign'));
   playFromHand(engine, 'polish_party_campaign');
@@ -476,7 +476,7 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
 // Z — 0.77: the Press card — a press campaign over the groups of its format, half of its gains from the voters of the main
 // opponent of the line; reportage raises trust; an open debate lowers the dissent of every faction; no polemic any more.
 test('Prasa 0.77: the press campaign follows the format and the main opponent; reportage and an open debate', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   Q.S.party_orgs.cash = 5;
   PolishParty.writeMirrors(Q);
@@ -513,7 +513,7 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
 });
 
 test('Obecna linia in the game: the present line can be confirmed for the month; returning the card costs nothing and keeps it in the hand', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   for (const id of ['polish_party_direction', 'polish_party_main_opponent', 'polish_party_pils_influence', 'polish_party_form_of_power',
     'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation', 'polish_party_ussr_position',
@@ -538,7 +538,7 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
 // confirmed (it replaced the empty case of 0.51). Z — 0.57 (item 10 of the play notes): the card opens on the present
 // programme, which is confirmed there in one step; the menu accepts only a changed set.
 test('Program bez zmiany in the game (Z — 0.56, 0.57): six described priorities; the present programme is confirmed on the first page; the menu accepts only a change', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const PRIORITY_IDS = ['stabilisation_with_protection', 'public_works', 'wealth_and_investment', 'socialisation', 'agrarian_labour',
     'cooperatives_housing'];

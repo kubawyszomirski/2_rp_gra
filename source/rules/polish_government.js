@@ -257,24 +257,24 @@
 
   const PORTFOLIOS = Object.freeze(['labor', 'interior', 'finance', 'economic', 'justice', 'agriculture', 'reichswehr', 'education', 'foreign']);
 
-  // The new game: Ponikowski's predominantly expert cabinet, tolerated by PPS from outside with a
-  // marked toleration and no programme agreement (2.4; the historical basis is TBD).
+  // Until 1.62 the new game opened in January 1922 with Ponikowski's predominantly expert cabinet ('ponikowski_1'), tolerated by
+  // PPS from outside with a marked toleration; the code for that cabinet stays for the saves of those games. Z — 1.63 (decisions 1A
+  // and 2A of 5 XII 2026): the new game opens in July 1922 with the non-party cabinet of Julian Nowak, agreed by Piłsudski with the
+  // conservatives and the leaders of PSL Piast and proposed on Rataj's motion (PL-1922-CABINET-CRISIS; historically appointed on
+  // 31 VII 1922, a simplification of a few days). PPS is outside the cabinet and bound by no agreement; its stance to Nowak is
+  // TBD — historical research required. P: PSL Piast as the one supporting club of the record, without a signed agreement.
+  const OPENING_CABINET_ID = 'nowak_1922';
   function createGovernmentState(Q) {
     const portfolios = {};
     for (const key of PORTFOLIOS) portfolios[key] = 'expert';
     return {
       actors: createActorsState(Q),
-      agreements: {
-        opening_toleration: {id: 'opening_toleration', kind: 'toleration_marker', parties: ['pps'], cabinet_id: 'ponikowski_1',
-          signed_at: Q.time, status: 'active', obligations: [], support_scope: ['toleration'], tension: 0, warning_issued: false,
-          ultimatum: null, extensions_used: 0, responsibility: {pps: 0.5}, response: null, history: [],
-          note: 'Opening toleration without a programme agreement; historical basis TBD — historical research required.'},
-      },
-      cabinet: {id: 'ponikowski_1', pm: 'ponikowski', pm_name: 'Antoni Ponikowski', party: null,
-        configuration_id: 'expert', status: 'active', pps_mode: 'external_support', portfolios: portfolios,
-        partner_ids: [], supporter_ids: ['pps'], appointment_basis: 'opening_profile', pps_threat_discounted: false,
-        programme: {fiscal: 0}, formed_at: Q.time, agreement_ids: ['opening_toleration'], accepted_postulates: [], plan: [],
-        dismissal_motion: null, pending_threat: null},
+      agreements: {},
+      cabinet: {id: OPENING_CABINET_ID, pm: 'nowak', pm_name: 'Julian Nowak', party: null,
+        configuration_id: 'expert', status: 'active', pps_mode: 'opposition', portfolios: portfolios,
+        partner_ids: [], supporter_ids: ['psl_piast'], appointment_basis: 'naczelnik_panstwa', pps_threat_discounted: false,
+        programme: {fiscal: 0}, formed_at: Q.time, agreement_ids: [], accepted_postulates: [], plan: [],
+        dismissal_motion: null, pending_threat: null, opening: true},
       negotiation: null,
       cabinet_crisis: null,
     };
@@ -3102,7 +3102,9 @@
       // The chapter report keeps the English text (decision 5A); the Polish report translates it with storedText.
       pps_position_en: rules.inLanguage('en', positionText),
       // The opening cabinet records no declared support until a withdrawal recounts it (9.4).
-      support: cabinet.support_seats === undefined ? L('Opening cabinet; support not recorded', 'gabinet z początku 1922 roku; jego poparcie nie było liczone') :
+      // Z — 1.63: the opening cabinet of Nowak is not tied to January 1922.
+      support: cabinet.support_seats === undefined ? (opening ? L('Opening cabinet; support not recorded', 'gabinet z początku 1922 roku; jego poparcie nie było liczone') :
+        L('In office at the start of the game; its support was not counted', 'urzędował już na początku gry; jego poparcia nie liczono')) :
         cabinet.support_seats + L(' MPs declared for the cabinet', ' posłów zadeklarowało poparcie dla gabinetu') +
         (cabinet.majority ? L(' (majority)', ' (większość)') : L(' (minority)', ' (mniejszość)')),
       crisis: crisis ? (crisis.status === 'impasse' ? L('Impasse: the caretaker cabinet governs; a new formation needs a new candidate or a real change of support.',

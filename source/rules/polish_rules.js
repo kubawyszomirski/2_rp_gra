@@ -550,6 +550,45 @@
   const monthOf = time => 1 + ((time - 1) % 12);
   const timeOf = (year, month) => 1 + 12 * (year - 1922) + (month - 1);
 
+  // ---- The opening of a new game (Z — 1.63) ---------------------------------------------------------
+
+  // Z — 1.63 (decisions 1A, 2A, 3B, 4A and 5A of 5 XII 2026): a new game starts in July 1922, after the cabinet crisis of the summer,
+  // with the non-party cabinet of Julian Nowak in office and PPS outside it (polish_government.js). The values below are those the game
+  // started in January 1922 reached by July 1922 with a passive PPS (the bot N_A of 1.62): the unions of PPS (decision 4A; the party
+  // money is Q.resources of the root scene), the economy, the state of the country and society, so that the world goes on from July as
+  // before. The relations, the factions and the Sejm stay as in January (decision 5A). P: game values.
+  const OPENING_TIME = 7;
+  const OPENING_JULY_1922 = Object.freeze({
+    unions: Object.freeze({industry: {reach: 26.6, readiness: 55}, rail: {reach: 26.6}, farm_labour: {reach: 16.6}}),
+    economy: Object.freeze({inflation_m: 7.53, real_wage: 96.72, output: 99.88, credit: 54.42, market_unemployment: 3.04, unemployment: 3.04,
+      last_growth: -0.03}),
+    politics: Object.freeze({democracy: 60.48, violence: 0}),
+    society: Object.freeze({agrarian_pressure: 44.15, living_conditions_last: {workers: 96.64, old_middle: 99.16, new_middle: 98.32, rural: 99.67}}),
+  });
+  // Called once by the root scene after every domain is attached; the month before the opening counts as settled.
+  function applyOpening(Q) {
+    const S = Q.S, o = OPENING_JULY_1922;
+    for (const branch of Object.keys(o.unions)) if (S.unions && S.unions[branch]) Object.assign(S.unions[branch], o.unions[branch]);
+    Object.assign(S.economy, o.economy);
+    if (S.politics) {
+      // The authority of the Sejm is always the reading of the institutional journal (15.2): the resolution of the cabinet crisis of
+      // the summer by the cabinet of Nowak counts as in the January game (+4 for twelve months).
+      Object.assign(S.politics, o.politics);
+      if (!S.politics.institutional_log.some(e => e.id === 'resolution:opening-1922')) {
+        S.politics.institutional_log.push({id: 'resolution:opening-1922', t: OPENING_TIME - 1, kind: 'resolution', source_id: 'nowak_1922'});
+      }
+      S.politics.parliament_authority = authorityFromLog(S.politics.institutional_log, OPENING_TIME - 1);
+      S.politics.authority_at = OPENING_TIME - 1;
+    }
+    if (S.society) {
+      S.society.agrarian_pressure = o.society.agrarian_pressure;
+      if (S.society.living_conditions_last) Object.assign(S.society.living_conditions_last, o.society.living_conditions_last);
+    }
+    S.turn.last_settled_time = OPENING_TIME - 1;
+    if (S.strikes && S.strikes.wage_watch) S.strikes.wage_watch.last_checked = OPENING_TIME - 1;
+    return S;
+  }
+
   // ---- Action transactions (4.3, 17.1) -------------------------------------------------------------
 
   function newTxn(S, time, fields) {
@@ -1305,6 +1344,9 @@
     SCHEMA_VERSION: SCHEMA_VERSION,
     BALANCE_ID: BALANCE_ID,
     SCENARIO_ID: SCENARIO_ID,
+    OPENING_TIME: OPENING_TIME,
+    OPENING_JULY_1922: OPENING_JULY_1922,
+    applyOpening: applyOpening,
     FOUNDATION_DOMAINS: Object.freeze(FOUNDATION_DOMAINS.slice()),
     INSTITUTION_DOMAINS: Object.freeze(INSTITUTION_DOMAINS.concat(['ballots'])),
     GOVERNMENT_DOMAINS: Object.freeze(GOVERNMENT_DOMAINS.concat(NULLABLE_GOVERNMENT_DOMAINS)),

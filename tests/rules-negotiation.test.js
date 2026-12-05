@@ -33,10 +33,11 @@ test('the new game has one owner of relations, both minority representations at 
   assert.deepEqual(Q.S.actors.relations, { psl_wyzwolenie: 65, psl_piast: 45, npr: 50, pschd: 30, zln: 5, kpp: 10,
     jewish_rep: 50, other_minorities_rep: 50 });
   assert.equal(Q.S.actors.pps.credibility, 50, '17.4: reputation of execution starts at 50');
-  assert.equal(Q.S.cabinet.id, 'ponikowski_1');
-  assert.equal(Q.S.cabinet.pps_mode, 'external_support');
+  // Z — 1.63 (decisions 1A, 2A): the cabinet of Nowak, PPS outside it with no agreement.
+  assert.equal(Q.S.cabinet.id, 'nowak_1922');
+  assert.equal(Q.S.cabinet.pps_mode, 'opposition');
   assert.deepEqual(Object.keys(Q.S.cabinet.portfolios), [...gov.PORTFOLIOS]);
-  assert.equal(Q.S.agreements.opening_toleration.obligations.length, 0, 'a marked toleration without a programme');
+  assert.deepEqual(Q.S.agreements, {}, 'no agreement with the opening cabinet');
   assert.deepEqual(rules.validateState(Q.S), []);
 });
 

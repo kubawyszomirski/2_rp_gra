@@ -21,8 +21,9 @@ function playFromHand(engine, cardId) {
   engine.playCard(cardId);
 }
 // A game without the dated inputs of the scenario, so that no speech interrupts the months of a test.
-function quietGame() {
-  const engine = dendry.startGame();
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function quietGame(january = false) {
+  const engine = january ? dendry.startJanuaryGame() : dendry.startGame();
   const Q = engine.state.qualities;
   Q.S.scenario.inputs.dispute_1922 = false;
   Q.S.scenario.inputs.military_case = false;
@@ -338,7 +339,7 @@ test('Sceny wycofane B: the old cases of Żyrardów, the confiscations, land and
 
 test('Izolacja Polski: with the new models of the economy and the coup active, no old German field changes their outcome', () => {
   const run = poisoned => {
-    const engine = dendry.startGame();
+    const engine = dendry.startJanuaryGame();
     const Q = engine.state.qualities;
     Q.S.scenario.inputs.dispute_1922 = false;
     if (poisoned) {
@@ -386,7 +387,7 @@ test('Kolejność i zakres: after the report of a coup no new action and no mont
 
 test('Karty 3–5 bez odnowienia: an answered budget package, a refused motion and a refused army law are not offered again unchanged; a changed offer is', () => {
   // Card 3: one answer per package (0 T, decision of stage 4); a new package of the cabinet opens a new answer.
-  const engine = quietGame();
+  const engine = quietGame(true);
   const Q = engine.state.qualities, S = Q.S;
   PolishProjects.newPackage(Q, { instruments: ['broad'], necessary: false, reason: 'deficit' });
   assert.equal(PolishProjects.budgetCardAvailable(Q), true);

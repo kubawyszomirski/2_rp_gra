@@ -12,8 +12,9 @@ afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or 
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
-function game() {
-  return dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function game(january = false) {
+  return (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
 }
 // The month's action was committed by the rules; a test that acts again in the same month frees it.
 function free(Q) {
@@ -46,8 +47,10 @@ test('a new game has three branches with the lines of a strike call and no strik
   assert.deepEqual(S.strikes.records, {});
   assert.deepEqual(S.enterprises.records, {});
   assert.deepEqual(PolishRules.validateState(S), []);
-  // 14.2 at the opening: reach 20 × readiness 25 % × compliance: a strike of an unprepared branch is weak.
-  close(PolishUnions.participation(S, 'industry'), 20 * 0.25 * PolishParty.compliance(50, PolishParty.cohesion(S), 0));
+  // 14.2 at the opening: reach × readiness × compliance. Z — 1.63 (decision 4A): in July 1922 industry has the reach 26.6 and the
+  // readiness 55 of a passive PPS (20 and 25 % in January).
+  assert.deepEqual([S.unions.industry.reach, S.unions.industry.readiness], [26.6, 55]);
+  close(PolishUnions.participation(S, 'industry'), 26.6 * 0.55 * PolishParty.compliance(50, PolishParty.cohesion(S), 0));
 });
 
 test('Zgoda na ugodę: half of the demands and trust 50 give 40 with a full fund (refusal), 60 with an empty one and 50 with fatigue 50', () => {
@@ -72,7 +75,7 @@ test('Groźba bez pieniędzy 0.86: the credible pressure before a strike is its 
 // Z — 0.86 (decision 4 of 24 X 2026): the agricultural labourers strike only at the harvest, from the reach 40 of their union; a
 // harvest strike presses the government as the railways do.
 test('Strajk żniwny 0.86: no strike of the agricultural labourers below reach 40 or outside July and August; the harvest weight 70, else 40', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S, R = PolishRules;
   const at = (y, m) => { Q.time = R.timeOf(y, m); Q.year = y; Q.month = m; free(Q); };
   at(1923, 7);

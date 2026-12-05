@@ -15,8 +15,9 @@ const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${
 // The recorded cause of a test reaction: the faction objects to the present direction (decision 3A).
 const DIRECTION = { kind: 'strategy', field: 'direction', value: 'class_independence', objection: 'parliamentary_socialism' };
 
-function game() {
-  return dendry.startGame().state.qualities;
+// Z — 1.63: `january` plays the game saved by 1.62 in January 1922, with the toleration of Ponikowski (dendry.startJanuaryGame).
+function game(january = false) {
+  return (january ? dendry.startJanuaryGame() : dendry.startGame()).state.qualities;
 }
 // The month's action was committed by the rules; a test that acts again in the same month frees it.
 function free(Q) {
@@ -214,7 +215,7 @@ test('Odroczenie sprawy frakcji: a demand at dissent 50 is postponed; at 62 no E
 
 // Z — 1.61 (decision 2A of 5 XII 2026): the common line on the KPP left the card of unity; the work with the communists raises the acceptance.
 test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1 R and 3 months; the work with the communists raises the acceptance by 5 in each faction (1.61)', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S;
   objects(Q, 'lewica', 40);
   PolishParty.unityChoose(Q, 'concession', 'lewica');
@@ -225,7 +226,7 @@ test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1
   objects(Q, 'pilsudczycy', 30);
   assert.equal(PolishParty.unityStatus(Q, 'concession', 'pilsudczycy').available, true, 'another faction has its own cooldown');
 
-  const R = game();
+  const R = game(true);
   const cash = R.S.party_orgs.cash;
   assert.equal(PolishParty.unityStatus(R, 'kpp_line').available, false, 'no common line on the card');
   PolishParty.agendaWork(R, 'kpp');
@@ -287,7 +288,7 @@ test('Kompromis w PPS: three works with the communists give 65 in each faction; 
 // ---- Faction cases, the card E3, the split and the purge (10.2, 10.9; M16) --------------------------------
 
 test('Rozłam E3: Lewica (strength 15, dissent 65, 5 MPs) refused: 6% of the base leaves to the KPP, PPS ×0.94, 2 MPs, dissent 45, strengths 53.2/9.6/37.2', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const S = Q.S;
   objects(Q, 'lewica', 65);
@@ -447,7 +448,7 @@ test('Jedna karta E3: Lewica at 65: case A is closed, then case B with a new dem
 });
 
 test('Czystka: faction 20, dissent 60, PPS 10%, membership 100: strength ≈15.79, dissent 45, PPS 9.5%, index 95; the MPs move without destroying mandates', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   dendry.setClassRows(Q, { zln: 30, pschd: 15, psl_piast: 30, pps: 10, other: 15 });
   const S = Q.S;
@@ -473,7 +474,7 @@ test('Czystka: faction 20, dissent 60, PPS 10%, membership 100: strength ≈15.7
 // ---- A real break with a cabinet (9.3; stage 5) ------------------------------------------------------------
 
 test('withdraw: the break goes through the one hook of faction reactions, once; the test profile is empty and changes no faction (P)', () => {
-  const Q = game();
+  const Q = game(true);
   const S = Q.S;
   assert.deepEqual(Object.keys(PolishGovernment.WITHDRAW_REACTIONS), []);
   const factions = JSON.stringify(S.actors.pps.factions);

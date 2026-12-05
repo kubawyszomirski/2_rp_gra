@@ -15,9 +15,10 @@ const close = (a, b, eps = 1e-9, label = '') => assert.ok(Math.abs(a - b) < eps,
 function game() {
   return dendry.startGame().state.qualities;
 }
-// A game without the dated inputs of the scenario, so that a test of one rule sees no other speech or case.
-function quiet() {
-  const Q = game();
+// A game without the dated inputs of the scenario, so that a test of one rule sees no other speech or case. Z — 1.63: `january`
+// plays the game saved by 1.62 in January 1922 (dendry.startJanuaryGame), whose politics start from the values of stage 8.
+function quiet(january = false) {
+  const Q = january ? dendry.startJanuaryGame().state.qualities : game();
   Q.S.scenario.inputs.dispute_1922 = false;
   Q.S.scenario.inputs.military_case = false;
   return Q;
@@ -50,12 +51,17 @@ const dissent = (S, id) => S.actors.pps.factions[id].dissent;
 const unemployedCells = S => S.society.cells.filter(c => c.employment === 'unemployed');
 const mean = (cells, field) => cells.reduce((n, c) => n + c.mass * c[field], 0) / cells.reduce((n, c) => n + c.mass, 0);
 
-test('a new game starts politics at democracy 60, authority 55, violence 10, pressure 0 (stage 8) and the cells at grievance 35 (schema 8)', () => {
+// Z — 1.63 (decision 4A of 5 XII 2026): a new game opens in July 1922 with the politics a passive PPS reached by then from the start of
+// stage 8 (democracy 60, authority 55, violence 10): democracy 60.48, violence 0, and the authority 59 with the resolution of the cabinet
+// crisis of the summer in the journal (+4 until VI 1923).
+test('a new game starts politics at democracy 60.48, authority 59, violence 0, pressure 0 (1.63) and the cells at grievance 35 (schema 8)', () => {
   const Q = game();
   const S = Q.S;
   assert.equal(Q.polish_politics_rules, 1);
   assert.deepEqual([S.politics.democracy, S.politics.parliament_authority, S.politics.violence, S.coup.pressure, S.coup.phase],
-    [60, 55, 10, 0, 'dormant']);
+    [60.48, 59, 0, 0, 'dormant']);
+  assert.deepEqual(S.politics.institutional_log.map(e => [e.kind, e.t]), [['resolution', 6]]);
+  assert.equal(PolishRules.authorityFromLog(S.politics.institutional_log, PolishRules.timeOf(1923, 6)), 55, 'the entry lapses after twelve months');
   assert.equal(PolishPolitics.START.pressure, S.coup.pressure, 'the documented start and the new game agree');
   assert.ok(S.society.cells.every(c => c.grievance === 35 && c.radicalization === 0));
   close(S.politics.national_grievance, 35);
@@ -63,7 +69,7 @@ test('a new game starts politics at democracy 60, authority 55, violence 10, pre
 });
 
 test('Autorytet z dziennika: supporting the criticism in month t gives 53 in months t…t+11 and 55 from t+12; one entry per speech, also after save and load', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S, t = Q.time;
   PolishPolitics.scheduleSpeech(Q, 'speech_1922_dispute', t);
   assert.equal(PolishPolitics.criticismDue(Q), true);
@@ -86,7 +92,7 @@ test('Autorytet z dziennika: supporting the criticism in month t gives 53 in mon
 });
 
 test('Bez bezpośredniego zapisu: a direct write of the authority is a validation error; only an entry of the journal changes it', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   assert.deepEqual(PolishRules.validateState(S), []);
   S.politics.parliament_authority = 70;
@@ -101,7 +107,7 @@ test('Bez bezpośredniego zapisu: a direct write of the authority is a validatio
 });
 
 test('Demokracja w zwykłym Sejmie: authority 55, grievance below 50 and no events give +0.06 a month (formerly +0.15)', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   settle(Q);
   close(S.politics.democracy, 60.06, 1e-9);
@@ -111,7 +117,7 @@ test('Demokracja w zwykłym Sejmie: authority 55, grievance below 50 and no even
 });
 
 test('Zdarzenia demokracji: a new case of unconstitutional violence −2 once per case; lifting an unlawful restriction +1 once per restriction; B4 only its own +2', () => {
-  const Q = quiet();
+  const Q = quiet(true);
   const S = Q.S;
   PolishPolitics.openCase(Q, { id: 'case_a', kind: 'unconstitutional_violence', institutional: true, subject: 'a fixture attack on institutions' });
   assert.equal(PolishPolitics.activeInstitutionalEmergency(S), true);
@@ -229,13 +235,13 @@ test('B18/B19/B21: the return of Chjeno-Piast after a stabilising cabinet with a
 
 test('Rozszerzyć i skupić osłony: expanding a 2 B protection to scope 2 costs 4 B and relieves the newly covered too; focusing costs 1 B and gives the full relief to the neediest half', () => {
   const run = option => {
-    const Q = withPortfolios(quiet(), 'labor');
+    const Q = withPortfolios(quiet(true), 'labor');
     Q.S.economy.budget = 10; // Z — 1.01: a pool of 10 units
     PolishProjects.chooseOption(Q, 'social_welfare', option);
     return Q;
   };
   // The same unemployed cell in a twin game without the protection: every other term of 15.1 is equal there.
-  const twin = quiet();
+  const twin = quiet(true);
   twin.S.economy.budget = 10; // Z — 1.01: a pool of 10 units
   const expanded = run('expand');
   const S = expanded.S;

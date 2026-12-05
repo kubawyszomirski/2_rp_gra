@@ -70,7 +70,7 @@ function legalPartyCardWith(engine, option) {
 const PolishEngineHooks = require(dendry.HOOKS_FILE);
 
 test('Jedna tura (21.1): a main card through several pages settles exactly one month', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const { steps } = spendMonth(engine);
   assert.ok(steps >= 2, 'the card passed through more than one page');
@@ -160,7 +160,7 @@ test('Rzut (21.1): viewing, cancelling, saving and loading give the same recorde
 // (off the deck, with its "Back to main") still shows that closing undoes an opening charge.
 for (const option of ['easy_discard', 'return']) {
   test(`${option === 'return' ? 'Back to main' : 'Close card'} from the first page of a hand card is free and returns it (4.3)`, () => {
-    const engine = dendry.startGame();
+    const engine = dendry.startJanuaryGame();
     const Q = engine.state.qualities;
     const card = option === 'return' ? { id: 'media', title: 'Media' } : legalPartyCardWith(engine, option);
     engine.state.currentHands.main.push(card);
@@ -178,12 +178,12 @@ for (const option of ['easy_discard', 'return']) {
 }
 
 test('closing any legal party card from its first page restores everything its opening changed (4.3)', () => {
-  const probe = dendry.startGame();
+  const probe = dendry.startJanuaryGame();
   const cards = PolishEngineHooks.legalDeckCards(probe, 'main.party')
     .filter(choice => (probe.game.scenes[choice.id].options || []).some(o => ['@easy_discard', '@return'].includes(o.id)));
   let checked = 0;
   for (const card of cards) {
-    const engine = dendry.startGame();
+    const engine = dendry.startJanuaryGame();
     const Q = engine.state.qualities;
     const keys = PolishRules.openingKeys(engine.game, card.id);
     const before = Object.fromEntries(keys.map(key => [key, Q[key]]));
@@ -202,7 +202,7 @@ test('closing any legal party card from its first page restores everything its o
 });
 
 test('after an option, leaving a card refunds nothing (4.3)', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const card = legalPartyCardWith(engine, 'easy_discard');
   engine.state.currentHands.main.push(card);
@@ -220,7 +220,7 @@ test('after an option, leaving a card refunds nothing (4.3)', () => {
 // Z — 0.79 (decision 1A of 14 X 2026): discarding has no monthly limit, so two cards the party cannot pay for never stop the
 // game; a discarded card rests 3 months like a used one.
 test('Odrzucanie bez limitu 0.79: discarding on the card itself without a monthly limit; a discarded card rests 3 months (4.4; Z — 0.60)', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   assert.ok(!choiceIds(engine).includes('polish_discard'), 'no separate discard card');
   engine.state.currentHands.main = [
@@ -250,7 +250,7 @@ test('Odrzucanie bez limitu 0.79: discarding on the card itself without a monthl
 // the cabinet's budget package, the answer to a partner, the filing of a constitutional motion — are urgent cards in the hand
 // of their deck; the column of the Central Executive Committee holds only the advisers.
 test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra place, cannot be discarded, stays after Not now and leaves with its condition', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   engine.goToScene('main');
   for (const id of ['polish_budget_package', 'polish_government_response']) assert.ok(!choiceIds(engine).includes(id), `${id} is not pinned`);
@@ -313,7 +313,7 @@ test('Odstęp kart partii 0.76: a used card rests 3 months, the cards of the par
 // their text stayed above the hand. They return through root, like "Return to hand". Z — 0.57: the party agenda is an
 // ordinary card, so it is closed with "Return to hand" and goes back to the hand. Z — 0.60: the discard page is gone.
 test('"Return to hand" of the party agenda leaves no text above the hand', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const text = () => JSON.stringify(engine.ui.paragraphs);
   dendry.playCard(engine, 'polish_party_agenda');
   assert.match(text(), /Party money/);
@@ -325,7 +325,7 @@ test('"Return to hand" of the party agenda leaves no text above the hand', () =>
 });
 
 test('due events come one at a time from the queue, in a fixed order, and are not repeated (4.5)', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   // Stage 5: two factions with a concrete demand (decision 3A) open two cases of the one card E3.
   for (const id of ['centrum', 'lewica']) {
@@ -375,7 +375,8 @@ test('walks that play like the page keep every stage 1 rule', () => {
       const Q = engine.state.qualities;
       assert.equal(engine.state.sceneId, 'main');
       assert.deepEqual(PolishRules.validateState(Q.S), []);
-      assert.equal(Q.S.history.months.length, Q.time - 1, 'one settlement per month');
+      // Z — 1.63: the game opens in July 1922 (time 7); the months before are not settled.
+      assert.equal(Q.S.history.months.length, Q.time - PolishRules.OPENING_TIME, 'one settlement per month');
       assert.ok(engine.state.currentHands.main.length <= 3);
       if (Q.time >= 11) break; // the November election has its own tests
       // Z — 1.42: the Committee has no actions any more; the walk discards or spends its months.

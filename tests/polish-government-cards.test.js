@@ -182,7 +182,7 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
 });
 
 test('the Budget card: a package of the cabinet before the Sejm; PPS as its supporter answers once for 0 T', () => {
-  const engine = dendry.startGame();
+  const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   PolishProjects.newPackage(Q, { instruments: ['broad'], necessary: false, reason: 'deficit' });
   engine.goToScene('main');

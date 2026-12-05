@@ -170,6 +170,17 @@ function saveAndRestore(engine) {
   return restoreState(clone(engine.getExportableState()));
 }
 
+// Z — 1.63 (decisions 1A–5A of 5 XII 2026): a new game opens in July 1922 with the cabinet of Nowak and PPS outside it. The tests of
+// the months before — the toleration of Ponikowski, his fall in June 1922 (B1) — and the tests that count the months from January
+// start from a game saved by version 1.62 on its first page in January 1922 (commit ec83c34d, startGame(1922, lang) and
+// getExportableState, tests/fixtures/january1922_<lang>.json). The same saves check that a game saved before 1.63 still plays.
+const JANUARY_1922_SAVES = { en: path.join(ROOT, 'tests', 'fixtures', 'january1922_en.json'),
+  pl: path.join(ROOT, 'tests', 'fixtures', 'january1922_pl.json') };
+function startJanuaryGame(seed = 1922, lang = 'en') {
+  assert.equal(seed, 1922, 'the saves of January 1922 were made with the seed 1922');
+  return restoreState(JSON.parse(fs.readFileSync(JANUARY_1922_SAVES[lang], 'utf8')), lang);
+}
+
 // The engine only logs script errors: "Error:" for scripts and conditions, "Error in expression"
 // for expressions. Tests collect every such message and fail on any that is not explicitly allowed.
 function watchEngineErrors() {
@@ -257,6 +268,7 @@ module.exports = {
   formCabinet,
   setClassRows,
   startGame,
+  startJanuaryGame,
   restoreState,
   saveAndRestore,
   watchEngineErrors,

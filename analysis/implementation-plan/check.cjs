@@ -420,7 +420,7 @@ assert.ok(governmentSource.includes("const ACTOR_PROFILE_ID = 'actor_profiles_v2
   governmentSource.includes('function kppFrontPrepared(S)'), 'stage 8: actor profile v2, rule 8.9 for the NPR (A2) and the KPP front after 9.6 (fix 1)');
 assert.ok(read('source/rules/polish_unions.js').includes("const PARTNER_GOAL = 'structural';"), 'stage 8: the KPP goal of 8f');
 assert.ok(!/^- @kpp_trial/m.test(read('source/scenes/polish_party_agenda.scene.dry')), 'fix 2: the agenda no longer lists the KPP trial');
-assert.ok(!/^audio:/m.test(section(read('source/scenes/root.scene.dry'), '@1928_main', '= January 1922')), 'fix 5: the title screen plays no German music');
+assert.ok(!/^audio:/m.test(section(read('source/scenes/root.scene.dry'), '@1928_main', '= July 1922')), 'fix 5: the title screen plays no German music');
 for (const f of ['credits_images.txt', 'credits_music.txt']) assert.ok(fs.existsSync(path.join(root, f)), `${f} is kept`);
 
 // ---- Results.

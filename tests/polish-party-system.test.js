@@ -129,7 +129,9 @@ test('new games use semantic Polish party IDs and the approved population schema
   assert.equal(Q.player_party, 'pps');
   assert.equal(Q.polish_party_system, 1);
   assert.equal(Q.year, 1922);
-  assert.equal(Q.month, 1);
+  // Z — 1.63 (decision 1A): the game opens in July 1922; the population keeps the approved values of January 1922 until the first
+  // settlement brings the linear trend (a few hundredths of a point).
+  assert.equal(Q.month, 7);
   assert.equal(Q.workers, 27);
   assert.equal(Q.rural, 53);
   closeTo(Q.old_middle, 110 / 9);
@@ -340,12 +342,13 @@ test('minority-supported government is external toleration, not cabinet membersh
 });
 
 test('the structural class trend still reaches its exact approved endpoints', () => {
-  const february1922 = newGameState();
-  february1922.month_actions = 1;
-  runPostEvent(february1922);
-  assert.equal(february1922.month, 2);
-  closeTo(february1922.workers, 27 + 3 / 215);
-  closeTo(february1922.rural, 53 - 3 / 215);
+  // Z — 1.63: a new game opens in July 1922; its first settlement leads to August, seven months along the trend.
+  const august1922 = newGameState();
+  august1922.month_actions = 1;
+  runPostEvent(august1922);
+  assert.equal(august1922.month, 8);
+  closeTo(august1922.workers, 27 + 21 / 215);
+  closeTo(august1922.rural, 53 - 21 / 215);
 
   const december1939 = newGameState();
   // The month clock is time (technical reference 4.1); year and month follow from it.

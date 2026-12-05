@@ -132,7 +132,7 @@ test('1.61 (3C, 4A, 5–8, 10A): Przegląd bez Piłsudskiego, nowe nazwy stanu k
   const government = display(engine, 'status.government');
   assert.match(government, /^\s*Rząd ?\n/);
   assert.match(government, /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
-  assert.match(government, /Premier: Antoni Ponikowski/);
+  assert.match(government, /Premier: Julian Nowak/, 'Z — 1.63: the game opens with the cabinet of Nowak');
   assert.doesNotMatch(display(engine, 'status.paramilitaries'), /Policja/);
   assert.match(display(engine, 'status.politics'), /Poparcie dla demokracji: /);
   // The page of the top bar puts the government on the State tab after the indicators.

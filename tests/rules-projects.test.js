@@ -351,6 +351,8 @@ test('Budżet: a coalition member and the guarantor of an expert may answer the 
   packageFor(member, ['broad']);
   assert.equal(proj.budgetCardAvailable(member), true, 'coalition member');
   const guarantor = world({ seats: LEFT, time: 2 });
+  // Z — 1.63: the opening cabinet of Nowak has no support of PPS; the fixture tolerates it as PPS tolerated Ponikowski until 1.62.
+  Object.assign(guarantor.S.cabinet, { pps_mode: 'external_support', supporter_ids: ['pps'] });
   packageFor(guarantor, ['broad']);
   assert.equal(gov.ppsStance(guarantor.S), 'supporter');
   assert.equal(proj.budgetCardAvailable(guarantor), true, 'the actual guarantor of the expert cabinet');
@@ -1038,6 +1040,8 @@ test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can ab
 test('Sejm 1.26: votes against below 45; spending bills fail in a budget crisis, other bills do not', () => {
   assert.equal(gov.VOTE_AGAINST_BELOW, 45);
   const Q = world({ seats: OPENING, time: 13 });
+  // Z — 1.63: the clubs outside the cabinet, as with the tolerated opening cabinet until 1.62 (PSL Piast supports the cabinet of Nowak).
+  Object.assign(Q.S.cabinet, { pps_mode: 'external_support', supporter_ids: ['pps'] });
   const calm = proj.initiativeCounts(Q, 'workers_housing', 0);
   Q.S.economy.budget = -1;
   const crisis = proj.initiativeCounts(Q, 'workers_housing', 0);

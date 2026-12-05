@@ -90,7 +90,7 @@
     "[? if polish_economy_system : **Budget:** [+ pl_eco_budget +] ?]": "[? if polish_economy_system : **Budżet:** [+ pl_eco_budget +] ?]",
     "[? if polish_economy_system : **Currency:** [+ pl_eco_currency +] ?]": "[? if polish_economy_system : **Waluta:** [+ pl_eco_currency +] ?]",
     "[? if polish_economy_system : **Inflation:** [+ pl_eco_inflation +] ?]": "[? if polish_economy_system : **Inflacja:** [+ pl_eco_inflation +] ?]",
-    "[? if polish_economy_system : **Real wages (index, 100 at the opening):** [+ pl_eco_wage +] ?]": "[? if polish_economy_system : **Płace realne (styczeń 1922 = 100):** [+ pl_eco_wage +] ?]",
+    "[? if polish_economy_system : **Real wages (index, January 1922 = 100):** [+ pl_eco_wage +] ?]": "[? if polish_economy_system : **Płace realne (styczeń 1922 = 100):** [+ pl_eco_wage +] ?]",
     "[? if polish_economy_system : **Output (index):** [+ pl_eco_output +] ?]": "[? if polish_economy_system : **Produkcja (indeks):** [+ pl_eco_output +] ?]",
     "[? if polish_economy_system : **Unemployment:** [+ pl_eco_unemployment +] ?]": "[? if polish_economy_system : **Bezrobocie:** [+ pl_eco_unemployment +] ?]",
     "[? if polish_economy_system : **Industrialists:** [+ pl_eco_business +] ?]": "[? if polish_economy_system : **Przemysłowcy:** [+ pl_eco_business +] ?]",
