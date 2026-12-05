@@ -1695,8 +1695,9 @@
   function grudgeText(S, id) {
     const cause = openCause(S.unions[id]), kind = cause ? String(cause.id).split(':')[0] : 'other';
     const words = GRUDGE_CAUSE[kind] || GRUDGE_CAUSE.other, subject = GRUDGE_SUBJECT[id] || GRUDGE_SUBJECT.industry;
-    return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, the workers of the branch heed the calls of the party to strike and to end a strike less.',
-      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, robotnicy tej branży gorzej słuchają wezwań partii do strajku i do jego zakończenia.');
+    // Z — 1.67 (decision 11A of 5 XII 2026): a plainer sentence on the effect of the dispute.
+    return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, the workers of the branch are reluctant to follow the calls of the party, both to strike and to end a strike.',
+      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia.');
   }
 
   function disputeView(Q) {

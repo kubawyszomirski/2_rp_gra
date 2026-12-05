@@ -71,13 +71,16 @@
   // Z — 0.76 (decision 1A of 8 X 2026): a card of the party deck rests after it is used, so it is not drawn again too soon: at
   // least 3 months; the cards of the party's line share one rest of 6 months; the party agenda (organisational work, the move
   // that is always open) has none. Longer waits of single cards stay.
-  const PARTY_REST_MONTHS = 3;
+  // Z — 1.67 (decision 9A of 5 XII 2026): 4 months instead of 3, so that party cards do not come back right after each other, and the
+  // party agenda (Party work) rests 2 months instead of none (CARD_REST_MONTHS).
+  const PARTY_REST_MONTHS = 4;
   const LINE_REST_MONTHS = 6;
+  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2});
   // Z — 0.77 (decision 3A of 8 X 2026): an ordinary card of the Government deck rests 3 months as well. Coalition Affairs keeps
   // its own rhythm (half a year, or at once after an act of the cabinet against PPS); urgent cards never rest.
   const GOVT_REST_MONTHS = 3;
   const REST_DECKS = Object.freeze({'main.party': PARTY_REST_MONTHS, 'main.govt': GOVT_REST_MONTHS});
-  const NO_REST_CARDS = Object.freeze(['polish_party_agenda', 'polish_coalition_affairs']);
+  const NO_REST_CARDS = Object.freeze(['polish_coalition_affairs']);
   // Z — 0.74 (decisions 1A–3A of 8 X 2026): urgent cards. A module registers a card that must not wait for a lucky draw — the
   // prepared reforms, the answer to the cabinet's budget package, the answer to a partner, the filing of a prepared
   // constitutional motion — with its deck and the condition under which it is urgent. The engine hook puts such a card into
@@ -754,7 +757,7 @@
   function startCardRest(Q) {
     const view = Q.S.turn.card_view;
     if (!view || !REST_DECKS[view.deck] || NO_REST_CARDS.indexOf(view.card_id) >= 0 || urgentCards[view.card_id]) return;
-    const months = VISION_CARDS.indexOf(view.card_id) >= 0 ? LINE_REST_MONTHS : REST_DECKS[view.deck];
+    const months = CARD_REST_MONTHS[view.card_id] || (VISION_CARDS.indexOf(view.card_id) >= 0 ? LINE_REST_MONTHS : REST_DECKS[view.deck]);
     const key = restKey(view.card_id);
     Q.S.cooldowns[key] = Math.max(Q.S.cooldowns[key] || 0, Q.time + months);
   }
@@ -1406,6 +1409,7 @@
     cardRest: cardRest,
     startCardRest: startCardRest,
     PARTY_REST_MONTHS: PARTY_REST_MONTHS,
+    CARD_REST_MONTHS: CARD_REST_MONTHS,
     LINE_REST_MONTHS: LINE_REST_MONTHS,
     GOVT_REST_MONTHS: GOVT_REST_MONTHS,
     DISCARD_REST_MONTHS: DISCARD_REST_MONTHS,

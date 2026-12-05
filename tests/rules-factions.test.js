@@ -198,16 +198,17 @@ test('Późni doradcy (Z — 1.42, 1.64): Drobner and Dubois are never candidate
 
 // ---- The unity card (10.5, 10.9; cards 6.3–6.4) ---------------------------------------------------------
 
-test('Odroczenie sprawy frakcji: a demand at dissent 50 is postponed; at 62 no E3 for three months, then E3; the postponement leaves the dissent', () => {
+// Z — 1.67 (decision 10 of 5 XII 2026): the card no longer offers the postponement; a case postponed in an old save still waits until its date.
+test('Odroczenie sprawy frakcji (old saves since 1.67): the option is gone; a postponed case at 62 gives no E3 for three months, then E3', () => {
   const Q = game();
   const S = Q.S;
   objects(Q, 'lewica', 50);
   const t = Q.time;
-  assert.equal(PolishParty.unityStatus(Q, 'postpone', 'lewica').available, true);
-  PolishParty.unityChoose(Q, 'postpone', 'lewica');
-  assert.equal(S.actors.pps.factions.lewica.dissent, 50, 'the postponement alone changes no dissent');
-  assert.equal(Q.month_actions, 1, '1 T');
-  free(Q);
+  assert.equal(PolishParty.unityStatus(Q, 'postpone', 'lewica').available, false, 'no postponement since 1.67');
+  S.faction_cases.seq = (S.faction_cases.seq || 0) + 1;
+  (S.faction_cases.list = S.faction_cases.list || []).push({id: 'case-' + S.faction_cases.seq + '-lewica-t' + t, faction: 'lewica', status: 'postponed',
+    demand: JSON.parse(JSON.stringify(PolishParty.factionDemand(Q, 'lewica'))), opened_at: t, postponed_until: t + 3, postponed_once: true,
+    resolved_at: null, resolution: null});
   objects(Q, 'lewica', 62);
   for (const month of [0, 1, 2]) {
     Q.time = t + month;
@@ -218,19 +219,20 @@ test('Odroczenie sprawy frakcji: a demand at dissent 50 is postponed; at 62 no E
   const c = S.faction_cases.list.find(x => x.faction === 'lewica');
   assert.equal(S.faction_cases.due_case_id, c.id);
   assert.equal(S.faction_cases.list.length, 1, 'the same case returns, no second one');
-  assert.match(PolishParty.unityStatus(Q, 'postpone', 'lewica').reason, /postponed once/);
 });
 
 // Z — 1.61 (decision 2A of 5 XII 2026): the common line on the KPP left the card of unity; the work with the communists raises the acceptance.
-test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1 R and 3 months; the work with the communists raises the acceptance by 5 in each faction (1.61)', () => {
+// Z — 1.67 (decision 10a A): a concession costs no resources and waits four months.
+test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, no resources and 4 months; the work with the communists raises the acceptance by 5 in each faction (1.61)', () => {
   const Q = game(true);
   const S = Q.S;
   objects(Q, 'lewica', 40);
+  const cash0 = S.party_orgs.cash;
   PolishParty.unityChoose(Q, 'concession', 'lewica');
   assert.equal(S.actors.pps.factions.lewica.dissent, 32);
-  assert.deepEqual([Q.month_actions, S.party_orgs.cash, PolishRules.cooldownRemaining(Q, 'party.faction_conference.lewica')], [1, 1, 3]);
+  assert.deepEqual([Q.month_actions, S.party_orgs.cash, PolishRules.cooldownRemaining(Q, 'party.faction_conference.lewica')], [1, cash0, 4]);
   free(Q);
-  assert.match(PolishParty.unityStatus(Q, 'concession', 'lewica').reason, /Available again in 3 months/);
+  assert.match(PolishParty.unityStatus(Q, 'concession', 'lewica').reason, /Available again in 4 months/);
   objects(Q, 'pilsudczycy', 30);
   assert.equal(PolishParty.unityStatus(Q, 'concession', 'pilsudczycy').available, true, 'another faction has its own cooldown');
 

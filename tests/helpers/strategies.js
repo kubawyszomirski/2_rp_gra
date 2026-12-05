@@ -394,6 +394,9 @@ const CONTINUE = ['root', 'polish_event_coup.begin', 'polish_event_coup.f67_seen
   'sejm_election.return_to_play', 'polish_speaker_election.finish', 'polish_presidential_sequence.first_done',
   'polish_presidential_sequence.assassination', 'polish_presidential_sequence.finish', 'polish_cabinet_formation.done'];
 
+// Z — 1.67: the option of the last vote that matches the old vote of PPS (the first finalist on its list, or blank ballots).
+const lastVoteSlot = (lv, a, b, blank) => lv.default_pick === lv.finalists[0].id ? a : lv.default_pick === lv.finalists[1].id ? b : blank;
+
 function answer(engine, strat) {
   const Q = engine.state.qualities, sid = engine.state.sceneId, ev = strat.events;
   if (sid === 'polish_cabinet_formation' || sid === 'sejm_election.government') {
@@ -413,6 +416,12 @@ function answer(engine, strat) {
     prefs = (ev.polish_presidential_first || []).map(o => 'polish_presidential_sequence.' + o);
   } else if (sid === 'polish_presidential_sequence.second_nomination') {
     prefs = (ev.polish_presidential_second || []).map(o => 'polish_presidential_sequence.' + o);
+  } else if (sid === 'polish_presidential_sequence.first_last_vote' || sid === 'polish_presidential_sequence.second_last_vote') {
+    // Z — 1.67 (decision 3): in the last vote the bots vote as PPS did before 1.67, for the first finalist on its list.
+    const which = sid.endsWith('first_last_vote') ? 'first' : 'second', lv = Q.polish_presidential_pending[which + '_last_vote'];
+    prefs = ['polish_presidential_sequence.' + which + '_' + lastVoteSlot(lv, 'pick_a', 'pick_b', 'blank')];
+  } else if (sid === 'polish_event_legal_president.last_vote') {
+    prefs = ['polish_event_legal_president.last_' + lastVoteSlot(Q.S.chapter_two.legal.president_1929_last.preview, 'a', 'b', 'blank')];
   } else if (sid === 'polish_event_austerity_1926.threat') {
     prefs = (ev.polish_event_austerity_1926_threat || ['back_down']).map(o => 'polish_event_austerity_1926.' + o);
   } else if (sid === 'polish_speaker_election.choice') {

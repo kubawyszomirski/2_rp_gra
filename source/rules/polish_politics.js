@@ -1188,6 +1188,11 @@
   // + 0.20·authorised − 0.20·compliance, 0, 0.90), one recorded roll. A clash is one serious episode of violence
   // (+10), the exposure of the covered cells less the protection of the Milicja, and a case of responsibility (a case
   // of PPS violence only when PPS authorised it); the Milicja on the spot loses 2% of its people, rounded once.
+  // Z — 1.67: the sentence on the ban of the Milicja, only when this clash brought it about (a repressive cabinet).
+  function militiaBanText(S, bannedBefore) {
+    return (!bannedBefore && S.militia && S.militia.banned) ? L(' The cabinet bans the Milicja.', ' Rząd zakazuje działalności Milicji.') : '';
+  }
+
   function gatheringClash(Q, spec) {
     const S = Q.S, P = S.politics;
     // Z — 0.99: while the police guard lawful rallies (the order of the card „Policja”), a clash is less likely (−0.10).
@@ -1284,7 +1289,9 @@
         record.democracy_effect = 2;
         lines.push(L('The gathering passes peacefully and strengthens democracy (+2).', 'Zgromadzenie przebiega spokojnie i wzmacnia demokrację (+2).'));
       } else {
-        lines.push(L('The gathering ends in a clash; the authorities open a case against our organisations, and democracy gains nothing.', 'Na zgromadzeniu dochodzi do starcia; władze wszczynają sprawę przeciw naszym organizacjom, a demokracja nic nie zyskuje.'));
+        // Z — 1.67 (decision 5 of 5 XII 2026): what the clash does, in plain words — the case of a clash at a gathering has no suspect.
+        lines.push(L('The gathering ends in a clash. Street violence rises, the prosecutor opens an investigation into the clash, and democracy gains nothing.',
+          'Na zgromadzeniu dochodzi do starcia. Przemoc uliczna rośnie, prokuratura wszczyna śledztwo w sprawie starcia, a demokracja nic nie zyskuje.'));
       }
     } else if (choice === 'restraint') {
       if (publicPromise(S, t)) {
@@ -1298,13 +1305,15 @@
       S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - 0.5, 6));
       record.organisations = ['militia'];
       government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'b4_retaliation:' + key, kind: 'retaliation', reverse: null});
-      lines.push(L('We allow our Milicja a retaliatory confrontation (0.5 resources). Centrum PPS objects, because the party did not agree on it: Centrum’s dissent +8.',
-        'Pozwalamy Milicji na odwet (0,5 jednostki środków). Centrum PPS się temu sprzeciwia, bo partia tego nie uzgodniła: sprzeciw Centrum +8.'));
+      // Z — 1.67 (decision 5 of 5 XII 2026): plain sentences on the retaliation and on what the clash does.
+      lines.push(L('We allow our Milicja to answer by force (0.5 resources). Centrum PPS sees it as recklessness: its dissent rises (+8).',
+        'Pozwalamy Milicji odpowiedzieć siłą (0,5 jednostki środków). Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie (+8).'));
+      const bannedBefore = !!(S.militia && S.militia.banned);
       record.clash = gatheringClash(Q, {id: 'b4:' + key, uncontrolled: uncontrolledPressure(S, 0), repressive: repressive, authorised: true,
         compliance: militiaCompliance(S), militia_people: S.militia.strength, audience: 'workers',
         subject: 'a retaliatory confrontation of Milicja PPS after the assassination'});
-      lines.push(record.clash.clash ? L('The Milicja clashes with its opponents. That is unlawful violence: a case against the PPS organisations and a reaction of the authorities.',
-        'Milicja starła się z przeciwnikami. To bezprawna przemoc: sprawa przeciw organizacjom PPS i reakcja władz.') :
+      lines.push(record.clash.clash ? L('The Milicja clashes with right-wing squads. Street violence rises, and the prosecutor opens an investigation against the Milicja.',
+        'Milicja starła się z bojówkami prawicy. Przemoc uliczna rośnie, a prokuratura wszczyna śledztwo przeciw Milicji.') + militiaBanText(S, bannedBefore) :
         L('No clash happened, so there are no victims and no case against PPS.',
           'Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS.'));
     }
@@ -1428,11 +1437,12 @@
       }
       lines.push(L('Catholic opinion turns against PPS: −1 among the peasants and the petty bourgeoisie.',
         'Opinia katolicka odwraca się od PPS: −1 wśród chłopów i drobnomieszczaństwa.'));
+      const bannedBefore = !!(S.militia && S.militia.banned);
       record.clash = gatheringClash(Q, {id: 'b5:' + key, uncontrolled: uncontrolledPressure(S, 0), repressive: unions.cabinetProfile(S) === 'repress',
         authorised: true, compliance: militiaCompliance(S), militia_people: S.militia.strength, audience: 'workers',
         subject: 'the Milicja of PPS breaking up a service in honour of the assassin'});
-      lines.push(record.clash.clash ? L('The Milicja breaks up the service and clashes with its participants: executed unlawful violence, a case against the PPS organisations and a reaction of the authorities.',
-        'Milicja rozbija nabożeństwo i ściera się z jego uczestnikami: doszło do bezprawnej przemocy, władze wszczynają sprawę przeciw organizacjom PPS.') :
+      lines.push(record.clash.clash ? L('The Milicja breaks up the service and clashes with its participants. Street violence rises, and the prosecutor opens an investigation against the Milicja.',
+        'Milicja rozbija nabożeństwo i ściera się z jego uczestnikami. Przemoc uliczna rośnie, a prokuratura wszczyna śledztwo przeciw Milicji.') + militiaBanText(S, bannedBefore) :
         L('The Milicja interrupts the service without serious violence: no victims and no case, but the scandal remains.',
           'Milicja przerywa nabożeństwo bez poważnej przemocy: bez ofiar i bez sprawy, ale skandal zostaje.'));
     } else {

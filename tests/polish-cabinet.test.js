@@ -125,8 +125,9 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   const before = { t: Q.time, actions: Q.month_actions, cabinet: clone(Q.S.cabinet), negotiations: Q.S.history.negotiations.length };
   // Decision 0: what is happening, who appoints the cabinet and how the Sejm stands; the mandatory formation has no Close.
   assert.deepEqual(ids(engine), ['polish_cabinet_formation.variants']);
-  assert.match(content(engine), /The election has given the Sejm a new composition, and a new cabinet must be formed\. Until then the cabinet of Antoni Ponikowski governs as caretaker\./);
-  assert.match(content(engine), /The Naczelnik Państwa, Józef Piłsudski, appoints the cabinet; his candidate for this period is Julian Nowak\./);
+  // Z — 1.67 (decision 1A of 5 XII 2026): plain sentences; the candidate of the Naczelnik is the man he wants for a cabinet of experts.
+  assert.match(content(engine), /After the election the Sejm has a new composition, so a new cabinet is needed\. Until it is formed, the present cabinet of Antoni Ponikowski stays in office\./);
+  assert.match(content(engine), /The Naczelnik Państwa, Józef Piłsudski, appoints the cabinet\. If a cabinet of experts is formed, the Naczelnik wants Julian Nowak to lead it\./);
   // Z — 0.80 (the user's note of 20 X 2026): the introduction no longer lists the Sejm; each variant says what its MPs mean.
   assert.doesNotMatch(content(engine), /The Sejm has 444 MPs; a majority is 223/);
   // Decision 2A: the variant carries the role of PPS — in the cabinet, a cabinet of experts from outside, or opposition.

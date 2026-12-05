@@ -2404,8 +2404,11 @@
     const fallen = S.cabinet ? S.cabinet.pm_name : '';
     let why;
     if (reason === 'post_election') {
-      why = L('The election has given the Sejm a new composition, and a new cabinet must be formed. Until then the cabinet of ' + fallen + ' governs as caretaker.',
-        'Wybory dały Sejmowi nowy skład i trzeba powołać nowy rząd. Do tego czasu tymczasowo rządzi dotychczasowy gabinet (premier: ' + fallen + ').');
+      // Z — 1.67 (decision 1A of 5 XII 2026): plain sentences, the cabinet named by its prime minister.
+      const pmId = S.cabinet && S.cabinet.pm;
+      const gen = pmId && NAME_GEN_PL[pmId] ? 'gabinet ' + NAME_GEN_PL[pmId] : 'gabinet, na którego czele stoi ' + fallen;
+      why = L('After the election the Sejm has a new composition, so a new cabinet is needed. Until it is formed, the present cabinet of ' + fallen + ' stays in office.',
+        'Po wyborach Sejm ma nowy skład, więc potrzebny jest nowy rząd. Dopóki nie powstanie, urzęduje dotychczasowy ' + gen + '.');
     } else if (reason === 'initiative') {
       why = L('A cabinet crisis is open. PPS can make its own offer.',
         'Trwa kryzys gabinetowy. PPS może złożyć własną ofertę.');
@@ -2417,19 +2420,23 @@
     const president = head && head.office_id === 'prezydent_rp';
     const headName = head && head.holder_id ? head.holder_name : (president ? '' : 'Józef Piłsudski');
     const expert = headCandidate(Q);
-    const appoints = president ? L('The President' + (headName ? ', ' + headName + ',' : '') + ' appoints the cabinet',
-      'Rząd powołuje Prezydent' + (headName ? ' ' + headName : '')) :
-      L('The Naczelnik Państwa, ' + headName + ', appoints the cabinet', 'Rząd powołuje Naczelnik Państwa ' + headName);
-    const candidate = expert ? L('; his candidate for this period is ' + CANDIDATES[expert].name + '.', '; jego kandydatem na ten okres jest ' + CANDIDATES[expert].name + '.') :
-      L('; he has no non-party candidate in this period.', '; w tym okresie nie ma własnego kandydata spoza partii.');
+    const appoints = president ? L('The President' + (headName ? ', ' + headName + ',' : '') + ' appoints the cabinet.',
+      'Rząd powołuje Prezydent' + (headName ? ' ' + headName : '') + '.') :
+      L('The Naczelnik Państwa, ' + headName + ', appoints the cabinet.', 'Rząd powołuje Naczelnik Państwa ' + headName + '.');
+    // Z — 1.67 (decision 1A): what the candidate of the head of state means — the prime minister he wants for a cabinet of experts
+    // (another expert goes against the Naczelnik, AGAINST_NACZELNIK).
+    const who = president ? L('the President', 'Prezydent') : L('the Naczelnik', 'Naczelnik');
+    const candidate = expert ? L(' If a cabinet of experts is formed, ' + who + ' wants ' + CANDIDATES[expert].name + ' to lead it.',
+      ' Jeśli powstanie rząd fachowców, ' + who + ' chce, by stanął na jego czele ' + CANDIDATES[expert].name + '.') :
+      L(' In this period ' + who + ' has no candidate to lead a cabinet of experts.', ' ' + capitalise(who) + ' nie ma w tym okresie kandydata na premiera rządu fachowców.');
     const clubs = S.parliament.clubs.filter(c => c.id !== 'other' && c.seats > 0).slice().sort((a, b) => b.seats - a.seats)
       .slice(0, 6).map(c => describeParty(c.id) + ' ' + c.seats).join(', ');
     const sejm = L('The Sejm has ' + seatsOfList(S, S.parliament.clubs.map(c => c.id)) + ' MPs; a majority is ' + majorityRequired(S) +
       '. The largest clubs: ' + clubs + '. PPS has ' + seatsOf(S, 'pps') + '.',
       'Sejm liczy ' + seatsOfList(S, S.parliament.clubs.map(c => c.id)) + ' posłów; większość to ' + majorityRequired(S) +
       '. Największe kluby: ' + clubs + '. PPS ma ' + seatsOf(S, 'pps') + '.');
-    const plan = L('We choose the variant of the cabinet and the role of PPS, then the prime minister and, if PPS enters the cabinet, its portfolios. The last page shows which clubs agree and how the Sejm would vote; only the commit decides.',
-      'Wybieramy, jaki to ma być rząd i jaka będzie w nim rola PPS, potem premiera i — jeśli PPS wejdzie do rządu — jej resorty. Na końcu zobaczymy, które kluby nas poprą; nic nie jest przesądzone, dopóki nie złożymy oferty.');
+    const plan = L('First we choose the kind of cabinet and the role of PPS, then the prime minister and, if we enter the cabinet, our ministries. The last page shows which clubs back us; the offer binds only once we submit it.',
+      'Najpierw wybieramy rodzaj rządu i rolę PPS, potem premiera, a jeśli wchodzimy do rządu — także nasze ministerstwa. Na ostatniej stronie zobaczymy, które kluby nas poprą; oferta wiąże dopiero wtedy, gdy ją złożymy.');
     return {why: why, appoints: appoints + candidate, sejm: sejm, plan: plan};
   }
 

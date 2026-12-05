@@ -75,7 +75,7 @@ describe('pl_pres_first', 'president_1922_12_09');
 describe('pl_pres_second', 'president_1922_12_20');
 Q.pl_pres_waiting = pending && pending.waiting_until && pending.waiting_until > Q.time ? 1 : 0;
 !}
-go-to: first_nomination if polish_presidential_phase = "first_nomination" and not pl_pres_waiting; first_final if polish_presidential_phase = "first_final"; first_transfer if polish_presidential_phase = "first_transfer"; assassination if polish_presidential_phase = "assassination"; second_nomination if polish_presidential_phase = "second_nomination" and not pl_pres_waiting; second_final if polish_presidential_phase = "second_final"; main if polish_presidential_phase = "" or polish_presidential_phase = "complete" or pl_pres_waiting
+go-to: first_nomination if polish_presidential_phase = "first_nomination" and not pl_pres_waiting; first_last_vote if polish_presidential_phase = "first_last_vote"; second_last_vote if polish_presidential_phase = "second_last_vote"; first_final if polish_presidential_phase = "first_final"; first_transfer if polish_presidential_phase = "first_transfer"; assassination if polish_presidential_phase = "assassination"; second_nomination if polish_presidential_phase = "second_nomination" and not pl_pres_waiting; second_final if polish_presidential_phase = "second_final"; main if polish_presidential_phase = "" or polish_presidential_phase = "complete" or pl_pres_waiting
 
 @first_nomination
 new-page: true
@@ -102,7 +102,7 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'fi
     });
 }
 !}
-go-to: first_vote
+go-to: first_preview
 
 @decline_daszynski
 subtitle: Cost: 0 resources.
@@ -116,16 +116,83 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'fi
     });
 }
 !}
+go-to: first_preview
+
+@first_preview
+on-arrival: {!
+// Z — 1.67 (decision 3 of 5 XII 2026): when two candidates remain, PPS chooses how it votes in the last vote; an outright majority
+// in an earlier round decides at once, as before.
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'first_nomination') {
+    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_09', 'president_first', pending.first_pps_candidate === 'ignacy_daszynski');
+    if (preview) {
+        pending.first_last_vote = preview;
+        pending.first_pick = null;
+        pending.phase = 'first_last_vote';
+        Q.polish_presidential_phase = pending.phase;
+    }
+}
+!}
+go-to: polish_presidential_sequence if polish_presidential_phase = "first_last_vote"; first_vote if polish_presidential_phase != "first_last_vote"
+
+@first_last_vote
+new-page: true
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+var view = PolishInstitutions.lastVoteView(Q, pending.first_last_vote);
+Q.pl_pres_last_intro = view.intro;
+Q.pl_pres_last_a = view.a_title;
+Q.pl_pres_last_b = view.b_title;
+Q.pl_pres_last_a_effect = view.a_effect;
+Q.pl_pres_last_b_effect = view.b_effect;
+!}
+
+= The last vote — 9 December 1922
+
+[+ pl_pres_last_intro +]
+
+- @first_pick_a
+- @first_pick_b
+- @first_blank
+
+@first_pick_a
+title: [+ pl_pres_last_a +]
+subtitle: Cost: 0 resources. [+ pl_pres_last_a_effect +]
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'first_last_vote') pending.first_pick = pending.first_last_vote.finalists[0].id;
+!}
+go-to: first_vote
+
+@first_pick_b
+title: [+ pl_pres_last_b +]
+subtitle: Cost: 0 resources. [+ pl_pres_last_b_effect +]
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'first_last_vote') pending.first_pick = pending.first_last_vote.finalists[1].id;
+!}
+go-to: first_vote
+
+@first_blank
+title: Cast blank ballots
+subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'first_last_vote') pending.first_pick = '';
+!}
 go-to: first_vote
 
 @first_vote
 on-arrival: {!
 // The count, once per run; a vote that does not resolve leaves the Naczelnik in office and repeats
-// next month (M06).
+// next month (M06). Z — 1.67: after the last vote PPS votes as it chose there.
 var pending = Q.polish_presidential_pending;
-if (pending && pending.phase === 'first_nomination') {
+if (pending && (pending.phase === 'first_nomination' || pending.phase === 'first_last_vote')) {
     var id = 'president_1922_12_09';
-    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_first', pending.first_pps_candidate === 'ignacy_daszynski');
+    var lastVote = pending.phase === 'first_last_vote' ? pending.first_last_vote : null;
+    var pick = lastVote ? (pending.first_pick || '') : undefined;
+    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_first', pending.first_pps_candidate === 'ignacy_daszynski', pick);
+    if (lastVote) PolishInstitutions.applyLastVote(Q, id, lastVote.finalists, pick);
     var record = {
         id: id, date: '1922-12-09', body: 'national_assembly', method: 'presidential_final_result_v1',
         assembly_id: pending.assembly.id, assembly_snapshot: run.electorate,
@@ -135,7 +202,8 @@ if (pending && pending.phase === 'first_nomination') {
         blank_ballots: run.final_ballot ? run.final_ballot.abstain : 0, invalid_ballots: 0,
         present: run.present, quorum: run.quorum,
         winner_id: run.winner_id || '', winner_name: run.winner_name || '',
-        status: run.status, reason: run.reason, tie_break: run.tie_break, effects_applied: []
+        status: run.status, reason: run.reason, tie_break: run.tie_break, effects_applied: [],
+        pps_last_vote: lastVote ? (pick || 'blank') : null
     };
     PolishInstitutions.recordOfficeBallot(Q.S, run, record.date);
     if (run.status === 'elected') {
@@ -145,6 +213,8 @@ if (pending && pending.phase === 'first_nomination') {
         Q.polish_presidency.failed_elections = (Q.polish_presidency.failed_elections || []).concat([record]);
         pending.waiting_until = Q.time + 1;
         pending.first_pps_candidate = null;
+        pending.first_last_vote = null;
+        pending.phase = 'first_nomination';
     }
     Q.polish_presidential_phase = pending.phase;
 }
@@ -203,8 +273,6 @@ if (pending && pending.phase === 'first_final') {
 = The presidency begins
 
 [+ pl_pres_first_winner +] takes the constitutional oath on 11 December. On 14 December, Józef Piłsudski formally transfers state authority to the President, ending the transitional office of Naczelnik Państwa.
-
-The presidency is governed by the March Constitution. Government acts require ministerial countersignature; the President appoints the prime minister and appoints ministers on the prime minister's proposal.
 
 - @assassination: Continue to 16 December.
 - @first_done: Resume December play.
@@ -287,7 +355,7 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'se
     });
 }
 !}
-go-to: second_vote
+go-to: second_preview
 
 @run_daszynski_second
 subtitle: Cost: 0 resources.
@@ -302,14 +370,80 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'se
     });
 }
 !}
+go-to: second_preview
+
+@second_preview
+on-arrival: {!
+// Z — 1.67 (decision 3 of 5 XII 2026): the last vote of the second election, as in the first.
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'second_nomination') {
+    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_20', 'president_second', pending.second_pps_candidate === 'ignacy_daszynski');
+    if (preview) {
+        pending.second_last_vote = preview;
+        pending.second_pick = null;
+        pending.phase = 'second_last_vote';
+        Q.polish_presidential_phase = pending.phase;
+    }
+}
+!}
+go-to: polish_presidential_sequence if polish_presidential_phase = "second_last_vote"; second_vote if polish_presidential_phase != "second_last_vote"
+
+@second_last_vote
+new-page: true
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+var view = PolishInstitutions.lastVoteView(Q, pending.second_last_vote);
+Q.pl_pres_last_intro = view.intro;
+Q.pl_pres_last_a = view.a_title;
+Q.pl_pres_last_b = view.b_title;
+Q.pl_pres_last_a_effect = view.a_effect;
+Q.pl_pres_last_b_effect = view.b_effect;
+!}
+
+= The last vote — 20 December 1922
+
+[+ pl_pres_last_intro +]
+
+- @second_pick_a
+- @second_pick_b
+- @second_blank
+
+@second_pick_a
+title: [+ pl_pres_last_a +]
+subtitle: Cost: 0 resources. [+ pl_pres_last_a_effect +]
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'second_last_vote') pending.second_pick = pending.second_last_vote.finalists[0].id;
+!}
+go-to: second_vote
+
+@second_pick_b
+title: [+ pl_pres_last_b +]
+subtitle: Cost: 0 resources. [+ pl_pres_last_b_effect +]
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'second_last_vote') pending.second_pick = pending.second_last_vote.finalists[1].id;
+!}
+go-to: second_vote
+
+@second_blank
+title: Cast blank ballots
+subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+on-arrival: {!
+var pending = Q.polish_presidential_pending;
+if (pending && pending.phase === 'second_last_vote') pending.second_pick = '';
+!}
 go-to: second_vote
 
 @second_vote
 on-arrival: {!
 var pending = Q.polish_presidential_pending;
-if (pending && pending.phase === 'second_nomination') {
+if (pending && (pending.phase === 'second_nomination' || pending.phase === 'second_last_vote')) {
     var id = 'president_1922_12_20';
-    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_second', pending.second_pps_candidate === 'ignacy_daszynski');
+    var lastVote = pending.phase === 'second_last_vote' ? pending.second_last_vote : null;
+    var pick = lastVote ? (pending.second_pick || '') : undefined;
+    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_second', pending.second_pps_candidate === 'ignacy_daszynski', pick);
+    if (lastVote) PolishInstitutions.applyLastVote(Q, id, lastVote.finalists, pick);
     var record = {
         id: id, date: '1922-12-20', body: 'national_assembly', method: 'presidential_final_result_v1',
         assembly_id: pending.assembly.id, assembly_snapshot: run.electorate,
@@ -319,7 +453,8 @@ if (pending && pending.phase === 'second_nomination') {
         blank_ballots: run.final_ballot ? run.final_ballot.abstain : 0, invalid_ballots: 0,
         present: run.present, quorum: run.quorum,
         winner_id: run.winner_id || '', winner_name: run.winner_name || '',
-        status: run.status, reason: run.reason, tie_break: run.tie_break, effects_applied: []
+        status: run.status, reason: run.reason, tie_break: run.tie_break, effects_applied: [],
+        pps_last_vote: lastVote ? (pick || 'blank') : null
     };
     PolishInstitutions.recordOfficeBallot(Q.S, run, record.date);
     if (run.status === 'elected') {
@@ -346,6 +481,8 @@ if (pending && pending.phase === 'second_nomination') {
         Q.polish_presidency.failed_elections = (Q.polish_presidency.failed_elections || []).concat([record]);
         pending.waiting_until = Q.time + 1;
         pending.second_pps_candidate = null;
+        pending.second_last_vote = null;
+        pending.phase = 'second_nomination';
     }
     Q.polish_presidential_phase = pending.phase;
 }

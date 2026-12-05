@@ -14,6 +14,11 @@
   "- @root: Continue.": "- @root: Dalej.",
   "- @camp": "- @camp",
   "title: Back [+ pl_c2_lp_camp +], the candidate of Piłsudski": "title: Poprzyj kandydata Piłsudskiego: [+ pl_c2_lp_camp +]",
-  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the Left is displeased (+3).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+4), a piłsudczycy są zadowoleni (−4), ale Lewica jest niezadowolona (+3)."
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the Left is displeased (+3).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+4), a piłsudczycy są zadowoleni (−4), ale Lewica jest niezadowolona (+3).",
+  "= The last vote": "= Ostatnie głosowanie",
+  "subtitle: Cost: 0 resources. [+ pl_c2_lp_last_a_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c2_lp_last_a_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_c2_lp_last_b_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c2_lp_last_b_effect +]",
+  "title: Cast blank ballots": "title: Oddajemy głosy puste",
+  "subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.": "subtitle: Koszt: 0 jednostek środków. Nie popieramy żadnego z kandydatów i nic się nie zmienia."
  }
 }

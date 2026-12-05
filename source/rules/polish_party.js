@@ -3540,22 +3540,24 @@
     return FACTIONS.some(id => f[id].dissent >= 30);
   }
 
+  // Z — 1.67 (decision 10a A of 5 XII 2026): a concession costs no resources and waits four months, like the card itself; the option
+  // „Persuade … to wait” left the card (a case postponed in an old save still waits until its date); „Stand firm” refuses the
+  // demand (the faction +5, the other factions −3 each), and „Do not react” leaves the card without using the month's decision.
+  const UNITY_CONCESSION_WAIT = 4;
+  const UNITY_FIRM_DISSENT = 5;
+  const UNITY_FIRM_OTHERS = -3;
   function unityStatus(Q, option, factionId) {
     const S = Q.S, f = factionsOf(S);
+    if (option === 'silent') return OK;
+    if (option === 'postpone') return no(L('The option to postpone a case was withdrawn in 1.67.', 'Odraczanie sprawy frakcji nie jest już możliwe.'));
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
     if (option === 'concession') {
       if (f[factionId].dissent < 30) return no(L('A concession is for a faction with dissent of 30 or more.', 'Ustępstwo ma sens tylko wobec wyraźnie niezadowolonej frakcji.'));
       const wait = waitReason(Q, 'party.faction_conference.' + factionId);
-      if (wait) return no(wait);
-      return S.party_orgs.cash + 1e-9 >= 1 ? OK : no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+      return wait ? no(wait) : OK;
     }
-    if (option === 'postpone') {
-      const current = activeCase(S, factionId);
-      const demand = current ? current.demand : factionDemand(Q, factionId);
-      if (!demand) return no(L('The faction has no concrete demand.', 'Frakcja nie ma konkretnego żądania.'));
-      if (f[factionId].dissent < 45) return no(L('Needs dissent of 45 or more.', 'Wymaga sprzeciwu co najmniej 45.'));
-      if (current && current.postponed_once) return no(L('This case has been postponed once already.', 'Tę sprawę już raz odroczono.'));
-      return OK;
+    if (option === 'firm') {
+      return f[factionId].dissent >= 30 ? OK : no(L('There is nothing to refuse: the faction is not discontented.', 'Nie ma czego odrzucać: frakcja nie jest niezadowolona.'));
     }
     if (option === 'expel') {
       if (!(f[factionId].strength > 0)) return no(L('The faction has no strength.', 'Frakcja nie ma siły.'));
@@ -3574,30 +3576,29 @@
     const status = unityStatus(Q, option, factionId);
     if (!status.available) throw new Error('unityChoose: ' + status.reason);
     const S = Q.S, t = Q.time;
+    if (option === 'silent') {
+      S.history.actions.push({t: t, action_id: 'party.unity.silent', cost_t: 0});
+      rules.skipCard(Q);
+      return result(Q, L('The leadership does not react for now. The card comes back in four months if a faction is still discontented.',
+        'Kierownictwo na razie nie reaguje. Karta wróci za cztery miesiące, jeśli frakcja nadal będzie niezadowolona.'));
+    }
     if (option === 'concession') {
-      rules.commitMainAction(Q, 'party.faction_conference', {faction: factionId, resource_cost: {R: 1}});
-      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - 1);
-      S.cooldowns['party.faction_conference.' + factionId] = t + 3;
+      rules.commitMainAction(Q, 'party.faction_conference', {faction: factionId});
+      S.cooldowns['party.faction_conference.' + factionId] = t + UNITY_CONCESSION_WAIT;
       government.factionReaction(Q, factionId, {dissent: -8}, {id: 'party.faction_conference:' + factionId + ':t' + t, kind: 'concession', reverse: null});
       writeMirrors(Q);
       return result(Q, L('PPS makes a concession to ' + FACTION_NAMES[factionId] + ', and the faction calms down.',
         'PPS idzie na ustępstwo wobec ' + FACTION_GEN_PL[factionId] + ' i frakcja się uspokaja.'));
     }
-    if (option === 'postpone') {
-      rules.commitMainAction(Q, 'party.unity.postpone', {faction: factionId});
-      let current = activeCase(S, factionId);
-      if (!current) {
-        S.faction_cases.seq = (S.faction_cases.seq || 0) + 1;
-        current = {id: 'case-' + S.faction_cases.seq + '-' + factionId + '-t' + t, faction: factionId, status: 'postponed',
-          demand: copy(factionDemand(Q, factionId)), opened_at: t, postponed_until: null, postponed_once: false, resolved_at: null, resolution: null};
-        casesOf(S).push(current);
+    if (option === 'firm') {
+      rules.commitMainAction(Q, 'party.unity.firm', {faction: factionId});
+      government.factionReaction(Q, factionId, {dissent: UNITY_FIRM_DISSENT}, {id: 'party.unity.firm:' + factionId + ':t' + t, kind: 'refusal', reverse: null});
+      for (const other of FACTIONS.filter(id => id !== factionId)) {
+        government.factionReaction(Q, other, {dissent: UNITY_FIRM_OTHERS}, {id: 'party.unity.firm:' + factionId + ':t' + t + ':' + other, kind: 'rally', reverse: null});
       }
-      current.status = 'postponed';
-      current.postponed_until = t + 3;
-      current.postponed_once = true;
       writeMirrors(Q);
-      return result(Q, L(FACTION_NAMES[factionId] + ' agrees to wait: its case is postponed for three months. Its dissent does not change.',
-        (factionId === 'pilsudczycy' ? 'Piłsudczycy zgadzają się' : FACTION_NAMES[factionId] + ' zgadza się') + ' poczekać: sprawa zostaje odroczona o trzy miesiące.'));
+      return result(Q, L('The leadership refuses the demand of ' + FACTION_NAMES[factionId] + '. The faction is more discontented, but the other factions stand behind the leadership.',
+        'Kierownictwo odrzuca żądanie ' + FACTION_GEN_PL[factionId] + '. Frakcja jest bardziej niezadowolona, ale pozostałe frakcje stają za kierownictwem.'));
     }
     // A purge (10.9): 25% of the faction's base, dissent −15, a shared cooldown of 12 months.
     rules.commitMainAction(Q, 'party.faction_expulsion', {faction: factionId, resource_cost: {R: 1}});
@@ -3623,8 +3624,7 @@
   // ten options, most of them greyed.
   function unityRelevant(Q, option, factionId) {
     const S = Q.S, f = factionsOf(S)[factionId];
-    if (option === 'concession') return f.dissent >= 30;
-    if (option === 'postpone') return f.dissent >= 45 && !!(activeCase(S, factionId) || factionDemand(Q, factionId));
+    if (option === 'concession' || option === 'firm') return f.dissent >= 30;
     if (option === 'expel') return f.strength > 0 && f.dissent >= Math.max(30, 100 * partyDissent(S));
     return false;
   }
@@ -3658,7 +3658,7 @@
     syncMirrors(Q);
     const S = Q.S, f = factionsOf(S);
     for (const id of FACTIONS) {
-      for (const option of ['concession', 'postpone', 'expel']) {
+      for (const option of ['concession', 'firm', 'expel']) {
         Q['pl_unity_' + option + '_' + id + '_why'] = unityStatus(Q, option, id).reason;
         Q['pl_unity_' + option + '_' + id + '_show'] = unityRelevant(Q, option, id) ? 1 : 0;
       }

@@ -80,8 +80,37 @@ function createEngine(seed = 1922, lang = 'en') {
   return engine;
 }
 
-function choose(engine, id) {
+// Z — 1.67 (decision 3 of 5 XII 2026): every election of the President ends with the last vote, where PPS chooses between the two
+// finalists or casts blank ballots. lastVote answers it — 'a', 'b', 'blank', or 'default' for the old vote of PPS (the first finalist on
+// its list); it returns false on any other page. A test that does not care about the last vote passes it with the old vote: choose
+// answers it by itself when the wanted option is not on the page.
+const LAST_VOTE_PAGES = Object.freeze({
+  'polish_presidential_sequence.first_last_vote': {a: 'first_pick_a', b: 'first_pick_b', blank: 'first_blank', lv: Q => Q.polish_presidential_pending.first_last_vote},
+  'polish_presidential_sequence.second_last_vote': {a: 'second_pick_a', b: 'second_pick_b', blank: 'second_blank', lv: Q => Q.polish_presidential_pending.second_last_vote},
+  'polish_event_legal_president.last_vote': {a: 'last_a', b: 'last_b', blank: 'last_blank', lv: Q => Q.S.chapter_two.legal.president_1929_last.preview},
+});
+function lastVote(engine, slot = 'default') {
+  const sid = engine.state.sceneId, page = LAST_VOTE_PAGES[sid];
+  if (!page) return false;
+  let key = slot;
+  if (slot === 'default') {
+    const lv = page.lv(engine.state.qualities);
+    key = lv.default_pick === lv.finalists[0].id ? 'a' : lv.default_pick === lv.finalists[1].id ? 'b' : 'blank';
+  }
+  const id = sid.split('.')[0] + '.' + page[key];
   const choices = engine.getCurrentChoices() || [];
+  const index = choices.findIndex(choice => choice.id === id);
+  assert.ok(index >= 0, `${id} missing in ${sid}`);
+  engine.choose(index);
+  return true;
+}
+
+function choose(engine, id) {
+  let choices = engine.getCurrentChoices() || [];
+  if (!choices.some(choice => choice.id === id) && LAST_VOTE_PAGES[engine.state.sceneId]) {
+    lastVote(engine);
+    choices = engine.getCurrentChoices() || [];
+  }
   const index = choices.findIndex(choice => choice.id === id);
   assert.ok(index >= 0, `${id} missing in ${engine.state.sceneId}: ${choices.map(choice => choice.id)}`);
   assert.equal(choices[index].canChoose, true, `${id} must be eligible`);
@@ -255,6 +284,7 @@ function walk(engine, { variant = 0, maxSteps = 2500, lastYear = 1928, onStep } 
 }
 
 module.exports = {
+  lastVote,
   ROOT,
   RULES_FILE,
   INSTITUTIONS_FILE,

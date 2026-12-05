@@ -291,10 +291,12 @@ test('B3/B4: the threat settles without a menu; only a confirmed death, after th
   const restored = dendry.saveAndRestore(engine);
   assert.equal(PolishPolitics.responseDue(restored.state.qualities), false, 'answered once, also after loading');
   choose(restored, 'polish_presidential_sequence.do_not_run_daszynski_second');
+  dendry.lastVote(restored);
   assert.equal(restored.state.qualities.S.politics.cases[death.case_id].closed_by, 'lawful_succession');
   // No death, no B4: with a strong PSL Piast another President is elected (PIAST_AHEAD).
   const other = december({ values: PIAST_AHEAD });
   choose(other, 'polish_presidential_sequence.confirm_daszynski');
+  dendry.lastVote(other);
   assert.notEqual(other.state.qualities.polish_presidency.elections[0].winner_id, 'gabriel_narutowicz');
   choose(other, 'polish_presidential_sequence.first_transfer');
   choose(other, 'polish_presidential_sequence.first_done');
@@ -344,11 +346,11 @@ test('Po zabójstwie Narutowicza 0.79: the result says what PPS did, what happen
     PolishPolitics.responseChoose(Q, choice);
     return Q.pl_b4_result;
   };
-  assert.equal(run('retaliation'), 'We allow our Milicja a retaliatory confrontation (0.5 resources). Centrum PPS objects, because the party did not agree on it: ' +
-    'Centrum’s dissent +8. No clash happened, so there are no victims and no case against PPS.');
+  assert.equal(run('retaliation'), 'We allow our Milicja to answer by force (0.5 resources). Centrum PPS sees it as recklessness: its dissent rises (+8). ' +
+    'No clash happened, so there are no victims and no case against PPS.');
   assert.match(run('restraint'), /^We choose restraint: a declaration and our votes in the National Assembly, without a mass campaign\. Nothing else changes\./);
   try {
-    assert.match(run('retaliation', 'pl'), /^Pozwalamy Milicji na odwet \(0,5 jednostki środków\)\. Centrum PPS się temu sprzeciwia, bo partia tego nie uzgodniła: sprzeciw Centrum \+8\. Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS\.$/);
+    assert.match(run('retaliation', 'pl'), /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie \(\+8\)\. Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS\.$/);
   } finally {
     PolishRules.setLanguage('en');
   }

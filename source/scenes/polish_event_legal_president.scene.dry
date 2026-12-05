@@ -23,7 +23,7 @@ subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and t
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'nominate');
 !}
-go-to: result
+go-to: last_vote if pl_c2_lp_last = 1; result if pl_c2_lp_last != 1
 
 @centre
 title: Back [+ pl_c2_lp_centre +] from the start
@@ -31,7 +31,7 @@ subtitle: Cost: 0 resources. The candidate of the right has a smaller chance, an
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'centre');
 !}
-go-to: result
+go-to: last_vote if pl_c2_lp_last = 1; result if pl_c2_lp_last != 1
 
 @camp
 title: Back [+ pl_c2_lp_camp +], the candidate of Piłsudski
@@ -39,6 +39,44 @@ subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the 
 view-if: pl_c2_lp_has_camp = 1
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'camp');
+!}
+go-to: last_vote if pl_c2_lp_last = 1; result if pl_c2_lp_last != 1
+
+@last_vote
+new-page: true
+on-arrival: {!
+// Z — 1.67 (decision 3 of 5 XII 2026): the last vote, as in every election of the President.
+!}
+
+= The last vote
+
+[+ pl_c2_lp_last_intro +]
+
+- @last_a
+- @last_b
+- @last_blank
+
+@last_a
+title: [+ pl_c2_lp_last_a +]
+subtitle: Cost: 0 resources. [+ pl_c2_lp_last_a_effect +]
+on-arrival: {!
+PolishSecurity.legalPresidentLast(Q, 'a');
+!}
+go-to: result
+
+@last_b
+title: [+ pl_c2_lp_last_b +]
+subtitle: Cost: 0 resources. [+ pl_c2_lp_last_b_effect +]
+on-arrival: {!
+PolishSecurity.legalPresidentLast(Q, 'b');
+!}
+go-to: result
+
+@last_blank
+title: Cast blank ballots
+subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+on-arrival: {!
+PolishSecurity.legalPresidentLast(Q, 'blank');
 !}
 go-to: result
 

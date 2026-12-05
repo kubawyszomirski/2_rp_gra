@@ -79,11 +79,13 @@ function answerAssassination(engine, answer = 'restraint') {
 // The historical branch: Narutowicz is elected, assassinated, and Wojciechowski succeeds him.
 function finishHistoricalBranch(engine, first = 'decline_daszynski') {
   choose(engine, `polish_presidential_sequence.${first}`);
+  dendry.lastVote(engine);
   assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_final');
   choose(engine, 'polish_presidential_sequence.first_transfer');
   choose(engine, 'polish_presidential_sequence.assassination');
   answerAssassination(engine);
   choose(engine, 'polish_presidential_sequence.do_not_run_daszynski_second');
+  dendry.lastVote(engine);
   assert.equal(engine.state.sceneId, 'polish_presidential_sequence.second_final');
 }
 
@@ -227,6 +229,7 @@ test('Kandydat symboliczny 0.76: Baudouin withdraws after the first round; Narut
     const { engine, Q } = december();
     electSpeaker(engine);
     choose(engine, nominate ? 'polish_presidential_sequence.confirm_daszynski' : 'polish_presidential_sequence.decline_daszynski');
+    dendry.lastVote(engine);
     const first = Q.polish_presidency.elections[0];
     assert.equal(first.winner_id, 'gabriel_narutowicz', `Daszyński nominated: ${nominate}`);
     assert.deepEqual(first.rounds[0].withdrawn, ['jan_baudouin_de_courtenay'], 'he withdraws instead of the weakest');
@@ -240,6 +243,7 @@ test('the threat branch follows only the election of Narutowicz', () => {
   const { engine, Q } = december({ values: PIAST_AHEAD });
   electSpeaker(engine);
   choose(engine, 'polish_presidential_sequence.confirm_daszynski');
+  dendry.lastVote(engine);
   const first = Q.polish_presidency.elections[0];
   assert.notEqual(first.winner_id, 'gabriel_narutowicz');
   choose(engine, 'polish_presidential_sequence.first_transfer');
@@ -265,6 +269,8 @@ test('the Marshal stance changes only its approved relation, once; the nominatio
   const afterSpeaker = { ...before, psl_wyzwolenie_relation: before.psl_wyzwolenie_relation + 4 };
   assert.deepEqual(Object.fromEntries(keys.map(key => [key, Q[key]])), afterSpeaker);
   choose(engine, 'polish_presidential_sequence.confirm_daszynski');
+  // Z — 1.67: blank ballots in the last vote change nothing; a vote for a finalist would improve the relations with his party.
+  dendry.lastVote(engine, 'blank');
   choose(engine, 'polish_presidential_sequence.first_transfer');
   choose(engine, 'polish_presidential_sequence.assassination');
   answerAssassination(engine, 'restraint');
@@ -285,6 +291,7 @@ test('a prior Centrum departure blocks Daszyński as Marshal and President, rega
   electSpeaker(engine);
   assert.equal(choice(engine, 'polish_presidential_sequence.confirm_daszynski').canChoose, false);
   choose(engine, 'polish_presidential_sequence.decline_daszynski');
+  dendry.lastVote(engine);
   assert.equal(Q.polish_presidency.elections[0].pps_candidate, '');
   assert.equal(Q.polish_presidency.pps_decisions[0].decision, 'no_pps_candidate_after_daszynski_departure');
   // Z — 1.42: the portraits follow the seats of the Committee every month; a member who left the party is not shown.
@@ -312,6 +319,7 @@ test('Głosowanie rozstrzygające (Z — 0.57): three candidates on 20 December 
   choose(engine, 'polish_presidential_sequence.assassination');
   answerAssassination(engine);
   choose(engine, 'polish_presidential_sequence.run_daszynski_second');
+  dendry.lastVote(engine);
   assert.equal(engine.state.sceneId, 'polish_presidential_sequence.second_final');
   const run = Q.polish_presidency.elections.find(e => e.id === 'president_1922_12_20');
   const page = JSON.stringify(engine.ui.paragraphs).replace(/","/g, '');
@@ -341,6 +349,7 @@ test('save/restore in the middle resumes once and cannot duplicate immutable his
   choose(restored, 'polish_presidential_sequence.assassination');
   answerAssassination(restored);
   choose(restored, 'polish_presidential_sequence.do_not_run_daszynski_second');
+  dendry.lastVote(restored);
   const Q = restored.state.qualities;
   const history = clone(Q.polish_presidency);
   const ballots = clone(Q.S.ballots);
@@ -407,4 +416,41 @@ test('an eligible faction event is deferred until the mandatory December sequenc
   assert.equal(Q.polish_presidential_sequence_completed, 1);
   choose(engine, 'polish_event_faction_split.accept');
   assert.equal(Q.S.actors.pps.strategy.direction, 'class_independence');
+});
+
+// Z — 1.67 (decision 3 of 5 XII 2026): the first page stays; when two candidates remain PPS chooses in the last vote between them or casts
+// blank ballots. The page names the finalists without their votes; a vote for the candidate of the right improves the relations with the
+// National Democrats (+2) and outrages the Centre and the Left of PPS (+6 each).
+test('Ostatnie głosowanie 1.67: dwaj finaliści bez liczby głosów, trzy opcje z linią kosztu; głos na kandydata prawicy i jego skutki', () => {
+  const engine = dendry.startGame(1922, 'pl');
+  try {
+    const Q = engine.state.qualities, S = Q.S;
+    completeNovemberElection(engine);
+    advanceToDecember(engine);
+    electSpeaker(engine);
+    choose(engine, 'polish_presidential_sequence.decline_daszynski');
+    assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_last_vote');
+    const lv = Q.polish_presidential_pending.first_last_vote;
+    assert.deepEqual(lv.finalists.map(c => c.id), ['gabriel_narutowicz', 'maurycy_zamoyski']);
+    const page = content(engine);
+    assert.ok(page.includes('Ostatnie głosowanie — 9 grudnia 1922'));
+    assert.ok(page.includes('Po wcześniejszych turach zostało dwóch kandydatów: Gabriel Narutowicz, kandydat PSL „Wyzwolenie”, i Maurycy Zamoyski, kandydat prawicy.'));
+    assert.doesNotMatch(Q.pl_pres_last_intro, /\d/, 'no votes on the page');
+    const plain = x => (x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x.map(plain).join('') : typeof x === 'object' ? plain(x.content) : String(x));
+    const list = engine.getCurrentChoices().map(c => [c.id.split('.').pop(), plain(c.title), plain(c.subtitle)]);
+    assert.deepEqual(list.map(c => c[0]), ['first_pick_a', 'first_pick_b', 'first_blank']);
+    assert.deepEqual(list.map(c => c[1]), ['Głosujemy na Gabriela Narutowicza', 'Głosujemy na Maurycego Zamoyskiego', 'Oddajemy głosy puste']);
+    assert.ok(list.every(c => c[2].startsWith('Koszt: 0 jednostek środków.')), 'a Koszt line on every option');
+    assert.equal(list[1][2], 'Koszt: 0 jednostek środków. Stosunki z endecją się poprawiają (+2), ale Centrum i Lewica PPS są oburzone (+6 każda).');
+    const before = [S.actors.relations.zln, S.actors.pps.factions.centrum.dissent, S.actors.pps.factions.lewica.dissent];
+    dendry.lastVote(engine, 'b');
+    assert.deepEqual([S.actors.relations.zln, S.actors.pps.factions.centrum.dissent, S.actors.pps.factions.lewica.dissent],
+      [before[0] + 2, before[1] + 6, before[2] + 6]);
+    const run = Q.polish_presidency.elections[0];
+    assert.equal(run.pps_last_vote, 'maurycy_zamoyski');
+    const ppsRow = run.final_ballot.find(row => row.supporters.indexOf('pps') >= 0);
+    assert.equal(ppsRow.candidate_id, 'maurycy_zamoyski', 'PPS votes as it chose in the last vote');
+  } finally {
+    PolishRules.setLanguage('en');
+  }
 });

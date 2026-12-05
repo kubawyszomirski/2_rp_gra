@@ -63,6 +63,7 @@ function play(engine, prefer, until) {
       }
       const base = sid.split('.')[0];
       if (/^polish_event_/.test(base) && sid === base) met.push([H.ym(Q.time), base]);
+      if (dendry.lastVote(engine)) continue; // Z — 1.67: the last vote of a presidential election, as PPS voted before
       const open = choices(engine).filter(c => c.ok);
       assert.ok(open.length, 'an option at ' + sid);
       const c = prefer.map(p => open.find(x => x.id && x.id.endsWith('.' + p))).find(Boolean) ||
@@ -108,6 +109,7 @@ test('Ścieżka L 1.55/1.58, PPS poza rządem: amnestia, trzy ustawy prawicy, af
   const president = S.chapter_two.legal.president_1929;
   assert.equal(president.status, 'elected');
   assert.equal(Q.polish_presidency.current.holder_name, president.winner_name);
+  assert.ok(president.last_vote, 'Z — 1.67: PPS voted in the last vote, as in every election of the President');
   // 1.58 (2A): the minority cabinet of Skrzyński, without ZLN and the ZNR, falls in IX 1929 to the competing offer of Piast and the right
   // (a chance every six months; in this course the third), and Witos forms the cabinet of Chjeno-Piast.
   const fallen = S.history.cabinets.filter(c => c.end_reason === 'fall' && c.ended_at >= T(1928, 1));
@@ -134,6 +136,7 @@ test('Ścieżka L 1.55, PPS w rządzie z PSL „Piast”: ustawy prawicy jako ż
   const president = S.chapter_two.legal.president_1929;
   assert.equal(president.choice, 'centre');
   assert.equal(president.status, 'elected');
+  assert.ok(president.last_vote, 'Z — 1.67: the last vote');
   assert.ok(president.final.every(r => r.id !== 'ignacy_daszynski'));
   // 3A: a PPS in the cabinet that refuses brings no amnesty at all.
   assert.deepEqual([S.chapter_two.events.amnesty.passes, S.chapter_two.events.amnesty.yes, S.chapter_two.pilsudski], [false, null, 'house_arrest']);

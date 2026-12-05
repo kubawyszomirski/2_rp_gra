@@ -58,6 +58,7 @@ function play(engine, strategy, prefer, until, at) {
       const base = sid.split('.')[0];
       if (/^polish_event_/.test(base) && sid === base) met.push([H.ym(Q.time), base]);
       if (!/^polish_event_|^polish_chapter_two/.test(base) && H.answer(engine, H.STRATEGIES[strategy])) continue;
+      if (dendry.lastVote(engine)) continue; // Z — 1.67: the last vote of a presidential election, as PPS voted before
       const open = choices(engine).filter(c => c.ok);
       assert.ok(open.length, 'an option at ' + sid);
       const c = prefer.map(p => open.find(x => x.id && (x.id.endsWith('.' + p) || x.id === p))).find(Boolean) ||

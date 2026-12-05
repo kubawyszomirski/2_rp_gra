@@ -287,13 +287,14 @@ test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra p
 
 // Z — 0.76 (decision 1A of 8 X 2026): a used party card rests before it can be drawn again — 3 months; the cards of the party's
 // line together 6 months; the party agenda, the move that is always open, never.
-test('Odstęp kart partii 0.76: a used card rests 3 months, the cards of the party line together 6, the agenda never', () => {
+// Z — 1.67 (decision 9A of 5 XII 2026): 4 months instead of 3, and the agenda (Party work) 2 months instead of none.
+test('Odstęp kart partii 0.76 (1.67: 4 months, the agenda 2): a used card rests 4 months, the cards of the party line together 6, the agenda 2', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   dendry.playCard(engine, 'polish_party_organizations');
   dendry.choose(engine, 'polish_party_organizations.press_distribution');
   assert.equal(Q.month_actions, 1);
-  assert.equal(PolishRules.cardRest(Q, 'polish_party_organizations'), 3);
+  assert.equal(PolishRules.cardRest(Q, 'polish_party_organizations'), 4);
   assert.ok(!PolishEngineHooks.legalDeckCards(engine, 'main.party').some(c => c.id === 'polish_party_organizations'), 'not drawn while it rests');
   const line = dendry.startGame();
   const L = line.state.qualities;
@@ -307,7 +308,8 @@ test('Odstęp kart partii 0.76: a used card rests 3 months, the cards of the par
   const agenda = dendry.startGame();
   dendry.playCard(agenda, 'polish_party_agenda');
   dendry.choose(agenda, 'polish_party_agenda.organize_unions');
-  assert.equal(PolishRules.cardRest(agenda.state.qualities, 'polish_party_agenda'), 0, 'the agenda never rests');
+  assert.equal(PolishRules.cardRest(agenda.state.qualities, 'polish_party_agenda'), 2, 'the agenda rests 2 months (1.67)');
+  assert.ok(!PolishEngineHooks.legalDeckCards(agenda, 'main.party').some(c => c.id === 'polish_party_agenda'), 'not drawn while it rests');
 });
 
 // Bug of 5 X 2026: the discard page and "Not now" of a pinned card went straight to the hand without a new page, so

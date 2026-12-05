@@ -581,6 +581,16 @@
     return votes;
   }
 
+  // Z — 1.67 (decision 3 of 5 XII 2026): in the last vote PPS chooses between the two finalists or casts blank ballots; the earlier rounds
+  // follow its list as before (options.final_pick = {club, pick}, pick '' for blank ballots).
+  function finalPreferences(preferences, standing, options) {
+    const fp = options && options.final_pick;
+    if (!fp || standing.length !== 2) return preferences;
+    const out = Object.assign({}, preferences);
+    out[fp.club] = fp.pick && standing.indexOf(fp.pick) >= 0 ? [fp.pick] : [];
+    return out;
+  }
+
   function tally(standing, voters, preferences) {
     const votes = {};
     const supporters = {};
@@ -617,8 +627,16 @@
     }
     let standing = profile.candidates.map(c => c.id).sort(compareId);
     const maxRounds = standing.length;
+    if (options && options.final_pick) run.final_pick = copy(options.final_pick);
     for (let round = 1; round <= maxRounds; round++) {
-      const count = tally(standing, voters, profile.preferences);
+      // Z — 1.67: a preview stops before the last vote, when two candidates remain, so that PPS can choose how it votes in it.
+      if (options && options.stop_at_final && standing.length === 2) {
+        run.status = 'final_pending';
+        run.reason = 'final_pending';
+        run.finalists = profile.candidates.filter(c => standing.indexOf(c.id) >= 0).map(c => copy(c));
+        return run;
+      }
+      const count = tally(standing, voters, finalPreferences(profile.preferences, standing, options));
       const valid = sumValues(count.votes) + count.abstain;
       const order = standing.slice().sort(ranking(count.votes));
       const entry = {round: round, standing: standing.slice(), votes: count.votes, abstain: count.abstain, valid: valid, eliminated: []};
@@ -830,13 +848,103 @@
 
   // ---- The President (7.3; card 7.9) --------------------------------------------------------------
 
-  // The count of one presidential election from the recorded Assembly, once per run.
-  function resolvePresidentialElection(Q, runId, kind, nominate) {
+  // The count of one presidential election from the recorded Assembly, once per run. Z — 1.67: pick is the vote of PPS in the last vote (a
+  // finalist's ID, or '' for blank ballots); without it PPS follows its list to the end, as before.
+  function presidentialProfile(Q, kind, nominate) {
     const S = Q.S;
-    const profile = officeProfile(kind, nominate ? 'nominate' : 'none', {quorum: assemblyQuorum(S), speaker: S.parliament.speaker});
-    const run = resolveOfficeElection(S, runId, profile, electorate(S, 'national_assembly'));
+    return officeProfile(kind, nominate ? 'nominate' : 'none', {quorum: assemblyQuorum(S), speaker: S.parliament.speaker});
+  }
+  function resolvePresidentialElection(Q, runId, kind, nominate, pick) {
+    const S = Q.S;
+    const options = pick === undefined || pick === null ? undefined : {final_pick: {club: 'pps', pick: pick}};
+    const run = resolveOfficeElection(S, runId, presidentialProfile(Q, kind, nominate), electorate(S, 'national_assembly'), options);
     run.pps_nomination = nominate ? 'ignacy_daszynski' : '';
     return run;
+  }
+
+  // ---- The last vote of a presidential election (Z — 1.67, decision 3 of 5 XII 2026) -----------------------------------------
+  // Every election of the President by the National Assembly: the first page of the election stays, and when two candidates remain PPS
+  // chooses for whom its MPs and senators vote, or casts blank ballots. The page names the two finalists without their votes. A vote for a
+  // candidate improves the relations with his party (+2); a vote for the candidate of the right outrages the Centre and the Left of PPS (+6
+  // each); blank ballots change nothing (P — gameplay simplification).
+  const LAST_VOTE_RELATION = 2;
+  const LAST_VOTE_RIGHT_DISSENT = 6;
+  const RIGHT_PARTIES = Object.freeze(['zln', 'pschd']);
+  const CANDIDATE_OF = Object.freeze({
+    zln: ['the candidate of the right', 'kandydat prawicy'], pschd: ['the candidate of the right', 'kandydat prawicy'],
+    psl_piast: ['the candidate of PSL Piast', 'kandydat PSL „Piast”'], psl_wyzwolenie: ['the candidate of PSL Wyzwolenie', 'kandydat PSL „Wyzwolenie”'],
+    npr: ['the candidate of the NPR', 'kandydat NPR'], minorities_bloc: ['the candidate of the national minorities', 'kandydat mniejszości narodowych'],
+    pps: ['the candidate of PPS', 'kandydat PPS'], bbwr: ['the candidate of the followers of Piłsudski', 'kandydat zwolenników Piłsudskiego']});
+  const RELATION_NAME = Object.freeze({
+    zln: ['the National Democrats', 'endecją'], pschd: ['the Christian Democrats', 'chadecją'], psl_piast: ['PSL Piast', 'PSL „Piast”'],
+    psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”'], npr: ['the NPR', 'NPR'], minorities_bloc: ['the national minorities', 'mniejszościami narodowymi'],
+    bbwr: ['the followers of Piłsudski', 'zwolennikami Piłsudskiego']});
+
+  // The accusative of the candidates for „Głosujemy na …”; another name is written after a colon.
+  const ACCUSATIVE_PL = Object.freeze({'Gabriel Narutowicz': 'Gabriela Narutowicza', 'Maurycy Zamoyski': 'Maurycego Zamoyskiego',
+    'Stanisław Wojciechowski': 'Stanisława Wojciechowskiego', 'Jan Baudouin de Courtenay': 'Jana Baudouina de Courtenay',
+    'Ignacy Daszyński': 'Ignacego Daszyńskiego', 'Kazimierz Morawski': 'Kazimierza Morawskiego', 'Adolf Bniński': 'Adolfa Bnińskiego',
+    'Ignacy Mościcki': 'Ignacego Mościckiego', 'Maciej Rataj': 'Macieja Rataja'});
+  const voteTitle = name => L('Vote for ' + name, ACCUSATIVE_PL[name] ? 'Głosujemy na ' + ACCUSATIVE_PL[name] : 'Głosujemy na: ' + name);
+
+  // The first choice of the PPS list among the finalists ('' when it names neither): the vote of PPS before 1.67, kept for the bots.
+  function defaultFinalPick(profile, finalists) {
+    const ids = finalists.map(c => c.id);
+    return ((profile.preferences && profile.preferences.pps) || []).filter(id => ids.indexOf(id) >= 0)[0] || '';
+  }
+
+  // A preview of the count up to the last vote: null when the Assembly decides earlier (an outright majority) or fails to vote.
+  function presidentialPreview(Q, runId, kind, nominate) {
+    const S = Q.S, profile = presidentialProfile(Q, kind, nominate);
+    return lastVotePreview(S, runId, profile, electorate(S, 'national_assembly'));
+  }
+  function lastVotePreview(S, runId, profile, voters) {
+    if (!(voters.pps > 0)) return null;
+    const run = resolveOfficeElection(S, runId, profile, voters, {stop_at_final: true});
+    if (run.status !== 'final_pending') return null;
+    return {finalists: run.finalists, rounds_before: run.rounds.length, default_pick: defaultFinalPick(profile, run.finalists)};
+  }
+
+  function relationExists(S, party) {
+    return !!(S.actors && S.actors.relations && Object.prototype.hasOwnProperty.call(S.actors.relations, party));
+  }
+
+  // The texts of the page of the last vote: the introduction and one sentence of effect for each finalist.
+  function lastVoteView(Q, preview) {
+    const S = Q.S, [a, b] = preview.finalists;
+    const who = c => c.name + ', ' + L((CANDIDATE_OF[c.party] || ['a candidate', 'kandydat'])[0], (CANDIDATE_OF[c.party] || ['a candidate', 'kandydat'])[1]);
+    const intro = preview.rounds_before > 0 ?
+      L('After the earlier rounds two candidates remain: ' + who(a) + ', and ' + who(b) + '. In the last vote PPS decides for whom its MPs and senators vote.',
+        'Po wcześniejszych turach zostało dwóch kandydatów: ' + who(a) + ', i ' + who(b) + '. W ostatnim głosowaniu PPS decyduje, na kogo głosują jej posłowie i senatorowie.') :
+      L('Two candidates stand against each other: ' + who(a) + ', and ' + who(b) + '. PPS decides for whom its MPs and senators vote.',
+        'Naprzeciw siebie stają dwaj kandydaci: ' + who(a) + ', i ' + who(b) + '. PPS decyduje, na kogo głosują jej posłowie i senatorowie.');
+    const effect = c => {
+      if (c.party === 'pps') return L('We vote for our own candidate.', 'Głosujemy na własnego kandydata.');
+      const names = RELATION_NAME[c.party];
+      const rel = names && relationExists(S, c.party) ? L('The relations with ' + names[0] + ' improve (+2)', 'Stosunki z ' + names[1] + ' się poprawiają (+2)') : '';
+      if (RIGHT_PARTIES.indexOf(c.party) >= 0) {
+        return rel ? rel + L(', but the Centre and the Left of PPS are outraged (+6 each).', ', ale Centrum i Lewica PPS są oburzone (+6 każda).') :
+          L('The Centre and the Left of PPS are outraged (+6 each).', 'Centrum i Lewica PPS są oburzone (+6 każda).');
+      }
+      return rel ? rel + '.' : L('Nothing else changes.', 'Nic więcej się nie zmienia.');
+    };
+    return {intro: intro, a: a.name, b: b.name, a_title: voteTitle(a.name), b_title: voteTitle(b.name), a_effect: effect(a), b_effect: effect(b)};
+  }
+
+  // The effects of the vote of PPS in the last vote, once per election.
+  function applyLastVote(Q, runId, finalists, pick) {
+    const S = Q.S, key = 'last_vote:' + runId;
+    if (S.history.reasons.some(r => r.kind === 'presidential_last_vote' && r.run_id === runId)) return;
+    S.history.reasons.push({t: Q.time, kind: 'presidential_last_vote', run_id: runId, pick: pick || 'blank'});
+    const c = finalists.filter(x => x.id === pick)[0];
+    if (!c || c.party === 'pps') return;
+    const government = globalThis.PolishGovernment;
+    if (relationExists(S, c.party)) government.changeRelation(Q, c.party, LAST_VOTE_RELATION, key);
+    if (RIGHT_PARTIES.indexOf(c.party) >= 0) {
+      for (const faction of ['centrum', 'lewica']) {
+        government.factionReaction(Q, faction, {dissent: LAST_VOTE_RIGHT_DISSENT}, {id: key + ':' + faction, kind: 'presidential_vote', reverse: null});
+      }
+    }
   }
 
   // ---- End of the chapter and the report (19.1, 19.2) ---------------------------------------------
@@ -1217,6 +1325,10 @@
     finishSpeakerElection: finishSpeakerElection,
     vacateSpeakerForPresidency: vacateSpeakerForPresidency,
     resolvePresidentialElection: resolvePresidentialElection,
+    presidentialPreview: presidentialPreview,
+    lastVotePreview: lastVotePreview,
+    lastVoteView: lastVoteView,
+    applyLastVote: applyLastVote,
     electionEndpoint: electionEndpoint,
     chapterEnds: chapterEnds,
     endChapterIfDue: endChapterIfDue,

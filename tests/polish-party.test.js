@@ -253,9 +253,13 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   // Z — 1.64 (decision 8A of 5 XII 2026): the demand in plain words, without the names of the lines and of the cards.
   assert.match(text, /In the Centre of PPS discontent is growing: they want PPS to withdraw its declaration on the Soviet state\. If the discontent grows further, the faction will press its demand, and that may end in a split\./);
   assert.doesNotMatch(text, /uncommitted|Calm|dissent 44|communists/);
-  assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum', 'easy_discard'],
-    'no options for the calm factions, no postponement below 45, no line on the communists (1.61)');
-  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum']) assert.doesNotMatch(plain(choice(engine, id).subtitle), /\(−?\d+\)/, 'no numbers in brackets');
+  // Z — 1.67 (decisions 10a A and 10d A): a free concession, „Stand firm” and „Do not react” instead of the postponement; the options name
+  // the change of the discontent, as the user approved.
+  assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.firm_centrum', 'polish_party_unity.expel_centrum',
+    'polish_party_unity.silent', 'easy_discard'], 'no options for the calm factions, no postponement, no line on the communists');
+  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.firm_centrum', 'polish_party_unity.silent']) {
+    assert.match(plain(choice(engine, id).subtitle), /^Cost: 0 resources\./, id);
+  }
   PolishRules.setLanguage('pl');
   try {
     assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^wycofanie deklaracji w sprawie państwa sowieckiego$/);
@@ -488,7 +492,7 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   assert.ok(share(employed) > w0 && share(rich) < b0);
   choose(engine, 'root');
   assert.equal(Q.time, 2);
-  assert.equal(PolishRules.cardRest(Q, 'polish_party_campaign'), 2, 'the card rests');
+  assert.equal(PolishRules.cardRest(Q, 'polish_party_campaign'), 3, 'the card rests (4 months since 1.67)');
   // Z — 0.80: no rallies even in the last months before the vote.
   Q.S.parliament.next_election.time = Q.time + 2;
   playFromHand(engine, 'polish_party_campaign');

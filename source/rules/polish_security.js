@@ -3547,15 +3547,41 @@
       quorum: institutions.assemblyQuorum(S), candidates: candidates, preferences: preferences,
       acting_holder: S.parliament.speaker ? {id: S.parliament.speaker.person_id, name: S.parliament.speaker.name} : {id: 'marszalek_senior', name: 'Marszałek Senior'}};
   }
+  // Z — 1.67 (decision 3 of 5 XII 2026): the first page stays; when two candidates remain PPS chooses in the last vote between them or casts
+  // blank ballots (legalPresidentLast), with the effects of PolishInstitutions.applyLastVote.
   function legalPresidentChoose(Q, choice) {
     if (!legalPresidentStatus(Q, choice).available) throw new Error('legalPresidentChoose: ' + choice);
-    const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, c = legalPresidentCandidates(Q);
+    const S = Q.S, institutions = globalThis.PolishInstitutions;
     const profile = legalPresidentProfile(Q, choice === 'nominate' ? true : choice === 'camp' ? 'camp' : false);
-    const run = institutions.resolveOfficeElection(S, 'president_1929_legal', profile, institutions.electorate(S, 'national_assembly'));
     react(Q, LEGAL_PRESIDENT_EFFECTS[choice], 'chapter_two:president_1929:' + choice);
+    const preview = institutions.lastVotePreview(S, 'president_1929_legal', profile, institutions.electorate(S, 'national_assembly'));
+    if (preview) {
+      legalRecord(S).president_1929_last = {choice: choice, t: Q.time, profile: profile, preview: preview};
+      const view = institutions.lastVoteView(Q, preview);
+      Object.assign(Q, {pl_c2_lp_last: 1, pl_c2_lp_last_intro: view.intro, pl_c2_lp_last_a: view.a_title, pl_c2_lp_last_b: view.b_title,
+        pl_c2_lp_last_a_effect: view.a_effect, pl_c2_lp_last_b_effect: view.b_effect});
+      return null;
+    }
+    Q.pl_c2_lp_last = 0;
+    return legalPresidentFinish(Q, choice, profile);
+  }
+
+  function legalPresidentLast(Q, slot) {
+    const S = Q.S, pending = legalRecord(S).president_1929_last;
+    if (!pending || legalRecord(S).president_1929 || ['a', 'b', 'blank'].indexOf(slot) < 0) throw new Error('legalPresidentLast: ' + slot);
+    const finalists = pending.preview.finalists, pick = slot === 'a' ? finalists[0].id : slot === 'b' ? finalists[1].id : '';
+    globalThis.PolishInstitutions.applyLastVote(Q, 'president_1929_legal', finalists, pick);
+    Q.pl_c2_lp_last = 0;
+    return legalPresidentFinish(Q, pending.choice, pending.profile, pick);
+  }
+
+  function legalPresidentFinish(Q, choice, profile, pick) {
+    const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, c = legalPresidentCandidates(Q);
+    const options = pick === undefined ? undefined : {final_pick: {club: 'pps', pick: pick}};
+    const run = institutions.resolveOfficeElection(S, 'president_1929_legal', profile, institutions.electorate(S, 'national_assembly'), options);
     institutions.recordOfficeBallot(S, run, isoDay(t));
     const record = {choice: choice, t: t, winner_id: run.winner_id, winner_name: run.winner_name, status: run.status,
-      rounds: run.rounds.length, final: run.final_ballot ? run.final_ballot.candidates.map(r => ({id: r.candidate_id, votes: r.votes})) : []};
+      last_vote: pick === undefined ? null : (pick || 'blank'), rounds: run.rounds.length, final: run.final_ballot ? run.final_ballot.candidates.map(r => ({id: r.candidate_id, votes: r.votes})) : []};
     legalRecord(S).president_1929 = record;
     const lines = run.final_ballot ? run.final_ballot.candidates.map(r => r.candidate_name + ' — ' + r.votes + L(' votes', ' ' + rules.plural(r.votes, 'głos', 'głosy', 'głosów'))).join('; ') : '';
     if (run.status !== 'elected') {
@@ -5137,6 +5163,7 @@
     inquiryDue: inquiryDue, inquiryStatus: inquiryStatus, inquiryChoose: inquiryChoose,
     presidentTermEnd: presidentTermEnd, legalPresidentCandidates: legalPresidentCandidates, legalPresidentDue: legalPresidentDue,
     legalPresidentStatus: legalPresidentStatus, legalPresidentView: legalPresidentView, legalPresidentChoose: legalPresidentChoose,
+    legalPresidentLast: legalPresidentLast,
     benefitCutDue: benefitCutDue, benefitCutStatus: benefitCutStatus, benefitCutView: benefitCutView, benefitCutChoose: benefitCutChoose,
     legalPacificationMode: legalPacificationMode, legalPacificationDue: legalPacificationDue, legalPacificationStatus: legalPacificationStatus,
     legalPacificationView: legalPacificationView, legalPacificationChoose: legalPacificationChoose,

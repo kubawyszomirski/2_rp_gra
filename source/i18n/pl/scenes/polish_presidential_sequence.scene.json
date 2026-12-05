@@ -34,7 +34,6 @@
   "**[+ pl_pres_second_winner +] is elected and assumes the office of President of the Republic.**": "**[+ pl_pres_second_winner +] zostaje wybrany i obejmuje urząd prezydenta Rzeczypospolitej.**",
   "Decisive ballot (round [+ pl_pres_second_rounds +]): [+ pl_pres_second_lines +].": "Głosowanie rozstrzygające (tura [+ pl_pres_second_rounds +]): [+ pl_pres_second_lines +].",
   "- @finish: Resume December play.": "- @finish: Wróć do gry w grudniu.",
-  "The presidency is governed by the March Constitution. Government acts require ministerial countersignature; the President appoints the prime minister and appoints ministers on the prime minister's proposal.": "Prezydenturę reguluje Konstytucja marcowa. Akty rządowe wymagają kontrasygnaty ministra; prezydent powołuje premiera, a ministrów na wniosek premiera.",
   "[? if pl_pres_first_outright : The winner had more than half of the valid votes in this round, so no further round was needed. ?]": "[? if pl_pres_first_outright : Zwycięzca dostał w tej turze ponad połowę ważnych głosów, więc kolejne tury nie były potrzebne. ?]",
   "[? if pl_pres_second_outright : The winner had more than half of the valid votes in this round, so no further round was needed. ?]": "[? if pl_pres_second_outright : Zwycięzca dostał w tej turze ponad połowę ważnych głosów, więc kolejne tury nie były potrzebne. ?]",
   "[? if pl_pres_first_tie : The two finalists received the same number of votes; the office was decided by lot. ?]": "[? if pl_pres_first_tie : Obaj finaliści otrzymali tyle samo głosów; o urzędzie rozstrzygnęło losowanie. ?]",
@@ -46,6 +45,12 @@
   "[+ pl_pres_first_nominee_line +] The vote took [+ pl_pres_first_rounds_text +].": "[+ pl_pres_first_nominee_line +] Głosowanie trwało [+ pl_pres_first_rounds_text +].",
   "[+ pl_pres_second_nominee_line +] Electing a President does not change the cabinet.": "[+ pl_pres_second_nominee_line +] Wybór prezydenta nie zmienia rządu.",
   "The first President of the Republic is elected by the **National Assembly**, the 444-member Sejm together with the 111 senators: each club votes for its preferred candidate still in the race, and in each round the weakest drops out until someone has more than half of the votes.": "Pierwszego prezydenta Rzeczypospolitej wybiera **Zgromadzenie Narodowe**, czyli 444 posłów razem ze 111 senatorami: każdy klub głosuje na kandydata, którego woli spośród tych, którzy jeszcze zostali, a w każdej turze odpada najsłabszy, dopóki ktoś nie zdobędzie ponad połowy głosów.",
-  "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków."
+  "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
+  "= The last vote — 9 December 1922": "= Ostatnie głosowanie — 9 grudnia 1922",
+  "= The last vote — 20 December 1922": "= Ostatnie głosowanie — 20 grudnia 1922",
+  "subtitle: Cost: 0 resources. [+ pl_pres_last_a_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_pres_last_a_effect +]",
+  "subtitle: Cost: 0 resources. [+ pl_pres_last_b_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_pres_last_b_effect +]",
+  "title: Cast blank ballots": "title: Oddajemy głosy puste",
+  "subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.": "subtitle: Koszt: 0 jednostek środków. Nie popieramy żadnego z kandydatów i nic się nie zmienia."
  }
 }

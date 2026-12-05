@@ -56,6 +56,7 @@ function play(engine, until) {
         assert.ok(H.runPath(engine, H.P.organize('industry')), 'organisational work is open');
         continue;
       }
+      if (dendry.lastVote(engine)) continue; // Z — 1.67: the last vote of a presidential election, as PPS voted before
       const open = choices(engine).filter(c => c.ok);
       assert.ok(open.length, 'an option at ' + sid);
       const c = OPPOSITION.map(p => open.find(x => x.id && x.id.endsWith('.' + p))).find(Boolean) ||

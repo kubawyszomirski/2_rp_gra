@@ -87,7 +87,9 @@ function toChapterEnd() {
   return engine;
 }
 
-test('Prezydentura bez interaktywnych tur: one final screen; a save and load repeats no nomination or effect', () => {
+// Z — 1.67 (decision 3 of 5 XII 2026): between the nomination and the result the page of the last vote names the two finalists without
+// their votes; PPS votes for one of them or casts blank ballots.
+test('Prezydentura bez interaktywnych tur (1.67: only the last vote): the two finalists without votes, then one final screen; a save and load repeats no nomination or effect', () => {
   for (const option of ['confirm_daszynski', 'decline_daszynski']) {
     const engine = dendry.startGame();
     novemberElection(engine);
@@ -96,7 +98,12 @@ test('Prezydentura bez interaktywnych tur: one final screen; a save and load rep
     choose(engine, 'polish_speaker_election.finish');
     const assembly = clone(engine.state.qualities.polish_presidency.assembly);
     choose(engine, `polish_presidential_sequence.${option}`);
-    assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_final', 'straight to the final result');
+    assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_last_vote', 'the last vote comes first');
+    assert.deepEqual(ids(engine), ['polish_presidential_sequence.first_pick_a', 'polish_presidential_sequence.first_pick_b', 'polish_presidential_sequence.first_blank']);
+    assert.equal(engine.state.qualities.polish_presidency.elections.length, 0, 'nothing is counted before the last vote');
+    assert.doesNotMatch(String(engine.state.qualities.pl_pres_last_intro), /\d/, 'the finalists are named without their votes');
+    dendry.lastVote(engine);
+    assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_final', 'then the final result');
     assert.deepEqual(ids(engine), ['polish_presidential_sequence.first_transfer'], 'no intermediate ballot or transfer question');
     const restored = dendry.saveAndRestore(engine);
     const Q = restored.state.qualities;
@@ -158,6 +165,7 @@ test('Marszałek i prezydent: Daszyński wins both offices in turn; the offices 
   assert.equal(Q.S.actors.pps.credibility, credibility + 5, 'the victory of the PPS nominee: reputation +5 (7.5, stage 3)');
   choose(engine, 'polish_speaker_election.finish');
   choose(engine, 'polish_presidential_sequence.confirm_daszynski');
+  dendry.lastVote(engine);
   assert.equal(Q.polish_presidency.elections[0].winner_id, 'ignacy_daszynski');
   choose(engine, 'polish_presidential_sequence.first_transfer');
   assert.equal(Q.S.parliament.speaker, null, 'the Marshal leaves the office on becoming President');
@@ -242,6 +250,7 @@ test('Bezpiecznik (President): an unresolved vote keeps the Naczelnik in office 
   assert.equal(Q.time, 13);
   assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_nomination', 'the vote repeats by itself');
   choose(engine, 'polish_presidential_sequence.decline_daszynski');
+  dendry.lastVote(engine);
   assert.equal(Q.polish_presidency.elections[0].winner_id, 'gabriel_narutowicz');
 });
 

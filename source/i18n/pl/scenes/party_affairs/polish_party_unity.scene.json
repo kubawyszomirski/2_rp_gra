@@ -6,17 +6,19 @@
     "subtitle: A faction of the party is discontented and waits for an answer.": "subtitle: Jedna z frakcji partii jest niezadowolona i czeka na odpowiedź.",
     "= Unity and leadership": "= Jedność i kierownictwo",
     "title: A concession to Centrum PPS": "title: Ustępstwo wobec frakcji Centrum PPS",
-    "subtitle: Cost: 1 resource. The faction calms down, and another concession to it must wait three months.": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja, a na kolejne ustępstwo wobec niej trzeba poczekać trzy miesiące.",
     "title: A concession to Lewica PPS": "title: Ustępstwo wobec Lewicy PPS",
     "title: A concession to Piłsudczycy": "title: Ustępstwo wobec piłsudczyków",
-    "title: Persuade Centrum PPS to wait": "title: Przekonaj Centrum PPS, by poczekało",
-    "title: Persuade Lewica PPS to wait": "title: Przekonaj Lewicę PPS, by poczekała",
-    "title: Persuade Piłsudczycy to wait": "title: Przekonaj piłsudczyków, by poczekali",
     "title: Expel part of Centrum PPS": "title: Usuń część frakcji Centrum PPS",
     "subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.": "subtitle: Koszt: 1 jednostka środków. Co czwarty jej działacz odchodzi z partii razem z wyborcami i posłami, a reszta milknie. Następna czystka możliwa za rok.",
     "title: Expel part of Lewica PPS": "title: Usuń z partii część Lewicy PPS",
     "title: Expel part of Piłsudczycy": "title: Usuń z partii część piłsudczyków",
     "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: 0 resources. For three months its demand cannot lead to a split, but the discontent stays. Only once for the same demand.": "subtitle: Koszt: 0 jednostek środków. Przez trzy miesiące jej żądanie nie doprowadzi do rozłamu, ale niezadowolenie zostaje. Tylko raz w tej samej sprawie."
+    "subtitle: Cost: 0 resources. The faction calms down (−8); another concession to it is possible in four months.": "subtitle: Koszt: 0 jednostek środków. Frakcja się uspokaja (−8); kolejne ustępstwo wobec niej możliwe za cztery miesiące.",
+    "title: Stand firm against Centrum PPS": "title: Idź w zaparte wobec Centrum PPS",
+    "title: Stand firm against Lewica PPS": "title: Idź w zaparte wobec Lewicy PPS",
+    "title: Stand firm against Piłsudczycy": "title: Idź w zaparte wobec piłsudczyków",
+    "subtitle: Cost: 0 resources. The leadership refuses the demand: the faction's discontent rises (+5), but the other factions stand behind the leadership (−3 each).": "subtitle: Koszt: 0 jednostek środków. Kierownictwo odrzuca żądanie: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).",
+    "title: Do not react": "title: Nie reaguj",
+    "subtitle: Cost: 0 resources. Nothing changes for now; the card comes back in four months if the faction is still discontented.": "subtitle: Koszt: 0 jednostek środków. Na razie nic się nie zmienia; karta wróci za cztery miesiące, jeśli frakcja nadal będzie niezadowolona."
   }
 }
