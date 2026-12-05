@@ -1,0 +1,51 @@
+title: The Open Letter of the KPP
+subtitle: The communists propose a joint action to PPS in an open letter.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.kppLetterDue(Q) !}
+on-arrival: {!
+// Event party.kpp_letter (Z — 1.61, the user's decision of 5 XII 2026): in April 1923 and in April 1926 of chapter I, once each, without the
+// month's action (PolishParty.kppLetterChoose; HISTORICAL_SOURCES.md, PL-KPP-LETTERS-1.61).
+PolishParty.kppLetterView(Q);
+!}
+
+= The open letter of the KPP
+
+[+ pl_kl_intro +]
+
+- @joint
+- @own_terms
+- @refuse
+
+@joint
+title: Accept the proposal of a joint action
+subtitle: Cost: 0 resources. The communists and the Left of PPS are pleased, and the party gets used to the cooperation. The Centre and the Piłsudczycy protest, and the right is stirred. Builds radicalism.
+on-arrival: {!
+PolishParty.kppLetterChoose(Q, 'joint');
+!}
+go-to: result
+
+@own_terms
+title: Agree only to an action without communist slogans
+subtitle: Cost: 0 resources. The communists take it coolly but come a little closer, and the dispute in the party stays small.
+on-arrival: {!
+PolishParty.kppLetterChoose(Q, 'own_terms');
+!}
+go-to: result
+
+@refuse
+title: Reject the letter
+subtitle: Cost: 0 resources. The Centre is pleased, but our relations with the KPP worsen, and the Left of PPS is disappointed.
+on-arrival: {!
+PolishParty.kppLetterChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The open letter of the KPP
+
+[+ pl_kl_result +]
+
+- @root: Continue.

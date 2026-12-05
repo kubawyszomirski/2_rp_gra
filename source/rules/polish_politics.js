@@ -354,7 +354,8 @@
     const m = rightState(S).mobilisation;
     return m >= RIGHT.streets ? 2 : m >= RIGHT.agitated ? 1 : 0;
   }
-  const RIGHT_WORDS = Object.freeze([['calm', 'spokojna'], ['agitated', 'wzburzona'], ['on the streets', 'na ulicach']]);
+  // Z — 1.61 (decision 4A of 5 XII 2026): the Overview calls it the threat of a right-wing revolt, so the words say how high the threat is.
+  const RIGHT_WORDS = Object.freeze([['low', 'niska'], ['growing', 'rosnąca'], ['high', 'wysoka']]);
   const rightWord = S => L(RIGHT_WORDS[rightLevel(S)][0], RIGHT_WORDS[rightLevel(S)][1]);
   function rightPaused(S, t) {
     const R = S && S.politics ? rightState(S) : null;

@@ -174,14 +174,16 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   assert.equal(engine.getCurrentChoices().find(c => c.id === 'main.parliament').canChoose, false, 'the empty Parliament deck is closed');
   assert.equal(engine.state.qualities.pl_deck_parliament_why, 'Teraz nie ma żadnej karty parlamentarnej do zagrania.');
   const sidebar = {};
-  for (const id of ['status', 'status.politics', 'status.economy', 'status.paramilitaries', 'status.polls']) {
+  for (const id of ['status', 'status.politics', 'status.government', 'status.economy', 'status.paramilitaries', 'status.polls']) {
     const scene = engine.game.scenes[id];
     engine._runActions(scene.onArrival);
     sidebar[id] = flat(engine._makeDisplayContent(scene.content, true));
     assert.deepEqual(englishLeft(sidebar[id]), [], `sidebar ${id}`);
   }
   assert.match(sidebar.status, /Środki partii: 2\s*\nWpływy ze składek co miesiąc: 0,3\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues');
-  assert.match(sidebar.status, /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
+  // Z — 1.61 (decision 6): the government is on the State tab.
+  assert.match(sidebar['status.government'], /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
+  assert.doesNotMatch(sidebar.status, /Głowa państwa|Cele rozdziału|Kierunek:/, 'Z — 1.61 (decisions 5, 6 and 8): no government, goals or line on the Party tab');
   // Z — 0.65: the sidebar gives only the number of MPs; the share of seats stays in the Library.
   assert.match(sidebar['status.politics'], /\nPPS: 35 posłów ?\n/);
   assert.match(sidebar['status.politics'], /\nPSL Piast: 99 posłów ?\n/);
@@ -189,17 +191,21 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   assert.match(sidebar['status.economy'], /Budżet: 4\b(?! B)/); // Z — 1.29: without the unit B in Polish
   // The top bar (7 XI 2026): bars and scales are drawn from markers in the lines, and the relations are in the Party tab.
   const plain = id => sidebar[id].replace(/<[^>]*>/g, '');
-  // The State tab begins with the police, so its heading is the first line.
-  assert.match(plain('status.paramilitaries'), /(?:^|\n)\s*Policja ?\n\s*Przeciętnie sprawna, posłuszna rządowi/); // Z — 1.23: in words
+  // Z — 1.61 (decision 10A): the police left the State tab, which begins with the army.
+  assert.doesNotMatch(plain('status.paramilitaries'), /Policja|posłuszna rządowi/);
+  assert.match(plain('status.paramilitaries'), /(?:^|\n)\s*Wojsko ?\n/);
   assert.match(plain('status'), /PSL Wyzwolenie: przyjazne/);
+  // Z — 1.61 (decision 3C): the relation with Piłsudski among the relations, in the same words.
+  assert.match(plain('status'), /Józef Piłsudski: ciepłe/);
   assert.deepEqual(errors, []);
 });
 
 // Z — 0.52: the advisers are shown as the Central Executive Committee (CKW). Z — 1.43 (the user's note of 28 XI 2026): the month
 // page has no column of the Committee; the Party tab lists its members with their currents, in both languages.
-test('Centralny Komitet Wykonawczy: zakładka Partia (Z — 1.43) lists the members with their currents and a short biography, in both languages', () => {
-  for (const [lang, head, line] of [['en', 'Central Executive Committee', 'Ignacy Daszyński — The Centre of PPS. In November 1918 he headed the Provisional People’s Government in Lublin.'],
-    ['pl', 'Centralny Komitet Wykonawczy', 'Ignacy Daszyński — Centrum PPS. W listopadzie 1918 stanął na czele Tymczasowego Rządu Ludowego w Lublinie.']]) {
+// Z — 1.61 (decision 7 of 5 XII 2026): only the name and the current, without the short biography.
+test('Centralny Komitet Wykonawczy: zakładka Partia (Z — 1.43) lists the members with their currents, without biographies since 1.61, in both languages', () => {
+  for (const [lang, head, line, bio] of [['en', 'Central Executive Committee', 'Ignacy Daszyński — The Centre of PPS', 'Provisional People’s Government'],
+    ['pl', 'Centralny Komitet Wykonawczy', 'Ignacy Daszyński — Centrum PPS', 'Tymczasowego Rządu Ludowego']]) {
     const engine = dendry.startGame(1922, lang);
     try {
       const scene = engine.game.scenes.status;
@@ -207,6 +213,7 @@ test('Centralny Komitet Wykonawczy: zakładka Partia (Z — 1.43) lists the memb
       const text = flat(engine._makeDisplayContent(scene.content, true)).replace(/<[^>]*>/g, '');
       assert.ok(text.includes(head), head);
       assert.ok(text.includes(line), line);
+      assert.ok(!text.includes(bio), 'no biography');
       assert.ok(text.indexOf(head) > text.indexOf('Piłsudczycy'), 'under the factions');
     } finally {
       globalThis.PolishRules.setLanguage('en');

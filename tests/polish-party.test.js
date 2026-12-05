@@ -167,28 +167,28 @@ test('Kursy TUR 0.78: a card of its own once TUR works; one click per course wit
   assert.equal(Q.time, 2);
 });
 
-// Z — 1.19 (decisions 1A, 2B, 3A and 4A of 22 XI 2026): six kinds of work on the agenda, each with its cost line and the
+// Z — 1.19 (decisions 1A, 2B, 3A and 4A of 22 XI 2026): the kinds of work on the agenda, each with its cost line and the
 // characteristic it builds; the unions grow all three at once, by half of the old gain; the collection and the steps with the
-// KPP left the card, and the dues bring money every month.
-test('Agenda 1.19: six kinds of work, each building a characteristic; no collection and no steps with the KPP', () => {
+// KPP left the card, and the dues bring money every month. Z — 1.61 (decision 11A of 5 XII 2026): four kinds — the factory rallies
+// joined the work in the unions, and the cooperation with the communists moved to the card Talks with Other Parties.
+test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; the cooperation with the communists on the card of the talks', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_agenda');
-  const work = ['organize_unions', 'organize_rural', 'organize_minorities', 'organize_councils', 'organize_rallies', 'kpp_work'];
+  const work = ['organize_unions', 'organize_rural', 'organize_minorities', 'organize_councils'];
   assert.deepEqual(ids(engine).filter(id => id !== 'easy_discard'), work.map(id => 'polish_party_agenda.' + id));
   for (const id of work) assert.match(plain(choice(engine, 'polish_party_agenda.' + id).subtitle), /^Cost: 0 resources\. .+ Builds [a-z -]+\.$/, id);
   assert.match(plain(engine.ui.paragraphs.map(p => p.content)), /Party money: 2 resources\. The dues bring 0\.3 resources every month\./);
-  assert.match(plain(choice(engine, 'polish_party_agenda.kpp_work').subtitle), /Improves our relations with the KPP, which are frigid today, but displeases the Centre of the party\./);
   choose(engine, 'easy_discard');
   // Each kind of work in a fresh game: what it moves and the characteristic it seeds (a party of the workers: ×1.10 among them).
-  const run = (option, check) => {
+  const run = (option, check, card) => {
     const e = dendry.startGame(), q = e.state.qualities, S = q.S;
-    const before = {seeds: Object.assign({}, S.actors.pps.profile.seeds), reach: {}, unions: {}};
+    const before = {seeds: Object.assign({}, S.actors.pps.profile.seeds), reach: {}, unions: {}, acceptance: Object.assign({}, S.actors.communist_cooperation.pps_internal_acceptance)};
     for (const c of S.society.cells) before.reach[c.id] = c.base_reach_pps;
     for (const id of Object.keys(S.unions)) before.unions[id] = {reach: S.unions[id].reach, readiness: S.unions[id].readiness};
     const centrum = S.actors.pps.factions.centrum.dissent, kpp = S.actors.relations.kpp;
-    playFromHand(e, 'polish_party_agenda');
-    choose(e, 'polish_party_agenda.' + option);
+    playFromHand(e, card || 'polish_party_agenda');
+    choose(e, (card || 'polish_party_agenda') + '.' + option);
     const seeds = id => Math.round((S.actors.pps.profile.seeds[id] - before.seeds[id]) * 100) / 100;
     const cell = f => S.society.cells.find(f);
     const grew = f => Math.round((cell(f).base_reach_pps - before.reach[cell(f).id]) * 1000) / 1000;
@@ -196,10 +196,13 @@ test('Agenda 1.19: six kinds of work, each building a characteristic; no collect
     choose(e, 'root');
     assert.equal(q.time, 2, option + ' spends the month');
   };
-  run('organize_unions', ({S, seeds, before, text}) => {
+  run('organize_unions', ({S, seeds, grew, before, text}) => {
     for (const id of ['industry', 'rail', 'farm_labour']) assert.ok(Math.abs(S.unions[id].reach - before.unions[id].reach - 1.1) < 1e-9, id);
-    assert.ok(seeds('unionism') >= 1.5);
-    assert.match(text, /work in all three unions/);
+    // Z — 1.61: the factory rallies are part of the work — the workers listen to PPS and are more ready to strike.
+    assert.equal(grew(c => c.class_id === 'workers'), 1.65);
+    assert.equal(S.unions.industry.readiness, before.unions.industry.readiness + 5);
+    assert.ok(seeds('unionism') >= 1.5 && seeds('unionism') < 3, 'one seed of unionism for one month of work');
+    assert.match(text, /work in the factories and in all three unions/);
   });
   run('organize_rural', ({S, seeds, grew, before}) => {
     assert.equal(grew(c => c.class_id === 'rural'), 2);
@@ -217,17 +220,18 @@ test('Agenda 1.19: six kinds of work, each building a characteristic; no collect
     assert.equal(grew(c => c.class_id === 'new_middle'), 1);
     assert.ok(seeds('reformism') >= 1 && seeds('parliamentarism') >= 1);
   });
-  run('organize_rallies', ({S, seeds, grew, before}) => {
-    assert.equal(grew(c => c.class_id === 'workers'), 1.65);
-    assert.equal(S.unions.industry.readiness, before.unions.industry.readiness + 5);
-    assert.ok(seeds('unionism') >= 1.5, 'strike action is part of unionism (1.57)');
-  });
-  run('kpp_work', ({S, seeds, centrum, kpp, text}) => {
+  // Z — 1.61 (decision 11A): the cooperation with the communists, now on the card of the talks, also makes each current accept it more.
+  run('kpp_work', ({S, seeds, centrum, kpp, text, before}) => {
     assert.equal(S.actors.relations.kpp, kpp + 5);
     assert.equal(S.actors.pps.factions.centrum.dissent, centrum + 3);
     assert.ok(seeds('radicalism') >= 2);
-    assert.match(text, /our relations with the KPP improve/);
-  });
+    assert.deepEqual(Object.values(S.actors.communist_cooperation.pps_internal_acceptance), Object.values(before.acceptance).map(v => v + 5));
+    assert.match(text, /our relations with the KPP improve, and the party gets used to the cooperation/);
+  }, 'inter_party_relationships');
+  const talks = dendry.startGame();
+  playFromHand(talks, 'inter_party_relationships');
+  assert.ok(ids(talks).includes('inter_party_relationships.kpp_work') && !ids(talks).includes('inter_party_relationships.kpp'), 'the work in place of the talks with the KPP');
+  assert.match(plain(choice(talks, 'inter_party_relationships.kpp_work').subtitle), /^Cost: 0 resources\. Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased\. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party\. Builds radicalism\.$/);
 });
 
 // Z — 0.79 (decision 8A of 14 X 2026): the card of unity says why it is here — the discontented faction, its demand (also the
@@ -241,12 +245,12 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   engine.goToScene('main');
   playFromHand(engine, 'polish_party_unity');
   const text = content(engine);
-  assert.match(text, /Centrum PPS<\/strong> is discontented: dissent 44 of 100/);
-  assert.match(text, /It wants: withdraw the declaration on the Soviet state\. At dissent 60 it raises this as its case/);
-  assert.doesNotMatch(text, /uncommitted/);
-  assert.match(text, /Calm \(dissent below 30\): Lewica PPS, Piłsudczycy\./);
+  // Z — 1.61 (decision 2A of 5 XII 2026): two sentences — the faction and its demand, then what threatens — without numbers or the calm factions.
+  assert.match(text, /In the Centre of PPS discontent is growing, and the faction demands: withdraw the declaration on the Soviet state\. If the discontent grows further, the faction will raise its demand, and that may end in a split\./);
+  assert.doesNotMatch(text, /uncommitted|Calm|dissent 44|communists/);
   assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum', 'easy_discard'],
-    'no options for the calm factions, no postponement below 45, no line on the communists while the channel is closed');
+    'no options for the calm factions, no postponement below 45, no line on the communists (1.61)');
+  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum']) assert.doesNotMatch(plain(choice(engine, id).subtitle), /\(−?\d+\)/, 'no numbers in brackets');
   PolishRules.setLanguage('pl');
   try {
     assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^wycofanie deklaracji w sprawie państwa sowieckiego$/);

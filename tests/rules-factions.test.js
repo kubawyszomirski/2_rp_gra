@@ -137,9 +137,10 @@ test('Piłsudczycy (Z — 1.42): with three seats their members — Jaworowski, 
   };
   ckw(Q, ['pilsudczycy', 'pilsudczycy', 'pilsudczycy']);
   assert.deepEqual(['daszynski', 'puzak', 'perl', 'jaworowski', 'moraczewski', 'ziemiecki', 'malinowski'].map(id => Q[id + '_advisor']), [0, 0, 0, 1, 1, 1, 0]);
-  assert.match(PolishParty.ckwTabView(Q), /^<span class="pl-ckw-member"><strong>Rajmund Jaworowski<\/strong> — The Piłsudczycy\./);
+  // Z — 1.61 (decision 7): only the name and the current, without the biography.
+  assert.match(PolishParty.ckwTabView(Q), /^<span class="pl-ckw-member"><strong>Rajmund Jaworowski<\/strong> — The Piłsudczycy<\/span>/);
   ckw(Q, ['lewica', 'centrum', 'centrum']);
-  assert.deepEqual([...PolishParty.ckwTabView(Q).matchAll(/<strong>([^<]+)<\/strong> — ([^.]+)\./g)].map(m => m[1] + ': ' + m[2]),
+  assert.deepEqual([...PolishParty.ckwTabView(Q).matchAll(/<strong>([^<]+)<\/strong> — ([^<]+)<\/span>/g)].map(m => m[1] + ': ' + m[2]),
     ['Ignacy Daszyński: The Centre of PPS', 'Kazimierz Pużak: The Centre of PPS', 'Zygmunt Zaremba: The Left of PPS'], 'the Party tab, in the order of the currents');
 });
 
@@ -211,7 +212,8 @@ test('Odroczenie sprawy frakcji: a demand at dissent 50 is postponed; at 62 no E
   assert.match(PolishParty.unityStatus(Q, 'postpone', 'lewica').reason, /postponed once/);
 });
 
-test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1 R and 3 months; the common line on the KPP is 50 → 65 in each faction for 1 T, 0 R and 6 months', () => {
+// Z — 1.61 (decision 2A of 5 XII 2026): the common line on the KPP left the card of unity; the work with the communists raises the acceptance.
+test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1 R and 3 months; the work with the communists raises the acceptance by 5 in each faction (1.61)', () => {
   const Q = game();
   const S = Q.S;
   objects(Q, 'lewica', 40);
@@ -224,15 +226,17 @@ test('Dwa warianty kompromisu: a concession to Lewica is −8 dissent for 1 T, 1
   assert.equal(PolishParty.unityStatus(Q, 'concession', 'pilsudczycy').available, true, 'another faction has its own cooldown');
 
   const R = game();
-  PolishGovernment.kppContact(R);
-  free(R);
   const cash = R.S.party_orgs.cash;
-  PolishParty.unityChoose(R, 'kpp_line');
-  assert.deepEqual(Object.values(R.S.actors.communist_cooperation.pps_internal_acceptance), [65, 65, 65]);
-  assert.deepEqual([R.month_actions, R.S.party_orgs.cash, PolishRules.cooldownRemaining(R, 'party.unity.kpp_line')], [1, cash, 6]);
+  assert.equal(PolishParty.unityStatus(R, 'kpp_line').available, false, 'no common line on the card');
+  PolishParty.agendaWork(R, 'kpp');
+  assert.deepEqual(Object.values(R.S.actors.communist_cooperation.pps_internal_acceptance), [55, 55, 55]);
+  assert.deepEqual([R.month_actions, R.S.party_orgs.cash], [1, cash]);
+  free(R);
+  PolishParty.agendaWork(R, 'kpp');
+  close(PolishParty.internalAcceptance(R.S), 60);
 });
 
-test('Dostęp karty Jedność: with every dissent below 30 and the KPP channel closed the card is not in the pool; with one faction at 30 it is', () => {
+test('Dostęp karty Jedność: with every dissent below 30 the card is not in the pool, even with the channel to the KPP open (1.61); with one faction at 30 it is', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   assert.ok(dissents(Q.S).every(d => d < 30));
@@ -245,7 +249,7 @@ test('Dostęp karty Jedność: with every dissent below 30 and the KPP channel c
   const other = dendry.startGame();
   const R = other.state.qualities;
   PolishGovernment.kppContact(R);
-  assert.ok(deck(other).includes('polish_party_unity'), 'an open channel to the KPP is enough');
+  assert.ok(!deck(other).includes('polish_party_unity'), 'Z — 1.61 (decision 2A): an open channel to the KPP is no longer enough');
 });
 
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
@@ -259,13 +263,13 @@ test('Zmiana doradców osobno (Z — 1.42): the card of the Committee and the ca
   assert.deepEqual(Q.S.actors.pps.ckw.seats, ['centrum', 'centrum', 'centrum'], 'the unity card changes no seat, and the Committee no unity');
 });
 
-test('Kompromis w PPS: the compromise on the cooperation with the communists gives 65 in each faction; a later breach of its rules takes 15 (50), once per action', () => {
+// Z — 1.61 (decision 2A): the acceptance comes from the work with the communists (three times +5) instead of the common line (+15).
+test('Kompromis w PPS: three works with the communists give 65 in each faction; a later breach of its rules takes 15 (50), once per action', () => {
   const Q = game();
   const S = Q.S;
   const acceptance = () => Object.values(S.actors.communist_cooperation.pps_internal_acceptance);
   PolishGovernment.kppContact(Q);
-  free(Q);
-  PolishParty.unityChoose(Q, 'kpp_line');
+  for (let i = 0; i < 3; i++) { free(Q); PolishParty.agendaWork(Q, 'kpp'); }
   assert.deepEqual(acceptance(), [65, 65, 65]);
   close(PolishParty.internalAcceptance(S), 65);
   // A joint action agreed and then broken; the executed actions come with stage 6.

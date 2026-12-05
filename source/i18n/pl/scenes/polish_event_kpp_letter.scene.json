@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_kpp_letter.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Open Letter of the KPP": "title: List otwarty KPP",
+  "subtitle: The communists propose a joint action to PPS in an open letter.": "subtitle: Komuniści w liście otwartym proponują PPS wspólną akcję.",
+  "= The open letter of the KPP": "= List otwarty KPP",
+  "title: Accept the proposal of a joint action": "title: Przyjmij propozycję wspólnej akcji",
+  "subtitle: Cost: 0 resources. The communists and the Left of PPS are pleased, and the party gets used to the cooperation. The Centre and the Piłsudczycy protest, and the right is stirred. Builds radicalism.": "subtitle: Koszt: 0 jednostek środków. Komuniści i Lewica PPS są zadowoleni, a partia oswaja się ze współpracą. Centrum i piłsudczycy protestują, a prawica się burzy. Buduje radykalizm.",
+  "title: Agree only to an action without communist slogans": "title: Zgódź się tylko na akcję bez haseł komunistycznych",
+  "subtitle: Cost: 0 resources. The communists take it coolly but come a little closer, and the dispute in the party stays small.": "subtitle: Koszt: 0 jednostek środków. Komuniści przyjmują to chłodno, ale trochę się zbliżają, a spór w partii pozostaje niewielki.",
+  "title: Reject the letter": "title: Odrzuć list",
+  "subtitle: Cost: 0 resources. The Centre is pleased, but our relations with the KPP worsen, and the Left of PPS is disappointed.": "subtitle: Koszt: 0 jednostek środków. Centrum jest zadowolone, ale stosunki z KPP się pogarszają, a Lewica PPS jest rozczarowana.",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

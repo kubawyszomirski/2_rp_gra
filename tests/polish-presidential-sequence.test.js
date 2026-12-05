@@ -356,6 +356,8 @@ test('Status and Library use the same authoritative president and the recorded f
   electSpeaker(engine);
   finishHistoricalBranch(engine);
   engine.goToScene('status');
+  // Z — 1.61 (decision 6): the government is shown on the State tab.
+  engine.goToScene('status.government');
   assert.match(content(engine), /Stanisław Wojciechowski/);
   assert.match(content(engine), /Marshal of the Sejm:["\]}, ]+Maciej Rataj/);
   assert.match(content(engine), /111 senators/);

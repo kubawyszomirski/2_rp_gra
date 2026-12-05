@@ -91,11 +91,11 @@
     Q.pl_top_sejm = L('Sejm · ' + total + ' MPs', 'Sejm · ' + total + ' ' + rules.plural(total, 'poseł', 'posłów', 'posłów'));
     Q.pl_top_pps_seats = 'PPS ' + (Q.pps_seats || 0);
     Q.pl_top_majority = L('majority ', 'większość ') + (Q.sejm_majority_required || 0);
-    // The party line: the direction, the main opponent and the attitude to Piłsudski.
+    // The party line: the direction and the main opponent. Z — 1.61 (decision 3C of 5 XII 2026): the attitude to Piłsudski left the
+    // Overview; the Party tab shows the relation with him among the relations with the parties.
     const lineReady = !!(S && Q.polish_party_rules);
     Q.pl_top_direction = lineReady ? stance(Q, 'direction') : '';
     Q.pl_top_opponent = lineReady ? L('main opponent: ', 'główny przeciwnik: ') + lowerFirst(stance(Q, 'main_opponent')) : '';
-    Q.pl_top_pilsudski = lineReady ? 'Piłsudski: ' + lowerFirst(stance(Q, 'pils_influence')) : '';
     // Three figures of the economy, with their change since the month before.
     const E = S && S.economy;
     if (E) {
@@ -128,7 +128,8 @@
     } else {
       Q.pl_top_army = '';
     }
-    // Z — 1.13 (decision 1A of 8 XI 2026): the mobilisation of the right in one word, in red on the streets.
+    // Z — 1.13 (decision 1A of 8 XI 2026): the mobilisation of the right in one word, in red on the streets. Z — 1.61 (decision 4A of
+    // 5 XII 2026): shown as the threat of a right-wing revolt — low, growing or high.
     const pol = typeof PolishPolitics !== 'undefined' ? PolishPolitics : null;
     if (S && S.politics && pol && pol.rightWord) {
       const word = pol.rightWord(S);

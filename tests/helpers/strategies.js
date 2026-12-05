@@ -179,6 +179,8 @@ const PASSIVE_EVENTS = {
   polish_event_credit_crisis: ['none'],
   // Z — 1.05: the departure of Piłsudski in July 1923 — the bots stay silent.
   polish_event_pils_departure: ['silent'],
+  // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
+  polish_event_kpp_letter: ['refuse'],
   polish_event_austerity_1926: ['maintain'],
   polish_event_faction_split: ['accept'],
   // Z — 0.57: the joint list is an event two months before the vote.

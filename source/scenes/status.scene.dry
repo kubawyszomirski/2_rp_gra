@@ -21,13 +21,19 @@ if (Q.polish_party_rules && typeof PolishParty !== 'undefined') {
     // Z — 1.43: the members of the Central Executive Committee with their currents, under the factions.
     PolishParty.ckwTabView(Q);
 }
+// Z — 1.61 (decision 3C): the relation with Piłsudski for the panel of the relations (S.actors.relations.pilsudski).
+Q.pl_pils_relation_shown = 0;
+if (Q.S && Q.S.actors && Q.S.actors.relations && typeof Q.S.actors.relations.pilsudski === 'number') {
+    Q.pl_pils_relation = Q.S.actors.relations.pilsudski;
+    Q.pl_pils_relation_shown = 1;
+}
 // The Party tab of the top bar also shows the Milicja PPS and the nine positions of the party line.
 if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {
     PolishSecurity.defenseView(Q);
 }
 if (Q.S && typeof PolishTopbar !== 'undefined') {
     PolishTopbar.lineView(Q);
-    // Z — 1.31: the goals of the chapter at the top of the Party tab.
+    // Z — 1.31: the goals of the chapter; since 1.61 the Party tab shows only the credibility of PPS from them.
     PolishTopbar.goalsView(Q);
 }
 !}
@@ -36,17 +42,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 # note of 8 X 2026): the first tab is "Party" and has no date heading; the month is shown elsewhere on the page.
 [? if not polish_party_rules : **Resources available:** [+ resources +] ?]
 
-# Z — 1.31 (decisions of 24 XI 2026): the four goals of the chapter in words, above everything else on the Party tab.
-= Goals of the chapter
-
-[? if pl_goal_power : **Power:** [+ pl_goal_power +] ?]
-
-[? if pl_goal_power : **Reforms:** [+ pl_goal_reforms +] ?]
-
-[? if pl_goal_power : **Republic:** [+ pl_goal_republic +] ?]
-
-[? if pl_goal_power : **Character of the party:** [+ pl_goal_character +] ?]
-
+# Z — 1.61 (decision 5 of 5 XII 2026): the goals of the chapter (Z — 1.31) left the Party tab; the balance of the chapter names them.
 = PPS
 
 [? if polish_party_rules : **Party money:** [+ pl_party_cash +] ?]
@@ -83,30 +79,6 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if pl_un_strikes : **Strikes:** [+ pl_un_strikes +]. ?]
 
-= Government
-
-**Head of state:** [+ head_of_state_display +]
-
-**Prime minister:** [+ prime_minister_display +]
-
-[? if pl_cabinet_support_display : **Cabinet support:** [+ pl_cabinet_support_display +]. ?]
-
-[? if pl_cabinet_crisis_display : [+ pl_cabinet_crisis_display +] ?]
-
-[? if pl_agreement_tension_display : **Agreement tension:** [+ pl_agreement_tension_display +]. ?]
-
-[? if pl_agreement_notices : [+ pl_agreement_notices +] ?]
-
-[? if polish_presidential_in_progress : The December 1922 presidential succession is in progress. ?]
-
-[? if sejm_first_election_completed : **Marshal of the Sejm:** [+ pl_speaker_display +] ?]
-
-[? if sejm_first_election_completed : **Senate:** [+ pl_senate_display +] ?]
-
-[? if pl_chapter_ended and not pl_chapter_ended_coup : The first chapter has ended with the certified result of the next lawful Sejm election. The chapter report describes the final state. ?]
-
-[? if pl_chapter_ended_coup : The first chapter has ended with the coup. The chapter report describes the final state. ?]
-
 = [? if polish_security_rules : [+ pl_def_militia_name +] ?]
 
 [? if polish_security_rules : **Organised members:** [+ pl_def_members +] ?]
@@ -133,6 +105,9 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class="pl-rel" data-q="bbwr_relation"></i>!}[+ bbwr_relation : relationships +] ?]
 
+# Z — 1.61 (decision 3C of 5 XII 2026): the relation of PPS with Piłsudski, in the words of the other relations; it left the Overview.
+[? if pl_pils_relation_shown : **Józef Piłsudski:** {!<i class="pl-rel" data-q="pl_pils_relation"></i>!}[+ pl_pils_relation : relationships +] ?]
+
 = Factions in the PPS
 
 *[? if not polish_party_rules : Inherited German cards feed them through a temporary compatibility bridge until each card receives a researched Polish response. ?][? if polish_party_rules : The strengths of the three currents add up to 100; the dissent of the party is their dissent weighted by strength. ?]*
@@ -151,26 +126,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if polish_party_rules : [+ pl_ckw_tab_html +] ?]
 
-= Party line
-
-[? if polish_party_rules : **Direction:** [+ pl_line_direction +] ?]
-
-[? if polish_party_rules : **Main opponent:** [+ pl_line_main_opponent +] ?]
-
-[? if polish_party_rules : **Piłsudski's influence:** [+ pl_line_pils_influence +] ?]
-
-[? if polish_party_rules : **Form of power:** [+ pl_line_form_of_power +] ?]
-
-[? if polish_party_rules : **Character of the party:** [+ pl_line_electoral_base +] ?]
-
-[? if polish_party_rules : **Slavic minorities:** [+ pl_line_slavic_autonomy +] ?]
-
-[? if polish_party_rules : **Jewish organisations:** [+ pl_line_jewish_cooperation +] ?]
-
-[? if polish_party_rules : **The Soviet model:** [+ pl_line_ussr_position +] ?]
-
-[? if polish_party_rules : **Economic programme:** [+ pl_line_programme +] ?]
-
+# Z — 1.61 (decision 8 of 5 XII 2026): the panel of the party line left the Party tab; each card of the line names the present line.
 = [? if polish_party_rules : Characteristics ?]
 
 [? if polish_party_rules : [+ pl_profile_html +] ?]
@@ -207,8 +163,6 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 [+ pl_top_opponent +]
 
-[+ pl_top_pilsudski +]
-
 [? if pl_top_profile : [+ pl_top_profile +] ?]
 
 = Government
@@ -237,15 +191,15 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 = Country
 
-**Democracy:** {!<i class="pl-gauge"></i>!}[+ pl_top_democracy +] [? if pl_top_democracy_trend : {!<span class="pl-trend">!}[+ pl_top_democracy_trend +]{!</span>!} ?]
+**Support for democracy:** {!<i class="pl-gauge"></i>!}[+ pl_top_democracy +] [? if pl_top_democracy_trend : {!<span class="pl-trend">!}[+ pl_top_democracy_trend +]{!</span>!} ?]
 
-**Grievance:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_top_grievance +] [? if pl_top_grievance_trend : {!<span class="pl-trend">!}[+ pl_top_grievance_trend +]{!</span>!} ?]
+**Public discontent:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_top_grievance +] [? if pl_top_grievance_trend : {!<span class="pl-trend">!}[+ pl_top_grievance_trend +]{!</span>!} ?]
 
-**Violence:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_top_violence +] [? if pl_top_violence_trend : {!<span class="pl-trend">!}[+ pl_top_violence_trend +]{!</span>!} ?]
+**Public violence:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_top_violence +] [? if pl_top_violence_trend : {!<span class="pl-trend">!}[+ pl_top_violence_trend +]{!</span>!} ?]
 
-[? if pl_top_army : **Army:** [+ pl_top_army +] ?]
+[? if pl_top_army : **Mood in the army:** [+ pl_top_army +] ?]
 
-[? if pl_top_right : **Right:** [+ pl_top_right +] ?]
+[? if pl_top_right : **Threat of a right-wing revolt:** [+ pl_top_right +] ?]
 
 = Elections
 
@@ -265,13 +219,13 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 = Politics
 
-[? if polish_politics_rules : **Democracy:** [+ pl_pol_democracy +] ?]
+[? if polish_politics_rules : **Support for democracy:** [+ pl_pol_democracy +] ?]
 
 [? if polish_politics_rules : **Authority of the Sejm:** [+ pl_pol_authority +] ?]
 
-[? if polish_politics_rules : **Grievance:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_pol_grievance +] ?]
+[? if polish_politics_rules : **Public discontent:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_pol_grievance +] ?]
 
-[? if polish_politics_rules : **Violence:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_pol_violence +] ?]
+[? if polish_politics_rules : **Public violence:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_pol_violence +] ?]
 
 [? if polish_politics_rules : **Pressure towards a coup:** {!<i class="pl-gauge pl-red"></i>!}[+ pl_pol_pressure +] ?]
 
@@ -305,6 +259,34 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs.
 
+@government
+
+# Z — 1.61 (decision 6 of 5 XII 2026): the panel of the government moved from the Party tab to the State tab (out/html/game.js,
+# TOPBAR_TABS). The values come from polish_opening_state, which the month page and the status scene call.
+= Government
+
+**Head of state:** [+ head_of_state_display +]
+
+**Prime minister:** [+ prime_minister_display +]
+
+[? if pl_cabinet_support_display : **Cabinet support:** [+ pl_cabinet_support_display +]. ?]
+
+[? if pl_cabinet_crisis_display : [+ pl_cabinet_crisis_display +] ?]
+
+[? if pl_agreement_tension_display : **Agreement tension:** [+ pl_agreement_tension_display +]. ?]
+
+[? if pl_agreement_notices : [+ pl_agreement_notices +] ?]
+
+[? if polish_presidential_in_progress : The December 1922 presidential succession is in progress. ?]
+
+[? if sejm_first_election_completed : **Marshal of the Sejm:** [+ pl_speaker_display +] ?]
+
+[? if sejm_first_election_completed : **Senate:** [+ pl_senate_display +] ?]
+
+[? if pl_chapter_ended and not pl_chapter_ended_coup : The first chapter has ended with the certified result of the next lawful Sejm election. The chapter report describes the final state. ?]
+
+[? if pl_chapter_ended_coup : The first chapter has ended with the coup. The chapter report describes the final state. ?]
+
 @paramilitaries
 on-arrival: {!
 if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {
@@ -326,13 +308,10 @@ if (Q.sa_strength) {
 
 # One fact per line with a bold label, under a heading for each force (Z — 0.55). A heading whose condition is false
 # stays empty and is hidden by the stylesheet.
-= [? if polish_security_rules : Police ?]
+# Z — 1.61 (decision 10A of 5 XII 2026): the panel of the police left the tab; its values had no effect of their own in the game.
+= [? if polish_security_rules : The army ?]
 
 [? if polish_security_rules and pl_def_crisis : **[+ pl_def_crisis +]** ?]
-
-[? if polish_security_rules : [+ pl_def_police_words +] ?]
-
-= [? if polish_security_rules : The army ?]
 
 [? if polish_security_rules : [+ pl_def_army +] ?]
 
@@ -425,7 +404,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 [? if pl_bbwr : {!<tr><th>!} [+ pl_camp_name +] {!</th><td>!} [+ workers_bbwr_display +] {!</td><td>!} [+ new_middle_bbwr_display +] {!</td><td>!} [+ old_middle_bbwr_display +] {!</td><td>!} [+ rural_bbwr_display +] {!</td><td>!} [+ bourgeois_landowners_bbwr_display +] {!</td><td>!} [+ unemployed_bbwr_display +] {!</td><td>!} [+ national_minorities_bbwr_display +] {!</td></tr>!} ?]
 {!</tbody></table>!}
 
-[? if not polish_politics_rules : **Support for the Republic:** [+ pro_republic_disp +]% ?][? if polish_politics_rules : **Attachment to democracy:** [+ pl_democracy_disp +] of 100 ?]
+[? if not polish_politics_rules : **Support for the Republic:** [+ pro_republic_disp +]% ?][? if polish_politics_rules : **Support for democracy:** [+ pl_democracy_disp +] of 100 ?]
 
 @economy
 on-arrival: {!

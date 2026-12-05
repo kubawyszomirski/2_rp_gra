@@ -4618,7 +4618,8 @@
   // screen. In the test campaigns: restless about VIII 1924, seething about VI 1925, ready about XII 1925, the coup about III 1926.
   const ARMY_MOOD_FROM = Object.freeze([25, 40, 55]);
   // Z — 1.24 (the user's note of 22 XI 2026): "agitated" (wzburzone) instead of "seething" (wrze).
-  const ARMY_MOOD_WORDS = Object.freeze([['calm', 'spokojne'], ['restless', 'niespokojne'], ['agitated', 'wzburzone'], ['ready for a coup', 'gotowe do zamachu']]);
+  // Z — 1.61 (decision 4A of 5 XII 2026): the Overview says „Nastroje w wojsku”, so the last word agrees with the moods.
+  const ARMY_MOOD_WORDS = Object.freeze([['calm', 'spokojne'], ['restless', 'niespokojne'], ['agitated', 'wzburzone'], ['rebellious', 'buntownicze']]);
   function armyMoodLevel(S) {
     const C = S.coup;
     if (!C) return 0;

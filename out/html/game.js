@@ -893,8 +893,9 @@
   // column of the Overview, a block of the drawer. The page draws the hemicycle of the Sejm and the bars of the 0-100
   // scales, and keeps a short line at the top of the window once the bar has scrolled away.
   // The State tab shows only the first block of status.politics, the indicators: the Sejm is the hemicycle of the
-  // Overview (the user's note: "górna część polityki ze wskaźnikami").
-  var TOPBAR_TABS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.economy', 'status.paramilitaries'],
+  // Overview (the user's note: "górna część polityki ze wskaźnikami"). Z — 1.61 (decision 6 of 5 XII 2026): the government
+  // follows the indicators; it was a panel of the Party tab.
+  var TOPBAR_TABS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.government', 'status.economy', 'status.paramilitaries'],
     polls: ['status.polls']};
   var TAB_IDS = {overview: 'overview_tab', party: 'main_tab', state: 'state_tab', polls: 'poll_tab'};
   // A heading and what follows it, up to the next heading, become one block; a block with nothing visible is left out.

@@ -202,6 +202,8 @@ test('campaign choice, consequences, event processing and February preserve gove
   assert.equal(Q.chancellor, 'Antoni Ponikowski');
   assert.equal(Q.n_elections, 0);
   engine.goToScene('status');
+  // Z — 1.61 (decision 6): the government is shown on the State tab.
+  engine.goToScene('status.government');
   assert.match(content(engine), /Antoni Ponikowski/);
   engine.goToScene('status.politics');
   assert.match(content(engine), /444 MPs/);
@@ -439,6 +441,8 @@ test('an inherited cabinet event keeps its other effects, but its cabinet assign
   assert.equal(Q.next_election_time, PolishInstitutions.nextElection(Q.S).time);
   assert.equal(Q.education_minister_party, 'opening_expert_cabinet');
   assert.equal(Q.opening_sejm_active, 1);
+  // Z — 1.61 (decision 6): the government is shown on the State tab.
+  engine.goToScene('status.government');
   assert.match(content(engine), /Antoni Ponikowski — predominantly expert cabinet/);
   assert.doesNotMatch(content(engine), /Papen|temporary government framework/);
   // The legacy German president no longer describes the Polish head of state (leak 5 of 20.2).

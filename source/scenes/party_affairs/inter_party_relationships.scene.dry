@@ -1,6 +1,6 @@
 title: Talks with Other Parties
 new-page: true
-view-if: {! return !!Q.S && PolishGovernment.outreachAvailable(Q) !}
+view-if: {! return !!Q.S && (PolishGovernment.outreachAvailable(Q) || (!!Q.polish_party_rules && PolishParty.agendaAvailable(Q) && PolishParty.agendaWorkStatus(Q, 'kpp').available)) !}
 tags: party_affairs
 is-card: true
 on-arrival: {!
@@ -14,6 +14,11 @@ for (var id of PolishGovernment.PARTNERS) {
     Q['pl_out_' + id + '_gain'] = PolishGovernment.relation(Q.S, id) >= 70 ? 2 : 4;
 }
 Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
+// Z — 1.61 (decision 11A of 5 XII 2026): the cooperation with the communists came here from the card Party Work, in place of the talks with the KPP.
+if (Q.polish_party_rules) {
+    Q.pl_pa_work_kpp_why = PolishParty.agendaWorkStatus(Q, 'kpp').reason;
+    Q.pl_pa_kpp_capped = Q.S.actors.relations.kpp >= 75 ? 1 : 0;
+}
 !}
 
 = Talks with other parties
@@ -27,7 +32,7 @@ PPS has no majority of its own: talks improve our relation with one party, less 
 - @zln
 - @jewish_rep
 - @other_minorities_rep
-- @kpp
+- @kpp_work
 - @kpp_contact
 - @easy_discard
 
@@ -108,21 +113,21 @@ PolishGovernment.outreach(Q, 'other_minorities_rep');
 
 PPS meets the other national-minority deputies of the minority bloc.
 
-@kpp
-title: Talk to the KPP
-subtitle: Cost: 0 resources. Relation now [+ pl_out_kpp_relation +]; it improves (+[+ pl_out_kpp_gain +]).
-view-if: {! return !!Q.S && Q.S.actors.kpp_channel.contact_open !}
-choose-if: {! return PolishGovernment.outreachStatus(Q, 'kpp').available !}
-unavailable-subtitle: [+ pl_out_kpp_reason +]
+@kpp_work
+title: Cooperation with the communists
+subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly, so only joint strikes can improve them; the party still gets used to working with the communists, and the Centre of the party is displeased.?] Builds radicalism.
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.agendaAvailable(Q) !}
+choose-if: {! return PolishParty.agendaWorkStatus(Q, 'kpp').available !}
+unavailable-subtitle: [+ pl_pa_work_kpp_why +]
 on-arrival: {!
-PolishGovernment.outreach(Q, 'kpp');
+PolishParty.agendaWork(Q, 'kpp');
 !}
 
-PPS uses the open channel for a working contact with the communists.
+[+ pl_party_result +]
 
 @kpp_contact
 title: Open a contact with the KPP
-subtitle: Cost: 0 resources. Needs relation 10 with the KPP; talks with it become possible from next month.
+subtitle: Cost: 0 resources. With an open contact the communists can cooperate fully in our strikes, and our relations with the KPP improve a little.
 view-if: {! return !!Q.S && !Q.S.actors.kpp_channel.contact_open !}
 choose-if: {! return PolishGovernment.kppContactStatus(Q).available !}
 unavailable-subtitle: [+ pl_out_kpp_contact_reason +]

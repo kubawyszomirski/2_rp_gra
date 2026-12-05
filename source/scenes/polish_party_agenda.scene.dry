@@ -11,7 +11,8 @@ on-arrival: {!
 // of 8 X 2026): the TUR courses have their own card, polish_party_tur. Z — 0.92: the cooperative is founded on the card
 // Organisations of PPS at once. Z — 1.19 (decisions 1A, 2B, 3A and 4A of 22 XI 2026): six kinds of work, each building a
 // characteristic of the party; the extraordinary collection and the steps of the agreement with the KPP left the card, and
-// the dues bring money every month.
+// the dues bring money every month. Z — 1.61 (decision 11A of 5 XII 2026): four kinds of work — the factory rallies joined the work in the
+// unions, and the cooperation with the communists moved to the card Talks with Other Parties.
 PolishParty.agendaView(Q);
 // Stage 7: the assessment of the forces of the state was a standing action of this agenda; Z — 1.08 (decision 7A) removed it.
 !}
@@ -28,13 +29,11 @@ TUR: [+ pl_party_tur +].
 - @organize_rural
 - @organize_minorities
 - @organize_councils
-- @organize_rallies
-- @kpp_work
 - @easy_discard
 
 @organize_unions
-title: Work in the unions
-subtitle: Cost: 0 resources. The activists strengthen all three unions at once. Builds unionism.
+title: Work in the factories and the unions
+subtitle: Cost: 0 resources. The activists strengthen all three unions, and the workers in the factories listen to PPS and are more ready to strike. Builds unionism.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'unions').available !}
 unavailable-subtitle: [+ pl_pa_work_unions_why +]
 on-arrival: {!
@@ -69,26 +68,6 @@ choose-if: {! return PolishParty.agendaWorkStatus(Q, 'councils').available !}
 unavailable-subtitle: [+ pl_pa_work_councils_why +]
 on-arrival: {!
 PolishParty.agendaWork(Q, 'councils');
-!}
-go-to: result
-
-@organize_rallies
-title: Rallies in the factories
-subtitle: Cost: 0 resources. The speakers of the party address the workers, who become more ready to strike. Builds unionism.
-choose-if: {! return PolishParty.agendaWorkStatus(Q, 'rallies').available !}
-unavailable-subtitle: [+ pl_pa_work_rallies_why +]
-on-arrival: {!
-PolishParty.agendaWork(Q, 'rallies');
-!}
-go-to: result
-
-@kpp_work
-title: Cooperation with the communists
-subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Improves our relations with the KPP, which are [+ kpp_relation : relationships +] today, but displeases the Centre of the party. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly: this work no longer improves them, only joint strikes can, and it still displeases the Centre of the party.?] Builds radicalism.
-choose-if: {! return PolishParty.agendaWorkStatus(Q, 'kpp').available !}
-unavailable-subtitle: [+ pl_pa_work_kpp_why +]
-on-arrival: {!
-PolishParty.agendaWork(Q, 'kpp');
 !}
 go-to: result
 

@@ -83,11 +83,11 @@ Test „Ta sama rozgrywka w obu językach” gra każdą z 13 strategii do końc
 | pressure towards a coup | presja na zamach |
 | army groups | zgrupowania wojska |
 | police; command; lawful compliance | policja; dowodzenie; praworządność |
-| democracy (attachment to democracy) | demokracja (przywiązanie do demokracji) |
+| democracy (support for democracy) | poparcie dla demokracji (Z — 1.61) |
 | authority of the Sejm | autorytet Sejmu |
-| grievance | niezadowolenie |
+| grievance (public discontent) | niezadowolenie; na pasku: publiczne niezadowolenie (Z — 1.61) |
 | radicalisation | radykalizacja |
-| violence | przemoc |
+| violence (public violence) | przemoc; na pasku: publiczna przemoc (Z — 1.61) |
 | factions; strength; dissent; cohesion | frakcje; siła; sprzeciw; spójność |
 | party money, dues, membership, apparatus | kasa partii, składki, członkostwo, aparat |
 | press, reach, credibility | prasa, zasięg, wiarygodność |

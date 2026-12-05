@@ -102,6 +102,8 @@
     polish_event_niewiadomski_cult: Object.freeze({definition_id: 'society.niewiadomski_cult', category: 6, keyed_by: 'politics'}),
     // Z — 1.05 (decision 1A of the event audit): Piłsudski leaves in July 1923 — background (category 6), once.
     polish_event_pils_departure: Object.freeze({definition_id: 'politics.pils_departure', category: 6}),
+    // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
+    polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.10 (decision 4A of 8 XI 2026): the rise of the army's mood to "seething" and to "ready for a coup", one instance per rise.
     polish_event_army_mood: Object.freeze({definition_id: 'coup.army_mood', category: 6, keyed_by: 'politics'}),
     // Z — 1.35 (decision D5): the warning of a coup, once, when the pressure first reaches 50.

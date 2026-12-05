@@ -363,9 +363,12 @@ test('Status and Library show the prime minister, support and the nine portfolio
   engine.goToScene('status');
   const status = content(engine);
   assert.match(status, /PPS position:["\]}, ]+In the cabinet: Labour/);
-  assert.match(status, /Julian Nowak \(non-party\) — PPS and PSL Wyzwolenie/);
-  assert.match(status, /MPs declared for the cabinet \(minority\)/);
-  assert.doesNotMatch(status, /Coalition dissent|Government formation pending/);
+  // Z — 1.61 (decision 6): the government is shown on the State tab.
+  engine.goToScene('status.government');
+  const government = content(engine);
+  assert.match(government, /Julian Nowak \(non-party\) — PPS and PSL Wyzwolenie/);
+  assert.match(government, /MPs declared for the cabinet \(minority\)/);
+  assert.doesNotMatch(status + government, /Coalition dissent|Government formation pending/);
   engine.goToScene('backSpecialScene');
   engine.goToScene('library');
   choose(engine, 'library.curr_gov');

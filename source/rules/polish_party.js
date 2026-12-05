@@ -960,19 +960,22 @@
   // the old gain; the work in the villages, among the minorities, in the town councils and the factory rallies reach their groups
   // of voters; the cooperation with the communists improves the relation with the KPP and angers the Centre (Z — 1.37: no longer a
   // way to the cabinets with the KPP, which chapter I does not form). The sizes of the gains are devices of the game.
+  // Z — 1.61 (decision 11A of 5 XII 2026): four kinds of work on the card Party Work — the work in the factories and the unions took in the
+  // factory rallies — and the cooperation with the communists moved to the card Talks with Other Parties, which calls the kind 'kpp'.
   const AGENDA_WORK = Object.freeze({
     unions: Object.freeze({unionism: 1.5}),
     rural: Object.freeze({worker_peasant: 1.5}),
     minorities: Object.freeze({federalism: 1.5}),
     councils: Object.freeze({reformism: 1, parliamentarism: 1}),
-    rallies: Object.freeze({strike_action: 1.5}),
     kpp: Object.freeze({radicalism: 2}),
   });
   const AGENDA_KINDS = Object.freeze(Object.keys(AGENDA_WORK));
   // Z — 1.37 (decisions D2A and D3A of 25 XI 2026): the work raises the relation up to 75 (very friendly), as the campaigns since 1.33;
   // above it only joint action counts (the strikes with the communists). While the relation is friendly (65 or more), the Left of PPS
   // is a little calmer every month — the mirror of the cost in the Centre, a device of the game.
-  const KPP_WORK = Object.freeze({relation: 5, centrum_dissent: 3, ceiling: 75});
+  // Z — 1.61 (decision 11A): the work also makes each current of PPS accept the cooperation a little more (+5, up to 100), which the common
+  // line on the card Unity and Leadership did before (+15 every six months).
+  const KPP_WORK = Object.freeze({relation: 5, centrum_dissent: 3, ceiling: 75, acceptance: 5});
   const KPP_CALM = Object.freeze({relation: 65, lewica_dissent: 1});
   const RALLY_READINESS = 5;
   // Z — 1.30 (decision 4A of 24 XI 2026): the tangible effects of three works of the agenda.
@@ -989,22 +992,20 @@
   }
 
   const AGENDA_RESULTS = Object.freeze({
-    unions: ['The activists work in all three unions: the workers of industry, the railwaymen and the farm workers join them more readily.',
-      'Działacze pracują we wszystkich trzech związkach: robotnicy przemysłu, kolejarze i robotnicy rolni chętniej do nich wstępują.'],
+    unions: ['The activists work in the factories and in all three unions: the workers join the unions more readily, listen to PPS and are more ready to fight.',
+      'Działacze pracują w fabrykach i we wszystkich trzech związkach: robotnicy chętniej wstępują do związków, słuchają PPS i są bardziej gotowi do walki.'],
     rural: ['The activists go to the villages: the peasants listen to PPS more readily, and the union of the farm workers grows.',
       'Działacze jeżdżą na wieś: chłopi chętniej słuchają PPS i trochę przychylniej na nią patrzą, a związek robotników rolnych rośnie.'],
     minorities: ['The activists reach the voters of the national minorities, who listen to PPS more readily.',
       'Działacze docierają do wyborców mniejszości narodowych, którzy chętniej słuchają PPS; stosunki z klubami mniejszości się poprawiają (+2).'],
     councils: ['The councillors of PPS deal with the everyday matters of the towns, and the workers and the intelligentsia notice it.',
       'Radni PPS zajmują się codziennymi sprawami miast, co zauważają robotnicy i inteligencja; w wielkich miastach PPS trochę zyskuje.'],
-    rallies: ['The speakers of the party address the workers in the factories: the workers listen to PPS and are more ready to fight.',
-      'Mówcy partii przemawiają do robotników w fabrykach: robotnicy słuchają PPS i są bardziej gotowi do walki.'],
-    kpp: ['PPS seeks an understanding with the communists on workers’ matters: our relations with the KPP improve, and the Centre of the party is displeased.',
-      'PPS szuka porozumienia z komunistami w sprawach robotniczych: nasze stosunki z KPP się poprawiają, a Centrum partii jest niezadowolone.'],
+    kpp: ['PPS seeks an understanding with the communists on workers’ matters: our relations with the KPP improve, and the party gets used to the cooperation, but the Centre of the party is displeased.',
+      'PPS szuka porozumienia z komunistami w sprawach robotniczych: nasze stosunki z KPP się poprawiają, a partia oswaja się ze współpracą, choć Centrum partii jest niezadowolone.'],
   });
 
-  const KPP_CAPPED_RESULT = Object.freeze(['PPS works with the communists on workers’ matters, but our relations with the KPP are already as good as this work can make them; the Centre of the party is displeased.',
-    'PPS współpracuje z komunistami w sprawach robotniczych, ale stosunki z KPP są już tak dobre, jak może je uczynić ta praca; Centrum partii jest niezadowolone.']);
+  const KPP_CAPPED_RESULT = Object.freeze(['PPS works with the communists on workers’ matters; our relations with the KPP are already as good as this work can make them, but the party gets used to the cooperation, and the Centre of the party is displeased.',
+    'PPS współpracuje z komunistami w sprawach robotniczych; stosunki z KPP są już tak dobre, jak może je uczynić ta praca, ale partia oswaja się ze współpracą, a Centrum partii jest niezadowolone.']);
 
   function agendaWork(Q, kind) {
     syncMirrors(Q);
@@ -1015,6 +1016,10 @@
     rules.commitMainAction(Q, 'party.agenda.' + kind, {});
     if (kind === 'unions') {
       for (const id of BRANCHES) expandBranch(S, id, 1);
+      // Z — 1.61 (decision 11A): the factory rallies are part of this work — the workers listen to PPS and are more ready to strike.
+      electorate.addBaseReach(S, cell => cell.class_id === 'workers', classGain(S, 'workers', 1.5));
+      const branch = S.unions.industry;
+      branch.readiness = clip(branch.readiness + RALLY_READINESS * rules.profileFactor(S, 'strike_action'), 0, 100);
     } else if (kind === 'rural') {
       electorate.addBaseReach(S, cell => cell.class_id === 'rural', classGain(S, 'rural', 2));
       expandBranch(S, 'farm_labour', 1);
@@ -1029,14 +1034,12 @@
       for (const c of ['workers', 'new_middle']) electorate.addBaseReach(S, cell => cell.class_id === c, classGain(S, c, 1));
       // Z — 1.30 (decision 4A): the work in the town councils wins a little support in the large cities at once.
       impulse(Q, cell => cell.settlement === 'major_city', AGENDA_IMPULSE.councils);
-    } else if (kind === 'rallies') {
-      electorate.addBaseReach(S, cell => cell.class_id === 'workers', classGain(S, 'workers', 1.5));
-      const branch = S.unions.industry;
-      branch.readiness = clip(branch.readiness + RALLY_READINESS * rules.profileFactor(S, 'strike_action'), 0, 100);
     } else {
       const gain = Math.max(0, Math.min(KPP_WORK.relation, KPP_WORK.ceiling - S.actors.relations.kpp));
       if (gain > 0) government.changeRelation(Q, 'kpp', gain, 'party.agenda.kpp');
       else kppCapped = true;
+      const acceptance = S.actors.communist_cooperation.pps_internal_acceptance;
+      for (const id of FACTIONS) acceptance[id] = Math.min(100, acceptance[id] + KPP_WORK.acceptance);
       government.factionReaction(Q, 'centrum', {dissent: KPP_WORK.centrum_dissent},
         {id: 'line_contrary:agenda.kpp:t' + t, kind: 'line_contrary', reverse: null});
     }
@@ -1761,6 +1764,78 @@
     for (const step of ['trial', 'rules', 'agreement']) Q['pl_kpp_' + step + '_why'] = kppStepStatus(Q, step).reason;
     Q.pl_kpp_relation = fmt(Q.S.actors.relations.kpp);
     Q.pl_kpp_acceptance = fmt(internalAcceptance(Q.S));
+  }
+
+  // ---- Z — 1.61 (the user's decision of 5 XII 2026): the card „List otwarty KPP” -----------------------------------------------------------
+  // Twice in chapter I the communists send PPS an open letter with an offer of joint action: on 12 April 1923 the Central Committee of the
+  // communist party (KPRP until 1925; the game calls it KPP throughout) proposed to the CKW of PPS a joint May Day, which PPS rejected; in
+  // April 1926 the Central Committee of the KPP wrote „Do robotników PPS…” to the workers of PPS, the other workers' parties and the trade
+  // unions (HISTORICAL_SOURCES.md, PL-KPP-LETTERS-1.61). PPS accepts the joint action, agrees only to an action without communist slogans,
+  // or refuses, as it did in 1923. The effects go only through the relation with the KPP, the currents, the acceptance of the cooperation
+  // inside PPS, radicalism and the mobilisation of the right; the numbers are game values (P). In chapter II the card May Day plays this role.
+  const KPP_LETTERS = Object.freeze([Object.freeze({id: 'letter_1923', at: T(1923, 4)}), Object.freeze({id: 'letter_1926', at: T(1926, 4)})]);
+  const KPP_LETTER_EFFECTS = Object.freeze({
+    joint: Object.freeze({kpp: 6, factions: [{faction: 'lewica', dissent: -4}, {faction: 'centrum', dissent: 4}, {faction: 'pilsudczycy', dissent: 3}],
+      acceptance: 5, radicalism: 2, right: 5}),
+    own_terms: Object.freeze({kpp: 2, factions: [{faction: 'lewica', dissent: -1}, {faction: 'centrum', dissent: 1}], acceptance: 0, radicalism: 1, right: 0}),
+    refuse: Object.freeze({kpp: -3, factions: [{faction: 'centrum', dissent: -2}, {faction: 'lewica', dissent: 2}], acceptance: 0, radicalism: 0, right: 0}),
+  });
+  // A joint action while the communists are the main opponent of our line angers the Centre more (as a step with the KPP since 1.07).
+  const KPP_LETTER_LINE_CONTRARY = 3;
+  function kppLetterCurrent(Q) {
+    const S = Q && Q.S;
+    if (!partyReady(Q) || !S.politics || !S.actors.communist_cooperation || rules.chapterNumber(S) !== 1 || S.chapter.status !== 'active') return null;
+    const done = S.actors.communist_cooperation.letters || {};
+    return KPP_LETTERS.find(letter => letter.at === Q.time && !done[letter.id]) || null;
+  }
+  // Due in April 1923 and in April 1926; the queue keys each letter apart (S.politics.due), so both can come in one game.
+  function kppLetterDue(Q) {
+    const letter = kppLetterCurrent(Q);
+    if (!letter) return false;
+    if (!Q.S.politics.due) Q.S.politics.due = {};
+    Q.S.politics.due.polish_event_kpp_letter = letter.id;
+    return true;
+  }
+  function kppLetterView(Q) {
+    const letter = kppLetterCurrent(Q);
+    Q.pl_kl_intro = !letter ? '' : letter.id === 'letter_1923' ?
+      L('The Central Committee of the communist party has sent the Central Executive Committee of PPS an open letter proposing a joint celebration of May Day. The letter is open, so the answer of PPS will be public.',
+        'Komitet Centralny partii komunistycznej wysłał do Centralnego Komitetu Wykonawczego PPS list otwarty z propozycją wspólnych obchodów 1 Maja. List jest otwarty, więc odpowiedź PPS będzie publiczna.') :
+      L('The Central Committee of the KPP has written an open letter to the workers of PPS, to the other workers’ parties and to the trade unions, calling for joint workers’ action. The letter is open, so the answer of PPS will be public.',
+        'Komitet Centralny KPP wystosował list otwarty do robotników PPS, do innych partii robotniczych i do związków zawodowych, wzywając do wspólnej akcji robotniczej. List jest otwarty, więc odpowiedź PPS będzie publiczna.');
+  }
+  function kppLetterChoose(Q, choice) {
+    const letter = kppLetterCurrent(Q), effects = KPP_LETTER_EFFECTS[choice];
+    if (!letter || !effects) throw new Error('kppLetterChoose: ' + choice);
+    syncMirrors(Q);
+    const S = Q.S, cc = S.actors.communist_cooperation, cause = 'kpp_letter:' + letter.id + ':' + choice;
+    if (!cc.letters) cc.letters = {};
+    cc.letters[letter.id] = {t: Q.time, choice: choice};
+    government.changeRelation(Q, 'kpp', effects.kpp, cause);
+    government.factionReactions(Q, effects.factions.map(r => Object.assign({}, r)), {id: cause, kind: 'kpp_letter', reverse: null});
+    const contrary = choice === 'joint' && strategyOf(S).main_opponent === 'communists';
+    if (contrary) government.factionReaction(Q, 'centrum', {dissent: KPP_LETTER_LINE_CONTRARY}, {id: 'line_contrary:' + cause, kind: 'line_contrary', reverse: null});
+    if (effects.acceptance) {
+      const acceptance = cc.pps_internal_acceptance;
+      for (const id of FACTIONS) acceptance[id] = Math.min(100, acceptance[id] + effects.acceptance);
+    }
+    if (effects.radicalism) rules.seedProfile(Q, 'radicalism', effects.radicalism, cause);
+    const politics = globalThis.PolishPolitics;
+    if (effects.right && politics && politics.rightMobilise) politics.rightMobilise(Q, effects.right, cause);
+    S.history.actions.push({t: Q.time, action_id: 'event.kpp_letter.' + choice, cost_t: 0});
+    writeMirrors(Q);
+    const text = choice === 'joint' ?
+      L('PPS accepts the proposal of the communists, and the workers of both parties act together. The Left of PPS is pleased, but the Centre and the Piłsudczycy protest' +
+        (contrary ? ', the Centre all the more as the communists are the main opponent of our line' : '') + ', and the right accuses us of a common front with the Bolsheviks.',
+        'PPS przyjmuje propozycję komunistów i robotnicy obu partii występują razem. Lewica PPS jest zadowolona, ale Centrum i piłsudczycy protestują' +
+        (contrary ? ', Centrum tym bardziej, że komuniści są głównym przeciwnikiem naszej linii' : '') + ', a prawica oskarża nas o wspólny front z bolszewikami.') :
+      choice === 'own_terms' ?
+      L('PPS answers that it will take part in a joint action only under its own slogans, without the communist ones. The communists take it coolly, but our relations with the KPP improve a little.',
+        'PPS odpowiada, że weźmie udział we wspólnej akcji tylko pod własnymi hasłami, bez haseł komunistycznych. Komuniści przyjmują to chłodno, ale stosunki z KPP trochę się poprawiają.') :
+      L('PPS rejects the letter and takes up no joint action with the communists. The Centre is pleased, and the Left of PPS is disappointed.',
+        'PPS odrzuca list i nie podejmuje wspólnej akcji z komunistami. Centrum jest zadowolone, a Lewica PPS rozczarowana.');
+    Q.pl_kl_result = text;
+    return text;
   }
 
   // ---- Campaigns and the Media card (5.3, 10.6, 13.2; card 5.3) ---------------------------------------
@@ -2705,17 +2780,29 @@
     return '<span class="pl-axis-rule"><span class="pl-axis-mid"></span><span class="pl-axis-mark" style="left:' + at(-threshold) + '%"></span>' +
       '<span class="pl-axis-mark" style="left:' + at(threshold) + '%"></span><span class="pl-axis-dot" style="left:' + at(position) + '%"></span></span>';
   }
+  // Z — 1.61 (decision 9A of 5 XII 2026): the Party tab says in one sentence what each end of a scale gives; what builds the ends and
+  // the longer descriptions stay in the Library.
+  const SCALE_SENTENCES = Object.freeze({
+    method: ['Radicalism strengthens the campaigns among the workers and the unemployed and brings the KPP closer, and reformism lowers the cost of the dearer decisions of the ministries and softens the objections of the partners.',
+      'Radykalizm wzmacnia kampanie wśród robotników i bezrobotnych i zbliża KPP, a reformizm obniża koszt droższych decyzji resortów i łagodzi sprzeciw partnerów.'],
+    power: ['Parliamentarism helps our bills pass, and militarism strengthens the Milicja in a fight during a coup.',
+      'Parlamentaryzm ułatwia przyjęcie naszych ustaw, a militaryzm wzmacnia Milicję w walce w czasie zamachu.'],
+    nations: ['Nationalism strengthens the Piłsudczycy and brings NPR, the Christian Democrats and the Polish petty bourgeoisie closer, and multinationality brings the national minorities and their clubs closer.',
+      'Nacjonalizm wzmacnia piłsudczyków i zbliża NPR, chadecję i polskie drobnomieszczaństwo, a wielonarodowość zbliża mniejszości narodowe i ich kluby.'],
+    base: ['The party of the towns draws the intelligentsia and strengthens the campaigns in the towns, and the worker-peasant alliance strengthens the campaigns in the villages and brings PSL “Wyzwolenie” closer.',
+      'Partia miast przyciąga inteligencję i wzmacnia kampanie w miastach, a sojusz robotniczo-włościański wzmacnia kampanie na wsi i zbliża PSL „Wyzwolenie”.'],
+    organisation: ['Etatism wins more voters for the reforms of our ministries, and unionism speeds up the growth of the unions and strengthens the threat of a strike.',
+      'Etatyzm daje reformom naszych resortów więcej wyborców, a uzwiązkowienie przyspiesza wzrost związków i wzmacnia groźbę strajku.'],
+  });
   function profileView(Q) {
     const S = Q.S, own = adoptedProfiles(S);
-    const line = (label, text) => '<span class="pl-profile-line"><span class="pl-profile-label">' + label + '</span> ' + escapeAttr(text) + '</span>';
     const pole = (id, state, side) => '<span class="pl-axis-pole pl-axis-' + side + (state.key === 'adopted' && state.lean === id ? ' pl-axis-on' : '') + '">' + profileName(id) + '</span>';
     Q.pl_profile_html = '<span class="pl-profiles"><span class="pl-profile-count">' + L('Working: ', 'Działają: ') + own.length + L(' of ', ' z ') +
       rules.PROFILE_MAX + '</span>' + rules.PROFILE_SCALES.map(scale => {
         const state = scaleState(S, scale);
         return '<span class="pl-profile pl-axis pl-profile-' + state.key + '"><span class="pl-axis-head">' + pole(scale.left, state, 'left') +
           pole(scale.right, state, 'right') + '</span>' + scaleRule(state.position) + '<span class="pl-profile-state">' + state.word + '</span>' +
-          [scale.left, scale.right].map(id => line(profileName(id) + ':', L(PROFILES[id].gives[0], PROFILES[id].gives[1]) + '. ' +
-            L('Built by: ' + PROFILES[id].builds[0], 'Buduje: ' + PROFILES[id].builds[1]) + '.')).join('') + '</span>';
+          '<span class="pl-profile-line">' + escapeAttr(L(SCALE_SENTENCES[scale.id][0], SCALE_SENTENCES[scale.id][1])) + '</span></span>';
       }).join('') + '</span>';
     // Z — 1.57: the names in the nominative (the accusative of the party of the towns differs).
     Q.pl_top_profile = own.length ? L('Characteristics: ', 'Charakterystyka: ') + own.map(id => profileNameLower(id)).join(', ') : '';
@@ -3382,10 +3469,12 @@
 
   // ---- The unity card (10.5, 10.9; cards 6.3–6.4) ---------------------------------------------------------
 
+  // Z — 1.61 (decision 2A of 5 XII 2026): the card comes only when a faction is discontented (dissent of 30 or more); the common line on
+  // the communists left it, and the acceptance of the cooperation inside PPS grows with the work „Cooperation with the communists”.
   function unityAvailable(Q) {
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
     const f = factionsOf(Q.S);
-    return FACTIONS.some(id => f[id].dissent >= 30) || channelOpen(Q.S);
+    return FACTIONS.some(id => f[id].dissent >= 30);
   }
 
   function unityStatus(Q, option, factionId) {
@@ -3396,11 +3485,6 @@
       const wait = waitReason(Q, 'party.faction_conference.' + factionId);
       if (wait) return no(wait);
       return S.party_orgs.cash + 1e-9 >= 1 ? OK : no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
-    }
-    if (option === 'kpp_line') {
-      if (!channelOpen(S)) return no(L('The channel to the KPP is closed.', 'Kanał kontaktu z KPP jest zamknięty.'));
-      const wait = waitReason(Q, 'party.unity.kpp_line');
-      return wait ? no(wait) : OK;
     }
     if (option === 'postpone') {
       const current = activeCase(S, factionId);
@@ -3433,17 +3517,8 @@
       S.cooldowns['party.faction_conference.' + factionId] = t + 3;
       government.factionReaction(Q, factionId, {dissent: -8}, {id: 'party.faction_conference:' + factionId + ':t' + t, kind: 'concession', reverse: null});
       writeMirrors(Q);
-      return result(Q, L('A concession to ' + FACTION_NAMES[factionId] + ': its dissent −8.',
-        'Ustępstwo wobec ' + FACTION_GEN_PL[factionId] + ': frakcja się uspokaja (−8).'));
-    }
-    if (option === 'kpp_line') {
-      rules.commitMainAction(Q, 'party.unity.kpp_line', {});
-      const acceptance = S.actors.communist_cooperation.pps_internal_acceptance;
-      for (const id of FACTIONS) acceptance[id] = Math.min(100, acceptance[id] + 15);
-      S.cooldowns['party.unity.kpp_line'] = t + 6;
-      writeMirrors(Q);
-      return result(Q, L('PPS agrees on the line of cooperation with the communists: acceptance +15 in each faction (' + fmt(internalAcceptance(S)) + ').',
-        'PPS uzgadnia linię współpracy z komunistami: akceptacja +15 w każdej frakcji (' + fmt(internalAcceptance(S)) + ').'));
+      return result(Q, L('PPS makes a concession to ' + FACTION_NAMES[factionId] + ', and the faction calms down.',
+        'PPS idzie na ustępstwo wobec ' + FACTION_GEN_PL[factionId] + ' i frakcja się uspokaja.'));
     }
     if (option === 'postpone') {
       rules.commitMainAction(Q, 'party.unity.postpone', {faction: factionId});
@@ -3491,24 +3566,28 @@
     return false;
   }
 
+  // Z — 1.61 (decision 2A of 5 XII 2026): two sentences for a discontented faction — how discontented it is and what it demands, then what
+  // threatens — without numbers; the calm factions are not named.
+  const FACTION_AMONG_EN = Object.freeze({centrum: 'In the Centre of PPS', lewica: 'In the Left of PPS', pilsudczycy: 'Among the Piłsudczycy'});
   function unityFactionText(Q, id) {
     const S = Q.S, f = factionsOf(S)[id], current = activeCase(S, id), demand = current ? current.demand : factionDemand(Q, id);
-    let text = '<strong>' + FACTION_NAMES[id] + '</strong>' + L(' is discontented: dissent ' + fmt(f.dissent) + ' of 100 (strength in the party ' +
-      fmt(f.strength) + ').', ': ' + (f.strength >= 40 ? 'silna' : f.strength >= 20 ? 'średnia' : 'słaba') + ' frakcja, ' +
-      (f.dissent >= 60 ? 'bardzo' : f.dissent >= 45 ? 'wyraźnie' : 'trochę') + ' niezadowolona.');
+    const level = f.dissent >= 60 ? L(' there is great discontent', ' panuje wielkie niezadowolenie') :
+      f.dissent >= 45 ? L(' there is clear discontent', ' panuje wyraźne niezadowolenie') : L(' discontent is growing', ' rośnie niezadowolenie');
+    const head = L(FACTION_AMONG_EN[id], FACTION_AMONG_PL[id]) + level;
     if (current && current.status === 'postponed') {
-      text += L(' It has raised its case — ' + describeDemand(Q, demand) + ' — and agreed to wait until ' + rules.monthYear(current.postponed_until) + '.',
-        ' Frakcja postawiła sprawę — ' + describeDemand(Q, demand) + ' — i zgodziła się poczekać do ' + rules.monthYear(current.postponed_until, 'gen') + '.');
-    } else if (current) {
-      text += L(' It has raised its case: ' + describeDemand(Q, demand) + '. While its dissent stays at 60 or more, a split threatens.',
-        ' Frakcja postawiła sprawę: ' + describeDemand(Q, demand) + '. Dopóki jest tak niezadowolona, grozi rozłam.');
-    } else if (demand) {
-      text += L(' It wants: ' + describeDemand(Q, demand) + '. At dissent 60 it raises this as its case, and an unresolved case may end in a split.',
-        ' Frakcja chce: ' + describeDemand(Q, demand) + '. Jeśli jej niezadowolenie jeszcze wzrośnie, postawi to jako swoją sprawę, a nierozwiązana sprawa może skończyć się rozłamem.');
-    } else {
-      text += L(' It has no concrete demand yet.', ' Nie ma jeszcze konkretnego żądania.');
+      return head + L(', and the faction has raised its demand: ' + describeDemand(Q, demand) + '. It has agreed to wait until ' + rules.monthYear(current.postponed_until) + '.',
+        ', a frakcja postawiła swoje żądanie: ' + describeDemand(Q, demand) + '. Zgodziła się poczekać do ' + rules.monthYear(current.postponed_until, 'gen') + '.');
     }
-    return text;
+    if (current) {
+      return head + L(', and the faction has raised its demand: ' + describeDemand(Q, demand) + '. While the discontent lasts, a split threatens.',
+        ', a frakcja postawiła swoje żądanie: ' + describeDemand(Q, demand) + '. Dopóki niezadowolenie trwa, grozi rozłam.');
+    }
+    if (demand) {
+      return head + L(', and the faction demands: ' + describeDemand(Q, demand) + '. If the discontent grows further, the faction will raise its demand, and that may end in a split.',
+        ', a żądanie frakcji to ' + describeDemand(Q, demand) + '. Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
+    }
+    return head + L(', though the faction has no concrete demand yet. A concession can calm it before the discontent grows.',
+      ', choć frakcja nie stawia jeszcze konkretnego żądania. Ustępstwo może ją uspokoić, zanim niezadowolenie urośnie.');
   }
 
   function unityView(Q) {
@@ -3521,14 +3600,7 @@
       }
     }
     const troubled = FACTIONS.filter(id => f[id].dissent >= 30 || activeCase(S, id));
-    const calm = FACTIONS.filter(id => troubled.indexOf(id) < 0);
-    const parts = troubled.map(id => unityFactionText(Q, id));
-    if (calm.length) parts.push(L('Calm (dissent below 30): ', 'Spokojne: ') + calm.map(id => FACTION_NAMES[id]).join(', ') + '.');
-    if (channelOpen(S)) parts.push(L('The channel to the KPP is open: the factions can agree on a common line towards the communists.',
-      'Mamy kontakt z KPP: frakcje mogą uzgodnić wspólną linię wobec komunistów.'));
-    Q.pl_unity_intro = parts.join('<br><br>');
-    Q.pl_unity_kpp_line_why = unityStatus(Q, 'kpp_line').reason;
-    Q.pl_unity_kpp_line_show = channelOpen(S) ? 1 : 0;
+    Q.pl_unity_intro = troubled.map(id => unityFactionText(Q, id)).join('<br><br>');
   }
 
   // ---- Advisers: the change of the team and the actions of 10.4 (cards 6.5–6.6) ------------------------
@@ -4040,8 +4112,9 @@
     if (!Q.S || !Q.S.actors || !Q.S.actors.pps) return '';
     const cap = text => text.charAt(0).toUpperCase() + text.slice(1);
     Q.pl_ckw_tab_html = ckwMembers(Q, ckwState(Q).seats).map(id => {
-      const f = ADVISERS[id].faction, bio = SHORT_BIOS[id] ? ' ' + L(SHORT_BIOS[id][0], SHORT_BIOS[id][1]) : '';
-      return '<span class="pl-ckw-member"><strong>' + ADVISERS[id].name + '</strong> — ' + L(cap(FACTION_NAMES_EN[f]), FACTION_NAMES_PL[f]) + '.' + bio + '</span>';
+      // Z — 1.61 (decision 7 of 5 XII 2026): only the name and the current, without the short biography.
+      const f = ADVISERS[id].faction;
+      return '<span class="pl-ckw-member"><strong>' + ADVISERS[id].name + '</strong> — ' + L(cap(FACTION_NAMES_EN[f]), FACTION_NAMES_PL[f]) + '</span>';
     }).join('');
     return Q.pl_ckw_tab_html;
   }
@@ -4076,7 +4149,7 @@
     rules.seedProfile(Q, 'parliamentarism', 1.5, key);
     writeMirrors(Q);
     return result(Q, L('The trade unions stand by the legal institutions, and attachment to democracy will grow next month.',
-      'Związki stają murem za legalnymi władzami, a w przyszłym miesiącu w kraju wzrośnie przywiązanie do demokracji.'));
+      'Związki stają murem za legalnymi władzami, a w przyszłym miesiącu w kraju wzrośnie poparcie dla demokracji.'));
   }
 
   function advisorView(Q, advisorId) {
@@ -4408,6 +4481,10 @@
     kppAgendaAvailable: kppAgendaAvailable,
     kppStep: kppStep,
     kppView: kppView,
+    kppLetterDue: kppLetterDue,
+    kppLetterView: kppLetterView,
+    kppLetterChoose: kppLetterChoose,
+    KPP_LETTERS: KPP_LETTERS,
     bundJointAction: bundJointAction,
     TOPICS: TOPICS,
     polemicAddressees: polemicAddressees,

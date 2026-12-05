@@ -311,6 +311,8 @@ test('Status and Library show the Marshal, the Senate and the legal date; the Ge
   const Q = engine.state.qualities;
   novemberElection(engine);
   engine.goToScene('status');
+  // Z — 1.61 (decision 6): the government is shown on the State tab.
+  engine.goToScene('status.government');
   assert.match(content(engine), /Senate:["\]}, ]+111 senators, derived once from the Sejm result/);
   engine.goToScene('status.politics');
   assert.match(content(engine), /Next Sejm election:["\]}, ]+1928-02-19/);

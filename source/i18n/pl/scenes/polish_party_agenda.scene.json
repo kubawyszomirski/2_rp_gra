@@ -8,18 +8,14 @@
     "Party money: [+ pl_pa_cash_words +]. The dues bring [+ pl_pa_dues_monthly +] every month.": "Środki partii: [+ pl_pa_cash_words +]. Składki przynoszą co miesiąc [+ pl_pa_dues_monthly +].",
     "TUR: [+ pl_party_tur +].": "Towarzystwo Uniwersytetu Robotniczego: [+ pl_party_tur +].",
     "[? if pl_pa_priorities : Economic priorities of PPS: [+ pl_pa_priorities +]. Each is prepared through its government card, with its own costs. ?]": "[? if pl_pa_priorities : Priorytety gospodarcze PPS: [+ pl_pa_priorities +]. Każdy z nich przygotowuje się przez właściwą kartę rządową, z jej własnymi kosztami. ?]",
-    "title: Work in the unions": "title: Praca w związkach",
-    "subtitle: Cost: 0 resources. The activists strengthen all three unions at once. Builds unionism.": "subtitle: Koszt: 0 jednostek środków. Działacze wzmacniają naraz wszystkie trzy związki. Buduje uzwiązkowienie.",
+    "title: Work in the factories and the unions": "title: Praca w fabrykach i związkach",
+    "subtitle: Cost: 0 resources. The activists strengthen all three unions, and the workers in the factories listen to PPS and are more ready to strike. Builds unionism.": "subtitle: Koszt: 0 jednostek środków. Działacze wzmacniają wszystkie trzy związki, a robotnicy w fabrykach słuchają PPS i są bardziej gotowi do strajku. Buduje uzwiązkowienie.",
     "title: Work in the villages": "title: Praca na wsi",
     "subtitle: Cost: 0 resources. The activists reach the peasants and the farm workers. Builds the worker-peasant alliance.": "subtitle: Koszt: 0 jednostek środków. Działacze docierają do chłopów i robotników rolnych; chłopi od razu trochę przychylniej patrzą na PPS. Buduje sojusz robotniczo-włościański.",
     "title: Work among the minorities": "title: Praca wśród mniejszości",
     "subtitle: Cost: 0 resources. The activists reach the voters of the national minorities. Builds multinationality.": "subtitle: Koszt: 0 jednostek środków. Działacze docierają do wyborców mniejszości narodowych, którzy trochę przychylniej patrzą na PPS, a stosunki z klubami mniejszości się poprawiają (+2). Buduje wielonarodowość.",
     "title: Work in the town councils": "title: Praca w radach miejskich",
     "subtitle: Cost: 0 resources. The councillors of PPS deal with the everyday matters of the towns, which the workers and the intelligentsia notice. Builds reformism and parliamentarism.": "subtitle: Koszt: 0 jednostek środków. Radni PPS zajmują się codziennymi sprawami miast; w wielkich miastach PPS od razu trochę zyskuje. Buduje reformizm i parlamentaryzm.",
-    "title: Rallies in the factories": "title: Wiece w fabrykach",
-    "subtitle: Cost: 0 resources. The speakers of the party address the workers, who become more ready to strike. Builds unionism.": "subtitle: Koszt: 0 jednostek środków. Mówcy partii przemawiają do robotników, którzy stają się bardziej gotowi do strajku. Buduje uzwiązkowienie.",
-    "title: Cooperation with the communists": "title: Współpraca z komunistami",
-    "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Improves our relations with the KPP, which are [+ kpp_relation : relationships +] today, but displeases the Centre of the party. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly: this work no longer improves them, only joint strikes can, and it still displeases the Centre of the party.?] Builds radicalism.": "subtitle: Koszt: 0 jednostek środków. [? if not pl_pa_kpp_capped : Poprawia nasze stosunki z KPP, dziś [+ kpp_relation : relationships +], ale budzi niezadowolenie Centrum PPS. Lepsze stosunki wciągają komunistów do naszych strajków, a przyjazne uspokajają Lewicę partii.?][? if pl_pa_kpp_capped : Stosunki z KPP są już bardzo przyjazne: ta praca ich nie poprawi, mogą to zrobić tylko wspólne strajki, a Centrum PPS nadal jest z niej niezadowolone.?] Buduje radykalizm."
+    "- @root: Continue.": "- @root: Dalej."
   }
 }

@@ -264,7 +264,10 @@ test('Skale w grze 1.57: the Party tab shows five scales with the marks of the t
       'Partia miast — Sojusz robotniczo-włościański', 'Etatyzm — Uzwiązkowienie']);
     assert.ok(scales().every(x => x.key === 'none' && x.dot === '50' && x.state === 'na środku'), 'every marker in the middle');
     assert.match(Q.pl_profile_html, /pl-axis-mark" style="left:25%"><\/span><span class="pl-axis-mark" style="left:75%"/);
-    assert.match(Q.pl_profile_html, /<span class="pl-profile-label">Uzwiązkowienie:<\/span> związki rosną szybciej/);
+    // Z — 1.61 (decision 9A): one sentence for each scale, without the lists of what builds the ends.
+    assert.match(Q.pl_profile_html, /<span class="pl-profile-line">Etatyzm daje reformom naszych resortów więcej wyborców, a uzwiązkowienie przyspiesza wzrost związków i wzmacnia groźbę strajku\.<\/span>/);
+    assert.equal((Q.pl_profile_html.match(/pl-profile-line/g) || []).length, 5, 'one sentence for each of the five scales');
+    assert.doesNotMatch(Q.pl_profile_html, /Buduje:|pl-profile-label/);
     assert.equal(Q.pl_top_profile, '');
     work(Q, 'unionism');
     engine.goToScene('status');

@@ -397,13 +397,17 @@ test('Front z komunistami (poprawka 1, 9.6; 1.19; 1.37): chapter I forms no cabi
 
 // Z — 1.19 (decision 4A): one always available work with the communists replaces the steps of the agreement on the agenda; the
 // trial with the KPP is still agreed in a strike, and its rule keeps an accurate reason.
-test('Agenda bez martwej próby (poprawka 2; 1.19): the agenda has one work with the communists, without a contact; the trial is agreed in a strike', () => {
+// Z — 1.61 (decision 11A of 5 XII 2026): the work with the communists is on the card Talks with Other Parties.
+test('Agenda bez martwej próby (poprawka 2; 1.19; 1.61): one work with the communists, without a contact, on the card of the talks; the trial is agreed in a strike', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   engine.goToScene('polish_party_agenda');
+  const agenda = (engine.getCurrentChoices() || []).map(c => c.id);
+  engine.goToScene('inter_party_relationships');
   const ids = (engine.getCurrentChoices() || []).map(c => c.id);
-  assert.ok(ids.includes('polish_party_agenda.kpp_work'), 'the work with the communists is on the agenda without a contact');
-  for (const id of ['kpp_trial', 'kpp_rules', 'kpp_agreement']) assert.ok(!ids.includes('polish_party_agenda.' + id), id);
+  assert.ok(ids.includes('inter_party_relationships.kpp_work'), 'the work with the communists is on the card of the talks without a contact');
+  assert.ok(!agenda.includes('polish_party_agenda.kpp_work'), 'no longer on the agenda');
+  for (const id of ['kpp_trial', 'kpp_rules', 'kpp_agreement']) assert.ok(!agenda.includes('polish_party_agenda.' + id) && !ids.includes('inter_party_relationships.' + id), id);
   PolishGovernment.kppContact(Q);
   free(Q); Q.time += 1;
   PolishGovernment.changeRelation(Q, 'kpp', 30 - Q.S.actors.relations.kpp, 'fixture');

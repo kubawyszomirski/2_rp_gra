@@ -50,10 +50,10 @@ for (const lang of ['en', 'pl']) {
     const main = expected.status, politics = expected['status.politics'];
     if (lang === 'pl') {
       assert.match(main, /\nWpływy ze składek co miesiąc: 0,3\s*\nSkładki: 2 z 4\s*\nCzłonkostwo: 100 ?\n/); // Z — 1.18: no apparatus; 1.19: the monthly dues; 1.29: no unit R and no „(indeks)”
-      assert.match(politics, /\nDemokracja: [1-9][\d,]*\u00a0na\u00a0100 ?\n/);
+      assert.match(politics, /\nPoparcie dla demokracji: [1-9][\d,]*\u00a0na\u00a0100 ?\n/); // Z — 1.61 (decision 4A)
     } else {
       assert.match(main, /\nDues income each month: 0\.3\u00a0R\s*\nDues: 2 of 4\s*\nMembership \(index\): 100 ?\n/); // Z — 1.18: no apparatus; 1.19: the monthly dues
-      assert.match(politics, /\nDemocracy: [1-9][\d.]*\u00a0of\u00a0100 ?\n/);
+      assert.match(politics, /\nSupport for democracy: [1-9][\d.]*\u00a0of\u00a0100 ?\n/);
     }
     assert.deepEqual(errors, []);
   });
@@ -62,18 +62,22 @@ for (const lang of ['en', 'pl']) {
 test('Pasek boczny: pogrubione etykiety, rozbite wiersze i liczby bez zbędnych miejsc po przecinku (pl)', () => {
   const errors = dendry.watchEngineErrors();
   const engine = dendry.startGame(1922, 'pl');
-  const main = display(engine, 'status'), politics = display(engine, 'status.politics');
+  const main = display(engine, 'status'), politics = display(engine, 'status.politics'), government = display(engine, 'status.government');
   const mainText = flat(main).replace(/<[^>]*>/g, ''), politicsText = flat(politics).replace(/<[^>]*>/g, '');
-  // Z — 0.76: the tab "Partia" has no date heading. Z — 1.31: its first heading is the goals of the chapter, then PPS.
-  assert.match(mainText, /^\s*Cele rozdziału ?\nWładza: tolerujemy rząd ?\nReformy: jeszcze żadnych ?\nRepublika: spokojnie ?\nCharakter partii: jeszcze żaden ?\nPPS ?\n/);
+  // Z — 0.76: the tab "Partia" has no date heading. Z — 1.61 (decision 5): the goals of the chapter left the tab, so PPS comes first.
+  assert.match(mainText, /^\s*PPS ?\n/);
+  assert.doesNotMatch(mainText, /Cele rozdziału|Władza:|Republika:/);
   assert.match(mainText, /\nWiarygodność: przeciętna ?\n/, 'Z — 1.31: the credibility of PPS in a word');
   assert.doesNotMatch(mainText, /Styczeń 1922/);
   for (const label of ['Środki partii:', 'Wpływy ze składek co miesiąc:', 'Składki:', 'Członkostwo:',
-    'Sprzeciw w partii:', 'Jedność partii:', 'Władza:', 'Reformy:', 'Republika:', 'Charakter partii:', 'Wiarygodność:', 'Pozycja PPS:', 'Prasa:', 'Towarzystwo Uniwersytetu Robotniczego:', 'Spółdzielnia spożywców:', 'Przemysł:', 'Kolej:',
-    'Robotnicy rolni:', 'Głowa państwa:', 'Premier:', 'Zorganizowani członkowie:', 'Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) {
+    'Sprzeciw w partii:', 'Jedność partii:', 'Wiarygodność:', 'Pozycja PPS:', 'Prasa:', 'Towarzystwo Uniwersytetu Robotniczego:', 'Spółdzielnia spożywców:', 'Przemysł:', 'Kolej:',
+    'Robotnicy rolni:', 'Zorganizowani członkowie:', 'Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) {
     assert.ok(bold(main).includes(label), label);
   }
-  for (const label of ['Demokracja:', 'Autorytet Sejmu:', 'Niezadowolenie:', 'Przemoc:', 'Presja na zamach:', 'PPS:',
+  // Z — 1.61 (decision 6): the government is on the State tab.
+  for (const label of ['Głowa państwa:', 'Premier:']) assert.ok(bold(government).includes(label), label);
+  assert.ok(!bold(main).includes('Premier:'));
+  for (const label of ['Poparcie dla demokracji:', 'Autorytet Sejmu:', 'Publiczne niezadowolenie:', 'Publiczna przemoc:', 'Presja na zamach:', 'PPS:',
     'Posłowie mniejszości:', 'Następne wybory do Sejmu:', 'Wymagana większość:', 'ZLN:']) {
     assert.ok(bold(politics).includes(label), label);
   }
@@ -100,11 +104,10 @@ test('Pasek: Milicja PPS w zakładce Partia, policja i wojsko w zakładce Państ
   assert.match(main, /\nMilicja PPS ?\nZorganizowani członkowie: 200 ?\nWyszkolenie: poziom 1\u00a0z\u00a05 ?\nStatus prawny: legalna ?\n/);
   assert.doesNotMatch(main + text, /Przywiązanie do legalnych instytucji|Sprawność/);
   assert.doesNotMatch(text, /Milicja/);
-  // Z — 1.23 (decision 6A of 22 XI 2026): the police in one line of words.
-  assert.match(text, /(?:^|\n)\s*Policja ?\n\s*Przeciętnie sprawna, posłuszna rządowi, nie zawsze przestrzega prawa\. ?\n/);
-  assert.doesNotMatch(text, /Potencjał|Dowodzenie|Ochrona jednego zgromadzenia/);
+  // Z — 1.61 (decision 10A of 5 XII 2026): the police left the State tab; its values had no effect of their own.
+  assert.doesNotMatch(text, /Policja|posłuszna rządowi|Potencjał|Dowodzenie|Ochrona jednego zgromadzenia/);
   // Z — 1.03 (decision 4A of 7 XI 2026): the army in words, without numbers.
-  assert.match(text, /\nWojsko ?\n\s*(Większość oficerów sprzyja Piłsudskiemu|Wojsko jest podzielone; wielu oficerów sprzyja Piłsudskiemu|Większość wojska jest wierna rządowi|Wojsko jest wierne rządowi)\. ?\n/);
+  assert.match(text, /(?:^|\n)\s*Wojsko ?\n\s*(Większość oficerów sprzyja Piłsudskiemu|Wojsko jest podzielone; wielu oficerów sprzyja Piłsudskiemu|Większość wojska jest wierna rządowi|Wojsko jest wierne rządowi)\. ?\n/);
   assert.doesNotMatch(text, /Zgrupowania wojska|odwód|\d+–\u2060\d+%/);
   assert.deepEqual(errors, []);
 });
@@ -115,7 +118,7 @@ test('Pasek boczny: zakładka „Partia” bez daty, przed rozpoczęciem gry i w
   const before = dendry.createEngine(1922, 'pl');
   assert.doesNotMatch(sidebar(before, 'status'), /^Stan ?\n/);
   const engine = dendry.startGame(1922, 'pl');
-  assert.match(sidebar(engine, 'status'), /^\s*Cele rozdziału ?\n/); // Z — 1.31: the goals come first
+  assert.match(sidebar(engine, 'status'), /^\s*PPS ?\n/); // Z — 1.61 (decision 5): the goals of the chapter left the tab
   assert.doesNotMatch(sidebar(engine, 'status'), /Styczeń 1922/);
   assert.deepEqual(errors, []);
 });

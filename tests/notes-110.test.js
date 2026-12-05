@@ -13,7 +13,7 @@ test('Wojsko 1.10 (decision 4A): the mood of the army in a word on the Overview,
   const Q = engine.state.qualities, S = Q.S, SEC = globalThis.PolishSecurity, TOP = globalThis.PolishTopbar;
   try {
     const word = p => { S.coup.pressure = p; return SEC.armyMoodWord(S); };
-    assert.deepEqual([word(0), word(24.9), word(25), word(40), word(55)], ['spokojne', 'spokojne', 'niespokojne', 'wzburzone', 'gotowe do zamachu']);
+    assert.deepEqual([word(0), word(24.9), word(25), word(40), word(55)], ['spokojne', 'spokojne', 'niespokojne', 'wzburzone', 'buntownicze']); // Z — 1.61 (decision 4A)
     const settle = p => { S.coup.pressure = p; SEC.settleArmyMood(Q, Q.time - 1); };
     settle(30);
     assert.equal(SEC.armyNotice(Q), 'Nastroje w wojsku są niespokojne: oficerowie coraz głośniej krytykują rząd i Sejm.');

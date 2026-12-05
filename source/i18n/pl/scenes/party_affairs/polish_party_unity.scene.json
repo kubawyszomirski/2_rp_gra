@@ -3,22 +3,20 @@
   "status": "complete",
   "lines": {
     "title: Unity and Leadership": "title: Jedność i kierownictwo",
-    "subtitle: A concession, a common line on the communists, a postponement, or a purge.": "subtitle: Ustępstwo, wspólna linia wobec komunistów, odroczenie albo czystka.",
+    "subtitle: A faction of the party is discontented and waits for an answer.": "subtitle: Jedna z frakcji partii jest niezadowolona i czeka na odpowiedź.",
     "= Unity and leadership": "= Jedność i kierownictwo",
     "title: A concession to Centrum PPS": "title: Ustępstwo wobec frakcji Centrum PPS",
-    "subtitle: Cost: 1 resource. The faction's dissent falls (−8); this faction waits three months.": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja (−8); do niej możemy wrócić za trzy miesiące.",
+    "subtitle: Cost: 1 resource. The faction calms down, and another concession to it must wait three months.": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja, a na kolejne ustępstwo wobec niej trzeba poczekać trzy miesiące.",
     "title: A concession to Lewica PPS": "title: Ustępstwo wobec Lewicy PPS",
     "title: A concession to Piłsudczycy": "title: Ustępstwo wobec piłsudczyków",
-    "title: Agree on the line of cooperation with the communists": "title: Uzgodnij linię współpracy z komunistami",
     "title: Persuade Centrum PPS to wait": "title: Przekonaj Centrum PPS, by poczekało",
     "title: Persuade Lewica PPS to wait": "title: Przekonaj Lewicę PPS, by poczekała",
     "title: Persuade Piłsudczycy to wait": "title: Przekonaj piłsudczyków, by poczekali",
     "title: Expel part of Centrum PPS": "title: Usuń część frakcji Centrum PPS",
-    "subtitle: Cost: 1 resource. A quarter of its base leaves with voters and MPs; its dissent falls (−15). Every purge waits twelve months.": "subtitle: Koszt: 1 jednostka środków. Co czwarty jej działacz odchodzi z partii razem z wyborcami i posłami, a reszta milknie (−15). Następna czystka możliwa za rok.",
+    "subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.": "subtitle: Koszt: 1 jednostka środków. Co czwarty jej działacz odchodzi z partii razem z wyborcami i posłami, a reszta milknie. Następna czystka możliwa za rok.",
     "title: Expel part of Lewica PPS": "title: Usuń z partii część Lewicy PPS",
     "title: Expel part of Piłsudczycy": "title: Usuń z partii część piłsudczyków",
     "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: 0 resources. Every faction accepts the cooperation more readily (+15). Waits six months.": "subtitle: Koszt: 0 jednostek środków. Każda frakcja łatwiej akceptuje współpracę (+15). Odnowienie: sześć miesięcy.",
-    "subtitle: Cost: 0 resources. Its case cannot lead to a split for three months; its dissent does not change. Once per case.": "subtitle: Koszt: 0 jednostek środków. Przez trzy miesiące jej sprawa nie może doprowadzić do rozłamu; jej sprzeciw się nie zmienia. Raz na sprawę."
+    "subtitle: Cost: 0 resources. For three months its demand cannot lead to a split, but the discontent stays. Only once for the same demand.": "subtitle: Koszt: 0 jednostek środków. Przez trzy miesiące jej żądanie nie doprowadzi do rozłamu, ale niezadowolenie zostaje. Tylko raz w tej samej sprawie."
   }
 }

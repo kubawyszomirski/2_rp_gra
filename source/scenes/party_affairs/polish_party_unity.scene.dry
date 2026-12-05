@@ -1,5 +1,5 @@
 title: Unity and Leadership
-subtitle: A concession, a common line on the communists, a postponement, or a purge.
+subtitle: A faction of the party is discontented and waits for an answer.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -7,7 +7,8 @@ card-image: img/polish/polish_party_unity.jpg
 view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.unityAvailable(Q) !}
 on-arrival: {!
 // Card party.unity (technical reference 10.2, 10.5, 10.9, 9.5; card catalogue 6.3–6.4): in the pool only
-// when a faction's dissent is 30 or more or the channel to the KPP is open. There is no plain "hold the line". Z — 0.79
+// when a faction's dissent is 30 or more. Z — 1.61 (decision 2A of 5 XII 2026): the common line on the communists left the card, and the
+// text on top names the discontented faction and its demand in two sentences. There is no plain "hold the line". Z — 0.79
 // (decision 8A of 14 X 2026): the page says why the card is here and shows only the options that fit (pl_unity_*_show).
 PolishParty.unityView(Q);
 !}
@@ -19,7 +20,6 @@ PolishParty.unityView(Q);
 - @concession_centrum
 - @concession_lewica
 - @concession_pilsudczycy
-- @kpp_line
 - @postpone_centrum
 - @postpone_lewica
 - @postpone_pilsudczycy
@@ -31,7 +31,7 @@ PolishParty.unityView(Q);
 @concession_centrum
 title: A concession to Centrum PPS
 view-if: pl_unity_concession_centrum_show = 1
-subtitle: Cost: 1 resource. The faction's dissent falls (−8); this faction waits three months.
+subtitle: Cost: 1 resource. The faction calms down, and another concession to it must wait three months.
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'centrum').available !}
 unavailable-subtitle: [+ pl_unity_concession_centrum_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 @concession_lewica
 title: A concession to Lewica PPS
 view-if: pl_unity_concession_lewica_show = 1
-subtitle: Cost: 1 resource. The faction's dissent falls (−8); this faction waits three months.
+subtitle: Cost: 1 resource. The faction calms down, and another concession to it must wait three months.
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'lewica').available !}
 unavailable-subtitle: [+ pl_unity_concession_lewica_why +]
 on-arrival: {!
@@ -53,7 +53,7 @@ go-to: result
 @concession_pilsudczycy
 title: A concession to Piłsudczycy
 view-if: pl_unity_concession_pilsudczycy_show = 1
-subtitle: Cost: 1 resource. The faction's dissent falls (−8); this faction waits three months.
+subtitle: Cost: 1 resource. The faction calms down, and another concession to it must wait three months.
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_unity_concession_pilsudczycy_why +]
 on-arrival: {!
@@ -61,21 +61,10 @@ PolishParty.unityChoose(Q, 'concession', 'pilsudczycy');
 !}
 go-to: result
 
-@kpp_line
-title: Agree on the line of cooperation with the communists
-view-if: pl_unity_kpp_line_show = 1
-subtitle: Cost: 0 resources. Every faction accepts the cooperation more readily (+15). Waits six months.
-choose-if: {! return PolishParty.unityStatus(Q, 'kpp_line').available !}
-unavailable-subtitle: [+ pl_unity_kpp_line_why +]
-on-arrival: {!
-PolishParty.unityChoose(Q, 'kpp_line');
-!}
-go-to: result
-
 @postpone_centrum
 title: Persuade Centrum PPS to wait
 view-if: pl_unity_postpone_centrum_show = 1
-subtitle: Cost: 0 resources. Its case cannot lead to a split for three months; its dissent does not change. Once per case.
+subtitle: Cost: 0 resources. For three months its demand cannot lead to a split, but the discontent stays. Only once for the same demand.
 choose-if: {! return PolishParty.unityStatus(Q, 'postpone', 'centrum').available !}
 unavailable-subtitle: [+ pl_unity_postpone_centrum_why +]
 on-arrival: {!
@@ -86,7 +75,7 @@ go-to: result
 @postpone_lewica
 title: Persuade Lewica PPS to wait
 view-if: pl_unity_postpone_lewica_show = 1
-subtitle: Cost: 0 resources. Its case cannot lead to a split for three months; its dissent does not change. Once per case.
+subtitle: Cost: 0 resources. For three months its demand cannot lead to a split, but the discontent stays. Only once for the same demand.
 choose-if: {! return PolishParty.unityStatus(Q, 'postpone', 'lewica').available !}
 unavailable-subtitle: [+ pl_unity_postpone_lewica_why +]
 on-arrival: {!
@@ -97,7 +86,7 @@ go-to: result
 @postpone_pilsudczycy
 title: Persuade Piłsudczycy to wait
 view-if: pl_unity_postpone_pilsudczycy_show = 1
-subtitle: Cost: 0 resources. Its case cannot lead to a split for three months; its dissent does not change. Once per case.
+subtitle: Cost: 0 resources. For three months its demand cannot lead to a split, but the discontent stays. Only once for the same demand.
 choose-if: {! return PolishParty.unityStatus(Q, 'postpone', 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_unity_postpone_pilsudczycy_why +]
 on-arrival: {!
@@ -108,7 +97,7 @@ go-to: result
 @expel_centrum
 title: Expel part of Centrum PPS
 view-if: pl_unity_expel_centrum_show = 1
-subtitle: Cost: 1 resource. A quarter of its base leaves with voters and MPs; its dissent falls (−15). Every purge waits twelve months.
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
 choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'centrum').available !}
 unavailable-subtitle: [+ pl_unity_expel_centrum_why +]
 on-arrival: {!
@@ -119,7 +108,7 @@ go-to: result
 @expel_lewica
 title: Expel part of Lewica PPS
 view-if: pl_unity_expel_lewica_show = 1
-subtitle: Cost: 1 resource. A quarter of its base leaves with voters and MPs; its dissent falls (−15). Every purge waits twelve months.
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
 choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'lewica').available !}
 unavailable-subtitle: [+ pl_unity_expel_lewica_why +]
 on-arrival: {!
@@ -130,7 +119,7 @@ go-to: result
 @expel_pilsudczycy
 title: Expel part of Piłsudczycy
 view-if: pl_unity_expel_pilsudczycy_show = 1
-subtitle: Cost: 1 resource. A quarter of its base leaves with voters and MPs; its dissent falls (−15). Every purge waits twelve months.
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
 choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_unity_expel_pilsudczycy_why +]
 on-arrival: {!

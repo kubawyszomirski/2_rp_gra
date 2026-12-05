@@ -17,13 +17,14 @@ function playFromHand(engine, cardId) {
   engine.state.currentHands.main = [{ id: cardId, title: cardId }];
   engine.playCard(cardId);
 }
-const subtitle = engine => plain((engine.getCurrentChoices() || []).find(c => c.id === 'polish_party_agenda.kpp_work').subtitle);
+// Z — 1.61 (decision 11A of 5 XII 2026): the work moved to the card Talks with Other Parties.
+const subtitle = engine => plain((engine.getCurrentChoices() || []).find(c => c.id === 'inter_party_relationships.kpp_work').subtitle);
 const setKpp = (Q, value) => PolishGovernment.changeRelation(Q, 'kpp', value - Q.S.actors.relations.kpp, 'fixture');
 
 test('Komuniści 1.37: the work says what good relations give, without the cabinets with the KPP', () => {
   const engine = dendry.startGame();
-  playFromHand(engine, 'polish_party_agenda');
-  assert.equal(subtitle(engine), 'Cost: 0 resources. Improves our relations with the KPP, which are frigid today, but displeases the Centre of the party. ' +
+  playFromHand(engine, 'inter_party_relationships');
+  assert.equal(subtitle(engine), 'Cost: 0 resources. Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased. ' +
     'Better relations bring the communists into our strikes, and friendly ones calm the Left of the party. Builds radicalism.');
   assert.doesNotMatch(subtitle(engine), /cabinet/);
 });
@@ -43,9 +44,9 @@ test('Komuniści 1.37: the work raises the relation with the KPP up to very frie
   assert.match(Q.pl_party_result, /already as good as this work can make them/);
   // The card says so before the choice.
   free(Q);
-  playFromHand(engine, 'polish_party_agenda');
-  assert.equal(subtitle(engine), 'Cost: 0 resources. Our relations with the KPP are already very friendly: this work no longer improves them, only joint strikes can, ' +
-    'and it still displeases the Centre of the party. Builds radicalism.');
+  playFromHand(engine, 'inter_party_relationships');
+  assert.equal(subtitle(engine), 'Cost: 0 resources. Our relations with the KPP are already very friendly, so only joint strikes can improve them; ' +
+    'the party still gets used to working with the communists, and the Centre of the party is displeased. Builds radicalism.');
   // A joint strike still raises the relation above the ceiling of the work.
   PolishGovernment.changeRelation(Q, 'kpp', 5, 'strike_trial:fixture');
   assert.equal(S.actors.relations.kpp, 80);

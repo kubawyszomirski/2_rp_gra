@@ -425,14 +425,14 @@ test('Prawica na ulicach 1.13: the reforms raise the right; the word on the Over
     assert.equal(S.economy.budget, pool, 'no budget');
     assert.equal(S.politics.right.mobilisation, 20);
     PolishTopbar.overviewView(Q);
-    assert.equal(Q.pl_top_right, 'spokojna');
+    assert.equal(Q.pl_top_right, 'niska'); // Z — 1.61 (decision 4A): the threat of a right-wing revolt
     POL.rightMobilise(Q, 10, 'test');
     PolishTopbar.overviewView(Q);
-    assert.equal(Q.pl_top_right, 'wzburzona');
+    assert.equal(Q.pl_top_right, 'rosnąca');
     assert.equal(POL.rightCardAvailable(Q), false, 'not yet on the streets');
     POL.rightMobilise(Q, 25, 'test');
     PolishTopbar.overviewView(Q);
-    assert.equal(Q.pl_top_right, '<span class="pl-army-alarm">na ulicach</span>');
+    assert.equal(Q.pl_top_right, '<span class="pl-army-alarm">wysoka</span>');
     engine.goToScene('main');
     assert.ok(dendry.urgentCards(engine).includes('polish_gov_right_protests'));
     dendry.playCard(engine, 'polish_gov_right_protests');
