@@ -63,7 +63,7 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
     dendry.choose(engine, 'polish_chapter_two');
     assert.match(page(), /Wybór prezydenta.*PPS może zgłosić samego Piłsudskiego albo własnego kandydata\./);
     dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
-    assert.match(page(), /Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale odmówił.*W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu/);
+    assert.match(page(), /Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski odmówił.*W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu/);
     dendry.choose(engine, 'polish_chapter_two_president.sanacja');
     assert.match(page(), /Prezydentem został (Ignacy Mościcki, także głosami PPS|Adolf Bniński)/);
     dendry.choose(engine, 'polish_chapter_two');

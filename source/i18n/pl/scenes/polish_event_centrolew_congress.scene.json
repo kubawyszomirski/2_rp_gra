@@ -9,7 +9,7 @@
   "title: The defence of democracy": "title: Obrona demokracji",
   "subtitle: Cost: 0 resources. The whole alliance stands behind it and the intelligentsia listens; the Centre of PPS is pleased.": "subtitle: Koszt: 0 jednostek środków. Za tym hasłem stoi całe porozumienie i słucha go inteligencja; Centrum PPS jest zadowolone.",
   "title: A social and economic programme": "title: Program społeczny i gospodarczy",
-  "subtitle: Cost: 0 resources. Workers and peasants listen more closely and the Left is pleased, but PSL Piast and the Christian Democrats leave the agreement.": "subtitle: Koszt: 0 jednostek środków. Robotnicy i chłopi słuchają uważniej, a Lewica jest zadowolona, ale PSL „Piast” i chadecja odchodzą z porozumienia.",
+  "subtitle: Cost: 0 resources. Workers and peasants listen more closely and the Left is pleased[+ pl_c2_cg_social_cost +].": "subtitle: Koszt: 0 jednostek środków. Robotnicy i chłopi słuchają uważniej, a Lewica jest zadowolona[+ pl_c2_cg_social_cost +].",
   "title: A fight to remove the dictatorship": "title: Walka o usunięcie dyktatury",
   "subtitle: Cost: 0 resources. The workers are roused and the Left is pleased, but the Centre is afraid, the relation with Piłsudski breaks down, and the camp gets a pretext for arrests.": "subtitle: Koszt: 0 jednostek środków. Robotnicy się mobilizują, a Lewica jest zadowolona, ale Centrum się boi, relacja z Piłsudskim się załamuje, a obóz dostaje pretekst do aresztowań.",
   "[+ pl_c2_cg_result +]": "[+ pl_c2_cg_result +]",

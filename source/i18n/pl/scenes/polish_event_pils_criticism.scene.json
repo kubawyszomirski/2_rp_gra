@@ -13,6 +13,6 @@
   "title: Parliament should be reformed to work better": "title: Parlament trzeba zreformować, by działał lepiej",
   "subtitle: Cost: 0 resources. It calms the Centre without provoking Piłsudski.": "subtitle: Koszt: 0 jednostek środków. Uspokaja Centrum, nie drażniąc Piłsudskiego.",
   "- @root: Continue.": "- @root: Dalej.",
-  "Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. If we do not answer within three months, our silence will be remembered.": "Józef Piłsudski znów atakuje Sejm, tym razem w sprawie: [+ pl_crit_topic +]. Jeśli nie odpowiemy w ciągu trzech miesięcy, nasze milczenie zostanie zapamiętane."
+  "Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. If we do not answer within three months, our silence will be remembered.": "Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. Jeśli nie odpowiemy w ciągu trzech miesięcy, nasze milczenie zostanie zapamiętane."
  }
 }

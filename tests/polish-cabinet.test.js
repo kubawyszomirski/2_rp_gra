@@ -548,7 +548,7 @@ test('C2/C3 and Skład porozumienia: one evaluation of a list, a refusal keeps t
   assert.equal(choice(engine, 'polish_list_agreement.centrolew_early').canChoose, false);
   choose(engine, 'polish_list_agreement.labour');
   assert.equal(engine.state.sceneId, 'polish_list_agreement.result');
-  assert.match(content(engine), /NPR: refuses/);
+  assert.match(content(engine), /NPR refuses: /);
   assert.deepEqual(ids(engine), ['root'], 'no counter-proposal and no menu of list conditions');
   assert.deepEqual(Q.S.parliament.alliances, [], 'the PPS list stands alone');
   assert.equal(Q.month_actions, 0, 'a proposal costs no action');

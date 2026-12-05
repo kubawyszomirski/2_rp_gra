@@ -392,7 +392,7 @@
   const INSTRUMENT_NAMES_PL = Object.freeze({progressive: 'progresywny podatek od wysokich dochodów i majątku',
     progressive_top: 'podatek tylko od najwyższych dochodów, bez majątku', progressive_raise: 'podatek progresywny rozszerzony na dochody i majątek',
     wealth_tax: 'nadzwyczajny podatek majątkowy', indirect: 'podatki pośrednie', broad: 'szersza podstawa opodatkowania',
-    customs: 'cła fiskalne', loan: 'wewnętrzna pożyczka inwestycyjna', admin_cuts: 'cięcia wymienionych wydatków administracyjnych',
+    customs: 'cła fiskalne', loan: 'wewnętrzna pożyczka inwestycyjna', admin_cuts: 'cięcia wydatków administracyjnych',
     benefit_cut: 'cięcie zasiłku dla bezrobotnych', emission: 'finansowanie emisją', coinage: 'przejściowa emisja bilonu'});
   const instrumentName = kind => L(INSTRUMENTS[kind].name, INSTRUMENT_NAMES_PL[kind] || INSTRUMENTS[kind].name);
 
@@ -2177,7 +2177,8 @@
         (list ? ' and wants to pay for it so: ' + list : ' without new taxes'), 'Rząd przeprowadza: ' + projectName(project.type).toLowerCase() + ' (' + variantName(project.variant) + ')' +
         (list ? ' i chce to sfinansować tak: ' + list : ' bez nowych podatków')) :
       L('The cabinet wants to solve it so: ' + list, 'Rząd chce to rozwiązać tak: ' + list);
-    Q.pl_bud_intro = L('The state lacks money: ' + reason + '. ', 'Państwu brakuje pieniędzy: ' + reason + '. ') + what + '. ' +
+    // Z — 1.60 (audit of chapter II): the reason and the plan of the cabinet in one sentence, so that the card keeps two sentences on top.
+    Q.pl_bud_intro = L('The state lacks money because ' + reason + ', and ', 'Państwu brakuje pieniędzy, bo ' + reason + ', a ') + what.charAt(0).toLowerCase() + what.slice(1) + '. ' +
       L('The Sejm votes at the settlement of ' + monthText(pkg.vote_at, 'gen') + '.', 'Sejm głosuje na początku ' + monthText(pkg.vote_at, 'gen') + '.');
     Q.pl_bud_necessary = pkg.necessary ? 1 : 0;
     Q.pl_bud_necessary_text = pkg.revision_of ? L('This is already the revised version: if the Sejm refuses it too, the premier resigns.',
@@ -3599,7 +3600,7 @@
       }},
     {id: 'autonomy', portfolio: 'interior', name: ['Autonomy of the minorities', 'Autonomia mniejszości'],
       text: ['Full: the autonomy of Eastern Galicia with a regional diet, as in the PPS bills of 1921 and 1925. Limited: the execution of the act of 26 IX 1922 — voivodeship diets with a Polish and a Ruthenian chamber, schools in the language of the chamber, a Ruthenian university.',
-        'Pełna: autonomia Galicji Wschodniej z sejmem krajowym, jak w projektach PPS z 1921 i 1925 roku. Ograniczona: wykonanie ustawy z 26 IX 1922 — sejmiki wojewódzkie z izbą polską i ruską, szkoły w języku izby, uniwersytet ruski.'],
+        'Pełna wersja daje Galicji Wschodniej autonomię z sejmem krajowym, jak w projektach PPS z 1921 i 1925 roku, a ograniczona wykonuje ustawę z 26 IX 1922: sejmiki wojewódzkie z izbą polską i ruską, szkoły w języku izby i uniwersytet ruski.'],
       raise: ['Today the act of 1922 is carried out; the law brings the autonomy of Eastern Galicia with a regional diet.', 'Dziś wykonywana jest ustawa z 1922 roku; ustawa wprowadza autonomię Galicji Wschodniej z sejmem krajowym.'],
       variants: [{key: 'regional_sejm', name: ['the autonomy of Eastern Galicia with a regional diet', 'autonomia Galicji Wschodniej z sejmem krajowym'], programme: {autonomy: 2}, flags: ['minority_autonomy']},
         {key: 'autonomy', name: ['the execution of the act of 26 IX 1922', 'wykonanie ustawy z 26 IX 1922'], programme: {autonomy: 1}, flags: ['minority_autonomy']}],
@@ -3695,7 +3696,7 @@
       }},
     {id: 'tenants', portfolio: null, name: ['Protection of tenants', 'Ochrona lokatorów'],
       text: ['Full: no further rent rises and protection against eviction for those without means. Limited: rent rises suspended for nine months, evictions postponed and arrears in instalments.',
-        'Pełna: bez dalszych podwyżek czynszu i z ochroną przed eksmisją ludzi bez środków do życia. Ograniczona: podwyżki zawieszone na dziewięć miesięcy, odroczone eksmisje i zaległy czynsz na raty.'],
+        'Pełna wersja wstrzymuje dalsze podwyżki czynszu i chroni przed eksmisją ludzi bez środków do życia, a ograniczona zawiesza podwyżki na dziewięć miesięcy, odracza eksmisje i rozkłada zaległy czynsz na raty.'],
       raise: ['The rises were suspended; the law stops them for good and protects those without means against eviction.', 'Podwyżki były zawieszone; ustawa wstrzymuje je na stałe i chroni ludzi bez środków przed eksmisją.'],
       variants: [{key: 'rent_freeze', name: ['no further rises and protection against eviction', 'bez dalszych podwyżek i z ochroną przed eksmisją'], programme: {fiscal: 2}},
         {key: 'rent_suspension', name: ['rises suspended for nine months', 'podwyżki zawieszone na dziewięć miesięcy'], programme: {fiscal: 1}}],
@@ -3726,7 +3727,7 @@
       }},
     {id: 'abortion', portfolio: null, name: ['Termination of pregnancy', 'Przerwanie ciąży'],
       text: ['Full: a termination of pregnancy by a doctor is no crime. Limited: allowed when the woman’s health needs it or when the pregnancy is the result of a crime.',
-        'Pełna: przerwanie ciąży przez lekarza przestaje być przestępstwem. Ograniczona: dopuszczalne, gdy wymaga tego zdrowie kobiety albo gdy ciąża jest wynikiem przestępstwa.'],
+        'Pełna wersja sprawia, że przerwanie ciąży przez lekarza przestaje być przestępstwem, a ograniczona dopuszcza je, gdy wymaga tego zdrowie kobiety albo gdy ciąża jest wynikiem przestępstwa.'],
       raise: ['Today a doctor may terminate a pregnancy for the woman’s health or after a crime; the law removes the penalty altogether.',
         'Dziś lekarz może przerwać ciążę ze względu na zdrowie kobiety albo po przestępstwie; ustawa znosi karę całkowicie.'],
       variants: [{key: 'decriminalised', name: ['no penalty for a termination by a doctor', 'bez kary za przerwanie ciąży przez lekarza'], programme: {church: 2}},
@@ -3783,6 +3784,24 @@
     if (e.type === 'trust') return L('the trust of workers and the intelligentsia in PPS grows (' + n(e.value) + ')', 'zaufanie robotników i inteligencji do PPS rośnie (' + n(e.value) + ')');
     return '';
   }
+  // Z — 1.60 (audit of chapter II): the effects of filing as one clause of a sentence — the relations that worsen or improve together
+  // („stosunki z chadecją (−8), endecją (−4) i PSL „Piast” (−4) się pogarszają, a sprzeciw Centrum PPS rośnie (+3)”).
+  function filingClause(list) {
+    if (!list.length) return '';
+    if (!PL()) return list.map(filingText).join(', ');
+    const n = v => (v > 0 ? '+' : '−') + (Number.isInteger(v) ? String(Math.abs(v)) : rules.num(Math.abs(v), 1));
+    const name = e => (e.actor === 'bbwr' && government.campName ? government.campName() : WITH_PL[e.actor]) + ' (' + n(e.value) + ')';
+    const and = items => (items.length > 1 ? items.slice(0, -1).join(', ') + ' i ' + items[items.length - 1] : items[0]);
+    const worse = list.filter(e => e.type === 'relation' && e.value < 0), better = list.filter(e => e.type === 'relation' && e.value > 0);
+    const parts = [];
+    if (worse.length) parts.push('stosunki z ' + and(worse.map(name)) + ' się pogarszają');
+    if (better.length) parts.push('stosunki z ' + and(better.map(name)) + ' się poprawiają');
+    for (const e of list) if (e.type !== 'relation') parts.push(filingText(e));
+    const text = parts.filter(Boolean);
+    return text.length > 1 ? text.slice(0, -1).join(', ') + ', a ' + text[text.length - 1] : text[0] || '';
+  }
+  const filingNow = list => (list.length ? ' ' + L('Taking it up: ', 'Już po wniesieniu projektu ') + filingClause(list) + '.' : '');
+  const filingDone = list => (list.length ? ' ' + L('At once: ', 'Od razu ') + filingClause(list) + '.' : '');
   // The effects of taking a law up now: the gains only at its first filing in the chapter, the costs every time.
   function filingEffects(S, law) {
     const record = initiativeRecord(S, law.id);
@@ -3895,7 +3914,9 @@
   function forecastText(Q, law, offer) {
     const full = initiativeChance(Q.S, initiativeCounts(Q, law, 0));
     const limited = offer === 'both' && law.variants[1] && full < 0.5 ? initiativeChance(Q.S, initiativeCounts(Q, law, 1)) : null;
-    if (limited === null || limited < 0.5) return L('Today it ', 'Dziś ') + chanceWords(full) + '.';
+    // Z — 1.60 (audit of chapter II): with two versions the forecast says that it speaks of the full one.
+    const two = offer === 'both' && !!law.variants[1];
+    if (limited === null || limited < 0.5) return (two ? L('Today the full version ', 'Dziś pełna wersja ') : L('Today it ', 'Dziś ')) + chanceWords(full) + '.';
     return L('Today the full version ', 'Dziś pełna wersja ') + chanceWords(full) + L(', the limited one ', ', a ograniczona ') + chanceWords(limited) + '.';
   }
 
@@ -3912,12 +3933,12 @@
       if (!status.eligible) { Q['pl_ini_' + law.id + '_line'] = ''; continue; }
       const what = status.offer === 'full' ? L(law.raise[0], law.raise[1]) : L(law.text[0], law.text[1]);
       const today = forecastText(Q, law, status.offer);
-      const filing = filingEffects(S, law).map(filingText);
+      const filing = filingEffects(S, law);
       const cost = L('Cost: ' + rules.units(INITIATIVE_COST) + '. ', 'Koszt: ' + rules.units(INITIATIVE_COST, 'resources', 'nom') + '. ');
       // Z — 1.26: a bill that costs the budget says why it fails in a budget crisis.
       const crisis = law.costs_budget && S.economy.budget < 0 ? L(' The budget is below zero, so the clubs outside the cabinet will vote against it.',
         ' Budżet jest poniżej zera, więc kluby spoza rządu zagłosują przeciw.') : '';
-      Q['pl_ini_' + law.id + '_line'] = cost + what + ' ' + today + crisis + (filing.length ? L(' Taking it up: ', ' Samo wniesienie: ') + filing.join(', ') + '.' : '');
+      Q['pl_ini_' + law.id + '_line'] = cost + what + ' ' + today + crisis + filingNow(filing);
     }
     Q.pl_ini_shown = initiativeShown(Q).join(' ');
   }
@@ -3930,14 +3951,14 @@
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - INITIATIVE_COST);
     rules.seedProfile(Q, 'parliamentarism', 1, 'initiative:' + id); // Z — 1.30 (decision 6A): 1 instead of 2
     if (id === 'autonomy') rules.seedProfile(Q, 'federalism', 2, 'initiative:autonomy');
-    const effects = filingEffects(S, law).map(filingText);
+    const effects = filingEffects(S, law);
     applyFiling(Q, law, Q.time);
     const record = initiativeRecord(S, id);
     record.filings += 1;
     record.history.push({t: Q.time, kind: 'filed', offer: status.offer});
     initiativeState(S).pending = {id: id, filed_at: Q.time, offer: status.offer};
     return L('PPS files its bill “' + lawName(law) + '”; the Sejm votes on it next month.', 'PPS wnosi projekt ustawy „' + lawName(law) + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.') +
-      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '');
+      filingDone(effects);
   }
   // Not taking any law up: the card is played, no month is spent, it comes back after three months.
   function initiativeSkip(Q, group) {
@@ -4206,11 +4227,11 @@
   function billCardView(Q, id) {
     const S = Q.S, law = INITIATIVE_BY_ID[id], mode = billMode(Q, id), status = initiativeStatus(Q, id);
     const what = status.offer === 'full' ? L(law.raise[0], law.raise[1]) : L(law.text[0], law.text[1]);
-    const filing = filingEffects(S, law).map(filingText);
+    const filing = filingEffects(S, law);
     const cost = L('Cost: ' + rules.units(INITIATIVE_COST) + '. ', 'Koszt: ' + rules.units(INITIATIVE_COST, 'resources', 'nom') + '. ');
     const crisis = law.costs_budget && S.economy.budget < 0 && mode === 'club' ? L(' The budget is below zero, so the clubs outside the cabinet will vote against it.',
       ' Budżet jest poniżej zera, więc kluby spoza rządu zagłosują przeciw.') : '';
-    const effects = filing.length ? L(' Taking it up: ', ' Samo wniesienie: ') + filing.join(', ') + '.' : '';
+    const effects = filingNow(filing);
     if (mode === 'partners') {
       const ministry = law.portfolio && PORTFOLIO_WORDS[law.portfolio] ? L(PORTFOLIO_WORDS[law.portfolio][0], PORTFOLIO_WORDS[law.portfolio][1]) : '';
       Q.pl_bill_intro = what + ' ' + (ministry ? L('PPS sits in the cabinet, but ' + ministry + ' is not ours: we propose the bill to our partners, and when all of them agree the cabinet files it and the clubs of the coalition vote for it.',
@@ -4262,7 +4283,7 @@
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - INITIATIVE_COST);
     rules.seedProfile(Q, 'parliamentarism', 1, 'initiative:' + id);
     if (id === 'autonomy') rules.seedProfile(Q, 'federalism', 2, 'initiative:autonomy');
-    const effects = filingEffects(S, law).map(filingText);
+    const effects = filingEffects(S, law);
     applyFiling(Q, law, Q.time);
     const record = lawCardRecord(S, id);
     record.filings += 1;
@@ -4277,7 +4298,7 @@
     return (partners ? L('Our partners agree, and the cabinet files the bill “' + name + '”; the Sejm votes on it next month.',
       'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + name + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.') :
       L('PPS files its bill “' + name + '”; the Sejm votes on it next month.', 'PPS wnosi projekt ustawy „' + name + '”; Sejm zagłosuje nad nim w przyszłym miesiącu.')) +
-      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '');
+      filingDone(effects);
   }
   // After a vote: a law passed in full is done for the game, a limited one, a rejected or a withdrawn one for the chapter; with
   // parliamentarism and reformism a rejected or withdrawn bill may come back once, three months later.
@@ -5389,7 +5410,7 @@
     Q.pl_gc_budget = L('Budget: ', 'Budżet: ') + economy.poolText(S.economy.budget) + '.' + deficitWarning(S.economy.budget);
     const types = Object.keys(PROJECT_TYPES).filter(id => PROJECT_TYPES[id].card === cardId || (cardId === 'finance_package' && id === 'collection') ||
       (cardId === 'social_welfare' && id === 'old_age_insurance'));
-    const lines = projectsOf(S, null, p => types.indexOf(p.type) >= 0).map(p => describeProject(p, S));
+    const lines = mergeSameLines(projectsOf(S, null, p => types.indexOf(p.type) >= 0).map(p => describeProject(p, S)));
     // Z — 1.10: nothing is written when the card has no project yet (the user's note of 8 XI 2026).
     Q.pl_gc_projects = lines.join(' ');
     for (const option of card.options) {
@@ -5444,6 +5465,19 @@
     Q.pl_gc_result = '';
   }
 
+  // Z — 1.60 (audit of chapter II): two identical programmes (public works launched twice) are one line with their number, not the
+  // same sentence twice.
+  const COUNT_WORDS = Object.freeze({2: ['two', 'dwa'], 3: ['three', 'trzy'], 4: ['four', 'cztery']});
+  function mergeSameLines(lines) {
+    const out = [], counts = {};
+    for (const line of lines) { if (!counts[line]) out.push(line); counts[line] = (counts[line] || 0) + 1; }
+    return out.map(line => {
+      const n = counts[line];
+      if (n < 2) return line;
+      const w = COUNT_WORDS[n];
+      return line.replace(/\.$/, '') + (w ? L(' (' + w[0] + ' programmes).', ' (' + w[1] + ' takie programy).') : L(' (' + n + ' programmes).', ' (' + n + ' takich programów).'));
+    });
+  }
   function describeProject(p, S) {
     const type = PROJECT_TYPES[p.type];
     const plant = S && p.policy_choices && p.policy_choices.plant_id ? plantOf(S, p.policy_choices.plant_id) : null;
@@ -5843,10 +5877,14 @@
     const S = Q.S, st = cutsState(S);
     Q.pl_cuts_intro = (st.rounds ? L('The cabinet comes back to its cuts of the budget and again expects PPS to back them.', 'Rząd wraca do cięć w budżecie i znów oczekuje, że PPS je poprze.') :
       cutsKey(S) === 'cuts_1930' ? L('The crisis empties the treasury: the cabinet plans cuts of the budget, the benefit for the unemployed among them, and expects PPS to back them.',
-        'Kryzys opróżnia skarb: rząd planuje cięcia w budżecie, także zasiłku dla bezrobotnych, i oczekuje, że PPS je poprze.') :
+        'Kryzys opróżnia skarb: rząd planuje cięcia w budżecie, w tym cięcie zasiłku dla bezrobotnych, i oczekuje, że PPS je poprze.') :
       L('The cabinet plans cuts of the budget and expects PPS to back them.', 'Rząd planuje cięcia w budżecie i oczekuje, że PPS je poprze.')) + ' ' +
       L('We can put our name to them, fight to persuade our partners, or leave the cabinet.', 'Możemy je firmować, walczyć, żeby przekonać partnerów, albo wyjść z rządu.');
     Q.pl_cuts_fight_why = cutsStatus(Q, 'fight').reason || '';
+    // Z — 1.60 (audit of chapter II): the option names the party that holds the Treasury, or nobody when it is ours or an expert's.
+    const treasury = S.cabinet && S.cabinet.portfolios && S.cabinet.portfolios.finance;
+    Q.pl_cuts_treasury = treasury && treasury !== 'pps' && WITH_PL[treasury] && S.actors.relations[treasury] !== undefined ?
+      L(', our relations with ' + WITH_EN[treasury] + ', which holds the Treasury, worsen', ', stosunki z ' + WITH_PL[treasury] + ', partią ministra skarbu, się pogarszają') : '';
   }
   function cutsChoose(Q, option) {
     const S = Q.S, t = Q.time, st = cutsState(S), status = cutsStatus(Q, option), key = cutsKey(S);
@@ -5919,7 +5957,7 @@
 
   function projectsDisplay(Q) {
     const S = Q.S;
-    const lines = projectsOf(S, null, p => p.status !== 'completed' || (p.completed_at !== null && p.completed_at >= Q.time - 3)).map(p => describeProject(p, S));
+    const lines = mergeSameLines(projectsOf(S, null, p => p.status !== 'completed' || (p.completed_at !== null && p.completed_at >= Q.time - 3)).map(p => describeProject(p, S)));
     const laws = S.parliament.laws.filter(l => l.status === 'in_procedure').map(l => L(l.title + ': passed by the Sejm, ' +
       (l.next_step === 'senate' ? 'the Senate decides by ' + l.senate_notice_due : 'back in the Sejm on ' + l.senate_return_due) + '.',
       rules.storedText(l.title) + ': uchwalona przez Sejm, ' + (l.next_step === 'senate' ? 'Senat decyduje do ' + isoText(l.senate_notice_due) :

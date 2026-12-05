@@ -12,7 +12,7 @@ PolishSecurity.rightCourseView(Q, 'kresy_schools');
 
 = The schools in the Kresy
 
-[+ pl_c2_rc_intro +] PPS must decide how it answers.
+[+ pl_c2_rc_intro +]
 
 - @sejm
 - @street
@@ -53,7 +53,7 @@ go-to: result
 
 @block
 title: Block the bill in the cabinet
-subtitle: Cost: 0 resources. The bill does not pass, but PSL Piast and the Christian Democrats move away from us (−5), and the coalition creaks.
+subtitle: Cost: 0 resources. The bill does not pass, but relations with [+ pl_c2_rc_partners +] worsen (−5), and the coalition creaks.
 view-if: pl_c2_rc_partner = 1
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'kresy_schools', 'block').available !}
 on-arrival: {!

@@ -4,7 +4,7 @@
  "lines": {
   "title: The Cabinet of the Camp of Piłsudski": "title: Rząd obozu Piłsudskiego",
   "= The cabinet of the camp of Piłsudski": "= Rząd obozu Piłsudskiego",
-  "[+ pl_c2_g_intro +] PPS must decide whether it shares the responsibility for this cabinet.": "[+ pl_c2_g_intro +] PPS musi zdecydować, czy bierze współodpowiedzialność za ten rząd.",
+  "[+ pl_c2_g_intro +]": "[+ pl_c2_g_intro +]",
   "title: Join the cabinet of [+ pl_c2_g_pm +]": "title: Wejdź do rządu [+ pl_c2_g_pm +]",
   "subtitle: Cost: 0 resources. PPS takes the Ministry of Labour and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).": "subtitle: Koszt: 0 jednostek środków. PPS obejmuje resort pracy i odpowiada za rząd razem z obozem Piłsudskiego; sprzeciw Piłsudczyków spada (−4), a Lewicy rośnie (+4).",
   "unavailable-subtitle: [+ pl_c2_g_enter_why +]": "unavailable-subtitle: [+ pl_c2_g_enter_why +]",

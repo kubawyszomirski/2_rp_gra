@@ -1,0 +1,54 @@
+title: The Trial of the Coup
+subtitle: The court martial tries the officers of Piłsudski.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.coupTrialDue(Q) !}
+on-arrival: {!
+// Z — 1.60 (decision D3A of 5 XII 2026): on the path L, about the middle of 1927, while Piłsudski is under house arrest — the trial of the
+// officers who led his units (PolishSecurity.coupTrialChoose; the kind of court is a gameplay simplification, PL-AUDIT-CHAPTER2-1.60).
+PolishSecurity.coupTrialView(Q);
+!}
+
+= The trial of the coup
+
+[+ pl_c2_ct_intro +]
+
+- @open
+- @pardon
+- @silent
+
+@open
+title: Demand an open trial
+subtitle: Cost: 0 resources. The National Democrats (+2) and the Christian Democrats (+1) come closer, and the Left (−2) and the Centre (−1) are pleased; but the relation with Piłsudski worsens (−4), and the dissent of the Piłsudczycy rises (+6).
+choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'open').available !}
+on-arrival: {!
+PolishSecurity.coupTrialChoose(Q, 'open');
+!}
+go-to: result
+
+@pardon
+title: Back the pardon of the President
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−2) and the Christian Democrats (−1) take it badly, and the Left is displeased (+3).
+choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'pardon').available !}
+on-arrival: {!
+PolishSecurity.coupTrialChoose(Q, 'pardon');
+!}
+go-to: result
+
+@silent
+title: Keep silent
+subtitle: Cost: 0 resources. Nothing changes with the other parties, but the Piłsudczycy (+2) and the Left (+1) are a little displeased.
+choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'silent').available !}
+on-arrival: {!
+PolishSecurity.coupTrialChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The trial of the coup
+
+[+ pl_c2_ct_result +]
+
+- @root: Continue.

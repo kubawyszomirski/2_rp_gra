@@ -4,9 +4,9 @@
  "lines": {
   "title: The Cabinet after the Coup": "title: Rząd po zamachu",
   "= The cabinet after the coup": "= Rząd po zamachu",
-  "[+ pl_c2_lg_intro +] PPS must decide how it stands towards the cabinet that governs until the election.": "[+ pl_c2_lg_intro +] PPS musi zdecydować, jak odnosi się do rządu, który będzie rządził do wyborów.",
+  "[+ pl_c2_lg_intro +]": "[+ pl_c2_lg_intro +]",
   "title: Stay in the cabinet": "title: Zostań w rządzie",
-  "subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).": "subtitle: Koszt: 0 jednostek środków. PPS rządzi dalej z partnerami, którzy cenią naszą lojalność (+4); sprzeciw Piłsudczyków rośnie (+2), a Centrum spada (−2).",
+  "subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).": "subtitle: Koszt: 0 jednostek środków. PPS rządzi dalej z partnerami, którzy cenią naszą lojalność (+4); sprzeciw piłsudczyków rośnie (+2), a sprzeciw Centrum spada (−2).",
   "title: Call for a cabinet above parties": "title: Wezwij do rządu ponadpartyjnego",
   "subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties under Aleksander Skrzyński governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).": "subtitle: Koszt: 0 jednostek środków. Ministrowie partyjni ustępują, a do wyborów rządzi ponadpartyjny rząd Aleksandra Skrzyńskiego, który PPS popiera z zewnątrz; partie, które nie poparły Piłsudskiego, to doceniają (+2).",
   "title: Back the cabinet of Skrzyński from outside": "title: Poprzyj rząd Skrzyńskiego z zewnątrz",

@@ -17,7 +17,7 @@
   "title: We go to the election alone": "title: Idziemy do wyborów sami",
   "subtitle: Cost: 0 resources. PPS stands with its full programme and all its own candidates; no joint list at this election.": "subtitle: Koszt: 0 jednostek środków. PPS startuje z pełnym programem i wszystkimi własnymi kandydatami; w tych wyborach bez wspólnej listy.",
   "= The answer": "= Odpowiedź",
-  "[? if pl_list_accepted : **[+ pl_list_name +] will stand as one list** at the coming election. ?]": "[? if pl_list_accepted : **[+ pl_list_name +] wystartuje jako jedna lista** w najbliższych wyborach. ?]",
+  "[? if pl_list_accepted : **[+ pl_list_name +] will stand as one list** at the coming election. ?]": "[? if pl_list_accepted : **Wspólna lista ([+ pl_list_name +]) wystartuje** w najbliższych wyborach. ?]",
   "[? if not pl_list_accepted : **No joint list.** PPS keeps its own list. ?]": "[? if not pl_list_accepted : **Nie będzie wspólnej listy.** PPS zachowuje własną listę. ?]",
   "[? if pl_list_retry : Before the lists close next month, PPS can propose another joint list. ?]": "[? if pl_list_retry : Przed zamknięciem list w przyszłym miesiącu PPS może zaproponować inną wspólną listę. ?]",
   "- @root: Continue.": "- @root: Dalej.",
@@ -32,13 +32,13 @@
   "unavailable-subtitle: [+ pl_list_bbwr_list_reason +]": "unavailable-subtitle: [+ pl_list_bbwr_list_reason +]",
   "= Our list": "= Nasza lista",
   "[+ pl_list_camp_result +]": "[+ pl_list_camp_result +]",
-  "subtitle: Cost: 0 resources. As a partner, when the camp needs our votes or values our support: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.": "subtitle: Koszt: 0 jednostek środków. Jako partner, gdy obóz potrzebuje naszych głosów albo ceni nasze poparcie: mandaty dzielą się według głosów, ale Centrum (+5) i Lewica (+8) są niezadowolone.",
-  "subtitle: Cost: 0 resources. When the camp does not need our votes, or after we have given way to Piłsudski; it means giving up the left policy, the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).": "subtitle: Koszt: 0 jednostek środków. Gdy obóz nie potrzebuje naszych głosów albo gdy już ustąpiliśmy Piłsudskiemu; oznacza to wyrzeczenie się lewicowej polityki, Centrum (+10) i Lewica (+15) są wzburzone, a nasza wiarygodność spada (−10).",
+  "subtitle: Cost: 0 resources. As a partner, when the camp needs our votes or values our support: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.": "subtitle: Koszt: 0 jednostek środków. PPS idzie do wyborów jako partner obozu: mandaty dzielą się według głosów, ale Centrum (+5) i Lewica (+8) są niezadowolone.",
+  "subtitle: Cost: 0 resources. When the camp does not need our votes, or after we have given way to Piłsudski; it means giving up the left policy, the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).": "subtitle: Koszt: 0 jednostek środków. Kandydaci PPS startują z listy obozu, co oznacza wyrzeczenie się lewicowej polityki: Centrum (+10) i Lewica (+15) są wzburzone, a nasza wiarygodność spada (−10).",
   "title: The joint list of the Centrolew": "title: Wspólna lista Centrolewu",
   "subtitle: Cost: 0 resources. With the partners of the agreement in defence of the Republic: the opposition stands together, and BBWR wins fewer of its voters.": "subtitle: Koszt: 0 jednostek środków. Z partnerami porozumienia w obronie Rzeczypospolitej: opozycja idzie razem, a BBWR odbiera jej mniej wyborców.",
   "- @znr_joint": "- @znr_joint",
   "title: A joint list with the Union for the Repair of the Republic": "title: Wspólna lista ze Związkiem Naprawy Rzeczypospolitej",
-  "subtitle: Cost: 0 resources. The list of the followers of Piłsudski, possible only when we are on good terms with him. The seats are shared by the votes, and the Piłsudczycy are pleased (−4), but the Centre (+5) and the Left (+8) are displeased.": "subtitle: Koszt: 0 jednostek środków. Lista zwolenników Piłsudskiego, możliwa tylko przy dobrych stosunkach z nim. Mandaty dzielą się według głosów; Piłsudczycy są zadowoleni (−4), ale Centrum (+5) i Lewica (+8) są niezadowolone.",
+  "subtitle: Cost: 0 resources. The list of the followers of Piłsudski, possible only when we are on good terms with him. The seats are shared by the votes, and the Piłsudczycy are pleased (−4), but the Centre (+5) and the Left (+8) are displeased.": "subtitle: Koszt: 0 jednostek środków. Lista zwolenników Piłsudskiego, możliwa tylko przy dobrych stosunkach z nim. Mandaty dzielą się według głosów; piłsudczycy są zadowoleni (−4), ale Centrum (+5) i Lewica (+8) są niezadowolone.",
   "unavailable-subtitle: [+ pl_list_znr_joint_reason +]": "unavailable-subtitle: [+ pl_list_znr_joint_reason +]"
  }
 }

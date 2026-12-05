@@ -15,6 +15,7 @@ PolishSecurity.legalPacificationView(Q);
 
 - @condemn
 - @commission
+- @commission_next
 - @silent
 - @m_stop
 - @m_limit
@@ -33,7 +34,17 @@ go-to: result
 @commission
 title: Demand a committee of the Sejm
 subtitle: Cost: 0 resources. A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.
-view-if: pl_c2_lpc_minister = 0
+view-if: pl_c2_lpc_minister = 0 and pl_c2_lpc_dissolved = 0
+choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'commission').available !}
+on-arrival: {!
+PolishSecurity.legalPacificationChoose(Q, 'commission');
+!}
+go-to: result
+
+@commission_next
+title: Promise a committee in the next Sejm
+subtitle: Cost: 0 resources. A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.
+view-if: pl_c2_lpc_minister = 0 and pl_c2_lpc_dissolved = 1
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'commission').available !}
 on-arrival: {!
 PolishSecurity.legalPacificationChoose(Q, 'commission');

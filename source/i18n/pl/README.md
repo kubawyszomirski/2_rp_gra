@@ -113,7 +113,7 @@ Test „Ta sama rozgrywka w obu językach” gra każdą z 13 strategii do końc
 | Party Affairs, Government Affairs, Parliament | Sprawy partii, Sprawy rządu, Parlament |
 | main action of the month | główna akcja miesiąca |
 | cooldown | odnowienie |
-| chapter report | raport z rozdziału |
+| chapter report | bilans rozdziału |
 | gameplay approximation, simplification | przybliżenie gry, uproszczenie |
 | working balance (of the game) | roboczy bilans gry |
 

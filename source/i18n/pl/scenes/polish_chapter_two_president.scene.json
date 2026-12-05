@@ -14,7 +14,7 @@
   "title: Vote for Ignacy Mościcki": "title: Głosuj na Ignacego Mościckiego",
   "subtitle: Cost: 0 resources. The candidate of Piłsudski, who has the best chance; the relation with Piłsudski improves (+2).": "subtitle: Koszt: 0 jednostek środków. Kandydat Piłsudskiego, który ma największe szanse; relacja z Piłsudskim rośnie (+2).",
   "title: Vote for Adolf Bniński": "title: Głosuj na Adolfa Bnińskiego",
-  "subtitle: Cost: 0 resources. The candidate of the right, who may still lose; the relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+6).": "subtitle: Koszt: 0 jednostek środków. Kandydat prawicy, który może jeszcze przegrać; relacja z Piłsudskim spada (−6), a sprzeciw Piłsudczyków rośnie (+6).",
+  "subtitle: Cost: 0 resources. The candidate of the right, who may still lose; the relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+6).": "subtitle: Koszt: 0 jednostek środków. Kandydat prawicy, który ma mniejsze szanse; relacja z Piłsudskim spada (−6), a sprzeciw piłsudczyków rośnie (+6).",
   "= The new President": "= Nowy prezydent",
   "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
  }

@@ -242,14 +242,14 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   playFromHand(engine, 'polish_party_unity');
   const text = content(engine);
   assert.match(text, /Centrum PPS<\/strong> is discontented: dissent 44 of 100/);
-  assert.match(text, /It wants: return to the line “no declared position” \(PPS and the Soviet model\)\. At dissent 60 it raises this as its case/);
+  assert.match(text, /It wants: withdraw the declaration on the Soviet state\. At dissent 60 it raises this as its case/);
   assert.doesNotMatch(text, /uncommitted/);
   assert.match(text, /Calm \(dissent below 30\): Lewica PPS, Piłsudczycy\./);
   assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum', 'easy_discard'],
     'no options for the calm factions, no postponement below 45, no line on the communists while the channel is closed');
   PolishRules.setLanguage('pl');
   try {
-    assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^powrót do linii „bez zajętego stanowiska”/);
+    assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^wycofanie deklaracji w sprawie państwa sowieckiego$/);
   } finally {
     PolishRules.setLanguage('en');
   }

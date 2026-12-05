@@ -1268,9 +1268,9 @@
     react(Q, PRESIDENT_EFFECTS[choice], 'chapter_two:president:' + choice);
     Q.pl_c2_p_result = (choice === 'pilsudski' ?
       L('The Assembly elected Piłsudski, with the votes of PPS too, but he declined the office and named Ignacy Mościcki, a professor of chemistry. ',
-        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale odmówił przyjęcia urzędu i wskazał profesora chemii Ignacego Mościckiego. ') :
+        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski odmówił przyjęcia urzędu i wskazał profesora chemii Ignacego Mościckiego. ') :
       L('Our candidate, Zygmunt Marek, won only the votes of the left. The Assembly elected Piłsudski with the votes of other clubs, but he declined and named Ignacy Mościcki, a professor of chemistry. ',
-        'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy. Zgromadzenie wybrało Piłsudskiego głosami innych klubów, ale odmówił i wskazał profesora chemii Ignacego Mościckiego. ')) +
+        'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy, a Zgromadzenie wybrało Piłsudskiego głosami innych klubów; Piłsudski odmówił jednak i wskazał profesora chemii Ignacego Mościckiego. ')) +
       L('In the last vote Mościcki stands against Adolf Bniński, the candidate of the right.', 'W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu, kandydatowi prawicy.');
     return record.president;
   }
@@ -1322,7 +1322,7 @@
     const lines = result && result.t === t ? result.decisions.map(d => projects.motionName(d.id) + ' — ' +
       (d.taken ? L('taken', 'przyjęty') : L('rejected', 'odrzucony'))) : [];
     Q.pl_c2_a_result = L('The amendment passes with the votes of the majority: from now on the President may dissolve the Sejm and the Senate on a motion of the cabinet and issue decrees with the force of law.',
-      'Nowela przechodzi głosami większości: prezydent może odtąd rozwiązać Sejm i Senat na wniosek rządu i wydawać dekrety z mocą ustawy.') +
+      'Nowela przechodzi głosami większości: prezydent może odtąd rozwiązać Sejm i Senat na wniosek rządu i wydawać rozporządzenia z mocą ustawy.') +
       (lines.length ? ' ' + L('Our postulates: ', 'Nasze postulaty: ') + lines.join('; ') + '.' : '');
     government.writeGovernmentMirrors(Q);
     return record.amendment;
@@ -1463,7 +1463,7 @@
     stageEvents(Q.S).landowners = {choice: choice, t: Q.time};
     Q.pl_c2_l_result = ({condemn: L('"Robotnik" condemns the alliance of the camp with the landowners.', '„Robotnik” potępia sojusz obozu rządowego z ziemiaństwem.'),
       silent: L('PPS says nothing about the meeting.', 'PPS milczy o spotkaniu.'),
-      accept: L('PPS says that the head of the state may meet all the classes of the country.', 'PPS mówi, że szef państwa może spotykać się ze wszystkimi warstwami kraju.')})[choice];
+      accept: L('PPS says that Piłsudski may meet all the classes of the country.', 'PPS mówi, że Piłsudski może spotykać się ze wszystkimi warstwami kraju.')})[choice];
     return stageEvents(Q.S).landowners;
   }
 
@@ -1497,7 +1497,7 @@
       L('The police have arrested hundreds of members of the Belarusian Peasant and Workers\' Hromada, its deputies among them, on charges of working with the communists. Our Minister of the Interior must decide what happens to the Hromada.',
         'Policja zatrzymała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, pod zarzutem współpracy z komunistami. Nasz minister spraw wewnętrznych musi zdecydować, co dalej z Hromadą.') :
       L('The police have arrested hundreds of members of the Belarusian Peasant and Workers\' Hromada, its deputies among them, and the cabinet announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.',
-        'Policja aresztowała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, a rząd zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.');
+        'Policja aresztowała setki działaczy Białoruskiej Włościańsko-Robotniczej Hromady, w tym jej posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.');
   }
   function hromadaChoose(Q, choice) {
     const legal = legalSide(Q), ministry = hromadaMinistry(Q);
@@ -1545,9 +1545,10 @@
   }
   function sanacjaStanceView(Q) {
     const S = Q.S, mode = S.cabinet ? S.cabinet.pps_mode : 'opposition';
-    Q.pl_c2_s_intro = L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs; PPS ', 'Rządzi gabinet obozu Piłsudskiego, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + '; PPS ') +
-      (mode === 'member' ? L('sits in it.', 'w nim zasiada.') : mode === 'external_support' ? L('backs it from outside.', 'popiera go z zewnątrz.') : L('is in opposition.', 'jest w opozycji.')) +
-      ' ' + (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.') : L('His camp can do without our votes.', 'Jego obóz może się obejść bez naszych głosów.'));
+    // Z — 1.60 (audit of chapter II): one sentence about the cabinet and our votes, so that the card keeps two sentences on top.
+    Q.pl_c2_s_intro = L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs, and PPS ', 'Rządzi gabinet obozu Piłsudskiego, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + ', a PPS ') +
+      (mode === 'member' ? L('sits in it', 'w nim zasiada') : mode === 'external_support' ? L('backs it from outside', 'popiera go z zewnątrz') : L('is in opposition', 'jest w opozycji')) +
+      '; ' + (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.') : L('the camp of Piłsudski can do without our votes.', 'obóz Piłsudskiego może się obejść bez naszych głosów.'));
     Q.pl_c2_s_accept_why = sanacjaStanceStatus(Q, 'accept').reason;
     for (const c of ['trust', 'conditions', 'opposition']) Q['pl_c2_s_' + c + '_why'] = sanacjaStanceStatus(Q, c).reason;
     Q.pl_c2_s_opposition = mode === 'opposition' ? 1 : 0;
@@ -1799,6 +1800,7 @@
     S.actors.pps.strategy = strategy;
     S.chapter_two.renounced_left = Q.time;
   }
+  const andList = (items, last) => (items.length > 1 ? items.slice(0, -1).join(', ') + last + items[items.length - 1] : items.join(''));
   function campListChoose(Q, id) {
     const status = campListStatus(Q, id);
     if (!status.available) throw new Error('campListChoose: ' + id + ': ' + status.reason);
@@ -1814,9 +1816,10 @@
       L('PPS stands on a joint list with the Union for the Repair of the Republic; the seats are shared in proportion to the votes, and each keeps its own club.',
         'PPS idzie do wyborów na wspólnej liście ze Związkiem Naprawy Rzeczypospolitej; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
       id === 'centrolew_list' ?
-      L('PPS stands on the joint list of the Centrolew with ' + list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name).join(', ') +
+      // Z — 1.60 (audit of chapter II): „i” before the last partner.
+      L('PPS stands on the joint list of the Centrolew with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
         '; the seats are shared in proportion to the votes, and each party keeps its own club.',
-        'PPS idzie do wyborów na wspólnej liście Centrolewu razem z ' + list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m).join(', ') +
+        'PPS idzie do wyborów na wspólnej liście Centrolewu razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
         '; mandaty dzielą się według głosów, a każda partia zachowuje własny klub.') : id === 'camp_joint' ?
       L('PPS stands on a joint list with the camp of Piłsudski; the seats are shared in proportion to the votes, and each keeps its own club.',
         'PPS idzie do wyborów na wspólnej liście z obozem Piłsudskiego; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
@@ -1844,6 +1847,9 @@
     const S = Q.S, next = S && S.parliament && S.parliament.next_election;
     if (!playingS(Q) || !sinceStart(Q, EARLY_FROM) || stageEvents(S).early || !next || next.kind !== 'term_end' || next.time - Q.time < 5) return false;
     if (!S.chapter_two.amendment) return false;
+    // Z — 1.60 (audit of chapter II): only the Sejm elected in 1922 can be dissolved early in chapter II (the card names it); the Sejm of
+    // 1928 serves to the end of the chapter.
+    if (String(next.opened_at || '').slice(0, 4) !== '1922') return false;
     const seats = (S.parliament.clubs || []).filter(c => c.id === 'pps').reduce((n, c) => n + c.seats, 0);
     return ppsLeverage(Q) >= EARLY_STRONG.leverage || seats >= EARLY_STRONG.seats;
   }
@@ -2077,7 +2083,7 @@
     if (!colonelsDue(Q) || !COLONELS_EFFECTS[choice]) return no('');
     if (choice === 'enter') {
       if (ppsMode(S) === 'member') return no(L('PPS already sits in the cabinet.', 'PPS już jest w rządzie.'));
-      if (!militarismOn(S)) return no(L('Only a party of militarism is welcome in a cabinet of officers.', 'Do rządu oficerów zaprasza się tylko partię militaryzmu.'));
+      if (!militarismOn(S)) return no(L('Only a party of militarism is welcome in a cabinet of officers.', 'Do rządu oficerów zaprasza się tylko PPS, w której działa militaryzm.'));
       if ((S.actors.relations.pilsudski || 0) < COLONELS_RELATION) return no(L('Our relation with Piłsudski is too cool.', 'Nasza relacja z Piłsudskim jest zbyt chłodna.'));
     }
     return OK;
@@ -2111,6 +2117,20 @@
     const S = Q.S;
     return stage2(Q) && ppsMode(S) === 'opposition' && Q.time >= rules.timeOf(1928, 11) && !S.chapter_two.centrolew &&
       rules.cooldownRemaining(Q, CENTROLEW_KEY) === 0;
+  }
+  // Z — 1.60 (decision D2A of 5 XII 2026): an option whose partner has a relation below 55 is greyed with the reason, as on the list card.
+  function centrolewStatus(Q, kind) {
+    if (!centrolewAvailable(Q) || !CENTROLEW[kind]) return no('');
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    const S = Q.S, low = CENTROLEW[kind].partners.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+    if (!low.length) return OK;
+    const en = low.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p), pl = low.map(p => PARTY_WITH[p] || p);
+    const and = (items, word) => (items.length > 1 ? items.slice(0, -1).join(', ') + word + items[items.length - 1] : items[0]);
+    return no(low.length > 1 ? L('Relations with ' + and(en, ' and ') + ' are below ' + CENTROLEW_RELATION + '.', 'Relacje z ' + and(pl, ' i ') + ' są niższe niż ' + CENTROLEW_RELATION + '.') :
+      L('Relation with ' + en[0] + ' is below ' + CENTROLEW_RELATION + '.', 'Relacja z ' + pl[0] + ' jest niższa niż ' + CENTROLEW_RELATION + '.'));
+  }
+  function centrolewView(Q) {
+    for (const kind of Object.keys(CENTROLEW)) Q['pl_c2_cl_' + kind + '_why'] = centrolewStatus(Q, kind).reason || '';
   }
   function centrolewChoose(Q, kind) {
     if (!centrolewAvailable(Q) || !CENTROLEW[kind]) throw new Error('centrolewChoose: ' + kind);
@@ -2368,6 +2388,12 @@
     if (dissolved(S)) return !!next && Q.time <= next.time - 2;
     return Q.time >= CONGRESS_FROM;
   }
+  // Z — 1.60 (audit of chapter II): the option of the social programme names only the partners who are really in the agreement.
+  function congressView(Q) {
+    const c = Q.S.chapter_two.centrolew, leaving = ((c && c.partners) || []).filter(p => p === 'psl_piast' || p === 'pschd');
+    Q.pl_c2_cg_social_cost = leaving.length ? L(', but ' + leaving.map(p => government.ACTOR_PROFILES[p].name).join(' and ') + (leaving.length > 1 ? ' leave' : ' leaves') + ' the agreement',
+      ', ale z porozumienia ' + (leaving.length > 1 ? 'odchodzą ' : 'odchodzi ') + leaving.map(p => p === 'pschd' ? 'chadecja' : PARTY_WITH[p]).join(' i ')) : '';
+  }
   function congressChoose(Q, choice) {
     if (!congressDue(Q) || !CONGRESS_EFFECTS[choice]) throw new Error('congressChoose: ' + choice);
     const S = Q.S, c = S.chapter_two.centrolew, electorate = globalThis.PolishElectorate;
@@ -2388,7 +2414,7 @@
         'Kongres w Krakowie wzywa do obrony demokracji parlamentarnej i praworządności, a za uchwałą staje całe porozumienie.'),
       social: L('The congress adopts a social and economic programme: the protection of labour, the land reform and the fight against high prices. Workers and peasants listen more closely',
         'Kongres przyjmuje program społeczno-gospodarczy: ochronę pracy, reformę rolną i walkę z drożyzną. Robotnicy i chłopi słuchają uważniej') +
-        (leaving.length ? L(', but ' + leaving.map(p => government.ACTOR_PROFILES[p].name).join(' and ') + ' leave the agreement.', ', ale z porozumienia odchodzą ' +
+        (leaving.length ? L(', but ' + leaving.map(p => government.ACTOR_PROFILES[p].name).join(' and ') + ' leave the agreement.', ', ale z porozumienia ' + (leaving.length > 1 ? 'odchodzą ' : 'odchodzi ') +
           leaving.map(p => p === 'pschd' ? 'chadecja' : PARTY_WITH[p]).join(' i ') + '.') : '.'),
       dictatorship: L('The congress vows to fight until the dictatorship of Piłsudski is removed. The halls are full, but the premier promises consequences, and the camp has a pretext to strike at the opposition.',
         'Kongres zapowiada walkę aż do usunięcia dyktatury Piłsudskiego. Sale są pełne, ale premier zapowiada konsekwencje, a obóz ma pretekst, by uderzyć w opozycję.'),
@@ -2646,7 +2672,7 @@
     Q.pl_c2_pc_result = ({
       condemn: member ? L('The ministers of PPS protest in the cabinet against the beating of the villagers, and "Robotnik" writes about it.', 'Ministrowie PPS protestują w rządzie przeciw biciu chłopów, a „Robotnik” o tym pisze.') :
         L('"Robotnik" condemns the collective punishment of the Ukrainian villages; the Ukrainian press notes that the socialists alone write about it calmly.',
-          '„Robotnik” potępia zbiorowe karanie ukraińskich wsi; prasa ukraińska zauważa, że tylko socjaliści piszą o tym spokojnie.'),
+          '„Robotnik” potępia zbiorowe karanie ukraińskich wsi; prasa ukraińska zauważa, że tylko socjaliści piszą o tym uczciwie.'),
       commission: L('PPS announces that in the new Sejm it will demand a committee to examine the pacification.', 'PPS zapowiada, że w nowym Sejmie zażąda komisji do zbadania pacyfikacji.'),
       silent: L('PPS says nothing about the pacification.', 'PPS milczy o pacyfikacji.'),
     })[choice];
@@ -2699,8 +2725,10 @@
     if (!S || rules.chapterNumber(S) !== 2 || !S.chapter_two) return '';
     const next = S.parliament.next_election, date = next ? rules.dateText(next.vote_date) : '';
     if (dissolved(S) && S.chapter_two.path === 'L') {
-      return L('After a long crisis of the cabinets the President has dissolved the Sejm, and the election is held on ' + (next ? next.vote_date : '') + '. This election ends the second chapter: the balance of the chapter follows the result.',
-        'Po długim kryzysie rządów prezydent rozwiązał Sejm, a wybory odbywają się ' + date + '. Te wybory kończą drugi rozdział: po wyniku przyjdzie bilans rozdziału.');
+      // Z — 1.60 (audit of chapter II): on what basis — a motion of the cabinet after the amendment, or the consent of the Senate.
+      const senate = S.chapter_two.dissolution.basis === 'senate_consent_art26';
+      return L('After a long crisis of the cabinets the President has dissolved the Sejm ' + (senate ? 'with the consent of the Senate' : 'on a motion of the cabinet') + ', and the election is held on ' + (next ? next.vote_date : '') + '. This election ends the second chapter: the balance of the chapter follows the result.',
+        'Po długim kryzysie rządów prezydent rozwiązał Sejm ' + (senate ? 'za zgodą Senatu' : 'na wniosek rządu') + ', a wybory odbywają się ' + date + '. Te wybory kończą drugi rozdział: po wyniku przyjdzie bilans rozdziału.');
     }
     if (dissolved(S)) {
       return L('The President has dissolved the Sejm, and the election is held on ' + (next ? next.vote_date : '') + '. This election ends the second chapter: the balance of the chapter follows the result.',
@@ -2831,8 +2859,10 @@
     Q.pl_c2_lg_intro = legal.member ?
       L('The legal cabinet of ' + legal.attacked_pm + ' has survived the coup, and PPS still sits in it. ' + head + ' stays in office.',
         'Legalny rząd, na którego czele stoi ' + legal.attacked_pm + ', przetrwał zamach, a PPS nadal w nim zasiada. ' + head + ' pozostaje na urzędzie.') :
-      fallen + (same ? L(head + ' has entrusted Aleksander Skrzyński with a crisis cabinet above parties, to govern until the election; the parties that did not stand with Piłsudski back it.',
-        head + ' powierzył Aleksandrowi Skrzyńskiemu ponadpartyjny rząd, który ma rządzić do wyborów; popierają go partie, które nie stanęły po stronie Piłsudskiego.') :
+      // Z — 1.60 (audit of chapter II): the same premier is named once; the President entrusts him again (the page read "the cabinet of
+      // Skrzyński resigned; the President entrusted Skrzyński").
+      fallen + (same ? L(head + ' has entrusted him again, now with a crisis cabinet above parties, to govern until the election; the parties that did not stand with Piłsudski back it.',
+        head + ' ponownie powierzył mu misję, tym razem ponadpartyjnego rządu, który ma rządzić do wyborów; popierają go partie, które nie stanęły po stronie Piłsudskiego.') :
       L(head + ' has appointed a crisis cabinet above parties under Aleksander Skrzyński, to govern until the election; the parties that did not stand with Piłsudski back it.',
         head + ' powołał ponadpartyjny rząd Aleksandra Skrzyńskiego, który ma rządzić do wyborów; popierają go partie, które nie stanęły po stronie Piłsudskiego.'));
     // An empty insert shows as 0 on the page, so the sentence of the debt is part of the introduction.
@@ -2911,6 +2941,42 @@
     })[choice];
     party.writeMirrors(Q);
     return choice;
+  }
+
+  // ---- The trial of the participants of the coup (decision D3A of 5 XII 2026): on the path L, about the middle of 1927 and at least six months
+  // after the start of the path, while Piłsudski is under house arrest, the court martial tries the officers who led his units. PPS demands an
+  // open trial, backs the pardon of the President (art. 47 of the March Constitution) or says nothing. The kind of court is a gameplay
+  // simplification, as on the card „Piłsudski w Sulejówku”; the effects go only through the existing mechanics — relations, the currents
+  // and the demand of the Piłsudczycy for an amnesty (react). Our word on the card „Piłsudski w Sulejówku” binds us here too.
+  const COUP_TRIAL_AT = rules.timeOf(1927, 6), COUP_TRIAL_AFTER = 6;
+  const COUP_TRIAL_EFFECTS = Object.freeze({
+    open: Object.freeze({relation: -4, relations: {zln: 2, pschd: 1}, factions: {pilsudczycy: 6, lewica: -2, centrum: -1}}),
+    pardon: Object.freeze({relation: 4, relations: {zln: -2, pschd: -1}, factions: {pilsudczycy: -4, lewica: 3}}),
+    silent: Object.freeze({factions: {pilsudczycy: 2, lewica: 1}}),
+  });
+  const coupTrialDue = Q => playingL(Q) && pilsudskiArrested(Q.S) && !dissolved(Q.S) && !Q.sejm_election_in_progress &&
+    Q.time >= COUP_TRIAL_AT && sinceStart(Q, COUP_TRIAL_AFTER) && !stageEvents(Q.S).coup_trial;
+  const coupTrialStatus = (Q, choice) => (coupTrialDue(Q) && COUP_TRIAL_EFFECTS[choice] ? OK : no(''));
+  function coupTrialView(Q) {
+    Q.pl_c2_ct_intro = L('Before the court martial begins the trial of the officers who led the units of Piłsudski against the cabinet, while Piłsudski himself stays under house arrest in Sulejówek. The right demands harsh sentences, and the Piłsudczycy in PPS want the President to use his right of pardon.',
+      'Przed sądem wojskowym zaczyna się proces oficerów, którzy poprowadzili oddziały Piłsudskiego przeciw rządowi, a sam Piłsudski pozostaje w areszcie domowym w Sulejówku. Prawica żąda surowych wyroków, a piłsudczycy w PPS chcą, żeby prezydent skorzystał z prawa łaski.');
+  }
+  function coupTrialChoose(Q, choice) {
+    if (!coupTrialStatus(Q, choice).available) throw new Error('coupTrialChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_two:coup_trial:' + choice, fate = S.chapter_two.pils_fate;
+    react(Q, COUP_TRIAL_EFFECTS[choice], cause);
+    if ((choice === 'open' && fate === 'amnesty') || (choice === 'pardon' && fate === 'trial')) react(Q, {credibility: -2}, cause + ':turn');
+    stageEvents(S).coup_trial = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'coup_trial', choice: choice});
+    Q.pl_c2_ct_result = ({
+      open: L('PPS demands an open trial: the officers answer in public, and the press reports every hearing.',
+        'PPS żąda jawnego procesu: oficerowie odpowiadają publicznie, a prasa relacjonuje każdą rozprawę.'),
+      pardon: L('PPS backs the President, who uses his right of pardon and softens the sentences of the officers.',
+        'PPS popiera prezydenta, który korzysta z prawa łaski i łagodzi wyroki oficerów.'),
+      silent: L('PPS says nothing about the trial of the officers.', 'PPS milczy o procesie oficerów.'),
+    })[choice];
+    party.writeMirrors(Q);
+    return stageEvents(S).coup_trial;
   }
 
   // ---- The reckoning of the coup (decision 5A): in the first month, for a PPS that backed Piłsudski, the cabinet confiscates "Robotnik" and wants
@@ -3134,8 +3200,9 @@
           L('Without PPS such an amnesty has no chance; with PPS it needs the votes of PSL Piast or NPR.', 'Bez PPS taka amnestia nie ma szans; z PPS potrzebuje głosów PSL „Piast” albo NPR.'));
       return;
     }
-    Q.pl_c2_am_intro = L('For the tenth anniversary of independence the Sejm prepares an amnesty. The left wants it to cover the political prisoners together with the soldiers and the leaders of the coup of May, Piłsudski too. ',
-      'Na dziesięciolecie niepodległości Sejm przygotowuje amnestię. Lewica chce, żeby objęła więźniów politycznych razem z żołnierzami i przywódcami zamachu majowego, także Piłsudskiego. ') +
+    // Z — 1.60 (audit of chapter II): who wants what, in one sentence; the coup may be that of 1927 or 1928 on the path C, so not „majowy”.
+    Q.pl_c2_am_intro = L('For the tenth anniversary of independence the Sejm prepares an amnesty: the Left of PPS wants it to cover the political prisoners, and the Piłsudczycy also the soldiers and the leaders of the coup, Piłsudski among them. ',
+      'Na dziesięciolecie niepodległości Sejm przygotowuje amnestię: Lewica PPS chce, żeby objęła więźniów politycznych, a piłsudczycy także żołnierzy i przywódców zamachu z Piłsudskim na czele. ') +
       (member ? L('PPS sits in the cabinet, so the cabinet brings such an amnesty only if we want it.', 'PPS zasiada w rządzie, więc rząd wniesie taką amnestię tylko wtedy, gdy jej chcemy.') :
         L('Without PPS such an amnesty has no chance; with PPS it needs the votes of PSL Piast or NPR.', 'Bez PPS taka amnestia nie ma szans; z PPS potrzebuje głosów PSL „Piast” albo NPR.'));
   }
@@ -3185,6 +3252,8 @@
   // is the alternative course. Each answer of PPS builds federalism; the settlers also the worker-peasant alliance (the user's note).
   const RIGHT_BLOC = Object.freeze(['zln', 'pschd', 'psl_piast', 'npr', 'other']);
   const RIGHT_PARTNERS = Object.freeze(['psl_piast', 'pschd']);
+  // The names of the partners: English, Polish nominative, Polish instrumental („stosunki z …”).
+  const RIGHT_PARTNER_NAMES = Object.freeze({psl_piast: ['PSL Piast', 'PSL „Piast”', 'PSL „Piast”'], pschd: ['the Christian Democrats', 'chadecja', 'chadecją']});
   const RIGHT_COURSE = Object.freeze({
     numerus_clausus: Object.freeze({at: rules.timeOf(1928, 10), grievance: {jewish: 5, other_minorities: 2}, ally: 'minorities', seeds: {federalism: 2}}),
     kresy_schools: Object.freeze({at: rules.timeOf(1929, 6), grievance: {other_minorities: 6}, ally: 'minorities', seeds: {federalism: 2}}),
@@ -3226,8 +3295,8 @@
     return OK;
   }
   const RIGHT_INTRO = Object.freeze({
-    numerus_clausus: ['The deputies of the National Democrats and the Christian Democrats bring a bill that would limit the number of students from the national minorities to their share of the population. A similar bill of 1923 never became law.',
-      'Posłowie endecji i chadecji wnoszą projekt ustawy, który ograniczyłby liczbę studentów z mniejszości narodowych do ich udziału w ludności. Podobny projekt z 1923 roku nie został ustawą.'],
+    numerus_clausus: ['The deputies of the National Democrats and the Christian Democrats bring a bill that would limit the number of students from the national minorities to their share of the population; a similar bill of 1923 never became law.',
+      'Posłowie endecji i chadecji wnoszą projekt ustawy, który ograniczyłby liczbę studentów z mniejszości narodowych do ich udziału w ludności; podobny projekt z 1923 roku nie został ustawą.'],
     kresy_schools: ['The deputies of the Polish majority want to sharpen the school act of 1924: in the Kresy fewer schools would teach in Ukrainian and Belarusian, and more in Polish.',
       'Posłowie większości polskiej chcą zaostrzyć ustawę szkolną z 1924 roku: na Kresach mniej szkół uczyłoby po ukraińsku i białorusku, a więcej po polsku.'],
     eastern_settlers: ['The deputies of the Polish majority bring a bill on new settlement in the Kresy: the parcelled land would go to Polish settlers, as it went to soldiers after the acts of 1920, and not to the local peasants.',
@@ -3236,8 +3305,16 @@
   function rightCourseView(Q, id) {
     const partner = rightCourseMode(Q) === 'partner';
     Q.pl_c2_rc_partner = partner ? 1 : 0;
-    Q.pl_c2_rc_intro = L(RIGHT_INTRO[id][0], RIGHT_INTRO[id][1]) + ' ' + (partner ?
-      L('PSL Piast and the Christian Democrats, our partners in the cabinet, demand that the cabinet back it.', 'PSL „Piast” i chadecja, nasi partnerzy w rządzie, żądają, żeby rząd go poparł.') :
+    // Z — 1.60 (audit of chapter II): the card names the partners who are really in the cabinet, not always both.
+    const partners = partner ? Q.S.cabinet.partner_ids.filter(p => RIGHT_PARTNERS.indexOf(p) >= 0) : [];
+    const nom = partners.map(p => RIGHT_PARTNER_NAMES[p]), cap = x => x.charAt(0).toUpperCase() + x.slice(1);
+    Q.pl_c2_rc_partners = L(nom.map(n => n[0]).join(' and '), nom.map(n => n[2]).join(' i '));
+    const demand = partners.length > 1 ?
+      L(nom[0][0] + ' and ' + nom[1][0] + ', our partners in the cabinet, demand that the cabinet back the bill.',
+        nom[0][1] + ' i ' + nom[1][1] + ', nasi partnerzy w rządzie, żądają, żeby rząd poparł ten projekt.') :
+      partners.length ? L(cap(nom[0][0]) + ', our partner in the cabinet, demands that the cabinet back the bill.',
+        cap(nom[0][1]) + ', nasz partner w rządzie, żąda, żeby rząd poparł ten projekt.') : '';
+    Q.pl_c2_rc_intro = L(RIGHT_INTRO[id][0], RIGHT_INTRO[id][1]) + ' ' + (partner ? demand :
       L('With PSL Piast, NPR and the small clubs the right has a majority in the Sejm without us.', 'Z PSL „Piast”, NPR i mniejszymi klubami prawica ma w Sejmie większość bez nas.'));
     Q.pl_c2_rc_street_why = rightCourseStatus(Q, id, 'street').reason;
   }
@@ -3579,6 +3656,8 @@
   function legalPacificationView(Q) {
     const minister = legalPacificationMode(Q.S) === 'minister', member = ppsMode(Q.S) === 'member';
     Q.pl_c2_lpc_minister = minister ? 1 : 0;
+    // Z — 1.60 (audit of chapter II): in a dissolved Sejm the committee can only be promised for the next Sejm.
+    Q.pl_c2_lpc_dissolved = dissolved(Q.S) ? 1 : 0;
     Q.pl_c2_lpc_intro = L('After a wave of arson and sabotage by Ukrainian nationalists in Eastern Galicia, the police and the army want to punish whole villages: beat the peasants and close the Ukrainian reading rooms and cooperatives. ',
       'Po fali podpaleń i sabotaży ukraińskich nacjonalistów w Małopolsce Wschodniej policja i wojsko chcą karać całe wsie: bić chłopów i zamykać ukraińskie czytelnie i spółdzielnie. ') +
       (minister ? L('The Minister of the Interior is ours, so the decision is his.', 'Minister spraw wewnętrznych jest nasz, więc decyzja należy do niego.') :
@@ -3599,7 +3678,8 @@
     Q.pl_c2_lpc_result = ({
       condemn: member ? L('The ministers of PPS protest in the cabinet against the beating of the peasants, and "Robotnik" writes about it.', 'Ministrowie PPS protestują w rządzie przeciw biciu chłopów, a „Robotnik” o tym pisze.') :
         L('"Robotnik" condemns the collective punishment of the Ukrainian villages, and the Ukrainian press notes it.', '„Robotnik” potępia zbiorowe karanie ukraińskich wsi, a prasa ukraińska to odnotowuje.'),
-      commission: L('The club of PPS demands a committee of the Sejm to examine the pacification.', 'Klub PPS żąda komisji sejmowej, która zbada pacyfikację.'),
+      commission: dissolved(S) ? L('PPS promises that in the next Sejm its club will demand a committee to examine the pacification.', 'PPS zapowiada, że w nowym Sejmie jej klub zażąda komisji, która zbada pacyfikację.') :
+        L('The club of PPS demands a committee of the Sejm to examine the pacification.', 'Klub PPS żąda komisji sejmowej, która zbada pacyfikację.'),
       silent: L('PPS says nothing about the pacification.', 'PPS milczy o pacyfikacji.'),
       m_stop: L('Our minister forbids collective punishment: the police seek the saboteurs, and the villages are left alone. The National Democrats call it weakness.',
         'Nasz minister zakazuje zbiorowego karania: policja szuka sabotażystów, a wsie zostają w spokoju. Endecja nazywa to słabością.'),
@@ -3915,10 +3995,11 @@
   }
   function ultimatumView(Q) {
     const S = Q.S, holds = ppsHoldsCabinet(S), premier = S.cabinet && S.cabinet.status === 'active' ? Q.chancellor : null;
-    Q.pl_c2_u_intro = (premier ? L('Piłsudski demands that the cabinet of ' + premier + ' step down and that the President entrust power to a premier he names.',
-      'Piłsudski żąda, żeby rząd, na którego czele stoi ' + premier + ', ustąpił, a prezydent powierzył władzę premierowi, którego on wskaże.') :
-      L('Piłsudski demands that the President entrust power to a premier he names.', 'Piłsudski żąda, żeby prezydent powierzył władzę premierowi, którego on wskaże.')) +
-      L(' The officers loyal to him are ready to strike within a few months.', ' Oficerowie wierni Piłsudskiemu są gotowi uderzyć w ciągu kilku miesięcy.');
+    // Z — 1.60 (audit of chapter II): the demand and the threat in one sentence, so that the card keeps two sentences on top.
+    Q.pl_c2_u_intro = (premier ? L('Piłsudski demands that the cabinet of ' + premier + ' step down and that the President entrust power to a premier he names',
+      'Piłsudski żąda, żeby rząd, na którego czele stoi ' + premier + ', ustąpił, a prezydent powierzył władzę premierowi, którego on wskaże') :
+      L('Piłsudski demands that the President entrust power to a premier he names', 'Piłsudski żąda, żeby prezydent powierzył władzę premierowi, którego on wskaże')) +
+      L('; the officers loyal to him are ready to strike within a few months.', '; wierni mu oficerowie są gotowi uderzyć w ciągu kilku miesięcy.');
     Q.pl_c2_u_hold = holds ? L('The cabinet depends on our votes, so our answer can decide the matter.', 'Rząd zależy od naszych głosów, więc nasza odpowiedź może przesądzić sprawę.') :
       L('The cabinet does not depend on our votes and will refuse whatever we say.', 'Rząd nie zależy od naszych głosów i odrzuci żądanie bez względu na nasze zdanie.');
     Q.pl_c2_u_yield = holds ? L('The cabinet will step down, and Piłsudski will take power without fighting.', 'Rząd ustąpi, a Piłsudski obejmie władzę bez walk.') :
@@ -4731,7 +4812,12 @@
       L('From the garrisons come reports that units loyal to Piłsudski practise their march and a coup may come within months', 'Z garnizonów napływają doniesienia, że oddziały wierne Piłsudskiemu ćwiczą wymarsz, a zamach może przyjść w ciągu kilku miesięcy') + push :
       L('In the officers’ messes there is talk of a march on Warsaw, and officers loyal to Piłsudski openly attack the government and the Sejm',
         'W kasynach oficerskich mówi się o marszu na Warszawę, a oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push;
-    Q.pl_army_help = L('The tension eases with a steady government, a Sejm with authority and the dispute over the army settled; if it comes to a coup, only a strong railway union and a large Akcja Socjalistyczna count.',
+    // Z — 1.60 (audit of chapter II): the second coup of the path C is fought without the railway workers; our Milicja and the workers
+    // of Warsaw count (1.56, 1.59).
+    Q.pl_army_help = rules.chapterNumber(S) === 2 ?
+      L('The tension eases with a steady government, a Sejm with authority and the dispute over the army settled; if it comes to a coup, our Milicja and the workers of Warsaw count.',
+        'Napięcie słabnie przy stałym rządzie, Sejmie z autorytetem i rozstrzygniętym sporze o wojsko, a gdy dojdzie do zamachu, liczą się nasza Milicja i robotnicy Warszawy.') :
+      L('The tension eases with a steady government, a Sejm with authority and the dispute over the army settled; if it comes to a coup, only a strong railway union and a large Akcja Socjalistyczna count.',
       'Napięcie słabnie przy stałym rządzie, Sejmie z autorytetem i rozstrzygniętym sporze o wojsko, a gdy dojdzie do zamachu, liczą się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna.');
   }
   function armyMoodSeen(Q) {
@@ -5022,6 +5108,7 @@
     legalGovernmentView: legalGovernmentView,
     legalGovernmentChoose: legalGovernmentChoose,
     sulejowekAvailable: sulejowekAvailable, sulejowekStatus: sulejowekStatus,
+    coupTrialDue: coupTrialDue, coupTrialStatus: coupTrialStatus, coupTrialView: coupTrialView, coupTrialChoose: coupTrialChoose,
     sulejowekView: sulejowekView,
     sulejowekChoose: sulejowekChoose,
     reckoningDue: reckoningDue,
@@ -5120,6 +5207,8 @@
     colonelsChoose: colonelsChoose,
     centrolewAvailable: centrolewAvailable,
     centrolewChoose: centrolewChoose,
+    centrolewStatus: centrolewStatus,
+    centrolewView: centrolewView,
     stage3: stage3,
     sejmConflict: sejmConflict,
     sabresDue: sabresDue,
@@ -5135,6 +5224,7 @@
     noConfidenceView: noConfidenceView,
     noConfidenceChoose: noConfidenceChoose,
     congressDue: congressDue,
+    congressView: congressView,
     congressChoose: congressChoose,
     centrolewListPartners: centrolewListPartners,
     dissolutionDue: dissolutionDue,

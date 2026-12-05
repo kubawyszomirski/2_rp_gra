@@ -2039,7 +2039,7 @@
     pps_majority: ['PPS alone', 'samej PPS'],
     left_minority: ['PPS and PSL Wyzwolenie', 'PPS i PSL „Wyzwolenie”'],
     left_labour: ['PPS, PSL Wyzwolenie and the National Workers’ Party', 'PPS, PSL „Wyzwolenie” i Narodowej Partii Robotniczej'],
-    centre_left: ['the centre-left: PPS, both peasant parties and the National Workers’ Party', 'centrolewu: PPS, obu stronnictw ludowych i Narodowej Partii Robotniczej'],
+    centre_left: ['the centre-left: PPS, both peasant parties and the National Workers’ Party', 'centrum i lewicy: PPS, obu stronnictw ludowych i Narodowej Partii Robotniczej'],
     centre: ['the centre: PPS, PSL Piast, the Christian Democrats and the National Workers’ Party',
       'centrum: PPS, PSL „Piast”, chadecji i Narodowej Partii Robotniczej'],
     broad_centre: ['the broad centre: PPS, the peasant parties, the National Workers’ Party and the Christian Democrats',
@@ -4927,12 +4927,14 @@
   }
 
   // The answers to one negotiation, with reasons, for the result screens.
+  // Z — 1.60 (audit of chapter II): one plain sentence per party, without the score of the evaluation („PSL Wyzwolenie: akceptuje (78,7)”).
   function describeAnswers(record) {
     return record.evaluations.map(e => {
       const profile = profileOf(e.actor);
-      return (profile ? (ACTOR_PROFILES[e.actor] ? actorName(e.actor) : profile.name) : e.actor) + ': ' + (e.accept ? L('accepts (', 'akceptuje (') +
-        rules.num(e.score, 1) + ')' : L('refuses — ', 'odmawia — ') + e.reasons.map(reasonText).join('; '));
-    }).join(' | ') || L('Nobody could answer.', 'Nikt nie mógł odpowiedzieć.');
+      const name = profile ? (ACTOR_PROFILES[e.actor] ? actorName(e.actor) : profile.name) : e.actor;
+      return name + (e.accept ? L(' accepts the proposal.', ' przyjmuje propozycję.') :
+        L(' refuses: ', ' odmawia: ') + e.reasons.map(reasonText).join('; ') + '.');
+    }).join(' ') || L('Nobody could answer.', 'Nikt nie mógł odpowiedzieć.');
   }
 
   // Display of the agreements for Status, Library and the main screen.

@@ -45,6 +45,9 @@
   const FACTION_NAMES = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'Piłsudczycy'});
   // Z — 1.29: the genitive for „część …” in Polish (P1 of the wording review).
   const FACTION_GEN_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewicy PPS', pilsudczycy: 'piłsudczyków'});
+  const FACTION_AMONG_PL = Object.freeze({centrum: 'W Centrum PPS', lewica: 'W Lewicy PPS', pilsudczycy: 'Wśród piłsudczyków'});
+  // Z — 1.60: a Sejm dissolved before an early election of chapter II (PolishSecurity) has no clubs to join.
+  const sejmDissolved = S => !!(S.chapter_two && S.chapter_two.dissolution);
   const BRANCHES = Object.freeze(['industry', 'rail', 'farm_labour']);
   const BRANCH_NAMES = Object.freeze({industry: 'Industry', rail: 'Railways', farm_labour: 'Agricultural labour'});
   const BRANCH_NAMES_PL = Object.freeze({industry: 'Przemysł', rail: 'Kolej', farm_labour: 'Robotnicy rolni'});
@@ -1439,7 +1442,7 @@
     for (const rule of REJECTED) {
       if (rule.field === card.field && rule.value === value) {
         factionReaction(Q, rule.faction, {dissent: 3}, {id: card.action + ':' + value + ':t' + t, kind: 'stance', reverse: reverse});
-        lines.push(FACTION_NAMES[rule.faction] + L(' dissent +3', ': sprzeciw +3'));
+        lines.push(L(FACTION_NAMES[rule.faction] + ' dissent +3', 'Sprzeciw ' + FACTION_GEN_PL[rule.faction] + ' rośnie (+3)'));
       }
     }
     if (cardId === 'pils_influence') {
@@ -1447,36 +1450,37 @@
         const recent = S.actors.pps.strategy_history.some(h => h.field === 'pils_influence' && h.to === 'support' && h.t !== t && t - h.t < 12);
         if (!recent) {
           government.changeRelation(Q, 'pilsudski', 4, 'party.pils_influence:support');
-          lines.push(L('relation with Piłsudski +4', 'stosunki z Piłsudskim +4'));
+          lines.push(L('relation with Piłsudski +4', 'Stosunki z Piłsudskim się poprawiają (+4)'));
         }
       } else if (value === 'oppose_military_interference') {
         government.changeRelation(Q, 'pilsudski', -4, 'party.pils_influence:oppose');
-        lines.push(L('relation with Piłsudski −4', 'stosunki z Piłsudskim −4'));
+        lines.push(L('relation with Piłsudski −4', 'Stosunki z Piłsudskim się pogarszają (−4)'));
       }
     }
     if (cardId === 'form_of_power' && value === 'workers_councils' && !S.actors.pps.councils_adopted) {
       S.actors.pps.councils_adopted = true;
       factionReaction(Q, 'lewica', {strength: 4}, {id: 'party.form_of_power:workers_councils:strength', kind: 'stance_strength', reverse: null});
       factionReaction(Q, 'centrum', {dissent: 3}, {id: 'party.form_of_power:workers_councils', kind: 'stance', reverse: reverse});
-      lines.push(L('Lewica +4 strength, Centrum dissent +3', 'Lewica: siła +4; Centrum: sprzeciw +3'));
+      lines.push(L('Lewica +4 strength, Centrum dissent +3', 'Lewica PPS rośnie w siłę (+4), a sprzeciw Centrum PPS rośnie (+3)'));
     }
     if (cardId === 'ussr_position') {
       if (value === 'sympathetic') {
         if (!S.actors.pps.ussr_bonus_used) {
           S.actors.pps.ussr_bonus_used = true;
           government.changeRelation(Q, 'kpp', 5, 'party.ussr_position:sympathetic');
-          lines.push(L('relation with the KPP +5', 'stosunki z KPP +5'));
+          lines.push(L('relation with the KPP +5', 'Stosunki z KPP się poprawiają (+5)'));
         }
         factionReaction(Q, 'centrum', {dissent: 5}, {id: 'party.ussr_position:sympathetic:t' + t, kind: 'stance', reverse: reverse});
-        lines.push(L('Centrum dissent +5', 'Centrum: sprzeciw +5'));
+        lines.push(L('Centrum dissent +5', 'Sprzeciw Centrum PPS rośnie (+5)'));
       } else if (value === 'critical') {
         government.changeRelation(Q, 'kpp', -5, 'party.ussr_position:critical:t' + t);
-        lines.push(L('relation with the KPP −5', 'stosunki z KPP −5'));
+        lines.push(L('relation with the KPP −5', 'Stosunki z KPP się pogarszają (−5)'));
       }
     }
     writeProgramme(S);
     writeMirrors(Q);
-    return result(Q, stanceName(cardId) + ': ' + stanceValue(cardId, value) + '.' + (lines.length ? ' ' + lines.join('; ') + '.' :
+    // Z — 1.60 (audit of chapter II): in Polish every reaction is a sentence („Stosunki z KPP się poprawiają (+5).”).
+    return result(Q, stanceName(cardId) + ': ' + stanceValue(cardId, value) + '.' + (lines.length ? ' ' + lines.join(L('; ', '. ')) + '.' :
       L(' No immediate reaction.', ' Bez natychmiastowej reakcji.')));
   }
 
@@ -3227,6 +3231,9 @@
     const r = demand.reverse;
     if (r.kind === 'strategy') {
       const cardId = STANCE_ORDER.find(id => STANCES[id].field === r.field), card = cardId ? STANCES[cardId] : null;
+      // Z — 1.60 (audit of chapter II): taking back the declaration on the Soviet state is said in words, not as the line „no declared
+      // position” with the name of the card.
+      if (cardId === 'ussr_position' && r.value === 'uncommitted') return L('withdraw the declaration on the Soviet state', 'wycofanie deklaracji w sprawie państwa sowieckiego');
       const opening = OPENING_LINE_NAMES[r.value];
       const value = card && card.values[r.value] ? L(card.values[r.value], stanceValue(cardId, r.value)) : opening ? L(opening[0], opening[1]) : r.value;
       return L('return to the line “' + value + '” (' + (card ? card.name : r.field) + ')',
@@ -3322,13 +3329,17 @@
     const S = Q.S, c = dueCase(S);
     if (!c) throw new Error('factionSplitAccept: no case');
     S.history.actions.push({t: Q.time, action_id: 'party.faction_split.accept', case_id: c.id, cost_t: 0});
+    // Z — 1.60 (audit of chapter II): leaving the cabinet is said as what happens, not as the demand.
+    const leaving = c.demand.reverse.kind === 'leave_cabinet', member = !!S.cabinet && S.cabinet.partner_ids.indexOf('pps') >= 0;
+    const met = leaving ? (member ? L('PPS leaves the cabinet and goes into opposition.', 'PPS wychodzi z rządu i przechodzi do opozycji.') :
+      L('PPS stops backing the cabinet and goes into opposition.', 'PPS przestaje popierać rząd i przechodzi do opozycji.')) : null;
     executeReverse(Q, c.demand.reverse);
     closeReactions(S, c.faction, c.demand.reverse);
     government.factionReaction(Q, c.faction, {dissent: -5}, {id: 'e3:' + c.id + ':accepted', kind: 'demand_met', reverse: null});
     c.status = 'accepted'; c.resolution = 'accepted'; c.resolved_at = Q.time;
     writeMirrors(Q);
     return result(Q, L(FACTION_NAMES[c.faction] + ' stays: PPS will ' + describeDemand(Q, c.demand) + '. Its dissent −5.',
-      (c.faction === 'pilsudczycy' ? 'Piłsudczycy zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '. Frakcja się uspokaja (−5).'));
+      (c.faction === 'pilsudczycy' ? 'Piłsudczycy zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. ' + (met || 'PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '.') + ' Frakcja się uspokaja (−5).'));
   }
 
   // Keep the line and accept the split: 40% of the faction's base leaves (M16), with its voters and MPs.
@@ -3340,6 +3351,9 @@
     closeReactions(S, c.faction, c.demand.reverse);
     const manifest = applyDeparture(Q, c.faction, 0.40, 20, 'split', c.id);
     c.status = 'split'; c.resolution = 'split'; c.resolved_at = Q.time; c.manifest_id = manifest.id;
+    // Z — 1.60 (audit of chapter II): in a dissolved Sejm there is no club to go to; the people who leave stand on other lists.
+    if (sejmDissolved(S)) return result(Q, L('Part of ' + FACTION_NAMES[c.faction] + ' leaves PPS with its voters, and its candidates will stand on other lists. PPS keeps its line.',
+      'Część ' + FACTION_GEN_PL[c.faction] + ' odchodzi z PPS razem ze swoimi wyborcami, a jej kandydaci wystartują z innych list. PPS utrzymuje swoją linię.'));
     return result(Q, L('Part of ' + FACTION_NAMES[c.faction] + ' leaves PPS: ' + fmt(100 * manifest.removed_share) + '% of the party’s base, ' +
       manifest.mps + (manifest.mps === 1 ? ' MP' : ' MPs') + ' to a separate club. PPS keeps its line.',
       'Część ' + FACTION_GEN_PL[c.faction] + ' odchodzi z PPS razem ze swoimi wyborcami; do osobnego klubu przechodzi ' +
@@ -3351,10 +3365,16 @@
     if (!c) return;
     const preview = departurePreview(Q, c.faction, 0.40);
     Q.pl_e3_faction = FACTION_NAMES[c.faction];
+    // Z — 1.60 (audit of chapter II): the Polish text declines the name of the faction („Część piłsudczyków”, „W Lewicy PPS grozi rozłam”).
+    Q.pl_e3_faction_gen = L(FACTION_NAMES[c.faction], FACTION_GEN_PL[c.faction]);
+    Q.pl_e3_among = L(FACTION_NAMES[c.faction], FACTION_AMONG_PL[c.faction]);
     Q.pl_e3_dissent = fmt(factionsOf(S)[c.faction].dissent);
     Q.pl_e3_demand = describeDemand(Q, c.demand);
     // Z — 1.04 (decision 3A of the event audit): what the split means, in words; one number, the deputies.
-    Q.pl_e3_preview = L('part of the party leaves with the faction: ' + preview.mps + (preview.mps === 1 ? ' deputy forms' : ' deputies form') +
+    Q.pl_e3_preview = sejmDissolved(S) ?
+      L('part of the party leaves with the faction: its candidates stand on other lists, and its voters go to ' + (preview.recipient === 'kpp' ? 'the KPP' : 'other lists') + '.',
+        'część partii odejdzie razem z frakcją: jej kandydaci wystartują z innych list, a wyborcy przejdą do ' + (preview.recipient === 'kpp' ? 'KPP' : 'innych list') + '.') :
+      L('part of the party leaves with the faction: ' + preview.mps + (preview.mps === 1 ? ' deputy forms' : ' deputies form') +
       ' a separate club, and its voters go to ' + (preview.recipient === 'kpp' ? 'the KPP' : 'other lists') + '.',
       'część partii odejdzie razem z frakcją: ' + mpsText(preview.mps) + ' utworzy osobny klub, a jej wyborcy przejdą do ' +
       (preview.recipient === 'kpp' ? 'KPP' : 'innych list') + '.');
@@ -4109,6 +4129,8 @@
       Q['pl_org_' + id + '_why'] = cardOfPackage(id) === ORGANIZATIONS_CARD ? selectionStatus(Q, [id]).reason : packageStatus(Q, id, 0).reason;
     }
     Q.pl_org_cash = fmt(Q.S.party_orgs.cash);
+    // Z — 1.60 (audit of chapter II): the Polish text names the money in words; it was set only by the card of the unions („PPS ma 0.”).
+    Q.pl_org_cash_words = rules.units(Math.round(Q.S.party_orgs.cash * 10) / 10, 'resources', 'acc');
     // Z — 0.57: the TUR package founds TUR while its level is 0.
     Q.pl_tur_level = Q.S.party_orgs.tur.level;
     // Z — 1.21 (the user's question „I co to daje?” of 22 XI 2026): what the next level gives, in words — more from the organisational

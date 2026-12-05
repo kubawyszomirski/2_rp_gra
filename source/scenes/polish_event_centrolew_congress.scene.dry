@@ -6,6 +6,7 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.congress
 on-arrival: {!
 // Z — 1.53 (decision G4A of 3 XII 2026): the second step of the Centrolew, the congress, about VI 1930 or before the lists of an earlier
 // election (PolishSecurity.congressChoose; PL-KRAKOW-CONGRESS-1930). The list of the Centrolew follows on the list card.
+PolishSecurity.congressView(Q);
 !}
 
 = The congress in Kraków
@@ -26,7 +27,7 @@ go-to: result
 
 @social
 title: A social and economic programme
-subtitle: Cost: 0 resources. Workers and peasants listen more closely and the Left is pleased, but PSL Piast and the Christian Democrats leave the agreement.
+subtitle: Cost: 0 resources. Workers and peasants listen more closely and the Left is pleased[+ pl_c2_cg_social_cost +].
 on-arrival: {!
 PolishSecurity.congressChoose(Q, 'social');
 !}

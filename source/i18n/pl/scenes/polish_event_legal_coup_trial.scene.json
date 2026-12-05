@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_legal_coup_trial.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Trial of the Coup": "title: Proces uczestników zamachu",
+  "subtitle: The court martial tries the officers of Piłsudski.": "subtitle: Sąd wojskowy sądzi oficerów Piłsudskiego.",
+  "= The trial of the coup": "= Proces uczestników zamachu",
+  "[+ pl_c2_ct_intro +]": "[+ pl_c2_ct_intro +]",
+  "title: Demand an open trial": "title: Żądaj jawnego procesu",
+  "subtitle: Cost: 0 resources. The National Democrats (+2) and the Christian Democrats (+1) come closer, and the Left (−2) and the Centre (−1) are pleased; but the relation with Piłsudski worsens (−4), and the dissent of the Piłsudczycy rises (+6).": "subtitle: Koszt: 0 jednostek środków. Endecja (+2) i chadecja (+1) zbliżają się do nas, a Lewica (−2) i Centrum (−1) są zadowolone; relacja z Piłsudskim spada jednak (−4), a sprzeciw piłsudczyków rośnie (+6).",
+  "title: Back the pardon of the President": "title: Poprzyj prawo łaski prezydenta",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−2) and the Christian Democrats (−1) take it badly, and the Left is displeased (+3).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+4), a piłsudczycy są zadowoleni (−4), ale endecja (−2) i chadecja (−1) przyjmują to źle, a Lewica jest niezadowolona (+3).",
+  "title: Keep silent": "title: Milcz",
+  "subtitle: Cost: 0 resources. Nothing changes with the other parties, but the Piłsudczycy (+2) and the Left (+1) are a little displeased.": "subtitle: Koszt: 0 jednostek środków. Stosunki z innymi partiami się nie zmieniają, ale piłsudczycy (+2) i Lewica (+1) są trochę niezadowoleni.",
+  "[+ pl_c2_ct_result +]": "[+ pl_c2_ct_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

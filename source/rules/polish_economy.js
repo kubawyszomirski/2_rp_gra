@@ -67,7 +67,11 @@
       en: 'The credit crisis and the customs war cut the revenue of the state', pl: 'Kryzys kredytowy i wojna celna obniżają wpływy państwa'},
     {id: 'recovery_1926', at: T(1926, 7), value: 1, condition: null,
       en: 'The recovery of the economy raises the revenue', pl: 'Ożywienie gospodarki podnosi wpływy'},
-  ].map(entry => Object.freeze(Object.assign({source_status: 'P'}, entry))));
+    // Z — 1.60 (decision D4A of 5 XII 2026): the good years of 1926–1929 and their growing revenue (PL-AUDIT-CHAPTER2-1.60): in chapter II
+    // the pool gains 1 every half year until the end of 1929; a date that passes in chapter I is dropped.
+  ].concat([[1927, 1], [1927, 7], [1928, 1], [1928, 7], [1929, 1], [1929, 7]].map(([y, m]) => ({id: 'good_years_' + y + '_' + m, at: T(y, m),
+    value: 1, condition: 'chapter2', en: 'The good years raise the revenue of the state', pl: 'Dobre lata gospodarki podnoszą dochody państwa'})))
+    .map(entry => Object.freeze(Object.assign({source_status: 'P'}, entry))));
   const POOL_THRESHOLDS = Object.freeze([
     {id: 'boom_105', above: 105, value: 1, en: 'Good business: output above 105 brings more taxes', pl: 'Dobra koniunktura przynosi więcej podatków'},
     {id: 'boom_110', above: 110, value: 1, en: 'Good business: output above 110 brings more taxes', pl: 'Bardzo dobra koniunktura przynosi jeszcze więcej podatków'},
@@ -113,7 +117,9 @@
     };
     for (const event of POOL_EVENTS) {
       if (done(event.id) || t < event.at) continue;
-      const holds = event.condition !== 'marka' || E.currency_regime === 'marka' || E.currency_regime === 'stabilizing';
+      // a date of the good years more than a month past (a save from before 1.60) is dropped rather than paid at once
+      const holds = event.condition === 'chapter2' ? rules.chapterNumber(S) === 2 && t - event.at <= 1 :
+        event.condition !== 'marka' || E.currency_regime === 'marka' || E.currency_regime === 'stabilizing';
       if (!holds) { E.pool_events_done.push(event.id); continue; }
       apply(event.id, event.value, event.en, event.pl);
     }

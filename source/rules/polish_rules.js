@@ -149,6 +149,8 @@
     // Z — 1.54: the events of the first stage of the path L.
     polish_event_legal_reckoning: Object.freeze({definition_id: 'legal.reckoning', category: 5}),
     polish_event_legal_amendment: Object.freeze({definition_id: 'legal.amendment', category: 5}),
+    // Z — 1.60 (decision D3A): the trial of the participants of the coup, about the middle of 1927.
+    polish_event_legal_coup_trial: Object.freeze({definition_id: 'legal.coup_trial', category: 5}),
     // Z — 1.55: the events of the second and third stage of the path L. The election of the President is an institutional succession (2);
     // the pacification is background (6).
     polish_event_legal_president: Object.freeze({definition_id: 'legal.president_1929', category: 2}),

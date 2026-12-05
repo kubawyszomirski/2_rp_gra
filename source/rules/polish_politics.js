@@ -64,6 +64,8 @@
   // (the user's decision B of 7 X 2026): eleven instead of ten, because the fall of Chjeno-Piast rested on one seat (222 of 444
   // left) and the stances of 0.71 moved one seat of the Christian Democrats in the election of 1922.
   const PIAST_SPLIT_SEATS = 11;
+  // Z — 1.60 (D1A): the ceiling of democracy in chapter II and its erosion under the rule of the camp of Piłsudski.
+  const DEMOCRACY_CEILING = Object.freeze({S: 55, L: 75}), DEMOCRACY_EROSION = 0.01;
   const MILITARY_CASE_SUBJECT = 'the organisation of the supreme military authorities';
   // The journal of cases stores its subjects in English (decision 5A of the Polish version); the Polish display translates
   // them here. Registered with PolishRules.storedText, so every module shows a subject the same way.
@@ -84,6 +86,8 @@
     'Warsaw, the Powązki cemetery: the funeral of Eligiusz Niewiadomski on 6 February 1923': 'Warszawa, cmentarz Powązkowski: pogrzeb Eligiusza Niewiadomskiego 6 lutego 1923 roku',
   });
   const PRESIDENT_GENITIVE_PL = Object.freeze({'Gabriel Narutowicz': 'Gabriela Narutowicza'});
+  const CRITICISM_TOPICS_GEN_PL = Object.freeze({'the right to appoint the cabinet': 'prawa do powoływania gabinetu',
+    'the Sejm and the organisation of the army’s command': 'Sejmu i organizacji dowództwa wojska', 'the rule of the parties over the governments': 'władzy partii nad rządami'});
   function subjectText(text) {
     if (SUBJECTS_PL[text]) return SUBJECTS_PL[text];
     let m = /^a clash with Milicja PPS in the strike (.+)$/.exec(text);
@@ -1495,10 +1499,21 @@
       const defences = Object.keys(P.restrictions).map(id => P.restrictions[id]).filter(r => r.status === 'lifted' && !r.lawful && !r.counted &&
         ['limited_redress', 'democratic_guarantees', 'minority_rights'].indexOf(r.lifted_by) >= 0);
       for (const r of defences) r.counted = true;
-      let explicit = 0;
-      for (const e of P.democracy_effects) if (e.applied_at === null) { e.applied_at = t; explicit += e.value; }
-      P.democracy = clip(democracy0 + 0.03 * (P.parliament_authority - 53) - 0.02 * pos(P.national_grievance - 50) - 2 * acts.length +
-        1 * defences.length + explicit, 0, 100);
+      let explicitPlus = 0, explicitMinus = 0;
+      for (const e of P.democracy_effects) if (e.applied_at === null) { e.applied_at = t; if (e.value > 0) explicitPlus += e.value; else explicitMinus += e.value; }
+      const authorityTerm = 0.03 * (P.parliament_authority - 53);
+      let gains = Math.max(0, authorityTerm) + 1 * defences.length + explicitPlus;
+      let losses = Math.min(0, authorityTerm) - 0.02 * pos(P.national_grievance - 50) - 2 * acts.length + explicitMinus;
+      // Z — 1.60 (decision D1A of 5 XII 2026): in chapter II the gains raise democracy only up to the ceiling of the path — 55 under the
+      // rule of the camp of Piłsudski, 75 on the paths L and C — and under the camp it erodes every month by 0.01 for each point of the
+      // strength of the camp above 30. Chapter I is unchanged.
+      if (rules.chapterNumber(S) === 2 && S.chapter_two) {
+        const camp = S.chapter_two.path === 'S';
+        gains = Math.max(0, Math.min(gains, DEMOCRACY_CEILING[camp ? 'S' : 'L'] - democracy0));
+        const security = globalThis.PolishSecurity;
+        if (camp && security && security.sanacjaStrength) losses -= DEMOCRACY_EROSION * pos(security.sanacjaStrength(Q) - 30);
+      }
+      P.democracy = clip(democracy0 + gains + losses, 0, 100);
       // Violence: new episodes, or −2 in a calm month.
       const fresh = P.violence_episodes.filter(e => e.applied_at === null);
       for (const e of fresh) e.applied_at = t;
@@ -1597,6 +1612,9 @@
   function criticismView(Q) {
     const S = Q.S, speech = speechDue(S);
     Q.pl_crit_topic = speech ? rules.storedText(speech.topic) : '';
+    // Z — 1.60 (audit of chapter II): „w sprawie” with the genitive („w sprawie władzy partii nad rządami”), not with a colon.
+    const gen = speech && CRITICISM_TOPICS_GEN_PL[speech.topic];
+    Q.pl_crit_topic_phrase = gen ? 'w sprawie ' + gen : 'w sprawie: ' + Q.pl_crit_topic;
     Q.pl_crit_quote = speech ? criticismQuote(S, speech) : '';
     Q.pl_crit_why = criticismStatus(Q, 'reform').reason;
     Q.pl_crit_warning = criticismContradicts(S, 'support') ?
@@ -1657,6 +1675,8 @@
     const S = Q && Q.S;
     if (!S || !S.politics || !rules.profileActive(S, 'parliamentarism') || S.chapter.status === 'ended') return false;
     if (government.ppsStance(S) !== 'opposition' || !inquiryParties(S).length) return false;
+    // Z — 1.60 (audit of chapter II): a dissolved Sejm moves no committee.
+    if (S.chapter_two && S.chapter_two.dissolution) return false;
     const last = inquiryLast(S);
     return last === null || Q.time - last >= INQUIRY.interval;
   }
@@ -1673,6 +1693,10 @@
   function inquiryLine(S) {
     const target = inquiryTarget(S), names = inquiryNames(S);
     if (!target.parties.length) return '';
+    // Z — 1.60 (audit of chapter II): the cabinet of the camp of Piłsudski is called so, not a cabinet of experts.
+    const camp = !!(S.cabinet && S.cabinet.sanacja);
+    if (target.experts && camp) return L('This is the cabinet of the camp of Piłsudski: the clubs that support it, ' + names + ', will lose a little support, and the authority of the Sejm will grow.',
+      'To rząd obozu Piłsudskiego: popierające go kluby (' + names + ') stracą nieco poparcia, a autorytet Sejmu wzrośnie.');
     return target.experts ?
       L('This is a cabinet of experts: the clubs that support it, ' + names + ', will lose a little support, and the authority of the Sejm will grow.',
         'To rząd fachowców: popierające go kluby (' + names + ') stracą nieco poparcia, a autorytet Sejmu wzrośnie.') :
@@ -1701,7 +1725,9 @@
     const one = parties.length === 1;
     Q.pl_inq_result = target.experts ?
       L('The Sejm appoints a committee of inquiry into the cabinet of experts. The clubs that support it, ' + names + ', lose a little support, and the authority of the Sejm grows; our relations with ' + (one ? 'it' : 'them') + ' worsen a little.',
-        'Sejm powołuje komisję śledczą w sprawie rządu fachowców. Popierające go kluby (' + names + ') tracą nieco poparcia, a autorytet Sejmu rośnie; nasze stosunki z ' + (one ? 'nim' : 'nimi') + ' trochę się pogarszają.') :
+        // Z — 1.60 (audit of chapter II): the cabinet of the camp under its name, and one supporting club in the singular.
+        'Sejm powołuje komisję śledczą w sprawie ' + (S.cabinet && S.cabinet.sanacja ? 'rządu obozu Piłsudskiego' : 'rządu fachowców') + '. ' +
+        (one ? 'Popierający go klub (' + names + ') traci' : 'Popierające go kluby (' + names + ') tracą') + ' nieco poparcia, a autorytet Sejmu rośnie; nasze stosunki z ' + (one ? 'nim' : 'nimi') + ' trochę się pogarszają.') :
       L('The Sejm appoints a committee of inquiry into the government. ' + Names + (one ? ' loses' : ' lose') +
         ' some support, and the authority of the Sejm grows; our relations with ' + (one ? 'it' : 'them') + ' worsen.',
         'Sejm powołuje komisję śledczą w sprawie rządu. ' + Names + (one ? ' traci' : ' tracą') + ' trochę poparcia, a autorytet Sejmu rośnie; nasze stosunki z ' +

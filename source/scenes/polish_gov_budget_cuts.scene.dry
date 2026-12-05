@@ -28,7 +28,7 @@ go-to: result
 
 @fight
 title: We fight to persuade our partners
-subtitle: Cost: 2 resources. The cuts wait, our relations with the party of the Treasury worsen, and the cabinet comes back to the cuts in a quarter.
+subtitle: Cost: 2 resources. The cuts wait[+ pl_cuts_treasury +], and the cabinet comes back to them in a quarter.
 choose-if: {! return PolishProjects.cutsStatus(Q, 'fight').available !}
 unavailable-subtitle: [+ pl_cuts_fight_why +]
 on-arrival: {!

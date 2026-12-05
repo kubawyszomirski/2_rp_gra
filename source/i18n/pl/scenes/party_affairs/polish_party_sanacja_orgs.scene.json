@@ -3,7 +3,7 @@
  "status": "complete",
  "lines": {
   "title: Our Organisations and the Camp": "title: Organizacje wobec Sanacji",
-  "subtitle: Whether our unions work with the organisations of the camp of Piłsudski.": "subtitle: Czy nasze związki mają współpracować z organizacjami obozu Piłsudskiego.",
+  "subtitle: Whether our unions work with the organisations of the camp of Piłsudski.": "subtitle: Czy nasze związki mają współpracować z organizacjami obozu Piłsudskiego?",
   "= Our organisations and the camp": "= Organizacje wobec Sanacji",
   "The camp of Piłsudski builds its own organisations and invites our unions to work with them. Cooperation brings the help of the state, but opens our organisations to its influence.": "Obóz Piłsudskiego buduje własne organizacje i zaprasza nasze związki do współpracy. Współpraca daje pomoc państwa, ale otwiera nasze organizacje na jego wpływy.",
   "title: Work with the organisations of the camp": "title: Współpracuj z organizacjami obozu",
@@ -11,7 +11,7 @@
   "title: Work with them only in matters of work": "title: Współpracuj tylko w sprawach pracy",
   "subtitle: Cost: 0 resources. A cautious middle way; the relation with Piłsudski improves a little (+1).": "subtitle: Koszt: 0 jednostek środków. Ostrożna droga środka; relacja z Piłsudskim trochę rośnie (+1).",
   "title: Refuse to work with them": "title: Odmów współpracy",
-  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−3) and the dissent of the Piłsudczycy rises (+6).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim spada (−3), a sprzeciw Piłsudczyków rośnie (+6).",
+  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−3) and the dissent of the Piłsudczycy rises (+6).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim spada (−3), a sprzeciw piłsudczyków rośnie (+6).",
   "[+ pl_c2_o_result +]": "[+ pl_c2_o_result +]",
   "- @root: Continue.": "- @root: Dalej.",
   "unavailable-subtitle: This month’s action has already been used.": "unavailable-subtitle: Decyzja na ten miesiąc już zapadła."

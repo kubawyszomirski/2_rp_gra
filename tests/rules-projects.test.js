@@ -1016,7 +1016,7 @@ test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can ab
   Q.S.cabinet.supporter_ids = ['pps'];
   proj.newPackage(Q, { instruments: ['indirect'], necessary: true, reason: 'deficit' });
   proj.budgetCrisisView(Q);
-  assert.match(Q.pl_bud_intro, /^The state lacks money: the budget has fallen below zero\. The cabinet wants to solve it so: indirect taxes — the budget gains, but prices for the poorest rise and the Left of PPS protests\. The Sejm votes at the settlement of /);
+  assert.match(Q.pl_bud_intro, /^The state lacks money because the budget has fallen below zero, and the cabinet wants to solve it so: indirect taxes — the budget gains, but prices for the poorest rise and the Left of PPS protests\. The Sejm votes at the settlement of /);
   assert.match(Q.pl_bud_necessary_text, /^The premier treats the package as necessary/);
   assert.match(Q.pl_bud_support_line, /The Left of PPS will protest\./);
   assert.doesNotMatch((Q.pl_bud_intro + Q.pl_bud_refuse_line + Q.pl_bud_abstain_line).replace(/\d+\/\d{4}/, ''), /\d/, 'no numbers but the month');

@@ -111,7 +111,8 @@ call: polish_opening_state
 
 The new Sejm has [+ sejm_total_seats +] MPs; a majority needs [+ sejm_majority_required +], and PPS has [+ pps_seats +].
 
-PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a cabinet without us is formed. In December the Sejm will elect its Marshal and the National Assembly the President.
+[? if n_elections <= 1 : PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a cabinet without us is formed. In December the Sejm will elect its Marshal and the National Assembly the President. ?]
+[? if n_elections > 1 : PPS now makes its offer of a cabinet; if it fails or we stay in opposition, a cabinet without us is formed. The new Sejm will also elect its Marshal. ?]
 
 - @polish_cabinet_formation: Continue to the government formation.
 - @return_to_play: Continue.

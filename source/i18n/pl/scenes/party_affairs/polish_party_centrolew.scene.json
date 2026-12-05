@@ -7,11 +7,12 @@
   "= In defence of the Republic": "= W obronie Republiki",
   "The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre talk of defending the Republic together. PPS can propose an agreement of the left only, or a broad one with the centre.": "Rządy obozu Piłsudskiego ciążą Sejmowi, a stronnictwa lewicy i centrum mówią o wspólnej obronie Republiki. PPS może zaproponować porozumienie samej lewicy albo szerokie, z centrum.",
   "title: Propose an agreement of the left": "title: Zaproponuj porozumienie lewicy",
-  "subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme; each needs a relation of at least 55. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).": "subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie” i NPR: wyraźny program; każde wymaga relacji co najmniej 55. Lewica jest zadowolona (−2), ale piłsudczycy są niezadowoleni (+5).",
+  "subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).": "subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie” i NPR: wyraźny program. Lewica jest zadowolona (−2), ale piłsudczycy są niezadowoleni (+5).",
   "title: Propose a broad agreement with the centre": "title: Zaproponuj szerokie porozumienie z centrum",
   "subtitle: Cost: 0 resources. Also with PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.": "subtitle: Koszt: 0 jednostek środków. Także z PSL „Piast” i chadecją: więcej głosów, ale ogólniejszy program; Lewica (+2) i piłsudczycy (+5) są niezadowoleni.",
   "[+ pl_c2_cl_result +]": "[+ pl_c2_cl_result +]",
   "- @root: Continue.": "- @root: Dalej.",
-  "unavailable-subtitle: This month’s action has already been used.": "unavailable-subtitle: Decyzja na ten miesiąc już zapadła."
+  "unavailable-subtitle: [+ pl_c2_cl_left_why +]": "unavailable-subtitle: [+ pl_c2_cl_left_why +]",
+  "unavailable-subtitle: [+ pl_c2_cl_broad_why +]": "unavailable-subtitle: [+ pl_c2_cl_broad_why +]"
  }
 }
