@@ -77,7 +77,8 @@ test('Liczby w opisach: ustawienie w Opcjach, domyślnie ukryte, i oznaczanie te
   assert.match(html, /data-i18n="effect_numbers"/);
   assert.match(js, /effect_numbers: \{en: 'Numbers in choices:', pl: 'Liczby w opisach decyzji:'\}/);
   assert.match(js, /window\.setShowNumbers = function/);
-  assert.match(js, /window\.displayText = function\(text\) \{\n\s*return window\.PolishRules && window\.PolishRules\.markEffectNumbers/);
+  // Z — 1.68 (decision 12B): the function first names the Milicja after its reorganisation, then marks the numbers.
+  assert.match(js, /window\.displayText = function\(text\) \{[\s\S]{0,400}?R\.militiaWords\(text, engine\.state\.qualities\.S\);\n\s*return R && R\.markEffectNumbers \? R\.markEffectNumbers\(text\) : text;/);
   assert.match(css, /body\.pl-hide-numbers ul\.choices \.pl-fx \{\n\s*display: none;/);
   assert.match(css, /ul\.choices li div\.subtitle > strong:first-child \{\n\s*display: block;/, 'the bold label stands on its own line');
 });

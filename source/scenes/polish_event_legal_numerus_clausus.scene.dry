@@ -16,7 +16,7 @@ PolishSecurity.rightCourseView(Q, 'numerus_clausus');
 
 - @sejm
 - @street
-- @alliance
+- @stand_aside
 - @block
 - @soften
 
@@ -48,6 +48,17 @@ view-if: pl_c2_rc_partner = 0
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'alliance').available !}
 on-arrival: {!
 PolishSecurity.rightCourseChoose(Q, 'numerus_clausus', 'alliance');
+!}
+go-to: result
+
+# Z — 1.68 (decision 11A of 5 XII 2026): doing nothing instead of the common front; the front above stays for a game saved on the card.
+@stand_aside
+title: Do nothing
+subtitle: Cost: 0 resources. The bill passes, and nothing else changes.
+view-if: pl_c2_rc_partner = 0
+choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'stand_aside').available !}
+on-arrival: {!
+PolishSecurity.rightCourseChoose(Q, 'numerus_clausus', 'stand_aside');
 !}
 go-to: result
 

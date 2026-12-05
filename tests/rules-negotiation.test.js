@@ -524,7 +524,7 @@ test('Groźba odrzucona and Groźba po cofnięciu: carry out or back down; a bac
   assert.equal(make().S.cabinet.pps_threat_discounted, false);
 });
 
-test('Perswazja and Rząd bez potrzeby PPS: persuasion never changes relations; without need both succeed, only a threat costs', () => {
+test('Perswazja and Rząd bez potrzeby PPS: persuasion never changes relations; without need persuasion succeeds and the threat is greyed', () => {
   // The other cabinet party has a majority without PPS: need 0 for every evaluator (M11). Thugutt
   // leads, so PSL Wyzwolenie is the one evaluator (a non-party premier would answer as well).
   const relations = { psl_wyzwolenie_relation: 75, psl_piast_relation: 55 };
@@ -538,10 +538,13 @@ test('Perswazja and Rząd bez potrzeby PPS: persuasion never changes relations; 
   assert.equal(P.S.actors.pps.credibility, 50);
   const B = make();
   assert.equal(gov.governmentNeed(B, 'psl_wyzwolenie', {}), 0);
-  const bargained = gov.supportDemand(B, 'bargain', 'worker_protection', 'ordinary');
-  assert.equal(bargained.accepted, true);
-  close(bargained.evaluations[0].score, persuaded.evaluations[0].score, 1e-9);
-  assert.equal(B.S.actors.relations.psl_wyzwolenie, before.psl_wyzwolenie - 3, 'the threat still costs relation');
+  // Z — 1.68 (decision 1A of 5 XII 2026): with a majority without PPS the threat to leave means nothing, so it is greyed with the reason.
+  assert.equal(gov.majorityWithoutPPS(B.S), true);
+  const greyed = gov.supportOptionStatus(B, 'bargain', 'ordinary', 'worker_protection');
+  assert.equal(greyed.available, false);
+  assert.match(greyed.reason, /majority without us as well/);
+  assert.throws(() => gov.supportDemand(B, 'bargain', 'worker_protection', 'ordinary'), /majority without us/);
+  assert.deepEqual(B.S.actors.relations, before, 'nothing changes');
   // A refused persuasion leaves the support as it was and asks for nothing else.
   const R = make();
   // Relation 0 and a reputation of 40: 0 + 35 (programme) + 20 (portfolio) + 4 = 59, below 60. Since 0.61 the appointment of

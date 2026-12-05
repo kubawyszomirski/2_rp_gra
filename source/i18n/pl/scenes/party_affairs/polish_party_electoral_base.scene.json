@@ -2,9 +2,9 @@
  "source": "scenes/party_affairs/polish_party_electoral_base.scene.dry",
  "status": "complete",
  "lines": {
-  "title: Character of the Party": "title: Na kogo stawiamy",
+  "title: Character of the Party": "title: Kogo reprezentujemy",
   "subtitle: Where PPS builds its reach.": "subtitle: Gdzie PPS buduje swój zasięg.",
-  "= Character of the Party": "= Na kogo stawiamy",
+  "= Character of the Party": "= Kogo reprezentujemy",
   "The present line: **[+ pl_stance_current +]**. A new declaration changes no law in force and gives no reform by itself.": "Obecna linia: **[+ pl_stance_current +]**. Zmiana linii nie zabiera miesiąca; następną można ogłosić za pół roku.",
   "title: A workers’ party": "title: Partia robotnicza",
   "subtitle: Cost: 0 resources. [? if pl_stance_workers_present = 1 : **Present line** [+ pl_line_confirm_electoral_base +] ?][? if pl_stance_workers_present = 0 : Our organisational work brings more in the unions and among the workers. Grows every month: the party of the towns. ?]": "subtitle: Koszt: 0 jednostek środków. [? if pl_stance_workers_present = 1 : **To nasza obecna linia.** [+ pl_line_confirm_electoral_base +] ?][? if pl_stance_workers_present = 0 : Nasza praca organizacyjna przynosi więcej w związkach i wśród robotników. Co miesiąc rośnie: partia miast. ?]",

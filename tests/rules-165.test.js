@@ -38,9 +38,9 @@ test('1.65 (2B): związek zawodowy ma żal do PPS — przyczyna i skutek na karc
   engine.goToScene('polish_union_agenda');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Związek zawodowy ma żal do PPS/);
-  assert.match(text, /Związek kolejarzy ma żal do kierownictwa PPS o to, że wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia\./);
+  assert.match(text, /Związek kolejarzy ma żal do kierownictwa PPS o to, że wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia\./);
   assert.deepEqual(choices(engine).map(c => c.title), ['Spotkaj się z działaczami związku', 'Nie ustępuj', 'Odłóż na rękę']);
-  assert.equal(choices(engine)[1].subtitle, 'Koszt: 0 jednostek środków. Spór się kończy, ale związek mniej nam ufa i nadal gorzej słucha wezwań partii.');
+  assert.equal(choices(engine)[1].subtitle, 'Koszt: 0 jednostek środków. Spór się kończy, ale związek mniej nam ufa i nadal niechętnie idzie za wezwaniami partii.'); // Z — 1.68 (6A): plainer wording, a year at most
   // „Nie ustępuj”: every open cause is closed, the trust falls, the dissent stays, and the month's decision is not used.
   const trust = rail.trust;
   dendry.choose(engine, 'polish_union_agenda.firm');

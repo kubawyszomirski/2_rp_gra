@@ -21,17 +21,28 @@ PolishSecurity.unrestView(Q);
 [+ pl_army_help +]
 
 - @appoint
+- @stand_with
 - @call_to_order
 - @general_strike
 - @ignore
 
+# Z — 1.68 (decision 2 of 5 XII 2026): the answer of a cabinet with PPS is an offer to Piłsudski.
 @appoint
-title: Back a high post in the army for Piłsudski
+title: Offer Piłsudski a high post in the army
 subtitle: Cost: 0 resources. The pressure towards a coup clearly falls, and the Piłsudczycy in PPS are content; the Centre and the Left are displeased, and the army leans a little more towards him.
 choose-if: {! return PolishSecurity.unrestStatus(Q, 'appoint').available !}
 unavailable-subtitle: [+ pl_unrest_appoint_why +]
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'appoint');
+!}
+go-to: result
+
+# Z — 1.68 (decision 2A of 5 XII 2026): PPS stands with the Marshal; the pressure towards a coup does not change.
+@stand_with
+title: We stand with the Marshal
+subtitle: Cost: 0 resources. PPS publicly takes the side of Piłsudski in his dispute with the government and the Sejm. Relations with him improve (+6) and the Piłsudczycy in PPS are content (−5), but the Centre (+3) and the Left (+5) are displeased.
+on-arrival: {!
+PolishSecurity.unrestChoose(Q, 'stand_with');
 !}
 go-to: result
 

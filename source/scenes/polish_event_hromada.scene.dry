@@ -23,9 +23,10 @@ PolishSecurity.hromadaView(Q);
 - @m_courts
 - @m_dissolve
 
+# Z — 1.68 (decision 7 of 5 XII 2026): the user's three answers — the deputies' immunity, the Hromada as a people's movement, nothing.
 @legality
-title: Defend the immunity and the law
-subtitle: Cost: 0 resources. The authority of the Sejm grows and the minorities are a little closer (+2), but the relation with Piłsudski worsens (−2).
+title: Defend the deputies of the Hromada against an unlawful removal of their immunity
+subtitle: Cost: 0 resources. The authority of the Sejm grows and the minorities are a little closer (+2), but relations with Piłsudski worsen (−2).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'legality');
@@ -33,8 +34,8 @@ PolishSecurity.hromadaChoose(Q, 'legality');
 go-to: result
 
 @hromada
-title: Defend the Hromada
-subtitle: Cost: 0 resources. The minorities (+5) and the communists (+3) are closer, but the relation with Piłsudski worsens (−4) and the Piłsudczycy are displeased (+4).
+title: Defend the Hromada as a people's movement
+subtitle: Cost: 0 resources. The minorities (+5) and the communists (+3) are closer, but relations with Piłsudski worsen (−4) and the Piłsudczycy are displeased (+4).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'hromada');
@@ -42,7 +43,7 @@ PolishSecurity.hromadaChoose(Q, 'hromada');
 go-to: result
 
 @silent
-title: Say nothing
+title: Do nothing
 subtitle: Cost: 0 resources. The minorities turn away (−3) and the Left is displeased (+2).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
@@ -51,7 +52,7 @@ PolishSecurity.hromadaChoose(Q, 'silent');
 go-to: result
 
 @l_legality
-title: Defend the immunity and the law
+title: Defend the deputies of the Hromada against an unlawful removal of their immunity
 subtitle: Cost: 0 resources. The authority of the Sejm grows and the minorities are a little closer (+2), but the National Democrats take it badly (−2).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!
@@ -60,7 +61,7 @@ PolishSecurity.hromadaChoose(Q, 'l_legality');
 go-to: result
 
 @l_hromada
-title: Defend the Hromada
+title: Defend the Hromada as a people's movement
 subtitle: Cost: 0 resources. The minorities (+5) and the communists (+3) are closer, but the National Democrats (−4) and the Christian Democrats (−2) take it badly, and the Centre is displeased (+2).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!
@@ -69,7 +70,7 @@ PolishSecurity.hromadaChoose(Q, 'l_hromada');
 go-to: result
 
 @l_silent
-title: Say nothing
+title: Do nothing
 subtitle: Cost: 0 resources. The minorities turn away (−3) and the Left is displeased (+2).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!

@@ -1269,6 +1269,20 @@
     return text.replace(EFFECT_NUMBERS, m => '<span class="pl-fx">' + m + '</span>')
       .replace(COST_LINE, (m, space, cost) => space + '<span class="pl-cost">' + cost + '</span>');
   }
+  // Z — 1.68 (decision 12B of 5 XII 2026, the user's note „jak już przekształciliśmy Milicję w AS, to karta też powinna zmienić nazwę”):
+  // one function names the self-defence of PPS on every page, in the hand and in the results — once it has become Akcja Socjalistyczna
+  // (militia stage 2), the Milicja is called so in every case. A piece of text that already names Akcja Socjalistyczna (the reorganisation
+  // itself, the Library, the achievement) stays as written.
+  const MILITIA_NAME_PL = Object.freeze({'Milicja': 'Akcja Socjalistyczna', 'Milicji': 'Akcji Socjalistycznej', 'Milicję': 'Akcję Socjalistyczną',
+    'Milicją': 'Akcją Socjalistyczną'});
+  const MILITIA_WORD = /(the |The |our |Our )?(Milicj[aiąę])( PPS)?(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g;
+  function militiaWords(text, S) {
+    if (typeof text !== 'string' || !S || !S.militia || S.militia.stage !== 2 || /Akcj[aiąę] Socjalistyczn/.test(text)) return text;
+    return text.replace(MILITIA_WORD, (m, article, word, pps) => {
+      if (language !== 'pl') return (article === 'our ' || article === 'Our ' ? article : '') + 'Akcja Socjalistyczna';
+      return (article || '') + (MILITIA_NAME_PL[word] || word);
+    });
+  }
   function withoutEffectNumbers(text) {
     return typeof text === 'string' ? text.replace(EFFECT_NUMBERS, '') : text;
   }
@@ -1457,6 +1471,7 @@
     getLanguage: getLanguage,
     L: L,
     markEffectNumbers: markEffectNumbers,
+    militiaWords: militiaWords,
     withoutEffectNumbers: withoutEffectNumbers,
     registerStoredText: registerStoredText,
     storedText: storedText,

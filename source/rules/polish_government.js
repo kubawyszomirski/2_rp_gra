@@ -3144,6 +3144,7 @@
     Q.kpd_coalition_dissent = 0;
   }
 
+  const backingSeats = (S, cabinet) => seatsOfList(S, cabinet.partner_ids.concat(cabinet.supporter_ids));
   function governmentDisplay(Q) {
     const S = Q.S, cabinet = S.cabinet, crisis = S.cabinet_crisis;
     if (!cabinet) return null;
@@ -3159,15 +3160,20 @@
         L('Supports the cabinet from outside; no PPS ministries', 'poparcie gabinetu z zewnątrz; bez ministerstw PPS')) : L('Opposition', 'opozycja');
     const position = positionText();
     return {
+      // Z — 1.68 (decision 5A of 5 XII 2026): the cabinet appointed after a failed coup is the crisis cabinet, not a cabinet of experts.
       prime_minister: pm + ' — ' + (opening ? L('predominantly expert cabinet', 'gabinet złożony głównie z fachowców') :
-        configName(cabinet.configuration_id)) + status,
+        cabinet.crisis ? L('Crisis cabinet', 'Rząd kryzysowy') : configName(cabinet.configuration_id)) + status,
       pps_position: position,
       // The chapter report keeps the English text (decision 5A); the Polish report translates it with storedText.
       pps_position_en: rules.inLanguage('en', positionText),
       // The opening cabinet records no declared support until a withdrawal recounts it (9.4).
       // Z — 1.63: the opening cabinet of Nowak is not tied to January 1922.
+      // Z — 1.68 (decision 9A of 5 XII 2026, the user's note „null posłów”): a cabinet the game appoints itself (after a coup, the
+      // cabinet of the camp) had no vote, so its support is the seats of the parties that back it now.
       support: cabinet.support_seats === undefined ? (opening ? L('Opening cabinet; support not recorded', 'gabinet z początku 1922 roku; jego poparcie nie było liczone') :
         L('In office at the start of the game; its support was not counted', 'urzędował już na początku gry; jego poparcia nie liczono')) :
+        cabinet.support_seats === null ? backingSeats(S, cabinet) + L(' MPs back the cabinet', ' posłów popiera gabinet') +
+          (backingSeats(S, cabinet) >= majorityRequired(S) ? L(' (majority)', ' (większość)') : L(' (minority)', ' (mniejszość)')) :
         cabinet.support_seats + L(' MPs declared for the cabinet', ' posłów zadeklarowało poparcie dla gabinetu') +
         (cabinet.majority ? L(' (majority)', ' (większość)') : L(' (minority)', ' (mniejszość)')),
       crisis: crisis ? (crisis.status === 'impasse' ? L('Impasse: the caretaker cabinet governs; a new formation needs a new candidate or a real change of support.',
@@ -4387,8 +4393,28 @@
         'Rząd zgłosił pakiet, w którym są: ' + p.instruments.map(k => PROVOKING_INSTRUMENTS[k][1]).join(', ') + '.');
     }
     if (p) return L('The cabinet has broken an obligation of our agreement.', 'Rząd nie dotrzymał zobowiązania z naszej umowy.');
-    return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
-      'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
+    // Z — 1.68 (decision 9A of 5 XII 2026, the user's note „nie rozumiem, czemu mam tę kartę nagle”): the card says when we last decided
+    // on our support for this cabinet — the last use of this card, or the month PPS began to back it.
+    const cabinet = Q.S.cabinet;
+    // The card of a coalition with PPS keeps the general sentence.
+    if (ppsStance(Q.S) === 'member') {
+      return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
+        'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
+    }
+    if (cabinet && typeof cabinet.support_reviewed_at === 'number') {
+      const when = rules.monthYear(cabinet.support_reviewed_at, 'loc');
+      return L('In ' + when + ' we last decided on our support for this cabinet. Half a year has passed, so we can keep it unchanged, set a condition, or end it.',
+        'W ' + when + ' ostatni raz zdecydowaliśmy o poparciu tego rządu. Minęło pół roku, więc możemy je utrzymać bez zmian, postawić warunek albo je wycofać.');
+    }
+    const since = cabinet ? supportSince(Q.S, cabinet) : Q.time;
+    const when = rules.monthYear(since, 'loc');
+    return L('In ' + when + ' we began to support this cabinet from outside. Half a year has passed, so we can keep our support unchanged, set a condition, or end it.',
+      'W ' + when + ' poparliśmy ten rząd z zewnątrz. Minęło pół roku, więc możemy utrzymać poparcie bez zmian, postawić warunek albo je wycofać.');
+  }
+  // The month PPS began to back the cabinet: its choice after a coup (chapter II), or the formation of the cabinet.
+  function supportSince(S, cabinet) {
+    const choice = (S.history.reasons || []).filter(r => r.kind === 'chapter_two_government' && r.cabinet_id === cabinet.id).slice(-1)[0];
+    return choice ? choice.t : (cabinet.formed_at || 0);
   }
 
   // Who answers a PPS demand: the parties of the cabinet and its supporters other than PPS, and a
@@ -4433,10 +4459,17 @@
 
   // How much the cabinet needs PPS (M11): 0 when it keeps a majority without PPS; otherwise the need
   // of 8.3 from the evaluator's best alternative.
+  // Z — 1.68 (decision 1A of 5 XII 2026, the user's note „nie wiem, jakie warunki możemy stawiać rządowi, który ma większość też bez
+  // nas”): the cabinet has a majority without the votes of PPS, so it does not need us and a threat to end our support or to leave the
+  // cabinet means nothing (governmentNeed counts no need; a threat would only cost relations against a plain request).
+  function majorityWithoutPPS(S) {
+    const cabinet = S.cabinet;
+    if (!cabinet) return false;
+    return seatsOfList(S, cabinet.partner_ids.concat(cabinet.supporter_ids).filter(id => id !== 'pps')) >= majorityRequired(S);
+  }
   function governmentNeed(Q, actorId, offer) {
-    const S = Q.S, cabinet = S.cabinet;
-    const without = cabinet.partner_ids.concat(cabinet.supporter_ids).filter(id => id !== 'pps');
-    if (seatsOfList(S, without) >= majorityRequired(S)) return 0;
+    const S = Q.S;
+    if (majorityWithoutPPS(S)) return 0;
     return needFor(ACTOR_PROFILES[actorId] ? bestAlternativeScore(Q, actorId, offer, {reason: 'support'}) : 0, 0);
   }
 
@@ -4507,6 +4540,14 @@
     }
     if (action === 'bargain' || action === 'persuade') {
       if (stance !== 'member' && stance !== 'supporter') return {available: false, reason: L('PPS does not support this cabinet.', 'PPS nie popiera tego gabinetu.')};
+      // Z — 1.68 (decision 1A): no threat against a cabinet that has a majority without us; the request without a threat stays.
+      if (action === 'bargain' && majorityWithoutPPS(S)) {
+        return {available: false, reason: stance === 'member' ?
+          L('The coalition has a majority without us as well, so the threat to leave the cabinet means nothing.',
+            'Koalicja ma większość także bez nas, więc groźba wyjścia z rządu nic nie znaczy.') :
+          L('The cabinet has a majority without our votes as well, so the threat means nothing.',
+            'Rząd ma większość także bez naszych głosów, więc groźba nic nie znaczy.')};
+      }
       return postulateStatus(Q, postulateId || 'worker_protection');
     }
     if (action === 'extension') return extensionStatus(Q);
@@ -5245,6 +5286,7 @@
     supportReason: supportReason,
     supportOptionStatus: supportOptionStatus,
     governmentNeed: governmentNeed,
+    majorityWithoutPPS: majorityWithoutPPS,
     demandEvaluators: demandEvaluators,
     supportDemand: supportDemand,
     answerThreat: answerThreat,

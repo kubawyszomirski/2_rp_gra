@@ -169,9 +169,10 @@ test('Ścieżka L 1.55: kurs prawicy — kiedy przychodzi, kto głosuje przeciw,
   const won = PolishSecurity.rightCourseTally(Q, true);
   assert.deepEqual([won.defectors, won.passes], [['npr'], false]);
   assert.equal(PolishSecurity.rightCourseTally(Q, false).passes, true, 'without a fight in the Sejm the bloc passes it');
-  // The options of the mode only: the Sejm, the streets and the alliance; the cost line on every option.
+  // The options of the mode only: the Sejm, the streets and doing nothing; the cost line on every option.
+  // Z — 1.68 (decision 11A of 5 XII 2026): „Nie rób nic” replaces the alliance with the clubs of the minorities.
   engine.goToScene('polish_event_legal_numerus_clausus');
-  assert.deepEqual(choices(engine).map(c => c.id.split('.').pop()), ['sejm', 'street', 'alliance']);
+  assert.deepEqual(choices(engine).map(c => c.id.split('.').pop()), ['sejm', 'street', 'stand_aside']);
   assert.match(page(engine), /limit the number of students from the national minorities/);
   // Without the majority of the right and outside a cabinet with its partners, the bill is dropped at its date.
   const saved = JSON.parse(JSON.stringify(engine.getExportableState()));
@@ -181,6 +182,15 @@ test('Ścieżka L 1.55: kurs prawicy — kiedy przychodzi, kto głosuje przeciw,
   assert.equal(PolishSecurity.rightCourseMode(Q2), null);
   PolishSecurity.legalSettle(Q2, Q2.time);
   assert.deepEqual(Q2.S.chapter_two.legal.right.numerus_clausus, { choice: null, t: Q2.time + 1, passed: false, skipped: 'no_majority' });
+  // Z — 1.68 (decision 11A of 5 XII 2026): „Nie rób nic” — the bill passes, and no relation, current or characteristic moves.
+  const third = dendry.restoreState(JSON.parse(JSON.stringify(saved))), Q3 = third.state.qualities;
+  third.goToScene('polish_event_legal_numerus_clausus');
+  const snap = () => JSON.stringify([Q3.S.actors.relations, Object.values(Q3.S.actors.pps.factions).map(f => f.dissent), Q3.S.actors.pps.profile.seeds, Q3.S.party_orgs.cash]);
+  const before = snap();
+  dendry.choose(third, 'polish_event_legal_numerus_clausus.stand_aside');
+  assert.equal(Q3.S.chapter_two.legal.right.numerus_clausus.passed, true);
+  assert.match(page(third), /PPS does nothing, and the majority passes the bill\. The act comes into force\./);
+  assert.equal(snap(), before, 'doing nothing changes no relation, current, characteristic or money');
   // The alliance on the settlers is with PSL Wyzwolenie, and it builds the worker-peasant alliance.
   Q.time = T(1930, 3);
   S.chapter_two.legal.right = { numerus_clausus: { passed: false }, kresy_schools: { passed: false } };

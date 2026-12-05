@@ -4,7 +4,7 @@
   "lines": {
     "title: Unrest in the Army": "title: Niepokój w wojsku",
     "subtitle: Reports from the garrisons about the officers loyal to Piłsudski; PPS decides how it answers.": "subtitle: Doniesienia z garnizonów o oficerach wiernych Piłsudskiemu; PPS decyduje, jak odpowie.",
-    "title: Back a high post in the army for Piłsudski": "title: Poprzyj powierzenie Piłsudskiemu wysokiego stanowiska w wojsku",
+    "title: Offer Piłsudski a high post in the army": "title: Zaoferuj Piłsudskiemu wysokie stanowisko w wojsku",
     "subtitle: Cost: 0 resources. The pressure towards a coup clearly falls, and the Piłsudczycy in PPS are content; the Centre and the Left are displeased, and the army leans a little more towards him.": "subtitle: Koszt: 0 jednostek środków. Presja na zamach wyraźnie spada, a piłsudczycy w PPS są zadowoleni; Centrum i Lewica są niezadowolone, a wojsko trochę bardziej mu sprzyja.",
     "title: Criticise Piłsudski": "title: Skrytykuj Piłsudskiego",
     "subtitle: Cost: 0 resources. We oppose the pressure that the military put on the government and the Sejm. Piłsudski is irritated: relations with him worsen, the pressure towards a coup rises a little, and the Piłsudczycy in PPS are displeased.": "subtitle: Koszt: 0 jednostek środków. Wyrażamy sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm. Piłsudski jest rozdrażniony: nasze stosunki z nim się psują, presja na zamach trochę rośnie, a piłsudczycy w PPS są niezadowoleni.",
@@ -14,6 +14,8 @@
     "title: Declare with the clubs of the minorities that we will defend the Sejm": "title: Oświadcz razem z klubami mniejszości, że obronimy Sejm",
     "subtitle: Cost: 0 resources. The officers calm down a little, democracy grows stronger, and our relations with the minorities improve. Available thanks to parliamentarism and multinationality.": "subtitle: Koszt: 0 jednostek środków. Oficerowie trochę się uspokajają, demokracja się wzmacnia, a stosunki z mniejszościami się poprawiają. Opcja dostępna dzięki parlamentaryzmowi i wielonarodowości.",
     "title: Declare that the workers will answer a coup with a general strike": "title: Ogłoś, że na zamach robotnicy odpowiedzą strajkiem generalnym",
-    "subtitle: Cost: 0 resources. The unrest in the army falls, but the right is stirred and Piłsudski is irritated. Available thanks to militarism and unionism.": "subtitle: Koszt: 0 jednostek środków. Niepokój w wojsku maleje, ale prawica się burzy, a Piłsudski jest rozdrażniony. Opcja dostępna dzięki militaryzmowi i uzwiązkowieniu."
+    "subtitle: Cost: 0 resources. The unrest in the army falls, but the right is stirred and Piłsudski is irritated. Available thanks to militarism and unionism.": "subtitle: Koszt: 0 jednostek środków. Niepokój w wojsku maleje, ale prawica się burzy, a Piłsudski jest rozdrażniony. Opcja dostępna dzięki militaryzmowi i uzwiązkowieniu.",
+    "title: We stand with the Marshal": "title: Stoimy z Marszałkiem",
+    "subtitle: Cost: 0 resources. PPS publicly takes the side of Piłsudski in his dispute with the government and the Sejm. Relations with him improve (+6) and the Piłsudczycy in PPS are content (−5), but the Centre (+3) and the Left (+5) are displeased.": "subtitle: Koszt: 0 jednostek środków. PPS publicznie staje po stronie Piłsudskiego w jego sporze z rządem i Sejmem. Stosunki z nim się poprawiają (+6), a piłsudczycy w PPS są zadowoleni (−5), ale Centrum (+3) i Lewica (+5) są niezadowolone."
   }
 }

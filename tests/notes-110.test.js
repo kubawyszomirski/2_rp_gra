@@ -38,15 +38,21 @@ test('Wojsko 1.10 (decision 4A): the mood of the army in a word on the Overview,
     assert.match(content(engine), /Niepokój w wojsku/);
     // Z — 1.38: one sentence on the mood and its causes, one on what eases it.
     // Z — 1.64 (decision 7b): the words of the gathering of the officers in Sulejówek of 15 XI 1925 instead of the march on Warsaw.
-    assert.match(content(engine), /Na spotkaniu oficerów w Sulejówku generał Gustaw Orlicz-Dreszer ofiarował Marszałkowi „pewne, w zwycięstwach zaprawione szable”, a oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm; popycha ich to, że Sejm stracił autorytet i spór o wojsko wciąż jest otwarty\./);
+    // Z — 1.68 (decision 2 of 5 XII 2026): the quote without the name of the general, the main trigger in the user's words, and the weak
+    // governments in the second paragraph.
+    assert.match(content(engine), /Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm, a na spotkaniu w Sulejówku w ich imieniu ofiarowano Marszałkowi „pewne, w zwycięstwach zaprawione szable”\. Głównym zapalnikiem sporu jest odsunięcie Piłsudskiego od przewodzenia wojsku\./);
+    assert.doesNotMatch(content(engine), /Orlicz-Dreszer|popycha ich/);
     assert.doesNotMatch(content(engine), /marsz\w* na Warszaw/);
-    assert.match(content(engine), /Napięcie słabnie przy stałym rządzie/);
+    assert.match(content(engine), /Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego\. Gdyby doszło do zamachu, w walkach liczyłyby się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna\./);
     // Z — 1.24 (decision 8A): a decision with three answers; outside the cabinet the high post cannot be offered.
     const ids = (engine.getCurrentChoices() || []).map(c => c.id);
-    assert.deepEqual(ids, ['polish_event_army_mood.appoint', 'polish_event_army_mood.call_to_order', 'polish_event_army_mood.ignore']);
+    // Z — 1.68 (decision 2A): „Stoimy z Marszałkiem” is the fourth answer.
+    assert.deepEqual(ids, ['polish_event_army_mood.appoint', 'polish_event_army_mood.stand_with', 'polish_event_army_mood.call_to_order', 'polish_event_army_mood.ignore']);
     // Z — 1.64 (decision 7c): the call to order is a criticism of Piłsudski that opposes the pressure of the military.
-    assert.equal(plain(engine.getCurrentChoices()[1].title), 'Skrytykuj Piłsudskiego');
-    assert.match(plain(engine.getCurrentChoices()[1].subtitle), /Wyrażamy sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm\./);
+    assert.equal(plain(engine.getCurrentChoices()[2].title), 'Skrytykuj Piłsudskiego');
+    assert.match(plain(engine.getCurrentChoices()[2].subtitle), /Wyrażamy sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm\./);
+    assert.equal(plain(engine.getCurrentChoices()[0].title), 'Zaoferuj Piłsudskiemu wysokie stanowisko w wojsku');
+    assert.equal(plain(engine.getCurrentChoices()[1].title), 'Stoimy z Marszałkiem');
     assert.equal(engine.getCurrentChoices()[0].canChoose, false);
     assert.match(Q.pl_unrest_appoint_why, /tylko rząd z udziałem PPS/);
     dendry.choose(engine, 'polish_event_army_mood.ignore');

@@ -18,6 +18,8 @@
   "title: Accept a softer bill": "title: Zgódź się na łagodniejszą ustawę",
   "subtitle: Cost: 0 resources. The cabinet backs a softer bill: the minorities suffer less, and the coalition holds, but the Left is displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Rząd poprze łagodniejszą ustawę: mniejszości ucierpią mniej, a koalicja przetrwa, ale Lewica będzie niezadowolona (+4).",
   "[+ pl_c2_rc_result +]": "[+ pl_c2_rc_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Do nothing": "title: Nie rób nic",
+  "subtitle: Cost: 0 resources. The bill passes, and nothing else changes.": "subtitle: Koszt: 0 jednostek środków. Ustawa przechodzi, a nic więcej się nie zmienia."
  }
 }

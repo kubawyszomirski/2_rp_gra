@@ -820,8 +820,11 @@
 
   // This function allows you to modify the text before it's displayed.
   // The effect numbers of choice descriptions are wrapped so that the Options setting can hide them (Z — 0.53).
+  // Z — 1.68 (decision 12B): after the reorganisation every text names the Milicja Akcja Socjalistyczna (PolishRules.militiaWords).
   window.displayText = function(text) {
-      return window.PolishRules && window.PolishRules.markEffectNumbers ? window.PolishRules.markEffectNumbers(text) : text;
+      var R = window.PolishRules, engine = window.dendryUI && window.dendryUI.dendryEngine;
+      if (R && R.militiaWords && engine && engine.state && engine.state.qualities) text = R.militiaWords(text, engine.state.qualities.S);
+      return R && R.markEffectNumbers ? R.markEffectNumbers(text) : text;
   };
 
   // This function allows you to do something in response to signals.

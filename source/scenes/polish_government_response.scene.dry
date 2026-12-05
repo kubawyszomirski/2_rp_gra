@@ -13,6 +13,8 @@ var open = PolishGovernment.responseCase(Q);
 Q.pl_resp_kind = open ? open.kind : '';
 Q.pl_resp_by = open ? PolishGovernment.describeParty(open.by) : '';
 Q.pl_resp_competing = open && open.competing ? 1 : 0;
+// Z — 1.68 (decision 1A of 5 XII 2026): the cabinet has a majority without PPS, so the card offers no threat.
+Q.pl_resp_no_need = open && PolishGovernment.majorityWithoutPPS(Q.S) ? 1 : 0;
 Q.pl_sup_member = PolishGovernment.ppsStance(Q.S) === 'member' ? 1 : 0;
 Q.pl_sup_withdraw_reason = PolishGovernment.supportOptionStatus(Q, 'withdraw', 'response').reason;
 Q.pl_sup_demand_reason = PolishGovernment.supportOptionStatus(Q, 'bargain', 'response').reason;
@@ -40,9 +42,13 @@ Q.pl_sup_extension_conditions = PolishGovernment.extensionConditions(Q);
 
 [? if pl_resp_kind = "motion" and pl_resp_competing : PSL Piast, PSChD and ZLN present their own land and cabinet compromise and move to dismiss the government; the motion is before the Sejm. Without our answer PPS abstains when it is voted at the next settlement. If the government falls, PPS makes its own offer in the formation. ?]
 
-[? if pl_resp_kind = "review" : Our toleration of [+ pl_resp_by +] is an agreement for six months, and three of them have passed. We can keep our support, bargain or persuade for a new demand, or end our support. ?]
+[? if pl_resp_kind = "review" and not pl_resp_no_need : Our toleration of [+ pl_resp_by +] is an agreement for six months, and three of them have passed. We can keep our support, bargain or persuade for a new demand, or end our support. ?]
+
+[? if pl_resp_kind = "review" and pl_resp_no_need : Our toleration of [+ pl_resp_by +] is an agreement for six months, and three of them have passed. The cabinet has a majority without our votes as well, so we cannot threaten it: we can keep our support, ask for a new concession without a threat, or end our support. ?]
 
 [? if pl_resp_kind = "renewal" : The six months of our toleration of [+ pl_resp_by +] are over. Keeping our support renews the agreement for six months, with a new review after three; without an answer the toleration goes on unchanged. ?]
+
+[? if pl_resp_kind = "renewal" and pl_resp_no_need : The cabinet has a majority without our votes as well, so we cannot threaten it with ending our support. ?]
 
 Leaving this card without an answer changes nothing.
 

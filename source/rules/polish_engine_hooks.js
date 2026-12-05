@@ -83,7 +83,8 @@
     const inHand = rules.handOfDeck(engine.state, engine.game, deckId);
     const cards = inHand.filter(card => !card.urgent).concat(inHand.filter(card => card.urgent)).map(card => {
       const until = rules.cardDeadline(Q, card.id);
-      return {id: card.id, title: card.title, image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
+      // Z — 1.68 (decision 12B): the card of the Milicja is called Akcja Socjalistyczna after the reorganisation.
+      return {id: card.id, title: rules.militiaWords ? rules.militiaWords(card.title, Q.S) : card.title, image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
         urgent: !!card.urgent, discard: rules.discardStatus(Q, engine.state, card.id)};
     });
     const key = deckId.split('.').pop();

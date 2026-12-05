@@ -275,8 +275,13 @@
   const unionCollectionBonus = S => Math.max(0, averageUnionReach(S) - UNION_COLLECTION_FLOOR) / 100;
   // Z — 1.18 (decision A of 22 XI 2026): the party apparatus left the game; a collection no longer reads its level (an older save keeps
   // its level in the state, without effect).
+  // Z — 1.68 (decision 10 of 5 XII 2026, the user's note „wystarczy dwa razy podnieść składki” and the proposal that a change of the dues
+  // moves the money less while the members still leave): each level above or below 2 changes the collection by a quarter of the
+  // collection at 2, not by half (1 → 0.75, 3 → 1.25, 4 → 1.5 of it); the membership falls with a rise as before.
+  const DUES_STEP = 0.5;
+  const duesWeight = dues => 2 + (dues - 2) * DUES_STEP;
   function collectionAt(dues, members, level, unionBonus) {
-    return dues * members / 100 * (1 + (unionBonus || 0));
+    return duesWeight(dues) * members / 100 * (1 + (unionBonus || 0));
   }
   // Z — 0.78 (decision 1A of 8 X 2026): money is counted as the page shows it, so a shown "1 R" is really 1 R and pays for a
   // 1 R option; since Z — 0.84 (the user's note of 24 X 2026) the collection is rounded to 0.1 R (MONEY_DIGITS).
@@ -1343,7 +1348,8 @@
       oppose_military_interference: 'Sprzeciw wobec ingerencji wojska'}},
     form_of_power: {name: 'Jakiej władzy chcemy', values: {parliamentarism: 'Parlamentaryzm', strong_presidency: 'Silniejsza prezydentura',
       workers_councils: 'Rady robotnicze'}},
-    electoral_base: {name: 'Na kogo stawiamy', values: {workers: 'Partia robotnicza', workers_peasants: 'Partia robotników i chłopów',
+    // Z — 1.68 (decision 8A of 5 XII 2026): the card „Kogo reprezentujemy” (until 1.67 „Na kogo stawiamy”).
+    electoral_base: {name: 'Kogo reprezentujemy', values: {workers: 'Partia robotnicza', workers_peasants: 'Partia robotników i chłopów',
       broad_democratic: 'Szeroka partia demokratyczna', allied_reach: 'Własny profil i zasięg przez sojuszników'}},
     slavic_autonomy: {name: 'Mniejszości słowiańskie: autonomia', values: {federation: 'Federacja', regional_autonomy: 'Autonomia województw',
       cultural_rights: 'Swoboda języka, szkół i organizacji bez autonomii', polonisation: 'Polonizacja'}},
@@ -2618,7 +2624,7 @@
     urban: {name: ['The party of the towns', 'Partia miast'], acc: ['the party of the towns', 'partię miast'], patron: 'centrum', rivals: {},
       relations: {psl_wyzwolenie: -5, psl_piast: -5},
       builds: ['the lines “A workers’ party” and “A broad democratic party” on the card Character of the Party and the organising in industry',
-        'linie „Partia robotnicza” i „Szeroka partia demokratyczna” na karcie „Na kogo stawiamy” oraz organizowanie przemysłu'],
+        'linie „Partia robotnicza” i „Szeroka partia demokratyczna” na karcie „Kogo reprezentujemy” oraz organizowanie przemysłu'],
       gives: ['the intelligentsia in the towns slowly leans towards PPS, and campaigns among the workers and the intelligentsia in the towns are stronger; campaigns in the villages are weaker, and the peasant parties move away',
         'inteligencja w miastach powoli przechyla się ku PPS, a kampanie wśród robotników i inteligencji w miastach są mocniejsze; kampanie na wsi są słabsze, a stronnictwa ludowe się oddalają'],
       resolution: ['Resolution on the work in the towns', 'Uchwała o pracy w miastach'],

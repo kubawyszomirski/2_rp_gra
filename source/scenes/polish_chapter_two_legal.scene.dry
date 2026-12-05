@@ -28,8 +28,8 @@ PolishSecurity.legalGovernmentChoose(Q, 'continue');
 go-to: result
 
 @crisis_call
-title: Call for a cabinet above parties
-subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties under Aleksander Skrzyński governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).
+title: Call for a crisis cabinet
+subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).
 view-if: pl_c2_lg_member = 1
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_call').available !}
 on-arrival: {!
@@ -38,8 +38,8 @@ PolishSecurity.legalGovernmentChoose(Q, 'crisis_call');
 go-to: result
 
 @crisis_support
-title: Back the cabinet of Skrzyński from outside
-subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).
+title: Back the crisis cabinet from outside
+subtitle: Cost: 0 resources. PPS votes for the crisis cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).
 view-if: pl_c2_lg_member = 0
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_support').available !}
 on-arrival: {!
@@ -49,7 +49,7 @@ go-to: result
 
 @crisis_opposition
 title: Stay in opposition
-subtitle: Cost: 0 resources. PPS takes no responsibility for the cabinet of Skrzyński, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).
+subtitle: Cost: 0 resources. PPS takes no responsibility for the crisis cabinet, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).
 view-if: pl_c2_lg_member = 0
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_opposition').available !}
 on-arrival: {!

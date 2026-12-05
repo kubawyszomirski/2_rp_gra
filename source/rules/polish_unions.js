@@ -595,16 +595,36 @@
 
   // ---- One month (4.2 steps 4 and 6) ----------------------------------------------------------------------
 
-  function addCause(branch, id, amount) {
+  // Z — 1.68 (decision 6A of 5 XII 2026): a cause records its month (`at`), so the card can name it and an unanswered dispute ends by
+  // itself after a year (GRUDGE_EXPIRY_MONTHS); an older cause without `at` reads the month from its id when it has one.
+  const GRUDGE_EXPIRY_MONTHS = 12;
+  function addCause(branch, id, amount, t) {
     if (branch.dissent_causes.some(c => c.id === id)) return;
-    branch.dissent_causes.push({id: id, amount: amount, status: 'open'});
+    const cause = {id: id, amount: amount, status: 'open'};
+    if (typeof t === 'number') cause.at = t;
+    branch.dissent_causes.push(cause);
+  }
+  function causeTime(cause) {
+    if (typeof cause.at === 'number') return cause.at;
+    const m = /:t(\d+)$/.exec(String(cause.id));
+    return m ? Number(m[1]) : null;
+  }
+  // The dissent and the trust of the branch stay as they are; only the dispute with the leadership ends.
+  function expireCauses(S, t) {
+    for (const id of BRANCHES) {
+      const branch = S.unions[id];
+      for (const cause of (branch && branch.dissent_causes) || []) {
+        const at = causeTime(cause);
+        if (cause.status === 'open' && at !== null && t - at >= GRUDGE_EXPIRY_MONTHS) { cause.status = 'expired'; cause.expired_at = t; }
+      }
+    }
   }
 
   // The end imposed without the agreed conditions: dissent +10 and trust −8 (14.5).
   function imposeEnd(branch, rec, t, S) {
     branch.dissent = clip(branch.dissent + 10, 0, 100);
     branch.trust = clip(branch.trust - trustLoss(S, 8), 0, 100);
-    addCause(branch, 'imposed_end:' + rec.id + ':t' + t, 10);
+    addCause(branch, 'imposed_end:' + rec.id + ':t' + t, 10, t);
   }
 
   function processStrike(Q, rec, t, striking) {
@@ -624,7 +644,7 @@
       rec.coverage[b] = coverage;
       if (coverage < 1) {
         branch.dissent = clip(branch.dissent + UNDERFUNDED_DISSENT, 0, 100);
-        addCause(branch, 'underfunded:' + rec.id + ':t' + t, UNDERFUNDED_DISSENT);
+        addCause(branch, 'underfunded:' + rec.id + ':t' + t, UNDERFUNDED_DISSENT, t);
       }
       rec.disruption[b] = Math.min(100, rec.participants[b] + (rec.uncontrolled_participation || 0)) * sectorImportance(b, t) / 100;
       striking[b] = true;
@@ -650,6 +670,7 @@
     Q.time = t; Q.year = rules.yearOf(t); Q.month = rules.monthOf(t);
     try {
       executeSettlements(Q, t);
+      expireCauses(S, t);
       const striking = {};
       for (const rec of records(S, STRIKING)) if (rec.last_processed_time !== t) processStrike(Q, rec, t, striking);
       for (const id of BRANCHES) {
@@ -1188,7 +1209,7 @@
         const branch = S.unions[b];
         branch.dissent = clip(branch.dissent + 10, 0, 100);
         branch.trust = clip(branch.trust - trustLoss(S, 8), 0, 100);
-        addCause(branch, 'order:' + rec.id, 10);
+        addCause(branch, 'order:' + rec.id, 10, t);
       }
     }
     return result(Q, L('PPS backs the restoration of order and calls for the end of the strike, without new concessions. The union is let down ' +
@@ -1300,7 +1321,7 @@
     // of a strike without strike pay used to leave one cause each, and each needed its own mediation).
     for (const cause of branch.dissent_causes) if (cause.status === 'open') cause.status = 'answered';
     return result(Q, L(BRANCH_NAMES[branchId] + ': the leadership meets the union’s activists and explains its decision; the union calms down (dissent ' + fmt(branch.dissent) + ').',
-      'Kierownictwo PPS spotyka się z działaczami związku i tłumaczy swoją decyzję. Związek się uspokaja i chętniej słucha wezwań partii.'));
+      'Kierownictwo PPS spotyka się z działaczami związku i tłumaczy swoją decyzję. Związek się uspokaja i chętniej idzie za wezwaniami partii.'));
   }
 
   // Z — 1.65 (decision 2B of 5 XII 2026): „Nie ustępuj” — the leadership stands by its decision. The dispute ends and the card leaves the
@@ -1322,7 +1343,7 @@
     for (const cause of branch.dissent_causes) if (cause.status === 'open') cause.status = 'refused';
     party.writeMirrors(Q);
     return result(Q, L(BRANCH_NAMES[branchId] + ': the leadership stands by its decision; the dispute ends, but the union trusts PPS less (trust −' + DROP_TRUST + ').',
-      'Kierownictwo PPS nie zmienia zdania i spór się kończy, ale związek mniej nam ufa i nadal gorzej słucha wezwań partii.'));
+      'Kierownictwo PPS nie zmienia zdania i spór się kończy, ale związek mniej nam ufa i nadal niechętnie idzie za wezwaniami partii.'));
   }
 
   function strikeStatus(Q, branchId) {
@@ -1687,17 +1708,24 @@
     industry: ['The union men of industry hold a grudge against the leadership of PPS', 'Związkowcy z przemysłu mają żal do kierownictwa PPS'],
     rail: ['The railwaymen’s union holds a grudge against the leadership of PPS', 'Związek kolejarzy ma żal do kierownictwa PPS'],
     farm_labour: ['The union of the agricultural labourers holds a grudge against the leadership of PPS', 'Związek robotników rolnych ma żal do kierownictwa PPS']});
+  // Z — 1.68 (decision 6A of 5 XII 2026, the user's question why the card came in chapter II): the cause names its month (w = the month in
+  // the locative, or '' for an old cause without one).
   const GRUDGE_CAUSE = Object.freeze({
-    order: ['for calling off a strike without the conditions it fought for', 'o to, że wezwało do zakończenia strajku bez wywalczonych warunków'],
-    imposed_end: ['for accepting a settlement the union did not agree to', 'o to, że przyjęło ugodę, na którą związek się nie zgadzał'],
-    underfunded: ['for leaving the strikers without strike pay', 'o to, że zostawiło strajkujących bez zasiłków'],
-    other: ['for a decision taken over the heads of the union men', 'o decyzję podjętą ponad głowami związkowców']});
+    order: w => [w ? 'for calling off a strike in ' + w + ' without the conditions it fought for' : 'for calling off a strike without the conditions it fought for',
+      w ? 'o to, że w ' + w + ' wezwało do zakończenia strajku bez wywalczonych warunków' : 'o to, że wezwało do zakończenia strajku bez wywalczonych warunków'],
+    imposed_end: w => [w ? 'for accepting in ' + w + ' a settlement the union did not agree to' : 'for accepting a settlement the union did not agree to',
+      w ? 'o to, że w ' + w + ' przyjęło ugodę, na którą związek się nie zgadzał' : 'o to, że przyjęło ugodę, na którą związek się nie zgadzał'],
+    underfunded: w => [w ? 'for leaving the strikers without strike pay in ' + w : 'for leaving the strikers without strike pay',
+      w ? 'o to, że w ' + w + ' zostawiło strajkujących bez zasiłków' : 'o to, że zostawiło strajkujących bez zasiłków'],
+    other: w => [w ? 'for a decision taken in ' + w + ' over the heads of the union men' : 'for a decision taken over the heads of the union men',
+      w ? 'o decyzję podjętą w ' + w + ' ponad głowami związkowców' : 'o decyzję podjętą ponad głowami związkowców']});
   function grudgeText(S, id) {
     const cause = openCause(S.unions[id]), kind = cause ? String(cause.id).split(':')[0] : 'other';
-    const words = GRUDGE_CAUSE[kind] || GRUDGE_CAUSE.other, subject = GRUDGE_SUBJECT[id] || GRUDGE_SUBJECT.industry;
-    // Z — 1.67 (decision 11A of 5 XII 2026): a plainer sentence on the effect of the dispute.
-    return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, the workers of the branch are reluctant to follow the calls of the party, both to strike and to end a strike.',
-      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia.');
+    const at = cause ? causeTime(cause) : null, when = at !== null ? rules.monthYear(at, 'loc') : '';
+    const words = (GRUDGE_CAUSE[kind] || GRUDGE_CAUSE.other)(when), subject = GRUDGE_SUBJECT[id] || GRUDGE_SUBJECT.industry;
+    // Z — 1.67 (decision 11A of 5 XII 2026): a plainer sentence on the effect of the dispute; Z — 1.68 (6A): it lasts a year at most.
+    return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, a year at most, the workers of the branch are reluctant to follow the calls of the party, both to strike and to end a strike.',
+      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia.');
   }
 
   function disputeView(Q) {
@@ -2008,7 +2036,7 @@
       const branch = S.unions[b];
       branch.dissent = clip(branch.dissent + 10, 0, 100);
       branch.trust = clip(branch.trust - trustLoss(S, 8), 0, 100);
-      addCause(branch, 'order:' + rec.id, 10);
+      addCause(branch, 'order:' + rec.id, 10, t);
     }
     endRecord(S, rec, 'withdrawn', t, Q);
     party.writeMirrors(Q);

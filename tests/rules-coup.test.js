@@ -732,7 +732,8 @@ test('Ostrzeżenie 1.40: with the start of the preparations, about three months 
   assert.equal(PolishSecurity.coupWarningDue(Q), false, 'no warning without preparations');
   S.cabinet.configuration_id = 'chjeno_piast';
   PolishSecurity.checkCoupGates(Q, T(1926, 4));
-  assert.equal(PolishSecurity.coupWarningDue(Q), true);
+  // Z — 1.68 (decision 3 of 5 XII 2026): the card „Groźba zamachu” left the game, so it never comes; its texts stay for old saves.
+  assert.equal(PolishSecurity.coupWarningDue(Q), false, 'the warning card is retired');
   PolishRules.setLanguage('pl');
   try {
     PolishSecurity.coupWarningView(Q);

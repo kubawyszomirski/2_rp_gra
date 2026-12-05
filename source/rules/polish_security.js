@@ -1500,8 +1500,9 @@
     Q.pl_c2_h_intro = who + (hromadaMinistry(Q) ?
       L('The police have detained hundreds of its members, its deputies among them; our Minister of the Interior must decide what happens to the Hromada.',
         'Policja zatrzymała setki jej działaczy, w tym posłów; nasz minister spraw wewnętrznych musi zdecydować, co dalej z Hromadą.') :
-      L('The police have arrested hundreds of its members, its deputies among them, and the Minister of the Interior announces that it will be dissolved. The Marshal of the Sejm asks the Minister of Justice whether the deputies were caught in the act.',
-        'Policja aresztowała setki jej działaczy, w tym posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie. Marszałek Sejmu pyta ministra sprawiedliwości, czy posłów zatrzymano na gorącym uczynku.'));
+      // Z — 1.68 (decision 7 of 5 XII 2026): without the sentence on the question of the Marshal of the Sejm.
+      L('The police have arrested hundreds of its members, its deputies among them, and the Minister of the Interior announces that it will be dissolved.',
+        'Policja aresztowała setki jej działaczy, w tym posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie.'));
   }
   function hromadaChoose(Q, choice) {
     const legal = legalSide(Q), ministry = hromadaMinistry(Q);
@@ -1515,9 +1516,11 @@
     // Z — 1.57 (2A): silence about the arrests builds nationalism, the dissolution of the Hromada by our minister more so.
     if (HROMADA_NATIONALISM[choice]) rules.seedProfile(Q, 'nationalism', HROMADA_NATIONALISM[choice], cause);
     stageEvents(Q.S).hromada = {choice: choice, t: Q.time};
-    Q.pl_c2_h_result = ({legality: L('PPS demands the evidence and says that a deputy may be arrested only when caught in the act of a crime.', 'PPS żąda dowodów i mówi, że posła wolno aresztować tylko na gorącym uczynku przestępstwa.'),
-      hromada: L('PPS defends the Hromada and its right to act.', 'PPS broni Hromady i jej prawa do działania.'),
-      silent: L('PPS says nothing about the arrests.', 'PPS milczy o aresztowaniach.'),
+    // Z — 1.68 (decision 7): the results follow the user's three answers.
+    Q.pl_c2_h_result = ({legality: L('PPS defends the deputies of the Hromada against an unlawful removal of their immunity and demands the evidence of their guilt.',
+        'PPS broni posłów Hromady przed nielegalnym odebraniem immunitetu i żąda dowodów ich winy.'),
+      hromada: L('PPS defends the Hromada as a people\'s movement and its right to act.', 'PPS broni Hromady jako ruchu ludowego i jej prawa do działania.'),
+      silent: L('PPS does nothing about the arrests.', 'PPS nic nie robi w sprawie aresztowań.'),
       m_release: L('Our minister sets the deputies free and refuses to dissolve the Hromada; the partners in the cabinet are angry.', 'Nasz minister zwalnia posłów i odmawia rozwiązania Hromady; partnerzy w rządzie są oburzeni.'),
       m_courts: L('Our minister releases the deputies and leaves the charges to the courts.', 'Nasz minister zwalnia posłów, a zarzuty zostawia sądom.'),
       m_dissolve: L('Our minister dissolves the Hromada; the minorities turn away from PPS, and the Left of the party protests.', 'Nasz minister rozwiązuje Hromadę; mniejszości odwracają się od PPS, a Lewica partii protestuje.')})[choice.replace(/^l_/, '')];
@@ -2874,21 +2877,23 @@
   }
   function legalGovernmentView(Q) {
     const record = Q.S.chapter_two, legal = record.legal;
-    const head = legal.president ? L('President ' + legal.president, 'Prezydent ' + legal.president) : L('The President', 'Prezydent');
-    const fallen = legal.attacked_pm ? L('The cabinet of ' + legal.attacked_pm + ' has resigned. ', 'Rząd, na którego czele stał ' + legal.attacked_pm + ', podał się do dymisji. ') :
+    // Z — 1.68 (decision 5A of 5 XII 2026, the user's note „mniej nazwisk, więcej znaczących słów”): the cabinet after the coup is the
+    // crisis cabinet; the President and the attacked cabinet are not named, and the premier of the crisis cabinet is named once.
+    const head = L('The President', 'Prezydent');
+    const fallen = legal.attacked_pm ? L('The cabinet that the soldiers of Piłsudski moved against has resigned. ', 'Rząd, przeciw któremu wystąpili żołnierze Piłsudskiego, podał się do dymisji. ') :
       L('The cabinet has resigned. ', 'Dotychczasowy rząd podał się do dymisji. ');
     Q.pl_c2_lg_member = legal.member ? 1 : 0;
     // When the coup struck the cabinet of Skrzyński himself, the President entrusts him with the crisis cabinet.
     const same = legal.attacked_pm === CRISIS_PREMIER.name;
     Q.pl_c2_lg_intro = legal.member ?
-      L('The legal cabinet of ' + legal.attacked_pm + ' has survived the coup, and PPS still sits in it. ' + head + ' stays in office.',
-        'Legalny rząd, na którego czele stoi ' + legal.attacked_pm + ', przetrwał zamach, a PPS nadal w nim zasiada. ' + head + ' pozostaje na urzędzie.') :
+      L('The legal cabinet in which PPS sits has survived the coup. ' + head + ' stays in office.',
+        'Legalny rząd, w którym zasiada PPS, przetrwał zamach. ' + head + ' pozostaje na urzędzie.') :
       // Z — 1.60 (audit of chapter II): the same premier is named once; the President entrusts him again (the page read "the cabinet of
       // Skrzyński resigned; the President entrusted Skrzyński").
-      fallen + (same ? L(head + ' has entrusted him again, now with a crisis cabinet above parties, to govern until the election; the parties that did not stand with Piłsudski back it.',
-        head + ' ponownie powierzył mu misję, tym razem ponadpartyjnego rządu, który ma rządzić do wyborów; popierają go partie, które nie stanęły po stronie Piłsudskiego.') :
-      L(head + ' has appointed a crisis cabinet above parties under Aleksander Skrzyński, to govern until the election; the parties that did not stand with Piłsudski back it.',
-        head + ' powołał ponadpartyjny rząd Aleksandra Skrzyńskiego, który ma rządzić do wyborów; popierają go partie, które nie stanęły po stronie Piłsudskiego.'));
+      fallen + (same ? L(head + ' has entrusted its premier, Aleksander Skrzyński, with a crisis cabinet above parties, to govern until the election. The parties that did not stand with Piłsudski back it.',
+        head + ' ponownie powierzył jego premierowi, Aleksandrowi Skrzyńskiemu, misję, tym razem ponadpartyjnego rządu kryzysowego, który ma rządzić do wyborów. Popierają go partie, które nie stanęły po stronie Piłsudskiego.') :
+      L(head + ' has appointed a crisis cabinet above parties, to govern until the election; Aleksander Skrzyński stands at its head. The parties that did not stand with Piłsudski back it.',
+        head + ' powołał ponadpartyjny rząd kryzysowy, który ma rządzić do wyborów; na jego czele stanął Aleksander Skrzyński. Popierają go partie, które nie stanęły po stronie Piłsudskiego.'));
     // An empty insert shows as 0 on the page, so the sentence of the debt is part of the introduction.
     if (legal.decisive) Q.pl_c2_lg_intro += L(' Our defence decided the outcome, and the parties of the legal side are grateful to us.',
       ' Nasza obrona przesądziła o wyniku, a partie, które stały po stronie rządu, są nam wdzięczne.');
@@ -2915,10 +2920,10 @@
     S.history.reasons.push({t: Q.time, kind: 'chapter_two_government', choice: choice, cabinet_id: cabinet.id});
     Q.pl_c2_lg_result = ({
       continue: L('PPS stays in the cabinet, and the defence of the Republic has strengthened its place in it.', 'PPS zostaje w rządzie, a obrona Republiki wzmocniła jej pozycję.'),
-      crisis_call: L('At the call of PPS the party ministers leave, and a crisis cabinet above parties under Aleksander Skrzyński governs until the election; PPS backs it from outside.',
-        'Na wezwanie PPS ministrowie partyjni ustępują, a do wyborów rządzi ponadpartyjny rząd Aleksandra Skrzyńskiego; PPS popiera go z zewnątrz.'),
-      crisis_support: L('PPS backs the crisis cabinet of Skrzyński from outside, without ministers of its own.', 'PPS popiera ponadpartyjny rząd Skrzyńskiego z zewnątrz, bez własnych ministrów.'),
-      crisis_opposition: L('PPS takes no responsibility for the crisis cabinet of Skrzyński and stays in opposition.', 'PPS nie bierze odpowiedzialności za ponadpartyjny rząd Skrzyńskiego i pozostaje w opozycji.'),
+      crisis_call: L('At the call of PPS the party ministers leave, and a crisis cabinet above parties, led by Aleksander Skrzyński, governs until the election; PPS backs it from outside.',
+        'Na wezwanie PPS ministrowie partyjni ustępują, a do wyborów rządzi ponadpartyjny rząd kryzysowy, na którego czele stoi Aleksander Skrzyński; PPS popiera go z zewnątrz.'),
+      crisis_support: L('PPS backs the crisis cabinet from outside, without ministers of its own.', 'PPS popiera rząd kryzysowy z zewnątrz, bez własnych ministrów.'),
+      crisis_opposition: L('PPS takes no responsibility for the crisis cabinet and stays in opposition.', 'PPS nie bierze odpowiedzialności za rząd kryzysowy i pozostaje w opozycji.'),
     })[choice];
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
@@ -3293,11 +3298,14 @@
     alliance: Object.freeze({relations: {zln: -2}, factions: {lewica: -1, centrum: 1}}),
     block: Object.freeze({factions: {lewica: -2, centrum: -1}}),
     soften: Object.freeze({factions: {lewica: 4, centrum: 1}}),
+    // Z — 1.68 (decision 11A of 5 XII 2026): „Nie rób nic” instead of the common front with the minorities or PSL Wyzwolenie — the bill
+    // passes and nothing else changes. The common front stays for a game saved on the card.
+    stand_aside: Object.freeze({}),
   });
   // The characteristics an answer builds besides those of the bill: the Sejm parliamentarism, the street strike action, the alliance federalism
   // or the worker-peasant alliance; a softened bill builds reformism and not the characteristics of the bill.
   // Z — 1.57 (2A): a softened bill of the right accepted builds nationalism too.
-  const RIGHT_ANSWER_SEEDS = Object.freeze({sejm: {parliamentarism: 1}, street: {strike_action: 1.5}, block: {}, soften: {reformism: 1, nationalism: 1}});
+  const RIGHT_ANSWER_SEEDS = Object.freeze({sejm: {parliamentarism: 1}, street: {strike_action: 1.5}, block: {}, soften: {reformism: 1, nationalism: 1}, stand_aside: {}});
   const RIGHT_STREET = Object.freeze({base: 0.3, strike_action: 0.15, unionism: 0.1, clash: 0.3, violence: 3});
   const rightDone = S => legalRecord(S).right || (legalRecord(S).right = {});
   const rightNext = S => RIGHT_IDS.filter(id => !rightDone(S)[id])[0] || null;
@@ -3362,7 +3370,7 @@
     const S = Q.S, t = Q.time, spec = RIGHT_COURSE[id], cause = 'chapter_two:right:' + id + ':' + choice;
     react(Q, RIGHT_REACTIONS[choice], cause);
     // The characteristics (the user's note of 3 XII 2026): every answer that opposes the bill builds those of the bill, and the answer its own.
-    const seeds = Object.assign({}, choice === 'soften' ? {} : spec.seeds);
+    const seeds = Object.assign({}, choice === 'soften' || choice === 'stand_aside' ? {} : spec.seeds);
     const own = choice === 'alliance' ? (spec.ally === 'peasants' ? {worker_peasant: 2} : {federalism: 2}) : RIGHT_ANSWER_SEEDS[choice];
     for (const p of Object.keys(own)) seeds[p] = (seeds[p] || 0) + own[p];
     for (const p of Object.keys(seeds)) rules.seedProfile(Q, p, seeds[p], cause);
@@ -3377,6 +3385,8 @@
       rightCoursePass(Q, id, true);
       text = L('The cabinet backs the bill in a softer form, and the Sejm passes it. The minorities feel wronged, and the Left of PPS is angry.',
         'Rząd popiera ustawę w łagodniejszej formie, a Sejm ją uchwala. Mniejszości czują się skrzywdzone, a Lewica PPS jest zła.');
+    } else if (choice === 'stand_aside') {
+      text = L('PPS does nothing, and the majority passes the bill.', 'PPS nie robi nic, a większość uchwala ustawę.');
     } else if (choice === 'street') {
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - RIGHT_COST);
       const chance = clip(RIGHT_STREET.base + (rules.profileActive(S, 'strike_action') ? RIGHT_STREET.strike_action : 0) +
@@ -4698,11 +4708,10 @@
   // Z — 1.40 (decision Z1 of 28 XI 2026): the warning comes with the start of the preparations, about three months before the coup
   // (checkCoupGates schedules it); a game saved before 1.40 keeps a warning already due.
   function settleCoupWarning() {}
+  // Z — 1.68 (decision 3 of 5 XII 2026, the user's note „możemy usunąć tę kartę”): the card „Groźba zamachu” no longer comes; the
+  // preparations are still scheduled and recorded, and what decides the fighting stays on the card „Niepokój w wojsku”.
   function coupWarningDue(Q) {
-    const S = Q.S;
-    if (!ready(Q) || S.chapter.status === 'ended') return false;
-    const key = S.politics && S.politics.due && S.politics.due.polish_event_coup_warning;
-    return !!key && S.coup.warning_seen !== key;
+    return false;
   }
   function coupWarningSeen(Q) {
     Q.S.coup.warning_seen = Q.S.politics.due.polish_event_coup_warning || null;
@@ -4861,22 +4870,30 @@
     const join = list => list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + L(' and ', ' i ') + list[list.length - 1];
     Q.pl_army_title = L('Unrest in the army', 'Niepokój w wojsku');
     // Z — 1.38 (decision D1A of 25 XI 2026): one sentence on the mood and what pushes the officers, one on what eases it.
-    const push = causes.length ? L('; they are pushed by this: ' + join(causes) + '.', '; popycha ich to, że ' + join(causes) + '.') : '.';
+    // Z — 1.68 (decision 2 of 5 XII 2026): without „popycha ich to, że …”; when the dispute over the army is open, the user's sentence on
+    // the main trigger, and the weakness of the governments in the second paragraph.
+    const push = parts.military_case > 0 ? L('. The main trigger of the dispute is that Piłsudski was removed from leading the army.',
+      '. Głównym zapalnikiem sporu jest odsunięcie Piłsudskiego od przewodzenia wojsku.') : '.';
     // Z — 1.64 (decision 7b of 5 XII 2026): instead of the talk of a march on Warsaw, the words of the gathering of the officers in
     // Sulejówek of 15 XI 1925 (HISTORICAL_SOURCES.md, PL-MILITARY-CASE-1923-1926) — in chapter I, while Piłsudski is not the premier.
     const sabres = rules.chapterNumber(S) === 1 && !(S.cabinet && S.cabinet.pm === 'pilsudski');
     Q.pl_army_text = level >= 3 ?
       L('From the garrisons come reports that units loyal to Piłsudski practise their march and a coup may come within months', 'Z garnizonów napływają doniesienia, że oddziały wierne Piłsudskiemu ćwiczą wymarsz, a zamach może przyjść w ciągu kilku miesięcy') + push :
-      sabres ? L('At a gathering of officers in Sulejówek General Gustaw Orlicz-Dreszer offered the Marshal “sure sabres, tempered in victories”, and officers loyal to Piłsudski openly attack the government and the Sejm',
-        'Na spotkaniu oficerów w Sulejówku generał Gustaw Orlicz-Dreszer ofiarował Marszałkowi „pewne, w zwycięstwach zaprawione szable”, a oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push :
+      // Z — 1.68 (decision 2): the quote without the name of the general who spoke it.
+      sabres ? L('Officers loyal to Piłsudski openly attack the government and the Sejm, and at a gathering in Sulejówek the Marshal was offered in their name “sure sabres, tempered in victories”',
+        'Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm, a na spotkaniu w Sulejówku w ich imieniu ofiarowano Marszałkowi „pewne, w zwycięstwach zaprawione szable”') + push :
       L('Officers loyal to Piłsudski openly attack the government and the Sejm', 'Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push;
     // Z — 1.60 (audit of chapter II): the second coup of the path C is fought without the railway workers; our Milicja and the workers
     // of Warsaw count (1.56, 1.59).
-    Q.pl_army_help = rules.chapterNumber(S) === 2 ?
-      L('The tension eases with a steady government, a Sejm with authority and the dispute over the army settled; if it comes to a coup, our Milicja and the workers of Warsaw count.',
-        'Napięcie słabnie przy stałym rządzie, Sejmie z autorytetem i rozstrzygniętym sporze o wojsko, a gdy dojdzie do zamachu, liczą się nasza Milicja i robotnicy Warszawy.') :
-      L('The tension eases with a steady government, a Sejm with authority and the dispute over the army settled; if it comes to a coup, only a strong railway union and a large Akcja Socjalistyczna count.',
-      'Napięcie słabnie przy stałym rządzie, Sejmie z autorytetem i rozstrzygniętym sporze o wojsko, a gdy dojdzie do zamachu, liczą się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna.');
+    // Z — 1.68 (decision 2 of 5 XII 2026, the user's sentence „słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego”);
+    // the sentence on the fighting keeps what the retired card „Groźba zamachu” said.
+    const weak = L('Weak, unstable governments make the followers of Piłsudski more sure of themselves. ',
+      'Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego. ');
+    Q.pl_army_help = weak + (rules.chapterNumber(S) === 2 ?
+      L('If it came to a coup, our Milicja and the workers of Warsaw would count in the fighting.',
+        'Gdyby doszło do zamachu, w walkach liczyliby się nasza Milicja i robotnicy Warszawy.') :
+      L('If it came to a coup, only a strong railway union and a large Akcja Socjalistyczna would count in the fighting.',
+        'Gdyby doszło do zamachu, w walkach liczyłyby się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna.'));
   }
   function armyMoodSeen(Q) {
     const S = Q.S;
@@ -4892,6 +4909,9 @@
   const UNREST = Object.freeze({
     appoint: {relation_needed: 55, relief: 10, relation: 5, loyalty: 0.03, pilsudczycy: -5, centrum: 3, lewica: 3},
     call_to_order: {relation: -10, pressure: 3, pilsudczycy: 5},
+    // Z — 1.68 (decision 2A of 5 XII 2026): PPS stands with the Marshal in his dispute with the government and the Sejm; the pressure
+    // towards a coup does not change (P: the numbers are game values).
+    stand_with: {relation: 6, pilsudczycy: -5, centrum: 3, lewica: 5},
   });
   // Z — 1.34 (the pairs of the characteristics; the user's decisions of 25 XI 2026): two answers more. Parliamentarism and federalism —
   // a joint declaration of PPS and the clubs of the minorities in defence of the Sejm: the pressure towards a coup falls (−6), democracy
@@ -4901,7 +4921,7 @@
   const UNREST_PAIRS = Object.freeze({
     declaration: {pair: ['parliamentarism', 'federalism'], relief: 6, democracy: 1, minorities: 2},
     general_strike: {pair: ['militarism', 'unionism'], relief: 8, right: 10, pilsudski: -3}});
-  const UNREST_OPTIONS = Object.freeze(['appoint', 'call_to_order', 'ignore', 'declaration', 'general_strike']);
+  const UNREST_OPTIONS = Object.freeze(['appoint', 'call_to_order', 'stand_with', 'ignore', 'declaration', 'general_strike']);
   function unrestStatus(Q, option) {
     const S = Q.S;
     if (UNREST_OPTIONS.indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
@@ -4949,6 +4969,15 @@
         'The Piłsudczycy in PPS are displeased.',
         'PPS krytykuje Piłsudskiego i wyraża sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm.<br>Piłsudski jest rozdrażniony: stosunki z nim się psują, a presja na zamach trochę rośnie.<br>' +
         'Piłsudczycy w PPS są niezadowoleni.');
+    } else if (option === 'stand_with') {
+      const spec = UNREST.stand_with;
+      government.changeRelation(Q, 'pilsudski', spec.relation, 'army_unrest_stand_with:' + key);
+      government.factionReactions(Q, [{faction: 'pilsudczycy', dissent: spec.pilsudczycy}, {faction: 'centrum', dissent: spec.centrum},
+        {faction: 'lewica', dissent: spec.lewica}], {id: 'army_unrest_stand_with:' + key, kind: 'cabinet_policy', reverse: null});
+      Q.pl_unrest_result = L('PPS publicly takes the side of the Marshal in his dispute with the government and the Sejm.<br>Relations with Piłsudski improve, and the Piłsudczycy in PPS are content.<br>' +
+        'The Centre and the Left are displeased.',
+        'PPS publicznie staje po stronie Marszałka w jego sporze z rządem i Sejmem.<br>Stosunki z Piłsudskim się poprawiają, a piłsudczycy w PPS są zadowoleni.<br>' +
+        'Centrum i Lewica są niezadowolone.');
     } else if (option === 'declaration') {
       const spec = UNREST_PAIRS.declaration;
       S.coup.pair_answers = Object.assign({}, S.coup.pair_answers, {declaration: t});
