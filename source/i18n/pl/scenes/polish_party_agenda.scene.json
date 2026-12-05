@@ -7,7 +7,6 @@
     "= The party agenda": "= Praca partyjna",
     "Party money: [+ pl_pa_cash_words +]. The dues bring [+ pl_pa_dues_monthly +] every month.": "Środki partii: [+ pl_pa_cash_words +]. Składki przynoszą co miesiąc [+ pl_pa_dues_monthly +].",
     "TUR: [+ pl_party_tur +].": "Towarzystwo Uniwersytetu Robotniczego: [+ pl_party_tur +].",
-    "[? if pl_pa_priorities : Economic priorities of PPS: [+ pl_pa_priorities +]. Each is prepared through its government card, with its own costs. ?]": "[? if pl_pa_priorities : Priorytety gospodarcze PPS: [+ pl_pa_priorities +]. Każdy z nich przygotowuje się przez właściwą kartę rządową, z jej własnymi kosztami. ?]",
     "title: Work in the factories and the unions": "title: Praca w fabrykach i związkach",
     "subtitle: Cost: 0 resources. The activists strengthen all three unions, and the workers in the factories listen to PPS and are more ready to strike. Builds unionism.": "subtitle: Koszt: 0 jednostek środków. Działacze wzmacniają wszystkie trzy związki, a robotnicy w fabrykach słuchają PPS i są bardziej gotowi do strajku. Buduje uzwiązkowienie.",
     "title: Work in the villages": "title: Praca na wsi",

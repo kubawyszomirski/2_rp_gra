@@ -61,7 +61,8 @@
   const DECK_TAGS = Object.freeze({party_affairs: 'main.party', govt_affairs: 'main.govt', parliament_affairs: 'main.parliament'});
   // Cards that cannot be discarded (Z — 0.60): the timed cards, the cards of the party's vision and the cards a special
   // event opens. A timed card registers the last month it can be played (registerCardDeadline).
-  const TIMED_CARDS = Object.freeze(['polish_event_pils_criticism']);
+  // Z — 1.66 (decision 2 of 5 XII 2026): the criticism of parliament (B2), the only timed card, is an event again, so no card is timed now.
+  const TIMED_CARDS = Object.freeze([]);
   const VISION_CARDS = Object.freeze(['polish_party_direction', 'polish_party_main_opponent', 'polish_party_pils_influence',
     'polish_party_form_of_power', 'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation',
     'polish_party_ussr_position', 'polish_party_economic_program']);
@@ -94,6 +95,8 @@
   const EVENT_DEFINITIONS = Object.freeze({
     polish_event_faction_split: Object.freeze({definition_id: 'party.faction_split', category: 5, keyed_by: 'faction_case'}),
     // Z — 0.56: the criticism of parliament (Z — 0.39: category 6) is no longer queued; it is a card of the Parliament deck.
+    // Z — 1.66 (decision 2 of 5 XII 2026): it is a queued event again (category 6), once for each recorded speech.
+    polish_event_pils_criticism: Object.freeze({definition_id: 'politics.pils_parliament_criticism', category: 6, keyed_by: 'politics'}),
     // Stage 7c (Z — 0.39): the cabinet crisis of 1922 is an institutional succession (2); the mobilisation after an
     // assassination a conditional crisis, always after the vacancy (5); the cult of the assassin background (6). The
     // threat to the President (B3) settles without a menu inside the presidential sequence and is not queued.

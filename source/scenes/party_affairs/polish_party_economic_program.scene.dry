@@ -6,6 +6,8 @@ tags: party_affairs
 card-image: img/polish/polish_party_economic_program.jpg
 view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.programmeAvailable(Q) !}
 on-arrival: {!
+// Z — 1.66 (decision 6A of 5 XII 2026): the card is retired with its effects; PolishParty.programmeAvailable is false, so it
+// is never drawn, and the scene stays only for the record.
 // Card party.economic_program (technical reference 10.5; card catalogue 6.2): the whole set of 0–3
 // priorities in one transaction, 1 T, cd 6 M; the present set can be confirmed too (Z — 0.51), since Z — 0.57 on the
 // first page. The programme strengthens campaigns among the groups it serves and brings reactions of voters to matching

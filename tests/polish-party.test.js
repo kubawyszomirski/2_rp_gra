@@ -327,11 +327,12 @@ test('Związki zawodowe — organizowanie (Z — 0.86): a card of its own with t
   assert.deepEqual(ids(engine), ['polish_party_union_investments.union_organize_industry', 'polish_party_union_investments.union_organize_rail',
     'polish_party_union_investments.union_organize_farm_labour', 'polish_party_union_investments.nothing', 'easy_discard'], 'no union funds since Z — 0.86');
   assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_farm_labour').subtitle),
-    /^Cost: 1 resource\. The reach of the branch grows but stays very weak\. Votes in the countryside; a strong union can call a harvest strike\.$/,
+    /^Cost: 1 resource\. The reach of the branch grows but stays very weak\. Gives us more votes in the countryside; strong agricultural unions allow us to control and to call peasant strikes\.$/,
     'Z — 1.14: the reach in words; Z — 1.30: 6 reach keeps the farm labourers very weak');
-  assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_rail').subtitle), /control of strategic infrastructure/);
+  assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_rail').subtitle), /control of the strategic infrastructure of the state/);
   const page = plain(engine.ui.paragraphs);
-  assert.match(page, /PPS has \d+ resources?\. Strong unions raise every collection of the party; today they are too weak for it\./);
+  // Z — 1.66 (decision 4A): what strong unions give, without the money of the party, which the top bar shows.
+  assert.match(page, /Strong trade unions help us to win the support of the workers and bring more money from every collection of the party\. Choose one branch to organise; the card comes back in two months\./);
   choose(engine, 'polish_party_union_investments.union_organize_rail');
   assert.ok(Math.abs(Q.S.unions.rail.reach - 26.6) < 1e-9, 'rail +6 × 1.10 (Z — 1.30): the character of a workers’ party (10.6)');
   assert.equal(Q.month_actions, 1, 'the month is spent');
@@ -538,8 +539,8 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   for (const id of ['polish_party_direction', 'polish_party_main_opponent', 'polish_party_pils_influence', 'polish_party_form_of_power',
-    'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation', 'polish_party_ussr_position',
-    'polish_party_economic_program']) assert.ok(deck(engine).includes(id), id);
+    'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation', 'polish_party_ussr_position'])
+    assert.ok(deck(engine).includes(id), id);
   playFromHand(engine, 'polish_party_pils_influence');
   assert.equal(choice(engine, 'polish_party_pils_influence.conditional').canChoose, true);
   assert.match(plain(choice(engine, 'polish_party_pils_influence.conditional').subtitle), /^Cost: 0 resources\. Present line Confirming it changes nothing/);
@@ -556,68 +557,17 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
   assert.ok(!deck(engine).includes('polish_party_pils_influence'), 'the card waits six months');
 });
 
-// Z — 0.56: the priorities of the present programme carry the bold label; without a programme an empty set cannot be
-// confirmed (it replaced the empty case of 0.51). Z — 0.57 (item 10 of the play notes): the card opens on the present
-// programme, which is confirmed there in one step; the menu accepts only a changed set.
-test('Program bez zmiany in the game (Z — 0.56, 0.57): six described priorities; the present programme is confirmed on the first page; the menu accepts only a change', () => {
+// Z — 1.66 (decision 6A of 5 XII 2026): the card Economic Programme left the game with its effects; it replaced the tests of
+// the programme of 0.56 and 0.57.
+test('Program gospodarczy 1.66: the card of the economic programme is never in the party deck, also after its wait', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
-  const PRIORITY_IDS = ['stabilisation_with_protection', 'public_works', 'wealth_and_investment', 'socialisation', 'agrarian_labour',
-    'cooperatives_housing'];
-  playFromHand(engine, 'polish_party_economic_program');
-  assert.deepEqual(ids(engine), ['polish_party_economic_program.edit', 'easy_discard'], 'without a programme there is nothing to confirm');
-  assert.equal(plain(choice(engine, 'polish_party_economic_program.edit').title).trim(), 'Compose the programme');
-  assert.match(plain(engine.ui.paragraphs), /Without a programme, campaigns get no bonus/);
-  choose(engine, 'polish_party_economic_program.edit');
-  assert.deepEqual(ids(engine).filter(id => id.includes('.toggle_')), PRIORITY_IDS.map(id => 'polish_party_economic_program.toggle_' + id));
-  for (const id of PRIORITY_IDS) {
-    const option = choice(engine, 'polish_party_economic_program.toggle_' + id);
-    assert.deepEqual(bold(option.subtitle), [], id + ': no present programme yet');
-    assert.match(plain(option.subtitle), /^[A-Z][^.]+\. Add it to the set\.$/, id + ': one sentence, then the action');
-  }
-  assert.equal(plain(choice(engine, 'polish_party_economic_program.toggle_agrarian_labour').title), 'Land reform and rural modernisation');
-  const empty = choice(engine, 'polish_party_economic_program.confirm');
-  assert.equal(plain(empty.title), 'Accept the new programme');
-  assert.equal(empty.canChoose, false, 'no programme and nothing chosen');
-  assert.equal(plain(empty.subtitle), 'Choose at least one priority.');
-  choose(engine, 'polish_party_economic_program.toggle_public_works');
-  assert.match(plain(choice(engine, 'polish_party_economic_program.confirm').subtitle), /^Cost: 0 resources\. The card then waits six months\.$/);
-  choose(engine, 'polish_party_economic_program');
-  choose(engine, 'easy_discard');
-  assert.deepEqual([Q.time, Q.month_actions], [1, 0], 'returning the card is free');
-  engine.playCard('polish_party_economic_program');
-  choose(engine, 'polish_party_economic_program.edit');
-  choose(engine, 'polish_party_economic_program.toggle_public_works');
-  choose(engine, 'polish_party_economic_program.toggle_cooperatives_housing');
-  choose(engine, 'polish_party_economic_program.confirm');
-  choose(engine, 'root');
-  assert.deepEqual(Q.S.actors.pps.strategy.economic_priorities, ['cooperatives_housing', 'public_works']);
-  assert.equal(Q.time, 2);
-  // Six months later the card opens on the present programme: confirm it at once, or change it.
+  assert.equal(PolishParty.programmeAvailable(Q), false);
+  assert.ok(!deck(engine).includes('polish_party_economic_program'));
   delete Q.S.cooldowns['party.economic_program'];
-  playFromHand(engine, 'polish_party_economic_program');
-  assert.deepEqual(ids(engine), ['polish_party_economic_program.confirm_present', 'polish_party_economic_program.edit', 'easy_discard']);
-  assert.equal(plain(choice(engine, 'polish_party_economic_program.confirm_present').title),
-    'Confirm the present programme: Cooperatives and housing; Public works and employment');
-  assert.equal(plain(choice(engine, 'polish_party_economic_program.edit').title).trim(), 'Change the programme');
-  assert.match(plain(engine.ui.paragraphs), /stronger among workers, the peasants, the intelligentsia and the unemployed/);
-  choose(engine, 'polish_party_economic_program.edit');
-  for (const id of PRIORITY_IDS) {
-    const marked = ['public_works', 'cooperatives_housing'].includes(id);
-    assert.deepEqual(bold(choice(engine, 'polish_party_economic_program.toggle_' + id).subtitle), marked ? ['Present programme'] : [], id);
-  }
-  const same = choice(engine, 'polish_party_economic_program.confirm');
-  assert.equal(same.canChoose, false, 'an unchanged set is confirmed on the first page');
-  assert.equal(plain(same.subtitle), 'Nothing has changed. To confirm the present programme, go back to the beginning.');
-  choose(engine, 'polish_party_economic_program.toggle_public_works');
-  choose(engine, 'polish_party_economic_program.toggle_cooperatives_housing');
-  assert.equal(choice(engine, 'polish_party_economic_program.confirm').canChoose, true, 'a present programme can be withdrawn');
-  choose(engine, 'polish_party_economic_program');
-  choose(engine, 'polish_party_economic_program.confirm_present');
-  assert.match(plain(engine.ui.paragraphs), /PPS confirms its present economic programme: Cooperatives and housing; Public works and employment\. Nothing else changes\./);
-  choose(engine, 'root');
-  assert.deepEqual(Q.S.actors.pps.strategy.economic_priorities, ['cooperatives_housing', 'public_works']);
-  assert.equal(Q.S.cooldowns['party.economic_program'], Q.time + 5, 'the card waits six months from the month it was played');
+  Q.S.actors.pps.strategy.economic_priorities = ['public_works'];
+  assert.equal(PolishParty.programmeAvailable(Q), false, 'a programme of an old save does not bring it back');
+  assert.ok(!deck(engine).includes('polish_party_economic_program'));
 });
 
 // Z — 0.89 (the user's note of 24 X 2026 on the card): what the self-defence is for in plain words, its members and its training;

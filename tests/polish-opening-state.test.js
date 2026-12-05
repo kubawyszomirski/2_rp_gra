@@ -63,10 +63,18 @@ function choose(engine, id) {
   engine.choose(index);
 }
 
+// Z — 1.66 (decision 2): Piłsudski's speech of the opening month comes first as the event B2; PPS does not react.
+function passOpeningEvent(engine) {
+  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
+  choose(engine, 'polish_event_pils_criticism.silent');
+  choose(engine, 'root');
+}
+
 function startGame() {
   const engine = createEngine();
   choose(engine, 'root.start');
   choose(engine, 'root.1928_main');
+  passOpeningEvent(engine);
   assert.equal(engine.state.sceneId, 'main');
   return engine;
 }
@@ -160,12 +168,14 @@ test('opening, status and read-only cabinet agree without changing time or membe
   const engine = createEngine();
   choose(engine, 'root.start');
   const opening = content(engine);
-  for (const name of ['Józef Piłsudski', 'Naczelnik Państwa', 'Julian Nowak', 'Wojciech Korfanty', '5 November 1922']) {
+  // Z — 1.66 (decision 1A): the page no longer tells the dispute of the summer, so Korfanty is not named.
+  for (const name of ['Józef Piłsudski', 'Naczelnik Państwa', 'Julian Nowak', 'March Constitution', '5 November 1922']) {
     assert.ok(opening.includes(name), name);
   }
   assert.doesNotMatch(opening, /Ponikowski|January/);
   assert.doesNotMatch(opening, /Hindenburg|Marx|Kautsky/);
   choose(engine, 'root.1928_main');
+  passOpeningEvent(engine);
   engine.goToScene('status');
   assert.doesNotMatch(content(engine), /Ponikowski|Hindenburg|Chancellor:/);
   engine.goToScene('status.politics');
@@ -459,7 +469,7 @@ test('an inherited cabinet event keeps its other effects, but its cabinet assign
   assert.equal(Q.opening_sejm_active, 1);
   // Z — 1.61 (decision 6): the government is shown on the State tab.
   engine.goToScene('status.government');
-  assert.match(content(engine), /Julian Nowak \(non-party\) — /);
+  assert.match(content(engine), /Julian Nowak \(non-party conservative\) — /);
   assert.doesNotMatch(content(engine), /Papen|temporary government framework/);
   // The legacy German president no longer describes the Polish head of state (leak 5 of 20.2).
   assert.doesNotMatch(content(engine), /Hindenburg/);

@@ -366,8 +366,9 @@ const democracyTests = ['tests/rules-politics.test.js', 'tests/polish-democracy.
   'tests/rules-projects.test.js'].map(read).join('\n');
 for (const name of byStageB[7]) assert.ok(democracyTests.includes(`test('${name}`), `stage 7 test „${name}” is implemented`);
 // Z — 0.56: B2 left the queue and is a card of the Parliament deck.
-assert.ok(!/definition_id: 'politics\.pils_parliament_criticism'/.test(rulesSource), 'B2 is no longer a queued event');
-assert.ok(read('source/scenes/polish_event_pils_criticism.scene.dry').includes('tags: parliament_affairs'), 'B2 is a card of the Parliament deck');
+// Z — 1.66 (decision 2 of 5 XII 2026): B2 is a queued event again (0.56–1.65: a card of the Parliament deck).
+assert.ok(/definition_id: 'politics\.pils_parliament_criticism'/.test(rulesSource), 'B2 is a queued event again');
+assert.ok(read('source/scenes/polish_event_pils_criticism.scene.dry').includes('tags: pl_event'), 'B2 is an event');
 for (const [id, category] of [['opening.cabinet_1922', 2], ['presidency.assassination_response', 5],
   ['society.niewiadomski_cult', 6], ['coup.attempt', 2]]) {
   assert.ok(new RegExp(`definition_id: '${id.replace('.', '\\.')}', category: ${category}`).test(rulesSource), `${id} is one definition of the queue with category ${category}`);

@@ -3,7 +3,7 @@
  "status": "complete",
  "lines": {
   "title: Piłsudski Criticises Parliament": "title: Piłsudski krytykuje parlament",
-  "subtitle: Piłsudski speaks out against the Sejm; PPS may answer within three months.": "subtitle: Piłsudski występuje przeciw Sejmowi; PPS może odpowiedzieć w ciągu trzech miesięcy.",
+  "subtitle: Piłsudski speaks out against the Sejm, and PPS decides whether to answer.": "subtitle: Piłsudski występuje przeciw Sejmowi, a PPS decyduje, czy mu odpowiedzieć.",
   "= Piłsudski criticises parliament": "= Piłsudski krytykuje parlament",
   "“[+ pl_crit_quote +]”": "„[+ pl_crit_quote +]”",
   "title: Support the criticism of parliamentarism": "title: Poprzyj krytykę parlamentaryzmu",
@@ -12,7 +12,9 @@
   "subtitle: Cost: 0 resources. The Centre will appreciate it and the authority of the Sejm will grow, but Piłsudski will move away from us (−4).": "subtitle: Koszt: 0 jednostek środków. Centrum to doceni, a autorytet Sejmu wzrośnie, ale Piłsudski odsunie się od nas (−4).",
   "title: Parliament should be reformed to work better": "title: Parlament trzeba zreformować, by działał lepiej",
   "subtitle: Cost: 0 resources. It calms the Centre without provoking Piłsudski.": "subtitle: Koszt: 0 jednostek środków. Uspokaja Centrum, nie drażniąc Piłsudskiego.",
+  "title: Do not react": "title: Nie reaguj",
+  "subtitle: Cost: 0 resources. PPS does not speak on the matter; our relations with Piłsudski and the mood in the party do not change.": "subtitle: Koszt: 0 jednostek środków. PPS nie zabiera głosu w tej sprawie; nasze stosunki z Piłsudskim i nastroje w partii się nie zmieniają.",
   "- @root: Continue.": "- @root: Dalej.",
-  "Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. If we do not answer within three months, our silence will be remembered.": "Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. Jeśli nie odpowiemy w ciągu trzech miesięcy, nasze milczenie zostanie zapamiętane."
+  "Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him.": "Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. PPS musi zdecydować, czy i jak mu odpowiedzieć."
  }
 }

@@ -57,14 +57,12 @@
     return (delta > 0 ? '↑ ' : '↓ ') + (digits === 0 ? String(Math.round(size)) : one(size));
   }
 
-  // The nine positions of the party line for the Party tab: the eight stances and the economic programme.
+  // The eight positions of the party line for the Party tab. Z — 1.66 (decision 6A): the economic programme left the game.
   const LINE_CARDS = Object.freeze(['direction', 'main_opponent', 'pils_influence', 'form_of_power', 'electoral_base',
     'slavic_autonomy', 'jewish_cooperation', 'ussr_position']);
   function lineView(Q) {
     if (!Q.S || !Q.polish_party_rules) return Q;
     for (const cardId of LINE_CARDS) Q['pl_line_' + cardId] = stance(Q, cardId);
-    party.programmeView(Q);
-    Q.pl_line_programme = Q.pl_prog_current;
     return Q;
   }
 

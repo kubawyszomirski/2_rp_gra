@@ -43,8 +43,8 @@ function formationAfterB1(engine, mode) {
 const offered = engine => (engine._compileChoices(engine.game.scenes['main.parliament']) || []).filter(c => c.canChoose !== false).map(c => c.id);
 // Z — 1.63 (decision 3B of 5 XII 2026): a new game opens in July 1922 after the dispute of the summer, settled by the cabinet of Nowak:
 // there is no B1 and no formation, Piłsudski's speech is given in the opening month, and B2 can be answered in VII, VIII and IX 1922.
-test('Start w lipcu 1922 (1.63): no B1 and no cabinet crisis; the speech of the dispute opens B2 in the first month for three months', () => {
-  const engine = dendry.startGame();
+test('Start w lipcu 1922 (1.63, 1.66): no B1 and no cabinet crisis; the speech of the dispute comes at once as the event B2, answered without the month', () => {
+  const engine = dendry.startGame(1922, 'en', { event: 'keep' });
   const Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([Q.time, Q.year, Q.month], [7, 1922, 7]);
   assert.deepEqual([S.cabinet.id, S.cabinet.status, S.cabinet.pps_mode, S.cabinet_crisis], ['nowak_1922', 'active', 'opposition', null]);
@@ -52,50 +52,58 @@ test('Start w lipcu 1922 (1.63): no B1 and no cabinet crisis; the speech of the 
   assert.equal(S.politics.cases.dispute_1922.subject, 'the dispute of the Naczelnik with the Sejm over the appointment of the cabinet');
   assert.equal(PolishPolitics.cabinet1922Due(Q), false, 'no B1');
   assert.deepEqual(S.politics.speeches.map(sp => [sp.id, sp.t, sp.response]), [['speech_1922_dispute', 7, null]]);
-  assert.ok(offered(engine).includes('polish_event_pils_criticism'), 'B2 in the first month');
-  assert.equal(PolishPolitics.criticismUntil(Q), 9, 'the last month is September 1922');
-  engine.state.currentHands.main = [{ id: 'polish_event_pils_criticism', title: 'B2' }];
-  engine.playCard('polish_event_pils_criticism');
+  // Z — 1.66 (decision 2 of 5 XII 2026): an event on the screen right after the opening page, not a timed card of the Parliament deck.
+  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
+  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
+  assert.ok(!offered(engine).includes('polish_event_pils_criticism'), 'no card in the Parliament deck');
+  assert.deepEqual(PolishRules.TIMED_CARDS, [], 'no timed card');
   const page = JSON.stringify(engine.ui.paragraphs);
   assert.ok(page.includes(PolishPolitics.QUOTES[0][0]), 'the first and mildest quotation');
-  choose(engine, 'easy_discard');
-  assert.deepEqual([Q.time, Q.month_actions || 0], [7, 0], 'returning the card costs nothing');
-  for (let m = 0; m < 2; m++) {
-    spendMonth(engine);
-    // The electoral lists of September 1922 are answered with their first open option.
-    while (engine.state.sceneId !== 'main') choose(engine, (engine.getCurrentChoices() || []).find(c => c.canChoose !== false && !/back/.test(c.id)).id);
-    assert.ok(offered(engine).includes('polish_event_pils_criticism'), 'month ' + Q.time);
-  }
-  spendMonth(engine);
-  assert.equal(Q.time, 10);
-  assert.equal(S.politics.speeches[0].response, 'silence', 'silence from October');
+  assert.match(page, /PPS must decide whether and how to answer him\./);
+  const pils = S.actors.relations.pilsudski;
+  choose(engine, 'polish_event_pils_criticism.defend');
+  assert.deepEqual([Q.time, Q.month_actions || 0], [7, 0], 'the answer does not use the month');
+  assert.equal(S.actors.relations.pilsudski, pils - 4);
+  assert.deepEqual([S.politics.speeches[0].response, S.politics.speeches[0].answered_at], ['defend', 7]);
+  assert.equal(S.politics.institutional_log.filter(e => e.kind === 'stance_defense').length, 1);
+  choose(engine, 'root');
+  assert.equal(engine.state.sceneId, 'main', 'answered once');
+  assert.equal(PolishPolitics.criticismEventDue(Q), false);
   assert.equal(S.history.negotiations.length, 0, 'no formation before the election');
 });
 
-test('Karta B2: the speech of June 1922 opens a Parliament card with an authentic quotation; the answer costs the month', () => {
+// Z — 1.66 (decision 2): „Do not react” records the silence at once, with no weight, as three months without an answer do.
+test('B2 1.66: „Nie reaguj” records silence at once, with no weight and no change of the relations', () => {
+  const engine = dendry.startGame(1922, 'en', { event: 'keep' });
+  const Q = engine.state.qualities, S = Q.S;
+  const before = [S.actors.relations.pilsudski, S.actors.pps.factions.centrum.dissent, S.actors.pps.factions.pilsudczycy.dissent];
+  const authority = S.politics.parliament_authority;
+  choose(engine, 'polish_event_pils_criticism.silent');
+  assert.deepEqual([S.politics.speeches[0].response, S.politics.speeches[0].silent_at], ['silence', 7]);
+  assert.equal(S.politics.institutional_log.filter(e => e.kind === 'stance_silence').length, 1);
+  assert.equal(PolishRules.authorityFromLog(S.politics.institutional_log, Q.time), authority, 'silence has no weight');
+  assert.deepEqual([S.actors.relations.pilsudski, S.actors.pps.factions.centrum.dissent, S.actors.pps.factions.pilsudczycy.dissent], before);
+  assert.equal(Q.month_actions || 0, 0);
+});
+
+test('Karta B2 (an event again since 1.66): the speech of June 1922 in an old save comes as an event after the formation, with an authentic quotation and no date', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   toJune1922(engine);
   formationAfterB1(engine, 'opposition');
-  assert.equal(engine.state.sceneId, 'main', 'no queued event any more');
+  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism', 'the event follows the formation');
   assert.equal(Q.S.politics.speeches[0].response, null);
-  assert.ok(offered(engine).includes('polish_event_pils_criticism'), 'the card is in the Parliament deck');
-  engine.state.currentHands.main = [{ id: 'polish_event_pils_criticism', title: 'B2' }];
-  engine.playCard('polish_event_pils_criticism');
-  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform', 'easy_discard']);
+  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
   const page = JSON.stringify(engine.ui.paragraphs);
   assert.ok(page.includes(PolishPolitics.QUOTES[0][0]), 'the first and mildest quotation');
   assert.doesNotMatch(page, /not a historical quotation|19[23]\d/, 'no synthetic disclaimer and no date');
-  choose(engine, 'easy_discard');
-  assert.deepEqual([Q.time, Q.month_actions || 0], [6, 0], 'returning the card costs nothing');
-  engine.playCard('polish_event_pils_criticism');
   choose(engine, 'polish_event_pils_criticism.defend');
-  assert.equal(Q.month_actions, 1, 'the answer is the action of the month');
+  assert.equal(Q.month_actions || 0, 0, 'the answer does not use the month');
   choose(engine, 'root');
-  assert.equal(Q.time, 7);
+  assert.equal(Q.time, 6);
+  assert.equal(engine.state.sceneId, 'main');
   assert.equal(Q.S.politics.speeches[0].response, 'defend');
   assert.equal(Q.S.politics.institutional_log.filter(e => e.kind === 'stance_defense').length, 1);
-  assert.ok(!offered(engine).includes('polish_event_pils_criticism'), 'answered once');
 });
 
 // Z — 0.56: without an answer for three months the speech is silence, recorded in the journal with no weight; an open
@@ -167,10 +175,8 @@ test('B1/B2: the dispute of June 1922 leads into one free formation where PPS an
   choose(engine, 'polish_cabinet_formation.done');
   assert.equal(S.history.negotiations.length, 1, 'one formation sequence');
   assert.deepEqual([Q.time, Q.month_actions || 0], [6, 0], 'no month is spent');
-  // Z — 0.56: the speech of the same dispute waits in the Parliament deck as card B2.
-  assert.equal(engine.state.sceneId, 'main');
-  engine.state.currentHands.main = [{ id: 'polish_event_pils_criticism', title: 'B2' }];
-  engine.playCard('polish_event_pils_criticism');
+  // Z — 1.66: the speech of the same dispute follows the formation as the event B2.
+  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
   const projects = Object.keys(S.projects).length;
   const guarantees = PolishProjects.justiceGuaranteesStatus(Q).reason;
   const pps = S.society.cells.map(c => c.propensity.pps);
@@ -179,7 +185,7 @@ test('B1/B2: the dispute of June 1922 leads into one free formation where PPS an
   assert.equal(Object.keys(S.projects).length, projects, 'no project');
   assert.deepEqual(S.society.cells.map(c => c.propensity.pps), pps, 'no votes');
   assert.equal(S.actors.pps.factions.centrum.dissent, Math.max(0, centrum - 2), 'only the Centrum −2');
-  // The answer spends the month (Z — 0.56), so the path of the reform is compared in the next month.
+  // Z — 1.66: the answer does not spend the month; the path of the reform is compared after it.
   choose(engine, 'root');
   assert.equal(PolishProjects.justiceGuaranteesStatus(Q).reason, guarantees, 'no variant or path unlocked');
   assert.equal(PolishProjects.constitutionDebateOpen(S), false, 'no constitutional debate either');

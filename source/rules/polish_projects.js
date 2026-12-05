@@ -577,7 +577,9 @@
   const PROGRAMME_REACTION = 1;
   const PROGRAMME_LOG_SIZE = 6;
 
-  const programmeOf = S => (S.actors && S.actors.pps && S.actors.pps.strategy && S.actors.pps.strategy.economic_priorities) || [];
+  // Z — 1.66 (decision 6A of 5 XII 2026): the economic programme left the game, so no priority works, also in an old save that has some
+  // (until 1.65: S.actors.pps.strategy.economic_priorities).
+  const programmeOf = () => [];
 
   // The cells the present programme serves (for the campaigns of PolishParty), or null without a programme.
   function programmeFilter(S) {

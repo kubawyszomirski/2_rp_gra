@@ -23,8 +23,6 @@ Party money: [+ pl_pa_cash_words +]. The dues bring [+ pl_pa_dues_monthly +] eve
 
 TUR: [+ pl_party_tur +].
 
-[? if pl_pa_priorities : Economic priorities of PPS: [+ pl_pa_priorities +]. Each is prepared through its government card, with its own costs. ?]
-
 - @organize_unions
 - @organize_rural
 - @organize_minorities

@@ -134,7 +134,7 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   assert.equal(choice(engine, 'polish_cabinet_formation.var_broad_centre').canChoose, false, 'greyed with its reason');
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_broad_centre').subtitle), /only in a serious crisis of the state: when two cabinets fall within half a year, or a currency or credit crisis breaks out\. There is no such crisis now, so it cannot be formed\./);
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_expert').title), /We support a cabinet of experts/);
-  assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_expert').subtitle), /Prime minister: the non-party Julian Nowak; ministers from outside the parties\.<br>PPS has no ministers and only votes for the cabinet\.<br>Also for it: the National Workers’ Party, PSL Wyzwolenie, PSL Piast/); // Z — 1.22: short lines
+  assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_expert').subtitle), /Prime minister: the non-party conservative Julian Nowak; ministers from outside the parties\.<br>PPS has no ministers and only votes for the cabinet\.<br>Also for it: the National Workers’ Party, PSL Wyzwolenie, PSL Piast/); // Z — 1.22: short lines
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_pps_majority').subtitle), /PPS: 110 of 444 MPs\.<br>PPS would need a majority of the Sejm on its own\./);
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_left_labour').subtitle), /Agree to enter: PSL Wyzwolenie and the National Workers’ Party\.<br>In the Sejm: 210 for, 130 against \(a majority is 223\) — a minority cabinet/);
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.var_opposition').subtitle), /The Naczelnik Państwa will then appoint a cabinet of experts of Julian Nowak without us\./);
@@ -228,7 +228,7 @@ test('Warianty 0.80: plain Polish variants, summary and result, without abbrevia
     assert.equal(sub('var_national_unity'), 'PPS, PSL „Wyzwolenie”, PSL „Piast”, Narodowa Partia Robotnicza, chadecja i endecja: 400 z 444 posłów — pewna większość.<br>' +
       'Partie zgodzą się na taki rząd tylko w poważnym kryzysie państwa: gdy w ciągu pół roku upadną dwa rządy albo wybuchnie kryzys walutowy ' +
       'lub kredytowy. Teraz takiego kryzysu nie ma, więc nie można go utworzyć.');
-    assert.match(sub('var_expert'), /^Premier: bezpartyjny Julian Nowak; ministrowie spoza partii\.<br>PPS nie ma ministrów, tylko głosuje za rządem\.<br>Poprą go też: .+\.<br>(Przeciw: .+\.<br>)?W Sejmie: \d+ za, \d+ przeciw \(większość to \d+\) — .+<br>Rząd prowadzi politykę swojego premiera\.$/);
+    assert.match(sub('var_expert'), /^Premier: bezpartyjny konserwatysta Julian Nowak; ministrowie spoza partii\.<br>PPS nie ma ministrów, tylko głosuje za rządem\.<br>Poprą go też: .+\.<br>(Przeciw: .+\.<br>)?W Sejmie: \d+ za, \d+ przeciw \(większość to \d+\) — .+<br>Rząd prowadzi politykę swojego premiera\.$/);
     assert.equal(sub('var_opposition'), 'Naczelnik Państwa powoła wtedy bez nas rząd fachowców Juliana Nowaka.');
     assert.match(sub('var_pps_majority'), /^PPS: 110 z 444 posłów\./);
     assert.match(sub('var_left_minority'), /Zgadza się: PSL „Wyzwolenie”\.<br>W Sejmie: 190 za, 130 przeciw \(większość to 223\) — rząd mniejszościowy: rządzi, dopóki Sejm go nie odwoła\./);
@@ -370,7 +370,7 @@ test('Status and Library show the prime minister, support and the nine portfolio
   // Z — 1.61 (decision 6): the government is shown on the State tab.
   engine.goToScene('status.government');
   const government = content(engine);
-  assert.match(government, /Julian Nowak \(non-party\) — PPS and PSL Wyzwolenie/);
+  assert.match(government, /Julian Nowak \(non-party conservative\) — PPS and PSL Wyzwolenie/);
   assert.match(government, /MPs declared for the cabinet \(minority\)/);
   assert.doesNotMatch(status + government, /Coalition dissent|Government formation pending/);
   engine.goToScene('backSpecialScene');

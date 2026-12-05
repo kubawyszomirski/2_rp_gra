@@ -940,19 +940,21 @@ new-page: true
 
 = Poland, July 1922
 
-**Józef Piłsudski** is Naczelnik Państwa, and the laws are passed by the **Sejm Ustawodawczy**. This summer the Naczelnik and the right in the Sejm quarrelled over the government: the Sejm brought down the cabinet of Artur Śliwiński, and Piłsudski refused to accept Wojciech Korfanty as premier. On 18 July PPS held a demonstrative strike in Warsaw. The crisis ended with the compromise cabinet of the Kraków conservative Julian Nowak.
+It is the middle of 1922. The prime minister is the non-party Kraków conservative Julian Nowak, at the head of a cabinet of experts; his cabinet is a compromise between the Naczelnik Państwa, Józef Piłsudski, and the Sejm.
 
-**We are not entering Nowak's government and we bind ourselves to it by no agreement.**
+**PPS is in opposition: we are not entering Nowak's government and we bind ourselves to it by no agreement.**
 
-The elections to the Sejm will take place on 5 November 1922 and to the Senate a week later, in four months.
+Since 1921 Poland has had the March Constitution, which gives great power to the Sejm: it passes the laws and can dismiss the government. It will work in full after the elections to the Sejm on 5 November 1922. The new parliament will then elect a President, who will replace the Naczelnik Państwa.
 
 - @1928_main: Begin
 
 @1928_main
 # Stage 8 (fix 5): the German music files of the original game are not in this project; the Polish chapter plays no
 # music until Polish recordings with known licences are added (credits_music.txt is kept).
+# Z — 1.66 (decision 2 of 5 XII 2026): through post_event, which settles no month before the first action, so the events due in the
+# opening month (Piłsudski's speech on the cabinet of 1922) come on the screen at once.
 new-page: true
-go-to: main
+go-to: post_event
 
 = July 1922
 

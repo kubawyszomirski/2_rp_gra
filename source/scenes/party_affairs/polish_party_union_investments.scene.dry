@@ -14,7 +14,7 @@ PolishParty.unionInvestmentsView(Q);
 
 = Trade unions: organising
 
-PPS has [+ pl_org_cash_words +]. [+ pl_uni_bonus +] Choose one branch to organise; the card waits two months before it comes back.
+Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. Choose one branch to organise; the card comes back in two months.
 
 - @union_organize_industry
 - @union_organize_rail

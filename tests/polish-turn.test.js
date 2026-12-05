@@ -229,7 +229,8 @@ test('Odrzucanie bez limitu 0.79: discarding on the card itself without a monthl
   ];
   assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_party_direction').reason, /vision cannot be discarded/);
   assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_constitution_project').reason, /special event/);
-  assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_event_pils_criticism').reason, /timed card/);
+  // Z — 1.66: no card is timed since B2 became an event again.
+  assert.deepEqual(PolishRules.TIMED_CARDS, []);
   const party = PolishEngineHooks.deckView(engine, 'main.party');
   assert.deepEqual([party.available, party.cards.map(c => c.id)], [false, ['polish_party_media', 'polish_party_direction']]);
   assert.match(party.reason, /Both places of this deck are taken/);

@@ -1,14 +1,13 @@
 title: Piłsudski Criticises Parliament
-subtitle: Piłsudski speaks out against the Sejm; PPS may answer within three months.
+subtitle: Piłsudski speaks out against the Sejm, and PPS decides whether to answer.
 new-page: true
-is-card: true
-tags: parliament_affairs
-card-image: img/polish/polish_event_pils_criticism.jpg
-view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishPolitics.criticismDue(Q) !}
+tags: pl_event
+face-image: img/polish/polish_event_pils_criticism.jpg
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishPolitics.criticismEventDue(Q) !}
 on-arrival: {!
-// Card politics.pils_parliament_criticism, B2 (technical reference 10.7, 15.2; card catalogue 9.2). Z — 0.56 (item 5 of
-// 5 X 2026): a card of the Parliament deck for three months after each recorded speech; an answer costs this month's
-// action; without an answer the journal records silence. The quotation is authentic and shown without its date
+// Event politics.pils_parliament_criticism, B2 (technical reference 10.7, 15.2; card catalogue 9.2). Z — 1.66 (decision 2 of 5 XII 2026):
+// an event on the screen again, as in 0.38–0.55, once for each recorded speech and without the month's action; „Do not react” records
+// silence at once, as three months without an answer still do in an old save. The quotation is authentic and shown without its date
 // (HISTORICAL_SOURCES.md); the occasion is a simplification of the game.
 PolishPolitics.criticismView(Q);
 !}
@@ -17,12 +16,12 @@ PolishPolitics.criticismView(Q);
 
 “[+ pl_crit_quote +]”
 
-Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. If we do not answer within three months, our silence will be remembered.
+Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him.
 
 - @support
 - @defend
 - @reform
-- @easy_discard
+- @silent
 
 @support
 title: Support the criticism of parliamentarism
@@ -51,6 +50,16 @@ choose-if: {! return PolishPolitics.criticismStatus(Q, 'reform').available !}
 unavailable-subtitle: [+ pl_crit_why +]
 on-arrival: {!
 PolishPolitics.criticismChoose(Q, 'reform');
+!}
+go-to: result
+
+@silent
+title: Do not react
+subtitle: Cost: 0 resources. PPS does not speak on the matter; our relations with Piłsudski and the mood in the party do not change.
+choose-if: {! return PolishPolitics.criticismStatus(Q, 'silent').available !}
+unavailable-subtitle: [+ pl_crit_why +]
+on-arrival: {!
+PolishPolitics.criticismChoose(Q, 'silent');
 !}
 go-to: result
 

@@ -12,8 +12,9 @@ afterEach(() => assert.deepEqual(errors, [], 'Dendry must not swallow script or 
 
 const close = (a, b, eps = 1e-9, label = '') => assert.ok(Math.abs(a - b) < eps, `${label} ${a} != ${b}`);
 
+// Z — 1.66: the event B2 of the opening speech stays unanswered on the screen, so the tests of the rules see the speech as before.
 function game() {
-  return dendry.startGame().state.qualities;
+  return dendry.startGame(1922, 'en', { event: 'keep' }).state.qualities;
 }
 // A game without the dated inputs of the scenario, so that a test of one rule sees no other speech or case. Z — 1.63: `january`
 // plays the game saved by 1.62 in January 1922 (dendry.startJanuaryGame), whose politics start from the values of stage 8.

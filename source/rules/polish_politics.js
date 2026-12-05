@@ -1574,13 +1574,20 @@
     return !!speech && Q.time - speech.t < SPEECH_WINDOW;
   }
 
-  // The last month in which the card B2 can be answered: the badge of a timed card in the hand (Z — 0.60).
+  // The last month in which B2 can be answered (Z — 0.60). Z — 1.66: B2 is an event again, so no card in the hand carries this date.
   function criticismUntil(Q) {
     if (!ready(Q) || Q.S.chapter.status === 'ended') return null;
     const speech = speechDue(Q.S);
     return speech ? speech.t + SPEECH_WINDOW - 1 : null;
   }
-  rules.registerCardDeadline('polish_event_pils_criticism', criticismUntil);
+  // Z — 1.66 (decision 2 of 5 XII 2026): B2 comes on the screen as an event of the queue, once for each speech; the queue keys it by
+  // the speech (S.politics.due), so the next speech brings it again.
+  function criticismEventDue(Q) {
+    if (!criticismDue(Q)) return false;
+    if (!Q.S.politics.due) Q.S.politics.due = {};
+    Q.S.politics.due.polish_event_pils_criticism = speechDue(Q.S).id;
+    return true;
+  }
   // Z — 1.05: the concordat is an urgent card of Parliament outside the cabinet and of the Government in it.
   rules.registerUrgentCard('polish_concordat_parliament', {deck: () => 'main.parliament', active: concordatParliamentActive});
   rules.registerUrgentCard('polish_concordat_government', {deck: () => 'main.govt', active: concordatGovernmentActive});
@@ -1590,7 +1597,7 @@
   function criticismStatus(Q, choice) {
     if (!CRITICISM[choice]) return {available: false, reason: L('Unknown answer.', 'Nieznana odpowiedź.')};
     if (!criticismDue(Q)) return {available: false, reason: L('No speech waits for an answer.', 'Żadne wystąpienie nie czeka na odpowiedź.')};
-    if (!rules.mainActionAvailable(Q)) return {available: false, reason: L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.')};
+    // Z — 1.66: an event, so the answer no longer needs the month's action.
     return {available: true, reason: ''};
   }
 
@@ -1610,6 +1617,8 @@
     support: {relation: 4, reactions: [{faction: 'pilsudczycy', dissent: -3}, {faction: 'centrum', dissent: 5}], log: 'stance_criticism'},
     defend: {relation: -4, reactions: [{faction: 'pilsudczycy', dissent: 5}, {faction: 'centrum', dissent: -3}], log: 'stance_defense'},
     reform: {relation: 0, reactions: [{faction: 'centrum', dissent: -2}], log: null},
+    // Z — 1.66 (decision 2): „Do not react” is the silence of three months without an answer, recorded at once and with no weight.
+    silent: {relation: 0, reactions: [], log: 'stance_silence'},
   });
 
   // One answer, 0 T, in the month of the speech (Z — 0.38): the relation with Piłsudski, the factions and one entry
@@ -1621,26 +1630,29 @@
     const status = criticismStatus(Q, choice);
     if (!status.available) throw new Error('criticismChoose: ' + status.reason);
     party.syncMirrors(Q);
-    speech.response = choice;
+    speech.response = choice === 'silent' ? 'silence' : choice;
     speech.answered_at = Q.time;
+    if (choice === 'silent') speech.silent_at = Q.time;
     if (spec.relation) government.changeRelation(Q, 'pilsudski', spec.relation, 'criticism:' + speech.id);
     const reactions = spec.reactions.map(r => Object.assign({}, r));
     if (criticismContradicts(S, choice)) reactions.filter(r => r.faction === 'centrum')[0].dissent += 3;
-    government.factionReactions(Q, reactions, {id: 'criticism:' + speech.id, kind: 'criticism_answer', reverse: null});
+    if (reactions.length) government.factionReactions(Q, reactions, {id: 'criticism:' + speech.id, kind: 'criticism_answer', reverse: null});
     if (spec.log) addLogEntry(S, spec.log, speech.id, Q.time);
     // Z — 1.07: defending the Sejm builds parliamentarism; supporting the criticism against the line that opposes the army's
     // interference angers the Left (decision 5A of the characteristics).
     if (choice === 'defend') rules.seedProfile(Q, 'parliamentarism', 2, 'criticism_defend:' + speech.id);
     if (choice === 'support') lineContrary(Q, 'pils_influence', 'oppose_military_interference', 'lewica', 'criticism:' + speech.id);
-    // Z — 0.56: an answer is the action of the month.
-    rules.commitMainAction(Q, 'politics.pils_parliament_criticism', {option: choice, speech_id: speech.id});
+    // Z — 1.66 (decision 2): an event, not the action of the month (Z — 0.56–1.65: the answer used the month).
+    S.history.actions.push({t: Q.time, action_id: 'event.pils_criticism.' + choice, speech_id: speech.id, cost_t: 0});
     party.writeMirrors(Q);
-    Q.pl_crit_result = rules.getLanguage() === 'pl' ? {support: 'PPS popiera krytykę parlamentaryzmu. Relacja z Piłsudskim się poprawia; Centrum protestuje.',
-      defend: 'PPS broni parlamentu i legalnej zmiany rządów. Relacja z Piłsudskim się pogarsza; piłsudczycy protestują.',
-      reform: 'PPS mówi, że parlament trzeba zreformować, by działał lepiej. To wspiera linię reformy; nie tworzy projektu i nie zdobywa głosów.'}[choice] :
-      {support: 'PPS supports the criticism of parliamentarism. The relation with Piłsudski improves; the Centre objects.',
-        defend: 'PPS defends parliament and the lawful change of governments. The relation with Piłsudski worsens; the Piłsudczycy object.',
-        reform: 'PPS says parliament should be reformed to work better. This supports the line of reform; it creates no project and wins no votes.'}[choice];
+    Q.pl_crit_result = rules.getLanguage() === 'pl' ? {support: 'PPS popiera krytykę parlamentaryzmu. Nasze stosunki z Piłsudskim się poprawiają, ale Centrum protestuje.',
+      defend: 'PPS broni parlamentu i legalnej zmiany rządów. Nasze stosunki z Piłsudskim się psują, a piłsudczycy protestują.',
+      reform: 'PPS mówi, że parlament trzeba zreformować, by działał lepiej. To uspokaja Centrum, a Piłsudski nie ma powodu do urazy.',
+      silent: 'PPS nie zabiera głosu w sprawie wystąpienia Piłsudskiego.'}[choice] :
+      {support: 'PPS supports the criticism of parliamentarism. Our relations with Piłsudski improve, but the Centre objects.',
+        defend: 'PPS defends parliament and the lawful change of governments. Our relations with Piłsudski worsen, and the Piłsudczycy object.',
+        reform: 'PPS says parliament should be reformed to work better. It calms the Centre, and Piłsudski has no cause for offence.',
+        silent: 'PPS does not speak on the speech of Piłsudski.'}[choice];
     return speech;
   }
 
@@ -1862,6 +1874,7 @@
     settleMonth: settleMonth,
     criticismDue: criticismDue,
     criticismUntil: criticismUntil,
+    criticismEventDue: criticismEventDue,
     criticismStatus: criticismStatus,
     criticismQuote: criticismQuote,
     QUOTES: QUOTES,

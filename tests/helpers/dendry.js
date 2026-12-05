@@ -148,10 +148,17 @@ function setClassRows(Q, values) {
   }
 }
 
-function startGame(seed = 1922, lang = 'en') {
+// Z — 1.66 (decision 2 of 5 XII 2026): Piłsudski's speech of the opening month comes on the screen at once as the event B2. The tests
+// start on the page of the month, so by default PPS does not react, which records the same silence as three months without an answer
+// did; { event: 'keep' } leaves the event on the screen (the campaigns of the bots and the tests of B2).
+function startGame(seed = 1922, lang = 'en', { event = 'silent' } = {}) {
   const engine = createEngine(seed, lang);
   choose(engine, 'root.start');
   choose(engine, 'root.1928_main');
+  if (event === 'silent' && engine.state.sceneId === 'polish_event_pils_criticism') {
+    choose(engine, 'polish_event_pils_criticism.silent');
+    choose(engine, 'root');
+  }
   return engine;
 }
 

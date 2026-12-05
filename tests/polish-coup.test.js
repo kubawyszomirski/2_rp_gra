@@ -247,14 +247,13 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
     'parliament.speaker_election': ['polish_speaker_election'],
     'presidency.election': ['polish_presidential_sequence'],
     'parliament.strike_response': ['polish_event_strike_response'],
-    // Z — 0.56: the criticism of parliament by Piłsudski (B2) is a card of the Parliament deck.
-    'politics.pils_parliament_criticism': ['polish_event_pils_criticism'],
+    // Z — 0.56–1.65: the criticism of parliament by Piłsudski (B2) was a card of the Parliament deck; Z — 1.66 an event again.
     // Z — 1.33: the Sejm committee of inquiry, opened by parliamentarism.
     'parliament.inquiry': ['polish_sejm_inquiry'],
     // Z — 1.53 (G3A): the vote of no confidence in a cabinet of the camp of Piłsudski, in chapter II on the path of Sanacja.
     'parliament.sanacja_no_confidence': ['polish_parl_sanacja_no_confidence'],
   };
-  assert.equal(Object.keys(FAMILIES).length, 13);
+  assert.equal(Object.keys(FAMILIES).length, 12);
   const all = Object.values(FAMILIES).flat();
   for (const id of all) assert.ok(engine.game.scenes[id], id);
   assert.deepEqual(tagged(engine, 'parliament_affairs').filter(id => !all.includes(id)), [], 'every card of the Parliament deck belongs to a family');

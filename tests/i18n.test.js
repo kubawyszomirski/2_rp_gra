@@ -93,13 +93,14 @@ test('Immersja 0.80: polskie teksty scen bez uwag warsztatowych, a TUR tylko w t
 test('Otwarcie 0.83 (1.63): dwie strony otwarcia bez uwag o Bibliotece, przybliżeniach i akcjach; spór o rząd latem 1922 i rząd Nowaka', () => {
   const root = path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'root.scene.json');
   const lines = Object.values(JSON.parse(fs.readFileSync(root, 'utf8')).lines);
-  const at = lines.findIndex(v => /^\*\*Józef Piłsudski\*\* jest Naczelnikiem Państwa, a ustawy uchwala \*\*Sejm Ustawodawczy\*\*\./.test(v));
+  // Z — 1.66 (decision 1A of 5 XII 2026): the page says who governs, that PPS is in opposition, what the constitution gives the Sejm
+  // and what follows the election, without the dispute of the summer and without the Senate.
+  const at = lines.findIndex(v => /^Jest połowa 1922 roku\. Premierem jest bezpartyjny krakowski konserwatysta Julian Nowak, na czele rządu fachowców; jego gabinet to kompromis Naczelnika Państwa Józefa Piłsudskiego z Sejmem\.$/.test(v));
   assert.ok(at >= 0, 'the opening page');
   const page = lines.slice(at, at + 3).join(' ');
-  assert.match(page, /Sejm obalił rząd Artura Śliwińskiego, a Piłsudski nie zgodził się na premiera Wojciecha Korfantego/);
-  assert.match(page, /18 lipca PPS zorganizowała w Warszawie strajk demonstracyjny/);
-  assert.match(page, /\*\*Nie wchodzimy do rządu Nowaka i nie wiążemy się z nim żadnym porozumieniem\.\*\*/);
-  assert.match(page, /Wybory do Sejmu odbędą się 5 listopada 1922, a do Senatu tydzień później, za cztery miesiące\./);
+  assert.match(page, /\*\*PPS jest w opozycji: nie wchodzimy do rządu Nowaka i nie wiążemy się z nim żadnym porozumieniem\.\*\*/);
+  assert.match(page, /Od 1921 roku Polska ma konstytucję marcową, która daje dużą władzę Sejmowi: to on uchwala ustawy i może odwołać rząd\. W pełni zacznie działać po wyborach do Sejmu 5 listopada 1922 roku\. Nowy parlament wybierze wtedy prezydenta, który zastąpi Naczelnika Państwa\./);
+  assert.doesNotMatch(page, /Senat|Korfant|Śliwińsk|[Cc]eny/);
   assert.doesNotMatch(page, /Bibliote|przybliżen|zwykłych zasad|a nie prezydentem|akcji|nadal|Ponikowsk|stycz/);
   // The second page ("July 1922") opens the play without repeating the offices and the rules.
   const second = lines.findIndex(v => /^Do wyborów zostały cztery miesiące\./.test(v));
@@ -160,6 +161,11 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   dendry.choose(engine, 'root.start');
   assert.match(flat(engine.ui.paragraphs), /Polska, lipiec 1922/);
   dendry.choose(engine, 'root.1928_main');
+  // Z — 1.66 (decision 2): first the event of Piłsudski's speech, which PPS may leave without a reaction.
+  assert.match(flat(engine.ui.paragraphs), /Piłsudski krytykuje parlament/);
+  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(-1), ['Nie reaguj']);
+  dendry.choose(engine, 'polish_event_pils_criticism.silent');
+  dendry.choose(engine, 'root');
   const month = flat(engine.ui.paragraphs);
   assert.match(month, /Lipiec 1922/);
   assert.deepEqual(englishLeft(month), [], 'the month page');
@@ -171,10 +177,9 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   for (const title of ['Praca partyjna', 'Związki zawodowe: spór']) assert.ok(!titles.includes(title), title);
   // Z — 0.87: the card of the unions is the card of a dispute.
   assert.deepEqual(['polish_party_agenda', 'polish_union_agenda'].map(id => flat(engine.game.scenes[id].title)), ['Praca partyjna', 'Związki zawodowe: spór']);
-  // Z — 1.63 (decision 3B): in July 1922 the Parliament deck holds the card B2, the answer to Piłsudski's speech of the summer.
-  assert.equal(engine.getCurrentChoices().find(c => c.id === 'main.parliament').canChoose, true, 'the Parliament deck holds B2');
-  assert.deepEqual(engine._compileChoices(engine.game.scenes['main.parliament']).filter(c => c.canChoose !== false && engine.game.scenes[c.id].isCard)
-    .map(c => c.id), ['polish_event_pils_criticism']);
+  // Z — 1.63 (decision 3B): Piłsudski's speech of the summer is answered in the first month. Z — 1.66 (decision 2): as the event B2 before
+  // this page, so the Parliament deck holds no card of it.
+  assert.ok(!engine._compileChoices(engine.game.scenes['main.parliament']).some(c => c.id === 'polish_event_pils_criticism'), 'B2 is not a card');
   const sidebar = {};
   for (const id of ['status', 'status.politics', 'status.government', 'status.economy', 'status.paramilitaries', 'status.polls']) {
     const scene = engine.game.scenes[id];

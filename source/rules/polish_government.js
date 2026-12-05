@@ -747,6 +747,15 @@
   const CANDIDATE_ORDER = Object.freeze(['daszynski', 'moraczewski', 'czapinski', 'thugutt', 'witos', 'sliwinski', 'nowak', 'sikorski',
     'ponikowski', 'grabski', 'skrzynski']);
   const PPS_CANDIDATES = Object.freeze(CANDIDATE_ORDER.filter(id => CANDIDATES[id].party === 'pps'));
+  // The word for a prime minister without a party of the game, on the top bar, the State tab and the creator of cabinets. Z — 1.66
+  // (the user's decision of 5 XII 2026; HISTORICAL_SOURCES.md PL-CARDS-1.66): Julian Nowak is „bezpartyjny konserwatysta”, a gameplay
+  // simplification after Tommasini (not directly bound to any party) and Kornat (a rather apolitical premier), although Kornat also
+  // writes that he joined the Stronnictwo Prawicy Narodowej; the others stay „bezpartyjny”.
+  const PM_LABELS = Object.freeze({nowak: ['non-party conservative', 'bezpartyjny konserwatysta']});
+  function pmLabel(candidateId) {
+    const label = PM_LABELS[candidateId];
+    return label ? L(label[0], label[1]) : L('non-party', 'bezpartyjny');
+  }
   const FACTION_CANDIDATE_STRENGTH = 30;
 
   // Z — 0.71 (decision 3A; H: PL-1922-1926-PM-CANDIDATES, P for the values): the clubs that historically backed or fought each
@@ -2173,8 +2182,8 @@
       const votes = assessed.entry && assessed.entry.forecast && assessed.entry.forecast.lines;
       const no = votes ? votes.filter(l => l.vote === 'no' && PLAIN_PARTY[l.club]).map(l => l.club) : record.evaluations.filter(e => !e.accept).map(e => e.actor);
       return {available: true, line: chosen.concat([
-        L('Prime minister: the non-party ' + CANDIDATES[sample.candidate_id].name + '; ministers from outside the parties.', 'Premier: bezpartyjny ' +
-          CANDIDATES[sample.candidate_id].name + '; ministrowie spoza partii.'),
+        L('Prime minister: the ' + pmLabel(sample.candidate_id) + ' ' + CANDIDATES[sample.candidate_id].name + '; ministers from outside the parties.',
+          'Premier: ' + pmLabel(sample.candidate_id) + ' ' + CANDIDATES[sample.candidate_id].name + '; ministrowie spoza partii.'),
         L('PPS has no ministers and only votes for the cabinet.', 'PPS nie ma ministrów, tylko głosuje za rządem.'),
         yes.length ? L('Also for it: ' + plainParties(yes) + '.', 'Poprą go też: ' + plainParties(yes) + '.') : '',
         no.length ? L('Against it: ' + plainParties(no) + '.', 'Przeciw: ' + plainParties(no) + '.') : '',
@@ -3132,7 +3141,7 @@
     const S = Q.S, cabinet = S.cabinet, crisis = S.cabinet_crisis;
     if (!cabinet) return null;
     const opening = cabinet.id === 'ponikowski_1';
-    const pm = cabinet.pm_name + (opening ? '' : cabinet.party ? ' (' + actorName(cabinet.party) + ')' : L(' (non-party)', ' (bezpartyjny)'));
+    const pm = cabinet.pm_name + (opening ? '' : cabinet.party ? ' (' + actorName(cabinet.party) + ')' : ' (' + pmLabel(cabinet.pm) + ')');
     const status = cabinet.status === 'caretaker' ? L(' — caretaker cabinet', ' — gabinet tymczasowy') : '';
     const own = PORTFOLIOS.filter(key => cabinet.portfolios[key] === 'pps').map(portfolioShort);
     // The opening keeps its careful wording (2.4): a predominantly expert cabinet, toleration TBD.

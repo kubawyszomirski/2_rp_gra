@@ -169,7 +169,8 @@ const lowest = (ctx, branches) => branches.slice().sort((a, b) => ctx.reach(a) -
 const PASSIVE_EVENTS = {
   // Z — 0.72: B1 has one answer; the formation itself is answered by each strategy's formation.
   polish_event_cabinet_1922: ['formation'],
-  polish_event_pils_criticism: ['defend', 'reform', 'support'],
+  // Z — 1.66 (decision 2): B2 is an event again; the bots do not react, as they never played the timed card of 0.56–1.65.
+  polish_event_pils_criticism: ['silent'],
   polish_event_assassination_response: ['restraint'],
   polish_event_niewiadomski_cult: ['stay_out'],
   // Z — 1.24: the card of the unrest in the army; the bots wave it off, as they used to read the event.
@@ -498,7 +499,7 @@ function playMonth(engine, strat, used) {
 function runCampaign(strategyId, seed, { maxSteps = 30000, monthSteps = 400, setup = null, stopWhen = null, onMonth = null, lang = 'en', chapterTwo = true } = {}) {
   const strat = STRATEGIES[strategyId];
   if (!strat) throw new Error('unknown strategy ' + strategyId);
-  const engine = dendry.startGame(seed, lang);
+  const engine = dendry.startGame(seed, lang, { event: 'keep' });
   if (setup) setup(engine);
   const Q = engine.state.qualities, S = Q.S;
   const months = [];

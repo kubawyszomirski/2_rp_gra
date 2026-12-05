@@ -1526,7 +1526,12 @@
 
   const sameSet = (a, b) => a.length === b.length && a.every(x => b.indexOf(x) >= 0);
 
+  // Z — 1.66 (decision 6A of 5 XII 2026): the card of the economic programme left the game. Its bonus to the campaigns repeated the card
+  // „Na kogo stawiamy”, and it held a place of the hand that could not be freed; the priorities of an old save stay in the state but no
+  // longer work (PolishProjects.programmeOf). Its rules stay for the record.
+  const PROGRAMME_RETIRED = true;
   function programmeAvailable(Q) {
+    if (PROGRAMME_RETIRED) return false;
     return partyReady(Q) && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, 'party.economic_program') === 0;
   }
 
@@ -4295,11 +4300,14 @@
   // The union card: why each of its packages cannot be taken now (Z — 0.56).
   // Z — 0.86 (decisions 1A and 6A of 24 X 2026): each branch with the reach it would reach and its purpose in one sentence, and the
   // addition of strong unions to the collections.
+  // Z — 1.66 (decision 5 of 5 XII 2026): the user's own sentences for the three branches; the reach in words stays before them.
   const BRANCH_ROLES = Object.freeze({
-    industry: ['Support of the workers in the towns and the organisation of strikes.', 'Poparcie robotników w miastach i organizacja strajków.'],
-    rail: ['Pressure on the government and the control of strategic infrastructure.', 'Nacisk na rząd i kontrola strategicznej infrastruktury.'],
-    // Z — 1.14: without the number of the threshold.
-    farm_labour: ['Votes in the countryside; a strong union can call a harvest strike.', 'Głosy na wsi; silny związek może ogłosić strajk żniwny.']});
+    industry: ['Builds the support of the urban proletariat and improves the organisation of strikes.',
+      'Rozwija poparcie miejskiego proletariatu oraz poprawia organizację strajków.'],
+    rail: ['Increases our control of the strategic infrastructure of the state, useful if we want to put the government under pressure or in a real domestic conflict.',
+      'Zwiększa naszą kontrolę infrastruktury strategicznej w państwie, przydatną, jeśli chcemy poddać rząd naciskowi lub w sytuacji realnego konfliktu domowego.'],
+    farm_labour: ['Gives us more votes in the countryside; strong agricultural unions allow us to control and to call peasant strikes.',
+      'Daje nam więcej głosów na wsi; silne związki rolnicze pozwalają na kontrolę oraz zwoływanie strajków chłopskich.']});
   function unionInvestmentsView(Q) {
     organizationsView(Q);
     const S = Q.S;
@@ -4405,7 +4413,8 @@
     Q.pl_pa_dues_monthly = rules.units(monthlyDues(S), 'resources', 'acc');
     for (const kind of AGENDA_KINDS) Q['pl_pa_work_' + kind + '_why'] = agendaWorkStatus(Q, kind).reason;
     Q.pl_pa_kpp_capped = S.actors.relations.kpp >= KPP_WORK.ceiling ? 1 : 0;
-    Q.pl_pa_priorities = strategyOf(S).economic_priorities.map(priorityName).join('; ');
+    // Z — 1.66 (decision 6A): no economic programme, so the agenda names no priorities.
+    Q.pl_pa_priorities = '';
     partyDisplay(Q);
   }
 
