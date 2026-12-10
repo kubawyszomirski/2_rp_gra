@@ -161,11 +161,9 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   dendry.choose(engine, 'root.start');
   assert.match(flat(engine.ui.paragraphs), /Polska, lipiec 1922/);
   dendry.choose(engine, 'root.1928_main');
-  // Z — 1.66 (decision 2): first the event of Piłsudski's speech, which PPS may leave without a reaction.
-  assert.match(flat(engine.ui.paragraphs), /Piłsudski krytykuje parlament/);
-  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(-1), ['Nie reaguj']);
-  dendry.choose(engine, 'polish_event_pils_criticism.silent');
-  dendry.choose(engine, 'root');
+  // Z — 1.66 (decision 2): first the event of Piłsudski's speech. Z — 1.69 (decision 4A of 9 XII 2026): the speech comes in September
+  // 1922, so the game opens on the page of the month.
+  assert.doesNotMatch(flat(engine.ui.paragraphs), /Piłsudski krytykuje parlament/);
   const month = flat(engine.ui.paragraphs);
   assert.match(month, /Lipiec 1922/);
   assert.deepEqual(englishLeft(month), [], 'the month page');

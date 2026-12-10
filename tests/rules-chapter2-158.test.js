@@ -201,8 +201,9 @@ test('1.58 (7): na ścieżce C karta przychodzi do PPS w rządzie; na ścieżkac
 
 test('1.58: po drugim zamachu na ścieżce C rząd jest rządem obozu, więc po wyborach 1928 nie oddaje władzy Skrzyńskiemu', () => {
   // Z — 1.64: election_campaign 7 — without the card of the defence of the constitution (decision 1A) N_B 7 ends chapter I with
-  // the victory of Piłsudski, so it does not reach the path C.
-  const run = quiet(() => H.runCampaign('election_campaign', 7, {}));
+  // the victory of Piłsudski, so it does not reach the path C. Z — 1.69: with TUR founded at once election_campaign 7 ends its compromise
+  // without the settlement cabinet and reaches the path L, while N_B 7 (a compromise with the settlement since 1.68) reaches the path C.
+  const run = quiet(() => H.runCampaign('N_B', 7, {}));
   const engine = run.engine, Q = engine.state.qualities, S = Q.S;
   quiet(() => {
     engine._runActions(engine.game.scenes.polish_opening_state.onArrival);
@@ -211,7 +212,7 @@ test('1.58: po drugim zamachu na ścieżce C rząd jest rządem obozu, więc po 
       const sid = engine.state.sceneId;
       if (Q.time >= T(1928, 6) || S.chapter.status === 'ended' && S.chapter.number === 2) break;
       if (sid === 'main') { assert.ok(H.runPath(engine, H.P.organize('industry'))); continue; }
-      if (!/^polish_event_|^polish_chapter_two/.test(sid) && H.answer(engine, H.STRATEGIES.election_campaign)) continue;
+      if (!/^polish_event_|^polish_chapter_two/.test(sid) && H.answer(engine, H.STRATEGIES.N_B)) continue;
       const open = choices(engine).filter(c => c.ok);
       engine.choose((open.find(x => !/easy_discard|later/.test(x.id || '')) || open[0]).i);
     }

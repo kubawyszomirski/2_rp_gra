@@ -492,7 +492,7 @@
   function kppContactStatus(Q) {
     const S = Q.S;
     if (S.actors.kpp_channel.contact_open) return {available: false, reason: L('The channel to the KPP is already open.', 'Kanał do KPP jest już otwarty.')};
-    if (relation(S, 'kpp') < 10) return {available: false, reason: L('Relation with the KPP is below 10.', 'Relacja z KPP jest niższa niż 10.')};
+    if (relation(S, 'kpp') < 10) return {available: false, reason: L('Our relations with the KPP are too cold.', 'Nasze stosunki z KPP są zbyt chłodne.')};
     return {available: true, reason: ''};
   }
 
@@ -567,6 +567,13 @@
     rules.commitMainAction(Q, 'kpp.contact', {partner: 'kpp'});
     Q.S.actors.kpp_channel = {contact_open: true, opened_at: Q.time};
     changeRelation(Q, 'kpp', 4, 'kpp.contact');
+  }
+
+  // Z — 1.69 (decision 2A of 9 XII 2026): „Do not take up the contact” — nothing changes, the month's decision stays free, and the card
+  // rests six months (CARD_REST_MONTHS) before it can come back.
+  function kppContactDecline(Q) {
+    Q.S.history.actions.push({t: Q.time, action_id: 'kpp.contact.declined', cost_t: 0});
+    rules.skipCard(Q);
   }
 
   // ---- Cabinets: portfolios, configurations and candidates (8.4–8.8; decisions 3 and 4) ----------------
@@ -1381,7 +1388,8 @@
     if (configId === 'skrzynski_broad') return open;
     const rule = L('In chapter I PPS enters a cabinet only in the broad cabinet of Skrzyński (autumn 1925) or, with friendly relations with PSL Wyzwolenie, PSL Piast and NPR, in a centre-left cabinet in 1923–1925.',
       'W rozdziale I PPS wchodzi do rządu tylko w szerokim gabinecie Skrzyńskiego (jesień 1925) albo, przy przyjaznych stosunkach z PSL „Wyzwolenie”, PSL „Piast” i NPR, do centrolewicy w latach 1923–1925.');
-    if (configId !== 'centre_left' || Q.time < CHAPTER_ONE_CENTRE_LEFT.from || Q.time > CHAPTER_ONE_CENTRE_LEFT.to) return {available: false, reason: rule};
+    // Z — 1.69 (decision 9A of 9 XII 2026): the general rule is not shown on step 1 (general: variantReasonText gives no reason).
+    if (configId !== 'centre_left' || Q.time < CHAPTER_ONE_CENTRE_LEFT.from || Q.time > CHAPTER_ONE_CENTRE_LEFT.to) return {available: false, reason: rule, general: true};
     const cold = CHAPTER_ONE_CENTRE_LEFT.partners.filter(p => relation(S, p) < CHAPTER_ONE_CENTRE_LEFT.relation);
     if (!cold.length) return open;
     const names = cold.map(p => WITH_PARTY_PL[p]);
@@ -2131,7 +2139,7 @@
     if (config.requires === 'kpp_preparation' && !kppFrontPrepared(S)) return kppCabinetReason(S);
     // Z — 1.46: the rule of chapter I comes before the crisis and the gates of a cabinet.
     const chapterOne = chapterOneMemberStatus(Q, configId);
-    if (!chapterOne.available) return chapterOne.reason;
+    if (!chapterOne.available) return chapterOne.general ? '' : chapterOne.reason;
     if (config.crisis) {
       const crisis = crisisState(Q, context);
       if (!crisis.allowed) return L('The parties agree to such a cabinet only in a serious crisis of the state: when two cabinets fall within half a year, or a currency or credit crisis breaks out. There is no such crisis now, so it cannot be formed.',
@@ -2159,60 +2167,77 @@
   // Step 1: the description of each variant (Z — 0.80; earlier 2A, 3A of 0.61). Z — 1.22 (the user's note of 22 XI 2026): short lines —
   // who forms it and how many MPs they have, who agrees, the vote in the Sejm, the first budget, the minorities and the programme.
   const LINE_BREAK = '<br>';
-  // The vote in the Sejm in one line: for, against and what it means.
-  function sejmLine(S, fc) {
-    const head = L('In the Sejm: ' + fc.yes + ' for, ' + fc.no + ' against (a majority is ' + majorityRequired(S) + ')', 'W Sejmie: ' + fc.yes + ' za, ' + fc.no +
-      ' przeciw (większość to ' + majorityRequired(S) + ')');
-    if (fc.majority) return head + L(' — a majority cabinet.', ' — rząd większościowy.');
-    if (fc.viable) return head + L(' — a minority cabinet: it governs until the Sejm dismisses it.', ' — rząd mniejszościowy: rządzi, dopóki Sejm go nie odwoła.');
-    return head + L(' — more against than for, so the Sejm would not accept it.', ' — więcej przeciw niż za, więc Sejm go nie przyjmie.');
+  // Z — 1.69 (the user's note 7, decision 7A of 9 XII 2026): every variant in the same lines — Status, Linia, Premier and Popierają go
+  // with the votes in the Sejm — and under them the other facts in the same style: who votes against, the verdict of the Sejm, a
+  // partner who refuses, the first budget, the minorities and the programme. A variant that cannot be formed now shows its line, the
+  // seats of its parties and the reason, if there is one to show (9A).
+  const EXPERT_LINE = Object.freeze(['a non-party cabinet of experts, non-party ministers', 'bezpartyjny rząd fachowców, bezpartyjni ministrowie']);
+  const votesWords = n => L(n + (n === 1 ? ' vote' : ' votes'), n + ' ' + rules.plural(n, 'głos', 'głosy', 'głosów'));
+  function variantLine(configId) {
+    if (CONFIGURATIONS[configId].expert) return L('Line: ' + EXPERT_LINE[0], 'Linia: ' + EXPERT_LINE[1]);
+    const words = CABINET_OF[configId] || [configName(configId), configName(configId)];
+    return L('Line: a cabinet of ' + words[0].replace(': ', ' — '), 'Linia: rząd ' + words[1].replace(': ', ' — '));
+  }
+  function variantStatusLine(Q, configId, candidateId, chosen) {
+    const cab = Q.S.cabinet;
+    const incumbent = !!cab && cab.configuration_id === configId && cab.pm === candidateId;
+    return L('Status: ' + (incumbent ? 'in office' : 'a new cabinet') + (chosen ? ', our present choice' : ''),
+      'Status: ' + (incumbent ? 'urzędujący' : 'nowy rząd') + (chosen ? ', nasz obecny wybór' : ''));
+  }
+  function variantPremierLine(Q, sample) {
+    const config = CONFIGURATIONS[sample.configuration_id], id = sample.candidate_id, candidate = CANDIDATES[id];
+    if (!config.expert && candidateOptions(Q, sample).filter(o => o.available).length > 1) {
+      return L('Prime minister: we choose on the next page', 'Premier: wybieramy na następnej stronie');
+    }
+    const who = candidate.party ? candidate.name + ' (' + plainParties([candidate.party]) + ')' : pmLabel(id) + ' ' + candidate.name;
+    return L('Prime minister: ' + (candidate.party ? '' : 'the ') + who, 'Premier: ' + who);
+  }
+  function variantVoteLines(Q, lines, fc) {
+    const S = Q.S, known = l => l.seats > 0 && (PLAIN_PARTY[l.club] || l.club === 'bbwr');
+    const yes = (lines || []).filter(l => l.vote === 'yes' && known(l)).map(l => l.club);
+    const no = (lines || []).filter(l => l.vote === 'no' && known(l)).map(l => l.club);
+    const out = [];
+    if (yes.length) out.push(L('Backed by: ', pluralParties(yes) ? 'Popierają go: ' : 'Popiera go: ') + plainParties(yes) + ' — ' + votesWords(fc.yes) +
+      L(' in the Sejm (a majority is ' + majorityRequired(S) + ')', ' w Sejmie (większość to ' + majorityRequired(S) + ')'));
+    if (no.length) out.push(L('Against: ', 'Przeciw: ') + plainParties(no) + ' — ' + votesWords(fc.no));
+    out.push(fc.majority ? L('In the Sejm: a majority cabinet', 'W Sejmie: rząd większościowy') :
+      fc.viable ? L('In the Sejm: a minority cabinet — it governs until the Sejm dismisses it', 'W Sejmie: rząd mniejszościowy — rządzi, dopóki Sejm go nie odwoła') :
+        L('In the Sejm: more against than for, so the Sejm would not accept it', 'W Sejmie: więcej przeciw niż za, więc Sejm go nie przyjmie'));
+    return out;
   }
   function coalitionLine(Q, configId) {
     const S = Q.S, neg = S.negotiation, config = CONFIGURATIONS[configId];
     const status = variantStatus(Q, configId);
     const total = seatsOfList(S, S.parliament.clubs.map(c => c.id));
-    const chosen = status.available && currentVariant(neg.draft) === configId ? [L('Our present choice.', 'Nasz obecny wybór.')] : [];
+    const chosen = status.available && currentVariant(neg.draft) === configId;
     if (config.expert) {
-      if (!status.available) return {available: false, line: [L('A non-party prime minister and ministers from outside the parties.',
-        'Bezpartyjny premier i ministrowie spoza partii.'), status.reason].join(LINE_BREAK)};
+      if (!status.available) return {available: false, line: [variantLine(configId), status.reason].filter(Boolean).join(LINE_BREAK)};
       const sample = sampleDraft(Q, configId);
       const assessed = assessDraft(Q, sample), record = assessed.pps_offer;
-      const yes = record.evaluations.filter(e => e.accept).map(e => e.actor);
-      // Those who vote against, from the vote of each club; a club that abstains is not "against" (Z — 0.80).
-      const votes = assessed.entry && assessed.entry.forecast && assessed.entry.forecast.lines;
-      const no = votes ? votes.filter(l => l.vote === 'no' && PLAIN_PARTY[l.club]).map(l => l.club) : record.evaluations.filter(e => !e.accept).map(e => e.actor);
-      return {available: true, line: chosen.concat([
-        L('Prime minister: the ' + pmLabel(sample.candidate_id) + ' ' + CANDIDATES[sample.candidate_id].name + '; ministers from outside the parties.',
-          'Premier: ' + pmLabel(sample.candidate_id) + ' ' + CANDIDATES[sample.candidate_id].name + '; ministrowie spoza partii.'),
-        L('PPS has no ministers and only votes for the cabinet.', 'PPS nie ma ministrów, tylko głosuje za rządem.'),
-        yes.length ? L('Also for it: ' + plainParties(yes) + '.', 'Poprą go też: ' + plainParties(yes) + '.') : '',
-        no.length ? L('Against it: ' + plainParties(no) + '.', 'Przeciw: ' + plainParties(no) + '.') : '',
-        sejmLine(S, record.forecast),
-        L('The cabinet follows the policy of its prime minister.', 'Rząd prowadzi politykę swojego premiera.')]).filter(Boolean).join(LINE_BREAK)};
+      return {available: true, line: [variantStatusLine(Q, configId, sample.candidate_id, chosen), variantLine(configId), variantPremierLine(Q, sample)]
+        .concat(variantVoteLines(Q, assessed.lines, record.forecast)).join(LINE_BREAK)};
     }
     const own = seatsOfList(S, config.members);
-    const who = capitalise(plainParties(config.members)) + ': ' + own + L(' of ' + total + ' MPs', ' z ' + total + ' posłów') +
-      (own >= majorityRequired(S) ? L(' — a safe majority.', ' — pewna większość.') : '.');
-    if (!status.available) return {available: false, line: [who, variantReasonText(Q, configId, status.reason)].join(LINE_BREAK)};
+    const seats = L('Parties of the cabinet: ' + own + ' of ' + total + ' MPs', 'Partie rządu: ' + own + ' z ' + total + ' posłów') +
+      (own >= majorityRequired(S) ? L(' — a safe majority', ' — pewna większość') : '');
+    if (!status.available) return {available: false, line: [variantLine(configId), seats, variantReasonText(Q, configId, status.reason)].filter(Boolean).join(LINE_BREAK)};
     const sample = sampleDraft(Q, configId);
-    const record = assessDraft(Q, sample).pps_offer;
+    const assessed = assessDraft(Q, sample), record = assessed.pps_offer;
     const partners = record.evaluations.filter(e => config.members.indexOf(e.actor) >= 0);
-    const yes = partners.filter(e => e.accept).map(e => e.actor), no = partners.filter(e => !e.accept).map(e => e.actor);
-    const lines = chosen.concat([who]);
-    if (yes.length) lines.push(L((pluralParties(yes) ? 'Agree to enter: ' : 'Agrees to enter: ') + plainParties(yes) + '.',
-      (pluralParties(yes) ? 'Zgadzają się: ' : 'Zgadza się: ') + plainParties(yes) + '.'));
-    if (no.length) lines.push(L((pluralParties(no) ? 'Refuse: ' : 'Refuses: ') + plainParties(no) + '.', (pluralParties(no) ? 'Odmawiają: ' : 'Odmawia: ') + plainParties(no) + '.'));
-    lines.push(sejmLine(S, record.forecast));
+    const no = partners.filter(e => !e.accept).map(e => e.actor);
+    const lines = [variantStatusLine(Q, configId, sample.candidate_id, chosen), variantLine(configId), variantPremierLine(Q, sample)]
+      .concat(variantVoteLines(Q, assessed.lines, record.forecast));
+    if (no.length) lines.push(L((pluralParties(no) ? 'Refuse: ' : 'Refuses: ') + plainParties(no), (pluralParties(no) ? 'Odmawiają: ' : 'Odmawia: ') + plainParties(no)));
     // Z — 0.88 (decision 2A): a cabinet that would not carry its first budget alone says so on the list of variants.
-    if (record.budget && !record.budget.passes) lines.push(L('Its first budget passes only with the votes of PSL Piast or of the minorities.',
-      'Pierwszy budżet przejdzie tylko z głosami PSL „Piast” albo mniejszości.'));
+    if (record.budget && !record.budget.passes) lines.push(L('First budget: passes only with the votes of PSL Piast or of the minorities',
+      'Pierwszy budżet: przejdzie tylko z głosami PSL „Piast” albo mniejszości'));
     if (config.minority_support && seatsOfList(S, SEGMENTS) > 0) {
       const withMinorities = assessDraft(Q, Object.assign(sampleDraft(Q, configId), {seek_minority_support: true})).pps_offer;
-      lines.push(L('The deputies of the national minorities can add ' + seatsOfList(S, SEGMENTS) + ' MPs', 'Posłowie mniejszości narodowych mogą dodać ' +
-        seatsOfList(S, SEGMENTS) + ' głosów') + (withMinorities.forecast.minority_reaction ? L(', but then the right votes against.', ', ale wtedy prawica głosuje przeciw.') : '.'));
+      lines.push(L('Minorities: their deputies can add ' + votesWords(seatsOfList(S, SEGMENTS)), 'Mniejszości: ich posłowie mogą dodać ' + votesWords(seatsOfList(S, SEGMENTS))) +
+        (withMinorities.forecast.minority_reaction ? L(', but then the right votes against', ', ale wtedy prawica głosuje przeciw') : ''));
     }
     const programme = plainProgramme(config.programme);
-    if (programme) lines.push(L('Programme: ' + programme + '.', 'Program: ' + programme + '.'));
+    if (programme) lines.push(L('Programme: ' + programme, 'Program: ' + programme));
     return {available: true, line: lines.join(LINE_BREAK)};
   }
 
@@ -2435,8 +2460,9 @@
       '. The largest clubs: ' + clubs + '. PPS has ' + seatsOf(S, 'pps') + '.',
       'Sejm liczy ' + seatsOfList(S, S.parliament.clubs.map(c => c.id)) + ' posłów; większość to ' + majorityRequired(S) +
       '. Największe kluby: ' + clubs + '. PPS ma ' + seatsOf(S, 'pps') + '.');
-    const plan = L('First we choose the kind of cabinet and the role of PPS, then the prime minister and, if we enter the cabinet, our ministries. The last page shows which clubs back us; the offer binds only once we submit it.',
-      'Najpierw wybieramy rodzaj rządu i rolę PPS, potem premiera, a jeśli wchodzimy do rządu — także nasze ministerstwa. Na ostatniej stronie zobaczymy, które kluby nas poprą; oferta wiąże dopiero wtedy, gdy ją złożymy.');
+    // Z — 1.69 (the user's note 6 of 9 XII 2026): the last sentence in the user's words.
+    const plan = L('First we choose the kind of cabinet and the role of PPS, then the prime minister and, if we enter the cabinet, our ministries. On the last page we will see whether our offer has won the support of other clubs; if it has, it becomes binding then.',
+      'Najpierw wybieramy rodzaj rządu i rolę PPS, potem premiera, a jeśli wchodzimy do rządu — także nasze ministerstwa. Na ostatniej stronie zobaczymy, czy nasza oferta zdobyła poparcie innych klubów; jeśli tak, wtedy będzie wiążąca.');
     return {why: why, appoints: appoints + candidate, sejm: sejm, plan: plan};
   }
 
@@ -2605,7 +2631,7 @@
       }
       return {pps_offer: {configuration_id: 'expert', candidate_id: draft.candidate_id, evaluations: entry.evaluations,
         forecast: entry.forecastSummary, accepted: entry.ok, reason: entry.ok ? '' : entry.reason, terms_answer: terms}, offer: entry.offer,
-        entry: entry.ok ? {offer: entry.offer, evaluations: entry.signed, forecast: entry.forecast} : null};
+        entry: entry.ok ? {offer: entry.offer, evaluations: entry.signed, forecast: entry.forecast} : null, lines: entry.forecast.lines};
     }
     const offer = buildCabinetOffer(Q, draft, context);
     if (neg.advisor_bonus && neg.advisor_bonus_until >= Q.time && BROAD_CONFIGURATIONS.indexOf(offer.configuration_id) >= 0) {
@@ -2626,9 +2652,10 @@
       budget: budget,
       reason: ok ? '' : (!membersAccept ? 'a cabinet partner refused' : !candidateOk ? 'fewer than two partners accept Daszyński' :
         !fc.viable ? 'too few votes for the budget and against dismissal' : !budget.passes ? 'no majority for its first budget' : 'no signed support')};
-    if (!ok) return {pps_offer: record, offer: offer, entry: null};
+    // Z — 1.69: the lines of the vote by club (lines) let step 1 name who backs the cabinet and who votes against it.
+    if (!ok) return {pps_offer: record, offer: offer, entry: null, lines: fc.lines};
     offer.supporters = acceptedSupporters;
-    return {pps_offer: record, offer: offer, entry: {offer: offer, evaluations: evaluations.filter(e => e.accept), forecast: fc}};
+    return {pps_offer: record, offer: offer, entry: {offer: offer, evaluations: evaluations.filter(e => e.accept), forecast: fc}, lines: fc.lines};
   }
 
   // One commit: the partners answer; an accepted PPS offer is appointed at once (Z — 0.61, decision 6A). Only without
@@ -5477,5 +5504,6 @@
     TALK_GROUPS: TALK_GROUPS,
     outreach: outreach,
     kppContact: kppContact,
+    kppContactDecline: kppContactDecline,
   });
 }));

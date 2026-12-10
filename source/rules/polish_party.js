@@ -547,26 +547,32 @@
     if (p.kind === 'recruit') rules.seedProfile(Q, 'militarism', 0.5, 'militia_recruit');
     if (p.kind === 'militarize') rules.seedProfile(Q, 'militarism', 1.5, 'militia_training');
     if (p.kind === 'organize') {
-      const gain = fmt(expandBranch(S, p.branch, UNION_ORGANIZE_REACH * (p.joint ? JOINT_ORGANIZE.reach : 1)));
+      // Z — 1.69 (decision 5A of 9 XII 2026): the result names the strength of the organisation before and after, in words.
+      const before = S.unions[p.branch].reach;
+      expandBranch(S, p.branch, UNION_ORGANIZE_REACH * (p.joint ? JOINT_ORGANIZE.reach : 1));
+      const change = strengthChange(before, S.unions[p.branch].reach);
       if (p.joint) {
         for (const party of ['psl_wyzwolenie', 'psl_piast']) {
           const up = Math.min(JOINT_ORGANIZE.relation, Math.max(0, JOINT_ORGANIZE.ceiling - S.actors.relations[party]));
           if (up > 0) government.changeRelation(Q, party, up, 'joint_organize');
         }
-        return L('together with the peasant parties the farm labour branch gains ' + gain + ' reach, and our relations with both PSL improve',
-          'razem z ludowcami zasięg branży robotników rolnych rośnie o ' + gain + ', a stosunki z oboma PSL się poprawiają');
+        return L('together with the peasant parties the organisation of the farm labour branch ' + change + ', and our relations with both PSL improve',
+          'razem z ludowcami siła organizacji branży robotników rolnych ' + change + ', a stosunki z oboma PSL się poprawiają');
       }
-      return L('the ' + BRANCH_NAMES[p.branch].toLowerCase() + ' branch gains ' + gain + ' reach', 'zasięg branży ' + BRANCH_PL_GENITIVE[p.branch] + ' rośnie o ' + gain);
+      return L('the organisation of the ' + BRANCH_NAMES[p.branch].toLowerCase() + ' branch ' + change, 'siła organizacji branży ' + BRANCH_PL_GENITIVE[p.branch] + ' ' + change);
     }
     if (p.kind === 'distribution') {
       S.party_orgs.press.reach = Math.min(distributionCap(S), S.party_orgs.press.reach + 10);
       return L('the press gains 10 reach', 'zasięg prasy rośnie o 10');
     }
     if (p.kind === 'build') {
-      S.party_orgs.tur.active_build = {target_level: S.party_orgs.tur.level + 1, started_at: t, paid_months: 0};
-      // Z — 0.58: no monthly payments since Z — 0.56, so the build simply takes two months.
-      return L('TUR starts building level ' + (S.party_orgs.tur.level + 1) + ' (two months)',
-        'Towarzystwo Uniwersytetu Robotniczego zaczyna budowę poziomu ' + (S.party_orgs.tur.level + 1) + ' (dwa miesiące)');
+      // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded, and each next level reached, at once — no two months of building.
+      // An unfinished build of an older save still ends in the settlement of the month.
+      const tur = S.party_orgs.tur;
+      tur.level += 1;
+      S.history.reasons.push({t: t, kind: 'tur_level', level: tur.level});
+      return tur.level === 1 ? L('it starts its work', 'Towarzystwo zaczyna działać') :
+        L('it rises to level ' + tur.level, 'Towarzystwo wchodzi na poziom ' + tur.level);
     }
     if (p.kind === 'recruit') return recruit(Q);
     if (p.kind === 'militarize') return militarize(Q);
@@ -955,11 +961,17 @@
     return mass > 0 ? cells.reduce((n, cell) => n + cell.mass * cell.base_reach_pps, 0) / mass : 0;
   }
 
-  // Z — 1.08 (the user's note): the strength of a reach in a word instead of numbers.
-  const reachWord = r => (r < 20 ? L('very weak', 'bardzo słaby') : r < 40 ? L('weak', 'słaby') : r < 60 ? L('medium', 'średni') :
-    r < 80 ? L('strong', 'mocny') : L('very strong', 'bardzo mocny'));
-  // The genitive of a reach word after "z" (Z — 1.14): z bardzo słabego, ze słabego, ze średniego, z mocnego.
-  const REACH_GENITIVE = word => ({'bardzo słaby': 'bardzo słabego', 'słaby': 'słabego', 'średni': 'średniego', 'mocny': 'mocnego', 'bardzo mocny': 'bardzo mocnego'})[word] || word;
+  // Z — 1.08 (the user's note): the strength of a reach in a word instead of numbers; since 1.69 the words of strengthWords.
+  // Z — 1.69 (decision 5A of 9 XII 2026, with the user's word „siła”): the union cards speak of the strength of the organisation of a branch,
+  // with the same five bands as the reach: [English, Polish nominative, Polish genitive].
+  const strengthWords = r => (r < 20 ? ['very weak', 'bardzo słaba', 'bardzo słabej'] : r < 40 ? ['weak', 'słaba', 'słabej'] :
+    r < 60 ? ['medium', 'średnia', 'średniej'] : r < 80 ? ['strong', 'mocna', 'mocnej'] : ['very strong', 'bardzo mocna', 'bardzo mocnej']);
+  // The change after organising a branch, in words: „wzrosła, ale nadal jest słaba” or „wzrosła ze słabej do średniej”.
+  function strengthChange(before, after) {
+    const a = strengthWords(before), b = strengthWords(after);
+    if (a[0] === b[0]) return L('grows but stays ' + b[0], 'wzrosła, ale nadal jest ' + b[1]);
+    return L('grows from ' + a[0] + ' to ' + b[0], 'wzrosła ' + (/^s/.test(a[2]) ? 'ze ' : 'z ') + a[2] + ' do ' + b[2]);
+  }
   const BRANCH_PL_GENITIVE_NAME = id => ({industry: 'robotników przemysłu', rail: 'kolejarzy', farm_labour: 'robotników rolnych'})[id] || id;
 
   // Z — 1.19 (decisions 1A, 3A and 4A of 22 XI 2026): the party agenda offers six kinds of work, each for this month's action and
@@ -1081,6 +1093,16 @@
   const COURSE_NAMES_PL = Object.freeze({civil_rights: 'Kurs obywatelski', union_cadres: 'Kurs dla związkowców',
     national_education: 'Ogólnokrajowa kampania oświatowa', white_collar: 'Kurs dla pracowników umysłowych'});
   const WHITE_COLLAR = Object.freeze({impulse: 2, trust: 6});
+  // Z — 1.69 (the user's question of 9 XII 2026 what a civic course means): the course a new level of TUR opens, in a few words, for
+  // the option of the card Organisations of PPS.
+  const COURSE_GAIN = Object.freeze({
+    civil_rights: ['a civic course: lectures for one group of voters, after which that group trusts PPS more for good',
+      'kurs obywatelski: wykłady dla jednej grupy wyborców, po których ta grupa trwale bardziej ufa PPS'],
+    union_cadres: ['a course for trade unionists: a training of the activists of one branch, after which its union trusts PPS more and objects less',
+      'kurs dla związkowców: szkolenie działaczy jednej branży, po którym jej związek bardziej ufa PPS i rzadziej się jej sprzeciwia'],
+    national_education: ['a national education campaign: lectures for three groups of voters at once, after which all of them trust PPS more for good',
+      'ogólnokrajową kampanię oświatową: wykłady dla trzech grup wyborców naraz, po których wszystkie trwale bardziej ufają PPS'],
+  });
   // A running preparation of a reform of an older save keeps its name until it ends without an effect.
   const courseName = id => COURSES[id] ? L(COURSES[id].name, COURSE_NAMES_PL[id]) : L('Preparation of a social reform', 'Przygotowanie reformy społecznej');
 
@@ -1848,6 +1870,75 @@
       L('PPS rejects the letter and takes up no joint action with the communists. The Centre is pleased, and the Left of PPS is disappointed.',
         'PPS odrzuca list i nie podejmuje wspólnej akcji z komunistami. Centrum jest zadowolone, a Lewica PPS rozczarowana.');
     Q.pl_kl_result = text;
+    return text;
+  }
+
+  // ---- Z — 1.69 (decision 3O of 10 XII 2026): the card „Komitety bezrobotnych” ----------------------------------------------------------
+  // In the winter of 1925/26 the KPP founded committees of the unemployed, with demands of benefits for all the unemployed for the whole
+  // time of unemployment, of food aid, of a stop to evictions and of payments under the control of the committees, and it campaigned
+  // against the relief committee of the voivode of Łódź, in which the class unions sat beside the bishop, the police and the industrialists
+  // (B. Wachowska 1981; HISTORICAL_SOURCES.md, PL-CARDS-1.69). The card comes once in chapter I, in the first winter month (XII–III) from
+  // XII 1925, or earlier, from XII 1924, when unemployment reaches 8%. Its effects go through the relation with the KPP, the currents, the
+  // trust of the unions of industry, the workers' support, street violence and the mobilisation of the right; the numbers are game values.
+  const UNEMPLOYED_COMMITTEES = Object.freeze({from: T(1924, 12), latest: T(1925, 12), unemployment: 8, cost: 1});
+  const UNEMPLOYED_EFFECTS = Object.freeze({
+    join: Object.freeze({cost: 0, kpp: 5, trust: 4, impulse: 0, violence: true, radicalism: 1, right: 3,
+      factions: [{faction: 'lewica', dissent: -3}, {faction: 'centrum', dissent: 4}]}),
+    relief: Object.freeze({cost: UNEMPLOYED_COMMITTEES.cost, kpp: 0, trust: 2, impulse: TUR_IMPULSE, violence: false, radicalism: 0, right: 0, factions: []}),
+    refuse: Object.freeze({cost: 0, kpp: -4, trust: 0, impulse: 0, violence: false, radicalism: 0, right: 0,
+      factions: [{faction: 'centrum', dissent: -2}, {faction: 'lewica', dissent: 3}]}),
+    nothing: Object.freeze({cost: 0, kpp: 0, trust: -2, impulse: 0, violence: false, radicalism: 0, right: 0, factions: [{faction: 'lewica', dissent: 2}]}),
+  });
+  const WINTER_MONTHS = Object.freeze([12, 1, 2, 3]);
+  function unemployedCommitteesDue(Q) {
+    const S = Q && Q.S;
+    if (!partyReady(Q) || !S.politics || !S.actors.communist_cooperation || !S.economy || rules.chapterNumber(S) !== 1 || S.chapter.status !== 'active') return false;
+    if (S.actors.communist_cooperation.unemployed_committees || Q.time < UNEMPLOYED_COMMITTEES.from || WINTER_MONTHS.indexOf(Q.month) < 0) return false;
+    return Q.time >= UNEMPLOYED_COMMITTEES.latest || (S.economy.unemployment || 0) >= UNEMPLOYED_COMMITTEES.unemployment;
+  }
+  function unemployedCommitteesStatus(Q, choice) {
+    const effects = UNEMPLOYED_EFFECTS[choice];
+    if (!effects) return {available: false, reason: ''};
+    if ((Q.S.party_orgs.cash || 0) < effects.cost) return {available: false, reason: L('Needs 1 resource.', 'Wymaga 1 jednostki środków.')};
+    return {available: true, reason: ''};
+  }
+  function unemployedCommitteesView(Q) {
+    syncMirrors(Q);
+    Q.pl_uc_intro = L('The communists are founding committees of the unemployed and demand benefits for all the unemployed, a stop to evictions and payments under the control of the unemployed themselves. They also call on our unions to leave the official relief committee, where they sit beside the voivode and the factory owners.',
+      'Komuniści zakładają komitety bezrobotnych i żądają zasiłków dla wszystkich bezrobotnych, wstrzymania eksmisji i wypłat pod kontrolą samych bezrobotnych. Wzywają też nasze związki, by wyszły z urzędowego komitetu pomocy, w którym zasiadają obok wojewody i fabrykantów.');
+    Q.pl_uc_relief_why = unemployedCommitteesStatus(Q, 'relief').reason;
+  }
+  function unemployedCommitteesChoose(Q, choice) {
+    const effects = UNEMPLOYED_EFFECTS[choice];
+    if (!effects || !unemployedCommitteesDue(Q)) throw new Error('unemployedCommitteesChoose: ' + choice);
+    const status = unemployedCommitteesStatus(Q, choice);
+    if (!status.available) throw new Error('unemployedCommitteesChoose: ' + status.reason);
+    syncMirrors(Q);
+    const S = Q.S, cause = 'unemployed_committees:' + choice;
+    S.actors.communist_cooperation.unemployed_committees = {t: Q.time, choice: choice};
+    if (effects.cost) S.party_orgs.cash = Math.max(0, S.party_orgs.cash - effects.cost);
+    if (effects.kpp) government.changeRelation(Q, 'kpp', effects.kpp, cause);
+    if (effects.factions.length) government.factionReactions(Q, effects.factions.map(r => Object.assign({}, r)), {id: cause, kind: 'unemployed_committees', reverse: null});
+    if (effects.trust) S.unions.industry.trust = clip(S.unions.industry.trust + effects.trust, 0, 100);
+    if (effects.impulse && electorate.hasCells(S)) impulse(Q, cell => cell.class_id === 'workers', effects.impulse);
+    if (effects.radicalism) rules.seedProfile(Q, 'radicalism', effects.radicalism, cause);
+    const politics = globalThis.PolishPolitics;
+    if (effects.violence && politics && politics.violenceEpisode) politics.violenceEpisode(Q, cause, false, cause);
+    if (effects.right && politics && politics.rightMobilise) politics.rightMobilise(Q, effects.right, cause);
+    S.history.actions.push({t: Q.time, action_id: 'event.unemployed_committees.' + choice, cost_t: 0});
+    writeMirrors(Q);
+    const text = choice === 'join' ?
+      L('Members of PPS and of our unions join the committees of the unemployed and lead the unemployed to the offices together with the communists. The workers of industry trust our unions more, but the Centre protests, the right accuses us of a common front with the Bolsheviks, and the streets grow restless.',
+        'Działacze PPS i naszych związków wchodzą do komitetów bezrobotnych i razem z komunistami prowadzą bezrobotnych pod urzędy. Robotnicy przemysłu bardziej ufają naszym związkom, ale Centrum protestuje, prawica oskarża nas o wspólny front z bolszewikami, a na ulicach robi się niespokojnie.') :
+      choice === 'relief' ?
+      L('Our unionists stay in the relief committee, and the deputies of PPS bring the demands of the unemployed to the Sejm. The workers see that the party fights for them, although the communists call us accomplices of the voivode.',
+        'Nasi związkowcy zostają w komitecie pomocy, a posłowie PPS wnoszą żądania bezrobotnych do Sejmu. Robotnicy widzą, że partia o nich walczy, choć komuniści nazywają nas wspólnikami wojewody.') :
+      choice === 'refuse' ?
+      L('PPS declares that the committees of the unemployed are a tool of the communists and calls on the workers not to join them. The Centre is pleased, but the Left of the party protests and our relations with the KPP worsen.',
+        'PPS ogłasza, że komitety bezrobotnych są narzędziem komunistów, i wzywa robotników, by się do nich nie zapisywali. Centrum jest zadowolone, ale Lewica partii protestuje, a stosunki z KPP się pogarszają.') :
+      L('PPS takes no position. The unemployed are left alone with the communists, the unions of industry trust us less, and the Left of the party is displeased.',
+        'PPS nie zajmuje stanowiska. Bezrobotni zostają sami z komunistami, związki przemysłu mniej nam ufają, a Lewica partii jest niezadowolona.');
+    Q.pl_uc_result = text;
     return text;
   }
 
@@ -4267,14 +4358,14 @@
       organize: 'Zorganizuj branżę ' + (p.branch ? BRANCH_PL_ACCUSATIVE[p.branch] : '') + ' (związek obejmuje więcej robotników)',
       distribution: 'Poszerz kolportaż prasy (więcej czytelników)',
       // Z — 0.57: at level 0 the first build founds TUR, a decision of the party.
-      build: (Q.S.party_orgs.tur.level === 0 ? 'Załóż Towarzystwo Uniwersytetu Robotniczego' : 'Rozpocznij kolejny etap Towarzystwa Uniwersytetu Robotniczego') + ' (dwa miesiące)',
+      build: Q.S.party_orgs.tur.level === 0 ? 'Załóż Towarzystwo Uniwersytetu Robotniczego' : 'Rozbuduj Towarzystwo Uniwersytetu Robotniczego',
       recruit: 'Werbunek do Milicji (nowi członkowie)',
       militarize: 'Militaryzacja Milicji (lepsze wyszkolenie)',
       found: 'Załóż robotniczą spółdzielnię spożywców',
     } : {
       organize: 'Organise the ' + (p.branch ? BRANCH_NAMES[p.branch].toLowerCase() : '') + ' branch (+6 reach, more under the workers’ line and with TUR)',
       distribution: 'Extend the distribution of the press (+10 reach)',
-      build: (Q.S.party_orgs.tur.level === 0 ? 'Found TUR' : 'Start the next stage of TUR') + ' (two months)',
+      build: Q.S.party_orgs.tur.level === 0 ? 'Found TUR' : 'Expand TUR',
       recruit: 'Recruit into Milicja (+100 members)',
       militarize: 'Militarise Milicja (efficiency +0.10, up to 0.70)',
       found: 'Found a workers’ consumer cooperative',
@@ -4295,12 +4386,15 @@
     // Z — 0.57: the TUR package founds TUR while its level is 0.
     Q.pl_tur_level = Q.S.party_orgs.tur.level;
     // Z — 1.21 (the user's question „I co to daje?” of 22 XI 2026): what the next level gives, in words — more from the organisational
-    // work and the course that the TUR card offers from that level.
-    const next = Math.min(TUR_MAX, Q.S.party_orgs.tur.level + 1);
-    const course = Object.keys(COURSES).find(id => COURSES[id].level === next);
-    Q.pl_tur_gain = L('our organisational work brings more', 'nasza praca organizacyjna przynosi więcej') +
-      (course ? L(', and the TUR card offers a new course: ' + COURSES[course].name.toLowerCase() + '.', ', a karta Towarzystwa daje nowy kurs: ' +
-        COURSE_NAMES_PL[course].toLowerCase() + '.') : '.');
+    // work and the course that the TUR card offers from that level. Z — 1.69 (decision 1A of 9 XII 2026): founding says what kind of
+    // organisation TUR is, and each course says in a few words what it is.
+    const level = Q.S.party_orgs.tur.level, next = Math.min(TUR_MAX, level + 1);
+    const course = Object.keys(COURSES).find(id => COURSES[id].level === next && !COURSES[id].pair);
+    const head = level === 0 ? L('TUR is the educational organisation of PPS. Thanks to it our organisational work brings more',
+      'Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Dzięki niemu nasza praca organizacyjna przynosi więcej') :
+      L('TUR rises one level: our organisational work brings more', 'Towarzystwo wchodzi o poziom wyżej: nasza praca organizacyjna przynosi więcej');
+    Q.pl_tur_gain = head + (course ? L(', and the TUR card lets us run ' + COURSE_GAIN[course][0] + '.', ', a karta Towarzystwa pozwala prowadzić ' +
+      COURSE_GAIN[course][1] + '.') : '.');
   }
 
   // The union card: why each of its packages cannot be taken now (Z — 0.56).
@@ -4323,14 +4417,13 @@
       Q['pl_uni_' + id + '_why'] = selectionStatus(Q, [id], UNION_CARD).reason;
       const p = PACKAGES[id], reach = S.unions[p.branch].reach;
       if (p.joint && !rules.pairActive(S, 'unionism', 'worker_peasant')) { Q['pl_uni_' + id + '_line'] = ''; continue; }
-      const after = Math.min(100, reach + UNION_ORGANIZE_REACH * (p.joint ? JOINT_ORGANIZE.reach : 1) * expansionMultiplier(S, {kind: 'branch', id: p.branch}));
-      // Z — 1.14 (the user's request of 8 XI 2026): the cost first and the reach in words, without numbers.
-      const from = reachWord(reach), to = reachWord(after);
+      // Z — 1.14 (the user's request of 8 XI 2026): the cost first and the reach in words, without numbers. Z — 1.69 (decision 5A of 9 XII
+      // 2026): the present strength of the organisation of the branch instead of the forecast; the result page names the change.
+      const now = strengthWords(reach);
       Q['pl_uni_' + id + '_line'] = L('Cost: ' + rules.units(p.cost) + '. ', 'Koszt: ' + rules.units(p.cost, 'resources', 'nom') + '. ') +
-        (from === to ? L('The reach of the branch grows but stays ' + to + '. ', 'Zasięg branży rośnie, ale zostaje ' + to + '. ') :
-          L('The reach of the branch grows from ' + from + ' to ' + to + '. ', 'Zasięg branży rośnie: ' + (/^s/.test(REACH_GENITIVE(from)) ? 'ze ' : 'z ') + REACH_GENITIVE(from) + ' na ' + to + '. ')) +
-        (p.joint ? L('The peasant parties help, so the reach grows more, and our relations with both PSL improve. Available thanks to unionism and the worker-peasant alliance.',
-          'Pomagają ludowcy, więc zasięg rośnie bardziej, a stosunki z oboma PSL się poprawiają. Opcja dostępna dzięki uzwiązkowieniu i sojuszowi robotniczo-włościańskiemu.') :
+        L('Present strength of the organisation: ' + now[0] + '. ', 'Obecna siła organizacji: ' + now[1] + '. ') +
+        (p.joint ? L('The peasant parties help, so the organisation grows stronger faster, and our relations with both PSL improve. Available thanks to unionism and the worker-peasant alliance.',
+          'Pomagają ludowcy, więc siła organizacji rośnie szybciej, a stosunki z oboma PSL się poprawiają. Opcja dostępna dzięki uzwiązkowieniu i sojuszowi robotniczo-włościańskiemu.') :
           L(BRANCH_ROLES[p.branch][0], BRANCH_ROLES[p.branch][1]));
     }
     const bonus = unionCollectionBonus(S);
@@ -4399,8 +4492,10 @@
     // Z — 1.29: the unity of the party in words for the Polish sidebar.
     Q.pl_party_cohesion_words = L(String(Math.round(cohesion(S))) + ' of 100', cohesion(S) >= 80 ? 'mocna' : cohesion(S) >= 60 ? 'dość mocna' : cohesion(S) >= 40 ? 'chwiejna' : 'słaba');
     for (const id of BRANCHES) {
-      // Z — 1.15 (the user's request of 8 XI 2026): the reach of a branch in a word, as on the cards.
-      Q['pl_party_union_' + id] = L('reach ', 'zasięg ') + reachWord(S.unions[id].reach);
+      // Z — 1.15 (the user's request of 8 XI 2026): the reach of a branch in a word, as on the cards. Z — 1.69 (the user's „tak” of 9 XII
+      // 2026): the strength of the organisation, the same word as on the card of the unions.
+      const words = strengthWords(S.unions[id].reach);
+      Q['pl_party_union_' + id] = L('organisation strength: ' + words[0], 'siła organizacji: ' + words[1]);
     }
   }
 
@@ -4576,6 +4671,10 @@
     kppLetterDue: kppLetterDue,
     kppLetterView: kppLetterView,
     kppLetterChoose: kppLetterChoose,
+    unemployedCommitteesDue: unemployedCommitteesDue,
+    unemployedCommitteesStatus: unemployedCommitteesStatus,
+    unemployedCommitteesView: unemployedCommitteesView,
+    unemployedCommitteesChoose: unemployedCommitteesChoose,
     KPP_LETTERS: KPP_LETTERS,
     bundJointAction: bundJointAction,
     TOPICS: TOPICS,

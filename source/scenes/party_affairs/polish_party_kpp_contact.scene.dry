@@ -13,9 +13,10 @@ Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
 
 = Contact with the KPP
 
-The communists have their people in some of the trade unions and want a joint struggle. A steady contact with the KPP would let them cooperate fully in our strikes.
+The communists in the trade unions look for fields of cooperation with us. A steady contact with the KPP would let them cooperate fully in our strikes.
 
 - @open
+- @decline
 - @easy_discard
 
 @open
@@ -28,3 +29,13 @@ PolishGovernment.kppContact(Q);
 !}
 
 A first, careful contact with the communists is made.
+
+# Z — 1.69 (decision 2A of 9 XII 2026): PPS may refuse the contact for now; the card comes back in six months.
+@decline
+title: Do not take up the contact
+subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.
+on-arrival: {!
+PolishGovernment.kppContactDecline(Q);
+!}
+
+For now the leadership does not answer the communists. The question may come back in half a year.

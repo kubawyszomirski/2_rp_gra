@@ -907,10 +907,18 @@
     }
   }
 
-  // The dispute of 1922 records its speech in the month of the dispute (decision 1A; the card B1 comes with 7c).
+  // The dispute of 1922 records its speech in the month of the dispute (decision 1A; the card B1 comes with 7c). Z — 1.69 (decision 4A
+  // of 9 XII 2026): in a game opened in July 1922, where the opening settled the dispute by the cabinet of Nowak, the speech comes in
+  // September 1922 and can be answered until November, not in the opening month (P: the date is a simplification of the game); a game
+  // saved in January 1922 still hears it in the month of its dispute.
+  const SPEECH_1922_FROM = T(1922, 9);
+  function speech1922From(S) {
+    const dispute = S.politics.cases && S.politics.cases.dispute_1922;
+    return dispute && dispute.closed_by === 'nowak_compromise' ? Math.max(SCENARIO_INPUTS.dispute_1922, SPEECH_1922_FROM) : SCENARIO_INPUTS.dispute_1922;
+  }
   function scanSpeeches(Q) {
     const S = Q.S;
-    if (inputOn(S, 'dispute_1922') && Q.time >= SCENARIO_INPUTS.dispute_1922 && Q.time < T(1922, 11) &&
+    if (inputOn(S, 'dispute_1922') && Q.time >= speech1922From(S) && Q.time < T(1922, 11) &&
       !S.politics.speeches.some(s => s.id === 'speech_1922_dispute')) {
       scheduleSpeech(Q, 'speech_1922_dispute', Q.time);
     }
@@ -925,7 +933,8 @@
 
   // Z — 1.63 (decision 3B of 5 XII 2026): a game opened in July 1922 begins with the dispute of the summer settled by the cabinet of
   // Nowak, and Piłsudski's speech of that dispute is given in the opening month, so the card B2 can be answered from the first month
-  // for its three months, as in the game that opened in January. Called once by the root scene.
+  // for its three months, as in the game that opened in January. Called once by the root scene. Z — 1.69 (decision 4A of 9 XII 2026):
+  // the speech waits until September 1922 (SPEECH_1922_FROM), so the opening month settles only the dispute.
   function openingDispute(Q) {
     if (!ready(Q)) return null;
     scanDispute(Q);

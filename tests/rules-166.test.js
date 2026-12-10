@@ -30,10 +30,13 @@ function choose(engine, id) {
   dendry.choose(engine, id);
 }
 
-test('1.66 (2): „Piłsudski krytykuje parlament” pojawia się na ekranie w VII 1922, a „Nie reaguj” nie zużywa decyzji miesiąca', () => pl(() => {
+// Z — 1.69 (decision 4A of 9 XII 2026): the event comes in September 1922, not in the opening month.
+test('1.66 (2), 1.69 (4A): „Piłsudski krytykuje parlament” pojawia się na ekranie w IX 1922, a „Nie reaguj” nie zużywa decyzji miesiąca', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl', { event: 'keep' });
   const Q = engine.state.qualities, S = Q.S;
-  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism', 'the event comes at once, in the opening month');
+  assert.equal(engine.state.sceneId, 'main', 'no event in the opening month');
+  dendry.toSeptemberSpeech(engine);
+  assert.equal(Q.month, 9, 'the event comes in September 1922');
   const opening = Q.time;
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
@@ -57,7 +60,7 @@ test('1.66 (2): „Piłsudski krytykuje parlament” pojawia się na ekranie w V
 }));
 
 test('1.66 (2): odpowiedź na wystąpienie także nie zużywa decyzji miesiąca, a stosunki z Piłsudskim się zmieniają', () => {
-  const engine = dendry.startGame(1922, 'en', { event: 'keep' });
+  const engine = dendry.toSeptemberSpeech(dendry.startGame(1922, 'en', { event: 'keep' }));
   const Q = engine.state.qualities, S = Q.S;
   const relation = S.actors.relations.pilsudski;
   choose(engine, 'polish_event_pils_criticism.defend');
@@ -86,7 +89,7 @@ test('1.66 (4A, 5): karta związków mówi, po co są silne związki, a branże 
   assert.match(line('union_organize_farm_labour'), /Daje nam więcej głosów na wsi; silne związki rolnicze pozwalają na kontrolę oraz zwoływanie strajków chłopskich\./);
   for (const id of ['union_organize_industry', 'union_organize_rail', 'union_organize_farm_labour']) {
     assert.match(line(id), /^Koszt: /, id + ': the Koszt line');
-    assert.match(line(id), /[Zz]asięg/, id + ': the reach');
+    assert.match(line(id), /Obecna siła organizacji: /, id + ': the strength of the organisation (1.69, 5A)');
   }
 }));
 

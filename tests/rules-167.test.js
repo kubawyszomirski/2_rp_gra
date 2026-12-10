@@ -24,7 +24,8 @@ test('1.67 (1A): wstęp tworzenia rządu po wyborach mówi prostymi zdaniami, kt
   assert.equal(intro.why, 'Po wyborach Sejm ma nowy skład, więc potrzebny jest nowy rząd. Dopóki nie powstanie, urzęduje dotychczasowy gabinet Juliana Nowaka.');
   assert.equal(intro.appoints, 'Rząd powołuje Naczelnik Państwa Józef Piłsudski. Jeśli powstanie rząd fachowców, Naczelnik chce, by stanął na jego czele Julian Nowak.');
   assert.equal(intro.plan, 'Najpierw wybieramy rodzaj rządu i rolę PPS, potem premiera, a jeśli wchodzimy do rządu — także nasze ministerstwa. ' +
-    'Na ostatniej stronie zobaczymy, które kluby nas poprą; oferta wiąże dopiero wtedy, gdy ją złożymy.');
+    // Z — 1.69 (the user's note 6 of 9 XII 2026): the last sentence in the user's words.
+    'Na ostatniej stronie zobaczymy, czy nasza oferta zdobyła poparcie innych klubów; jeśli tak, wtedy będzie wiążąca.');
 }));
 
 test('1.67 (2, 2b A, 4, 6A–8): tytuły wyborów marszałka, bez drugiego akapitu prezydentury i nowe opisy nabożeństw', () => {
@@ -61,7 +62,8 @@ test('1.67 (5): odwet Milicji i starcie opisane prostymi zdaniami; zakaz Milicji
 
 test('1.67 (9A): karta partii odpoczywa 4 miesiące, „Praca partyjna” 2, karty linii nadal 6', () => {
   assert.equal(PolishRules.PARTY_REST_MONTHS, 4);
-  assert.deepEqual(PolishRules.CARD_REST_MONTHS, {polish_party_agenda: 2});
+  // Z — 1.69 (decision 2A of 9 XII 2026): the contact with the KPP, when refused, comes back in six months.
+  assert.deepEqual(PolishRules.CARD_REST_MONTHS, {polish_party_agenda: 2, polish_party_kpp_contact: 6});
   const engine = dendry.startGame(), Q = engine.state.qualities;
   dendry.playCard(engine, 'polish_party_agenda');
   dendry.choose(engine, 'polish_party_agenda.organize_unions');

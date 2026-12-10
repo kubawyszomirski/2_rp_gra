@@ -411,7 +411,7 @@ test('Związki słowami 1.14: no numbers of the mechanics on the union cards', (
     assert.doesNotMatch(Q.pl_su_launch_line, /\d/);
     PolishParty.unionInvestmentsView(Q);
     for (const id of ['union_organize_industry', 'union_organize_rail', 'union_organize_farm_labour']) {
-      assert.match(Q['pl_uni_' + id + '_line'], /^Koszt: 1 jednostka środków\. Zasięg branży rośnie/);
+      assert.match(Q['pl_uni_' + id + '_line'], /^Koszt: 1 jednostka środków\. Obecna siła organizacji: (średnia|bardzo słaba|słaba)\. /);
       assert.doesNotMatch(Q['pl_uni_' + id + '_line'].replace(/^Koszt: 1 jednostka środków\./, ''), /\d|→/);
     }
     assert.doesNotMatch(Q.pl_uni_bonus, /\d|%/);
@@ -427,8 +427,9 @@ test('Związki w zakładce Partia 1.15: the reach of each branch in a word', () 
   try {
     S.unions.industry.reach = 50; S.unions.rail.reach = 10; S.unions.farm_labour.reach = 85;
     engine.goToScene('status');
-    assert.deepEqual([Q.pl_party_union_industry, Q.pl_party_union_rail, Q.pl_party_union_farm_labour], ['zasięg średni', 'zasięg bardzo słaby', 'zasięg bardzo mocny']);
-    assert.match(JSON.stringify(engine.ui.paragraphs), /Przemysł:.*zasięg średni/);
+    // Z — 1.69: the strength of the organisation, as on the card of the unions.
+    assert.deepEqual([Q.pl_party_union_industry, Q.pl_party_union_rail, Q.pl_party_union_farm_labour], ['siła organizacji: średnia', 'siła organizacji: bardzo słaba', 'siła organizacji: bardzo mocna']);
+    assert.match(JSON.stringify(engine.ui.paragraphs), /Przemysł:.*siła organizacji: średnia/);
   } finally {
     PolishRules.setLanguage('en');
   }

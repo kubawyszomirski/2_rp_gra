@@ -168,9 +168,10 @@ test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS 
   Q.S.party_orgs.cash = 2;
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).available, true);
   PolishParty.organizationsChoose(Q, ['tur']);
-  assert.deepEqual(Q.S.party_orgs.tur.active_build, {target_level: 1, started_at: 7, paid_months: 0});
+  // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded at once.
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null]);
   PolishParty.partyDisplay(Q);
-  assert.match(Q.pl_party_tur, /being founded \(0\/2 months\)/);
+  assert.match(Q.pl_party_tur, /^level 1/);
 });
 
 test('Dwie organizacje: press and TUR cost 3 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
@@ -183,7 +184,7 @@ test('Dwie organizacje: press and TUR cost 3 R and one month; with 2 R nothing i
   Q.S.party_orgs.cash = 3;
   PolishParty.organizationsChoose(Q, ['press_distribution', 'tur']);
   assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions, Q.S.party_orgs.press.reach], [0, 1, 40]);
-  assert.deepEqual(Q.S.party_orgs.tur.active_build, {target_level: 1, started_at: Q.time, paid_months: 0});
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null], 'TUR at once (1.69)');
   assert.equal(Q.S.cooldowns['party.organizations'], Q.time + 2, 'the card waits 2 months');
   assert.deepEqual(Q.S.turn.pending.selected_options, ['press_distribution', 'tur']);
   free(Q);

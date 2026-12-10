@@ -186,6 +186,8 @@ const PASSIVE_EVENTS = {
   polish_event_pils_departure: ['silent'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
+  // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.
+  polish_event_unemployed_committees: ['nothing'],
   polish_event_austerity_1926: ['maintain'],
   polish_event_faction_split: ['accept'],
   // Z — 0.57: the joint list is an event two months before the vote.
@@ -220,6 +222,8 @@ const ACTIVE_EVENTS = Object.assign({}, PASSIVE_EVENTS, {
     'adopt_militarism', 'adopt_federalism', 'adopt_radicalism', 'none'],
   polish_event_credit_crisis: ['protection', 'orders', 'credit', 'unions', 'none'],
   polish_event_austerity_1926: ['bargain', 'persuade', 'maintain'],
+  // Z — 1.69: an active PPS stays in the relief committee while it has the resource, otherwise it does nothing.
+  polish_event_unemployed_committees: ['relief', 'nothing'],
   polish_event_austerity_1926_threat: ['back_down'],
   polish_speaker_election: ['rataj', 'daszynski'],
   polish_budget_package: ['protect', 'support', 'refuse', 'later'],

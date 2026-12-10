@@ -28,9 +28,7 @@ test('Jedna trudność (21.1): only the Normal game, with saves and polls availa
     'no difficulty or historical-mode selector; Z — 1.36: the Polish achievements are on the start menu; Z — 1.47: the chapters');
   dendry.choose(engine, 'root.start');
   dendry.choose(engine, 'root.1928_main');
-  // Z — 1.66: the event of Piłsudski's speech comes first.
-  dendry.choose(engine, 'polish_event_pils_criticism.silent');
-  dendry.choose(engine, 'root');
+  // Z — 1.66: the event of Piłsudski's speech came first; since 1.69 it comes in September 1922.
   const Q = engine.state.qualities;
   assert.equal(Q.difficulty, 0);
   assert.equal(Q.historical_mode, 0);

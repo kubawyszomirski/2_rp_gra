@@ -191,6 +191,24 @@ function startGame(seed = 1922, lang = 'en', { event = 'silent' } = {}) {
   return engine;
 }
 
+// Z — 1.69 (decision 4A of 9 XII 2026): Piłsudski's speech of 1922 comes in September. From the page of the month in July, two months of
+// organisational work and the agreement on the electoral lists of September (PPS alone) lead to its event.
+function toSeptemberSpeech(engine) {
+  for (let m = 0; m < 2; m++) {
+    playCard(engine, 'polish_party_agenda');
+    choose(engine, 'polish_party_agenda.organize_unions');
+    choose(engine, 'root');
+  }
+  assert.deepEqual([engine.state.qualities.year, engine.state.qualities.month], [1922, 9]);
+  if (engine.state.sceneId === 'polish_list_agreement') choose(engine, 'polish_list_agreement.alone');
+  for (let steps = 0; steps < 5 && engine.state.sceneId !== 'polish_event_pils_criticism'; steps++) {
+    const ids = (engine.getCurrentChoices() || []).map(c => c.id);
+    choose(engine, ids.find(id => id === 'root') || ids[0]);
+  }
+  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
+  return engine;
+}
+
 // Loads a saved state into a new engine, as the page does: JSON of the exportable state and setState.
 function restoreState(saved, lang = globalThis.PolishRules ? globalThis.PolishRules.getLanguage() : 'en') {
   loadRules().setLanguage(lang);
@@ -306,6 +324,7 @@ module.exports = {
   setClassRows,
   startGame,
   startJanuaryGame,
+  toSeptemberSpeech,
   restoreState,
   saveAndRestore,
   watchEngineErrors,

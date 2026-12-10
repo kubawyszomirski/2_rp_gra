@@ -216,6 +216,29 @@ ul.choices li:hover {
   background-color: var(--link-hover-color);
   cursor: pointer;
 }
+/* Z — 1.69 (decision 8A of 9 XII 2026): the options that cannot be chosen now, folded under one row of small capitals. */
+ul.choices li.unavailable.pl-folded {
+  display: none;
+}
+ul.choices li.pl-unavailable-toggle {
+  padding: 0.35em 0.7em;
+}
+ul.choices li.pl-unavailable-toggle button {
+  font: inherit;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  color: var(--unavailable-color);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+ul.choices li.pl-unavailable-toggle button::before {
+  content: '▸ ';
+}
+ul.choices li.pl-unavailable-toggle.pl-open button::before {
+  content: '▾ ';
+}
 ul.choices li:last-child {
   border-bottom: none;
 }

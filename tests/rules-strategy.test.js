@@ -108,7 +108,7 @@ test('Wrogość a kanał: condemning the Soviet model before a contact leaves th
   const Q = game();
   PolishParty.stanceChoose(Q, 'ussr_position', 'critical');
   assert.equal(Q.S.actors.relations.kpp, 5);
-  assert.match(PolishGovernment.kppContactStatus(Q).reason, /below 10/);
+  assert.match(PolishGovernment.kppContactStatus(Q).reason, /too cold/);
 });
 
 test('Droga do KPP: from 10, a contact and talks every three months: 20 in month 4 after 3 actions, 30 in month 10 after 5, 50 after 25 months', () => {

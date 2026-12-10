@@ -832,12 +832,13 @@ test('Lista gabinetów 0.61: every cabinet in one line with its clubs, seats, pa
   assert.equal(line.available, true);
   // Z — 0.80 (the user's text of 20 X 2026): the variant in plain sentences — what the cabinet is, its MPs and what that means,
   // who agrees, the votes and the programme in words; no minorities' sentence when they have no MPs.
-  assert.match(line.line, /^Our present choice\.<br>PPS, PSL Wyzwolenie, PSL Piast and the National Workers’ Party: 280 of 444 MPs — a safe majority\.<br>Agree to enter: PSL Wyzwolenie, PSL Piast and the National Workers’ Party\.<br>In the Sejm: 280 for, 100 against \(a majority is 223\) — a majority cabinet\.<br>Programme: /);
+  // Z — 1.69 (decision 7A of 9 XII 2026): Status, Line, Prime minister, Backed by with the votes, Against and the verdict of the Sejm.
+  assert.match(line.line, /^Status: a new cabinet, our present choice<br>Line: a cabinet of the centre-left — PPS, both peasant parties and the National Workers’ Party<br>Prime minister: we choose on the next page<br>Backed by: PPS, the National Workers’ Party, PSL Wyzwolenie and PSL Piast — 280 votes in the Sejm \(a majority is 223\)<br>Against: the National Democrats — 100 votes<br>In the Sejm: a majority cabinet<br>Programme: /);
   assert.doesNotMatch(line.line, /national minorities \(0\)/);
   // Z — 0.67: after the election of 1922 the 160 MPs of PPS and PSL Wyzwolenie are below the 185 of decision 3A.
   const left = gov.coalitionLine(Q, 'left_minority');
   assert.equal(left.available, false);
-  assert.match(left.line, /^PPS and PSL Wyzwolenie: 160 of 444 MPs\.<br>After the election of 1922 a cabinet with PPS must have at least 185 MPs of its own parties, without the minorities\./);
+  assert.match(left.line, /^Line: a cabinet of PPS and PSL Wyzwolenie<br>Parties of the cabinet: 160 of 444 MPs<br>After the election of 1922 a cabinet with PPS must have at least 185 MPs of its own parties, without the minorities\./);
   const broad = gov.coalitionLine(Q, 'broad_centre');
   assert.equal(broad.available, false);
   assert.match(broad.line, /of 444 MPs.*The parties agree to such a cabinet only in a serious crisis of the state/);

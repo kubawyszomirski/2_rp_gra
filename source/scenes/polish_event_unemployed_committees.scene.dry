@@ -1,0 +1,63 @@
+title: Committees of the Unemployed
+subtitle: The communists organise the unemployed and want our answer.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.unemployedCommitteesDue(Q) !}
+on-arrival: {!
+// Event party.unemployed_committees (Z — 1.69, decision 3O of 10 XII 2026): once in chapter I, in the first winter month from XII 1925, or
+// from XII 1924 when unemployment reaches 8%, without the month's action (PolishParty.unemployedCommitteesChoose; HISTORICAL_SOURCES.md,
+// PL-CARDS-1.69).
+PolishParty.unemployedCommitteesView(Q);
+!}
+
+= Committees of the unemployed
+
+[+ pl_uc_intro +]
+
+- @join
+- @relief
+- @refuse
+- @nothing
+
+@join
+title: Join the committees of the unemployed
+subtitle: Cost: 0 resources. The workers of industry trust our unions more (+4), our relations with the KPP improve (+5) and the Left is pleased (−3). The Centre protests (+4), the right is stirred and street violence rises. Builds radicalism.
+on-arrival: {!
+PolishParty.unemployedCommitteesChoose(Q, 'join');
+!}
+go-to: result
+
+@relief
+title: Stay in the relief committee and bring the demands of the unemployed to the Sejm
+subtitle: Cost: 1 resource. The workers trust PPS a little more, and the unions of industry trust us more (+2). The communists gain nothing by it.
+choose-if: {! return PolishParty.unemployedCommitteesStatus(Q, 'relief').available !}
+unavailable-subtitle: [+ pl_uc_relief_why +]
+on-arrival: {!
+PolishParty.unemployedCommitteesChoose(Q, 'relief');
+!}
+go-to: result
+
+@refuse
+title: Distance yourself from the communist committees
+subtitle: Cost: 0 resources. The Centre is pleased (−2), but our relations with the KPP worsen (−4) and the Left is displeased (+3).
+on-arrival: {!
+PolishParty.unemployedCommitteesChoose(Q, 'refuse');
+!}
+go-to: result
+
+@nothing
+title: Do nothing
+subtitle: Cost: 0 resources. The unemployed are left alone with the communists: the unions of industry trust us less (−2) and the Left is displeased (+2).
+on-arrival: {!
+PolishParty.unemployedCommitteesChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Committees of the unemployed
+
+[+ pl_uc_result +]
+
+- @root: Continue.

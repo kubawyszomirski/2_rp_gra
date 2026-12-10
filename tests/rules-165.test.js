@@ -118,7 +118,8 @@ test('1.65 (7, 7b, 7c): rozmowy z lewicą parlamentarną, PSL Piast, prawicą, m
   fresh.goToScene('main');
   assert.ok((fresh.state.currentHands.main || []).some(card => card.id === 'polish_party_kpp_contact') || PolishGovernment.kppContactStatus(FQ).available);
   fresh.goToScene('polish_party_kpp_contact');
-  assert.deepEqual(choices(fresh).map(c => c.title), ['Nawiąż kontakt z KPP', 'Odłóż na rękę']);
+  // Z — 1.69 (decision 2A): „Nie podejmuj kontaktu” is an option of its own (rules-169).
+  assert.deepEqual(choices(fresh).map(c => c.title), ['Nawiąż kontakt z KPP', 'Nie podejmuj kontaktu', 'Odłóż na rękę']);
   dendry.choose(fresh, 'polish_party_kpp_contact.open');
   assert.equal(FQ.S.actors.kpp_channel.contact_open, true);
   assert.equal(PolishGovernment.kppContactStatus(FQ).available, false, 'the card leaves the hand');

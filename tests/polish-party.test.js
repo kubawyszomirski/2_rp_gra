@@ -331,8 +331,8 @@ test('Związki zawodowe — organizowanie (Z — 0.86): a card of its own with t
   assert.deepEqual(ids(engine), ['polish_party_union_investments.union_organize_industry', 'polish_party_union_investments.union_organize_rail',
     'polish_party_union_investments.union_organize_farm_labour', 'polish_party_union_investments.nothing', 'easy_discard'], 'no union funds since Z — 0.86');
   assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_farm_labour').subtitle),
-    /^Cost: 1 resource\. The reach of the branch grows but stays very weak\. Gives us more votes in the countryside; strong agricultural unions allow us to control and to call peasant strikes\.$/,
-    'Z — 1.14: the reach in words; Z — 1.30: 6 reach keeps the farm labourers very weak');
+    /^Cost: 1 resource\. Present strength of the organisation: very weak\. Gives us more votes in the countryside; strong agricultural unions allow us to control and to call peasant strikes\.$/,
+    'Z — 1.14: the reach in words; Z — 1.69 (5A): the present strength of the organisation');
   assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_rail').subtitle), /control of the strategic infrastructure of the state/);
   const page = plain(engine.ui.paragraphs);
   // Z — 1.66 (decision 4A): what strong unions give, without the money of the party, which the top bar shows.

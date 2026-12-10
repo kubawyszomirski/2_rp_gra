@@ -75,7 +75,8 @@
   // party agenda (Party work) rests 2 months instead of none (CARD_REST_MONTHS).
   const PARTY_REST_MONTHS = 4;
   const LINE_REST_MONTHS = 6;
-  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2});
+  // Z — 1.69 (decision 2A of 9 XII 2026): the contact with the KPP, when PPS does not take it up, comes back in six months.
+  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2, polish_party_kpp_contact: 6});
   // Z — 0.77 (decision 3A of 8 X 2026): an ordinary card of the Government deck rests 3 months as well. Coalition Affairs keeps
   // its own rhythm (half a year, or at once after an act of the cabinet against PPS); urgent cards never rest.
   const GOVT_REST_MONTHS = 3;
@@ -110,6 +111,8 @@
     polish_event_pils_departure: Object.freeze({definition_id: 'politics.pils_departure', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
+    // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).
+    polish_event_unemployed_committees: Object.freeze({definition_id: 'party.unemployed_committees', category: 5}),
     // Z — 1.10 (decision 4A of 8 XI 2026): the rise of the army's mood to "seething" and to "ready for a coup", one instance per rise.
     polish_event_army_mood: Object.freeze({definition_id: 'coup.army_mood', category: 6, keyed_by: 'politics'}),
     // Z — 1.35 (decision D5): the warning of a coup, once, when the pressure first reaches 50.

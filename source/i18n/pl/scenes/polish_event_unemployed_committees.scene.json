@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_unemployed_committees.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Committees of the Unemployed": "title: Komitety bezrobotnych",
+  "subtitle: The communists organise the unemployed and want our answer.": "subtitle: Komuniści organizują bezrobotnych i czekają na naszą odpowiedź.",
+  "= Committees of the unemployed": "= Komitety bezrobotnych",
+  "title: Join the committees of the unemployed": "title: Wejdź do komitetów bezrobotnych",
+  "subtitle: Cost: 0 resources. The workers of industry trust our unions more (+4), our relations with the KPP improve (+5) and the Left is pleased (−3). The Centre protests (+4), the right is stirred and street violence rises. Builds radicalism.": "subtitle: Koszt: 0 jednostek środków. Robotnicy przemysłu bardziej ufają naszym związkom (+4), stosunki z KPP się poprawiają (+5), a Lewica jest zadowolona (−3). Centrum protestuje (+4), prawica się burzy i rośnie przemoc uliczna. Buduje radykalizm.",
+  "title: Stay in the relief committee and bring the demands of the unemployed to the Sejm": "title: Zostań w komitecie pomocy i wnieś żądania bezrobotnych do Sejmu",
+  "subtitle: Cost: 1 resource. The workers trust PPS a little more, and the unions of industry trust us more (+2). The communists gain nothing by it.": "subtitle: Koszt: 1 jednostka środków. Robotnicy trochę bardziej ufają PPS, a związki przemysłu bardziej nam ufają (+2). Komuniści nic na tym nie zyskują.",
+  "title: Distance yourself from the communist committees": "title: Odetnij się od komitetów komunistów",
+  "subtitle: Cost: 0 resources. The Centre is pleased (−2), but our relations with the KPP worsen (−4) and the Left is displeased (+3).": "subtitle: Koszt: 0 jednostek środków. Centrum jest zadowolone (−2), ale stosunki z KPP się pogarszają (−4), a Lewica jest niezadowolona (+3).",
+  "title: Do nothing": "title: Nie rób nic",
+  "subtitle: Cost: 0 resources. The unemployed are left alone with the communists: the unions of industry trust us less (−2) and the Left is displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Bezrobotni zostają sami z komunistami: związki przemysłu mniej nam ufają (−2), a Lewica jest niezadowolona (+2).",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

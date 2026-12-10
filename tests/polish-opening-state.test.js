@@ -63,11 +63,10 @@ function choose(engine, id) {
   engine.choose(index);
 }
 
-// Z — 1.66 (decision 2): Piłsudski's speech of the opening month comes first as the event B2; PPS does not react.
+// Z — 1.66 (decision 2): Piłsudski's speech of the opening month came first as the event B2. Z — 1.69 (decision 4A of 9 XII 2026): the
+// speech waits until September 1922, so the game opens on the page of the month.
 function passOpeningEvent(engine) {
-  assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
-  choose(engine, 'polish_event_pils_criticism.silent');
-  choose(engine, 'root');
+  assert.notEqual(engine.state.sceneId, 'polish_event_pils_criticism', 'no speech in the opening month');
 }
 
 function startGame() {

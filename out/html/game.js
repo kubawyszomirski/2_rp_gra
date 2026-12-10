@@ -157,6 +157,8 @@
     group_state: {en: 'State', pl: 'Państwo'},
     pinned: {en: 'Central Executive Committee - actions are only usable once per 9 months.', pl: 'Centralny Komitet Wykonawczy — każda decyzja raz na 9 miesięcy.'},
     continue_choice: {en: 'Continue...', pl: 'Dalej…'},
+    show_unavailable: {en: 'Show unavailable options', pl: 'Pokaż niedostępne opcje'},
+    hide_unavailable: {en: 'Hide unavailable options', pl: 'Ukryj niedostępne opcje'},
     load_failed: {en: 'The Polish version could not be loaded; the game continues in English.',
       pl: 'Nie udało się wczytać polskiej wersji; gra toczy się dalej po angielsku.'},
     script_error: {en: 'A game script has failed, so elections and events may not appear. Reload the page without the cache (Cmd+Shift+R, or Ctrl+Shift+R).',
@@ -392,6 +394,24 @@
     return order.every(function(v, i) { return v === i; }) ? null : order;
   };
 
+  // Z — 1.69 (the user's note 8, decision 8A of 9 XII 2026): on every page the options that cannot be chosen now are folded under one
+  // row, „Pokaż niedostępne opcje (N)”, placed where the first of them stands; a click shows them with their reasons and a second
+  // click folds them again. The row holds no link, so the engine never takes it for a choice; each new page starts folded.
+  var foldUnavailable = function($ul) {
+    var $closed = $ul.children('li.unavailable');
+    if (!$closed.length) return;
+    var $button = $('<button type="button">').addClass('pl-unavailable-button');
+    var $row = $('<li>').addClass('pl-unavailable-toggle').append($button);
+    var show = function(open) {
+      $closed.toggleClass('pl-folded', !open);
+      $row.toggleClass('pl-open', open);
+      $button.text(uiText(open ? 'hide_unavailable' : 'show_unavailable') + ' (' + $closed.length + ')').attr('aria-expanded', open ? 'true' : 'false');
+    };
+    $row.on('click', function() { show(!$row.hasClass('pl-open')); });
+    $closed.first().before($row);
+    show(false);
+  };
+
   // Plain nested lists are flattened and neighbouring strings joined; formatted parts (bold, italics) stay as they are.
   var joinTextPieces = function(content) {
     var out = [];
@@ -442,6 +462,7 @@
           });
         }
         addChoicePortraits(this, shown);
+        foldUnavailable(this.$content.find('ul.choices').last());
         return result;
       };
     }
