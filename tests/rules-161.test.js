@@ -23,7 +23,8 @@ const ids = engine => (engine.getCurrentChoices() || []).map(c => c.id);
 const subtitle = (engine, id) => flat((engine.getCurrentChoices() || []).find(c => c.id === id).subtitle);
 const at = (Q, y, m) => { Q.time = T(y, m); Q.year = y; Q.month = m; };
 
-test('1.61: „List otwarty KPP” przychodzi w kwietniu 1923 i w kwietniu 1926 rozdziału I, po razie; trzy odpowiedzi działają przez istniejące mechanizmy', () => {
+// Z — 1.75 (decision 3A of 10 XII 2026, „raz na rozdział wystarczy”): only the letter of April 1923 comes.
+test('1.61 i 1.75: „List otwarty KPP” przychodzi raz, w kwietniu 1923 rozdziału I; trzy odpowiedzi działają przez istniejące mechanizmy', () => {
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities, S = Q.S;
   assert.equal(PolishParty.kppLetterDue(Q), false, 'not in January 1922');
@@ -49,19 +50,21 @@ test('1.61: „List otwarty KPP” przychodzi w kwietniu 1923 i w kwietniu 1926 
   assert.equal(PolishParty.kppLetterDue(Q), false, 'once for the letter of 1923');
   at(Q, 1924, 4);
   assert.equal(PolishParty.kppLetterDue(Q), false, 'not in April 1924');
-  // The letter of 1926 is a second instance of the event, keyed apart.
+  // Z — 1.75: no second letter in April 1926.
   at(Q, 1926, 4);
-  assert.equal(PolishParty.kppLetterDue(Q), true);
-  assert.equal(S.politics.due.polish_event_kpp_letter, 'letter_1926');
-  assert.equal(PolishRules.nextEvent(Q, ['polish_event_kpp_letter']), 'polish_event_kpp_letter');
-  engine.goToScene('polish_event_kpp_letter');
-  assert.match(Q.pl_kl_intro, /^Komitet Centralny KPP wystosował list otwarty do robotników PPS, do innych partii robotniczych i do związków zawodowych/);
-  const kpp2 = S.actors.relations.kpp, centrum2 = f.centrum.dissent;
-  dendry.choose(engine, 'polish_event_kpp_letter.refuse');
-  assert.equal(S.actors.relations.kpp, kpp2 - 3);
-  assert.ok(f.centrum.dissent < centrum2, 'the Centre is pleased');
-  assert.deepEqual(Object.keys(S.actors.communist_cooperation.letters), ['letter_1923', 'letter_1926']);
-  assert.equal(PolishParty.kppLetterDue(Q), false);
+  assert.equal(PolishParty.kppLetterDue(Q), false, 'not in April 1926 (1.75)');
+  assert.deepEqual(Object.keys(S.actors.communist_cooperation.letters), ['letter_1923']);
+  // The refusal, in another game: the KPP −3, the Centre pleased.
+  const other = dendry.startGame(1922, 'pl'), R = other.state.qualities, T = R.S;
+  at(R, 1923, 4);
+  assert.equal(PolishParty.kppLetterDue(R), true);
+  T.actors.pps.factions.centrum.dissent = 20;
+  other.goToScene('polish_event_kpp_letter');
+  const kpp2 = T.actors.relations.kpp, centrum2 = T.actors.pps.factions.centrum.dissent;
+  dendry.choose(other, 'polish_event_kpp_letter.refuse');
+  assert.equal(T.actors.relations.kpp, kpp2 - 3);
+  assert.ok(T.actors.pps.factions.centrum.dissent < centrum2, 'the Centre is pleased');
+  assert.equal(PolishParty.kppLetterDue(R), false);
 });
 
 test('1.61: list KPP nie przychodzi w rozdziale II; wspólna akcja przy głównym przeciwniku-komunistach gniewa Centrum bardziej', () => {

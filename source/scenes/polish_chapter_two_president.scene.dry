@@ -4,6 +4,8 @@ on-arrival: {!
 // Z — 1.50 (decision Q2B of 29 XI 2026): the election of the President after the coup on the path S. PPS puts forward Piłsudski or its own
 // candidate; Piłsudski is elected and declines; in the last vote PPS backs Mościcki or Bniński, and the candidate of Piłsudski has the best
 // chance (PolishSecurity.presidentFinal; PL-POST-COUP-1926-PPS).
+// Z — 1.75 (the user's note of 10 XII 2026): two separate elections, as on 31 V and 1 VI 1926 — the first with its result, then the new
+// election the next day with our own decision (PL-PRESIDENT-ELECTIONS-1926).
 PolishSecurity.presidentView(Q);
 !}
 
@@ -21,7 +23,7 @@ choose-if: {! return PolishSecurity.presidentStatus(Q, 'nominate', 'pilsudski').
 on-arrival: {!
 PolishSecurity.presidentNominate(Q, 'pilsudski');
 !}
-go-to: final
+go-to: first_result
 
 @own
 title: Put forward a candidate of our own
@@ -30,15 +32,25 @@ choose-if: {! return PolishSecurity.presidentStatus(Q, 'nominate', 'own').availa
 on-arrival: {!
 PolishSecurity.presidentNominate(Q, 'own');
 !}
-go-to: final
+go-to: first_result
 
-@final
+@first_result
 title: The Election of the President
 new-page: true
 
-= The last vote
+= The result of the election
 
-[+ pl_c2_p_result +]
+[+ pl_c2_p_first +]
+
+- @second: Continue.
+
+@second
+title: The New Election of the President
+new-page: true
+
+= The new election of the President
+
+The National Assembly meets for a new election. Piłsudski has named Ignacy Mościcki, a professor of chemistry, and the right again puts forward Adolf Bniński.
 
 - @sanacja
 - @right

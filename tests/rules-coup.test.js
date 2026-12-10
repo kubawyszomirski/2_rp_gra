@@ -720,7 +720,8 @@ test('Słabe organizacje 1.35: only a strong union of railway workers and Akcja 
   PolishSecurity.coupCommit(Q, 'militia');
   assert.equal(S.coup.attempt.cfg.militia_F, 0, 'a large Milicja that is not AS adds nothing to the fighting');
   PolishSecurity.coupView(Q);
-  assert.match(Q.pl_coup_story, /too small to count against the army/);
+  // Z — 1.75 (the user's sentence of 10 XII 2026).
+  assert.match(Q.pl_coup_story, /Our organisations proved too weak to give real help to either side\./);
 });
 
 // Z — 1.40 (decision Z1): the warning comes with the start of the preparations, about three months before the coup.

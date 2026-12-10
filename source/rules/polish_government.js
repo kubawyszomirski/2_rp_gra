@@ -3134,6 +3134,8 @@
     if (!cabinet) return;
     const live = cabinet.status === 'active' || cabinet.status === 'caretaker';
     const member = live && cabinet.pps_mode === 'member';
+    // Z — 1.75: what our withdrawal would do, for the options that end our support or leave the cabinet.
+    Q.pl_sup_withdraw_outcome = withdrawOutcomeText(Q);
     Q.spd_in_government = member ? 1 : 0;
     Q.pps_in_government = member ? 1 : 0;
     for (const party of ['kpp', 'npr', 'psl_wyzwolenie', 'psl_piast', 'pschd', 'zln', 'minorities_bloc', 'other'].concat((Q.parties || []).indexOf('bbwr') >= 0 ? ['bbwr'] : [])) {
@@ -4002,7 +4004,17 @@
     S.history.reasons.push({t: t, kind: 'support_withdrawn', party: partyId, cabinet_id: cabinet.id, reason: reason, support_seats: fc.yes});
     if (partyId === cabinet.party) {
       cabinetFalls(Q, 'resignation');
-      return {fell: true, motion: null};
+      return {fell: true, motion: null, outcome: 'own_premier'};
+    }
+    // Z — 1.75 (the user's note of 10 XII 2026): after PPS itself leaves there is no motion to dismiss the cabinet; a cabinet without a
+    // majority falls at once, a cabinet with one governs on (P). After the reform of the constructive vote a dismissal needs a successor,
+    // so a cabinet without a majority governs on; on the path of Sanacja the President keeps the cabinet of the camp (cabinetFalls).
+    if (partyId === 'pps') {
+      const outcome = withdrawOutcomeKind(Q);
+      if (outcome === 'falls' || outcome === 'kept') cabinetFalls(Q, 'lost_majority');
+      const fell = cabinet.status !== 'active';
+      S.history.reasons.push({t: t, kind: 'pps_withdrawal_outcome', cabinet_id: cabinet.id, outcome: fell ? 'falls' : outcome});
+      return {fell: fell, motion: null, outcome: fell ? 'falls' : outcome};
     }
     cabinet.dismissal_motion = {id: 'motion-' + cabinet.id + '-t' + t + '-' + partyId, opened_at: t, after_withdrawal_of: partyId,
       status: 'open', pps_vote: null, ballot_id: null, successor: null};
@@ -4686,11 +4698,35 @@
     withdrawReactions(Q, cabinet.id, 'threat');
     const left = leaveCabinet(Q, 'pps', 'threat');
     writeGovernmentMirrors(Q);
-    return {withdrawn: true, fell: left.fell};
+    return {withdrawn: true, fell: left.fell, outcome: left.outcome};
   }
 
-  // withdraw: PPS ends its support or leaves with its ministers; in the same sequence it decides on
-  // the dismissal motion. The factions react to the real break once (stage 5; the profile is P).
+  // withdraw: PPS ends its support or leaves with its ministers; since 1.75 the cabinet falls at once when it has no majority without
+  // PPS and governs on when it has one (withdrawOutcomeKind). The factions react to the real break once (stage 5; the profile is P).
+  // Z — 1.75: what our withdrawal would do to the cabinet, said on the option and on the page after it.
+  function withdrawOutcomeKind(Q) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (!cabinet || cabinet.status !== 'active') return 'none';
+    if (cabinet.party === 'pps') return 'own_premier';
+    if (majorityWithoutPPS(S)) return 'majority';
+    if (constructiveVoteRequired(S, Q)) return 'constructive';
+    if (cabinet.sanacja && rules.chapterNumber(S) === 2) return 'kept';
+    return 'falls';
+  }
+  const WITHDRAW_OUTCOME_TEXT = Object.freeze({
+    own_premier: ['The cabinet is led by our prime minister, so it resigns with us.', 'Na czele rządu stoi nasz premier, więc rząd poda się do dymisji razem z nami.'],
+    majority: ['The cabinet has a majority without our votes too, so it will govern on.', 'Rząd ma większość także bez naszych głosów, więc będzie rządził dalej.'],
+    constructive: ['Without our votes the cabinet has no majority, but after the reform of the constructive vote of no confidence it governs on until the Sejm elects a successor.',
+      'Bez naszych głosów rząd nie ma większości, ale po reformie konstruktywnego wotum nieufności rządzi dalej, dopóki Sejm nie wybierze następcy.'],
+    kept: ['Without our votes the cabinet has no majority, but the President keeps it in office.', 'Bez naszych głosów rząd nie ma większości, ale prezydent utrzyma go u władzy.'],
+    falls: ['Without our votes the cabinet has no majority, so it will fall.', 'Bez naszych głosów rząd nie ma większości, więc upadnie.'],
+    none: ['', ''],
+  });
+  function withdrawOutcomeText(Q) {
+    const text = WITHDRAW_OUTCOME_TEXT[withdrawOutcomeKind(Q)];
+    return L(text[0], text[1]);
+  }
+
   function withdrawSupport(Q, mode) {
     const status = supportOptionStatus(Q, 'withdraw', mode);
     if (!status.available) throw new Error('withdrawSupport: ' + status.reason);
@@ -5409,6 +5445,8 @@
     supportDemand: supportDemand,
     answerThreat: answerThreat,
     withdrawSupport: withdrawSupport,
+    withdrawOutcomeKind: withdrawOutcomeKind,
+    withdrawOutcomeText: withdrawOutcomeText,
     maintainSupport: maintainSupport,
     extensionStatus: extensionStatus,
     requestExtension: requestExtension,

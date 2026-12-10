@@ -1935,13 +1935,15 @@
   }
 
   // ---- Z — 1.61 (the user's decision of 5 XII 2026): the card „List otwarty KPP” -----------------------------------------------------------
+  // Z — 1.75 (decision 3A of 10 XII 2026, „raz na rozdział wystarczy”): only the letter of April 1923 comes; the letter of April 1926 stays
+  // in the sources (PL-KPP-LETTERS-1.61) but no longer makes a card.
   // Twice in chapter I the communists send PPS an open letter with an offer of joint action: on 12 April 1923 the Central Committee of the
   // communist party (KPRP until 1925; the game calls it KPP throughout) proposed to the CKW of PPS a joint May Day, which PPS rejected; in
   // April 1926 the Central Committee of the KPP wrote „Do robotników PPS…” to the workers of PPS, the other workers' parties and the trade
   // unions (HISTORICAL_SOURCES.md, PL-KPP-LETTERS-1.61). PPS accepts the joint action, agrees only to an action without communist slogans,
   // or refuses, as it did in 1923. The effects go only through the relation with the KPP, the currents, the acceptance of the cooperation
   // inside PPS, radicalism and the mobilisation of the right; the numbers are game values (P). In chapter II the card May Day plays this role.
-  const KPP_LETTERS = Object.freeze([Object.freeze({id: 'letter_1923', at: T(1923, 4)}), Object.freeze({id: 'letter_1926', at: T(1926, 4)})]);
+  const KPP_LETTERS = Object.freeze([Object.freeze({id: 'letter_1923', at: T(1923, 4)})]);
   const KPP_LETTER_EFFECTS = Object.freeze({
     joint: Object.freeze({kpp: 6, factions: [{faction: 'lewica', dissent: -4}, {faction: 'centrum', dissent: 4}, {faction: 'pilsudczycy', dissent: 3}],
       acceptance: 5, radicalism: 2, right: 5}),
@@ -1956,7 +1958,7 @@
     const done = S.actors.communist_cooperation.letters || {};
     return KPP_LETTERS.find(letter => letter.at === Q.time && !done[letter.id]) || null;
   }
-  // Due in April 1923 and in April 1926; the queue keys each letter apart (S.politics.due), so both can come in one game.
+  // Due in April 1923 (since 1.75 only then); the queue keys each letter by its id (S.politics.due).
   function kppLetterDue(Q) {
     const letter = kppLetterCurrent(Q);
     if (!letter) return false;

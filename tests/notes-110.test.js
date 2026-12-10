@@ -43,7 +43,9 @@ test('Wojsko 1.10 (decision 4A): the mood of the army in a word on the Overview,
     assert.match(content(engine), /Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm, a na spotkaniu w Sulejówku w ich imieniu ofiarowano Marszałkowi „pewne, w zwycięstwach zaprawione szable”\. Głównym zapalnikiem sporu jest odsunięcie Piłsudskiego od przewodzenia wojsku\./);
     assert.doesNotMatch(content(engine), /Orlicz-Dreszer|popycha ich/);
     assert.doesNotMatch(content(engine), /marsz\w* na Warszaw/);
-    assert.match(content(engine), /Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego\. Gdyby doszło do zamachu, w walkach liczyłyby się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna\./);
+    // Z — 1.75 (the user's note of 10 XII 2026): without the sentence on who would count in the fighting.
+    assert.match(content(engine), /Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego\./);
+    assert.doesNotMatch(content(engine), /Gdyby doszło do zamachu/);
     // Z — 1.24 (decision 8A): a decision with three answers; outside the cabinet the high post cannot be offered.
     const ids = (engine.getCurrentChoices() || []).map(c => c.id);
     // Z — 1.68 (decision 2A): „Stoimy z Marszałkiem” is the fourth answer.

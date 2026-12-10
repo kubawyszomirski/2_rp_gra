@@ -519,7 +519,9 @@ test('Groźba odrzucona and Groźba po cofnięciu: carry out or back down; a bac
   assert.equal(R.S.actors.pps.credibility, 50, 'carrying out costs no reputation');
   assert.ok(!R.S.cabinet.partner_ids.includes('pps'));
   assert.equal(R.S.cabinet.pps_mode, 'opposition');
-  assert.equal(R.S.cabinet.dismissal_motion.status, 'open', 'PPS decides on the motion in the same sequence');
+  // Z — 1.75 (the user's note of 10 XII 2026): no motion after our own withdrawal; without a majority the cabinet falls at once.
+  assert.deepEqual([result.fell, result.outcome, R.S.cabinet.status], [true, 'falls', 'caretaker']);
+  assert.ok(!R.S.cabinet.dismissal_motion || R.S.cabinet.dismissal_motion.status !== 'open', 'no motion is left open');
   // A new cabinet starts without the discount.
   assert.equal(make().S.cabinet.pps_threat_discounted, false);
 });
@@ -612,22 +614,31 @@ test('an accepted list is counted as one list at the election; without an agreem
   void partySeats;
 });
 
-test('C5–C7: a dismissal needs no successor now; after the constructive-vote reform, no successor blocks it', () => {
+// Z — 1.75 (the user's note of 10 XII 2026): PPS leaving opens no motion; a cabinet without a majority falls, unless the constructive vote
+// keeps it; a motion of another club still needs a successor after the reform.
+test('C5–C7 i 1.75: PPS leaving a cabinet without a majority brings it down at once, but not after the constructive-vote reform, which also blocks a motion without a successor', () => {
   const Q = cabinet(LEFT, { configuration_id: 'left_minority', pps_mode: 'member' });
   assert.equal(Q.S.cabinet.pm, 'nowak', 'a non-party premier: PPS leaving is no resignation');
+  assert.equal(gov.withdrawOutcomeKind(Q), 'falls');
   const left = gov.withdrawSupport(Q, 'ordinary');
-  assert.equal(left.fell, false);
-  assert.equal(gov.dismissalSupportStatus(Q).available, true);
-  Q.S.parliament.constructive_vonc = true; // fixture: the reform of 7.6 (stage 4)
-  assert.equal(gov.constructiveVoteRequired(Q.S), true);
-  assert.match(gov.dismissalSupportStatus(Q).reason, /agreed successor with 223 votes/);
-  assert.throws(() => gov.decideDismissal(Q, 'support'), /successor/);
-  Q.S.cabinet.dismissal_motion.successor = { candidate_id: 'daszynski', votes: 223 };
-  assert.equal(gov.dismissalSupportStatus(Q).available, true);
-  const ballot = gov.decideDismissal(Q, 'support');
+  assert.deepEqual([left.fell, left.outcome, Q.S.cabinet.status, Q.S.cabinet.fall_reason], [true, 'falls', 'caretaker', 'lost_majority']);
+  assert.ok(!Q.S.cabinet.dismissal_motion || Q.S.cabinet.dismissal_motion.status !== 'open');
+  const R = cabinet(LEFT, { configuration_id: 'left_minority', pps_mode: 'member' });
+  R.S.parliament.constructive_vonc = true; // fixture: the reform of 7.6 (stage 4)
+  assert.equal(gov.constructiveVoteRequired(R.S), true);
+  assert.equal(gov.withdrawOutcomeKind(R), 'constructive');
+  const kept = gov.withdrawSupport(R, 'ordinary');
+  assert.deepEqual([kept.fell, kept.outcome, R.S.cabinet.status], [false, 'constructive', 'active']);
+  // A motion of another club (fixture: as after the withdrawal of a partner) needs an agreed successor.
+  R.S.cabinet.dismissal_motion = { id: 'motion-fixture', opened_at: R.time, after_withdrawal_of: 'other', status: 'open', pps_vote: null, ballot_id: null, successor: null };
+  assert.match(gov.dismissalSupportStatus(R).reason, /agreed successor with 223 votes/);
+  assert.throws(() => gov.decideDismissal(R, 'support'), /successor/);
+  R.S.cabinet.dismissal_motion.successor = { candidate_id: 'daszynski', votes: 223 };
+  assert.equal(gov.dismissalSupportStatus(R).available, true);
+  const ballot = gov.decideDismissal(R, 'support');
   assert.equal(ballot.rule, 'cabinet_dismissal');
   assert.equal(ballot.club_votes.psl_wyzwolenie.vote, 'no', 'the remaining partner is bound');
-  assert.equal(Q.S.cabinet.dismissal_motion.status, ballot.result === 'passed' ? 'passed' : 'failed');
+  assert.equal(R.S.cabinet.dismissal_motion.status, ballot.result === 'passed' ? 'passed' : 'failed');
 });
 
 test('Legalny kalendarz bez C8: a fall when the election is already set keeps its date; the premier resigns with his party', () => {

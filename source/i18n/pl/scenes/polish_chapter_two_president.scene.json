@@ -9,13 +9,18 @@
   "subtitle: Cost: 0 resources. A gesture towards the Marshal: our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−2).": "subtitle: Koszt: 0 jednostek środków. Gest wobec Marszałka: nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−2).",
   "title: Put forward a candidate of our own": "title: Zgłoś własnego kandydata",
   "subtitle: Cost: 0 resources. We put forward Zygmunt Marek, who will get the votes of the left; the Centre is pleased (−1), and our relations with Piłsudski worsen a little (−1).": "subtitle: Koszt: 0 jednostek środków. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; Centrum jest zadowolone (−1), a nasze stosunki z Piłsudskim trochę się psują (−1).",
-  "= The last vote": "= Ostatnie głosowanie",
+  "= The result of the election": "= Wynik wyborów",
   "[+ pl_c2_p_result +]": "[+ pl_c2_p_result +]",
   "title: Vote for Ignacy Mościcki": "title: Głosuj na Ignacego Mościckiego",
   "subtitle: Cost: 0 resources. The candidate of Piłsudski, who has the best chance; our relations with Piłsudski improve (+2).": "subtitle: Koszt: 0 jednostek środków. Kandydat Piłsudskiego, który ma największe szanse; nasze stosunki z Piłsudskim się poprawiają (+2).",
   "title: Vote for Adolf Bniński": "title: Głosuj na Adolfa Bnińskiego",
   "subtitle: Cost: 0 resources. The candidate of the right, who may still lose; our relations with Piłsudski worsen (−6) and the Piłsudczycy are displeased (+6).": "subtitle: Koszt: 0 jednostek środków. Kandydat prawicy, który ma mniejsze szanse; nasze stosunki z Piłsudskim się psują (−6), a piłsudczycy są niezadowoleni (+6).",
   "= The new President": "= Nowy prezydent",
-  "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
+  "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej.",
+  "[+ pl_c2_p_first +]": "[+ pl_c2_p_first +]",
+  "- @second: Continue.": "- @second: Dalej.",
+  "title: The New Election of the President": "title: Nowy wybór prezydenta",
+  "= The new election of the President": "= Nowy wybór prezydenta",
+  "The National Assembly meets for a new election. Piłsudski has named Ignacy Mościcki, a professor of chemistry, and the right again puts forward Adolf Bniński.": "Zgromadzenie Narodowe zebrało się do nowych wyborów. Piłsudski wskazał w nich profesora chemii Ignacego Mościckiego, a prawica znów wystawiła Adolfa Bnińskiego."
  }
 }

@@ -12,7 +12,7 @@
   "subtitle: Cost: 2 resources. The cuts wait[+ pl_cuts_treasury +], and the cabinet comes back to them in a quarter.": "subtitle: Koszt: 2 jednostki środków. Cięcia czekają[+ pl_cuts_treasury +], a rząd wróci do nich za kwartał.",
   "unavailable-subtitle: [+ pl_cuts_fight_why +]": "unavailable-subtitle: [+ pl_cuts_fight_why +]",
   "title: We leave the cabinet": "title: Wychodzimy z rządu",
-  "subtitle: Cost: 0 resources. The Left of PPS calms down; the cabinet governs without us unless the Sejm dismisses it.": "subtitle: Koszt: 0 jednostek środków. Lewica PPS się uspokaja; rząd rządzi bez nas, chyba że Sejm go odwoła.",
+  "subtitle: Cost: 0 resources. The Left of PPS calms down. [+ pl_sup_withdraw_outcome +]": "subtitle: Koszt: 0 jednostek środków. Lewica PPS się uspokaja. [+ pl_sup_withdraw_outcome +]",
   "[+ pl_cuts_result +]": "[+ pl_cuts_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

@@ -17,6 +17,7 @@ Q.pl_resp_competing = open && open.competing ? 1 : 0;
 Q.pl_resp_no_need = open && PolishGovernment.majorityWithoutPPS(Q.S) ? 1 : 0;
 Q.pl_sup_member = PolishGovernment.ppsStance(Q.S) === 'member' ? 1 : 0;
 Q.pl_sup_withdraw_reason = PolishGovernment.supportOptionStatus(Q, 'withdraw', 'response').reason;
+Q.pl_sup_withdraw_outcome = PolishGovernment.withdrawOutcomeText(Q);
 Q.pl_sup_demand_reason = PolishGovernment.supportOptionStatus(Q, 'bargain', 'response').reason;
 Q.pl_sup_extension_reason = PolishGovernment.supportOptionStatus(Q, 'extension', 'response').reason;
 Q.pl_sup_motion_reason = PolishGovernment.dismissalSupportStatus(Q).reason;

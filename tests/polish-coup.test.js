@@ -168,8 +168,10 @@ test('Zamach: identical forces with different last commitments of PPS — the ou
   assert.deepEqual([none.S.coup.outcome, militia.S.coup.outcome], ['pils_victory', 'constitutional_compromise'], 'the Milicja tips the balance');
   assert.deepEqual([none.A.organisations.militia, militia.A.organisations.militia.executing > 0], [null, true]);
   assert.deepEqual([none.S.coup.pps_contribution, militia.S.coup.pps_contribution], ['none', 'decisive']);
-  assert.match(JSON.stringify(militia.engine.ui.paragraphs), /The Milicja of PPS fought on the side of the government\. .*tipped the balance/);
-  assert.doesNotMatch(JSON.stringify(militia.engine.ui.paragraphs), /\bF\b|round|draw/i, 'no numbers of forces, rounds or draws on the page');
+  // Z — 1.75 (the user's text of 10 XII 2026): the fighting and its victims, the outcome, then one sentence on our organisations.
+  assert.match(JSON.stringify(militia.engine.ui.paragraphs), /The demonstration of the followers of Piłsudski ended in several days of fighting in and around Warsaw and hundreds of victims, soldiers and civilians alike\. In the end the two sides reached a settlement: .* It was our organisations that tipped the balance in favour of the government\./);
+  assert.match(JSON.stringify(none.engine.ui.paragraphs), /The units loyal to the Marshal won, and the government and the President resigned\. PPS backed the government only in words, without the railway workers and the Milicja\./);
+  assert.doesNotMatch(JSON.stringify(militia.engine.ui.paragraphs), /\bF\b|\brounds?\b|\bdraws?\b/i, 'no numbers of forces, rounds or draws on the page (1.75: „around Warsaw” is no round)');
   for (const r of [none, militia]) {
     assert.deepEqual([r.S.chapter.status, r.S.chapter.reason], ['ended', 'coup'], 'the chapter ends after the coup');
     assert.ok(!Object.values(r.S.coup).some(v => v === undefined));
@@ -205,7 +207,9 @@ test('Brak zwycięzcy (Z — 1.35: long fighting): a close fight at democracy 30
   const res = S.coup.attempt.resolution;
   assert.ok(res.ratio < 1.15 && res.ratio > 1 / 1.15, 'a close fight: ' + res.ratio);
   assert.deepEqual([S.coup.outcome, res.long, S.coup.round, S.coup.phase, S.coup.effects_complete], ['pils_victory', true, 6, 'resolved', true]);
-  assert.match(JSON.stringify(engine.ui.paragraphs), /after weeks of fighting the rebels took the capital/);
+  // Z — 1.75: weeks of fighting and over a thousand victims, then the outcome.
+  assert.match(JSON.stringify(engine.ui.paragraphs), /ended in weeks of fighting in and around Warsaw and over a thousand victims, soldiers and civilians alike\. No settlement could be made: in the end the units loyal to the Marshal won/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /PPS backed neither side\./);
   assert.deepEqual([S.chapter.status, S.chapter.reason, S.chapter.trigger_id], ['ended', 'coup', S.coup.attempt_id]);
   const report = S.chapter.report;
   // Z — 1.47: the coup closes chapter I again; the balance is written after the outcome, with its losses.

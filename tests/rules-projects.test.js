@@ -331,7 +331,9 @@ test('D2: a limited variant needs a concrete club ready for it; withdrawal only 
   assert.equal(inCabinet.S.chapter.unemployment_bill.status, 'pending');
   gov.leaveCabinet(inCabinet, 'pps', 'fixture');
   gov.writeGovernmentMirrors(inCabinet);
-  assert.equal(proj.billD2Available(inCabinet), inCabinet.S.cabinet.status === 'active', 'back after PPS leaves, without a new D1');
+  // Z — 1.75: without PPS the minority cabinet has no majority and falls at once; the D2 decision is back all the same.
+  assert.equal(inCabinet.S.cabinet.status, 'caretaker');
+  assert.equal(proj.billD2Available(inCabinet), true, 'back after PPS leaves, without a new D1');
   const declined = world({ seats: LEFT, time: 13 });
   declined.sejm_first_election_completed = 1;
   proj.billD1Choose(declined, 'decline');
@@ -340,6 +342,17 @@ test('D2: a limited variant needs a concrete club ready for it; withdrawal only 
 });
 
 // ---- The budget package and the Budget card (17.10; decision 5 of stage 4) ----
+
+// Z — 1.75: PPS leaving a cabinet without a majority brings it down at once (PolishGovernment.leaveCabinet); the fixtures that need PPS
+// outside a cabinet that governs on put it there directly.
+function ppsOutside(Q) {
+  const c = Q.S.cabinet;
+  c.partner_ids = c.partner_ids.filter(id => id !== 'pps');
+  c.supporter_ids = c.supporter_ids.filter(id => id !== 'pps');
+  for (const key of Object.keys(c.portfolios)) if (c.portfolios[key] === 'pps') c.portfolios[key] = 'expert';
+  c.pps_mode = 'opposition';
+  gov.writeGovernmentMirrors(Q);
+}
 
 function packageFor(Q, instruments) {
   return proj.newPackage(Q, { instruments, necessary: true, reason: 'deficit' });
@@ -357,7 +370,7 @@ test('Budżet: a coalition member and the guarantor of an expert may answer the 
   assert.equal(gov.ppsStance(guarantor.S), 'supporter');
   assert.equal(proj.budgetCardAvailable(guarantor), true, 'the actual guarantor of the expert cabinet');
   const opposition = world({ seats: LEFT, time: 2 });
-  gov.leaveCabinet(opposition, 'pps', 'fixture');
+  ppsOutside(opposition);
   packageFor(opposition, ['broad']);
   assert.equal(proj.budgetCardAvailable(opposition), false, 'no card after the support ended');
   const vote = proj.voteDuePackage(opposition, 3);
@@ -492,7 +505,7 @@ test('Efekt projektu: a law, a lawful executor, no PPS minister, budget −3: ex
   proj.processProjects(Q, 5, b);
   assert.deepEqual([works.last_coverage, protection.last_coverage], [0.5, 0.5]);
   assert.ok(!Object.values(Q.S.cabinet.portfolios).includes('pps'), 'no PPS minister is needed (8.5)');
-  gov.leaveCabinet(Q, 'pps', 'fixture');
+  ppsOutside(Q);
   proj.processProjects(Q, 6, econ.budgetAt(Q.S, 6));
   assert.equal(works.last_coverage, 0.5, 'the exit of PPS changes nothing by itself');
   Q.S.cabinet.status = 'caretaker';

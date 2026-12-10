@@ -39,10 +39,14 @@ function chapterTwoPathS(engine, president, speaker) {
     assert.equal(engine.state.sceneId, 'polish_chapter_two_bilans');
     const text = page(engine);
     assert.match(text, /Bilans przewrotu/);
-    assert.match(text, /na moście Poniatowskiego nie przyniosła porozumienia/);
-    assert.match(text, new RegExp('prezydent ' + president + ' ustąpili, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker));
-    assert.match(text, /Zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc\./);
-    assert.match(text, /PPS nie poparła żadnej strony\./);
+    // Z — 1.75 (decision 5A of 10 XII 2026): what changed, without the march, the bridge, the names of the premier and the President and
+    // the characteristics; days of fighting.
+    assert.doesNotMatch(text, /moście Poniatowskiego|ruszyły na Warszawę|wzmocnił w partii/);
+    assert.ok(president);
+    assert.doesNotMatch(text, /Stanisław Wojciechowski|Wincenty Witos/, 'the outgoing premier and President are not named');
+    assert.match(text, new RegExp('zakończył się zwycięstwem Piłsudskiego: premier i prezydent podali się do dymisji, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker + '\\.'));
+    assert.match(text, /W kilkudniowych walkach zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc\./);
+    assert.match(text, /PPS nie poparła żadnej ze stron\./);
     assert.doesNotMatch(text, /\d+ (osób|ofiar|rannych|zabitych)/, 'the balance is in words (P5B)');
     assert.deepEqual([S.chapter_two.number, S.chapter_two.path, S.chapter_two.variant, S.chapter_two.seeds], [2, 'S', 'pils_victory', []],
       'neutrality builds nothing');
@@ -63,6 +67,7 @@ function chapterTwoPathS(engine, president, speaker) {
     dendry.choose(engine, 'polish_chapter_two');
     assert.equal(engine.state.sceneId, 'polish_chapter_two_president');
     dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
+    dendry.choose(engine, 'polish_chapter_two_president.second');
     dendry.choose(engine, 'polish_chapter_two_president.sanacja');
     dendry.choose(engine, 'polish_chapter_two');
     assert.equal(engine.state.sceneId, 'main');
@@ -101,9 +106,11 @@ test('Rozdział II 1.49, ścieżka L: after a victory of the legal government Pi
   const seeds = Object.assign({}, S.actors.pps.profile.seeds);
   engine.goToScene('polish_chapter_two');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_bilans');
-  assert.match(page(engine), /the legal government kept power\. Józef Piłsudski is under house arrest in Sulejówek/);
-  assert.match(page(engine), /PPS defended the legal government, called the railway workers out on strike and sent its Milicja into the fighting\./);
-  assert.match(page(engine), /The fighting strengthened militarism, unionism and reformism in the party\./);
+  // Z — 1.75 (decision 5A): the course in one sentence, the losses of the Milicja with the toll, our part without the characteristics.
+  assert.match(page(engine), /failed: the legal government kept power, Józef Piłsudski is under house arrest in Sulejówek/);
+  assert.match(page(engine), /nearly a thousand were wounded; the Milicja of PPS lost (a few|dozens of|over a hundred) people\./);
+  assert.match(page(engine), /PPS defended the legal government, but its organisations were too weak to decide the outcome\./);
+  assert.doesNotMatch(page(engine), /The fighting strengthened/);
   // Z — 1.54 (the user's answer to 2 of 3 XII 2026): PPS was not in the attacked cabinet, so the President appoints the crisis cabinet of Skrzyński.
   assert.notEqual(S.cabinet.id, cabinet);
   assert.deepEqual([S.chapter_two.path, S.chapter_two.pilsudski, S.cabinet.pm_name, S.cabinet.crisis, S.cabinet.pps_mode, S.coup.pressure],
@@ -120,7 +127,7 @@ test('Rozdział II 1.49, ścieżka C: a compromise keeps the cabinet; without a 
   const cabinet = CQ.S.cabinet.id;
   compromise.engine.goToScene('polish_chapter_two');
   assert.equal(compromise.engine.state.sceneId, 'polish_chapter_two_bilans');
-  assert.match(page(compromise.engine), /brought the sides to a settlement: /);
+  assert.match(page(compromise.engine), /ended in a settlement brought about by the Marshal of the Sejm, /);
   assert.deepEqual([CQ.S.chapter_two.path, CQ.S.chapter_two.variant, CQ.S.cabinet.id], ['C', 'compromise', cabinet]);
 
   const run = quiet(() => strategies.runCampaign('N_C', 1922));

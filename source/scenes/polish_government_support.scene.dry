@@ -19,6 +19,7 @@ Q.pl_sup_motion_reason = PolishGovernment.dismissalSupportStatus(Q).reason;
 Q.pl_sup_reason = PolishGovernment.supportReason(Q);
 Q.pl_sup_member = PolishGovernment.ppsStance(Q.S) === 'member' ? 1 : 0;
 Q.pl_sup_withdraw_reason = PolishGovernment.supportOptionStatus(Q, 'withdraw', 'ordinary').reason;
+Q.pl_sup_withdraw_outcome = PolishGovernment.withdrawOutcomeText(Q);
 Q.pl_sup_demand_reason = PolishGovernment.supportOptionStatus(Q, 'bargain', 'ordinary').reason;
 Q.pl_sup_military_reason = PolishGovernment.supportOptionStatus(Q, 'bargain', 'ordinary', 'military_compromise').reason;
 // Z — 1.33 (reformism): the next reform PPS can demand while it tolerates the cabinet.
@@ -72,14 +73,15 @@ go-to: vote_result
 @withdraw
 view-if: {! return !Q.pl_sup_outsider !}
 title: [? if pl_sup_member : Leave the cabinet with our ministers ?][? if not pl_sup_member : End our support of the cabinet ?]
-subtitle: Cost: 0 resources. [? if pl_sup_member : Our ministers resign and our coalition agreements end. ?][? if not pl_sup_member : Our agreements with the cabinet end at once. ?] Right after, we decide whether to support a motion to dismiss the cabinet.
+subtitle: Cost: 0 resources. [? if pl_sup_member : Our ministers resign and our coalition agreements end. ?][? if not pl_sup_member : Our agreements with the cabinet end at once. ?] [+ pl_sup_withdraw_outcome +]
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'withdraw', Q.pl_sup_mode).available !}
 unavailable-subtitle: [+ pl_sup_withdraw_reason +]
 on-arrival: {!
 var left = PolishGovernment.withdrawSupport(Q, Q.pl_sup_mode);
 Q.pl_sup_fell = left.fell ? 1 : 0;
+Q.pl_sup_left = left.outcome;
 !}
-go-to: motion if not pl_sup_fell; fallen if pl_sup_fell
+go-to: governs if not pl_sup_fell; fallen if pl_sup_fell
 
 @bargain
 view-if: {! return !Q.pl_sup_outsider !}
@@ -202,12 +204,13 @@ A threat must be real. We decide now, without spending another month.
 
 @carry_out
 title: [? if pl_sup_member : Carry out the threat: leave the cabinet ?][? if not pl_sup_member : Carry out the threat: end our support ?]
-subtitle: Cost: 0 resources. [? if pl_sup_member : The ordinary effects of leaving the cabinet, ?][? if not pl_sup_member : The ordinary effects of ending our support, ?] including the decision on a motion to dismiss the cabinet.
+subtitle: Cost: 0 resources. [? if pl_sup_member : The ordinary effects of leaving the cabinet. ?][? if not pl_sup_member : The ordinary effects of ending our support. ?] [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 var result = PolishGovernment.answerThreat(Q, 'carry_out');
 Q.pl_sup_fell = result.fell ? 1 : 0;
+Q.pl_sup_left = result.outcome;
 !}
-go-to: motion if not pl_sup_fell; fallen if pl_sup_fell
+go-to: governs if not pl_sup_fell; fallen if pl_sup_fell
 
 @back_down
 title: Back down
@@ -269,37 +272,19 @@ new-page: true
 
 - @root: Continue.
 
-@motion
+@governs
 new-page: true
 call: polish_opening_state
 on-arrival: {!
-Q.pl_sup_motion_reason = PolishGovernment.dismissalSupportStatus(Q).reason;
+// Z — 1.75 (the user's note of 10 XII 2026): after our own withdrawal there is no motion to dismiss the cabinet; the page says whether
+// the cabinet governs on (PolishGovernment.withdrawOutcomeKind).
 !}
 
 = [? if pl_sup_member : We have left the cabinet ?][? if not pl_sup_member : Our support has ended ?]
 
-[+ pl_cabinet_support_display +]. Without us the cabinet governs as a minority unless the Sejm dismisses it. A motion to dismiss the cabinet is now possible; the votes of the clubs decide it.
+[? if pl_sup_left = "majority" : The cabinet has a majority without our votes too and governs on. ?][? if pl_sup_left = "constructive" : The cabinet has no majority without our votes, but after the reform of the constructive vote of no confidence the Sejm can dismiss it only by electing a successor, so it governs on. ?][? if pl_sup_left = "kept" : The cabinet has no majority without our votes, but the President keeps it in office. ?]
 
-- @own_motion_support
-- @own_motion_refuse
-
-@own_motion_support
-title: Support the motion to dismiss the cabinet
-subtitle: Cost: 0 resources. The motion passes if more MPs vote for it than against, with at least 148 present.
-choose-if: {! return PolishGovernment.dismissalSupportStatus(Q).available !}
-unavailable-subtitle: [+ pl_sup_motion_reason +]
-on-arrival: {!
-PolishGovernment.decideDismissal(Q, 'support');
-!}
-go-to: vote_result
-
-@own_motion_refuse
-title: Do not take part in bringing the cabinet down
-subtitle: Cost: 0 resources. PPS abstains; the motion is still voted on.
-on-arrival: {!
-PolishGovernment.decideDismissal(Q, 'refuse');
-!}
-go-to: vote_result
+- @root: Continue.
 
 @vote_result
 new-page: true
@@ -321,6 +306,6 @@ call: polish_opening_state
 
 = The cabinet resigns
 
-The prime minister's own party has left the cabinet, so the cabinet resigns. It stays as caretaker until the head of state appoints a new one; the formation of a new cabinet follows. No election is called.
+[? if pl_sup_left = "own_premier" : The prime minister's own party has left the cabinet, so the cabinet resigns. It stays as caretaker until the head of state appoints a new one; the formation of a new cabinet follows. No election is called. ?][? if pl_sup_left != "own_premier" : Without our votes the cabinet has lost its majority in the Sejm and resigns. It stays as caretaker until the President appoints a new one; the formation of a new cabinet follows. No election is called. ?]
 
 - @root: Continue.

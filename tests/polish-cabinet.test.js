@@ -484,7 +484,8 @@ test('Ostrzeżenie w koalicji (Z — Koalicja): a partner’s warning to a membe
   assert.match(PolishGovernment.coalitionTensionText(Q), /Tension in the coalition: [^.]*The National Workers’ Party 46/);
 });
 
-test('Zerwij koalicję (Z — Koalicja): PPS leaves from the coalition card; the faction that dislikes concessions is glad; the motion and the vote follow', () => {
+// Z — 1.75 (the user's note of 10 XII 2026): after our own withdrawal there is no motion; without a majority the cabinet falls at once.
+test('Zerwij koalicję (Z — Koalicja, 1.75): PPS leaves from the coalition card; the faction that dislikes concessions is glad; the cabinet without a majority falls', () => {
   const engine = dendry.startJanuaryGame();
   const Q = centreLeft(engine);
   agreementOf(Q, 'npr').tension = 30; // a partner feels tension, so the card comes
@@ -494,21 +495,18 @@ test('Zerwij koalicję (Z — Koalicja): PPS leaves from the coalition card; the
   assert.deepEqual(ids(engine).sort(), ['easy_discard', 'polish_coalition_affairs.break', 'polish_coalition_affairs.concession',
     'polish_coalition_affairs.talks'], 'no demands with a threat on the coalition card');
   assert.match(JSON.stringify(choice(engine, 'polish_coalition_affairs.break').title), /Break the coalition/);
+  assert.match(JSON.stringify(choice(engine, 'polish_coalition_affairs.break').subtitle), /Without our votes the cabinet has no majority, so it will fall\./);
+  const ballots = Q.S.ballots.length;
   choose(engine, 'polish_coalition_affairs.break');
-  assert.equal(engine.state.sceneId, 'polish_government_support.motion');
-  assert.match(content(engine), /We have left the cabinet/);
+  assert.equal(engine.state.sceneId, 'polish_government_support.fallen');
+  assert.match(content(engine), /Without our votes the cabinet has lost its majority in the Sejm and resigns\./);
   assert.equal(Q.S.cabinet.pps_mode, 'opposition');
   assert.ok(!Q.S.cabinet.partner_ids.includes('pps'));
   assert.equal(Q.S.cabinet.portfolios.economic, 'expert', 'PPS ministries pass to non-party experts');
   assert.equal(Q.S.actors.pps.factions.lewica.dissent, Math.max(0, left - 10), 'the Left of PPS is glad (a centre-left coalition)');
-  choose(engine, 'polish_government_support.own_motion_support');
-  assert.equal(engine.state.sceneId, 'polish_government_support.vote_result');
-  const ballot = Q.S.ballots.at(-1);
-  assert.equal(ballot.club_votes.pps.vote, 'yes');
-  assert.equal(ballot.club_votes.psl_piast.vote, 'no', 'bound partners vote against');
-  assert.equal(ballot.result, ballot.yes > ballot.no ? 'passed' : 'failed', 'the real votes decide');
-  assert.equal(Q.S.cabinet.status, ballot.result === 'passed' ? 'caretaker' : 'active');
-  assert.match(content(engine), /Motion to dismiss the cabinet: \d+ for/);
+  assert.equal(Q.S.ballots.length, ballots, 'no vote on a motion');
+  assert.equal(Q.S.cabinet.status, 'caretaker');
+  assert.equal(Q.S.cabinet.fall_reason, 'lost_majority');
   choose(engine, 'root');
   assert.equal(Q.time, 2, 'the whole sequence spent one month');
 });
@@ -519,13 +517,11 @@ test('C7, C8 and the legal calendar: toppling the opening cabinet opens a new fo
   const next = clone(Q.S.parliament.next_election);
   playFromHand(engine, 'polish_government_support');
   assert.match(content(engine), /PPS position: ","External toleration of Ponikowski/);
+  // Z — 1.75: nobody else is bound to Ponikowski, so without PPS he has no majority and falls at once, without a motion.
   choose(engine, 'polish_government_support.withdraw');
-  assert.equal(engine.state.sceneId, 'polish_government_support.motion');
+  assert.equal(engine.state.sceneId, 'polish_government_support.fallen');
   assert.equal(Q.S.agreements.opening_toleration.status, 'withdrawn');
-  assert.match(content(engine), /0 MPs declared for the cabinet \(minority\)/, 'the recount is shown (9.4)');
-  choose(engine, 'polish_government_support.own_motion_support');
-  const ballot = Q.S.ballots.at(-1);
-  assert.deepEqual([ballot.yes, ballot.no, ballot.result], [35, 0, 'passed'], 'nobody else is bound to Ponikowski');
+  assert.equal(Q.S.cabinet.support_seats, 0, 'the recount (9.4)');
   assert.equal(Q.S.cabinet.status, 'caretaker');
   assert.equal(Q.S.cabinet_crisis.reason, 'cabinet_fall');
   choose(engine, 'root');

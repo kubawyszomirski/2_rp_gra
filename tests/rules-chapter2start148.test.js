@@ -62,8 +62,12 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
     // Z — 1.50: the election of the President, then the game of chapter II.
     dendry.choose(engine, 'polish_chapter_two');
     assert.match(page(), /Wybór prezydenta.*PPS może zgłosić samego Piłsudskiego albo własnego kandydata\./);
+    // Z — 1.75 (the user's note of 10 XII 2026): two separate elections, the first with its own result page.
     dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
-    assert.match(page(), /Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski odmówił.*W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu/);
+    assert.match(page(), /Wynik wyborów.*Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski nie przyjął urzędu\. Następnego dnia Zgromadzenie zbierze się do nowych wyborów\./);
+    assert.doesNotMatch(page(), /ostatnim głosowaniu|Mościck/);
+    dendry.choose(engine, 'polish_chapter_two_president.second');
+    assert.match(page(), /Nowy wybór prezydenta.*Zgromadzenie Narodowe zebrało się do nowych wyborów\. Piłsudski wskazał w nich profesora chemii Ignacego Mościckiego, a prawica znów wystawiła Adolfa Bnińskiego\./);
     dendry.choose(engine, 'polish_chapter_two_president.sanacja');
     assert.match(page(), /Prezydentem został (Ignacy Mościcki, także głosami PPS|Adolf Bniński)/);
     dendry.choose(engine, 'polish_chapter_two');

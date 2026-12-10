@@ -1004,58 +1004,45 @@
     return 'play';
   }
 
-  const PROFILE_WORDS = Object.freeze({militarism: ['militarism', 'militaryzm'], unionism: ['unionism', 'uzwiązkowienie'],
-    radicalism: ['radicalism', 'radykalizm'], reformism: ['reformism', 'reformizm']});
-
   // P5B: the balance of the coup in words — the course and its outcome, the toll, the part of PPS and what it built in the party.
+  // Z — 1.75 (decision 5A of 10 XII 2026): three short paragraphs on what changed, without the march on Warsaw and the talk on the bridge
+  // (the page of the outcome tells them), without the sentence on the characteristics, and with days of fighting rather than two days.
   function chapterTwoBilansView(Q) {
-    const S = Q.S, record = chapterTwoEnter(Q), C = S.coup, A = C.attempt || {}, use = coupUse(S);
-    const when = rules.monthYear(A.declared_at === undefined ? Q.time : A.declared_at, 'loc');
-    const fight = use.long ? L('weeks of fighting', 'kilku tygodniach walk') : L('two days of fighting', 'dwóch dniach walk');
+    const S = Q.S, record = chapterTwoEnter(Q), C = S.coup, A = C.attempt || {}, res = A.resolution || {}, use = coupUse(S);
+    const when = rules.monthYear(A.declared_at === undefined ? Q.time : A.declared_at, 'gen');
     const speaker = S.parliament.speaker ? S.parliament.speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu');
     // Z — 1.56: the second coup of the path C was a coup in the Sejm.
     const second = !!record.switch && record.switch.via === 'coup';
-    const opening = second ? L('In ' + when + ' soldiers loyal to Józef Piłsudski entered the Sejm and broke up its sitting, and their officers arrested deputies of the right.',
-      'W ' + when + ' żołnierze wierni Józefowi Piłsudskiemu weszli do Sejmu i przerwali jego obrady, a ich oficerowie aresztowali posłów prawicy.') :
-      L('In ' + when + ' units loyal to Józef Piłsudski marched on Warsaw, and his talk with the President on the Poniatowski Bridge brought no agreement.',
-        'W ' + when + ' oddziały wierne Józefowi Piłsudskiemu ruszyły na Warszawę, a jego rozmowa z prezydentem na moście Poniatowskiego nie przyniosła porozumienia.');
-    let outcome;
+    const coup = second ? L('The coup in the Sejm of ' + when, 'Zamach w Sejmie z ' + when + ' roku') : L('The coup of ' + when, 'Przewrót z ' + when + ' roku');
     if (record.path === 'S') {
-      const president = record.outgoing_president, premier = record.outgoing_premier;
-      outcome = L('After ' + fight + ' his camp won: ' + (premier ? 'the premier ' + premier + ' and ' : 'the cabinet and ') + (president ? 'President ' + president : 'the President') +
-        ' resigned, and the Marshal of the Sejm, ' + speaker + ', took over the duties of the President.',
-        'Po ' + fight + ' zwyciężył jego obóz: ' + (premier ? 'premier ' + premier + ' i ' : 'rząd i ') + (president ? 'prezydent ' + president : 'prezydent') +
-        ' ustąpili, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker + '.');
+      Q.pl_c2_b_course = L(coup + ' ended in the victory of Piłsudski: the premier and the President resigned, and the Marshal of the Sejm, ' + speaker + ', took over the duties of the President.',
+        coup + ' zakończył się zwycięstwem Piłsudskiego: premier i prezydent podali się do dymisji, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker + '.');
     } else if (record.path === 'L') {
-      outcome = L('After ' + fight + ' the legal government kept power. Józef Piłsudski is under house arrest in Sulejówek, and many of his officers await trial.',
-        'Po ' + fight + ' legalny rząd utrzymał władzę. Józef Piłsudski trafił do aresztu domowego w Sulejówku, a wielu jego oficerów czeka na sąd.');
+      Q.pl_c2_b_course = L(coup + ' failed: the legal government kept power, Józef Piłsudski is under house arrest in Sulejówek, and many of his officers await trial.',
+        coup + ' się nie powiódł: legalny rząd utrzymał władzę, Józef Piłsudski trafił do aresztu domowego w Sulejówku, a wielu jego oficerów czeka na sąd.');
     } else {
       const offer = C.settlement && OFFER_NAMES[C.settlement] ? L(OFFER_NAMES[C.settlement], OFFER_NAMES_PL[C.settlement]) : L('a settlement of the sides', 'ugoda stron');
-      outcome = L('After ' + fight + ' the Marshal of the Sejm, ' + speaker + ', brought the sides to a settlement: ' + offer + '. Both sides accepted an amnesty and no repression, and the Sejm and the calendar of elections stay.',
-        'Po ' + fight + ' marszałek Sejmu ' + speaker + ' doprowadził strony do ugody: ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, a Sejm i kalendarz wyborów zostają.');
+      Q.pl_c2_b_course = L(coup + ' ended in a settlement brought about by the Marshal of the Sejm, ' + speaker + ': ' + offer + '. Both sides accepted an amnesty and no repression, and the Sejm and the calendar of elections stay.',
+        coup + ' zakończył się ugodą, do której doprowadził marszałek Sejmu ' + speaker + ': ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, a Sejm i kalendarz wyborów zostają.');
     }
-    Q.pl_c2_b_course = opening + ' ' + outcome;
     const lost = use.militia_lost;
-    const militia = lost > 0 ? L(' The Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people.',
-      ' Milicja PPS straciła ' + (lost < 10 ? 'kilku' : lost < 100 ? 'kilkudziesięciu' : 'ponad stu') + ' ludzi.') : '';
-    Q.pl_c2_b_toll = (use.long ? L('The fighting cost over a thousand lives, many of them civilians, and the capital is badly damaged.',
-      'Walki pochłonęły ponad tysiąc ofiar, wśród nich wielu cywilów, a stolica jest mocno zniszczona.') :
-      L('Several hundred people were killed, many of them civilians, and nearly a thousand were wounded.',
-        'Zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc.')) + militia;
+    const militia = lost > 0 ? L('; the Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people',
+      '; Milicja PPS straciła ' + (lost < 10 ? 'kilku' : lost < 100 ? 'kilkudziesięciu' : 'ponad stu') + ' ludzi') : '';
+    Q.pl_c2_b_toll = (use.long ? L('The fighting lasted weeks and cost over a thousand victims, many of them civilians, and the capital is badly damaged',
+      'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, wśród nich wielu cywilów, a stolica jest mocno zniszczona') :
+      L('In several days of fighting several hundred people were killed, many of them civilians, and nearly a thousand were wounded',
+        'W kilkudniowych walkach zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc')) + militia + '.';
     let part;
     if (use.side === 'pils' || use.side === 'legal') {
-      const tools = use.rail && use.militia ? L(', called the railway workers out on strike and sent its Milicja into the fighting', ', wezwała kolejarzy do strajku i posłała Milicję do walki') :
-        use.rail ? L(' and called the railway workers out on strike', ' i wezwała kolejarzy do strajku') :
-        use.militia ? L(' and sent its Milicja into the fighting', ' i posłała Milicję do walki') : '';
-      const side = use.side === 'pils' ? L('PPS backed Piłsudski', 'PPS poparła Piłsudskiego') : L('PPS defended the legal government', 'PPS stanęła w obronie legalnego rządu');
-      const weight = C.pps_contribution === 'decisive' ? L(' Without it the outcome would have been different.', ' Bez niej wynik byłby inny.') :
-        C.pps_contribution === 'adverse' ? L(' Its part harmed the side it backed.', ' Jej udział zaszkodził stronie, którą poparła.') :
-        L(' Other forces decided the outcome.', ' O wyniku przesądziły jednak inne siły.');
-      part = side + tools + '.' + weight;
-    } else part = L('PPS backed neither side.', 'PPS nie poparła żadnej strony.');
-    const names = record.seeds.filter(s => s.points > 0).map(s => L(PROFILE_WORDS[s.id][0], PROFILE_WORDS[s.id][1]));
-    const last = names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names.join('');
-    Q.pl_c2_b_pps = part + (names.length ? L(' The fighting strengthened ' + last + ' in the party.', ' Udział w walkach wzmocnił w partii ' + last + '.') : '');
+      const did = use.side === 'pils' ? L('PPS backed Piłsudski', 'PPS poparła Piłsudskiego') : L('PPS defended the legal government', 'PPS stanęła w obronie legalnego rządu');
+      const counted = (use.rail && res.strike >= 0.10) || res.militia_F > 0;
+      part = did + (C.pps_contribution === 'decisive' ? L(', and its organisations tipped the balance.', ', a jej organizacje przechyliły szalę.') :
+        C.pps_contribution === 'adverse' ? L(', but its part harmed that side.', ', ale jej udział zaszkodził tej stronie.') :
+        !use.rail && !use.militia ? L(' only in words.', ' tylko słowami.') :
+        counted ? L(' and called out its organisations, but the army decided the outcome.', ' i wezwała swoje organizacje, ale o wyniku przesądziło wojsko.') :
+        L(', but its organisations were too weak to decide the outcome.', ', ale jej organizacje były zbyt słabe, by przesądzić o wyniku.'));
+    } else part = L('PPS backed neither side.', 'PPS nie poparła żadnej ze stron.');
+    Q.pl_c2_b_pps = part;
     record.bilans_seen = true;
     return record;
   }
@@ -1234,8 +1221,9 @@
     if (mode === 'member') cabinet.portfolios.labor = 'pps';
   }
 
-  // ---- The election of the President (Q2B): the National Assembly elects Piłsudski, he declines and names Ignacy Mościcki; in the last vote
-  // PPS backs Mościcki or Adolf Bniński of the right, and the candidate of Piłsudski has the best chance (PL-POST-COUP-1926-PPS).
+  // ---- The election of the President (Q2B): the National Assembly elects Piłsudski, he declines and names Ignacy Mościcki; in the new election
+  // PPS backs Mościcki or Adolf Bniński of the right, and the candidate of Piłsudski has the best chance (PL-POST-COUP-1926-PPS; since 1.75
+  // two separate elections, PL-PRESIDENT-ELECTIONS-1926).
   const PRESIDENT_CANDIDATES = Object.freeze({sanacja: Object.freeze({id: 'ignacy_moscicki', name: 'Ignacy Mościcki'}),
     right: Object.freeze({id: 'adolf_bninski', name: 'Adolf Bniński'})});
   const PRESIDENT_CHANCE = Object.freeze({sanacja: 0.90, right: 0.65});
@@ -1266,12 +1254,13 @@
     const record = Q.S.chapter_two;
     record.president = {nominee: choice, final: null, winner: null, side: null, roll: null, t: null};
     react(Q, PRESIDENT_EFFECTS[choice], 'chapter_two:president:' + choice);
-    Q.pl_c2_p_result = (choice === 'pilsudski' ?
-      L('The Assembly elected Piłsudski, with the votes of PPS too, but he declined the office and named Ignacy Mościcki, a professor of chemistry. ',
-        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski odmówił przyjęcia urzędu i wskazał profesora chemii Ignacego Mościckiego. ') :
-      L('Our candidate, Zygmunt Marek, won only the votes of the left. The Assembly elected Piłsudski with the votes of other clubs, but he declined and named Ignacy Mościcki, a professor of chemistry. ',
-        'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy, a Zgromadzenie wybrało Piłsudskiego głosami innych klubów; Piłsudski odmówił jednak i wskazał profesora chemii Ignacego Mościckiego. ')) +
-      L('In the last vote Mościcki stands against Adolf Bniński, the candidate of the right.', 'W ostatnim głosowaniu Mościcki staje przeciw Adolfowi Bnińskiemu, kandydatowi prawicy.');
+    // Z — 1.75 (the user's note of 10 XII 2026): the first election ends here; the new election comes the next day (PL-PRESIDENT-ELECTIONS-1926).
+    Q.pl_c2_p_first = (choice === 'pilsudski' ?
+      L('The Assembly elected Piłsudski, with the votes of PPS too, but Piłsudski did not accept the office. ',
+        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski nie przyjął urzędu. ') :
+      L('Our candidate, Zygmunt Marek, won only the votes of the left, and the Assembly elected Piłsudski with the votes of other clubs. Piłsudski did not accept the office, however. ',
+        'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy, a Zgromadzenie wybrało Piłsudskiego głosami innych klubów. Piłsudski nie przyjął jednak urzędu. ')) +
+      L('The next day the Assembly meets for a new election.', 'Następnego dnia Zgromadzenie zbierze się do nowych wyborów.');
     return record.president;
   }
 
@@ -4485,49 +4474,70 @@
     return L('The army is loyal to the government.', 'Wojsko jest wierne rządowi.');
   }
 
+  // Z — 1.75 (the user's note and text of 10 XII 2026): after the sentence on the fighting and its victims, the outcome in one sentence,
+  // then one sentence on our organisations; the fighting lasts days (12–14 V 1926 in history, PL-MAY-COUP-1926-COURSE), not two days.
   const OUTCOME_STORY = Object.freeze({
-    pils_victory: ['The rebels took the capital, and the government stepped down.', 'Zamachowcy zajęli stolicę, a rząd ustąpił.'],
-    legal_victory: ['The coup collapsed, and the government held on.', 'Zamach się załamał, a rząd się utrzymał.'],
-    'coup.offer.cabinet_change': ['After two days of fighting the two sides reached a settlement: the government steps down, and a prime minister accepted by the camp of Piłsudski takes its place.',
-      'Po dwóch dniach walk obie strony zawarły ugodę: rząd ustępuje, a jego miejsce zajmie premier akceptowany przez obóz Piłsudskiego.'],
-    'coup.offer.inspectorate_law': ['After two days of fighting the two sides reached a settlement: the government stays, and Piłsudski gets an independent inspectorate of the army.',
-      'Po dwóch dniach walk obie strony zawarły ugodę: rząd zostaje, a Piłsudski dostaje niezależny inspektorat armii.'],
-    'coup.offer.military_function': ['After two days of fighting the two sides reached a settlement: the government stays, and Piłsudski gets a military function under civilian control.',
-      'Po dwóch dniach walk obie strony zawarły ugodę: rząd zostaje, a Piłsudski dostaje funkcję wojskową pod kontrolą cywilną.'],
+    pils_victory: ['The units loyal to the Marshal won, and the government and the President resigned.',
+      'Oddziały wierne Marszałkowi okazały się zwycięskie, a rząd wraz z prezydentem podał się do dymisji.'],
+    legal_victory: ['The units loyal to the government proved stronger, and the coup collapsed.', 'Oddziały wierne rządowi okazały się silniejsze, a zamach się załamał.'],
+    'coup.offer.cabinet_change': ['In the end the two sides reached a settlement: the government steps down, and a prime minister accepted by the camp of Piłsudski takes its place.',
+      'Obie strony zawarły w końcu ugodę: rząd ustępuje, a jego miejsce zajmie premier akceptowany przez obóz Piłsudskiego.'],
+    'coup.offer.inspectorate_law': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets an independent inspectorate of the army.',
+      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje niezależny inspektorat armii.'],
+    'coup.offer.military_function': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets a military function under civilian control.',
+      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje funkcję wojskową pod kontrolą cywilną.'],
     prolonged_conflict: ['The fighting goes on, and neither side can prevail.', 'Walki trwają, a żadna strona nie może przeważyć.'],
     // Z — 1.35 (decision D4A): no settlement could be made, and the stronger side won after weeks of fighting.
-    'pils_victory:long': ['No settlement could be made: after weeks of fighting the rebels took the capital, and the government stepped down. The destruction and the victims were great.',
-      'Ugody nie dało się zawrzeć: po kilku tygodniach walk zamachowcy zajęli stolicę, a rząd ustąpił. Zniszczenia były duże, a ofiar wiele.'],
-    'legal_victory:long': ['No settlement could be made: after weeks of fighting the coup collapsed, and the government held on. The destruction and the victims were great.',
-      'Ugody nie dało się zawrzeć: po kilku tygodniach walk zamach się załamał, a rząd się utrzymał. Zniszczenia były duże, a ofiar wiele.'],
+    'pils_victory:long': ['No settlement could be made: in the end the units loyal to the Marshal won, and the government and the President resigned.',
+      'Ugody nie dało się zawrzeć: w końcu zwyciężyły oddziały wierne Marszałkowi, a rząd wraz z prezydentem podał się do dymisji.'],
+    'legal_victory:long': ['No settlement could be made: in the end the units loyal to the government proved stronger, and the coup collapsed.',
+      'Ugody nie dało się zawrzeć: w końcu oddziały wierne rządowi okazały się silniejsze, a zamach się załamał.'],
+  });
+  // The second coup of the path C (chapter II) is a coup in the Sejm: its victory does not name the President.
+  const SECOND_VICTORY = Object.freeze({
+    pils_victory: ['The units loyal to the Marshal won, and the government stepped down.', 'Oddziały wierne Marszałkowi okazały się zwycięskie, a rząd ustąpił.'],
+    'pils_victory:long': ['No settlement could be made: in the end the units loyal to the Marshal won, and the government stepped down.',
+      'Ugody nie dało się zawrzeć: w końcu zwyciężyły oddziały wierne Marszałkowi, a rząd ustąpił.'],
   });
 
-  // What happened, told without numbers: the army, the strike, the Milicja, the outcome and what PPS changed.
+  // What happened, told without numbers: the fighting and its victims, the outcome and what our organisations did.
   function coupStory(Q) {
     const S = Q.S, C = S.coup, A = C.attempt, res = A.resolution, o = A.organisations || {};
     // Z — 1.10 (the user's note of 8 XI 2026): the page first says what happened.
     const second = rules.chapterNumber(S) === 2;
     const parts = [second ? L('Soldiers loyal to Piłsudski entered the Sejm and broke up its sitting, and their officers arrested deputies of the right.',
       'Żołnierze wierni Piłsudskiemu weszli do Sejmu i przerwali jego obrady, a ich oficerowie aresztowali posłów prawicy.') :
-      L('Units loyal to Piłsudski marched on Warsaw to overthrow the government.', 'Oddziały wierne Piłsudskiemu ruszyły na Warszawę, by obalić rząd.'),
-      res.F.pils > res.F.legal ? L('More soldiers followed Piłsudski than stayed with the government.', 'Za Piłsudskim poszło więcej żołnierzy, niż zostało przy rządzie.') :
-      L('More soldiers stayed with the government than followed Piłsudski.', 'Przy rządzie zostało więcej żołnierzy, niż poszło za Piłsudskim.')];
-    if (res.fighting && o.rail && o.rail.base > 0) {
-      parts.push(res.strike >= 0.10 ? L('The strike of the railway workers stopped many trains with troops of the other side.', 'Strajk kolejarzy zatrzymał wiele pociągów z wojskiem przeciwnika.') :
-        L('Our railway union was too weak: its strike held back only a few trains.', 'Nasz związek kolejarzy był za słaby: jego strajk zatrzymał tylko nieliczne pociągi.'));
-    }
-    if (o.militia && o.militia.executing > 0) {
-      parts.push(!res.fighting ? L('The Milicja protected our own people.', 'Milicja chroniła naszych ludzi.') : res.militia_F > 0 ?
-        L('The Milicja of PPS fought on the side of ' + (res.stance === 'legal' ? 'the government' : 'Piłsudski') + '.',
-          'Milicja PPS walczyła po stronie ' + (res.stance === 'legal' ? 'rządu' : 'Piłsudskiego') + '.') :
-        L('The Milicja of PPS went out on the side of ' + (res.stance === 'legal' ? 'the government' : 'Piłsudski') + ', but it was too small to count against the army.',
-          'Milicja PPS wyszła po stronie ' + (res.stance === 'legal' ? 'rządu' : 'Piłsudskiego') + ', ale była za słaba, by liczyć się wobec wojska.'));
-    }
-    const story = OUTCOME_STORY[C.outcome === 'constitutional_compromise' ? C.settlement : res.long ? C.outcome + ':long' : C.outcome];
+      res.long ? L('The demonstration of the followers of Piłsudski ended in weeks of fighting in and around Warsaw and over a thousand victims, soldiers and civilians alike.',
+        'Demonstracja zwolenników Piłsudskiego zakończyła się kilkutygodniowymi walkami w Warszawie i okolicach oraz ponad tysiącem ofiar, zarówno wojskowych, jak i cywilnych.') :
+      L('The demonstration of the followers of Piłsudski ended in several days of fighting in and around Warsaw and hundreds of victims, soldiers and civilians alike.',
+        'Demonstracja zwolenników Piłsudskiego zakończyła się kilkudniowymi walkami w Warszawie i okolicach oraz setkami ofiar, zarówno wojskowych, jak i cywilnych.')];
+    const key = C.outcome === 'constitutional_compromise' ? C.settlement : res.long ? C.outcome + ':long' : C.outcome;
+    const story = (second && SECOND_VICTORY[key]) || OUTCOME_STORY[key];
     if (story) parts.push(L(story[0], story[1]));
-    if (C.pps_contribution === 'decisive') parts.push(L('It was our organisations that tipped the balance.', 'To nasze organizacje przechyliły szalę.'));
-    else if (C.pps_contribution === 'adverse') parts.push(L('Our engagement harmed the side we supported.', 'Nasze zaangażowanie zaszkodziło stronie, którą poparliśmy.'));
+    parts.push(organisationsSentence(S, res, o, second));
     return parts.join(' ');
+  }
+
+  // One sentence on our organisations: they tipped the balance, harmed our side, helped without deciding, were too weak (the user's
+  // sentence), stayed at home, or PPS backed neither side.
+  function organisationsSentence(S, res, o, second) {
+    const C = S.coup, side = res.stance === 'pils' || res.stance === 'legal' ? res.stance : null;
+    const whom = side === 'pils' ? L('the Marshal', 'Marszałka') : L('the government', 'rządu');
+    if (!side) {
+      return o.militia && o.militia.executing > 0 ? L('PPS backed neither side, and the Milicja protected our own people.', 'PPS nie poparła żadnej ze stron, a Milicja chroniła naszych ludzi.') :
+        L('PPS backed neither side.', 'PPS nie poparła żadnej ze stron.');
+    }
+    if (C.pps_contribution === 'decisive') return L('It was our organisations that tipped the balance in favour of ' + whom + '.', 'To nasze organizacje przechyliły szalę na korzyść ' + whom + '.');
+    if (C.pps_contribution === 'adverse') return L('Our engagement harmed the side we supported.', 'Nasze zaangażowanie zaszkodziło stronie, którą poparliśmy.');
+    const rail = !second && !!o.rail && o.rail.base > 0, militia = !!o.militia && o.militia.executing > 0;
+    if (!rail && !militia) {
+      return L('PPS backed ' + (side === 'pils' ? 'Piłsudski' : 'the government') + ' only in words, without ' + (second ? 'the Milicja.' : 'the railway workers and the Milicja.'),
+        'PPS poparła ' + (side === 'pils' ? 'Piłsudskiego' : 'rząd') + ' tylko słowami, bez ' + (second ? 'Milicji.' : 'kolejarzy i Milicji.'));
+    }
+    if ((rail && res.strike >= 0.10) || res.militia_F > 0) {
+      return L('Our organisations helped ' + whom + ', but the army decided the outcome.', 'Nasze organizacje wsparły ' + (side === 'pils' ? 'Marszałka' : 'rząd') + ', ale o wyniku przesądziło wojsko.');
+    }
+    return L('Our organisations proved too weak to give real help to either side.', 'Nasze organizacje okazały się zbyt słabe, żeby skutecznie wesprzeć którąkolwiek ze stron.');
   }
 
   // Z — 1.10 (the user's note of 8 XI 2026): the effects of the coup in words; the numbers stay in brackets, hidden with the numbers.
@@ -4883,17 +4893,10 @@
       sabres ? L('Officers loyal to Piłsudski openly attack the government and the Sejm, and at a gathering in Sulejówek the Marshal was offered in their name “sure sabres, tempered in victories”',
         'Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm, a na spotkaniu w Sulejówku w ich imieniu ofiarowano Marszałkowi „pewne, w zwycięstwach zaprawione szable”') + push :
       L('Officers loyal to Piłsudski openly attack the government and the Sejm', 'Oficerowie wierni Piłsudskiemu otwarcie atakują rząd i Sejm') + push;
-    // Z — 1.60 (audit of chapter II): the second coup of the path C is fought without the railway workers; our Milicja and the workers
-    // of Warsaw count (1.56, 1.59).
-    // Z — 1.68 (decision 2 of 5 XII 2026, the user's sentence „słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego”);
-    // the sentence on the fighting keeps what the retired card „Groźba zamachu” said.
-    const weak = L('Weak, unstable governments make the followers of Piłsudski more sure of themselves. ',
-      'Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego. ');
-    Q.pl_army_help = weak + (rules.chapterNumber(S) === 2 ?
-      L('If it came to a coup, our Milicja and the workers of Warsaw would count in the fighting.',
-        'Gdyby doszło do zamachu, w walkach liczyliby się nasza Milicja i robotnicy Warszawy.') :
-      L('If it came to a coup, only a strong railway union and a large Akcja Socjalistyczna would count in the fighting.',
-        'Gdyby doszło do zamachu, w walkach liczyłyby się tylko silny związek kolejarzy i liczna Akcja Socjalistyczna.'));
+    // Z — 1.68 (decision 2 of 5 XII 2026, the user's sentence „słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego”).
+    // Z — 1.75 (the user's note of 10 XII 2026): without the sentence on who would count in the fighting of a coup, in both chapters.
+    Q.pl_army_help = L('Weak, unstable governments make the followers of Piłsudski more sure of themselves.',
+      'Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego.');
   }
   function armyMoodSeen(Q) {
     const S = Q.S;

@@ -437,8 +437,6 @@ function answer(engine, strat) {
     prefs = want.map(id => 'polish_event_constitution_debate.m_' + id).concat(['polish_event_constitution_debate.declare']);
   } else if (sid === 'polish_government_support.threat') {
     prefs = ['polish_government_support.back_down'];
-  } else if (sid === 'polish_government_support.motion') {
-    prefs = ['polish_government_support.own_motion_refuse'];
   } else if (ev[base]) {
     const key = base === 'polish_government_response' ? 'polish_government_response' : base;
     prefs = ev[key].map(o => (o.includes('.') ? o : (key === 'polish_government_response' && ['maintain', 'extension', 'bargain', 'persuade', 'withdraw'].includes(o)

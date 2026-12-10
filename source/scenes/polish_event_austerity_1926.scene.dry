@@ -9,6 +9,8 @@ on-arrival: {!
 // I–IV 1926 — the review in the sixth month of Skrzyński's cabinet with a full protection of 2 B, or a
 // budget below −2 B for two months. The four answers of the government-support card (9.8), for 0 T.
 Q.pl_aus_threat = 0;
+// Z — 1.75: what our withdrawal would do to the cabinet.
+Q.pl_sup_withdraw_outcome = PolishGovernment.withdrawOutcomeText(Q);
 !}
 
 = The review of the protection
@@ -52,10 +54,10 @@ go-to: result
 
 @withdraw
 title: Withdraw our support
-subtitle: Cost: 0 resources. PPS leaves the cabinet; it may survive without us.
+subtitle: Cost: 0 resources. PPS leaves the cabinet. [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 var out = PolishProjects.austerityChoose(Q, 'withdraw');
-Q.pl_aus_result = out.fell ? 'PPS leaves and the cabinet resigns.' : 'PPS leaves the cabinet. It governs without PPS unless the Sejm dismisses it.';
+Q.pl_aus_result = out.fell ? 'PPS leaves and the cabinet resigns.' : 'PPS leaves the cabinet, and the cabinet governs on without us.';
 !}
 go-to: result
 
@@ -73,7 +75,7 @@ A threat must be carried out, or it is worth nothing. We decide now.
 
 @carry_out
 title: Carry out the threat: end our support
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 var out = PolishProjects.austerityThreat(Q, 'carry_out');
 Q.pl_aus_result = out.fell ? 'PPS leaves and the cabinet resigns.' : 'PPS leaves the cabinet.';

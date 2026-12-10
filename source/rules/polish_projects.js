@@ -5926,8 +5926,9 @@
     const left = government.leaveCabinet(Q, 'pps', 'budget_cuts');
     government.writeGovernmentMirrors(Q);
     return left.fell ? L('PPS leaves the cabinet over the cuts, and the cabinet resigns; the Left of PPS calms down.', 'PPS wychodzi z rządu z powodu cięć, a rząd podaje się do dymisji; Lewica PPS się uspokaja.') :
-      L('PPS leaves the cabinet over the cuts; it governs without us unless the Sejm dismisses it, and the Left of PPS calms down.',
-        'PPS wychodzi z rządu z powodu cięć; rząd rządzi bez nas, chyba że Sejm go odwoła, a Lewica PPS się uspokaja.');
+      // Z — 1.75: no motion after our own leaving; a cabinet that does not fall governs on.
+      L('PPS leaves the cabinet over the cuts; the cabinet governs on without us, and the Left of PPS calms down.',
+        'PPS wychodzi z rządu z powodu cięć; rząd rządzi dalej bez nas, a Lewica PPS się uspokaja.');
   }
 
   // ---- Saves from before the pool (Z — 1.01) -----------------------------------------------------------

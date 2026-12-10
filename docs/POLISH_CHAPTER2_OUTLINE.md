@@ -148,6 +148,7 @@ Karty nie muszą ściśle trzymać się historii ani dat, byle przebieg mniej wi
 
 ### Etap 1 — Nowy układ
 
+- **Z — 1.75 (decyzja 5A z 10 XII 2026):** bilans mówi tylko, co się zmieniło — wynik, ofiary ze stratami Milicji i udział PPS — bez marszu na Warszawę i rozmowy na moście Poniatowskiego, których nie powtarza też strona wyniku zamachu. Wybór prezydenta na ścieżce S to dwie osobne elekcje (31 V i 1 VI 1926).
 - **Bilans przewrotu** (strona otwarcia, wszystkie ścieżki):
   - kto wygrał i ile trwały walki;
   - ofiary i straty Milicji;

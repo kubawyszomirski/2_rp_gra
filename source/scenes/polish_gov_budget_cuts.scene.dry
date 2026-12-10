@@ -8,6 +8,8 @@ on-arrival: {!
 // cabinet, the cabinet plans cuts of the budget. PPS stays and puts its name to them, fights to persuade its partners (2 resources;
 // the card comes back in a quarter) or leaves the cabinet. An urgent card of the Government deck; it costs no month.
 PolishProjects.cutsView(Q);
+// Z — 1.75: what our leaving would do to the cabinet.
+Q.pl_sup_withdraw_outcome = PolishGovernment.withdrawOutcomeText(Q);
 !}
 
 = Budget cuts
@@ -38,7 +40,7 @@ go-to: result
 
 @leave
 title: We leave the cabinet
-subtitle: Cost: 0 resources. The Left of PPS calms down; the cabinet governs without us unless the Sejm dismisses it.
+subtitle: Cost: 0 resources. The Left of PPS calms down. [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'leave');
 !}

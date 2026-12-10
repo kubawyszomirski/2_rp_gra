@@ -65,7 +65,7 @@ test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its 
   assert.equal(engine.state.sceneId, 'polish_chapter_two_bilans');
   assert.equal(S.chapter_two.path, 'S');
   assert.match(page(engine), /The balance of the coup/);
-  assert.match(page(engine), /his camp won/);
+  assert.match(page(engine), /ended in the victory of Piłsudski/);
   dendry.choose(engine, 'polish_chapter_two');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_government');
   dendry.choose(engine, 'polish_chapter_two_government.support');
@@ -74,6 +74,7 @@ test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its 
   dendry.choose(engine, 'polish_chapter_two');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_president');
   dendry.choose(engine, 'polish_chapter_two_president.own');
+  dendry.choose(engine, 'polish_chapter_two_president.second');
   dendry.choose(engine, 'polish_chapter_two_president.sanacja');
   dendry.choose(engine, 'polish_chapter_two');
   assert.equal(engine.state.sceneId, 'main');
