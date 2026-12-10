@@ -190,7 +190,8 @@ test('1.71 (8, 9A, 10B): spór o płace — tytuł z miejscownikiem, bez „i pa
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_union_agenda');
   assert.equal(Q.pl_dsp_title, 'Spór o płace w przemyśle i na kolei');
-  assert.equal(Q.pl_dsp_text, 'Płace realne spadły do 75. Robotnicy w przemyśle i na kolei żądają podwyżek.');
+  // Z — 1.73 (decision 1A): the sentence on real wages explains them and their cause (tests/rules-173.test.js).
+  assert.match(Q.pl_dsp_text, /spadły do 75, ponieważ ceny rosną szybciej niż zarobki\. Robotnicy w przemyśle i na kolei żądają podwyżek\.$/);
   assert.equal(Q.pl_dsp_numbers, 'Przemysł — siła organizacji: słaba; gotowość do walki: duża; zaufanie do PPS: średnie<br>' +
     'Kolej — siła organizacji: słaba; gotowość do walki: duża; zaufanie do PPS: średnie');
   assert.doesNotMatch(read('source/rules/polish_unions.js'), /i patrzą na PPS/);

@@ -1,5 +1,18 @@
 # Historical Source Register
 
+## PL-CARDS-1.73 — the ninth set of the player's notes: the card of a wage dispute, the strike, the government that gives way, our demands on the repair of the currency and the times that weigh on the cabinet
+
+- **Authority:** the user's decisions 1A (with the user's „ponieważ ceny rosną szybciej niż zarobki”) and 4B of 10 December 2026, and the user's notes 2, 3 and 5 of the same day, implemented as proposed; the sentence that the activists of PPS lead the class unions, so the party decides, is the user's own request („prym wiodą nasze partyjne związki i możemy podjąć decyzję”).
+- **Sources:** no new source. The repair of the currency by Grabski in 1924, which stopped the inflation of the Polish mark: PL-1924-FISCAL-CURRENCY and the matter of high prices in PPS-CAMPAIGN-MATTERS-1922-1926 (Wikipedia pl „Reforma walutowa Władysława Grabskiego”).
+- **Historical fact:** none new.
+- **Gameplay simplification (P):**
+  - **The card of a wage dispute:** real wages are explained as what a worker can buy with the pay; in the economy of the game they fall only when prices rise faster than the indexed wage, so the sentence „ponieważ ceny rosną szybciej niż zarobki” follows the model. The card names the activists of PPS as the leaders of the unions of the dispute, the influence of the communists among the workers and how readily the government gives way to a threat (from the chance of the game), and what we can do; the effects are unchanged.
+  - **The strike, the threat and the offer:** display sentences of the game; the communists and the Milicja stay choices of the strike page.
+  - **Our demands on the repair of the currency:** they open only when Grabski has no working support without PPS (the same test by which he already refused the demand of benefits); otherwise PPS only decides whether it supports him, and he repairs the currency by his own plan. A cabinet of an old save keeps the terms it was formed with.
+  - **The times that weigh on the cabinet:** display sentences of the rule of 1.43, unchanged in effect.
+- **Alternate-history outcome:** none new.
+- **Unresolved:** how strong the leadership of PPS activists was in each union of the game (industry, railways, agricultural labourers) in 1922–1926: **TBD — historical research required.**
+
 ## PL-CARDS-1.72 — the campaign „W obronie Republiki” counts for the broken word of the Left
 
 - **Authority:** the user's decision of 10 December 2026 („niech »W obronie Republiki« się liczy”), answering the follow-up offered with 1.70.
@@ -3015,6 +3028,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CARDS-1.70 | Cards / gameplay | The summary of our offer in lines, the result of the formation in the user's sentence, the rule of the election of the President in plain words, the closing sentence and the result of restraint after the assassination, the broken word of the Left said only after a campaign | Gameplay simplification; no new source | 1.70, 10 December 2026 |
 | PL-CARDS-1.71 | Cards / gameplay | The card „Piłsudski i wojsko” from July 1923 as the position of the party, the results of the cards of the line in one sentence, the contact with the KPP at most twice in a chapter and the card „Współpraca z KPP”, the fall of a cabinet in plain words, the summary in opposition, the card of a wage dispute | Cutter for the army; Sacewicz, Karbowniczek and Nowak, Hass, Wachowska and the IV Conference of the KPP for the KPP; gameplay simplification and alternate history | 1.71, 10 December 2026 |
 | PL-CARDS-1.72 | Cards / gameplay | The campaign „W obronie Republiki” counts as a campaign in defence of democracy for the broken word of the Left | Gameplay simplification; no new source | 1.72, 10 December 2026 |
+| PL-CARDS-1.73 | Cards / gameplay | The card of a wage dispute with the situation, its cause, the leaders of the unions, the sides and our choices; the strike and the threat in whole sentences; our demands on the repair of the currency only when Grabski needs PPS; the times that weigh on the cabinet in plain sentences | Gameplay simplification; no new source; the strength of PPS in each union TBD | 1.73, 10 December 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
 | PL-LEGISLATIVE-INITIATIVE-1922-1926 | Laws / PPS initiatives | The acts, the PPS motion on tenants of 1925, the May Day demands of 1924 and the penal code of 1932 behind the twelve laws of the card Legislative Initiative | Researched; implemented with the gaps marked TBD | 0.81, 20 October 2026 |
 | PL-CONSTITUTION-DEBATE-1924-1926 | Constitution / debate | Art. 125, the left's demands (one chamber, Chamber of Labour, referendum, separation of the Church), the motions of 1926 and the August Novelization behind the seven motions of the debate | Researched; implemented with the gaps marked TBD | 0.82, 21 October 2026 |

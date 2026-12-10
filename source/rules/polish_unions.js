@@ -88,6 +88,14 @@
   const DEMAND_NAMES_PL = Object.freeze({wages: 'płace i warunki pracy', councils: 'rady zakładowe', conditions: 'warunki pracy', rail_militarization: 'koniec militaryzacji kolei',
     repression: 'koniec represji', cabinet_resignation: 'dymisja gabinetu'});
   const clauseName = kind => L(CLAUSES[kind].name, CLAUSE_NAMES_PL[kind]);
+  // Z — 1.73 (the user's note 3 of 10 XII 2026): what the workers win, as words of a sentence — „wyższe płace i lepsze warunki pracy”.
+  const CLAUSE_WON = Object.freeze({wages: ['higher wages and better working conditions', 'wyższe płace i lepsze warunki pracy'], councils: ['works councils', 'rady zakładowe'],
+    conditions: ['better working conditions', 'lepsze warunki pracy'], rail_militarization: ['an end to the militarisation of the railways', 'koniec militaryzacji kolei'],
+    repression: ['the withdrawal of the police measures', 'wycofanie represji policyjnych']});
+  const wonWords = clauses => {
+    const words = clauses.map(c => L(CLAUSE_WON[c.kind][0], CLAUSE_WON[c.kind][1]));
+    return words.length > 1 ? words.slice(0, -1).join(', ') + L(' and ', ' oraz ') + words[words.length - 1] : words.join('');
+  };
   const demandName = kind => L(DEMAND_NAMES[kind], DEMAND_NAMES_PL[kind]);
   const PREPARE_COOLDOWN = 2;     // 14.1: agreeing the demands and the end, cd 2 M
   const READINESS_STEP = 15;      // 14.1
@@ -1414,9 +1422,9 @@
     }
     if (choice !== 'accept') throw new Error('answerOffer: unknown choice ' + choice);
     const won = settleAccepted(Q, rec, offer);
-    const names = won.names;
-    return result(Q, L('PPS accepts the offer: ' + names + '. The strike ends on the agreed terms; the settlement is due next month. ', 'PPS przyjmuje ofertę: ' + names +
-      '. Strajk kończy się na uzgodnionych warunkach; ugoda zostanie wykonana w przyszłym miesiącu. ') + won.text);
+    // Z — 1.73: the same plain sentence when PPS accepts the offer of the government during a strike.
+    return result(Q, L('PPS accepts the offer of the government: ' + won.won + '. The strike ends on the agreed terms, and the agreement comes into force next month. ',
+      'PPS przyjmuje ofertę rządu: ' + won.won + '. Strajk kończy się na uzgodnionych warunkach, a porozumienie wejdzie w życie w przyszłym miesiącu. ') + won.text);
   }
 
   // Z — 0.87 (decisions 6B and 7A of 24 X 2026): an accepted settlement always ends the strike — a branch that would refuse it
@@ -1450,12 +1458,13 @@
     if (councils) rules.seedProfile(Q, 'radicalism', 2, 'councils:' + rec.id);
     endRecord(S, rec, 'agreement', t, Q);
     const names = offer.clauses.map(c => clauseName(c.kind)).join(', ');
+    const won = wonWords(offer.clauses);
     const text = (refusing.length ? L(refusing.map(b => BRANCH_NAMES[b]).join(' and ') + ' did not agree, and the end is imposed on ' + (refusing.length > 1 ? 'them' : 'it') + ' (dissent +10, trust −8). ',
       'Bez zgody: ' + branchList(refusing) + '; zakończenie zostaje narzucone (sprzeciw +10, zaufanie −8). ') : '') +
       (gained ? L('The workers the strike covered trust PPS more (support +' + WON_SUPPORT + ').', 'Robotnicy objęci strajkiem bardziej ufają PPS (poparcie +' + WON_SUPPORT + ').') : '') +
       (councils ? ' ' + L('The crews elect works councils; the employers press harder (+' + COUNCILS_BUSINESS + ').',
         'Załogi wybierają rady zakładowe; przemysłowcy są bardziej niezadowoleni (+' + COUNCILS_BUSINESS + ').') : '');
-    return {names: names, refusing: refusing, councils: councils, settlement: settlement, text: text.trim()};
+    return {names: names, won: won, refusing: refusing, councils: councils, settlement: settlement, text: text.trim()};
   }
 
   // The support of PPS grows among the workers a won strike covered: the employed workers of the towns for industry and the
@@ -1683,7 +1692,9 @@
     if (rec.kind === 'harvest') return L('The harvest is under way. The agricultural labourers demand higher pay and better conditions from the estates.',
       'Trwają żniwa. Robotnicy rolni żądają od majątków wyższej płacy i lepszych warunków.');
     const low = S.economy.real_wage < WAGE_CASE_LIMIT;
-    return (low ? L('Real wages have fallen to ' + fmt(S.economy.real_wage) + '. ', 'Płace realne spadły do ' + fmt(S.economy.real_wage) + '. ') :
+    // Z — 1.73 (decision 1A of 10 XII 2026, with the user's „ponieważ”): what real wages are and why they fall.
+    return (low ? L('Real wages, that is what a worker can buy with his pay, have fallen to ' + fmt(S.economy.real_wage) + ', because prices rise faster than earnings. ',
+      'Płace realne, czyli to, ile robotnik może kupić za swoją pensję, spadły do ' + fmt(S.economy.real_wage) + ', ponieważ ceny rosną szybciej niż zarobki. ') :
       L('The grievance of the employed workers is high (' + fmt(workersGrievance(S)) + '). ', 'Rozgoryczenie zatrudnionych robotników jest wysokie (' + fmt(workersGrievance(S)) + '). ')) +
       L('The workers ' + branchesIn(rec.branches) + ' demand a rise.', 'Robotnicy ' + branchesIn(rec.branches) + ' żądają podwyżek.');
   }
@@ -1741,10 +1752,22 @@
     Q.pl_dsp_grudge = rec && lead ? grudgeText(S, lead) : '';
     if (rec) {
       Q.pl_dsp_title = disputeTitle(rec);
-      Q.pl_dsp_text = disputeCause(S, rec) + (rec.pps_answered ? ' ' + L('The government has rejected the threat of a strike.', 'Rząd odrzucił groźbę strajku.') : '');
+      // Z — 1.73 (decision 1A of 10 XII 2026): the card says what the situation is and what caused it, who leads the unions and so decides,
+      // how the workers, the communists and the government stand, and what we can do.
+      Q.pl_dsp_text = disputeCause(S, rec);
+      Q.pl_dsp_unions = rec.kind === 'harvest' ?
+        L('In the union of the agricultural labourers the activists of PPS lead the way, so it is for us to decide whether to take up the fight.',
+          'W związku robotników rolnych prym wiodą działacze PPS, więc to my decydujemy, czy podjąć walkę.') :
+        L('In the class unions ' + branchesIn(rec.branches) + ' the activists of PPS lead the way, so it is for us to decide whether to take up the fight.',
+          'W związkach klasowych ' + branchesIn(rec.branches) + ' prym wiodą działacze PPS, więc to my decydujemy, czy podjąć walkę.');
       Q.pl_dsp_numbers = rec.branches.map(b => unionNumbers(S, b)).join('<br>');
+      Q.pl_dsp_sides = disputeSides(Q, rec);
       // Z — 1.38 (decision D1A of 25 XI 2026): one sentence on what a strike gives and what it costs.
-      Q.pl_dsp_note = L('A won strike raises wages for two months and wins PPS the trust of the unions and of the voters, and each month of a strike costs the party ' +
+      const can = threatStatus(Q).available ?
+        L('We can call a strike, threaten a strike in the hope that the government gives way at once, or not take up the fight. ',
+          'Możemy wezwać do strajku, zagrozić strajkiem w nadziei, że rząd ustąpi od razu, albo nie podejmować walki. ') :
+        L('We can call a strike or not take up the fight. ', 'Możemy wezwać do strajku albo nie podejmować walki. ');
+      Q.pl_dsp_note = can + L('A won strike raises wages for two months and wins PPS the trust of the unions and of the voters, and each month of a strike costs the party ' +
           strikePayWords(S).en + ' for each branch', 'Wygrany strajk podnosi płace na dwa miesiące i zjednuje PPS związki i wyborców, a każdy miesiąc strajku kosztuje partię ' +
           strikePayWords(S).acc + ' za każdą branżę') + (strikePayRest(S) ? '; ' + strikePayRest(S) : '') + '.';
     } else {
@@ -1765,6 +1788,28 @@
       L('The union’s trust falls (−' + DROP_TRUST + ').', 'Zaufanie związku spada (−' + DROP_TRUST + ').')) : '';
     Q.pl_dsp_mediate_why = lead ? mediateStatus(Q, lead).reason : '';
     Q.pl_dsp_firm_why = lead ? standFirmStatus(Q, lead).reason : '';
+  }
+
+  // Z — 1.73 (decision 1A): the communists (their influence among the workers; not for the harvest) and the government (how readily it
+  // gives way to a threat, or that it has already rejected one), in words.
+  function disputeSides(Q, rec) {
+    const S = Q.S, cab = S.cabinet, parts = [];
+    if (rec.kind !== 'harvest') {
+      parts.push(L('The communists have ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) + ' influence among the workers.',
+        'Komuniści mają wśród robotników ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) + ' wpływy.'));
+    }
+    const gen = cab && government.NAME_GEN_PL && government.NAME_GEN_PL[cab.pm] ? 'Rząd ' + government.NAME_GEN_PL[cab.pm] : 'Rząd';
+    const en = cab && cab.pm_name ? 'The cabinet of ' + cab.pm_name : 'The cabinet';
+    if (rec.pps_answered) {
+      parts.push(L(en + ' has already rejected our threat of a strike.', gen + ' odrzucił już naszą groźbę strajku.'));
+    } else {
+      const chance = threatChance(S, rec);
+      parts.push(chance >= 0.6 ? L(en + ' will readily give way to a threat of a strike.', gen + ' łatwo ustąpi przed groźbą strajku.') :
+        chance >= 0.35 ? L(en + ' may give way to a threat of a strike.', gen + ' może ustąpić przed groźbą strajku.') :
+        chance >= 0.15 ? L(en + ' will hardly give way without a strike.', gen + ' raczej nie ustąpi bez strajku.') :
+        L(en + ' will not give way without a strike.', gen + ' nie ustąpi bez strajku.'));
+    }
+    return parts.join(' ');
   }
 
   // The chance that the government gives way to a threat now (half the pressure of a strike, the small goal).
@@ -1810,8 +1855,9 @@
     party.writeMirrors(Q);
     if (offer) {
       const won = settleAccepted(Q, rec, offer);
-      return result(Q, L('The government gives way to the threat: ' + won.names + '. No strike is needed; the settlement is due next month. ',
-        'Rząd ustępuje pod groźbą strajku: ' + won.names + '. Strajk nie jest potrzebny; ugoda zostanie wykonana w przyszłym miesiącu. ') + won.text);
+      // Z — 1.73 (the user's note 3 of 10 XII 2026): a whole sentence on what the government accepts.
+      return result(Q, L('The government gives way to the threat of a strike and accepts our demands: ' + won.won + '. No strike is needed, and the agreement comes into force next month. ',
+        'Rząd ustępuje przed groźbą strajku i przyjmuje nasze żądania: ' + won.won + '. Strajk nie będzie potrzebny, a porozumienie wejdzie w życie w przyszłym miesiącu. ') + won.text);
     }
     rec.status = 'negotiating';
     rec.offer = null;

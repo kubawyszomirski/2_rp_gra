@@ -78,7 +78,7 @@ test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it descr
   assert.deepEqual([dendry.urgentCards(engine), dendry.urgentDeck(engine, 'polish_union_agenda')], [['polish_union_agenda'], 'main.party']);
   playDispute(engine);
   assert.deepEqual(ids(engine), ['polish_union_agenda.start', 'polish_union_agenda.threaten', 'polish_union_agenda.drop', 'easy_discard']);
-  assert.match(JSON.stringify(engine.ui.paragraphs), /A wage dispute in industry and on the railways.*Real wages have fallen to 75\. The workers in industry and on the railways demand a rise\..*A won strike raises wages for two months/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /A wage dispute in industry and on the railways.*Real wages, that is what a worker can buy with his pay, have fallen to 75, because prices rise faster than earnings\. The workers in industry and on the railways demand a rise\..*In the class unions in industry and on the railways the activists of PPS lead the way.*We can call a strike, threaten a strike.*A won strike raises wages for two months/);
   // Z — 1.10 (the user's note of 8 XI 2026): the state of the branches in words, without numbers.
   // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch.
   assert.equal(Q.pl_dsp_numbers, 'Industry — strength of the organisation: medium; readiness to fight: medium; trust in PPS: medium<br>' +
@@ -151,7 +151,7 @@ test('Groźba i rezygnacja 0.87: a refused threat readies the workers and leaves
   const before = PolishElectorate.aggregate(R.S, c => c.class_id === 'workers', 'pps');
   playDispute(other);
   choose(other, 'polish_union_agenda.threaten');
-  assert.match(JSON.stringify(other.ui.paragraphs), /The government gives way to the threat: wages and working conditions/);
+  assert.match(JSON.stringify(other.ui.paragraphs), /The government gives way to the threat of a strike and accepts our demands: higher wages and better working conditions\. No strike is needed, and the agreement comes into force next month\./);
   assert.deepEqual([rec.status, rec.outcome, rec.settlements.length], ['ended', 'agreement', 1]);
   assert.ok(PolishElectorate.aggregate(R.S, c => c.class_id === 'workers', 'pps') > before, 'a won dispute raises the support of PPS among the workers');
 });
@@ -329,6 +329,10 @@ test('B14 in the game: the toleration offer to Grabski with the protections is m
   const S = Q.S;
   S.party_orgs.apparatus.level = 2;
   S.unions.industry.reach = 40;
+  // Z — 1.73 (decision 4B of 10 XII 2026): a Sejm in which Grabski has no working support without PPS, so our demands open.
+  const club = id => S.parliament.clubs.find(c => c.id === id);
+  club('pps').seats += 265;
+  for (const [id, n] of [['other', 134], ['zln', 83], ['pschd', 27], ['psl_piast', 21]]) club(id).seats -= n;
   // Z — 0.71 (decision 4A): Grabski stands from XII 1923, so the fixture crisis is in his period.
   Q.year = 1924; Q.month = 1; Q.time = PolishRules.timeOf(1924, 1);
   PolishGovernment.openCrisis(Q, 'fixture_fall', S.cabinet.id);
@@ -341,7 +345,7 @@ test('B14 in the game: the toleration offer to Grabski with the protections is m
   choose(engine, 'polish_cabinet_formation.variants');
   choose(engine, 'polish_cabinet_formation.var_expert');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
-  assert.match(JSON.stringify(engine.ui.paragraphs), /protections and a heavier burden on wealth/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /Our demands: benefits for the unemployed, paid for by a wealth tax/);
   assert.equal(Q.month_actions || 0, 0);
 });
 

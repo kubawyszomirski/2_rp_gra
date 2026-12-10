@@ -946,11 +946,22 @@ test('Wykonalność jedności narodowej and Narastanie kryzysu: no crisis, no of
 });
 
 test('Wspólna karta gabinetowa (stage-4 part): Grabski’s terms belong to the one formation card; protections need the prepared base of 9.7; the loan terms make him stabilise gradually', () => {
-  const Q = world({ time: rules.timeOf(1924, 1) });
-  gov.beginFormation(Q, { reason: 'crisis', mandatory: true });
-  gov.setDraft(Q, 'configuration_id', 'expert');
-  gov.setDraft(Q, 'candidate_id', 'grabski');
-  gov.setDraft(Q, 'pps_mode', 'external_support');
+  const draft = Q => {
+    gov.beginFormation(Q, { reason: 'crisis', mandatory: true });
+    gov.setDraft(Q, 'configuration_id', 'expert');
+    gov.setDraft(Q, 'candidate_id', 'grabski');
+    gov.setDraft(Q, 'pps_mode', 'external_support');
+  };
+  // Z — 1.73 (decision 4B of 10 XII 2026): in the opening Sejm Grabski has a working support without PPS, so our demands are closed.
+  const R = world({ time: rules.timeOf(1924, 1) });
+  draft(R);
+  assert.equal(gov.grabskiNeedsPps(R), false);
+  assert.equal(gov.formationView(R).stabilisation_open, false);
+  assert.throws(() => gov.setDraft(R, 'stabilisation_terms', 'loan'), /Grabski and PPS support/);
+  // A Sejm in which PPS decides: Grabski needs our votes and the demands open.
+  const Q = world({ time: rules.timeOf(1924, 1), seats: { kpp: 2, pps: 300, npr: 22, psl_wyzwolenie: 25, psl_piast: 78, pschd: 0, zln: 0, minorities_bloc: 17, other: 0 } });
+  draft(Q);
+  assert.equal(gov.grabskiNeedsPps(Q), true);
   assert.equal(gov.formationView(Q).stabilisation_open, true);
   assert.throws(() => gov.setDraft(Q, 'stabilisation_terms', 'protections'), /union branch with reach 40/, 'Z — 1.18: no apparatus in the conditions');
   gov.setDraft(Q, 'stabilisation_terms', 'loan');

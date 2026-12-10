@@ -864,13 +864,11 @@ test('Tolerowanie B14: reach 39/40 and relation 39/40 only open the talks (the a
   PolishGovernment.setDraft(Q, 'pps_mode', 'opposition');
   assert.throws(() => PolishGovernment.setDraft(Q, 'stabilisation_terms', 'protections'), /Grabski and PPS support/);
   PolishGovernment.setDraft(Q, 'pps_mode', 'external_support');
-  PolishGovernment.setDraft(Q, 'stabilisation_terms', 'protections');
-  // The talks are open, but in this Sejm Grabski has a working support without PPS and refuses its demands.
-  const refused = PolishGovernment.submitFormation(Q);
-  assert.equal(refused.pps_offer.accepted, false);
-  assert.match(refused.pps_offer.reason, /working support without PPS/);
-  assert.ok(!(S.cabinet.supporter_ids || []).includes('pps') || S.cabinet.pm !== 'grabski', 'no PPS support without the agreement');
-  assert.ok(!Object.values(S.agreements).some(a => a.term), 'no toleration agreement was signed');
+  // Z — 1.73 (decision 4B of 10 XII 2026): in this Sejm Grabski has a working support without PPS, so our demands are not open at all
+  // (before 1.73 they were, and he refused them at the commit).
+  assert.equal(PolishGovernment.grabskiNeedsPps(Q), false);
+  assert.equal(PolishGovernment.formationView(Q).stabilisation_open, false);
+  assert.throws(() => PolishGovernment.setDraft(Q, 'stabilisation_terms', 'protections'), /Grabski and PPS support/);
 
   // No money: where PPS decides, a wealth tax already in force leaves the terms no financing.
   const P = game();
@@ -934,6 +932,7 @@ test('Wspólna karta gabinetowa: Grabski, the protections, the role of PPS and t
   PolishGovernment.setDraft(Q, 'stabilisation_terms', 'protections');
   const view = PolishGovernment.formationView(Q);
   assert.deepEqual([view.stabilisation_open, view.stabilisation, view.portfolios], [true, 'protections and a heavier burden on wealth', 'none (outside the cabinet)']);
+  assert.ok(view.recap.split('<br>').includes('Our demands: benefits for the unemployed, paid for by a wealth tax'), view.recap);
   assert.equal(Q.month_actions, 0, 'setting the terms is free');
   const result = PolishGovernment.submitFormation(Q);
   assert.equal(Q.month_actions, 1, 'one commit');
@@ -949,6 +948,8 @@ test('B14 through the stabilisation event (Z — 1.04): the event answers by the
   const Q = game();
   const S = Q.S;
   preparedBase(Q);
+  // Z — 1.73 (decision 4B): the offer presets our demands only where Grabski needs the votes of PPS.
+  ppsDecides(Q);
   // Z — 0.71 (decision 4A): Grabski stands from XII 1923, so the fixture is in his period.
   Q.time = PolishRules.timeOf(1924, 1); Q.year = 1924; Q.month = 1;
   const open = o => PolishProjects.eventStatus(Q, 'stabilization', o).available;

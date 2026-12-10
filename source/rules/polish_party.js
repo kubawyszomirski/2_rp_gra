@@ -2294,25 +2294,42 @@
     const rank = p => (order.indexOf(p) < 0 ? order.length : order.indexOf(p));
     const listed = Object.keys(c.weights).filter(p => p !== 'pps').sort((a, b) => rank(a) - rank(b));
     const members = listed.filter(p => c.weights[p] === 1), supporters = listed.filter(p => c.weights[p] < 1);
+    // Z — 1.73 (the user's note 5 of 10 XII 2026): plain sentences — the cabinet, then who gains or loses voters, the parties in the cabinet
+    // most and its supporters from outside less; PPS in its own sentence, short after the others and whole when it stands alone.
+    let head = '';
     if (c.began && (members.length || supporters.length)) {
       const gen = cab ? (government.NAME_GEN_PL && government.NAME_GEN_PL[cab.pm]) || cab.pm_name : '';
       const en = cab ? 'the cabinet of ' + cab.pm_name : 'the cabinet';
-      const head = loss ? (c.kind === 'crisis' ? L('The crisis weighs on ' + en, 'Kryzys obciąża ' + (cab ? 'rząd ' + gen : 'rząd')) :
-        L('The decline of output weighs on ' + en, 'Spadek produkcji obciąża ' + (cab ? 'rząd ' + gen : 'rząd'))) :
-        L('Good times help ' + en, 'Dobra koniunktura pomaga ' + (cab ? 'rządowi ' + gen : 'rządowi'));
-      const enVerb = loss ? 'voters turn away from ' : 'voters come to ', plVerb = loss ? 'wyborców tracą ' : 'wyborców zyskują ';
-      const text = members.length ?
-        L(enVerb + climateParties(members) + (supporters.length ? ', and by half to ' + climateParties(supporters) + ', which support it from outside' : ''),
-          plVerb + climateParties(members) + (supporters.length ? ', a w połowie także popierające go z zewnątrz ' + climateParties(supporters) : '')) :
-        L('by half, ' + enVerb + climateParties(supporters) + ', which support it from outside', plVerb + 'w połowie popierające go z zewnątrz ' + climateParties(supporters));
-      lines.push(head + ': ' + text.replace(', and by half to ', loss ? ', and by half from ' : ', and by half to ') + '.');
+      head = loss ? (c.kind === 'crisis' ? L('The crisis weighs on ' + en + '.', 'Kryzys obciąża ' + (cab ? 'rząd ' + gen : 'rząd') + '.') :
+        L('The decline of output weighs on ' + en + '.', 'Spadek produkcji obciąża ' + (cab ? 'rząd ' + gen : 'rząd') + '.')) :
+        L('Good times help ' + en + '.', 'Dobra koniunktura pomaga ' + (cab ? 'rządowi ' + gen : 'rządowi') + '.');
+      const en1 = loss ? 'lose' : 'win', pl1 = loss ? 'tracą' : 'zyskują';
+      let text;
+      if (members.length && supporters.length) {
+        text = L(' The parties that sit in it ' + en1 + ' the most voters: ' + climateParties(members) + '; those that support it from outside ' + en1 + ' fewer: ' +
+          climateParties(supporters) + '.', ' Najwięcej wyborców ' + pl1 + ' partie, które w nim zasiadają: ' + climateParties(members) + '; mniej ' + pl1 +
+          ' te, które popierają go z zewnątrz: ' + climateParties(supporters) + '.');
+      } else if (members.length) {
+        text = L(' The parties that sit in it ' + en1 + ' voters: ' + climateParties(members) + '.', ' Wyborców ' + pl1 + ' partie, które w nim zasiadają: ' + climateParties(members) + '.');
+      } else {
+        text = L(' The parties that support it ' + en1 + ' voters: ' + climateParties(supporters) + '.', ' Wyborców ' + pl1 + ' partie, które go popierają: ' + climateParties(supporters) + '.');
+      }
+      lines.push(head + text);
     }
     const pps = c.weights.pps;
     if (pps > 0) {
-      lines.push(loss ? (pps === 1 ? L('Hard times weigh on a cabinet with PPS in it: some of our voters turn away from us.', 'Ciężkie czasy obciążają rząd z udziałem PPS: część naszych wyborców odwraca się od nas.') :
-        L('Hard times weigh on PPS too, as it supports the cabinet: a few of our voters turn away from us.', 'Ciężkie czasy obciążają też PPS, która popiera rząd: niektórzy nasi wyborcy odwracają się od nas.')) :
-        (pps === 1 ? L('Good times help a cabinet with PPS in it: we gain voters.', 'Dobre czasy pomagają rządowi z udziałem PPS: przybywa nam wyborców.') :
-          L('Good times help PPS too, as it supports the cabinet: we gain a few voters.', 'Dobre czasy pomagają też PPS, która popiera rząd: trochę przybywa nam wyborców.')));
+      const member = pps === 1;
+      if (head) {
+        lines.push(loss ? (member ? L('We lose voters too, as PPS sits in this cabinet.', 'Tracimy ich także my, bo PPS zasiada w tym rządzie.') :
+          L('We lose some too, as we support this cabinet.', 'Tracimy ich także my, bo też popieramy ten rząd.')) :
+          (member ? L('We win voters too, as PPS sits in this cabinet.', 'Zyskujemy ich także my, bo PPS zasiada w tym rządzie.') :
+            L('We win some too, as we support this cabinet.', 'Zyskujemy ich także my, bo też popieramy ten rząd.')));
+      } else {
+        lines.push(loss ? (member ? L('Hard times weigh on the cabinet in which PPS sits, so we lose some of our voters.', 'Ciężkie czasy obciążają rząd, w którym zasiada PPS, więc tracimy część wyborców.') :
+          L('Hard times weigh on the cabinet we support, so we lose a few voters.', 'Ciężkie czasy obciążają rząd, który popieramy, więc tracimy trochę wyborców.')) :
+          (member ? L('Good times help the cabinet in which PPS sits, so we win voters.', 'Dobre czasy pomagają rządowi, w którym zasiada PPS, więc zyskujemy wyborców.') :
+            L('Good times help the cabinet we support, so we win a few voters.', 'Dobre czasy pomagają rządowi, który popieramy, więc zyskujemy trochę wyborców.')));
+      }
     }
     return lines;
   }

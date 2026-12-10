@@ -54,21 +54,22 @@ test('Rząd a gospodarka (Z — 1.43): the month page names the other parties on
     S.economy.last_growth = -1.5;
     PolishEconomy.settleGovernmentClimate(Q, Q.time);
     Q.time += 1;
-    assert.equal(PolishParty.supportNotices(Q), 'Kryzys obciąża rząd Wincentego Witosa: wyborców tracą PSL „Piast”, chadecja i endecja, a w połowie także popierające go z zewnątrz Narodowa Partia Robotnicza.');
+    // Z — 1.73 (the user's note 5 of 10 XII 2026): plain sentences, the parties in the cabinet first, its supporters from outside after.
+    assert.equal(PolishParty.supportNotices(Q), 'Kryzys obciąża rząd Wincentego Witosa. Najwięcej wyborców tracą partie, które w nim zasiadają: PSL „Piast”, chadecja i endecja; mniej tracą te, które popierają go z zewnątrz: Narodowa Partia Robotnicza.');
     PolishEconomy.settleGovernmentClimate(Q, Q.time);
     Q.time += 1;
     assert.equal(PolishParty.supportNotices(Q), '', 'the same times and the same cabinet: no new sentence');
     S.cabinet.supporter_ids = ['npr', 'pps'];
     PolishEconomy.settleGovernmentClimate(Q, Q.time);
     Q.time += 1;
-    assert.match(PolishParty.supportNotices(Q), /^Kryzys obciąża rząd Wincentego Witosa: .*Ciężkie czasy obciążają też PPS, która popiera rząd: niektórzy nasi wyborcy odwracają się od nas\.$/);
+    assert.match(PolishParty.supportNotices(Q), /^Kryzys obciąża rząd Wincentego Witosa\. .* Tracimy ich także my, bo też popieramy ten rząd\.$/);
     PolishEconomy.settleGovernmentClimate(Q, Q.time);
     Q.time += 1;
-    assert.equal(PolishParty.supportNotices(Q), 'Ciężkie czasy obciążają też PPS, która popiera rząd: niektórzy nasi wyborcy odwracają się od nas.', 'PPS every month');
+    assert.equal(PolishParty.supportNotices(Q), 'Ciężkie czasy obciążają rząd, który popieramy, więc tracimy trochę wyborców.', 'PPS every month');
     S.economy.last_growth = 0.5;
     PolishEconomy.settleGovernmentClimate(Q, Q.time);
     Q.time += 1;
-    assert.match(PolishParty.supportNotices(Q), /^Dobra koniunktura pomaga rządowi Wincentego Witosa: wyborców zyskują PSL „Piast”, chadecja i endecja, a w połowie także popierające go z zewnątrz Narodowa Partia Robotnicza\. Dobre czasy pomagają też PPS/);
+    assert.match(PolishParty.supportNotices(Q), /^Dobra koniunktura pomaga rządowi Wincentego Witosa\. Najwięcej wyborców zyskują partie, które w nim zasiadają: PSL „Piast”, chadecja i endecja; mniej zyskują te, które popierają go z zewnątrz: Narodowa Partia Robotnicza\. Zyskujemy ich także my, bo też popieramy ten rząd\.$/);
   } finally {
     PolishRules.setLanguage('en');
   }

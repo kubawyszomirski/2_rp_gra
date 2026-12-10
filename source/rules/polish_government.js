@@ -1147,7 +1147,7 @@
       programme: copy(config.expert ? candidate.programme : config.programme),
       portfolios: allocatePortfolios(Q.S, config, members, mode === 'member' ? draft.portfolio_claim : []),
       minority_terms: [], minority_concessions: {}, gates: config.gates, lead_party: candidate.party,
-      stabilisation_terms: stabilisationTermsOpen(draft) ? draft.stabilisation_terms || 'none' : 'none',
+      stabilisation_terms: stabilisationTermsOpen(draft, Q) ? draft.stabilisation_terms || 'none' : 'none',
       context: context || {}};
     settleConcessions(Q.S, offer, clubs);
     return offer;
@@ -1671,7 +1671,7 @@
     } else if (field === 'pps_mode') {
       draft.pps_mode = value;
       if (!candidateStatus(Q, draft.candidate_id, draft).available) draft.candidate_id = firstCandidate(Q, draft);
-      if (!stabilisationTermsOpen(draft)) delete draft.stabilisation_terms;
+      if (!stabilisationTermsOpen(draft, Q)) delete draft.stabilisation_terms;
       draft.portfolio_claim = defaultClaim(Q, draft, neg.context);
     } else if (field === 'portfolio_take') {
       // Z — 0.61: one more PPS portfolio, paid with influence points (step 4 of the formation).
@@ -1693,9 +1693,9 @@
       if (!candidateStatus(Q, draft.candidate_id, draft).available) draft.candidate_id = firstCandidate(Q, draft);
     } else if (field === 'candidate_id' || field === 'portfolio_claim') {
       draft[field] = value;
-      if (!stabilisationTermsOpen(draft)) delete draft.stabilisation_terms;
+      if (!stabilisationTermsOpen(draft, Q)) delete draft.stabilisation_terms;
     } else if (field === 'stabilisation_terms') {
-      if (!stabilisationTermsOpen(draft)) throw new Error('setDraft: stabilisation terms need Grabski and PPS support from outside');
+      if (!stabilisationTermsOpen(draft, Q)) throw new Error('setDraft: stabilisation terms need Grabski and PPS support from outside, and a Grabski without a working support without PPS');
       if (!stabilisationTermsStatus(value, Q).available) throw new Error('setDraft: ' + stabilisationTermsStatus(value, Q).reason);
       draft.stabilisation_terms = value;
     } else {
@@ -1758,8 +1758,15 @@
 
   // 9.7: the stabilisation profile of Grabski is part of the same formation card, with no separate card:
   // PPS tolerates him for protections and a heavier burden on wealth, or for a loan and limited cuts.
-  function stabilisationTermsOpen(draft) {
-    return !!draft && draft.candidate_id === 'grabski' && draft.pps_mode === 'external_support';
+  // Z — 1.73 (decision 4B of 10 XII 2026): our demands on the repair of the currency open only when Grabski has no working support
+  // without PPS — otherwise he does not need our votes and the talks mean nothing (as the threats of 1.68). Without Q (an old caller) the
+  // gate checks the draft alone.
+  function grabskiNeedsPps(Q) {
+    return !expertEntry(Q, 'grabski', [], false).ok;
+  }
+  function stabilisationTermsOpen(draft, Q) {
+    if (!draft || draft.candidate_id !== 'grabski' || draft.pps_mode !== 'external_support') return false;
+    return !Q || grabskiNeedsPps(Q);
   }
 
   // P (9.7, stage 6): talks about protections need a real channel and a prepared base — one union branch with reach 40 and a relation of 40 with the addressee, Grabski (neutral 50 in his
@@ -2508,9 +2515,10 @@
       lines.push(L('Against the Naczelnik’s candidate: relations with Piłsudski worsen (−' + AGAINST_NACZELNIK.relation + ') and the talks cost ' + AGAINST_NACZELNIK.cash + ' unit of party money',
         'Wbrew kandydatowi Naczelnika: stosunki z Piłsudskim się pogorszą (−' + AGAINST_NACZELNIK.relation + '), a rokowania kosztują ' + AGAINST_NACZELNIK.cash + ' jednostkę środków'));
     }
-    if (stabilisationTermsOpen(draft) && offer.stabilisation_terms !== 'none') {
-      lines.push(L({loan: 'Terms: a loan and limited cuts', protections: 'Terms: protections and a heavier burden on wealth'}[offer.stabilisation_terms],
-        {loan: 'Warunki: pożyczka i ograniczone cięcia', protections: 'Warunki: zasiłki dla bezrobotnych i większe obciążenie majątku'}[offer.stabilisation_terms]));
+    if (stabilisationTermsOpen(draft, Q) && offer.stabilisation_terms !== 'none') {
+      // Z — 1.73 (decision 4B of 10 XII 2026): our demands on the repair of the currency, in plain words.
+      lines.push(L({loan: 'Our demands: the repair of the currency spread over time, with a loan instead of cuts', protections: 'Our demands: benefits for the unemployed, paid for by a wealth tax'}[offer.stabilisation_terms],
+        {loan: 'Nasze żądania: naprawa waluty rozłożona w czasie, z pożyczką zamiast cięć', protections: 'Nasze żądania: zasiłki dla bezrobotnych opłacone podatkiem majątkowym'}[offer.stabilisation_terms]));
     }
     return lines.join(LINE_BREAK);
   }
@@ -2596,7 +2604,7 @@
       mode: L(MODE_NAMES[offer.pps_mode], MODE_NAMES_PL[offer.pps_mode]),
       minorities: offer.minority_terms.length ? L('requested', 'zabiegamy o nie') : L('not requested', 'nie zabiegamy'),
       minority_seats: seatsOfList(S, SEGMENTS),
-      stabilisation_open: stabilisationTermsOpen(draft),
+      stabilisation_open: stabilisationTermsOpen(draft, Q),
       stabilisation: L({none: 'no terms', loan: 'a loan and limited cuts', protections: 'protections and a heavier burden on wealth'}[offer.stabilisation_terms] || 'no terms',
         {none: 'bez warunków', loan: 'pożyczka i ograniczone cięcia', protections: 'zasiłki dla bezrobotnych i większe obciążenie majątku'}[offer.stabilisation_terms] || 'bez warunków'),
       minority_allowed: !!config.minority_support,
@@ -2638,7 +2646,7 @@
     if (draft.pps_mode === 'opposition') return {pps_offer: null, offer: null, entry: null};
     if (CONFIGURATIONS[draft.configuration_id].expert) {
       const entry = expertEntry(Q, draft.candidate_id, [], true);
-      entry.offer.stabilisation_terms = stabilisationTermsOpen(draft) ? draft.stabilisation_terms || 'none' : 'none';
+      entry.offer.stabilisation_terms = stabilisationTermsOpen(draft, Q) ? draft.stabilisation_terms || 'none' : 'none';
       // Without an agreement on the terms there is no support (test "Tolerowanie B14").
       const terms = entry.offer.stabilisation_terms === 'protections' ? protectionTermsAnswer(Q, entry) : null;
       if (terms && !terms.accept && entry.ok) {
@@ -3065,7 +3073,7 @@
     setDraft(Q, 'configuration_id', 'expert');
     setDraft(Q, 'candidate_id', 'grabski');
     setDraft(Q, 'pps_mode', 'external_support');
-    if (stabilisationTermsStatus('protections', Q).available) setDraft(Q, 'stabilisation_terms', 'protections');
+    if (stabilisationTermsOpen(neg.draft, Q) && stabilisationTermsStatus('protections', Q).available) setDraft(Q, 'stabilisation_terms', 'protections');
     return neg;
   }
 
@@ -5386,6 +5394,7 @@
     setDraft: setDraft,
     draftChoiceStatus: draftChoiceStatus,
     stabilisationTermsOpen: stabilisationTermsOpen,
+    grabskiNeedsPps: grabskiNeedsPps,
     stabilisationTermsStatus: stabilisationTermsStatus,
     PROTECTION_TALKS: PROTECTION_TALKS,
     protectionFinancing: protectionFinancing,

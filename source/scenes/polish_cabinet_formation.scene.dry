@@ -689,7 +689,7 @@ Q.pl_form_promises = view.promises;
 
 - @min_jewish_rep
 - @min_other_minorities_rep
-- @terms_menu: Set the terms of the stabilisation
+- @terms_menu: Our demands on the repair of the currency
 - view-if: pl_form_terms_open
 - @submit
 - @back_summary
@@ -725,9 +725,9 @@ go-to: portfolio_menu if pl_form_need_ports; premier if pl_form_need_premier and
 @terms_menu
 new-page: true
 
-= Terms of the stabilisation
+= The repair of the currency
 
-Grabski's stabilisation programme is part of this offer. Without our terms he stabilises quickly, with the named cuts and a wealth tax. Our toleration can ask for other terms; he may refuse them if he has enough support without us. Changing the terms is free.
+Grabski wants to repair the currency, that is, to stop inflation. Without our votes he has no majority in the Sejm, so in return for our support we can make demands on how he does it. Changing the demands costs nothing.
 
 - @terms_none
 - @terms_loan
@@ -735,24 +735,24 @@ Grabski's stabilisation programme is part of this offer. Without our terms he st
 - @back
 
 @terms_none
-title: No terms of our own
-subtitle: Grabski follows his own plan of stabilisation.
+title: We make no demands
+subtitle: Grabski repairs the currency by his own plan: he quickly cuts the spending of the state and brings in a wealth tax.
 on-arrival: {!
 PolishGovernment.setDraft(Q, 'stabilisation_terms', 'none');
 !}
 go-to: summary
 
 @terms_loan
-title: Tolerate him for a loan and limited cuts
-subtitle: The stabilisation becomes gradual and is financed by a domestic loan; no rapid cuts while PPS tolerates him.
+title: Spread the repair over time and pay for it with a loan instead of cuts
+subtitle: Grabski repairs the currency step by step and takes the money from a domestic loan; there are no quick cuts while we support him.
 on-arrival: {!
 PolishGovernment.setDraft(Q, 'stabilisation_terms', 'loan');
 !}
 go-to: summary
 
 @terms_protections
-title: Tolerate him for protections and a heavier burden on wealth
-subtitle: The full protection for the unemployed by the fourth month and a wealth tax to pay for it. Needs a union branch of at least medium reach and fair relations with Grabski; he may still refuse.
+title: We demand benefits for the unemployed, paid for by a wealth tax
+subtitle: Full benefits for the unemployed from the fourth month, paid for by a wealth tax. Grabski may agree if our unions are strong and our relations with him are fair; he may still refuse.
 choose-if: {! return PolishGovernment.stabilisationTermsStatus('protections', Q).available !}
 unavailable-subtitle: [+ pl_form_terms_protections_why +]
 on-arrival: {!
