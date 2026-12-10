@@ -1,0 +1,30 @@
+{
+ "source": "scenes/polish_chapter_two_portfolios.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Portfolios of PPS": "title: Resorty PPS",
+  "= The portfolios of PPS": "= Resorty PPS",
+  "[? if pl_c2_pf_step = 1 : The camp of Piłsudski keeps the Ministries of Military Affairs, the Interior and Foreign Affairs for itself. Of the other six PPS takes two, and each of them brings its ministry cards. Which portfolio do we take first? ?][? if pl_c2_pf_step = 2 : Our first portfolio is [+ pl_c2_pf_first +]. Which portfolio do we take second? ?]": "[? if pl_c2_pf_step = 1 : Obóz Piłsudskiego zatrzymuje dla siebie ministerstwa Spraw Wojskowych, Spraw Wewnętrznych i Spraw Zagranicznych. Z pozostałych sześciu PPS obejmuje dwa, a każdy z nich przynosi swoje karty ministerstwa. Który resort bierzemy najpierw? ?][? if pl_c2_pf_step = 2 : Nasz pierwszy resort to [+ pl_c2_pf_first +]. Który resort bierzemy jako drugi? ?]",
+  "title: Labour and Social Welfare": "title: Praca i Opieka Społeczna",
+  "subtitle: Cost: 0 resources. It brings the cards „Workers’ Rights”, „Benefits and Insurance” and „Public Works”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Prawa pracownicze”, „Zasiłki i ubezpieczenia” oraz „Roboty publiczne”.",
+  "unavailable-subtitle: [+ pl_c2_pf_labor_why +]": "unavailable-subtitle: [+ pl_c2_pf_labor_why +]",
+  "title: Treasury": "title: Skarb",
+  "subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Podatki i pożyczki” oraz „Kapitał na inwestycje”.",
+  "unavailable-subtitle: [+ pl_c2_pf_finance_why +]": "unavailable-subtitle: [+ pl_c2_pf_finance_why +]",
+  "title: Industry and Trade": "title: Przemysł i Handel",
+  "subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Polityka przemysłowa” oraz „Kapitał na inwestycje”.",
+  "unavailable-subtitle: [+ pl_c2_pf_economic_why +]": "unavailable-subtitle: [+ pl_c2_pf_economic_why +]",
+  "title: Justice": "title: Sprawiedliwość",
+  "subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Sądy i więźniowie” oraz „Prawo i rodzina”.",
+  "unavailable-subtitle: [+ pl_c2_pf_justice_why +]": "unavailable-subtitle: [+ pl_c2_pf_justice_why +]",
+  "title: Agriculture": "title: Rolnictwo",
+  "subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Reforma rolna” oraz „Modernizacja rolnictwa”.",
+  "unavailable-subtitle: [+ pl_c2_pf_agriculture_why +]": "unavailable-subtitle: [+ pl_c2_pf_agriculture_why +]",
+  "title: Education": "title: Oświata",
+  "subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.": "subtitle: Koszt: 0 jednostek środków. Przynosi karty „Polityka oświatowa”, „Prawa językowe i szkoły mniejszości” oraz „Kultura i nauka”.",
+  "unavailable-subtitle: [+ pl_c2_pf_education_why +]": "unavailable-subtitle: [+ pl_c2_pf_education_why +]",
+  "= The cabinet of the camp of Piłsudski": "= Rząd obozu Piłsudskiego",
+  "[? if pl_c2_pf_from = 1 : [+ pl_c2_g_result +] ?][? if pl_c2_pf_from = 2 : [+ pl_c2_s_result +] ?]": "[? if pl_c2_pf_from = 1 : [+ pl_c2_g_result +] ?][? if pl_c2_pf_from = 2 : [+ pl_c2_s_result +] ?]",
+  "title: Continue.": "title: Dalej."
+ }
+}

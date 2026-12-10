@@ -1078,7 +1078,7 @@
     if (!GOVERNMENT_CHOICES[choice]) return no(L('Unknown choice.', 'Nieznany wybór.'));
     if (!S.cabinet || S.cabinet.status !== 'active') return no(L('There is no cabinet.', 'Nie ma rządu.'));
     if (choice === 'enter' && !sanacjaNeedsPPS(Q)) {
-      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów.'));
+      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo jego obóz może się obejść bez naszych głosów.'));
     }
     return OK;
   }
@@ -1096,7 +1096,7 @@
       'Prezydent ' + holder + ' ustąpił przed ultimatum i powierzył rząd Kazimierzowi Bartlowi, a Piłsudski został w nim ministrem spraw wojskowych. ') :
       L(holder + ', acting as President, has entrusted the cabinet to Kazimierz Bartel, with Piłsudski as Minister of Military Affairs. ',
         holder + ', pełniący obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi, a Piłsudski został w nim ministrem spraw wojskowych. ')) +
-      (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes and offers PPS the Ministry of Labour.', 'Piłsudski potrzebuje naszych głosów i proponuje PPS resort pracy.') :
+      (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes and offers PPS two portfolios in the cabinet.', 'Piłsudski potrzebuje naszych głosów i proponuje PPS dwa resorty w rządzie.') :
         L('The camp of Piłsudski can do without our votes.', 'Obóz Piłsudskiego może się obejść bez naszych głosów.'));
     Q.pl_c2_g_enter_why = chapterTwoGovernmentStatus(Q, 'enter').reason;
     return S.chapter_two;
@@ -1109,7 +1109,6 @@
     cabinet.pps_mode = spec.mode;
     cabinet.supporter_ids = spec.mode === 'external_support' ? ['pps'] : [];
     cabinet.partner_ids = spec.mode === 'member' ? ['pps'] : [];
-    if (spec.mode === 'member') cabinet.portfolios.labor = 'pps';
     government.changeRelation(Q, 'pilsudski', spec.relation, cause);
     government.factionReactions(Q, spec.factions.map(f => Object.assign({}, f)), {id: cause, kind: 'chapter_two_government'});
     S.chapter_two.government_choice = choice;
@@ -1117,7 +1116,10 @@
     S.history.reasons.push({t: Q.time, kind: 'chapter_two_government', choice: choice, cabinet_id: cabinet.id});
     // Z — 1.56: the cabinet of Piłsudski himself after the election of 1928 on the path C.
     const pm = cabinet.pm === 'pilsudski' ? ['Piłsudski', 'Piłsudskiego'] : ['Bartel', 'Bartla'];
-    Q.pl_c2_g_result = choice === 'enter' ? L('PPS has joined the cabinet of ' + pm[0] + ' and holds the Ministry of Labour.', 'PPS weszła do rządu ' + pm[1] + ' i objęła resort pracy.') :
+    // Z — 1.76 (5A): joining, PPS chooses two portfolios on the next pages (portfolioPickChoose writes the result).
+    if (choice === 'enter') beginPortfolioPick(Q, 'government');
+    else portfolioPickView(Q);
+    Q.pl_c2_g_result = choice === 'enter' ? '' :
       choice === 'support' ? L('PPS backs the cabinet of ' + pm[0] + ' from outside, without ministers of its own.', 'PPS popiera rząd ' + pm[1] + ' z zewnątrz, bez własnych ministrów.') :
       L('PPS has gone into opposition to the cabinet of ' + pm[0] + '.', 'PPS przeszła do opozycji wobec rządu ' + pm[1] + '.');
     government.writeGovernmentMirrors(Q);
@@ -1211,14 +1213,15 @@
     return entry;
   }
 
-  function setPpsMode(Q, mode) {
+  function setPpsMode(Q, mode, options) {
     const cabinet = Q.S.cabinet;
     if (!cabinet) return;
     cabinet.pps_mode = mode;
     cabinet.supporter_ids = mode === 'external_support' ? ['pps'] : cabinet.supporter_ids.filter(id => id !== 'pps');
     cabinet.partner_ids = mode === 'member' ? ['pps'] : cabinet.partner_ids.filter(id => id !== 'pps');
     for (const key of Object.keys(cabinet.portfolios)) if (mode !== 'member' && cabinet.portfolios[key] === 'pps') cabinet.portfolios[key] = 'expert';
-    if (mode === 'member') cabinet.portfolios.labor = 'pps';
+    // Z — 1.76 (5A): when PPS chooses its portfolios on the next pages, none is given here.
+    if (mode === 'member' && !(options && options.noLabour)) cabinet.portfolios.labor = 'pps';
   }
 
   // ---- The election of the President (Q2B): the National Assembly elects Piłsudski, he declines and names Ignacy Mościcki; in the new election
@@ -1517,36 +1520,50 @@
   }
 
   // ---- The card „Stosunek do rządów Piłsudskiego” (Q3A): about every six months; it replaces the line towards Piłsudski and the card of the
-  // relation to the cabinet. When Piłsudski needs the votes of PPS, it carries his offer of the Ministry of Labour.
+  // relation to the cabinet. Z — 1.76 (decision 5A of 10 XII 2026, the user's note: „albo wchodzimy do rządu i wybieramy ministerstwa, albo
+  // popieramy będąc poza nim, albo zostajemy w opozycji”): three options — join the cabinet and choose two portfolios (only when Piłsudski
+  // needs the votes of PPS; when PPS already sits in it, stay in it), back it from outside (leaving the cabinet when PPS sits in it), or
+  // opposition. The credit of trust and the conditions left the card. The reactions are game values (P).
   const STANCE_EFFECTS = Object.freeze({
-    accept: {relation: 4, factions: {pilsudczycy: -4, centrum: 3, lewica: 4}},
-    trust: {relation: 4, factions: {pilsudczycy: -3, centrum: 2, lewica: 3}},
-    conditions: {relation: 0, factions: {}},
+    enter: {relation: 4, factions: {pilsudczycy: -4, centrum: 3, lewica: 4}},
+    stay: {relation: 2, factions: {pilsudczycy: -1, lewica: 2}},
+    support: {relation: 2, factions: {pilsudczycy: -1, lewica: 2}},
+    leave: {relation: -2, factions: {pilsudczycy: 4, lewica: -2}},
     opposition: {relation: -6, factions: {pilsudczycy: 8, centrum: -1, lewica: -2}},
+    keep_opposition: {factions: {pilsudczycy: 2}},
   });
+  const STANCE_CHOICES = Object.freeze(['enter', 'support', 'opposition']);
   function sanacjaStanceAvailable(Q) {
-    return playingS(Q) && !!Q.S.chapter_two.government_choice && rules.cooldownRemaining(Q, SANACJA_STANCE_KEY) === 0;
+    return playingS(Q) && !!Q.S.chapter_two.government_choice && rules.cooldownRemaining(Q, SANACJA_STANCE_KEY) === 0 && !portfolioPickPending(Q);
   }
   // Z — 1.54 (decision 10A): the cards of chapter II are the month's action.
   const ACTION_USED = () => no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+  const ppsModeOf = S => (S.cabinet ? S.cabinet.pps_mode : 'opposition');
+  // The effects of a choice from the present position of PPS.
+  function stanceEffectKey(S, choice) {
+    const mode = ppsModeOf(S);
+    if (choice === 'enter') return mode === 'member' ? 'stay' : 'enter';
+    if (choice === 'support') return mode === 'member' ? 'leave' : 'support';
+    return mode === 'opposition' ? 'keep_opposition' : 'opposition';
+  }
   function sanacjaStanceStatus(Q, choice) {
-    if (!sanacjaStanceAvailable(Q) || !STANCE_EFFECTS[choice]) return no('');
+    if (!sanacjaStanceAvailable(Q) || STANCE_CHOICES.indexOf(choice) < 0) return no('');
     if (!rules.mainActionAvailable(Q)) return ACTION_USED();
-    const mode = Q.S.cabinet ? Q.S.cabinet.pps_mode : 'opposition';
-    if (choice === 'accept') {
-      if (mode === 'member') return no(L('PPS already sits in the cabinet.', 'PPS już jest w rządzie.'));
-      if (!sanacjaNeedsPPS(Q)) return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów.'));
+    if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && !sanacjaNeedsPPS(Q)) {
+      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo jego obóz może się obejść bez naszych głosów.'));
     }
     return OK;
   }
   function sanacjaStanceView(Q) {
-    const S = Q.S, mode = S.cabinet ? S.cabinet.pps_mode : 'opposition';
+    const S = Q.S, mode = ppsModeOf(S);
+    const own = S.cabinet ? SANACJA_PORTFOLIOS.filter(key => S.cabinet.portfolios[key] === 'pps') : [];
     // Z — 1.60 (audit of chapter II): one sentence about the cabinet and our votes, so that the card keeps two sentences on top.
     Q.pl_c2_s_intro = L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs, and PPS ', 'Rządzi gabinet obozu Piłsudskiego, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + ', a PPS ') +
-      (mode === 'member' ? L('sits in it', 'w nim zasiada') : mode === 'external_support' ? L('backs it from outside', 'popiera go z zewnątrz') : L('is in opposition', 'jest w opozycji')) +
+      (mode === 'member' ? (own.length ? L('sits in it and holds ' + portfolioList(own), 'w nim zasiada i kieruje resortami: ' + portfolioList(own)) : L('sits in it', 'w nim zasiada')) :
+        mode === 'external_support' ? L('backs it from outside', 'popiera go z zewnątrz') : L('is in opposition', 'jest w opozycji')) +
       '; ' + (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.') : L('the camp of Piłsudski can do without our votes.', 'obóz Piłsudskiego może się obejść bez naszych głosów.'));
-    Q.pl_c2_s_accept_why = sanacjaStanceStatus(Q, 'accept').reason;
-    for (const c of ['trust', 'conditions', 'opposition']) Q['pl_c2_s_' + c + '_why'] = sanacjaStanceStatus(Q, c).reason;
+    for (const c of STANCE_CHOICES) Q['pl_c2_s_' + c + '_why'] = sanacjaStanceStatus(Q, c).reason;
+    Q.pl_c2_s_mode = mode === 'member' ? 2 : mode === 'external_support' ? 1 : 0;
     Q.pl_c2_s_opposition = mode === 'opposition' ? 1 : 0;
   }
   function sanacjaStanceChoose(Q, choice) {
@@ -1554,36 +1571,81 @@
     if (!status.available) throw new Error('sanacjaStanceChoose: ' + choice + ': ' + status.reason);
     // Z — 1.54 (decision 10A): the card is the month's action, like the other cards of the deck.
     rules.commitMainAction(Q, 'party.sanacja_stance', {option: choice});
-    const S = Q.S, mode = S.cabinet ? S.cabinet.pps_mode : 'opposition', cause = 'chapter_two:stance:' + choice + ':t' + Q.time;
-    let text;
-    if (choice === 'accept') {
-      setPpsMode(Q, 'member');
-      text = L('PPS joins the cabinet and takes the Ministry of Labour.', 'PPS wchodzi do rządu i obejmuje resort pracy.');
-    } else if (choice === 'trust') {
-      if (mode === 'opposition') setPpsMode(Q, 'external_support');
-      text = mode === 'member' ? L('PPS stays in the cabinet and gives it a credit of trust.', 'PPS zostaje w rządzie i udziela mu kredytu zaufania.') :
-        L('PPS backs the cabinet from outside and gives it a credit of trust.', 'PPS popiera rząd z zewnątrz i udziela mu kredytu zaufania.');
-    } else if (choice === 'conditions') {
-      if (mode === 'opposition') setPpsMode(Q, 'external_support');
-      if (sanacjaNeedsPPS(Q)) {
-        react(Q, {authority: 1, democracy: 1, factions: {lewica: -1}}, cause + ':granted');
-        text = L('The cabinet accepts the conditions of PPS: it eases its course towards the press and the Sejm.', 'Rząd przyjmuje warunki PPS: łagodzi kurs wobec prasy i Sejmu.');
-      } else {
-        react(Q, {relation: -2, factions: {lewica: -2}}, cause + ':refused');
-        text = L('The cabinet refuses the conditions; PPS backs it without concessions and the Left respects the firmness.', 'Rząd odrzuca warunki; PPS popiera go bez ustępstw, a Lewica docenia stanowczość.');
-      }
-    } else {
-      setPpsMode(Q, 'opposition');
-      text = mode === 'opposition' ? L('PPS stays in opposition to the cabinet of the camp of Piłsudski.', 'PPS pozostaje w opozycji wobec rządu obozu Piłsudskiego.') :
-        L('PPS goes into opposition to the cabinet of the camp of Piłsudski.', 'PPS przechodzi do opozycji wobec rządu obozu Piłsudskiego.');
-    }
-    react(Q, choice === 'opposition' && mode === 'opposition' ? {factions: {pilsudczycy: 2}} : STANCE_EFFECTS[choice], cause);
+    const S = Q.S, key = stanceEffectKey(S, choice), cause = 'chapter_two:stance:' + key + ':t' + Q.time;
+    const text = ({
+      enter: '',
+      stay: L('PPS stays in the cabinet of the camp of Piłsudski.', 'PPS zostaje w rządzie obozu Piłsudskiego.'),
+      support: ppsModeOf(S) === 'external_support' ? L('PPS goes on backing the cabinet from outside.', 'PPS nadal popiera rząd z zewnątrz.') :
+        L('PPS backs the cabinet of the camp of Piłsudski from outside, without ministers of its own.', 'PPS popiera rząd obozu Piłsudskiego z zewnątrz, bez własnych ministrów.'),
+      leave: L('Our ministers leave the cabinet, and PPS backs it from outside.', 'Nasi ministrowie odchodzą z rządu, a PPS popiera go z zewnątrz.'),
+      opposition: L('PPS goes into opposition to the cabinet of the camp of Piłsudski.', 'PPS przechodzi do opozycji wobec rządu obozu Piłsudskiego.'),
+      keep_opposition: L('PPS stays in opposition to the cabinet of the camp of Piłsudski.', 'PPS pozostaje w opozycji wobec rządu obozu Piłsudskiego.'),
+    })[key];
+    if (key === 'enter') beginPortfolioPick(Q, 'stance');
+    else if (key === 'support' || key === 'leave') setPpsMode(Q, 'external_support');
+    else if (key === 'opposition') setPpsMode(Q, 'opposition');
+    react(Q, STANCE_EFFECTS[key], cause);
     S.cooldowns[SANACJA_STANCE_KEY] = Q.time + SANACJA_STANCE_COOLDOWN;
-    stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: choice, t: Q.time}]);
+    stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: choice, effect: key, t: Q.time}]);
     Q.pl_c2_s_result = text;
+    portfolioPickView(Q);
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
     return S.cabinet;
+  }
+
+  // ---- Z — 1.76 (decision 5A): the portfolios of PPS in a cabinet of the camp. The camp keeps Military Affairs, the Interior and Foreign
+  // Affairs; PPS chooses two of the other six, one page each, and each of them brings its ministry cards, as in chapter I (P).
+  const SANACJA_PORTFOLIOS = Object.freeze(['labor', 'finance', 'economic', 'justice', 'agriculture', 'education']);
+  const SANACJA_PORTFOLIO_COUNT = 2;
+  const PORTFOLIO_TITLE = Object.freeze({labor: ['Labour and Social Welfare', 'Praca i Opieka Społeczna'], finance: ['Treasury', 'Skarb'],
+    economic: ['Industry and Trade', 'Przemysł i Handel'], justice: ['Justice', 'Sprawiedliwość'], agriculture: ['Agriculture', 'Rolnictwo'],
+    education: ['Education', 'Oświata']});
+  const portfolioTitle = key => L(PORTFOLIO_TITLE[key][0], PORTFOLIO_TITLE[key][1]);
+  const portfolioList = keys => keys.map(portfolioTitle).join(L(' and ', ' oraz '));
+  function portfolioPickPending(Q) {
+    const pick = Q.S && Q.S.chapter_two && Q.S.chapter_two.portfolio_pick;
+    return !!pick && pick.left > 0;
+  }
+  function beginPortfolioPick(Q, from) {
+    const S = Q.S;
+    setPpsMode(Q, 'member', {noLabour: true});
+    S.chapter_two.portfolio_pick = {from: from, left: SANACJA_PORTFOLIO_COUNT, picked: [], t: Q.time};
+    portfolioPickView(Q);
+    return S.chapter_two.portfolio_pick;
+  }
+  function portfolioPickStatus(Q, key) {
+    const S = Q.S;
+    if (!portfolioPickPending(Q) || SANACJA_PORTFOLIOS.indexOf(key) < 0) return no('');
+    if (S.cabinet.portfolios[key] === 'pps') return no(L('This portfolio is already ours.', 'Ten resort już jest nasz.'));
+    return OK;
+  }
+  function portfolioPickView(Q) {
+    const S = Q.S, pick = S.chapter_two && S.chapter_two.portfolio_pick;
+    Q.pl_c2_pf_step = pick && pick.picked.length ? 2 : 1;
+    Q.pl_c2_pf_from = pick && pick.from === 'stance' ? 2 : 1;
+    Q.pl_c2_pf_first = pick && pick.picked.length ? portfolioTitle(pick.picked[0]) : '';
+    Q.pl_c2_pf_pending = portfolioPickPending(Q) ? 1 : 0;
+    for (const key of SANACJA_PORTFOLIOS) Q['pl_c2_pf_' + key + '_why'] = portfolioPickStatus(Q, key).reason;
+  }
+  function portfolioPickChoose(Q, key) {
+    const status = portfolioPickStatus(Q, key);
+    if (!status.available) throw new Error('portfolioPickChoose: ' + key + ': ' + status.reason);
+    const S = Q.S, pick = S.chapter_two.portfolio_pick, cabinet = S.cabinet;
+    cabinet.portfolios[key] = 'pps';
+    pick.picked.push(key);
+    pick.left -= 1;
+    S.history.reasons.push({t: Q.time, kind: 'chapter_two_portfolio', portfolio: key, from: pick.from});
+    if (!pick.left) {
+      const text = L('PPS has joined the cabinet of the camp of Piłsudski. Our portfolios are ' + portfolioList(pick.picked) + '.',
+        'PPS weszła do rządu obozu Piłsudskiego. Nasze resorty to ' + portfolioList(pick.picked) + '.');
+      if (pick.from === 'stance') Q.pl_c2_s_result = text;
+      else Q.pl_c2_g_result = text;
+      government.writeGovernmentMirrors(Q);
+      party.writeMirrors(Q);
+    }
+    portfolioPickView(Q);
+    return pick;
   }
 
   // ---- The card „Organizacje wobec Sanacji” (from about I 1927, once a year): whether the unions and other organisations of PPS work with
@@ -5248,6 +5310,11 @@
     sanacjaStanceStatus: sanacjaStanceStatus,
     sanacjaStanceView: sanacjaStanceView,
     sanacjaStanceChoose: sanacjaStanceChoose,
+    SANACJA_PORTFOLIOS: SANACJA_PORTFOLIOS,
+    portfolioPickPending: portfolioPickPending,
+    portfolioPickStatus: portfolioPickStatus,
+    portfolioPickView: portfolioPickView,
+    portfolioPickChoose: portfolioPickChoose,
     sanacjaOrgsAvailable: sanacjaOrgsAvailable,
     sanacjaOrgsChoose: sanacjaOrgsChoose,
     countryNotice: countryNotice,

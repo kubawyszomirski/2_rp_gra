@@ -5,11 +5,12 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaConfidenceDue(Q) !}
 on-arrival: {!
 // Z — 1.50: the reappointment of a dismissed cabinet, about IX 1926, a precedent (PolishSecurity.sanacjaConfidenceChoose; the user's table).
+// Z — 1.76 (the user's note of 10 XII 2026): the sentence on the Constitution in the user's words.
 !}
 
 = The Same Cabinet Again
 
-After the May Coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The March Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same people again goes round this rule and takes away the Sejm's say over the cabinet.
+After the May Coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same ministers again is an open breach of it.
 
 - @condemn
 - @tolerate

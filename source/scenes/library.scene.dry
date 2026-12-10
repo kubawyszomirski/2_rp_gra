@@ -521,7 +521,8 @@ title: Figures and Charts
 call: polish_opening_state
 go-to: menu
 on-display: {!
-var data = Q.sejm_display_rows.map(function(row) {
+// Z — 1.76: the chart of the Sejm shows its clubs as they sit now (Q.sejm_club_rows), not the electoral lists.
+var data = (Q.sejm_club_rows || Q.sejm_display_rows).map(function(row) {
     return {id: row.id, legend: row.name, name: row.name, seats: row.seats};
 });
 if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
@@ -540,7 +541,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
     parliament.exit.toCenter(false).bigToSmall(true);
     d3.select("#reichstag").datum(data).call(parliament);
     // Use the same palette as the legend/history, including the Other category.
-    for (var row of Q.sejm_display_rows) {
+    for (var row of (Q.sejm_club_rows || Q.sejm_display_rows)) {
         d3.select("#reichstag").selectAll(".seat." + row.id).style("fill", Q.sejm_chart_colors[row.id]);
     }
 
@@ -555,10 +556,14 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
         table.append('caption').text('Recorded votes and seats; Inne aggregates separate small lists');
         table.append('thead').append('tr').selectAll('th')
             .data(['Electoral list / category', 'Votes %', 'MPs']).enter().append('th').text(function(value) { return value; });
-        var rows = table.append('tbody').selectAll('tr').data(election.rows).enter().append('tr');
-        rows.selectAll('td').data(function(row) {
-            return [row.name, row.votes.toFixed(2), row.seats];
-        }).enter().append('td').text(function(value) { return value; });
+        // Z — 1.76: under a joint list, each of its parties with its votes and MPs.
+        var lines = [];
+        for (var row of election.rows) {
+            lines.push([row.name, row.votes.toFixed(2), row.seats]);
+            for (var part of row.parts || []) lines.push(['\u2014 ' + part.name, part.votes.toFixed(2), part.seats]);
+        }
+        var rows = table.append('tbody').selectAll('tr').data(lines).enter().append('tr');
+        rows.selectAll('td').data(function(line) { return line; }).enter().append('td').text(function(value) { return value; });
     }
 
     // party support records should not have so many ticks

@@ -27,7 +27,7 @@
   "'Sejm — ' + parliament.total_seats + ' MPs';": "'Sejm — ' + parliament.total_seats + ' posłów';",
   "Q[party + '_sejm_display'] = Q[party + '_seats'] + ' MPs; ' + Q[party + '_r'].toFixed(1) + '% of seats';": "Q[party + '_sejm_display'] = Q[party + '_seats'] + ' ' + PolishRules.plural(Q[party + '_seats'], 'poseł', 'posłów', 'posłów') + '; ' + PolishRules.num(Q[party + '_r'], 1) + '% mandatów';",
   "Q[party + '_sejm_seats_display'] = Q[party + '_seats'] + (Q[party + '_seats'] === 1 ? ' MP' : ' MPs');": "Q[party + '_sejm_seats_display'] = Q[party + '_seats'] + ' ' + PolishRules.plural(Q[party + '_seats'], 'poseł', 'posłów', 'posłów');",
-  "return {id: row.id, name: row.name, members: row.members.slice(),": "return {id: row.id, name: PolishGovernment.listNameText(row.name), members: row.members.slice(),",
+  "return {id: row.id, name: row.name, members: row.members.slice(), parts: parts,": "return {id: row.id, name: PolishGovernment.listNameText(row.name), members: row.members.slice(), parts: parts,",
   "rows.push({id: 'other', name: 'Inne (separate small lists)', members: ['other'],": "rows.push({id: 'other', name: 'Inne (osobne małe listy)', members: ['other'],",
   "function signed(n, digits) { return (n > 0 ? '+' : '') + n.toFixed(digits); }": "function signed(n, digits) { return (n > 0 ? '+' : '') + PolishRules.num(n, digits); }",
   ".map(function(list) { return list.name; }).join(', ') : '';": ".map(function(list) { return PolishGovernment.listNameText(list.name); }).join(', ') : '';",
@@ -65,6 +65,8 @@
   "if (row.members.length === 1 && row.members[0] === 'kpp') return row.name + ' — boycott';": "if (row.members.length === 1 && row.members[0] === 'kpp') return row.name + ' — bojkot';",
   "return old ? row.name + (old.predecessors ? ' (' + old.predecessors.join(' and ') + ')' : '') + ' ' + String(old.votes).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ',') : '';": "return old ? row.name + (old.predecessors ? ' (' + old.predecessors.join(' i ') + ')' : '') + ' ' + String(old.votes).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '\\u00a0') : '';",
   "if (splinters.length) Q.pps_sejm_seats_display = Q.pps_seats + PolishRules.L(Q.pps_seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(Q.pps_seats, 'poseł', 'posłów', 'posłów'));": "if (splinters.length) Q.pps_sejm_seats_display = Q.pps_seats + PolishRules.L(Q.pps_seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(Q.pps_seats, 'poseł', 'posłów', 'posłów'));",
-  "Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';": "Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';"
+  "Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';": "Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';",
+  "var name = id === 'pps_dfr' ? PolishRules.L('PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna') :": "var name = id === 'pps_dfr' ? PolishRules.L('PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna') :",
+  "splinter[id] ? PolishRules.L('The splinter of PPS', 'Rozłamowcy z PPS') : Q.parliament_names[id] || id;": "splinter[id] ? PolishRules.L('The splinter of PPS', 'Rozłamowcy z PPS') : Q.parliament_names[id] || id;"
  }
 }

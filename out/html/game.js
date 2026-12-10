@@ -1057,10 +1057,11 @@
       }
     });
   };
-  // The hemicycle of the Sejm: one arc for each list, in the colours of the Library's chart, with a line at the majority.
+  // The hemicycle of the Sejm: one arc for each club of the Sejm as it sits now (since 1.76; before, one for each electoral list), in the
+  // colours of the Library's chart, with a line at the majority.
   var drawHemicycles = function(container) {
     var Q = window.dendryUI.dendryEngine.state.qualities;
-    var rows = Q.sejm_display_rows || [], colors = Q.sejm_chart_colors || Q.party_colors || {};
+    var rows = Q.sejm_club_rows || Q.sejm_display_rows || [], colors = Q.sejm_chart_colors || Q.party_colors || {};
     var total = rows.reduce(function(n, row) { return n + (row.seats || 0); }, 0);
     $(container).find('svg.pl-hemi').each(function() {
       var svg = this, ns = 'http://www.w3.org/2000/svg', cx = 100, cy = 104, outer = 98, inner = 54, angle = Math.PI;

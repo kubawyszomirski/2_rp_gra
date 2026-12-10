@@ -1,5 +1,5 @@
 title: Towards the Rule of Piłsudski
-subtitle: Credit of trust, conditions or opposition to the cabinet of his camp.
+subtitle: Joining the cabinet of his camp, backing it from outside or opposition.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -7,46 +7,37 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaS
 on-arrival: {!
 // Z — 1.50 (decision Q3A of 29 XI 2026): on the path of Sanacja this card replaces the line towards Piłsudski and the card of the relation to
 // the cabinet; it waits six months after each decision, and when Piłsudski needs the votes of PPS it carries his offer of a portfolio.
+// Z — 1.76 (decision 5A of 10 XII 2026): three options — join the cabinet and choose two portfolios (or stay in it), back it from outside, or
+// opposition; the credit of trust and the conditions left the card.
 PolishSecurity.sanacjaStanceView(Q);
 !}
 
 = Towards the rule of Piłsudski
 
-[+ pl_c2_s_intro +] In the party some want to give him a credit of trust, and others see the camp as a danger to democracy.
+[+ pl_c2_s_intro +] In the party some want to work with the cabinet, and others see the camp as a danger to democracy.
 
-- @accept
-- @trust
-- @conditions
+- @enter
+- @support
 - @opposition
 - @easy_discard
 
-@accept
-title: Take the Ministry of Labour
-subtitle: Cost: 0 resources. PPS joins the cabinet and answers for it; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4).
-choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'accept').available !}
-unavailable-subtitle: [+ pl_c2_s_accept_why +]
+@enter
+title: [? if pl_c2_s_mode = 2 : Stay in the cabinet ?][? if pl_c2_s_mode = 1 : Join the cabinet ?][? if pl_c2_s_mode = 0 : Join the cabinet ?]
+subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : PPS keeps its portfolios; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 1 : PPS joins the cabinet and chooses two portfolios; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?][? if pl_c2_s_mode = 0 : PPS joins the cabinet and chooses two portfolios; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?]
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'enter').available !}
+unavailable-subtitle: [+ pl_c2_s_enter_why +]
 on-arrival: {!
-PolishSecurity.sanacjaStanceChoose(Q, 'accept');
+PolishSecurity.sanacjaStanceChoose(Q, 'enter');
 !}
-go-to: result
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; result if pl_c2_pf_pending = 0
 
-@trust
-title: Give the cabinet a credit of trust
-subtitle: Cost: 0 resources. PPS backs the cabinet without conditions; the relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−3), but the Left is displeased (+3).
-choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'trust').available !}
-unavailable-subtitle: [+ pl_c2_s_trust_why +]
+@support
+title: [? if pl_c2_s_mode = 2 : Leave the cabinet and back it from outside ?][? if pl_c2_s_mode = 1 : Go on backing the cabinet from outside ?][? if pl_c2_s_mode = 0 : Back the cabinet from outside ?]
+subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : Our ministers leave, and PPS votes for the cabinet; the relation with Piłsudski worsens (−2) and the dissent of the Piłsudczycy rises (+4). ?][? if pl_c2_s_mode = 1 : PPS votes for the cabinet without ministers of its own; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 0 : PPS votes for the cabinet without ministers of its own; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?]
+choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'support').available !}
+unavailable-subtitle: [+ pl_c2_s_support_why +]
 on-arrival: {!
-PolishSecurity.sanacjaStanceChoose(Q, 'trust');
-!}
-go-to: result
-
-@conditions
-title: Back the cabinet on conditions
-subtitle: Cost: 0 resources. PPS demands the freedom of the press and respect for the Sejm; the cabinet accepts them only when it needs our votes.
-choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'conditions').available !}
-unavailable-subtitle: [+ pl_c2_s_conditions_why +]
-on-arrival: {!
-PolishSecurity.sanacjaStanceChoose(Q, 'conditions');
+PolishSecurity.sanacjaStanceChoose(Q, 'support');
 !}
 go-to: result
 

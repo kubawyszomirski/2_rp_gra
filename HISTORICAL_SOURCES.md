@@ -1,5 +1,20 @@
 # Historical Source Register
 
+## PL-CARDS-1.76 — the twelfth set of the player's notes: the amendment of 1926, the reappointed cabinet, our organisations and the camp, the card of unity, the card of the rule of Piłsudski with the portfolios, and the Sejm on the top bar
+
+- **Authority:** the user's notes of 10 December 2026 on items 1–4 and 6 and decision 5A; the sentence of item 2 is the user's own; the text of item 3 was proposed and not objected to.
+- **Sources:** `PL-AUGUST-AMENDMENT-1926` and `PL-CONSTITUTION-1921-ARTICLES` (art. 26: the dissolution with the consent of three fifths of the Senate, the election within 90 days) for the text of the amendment; `PL-POST-COUP-1926-COURSE` for the reappointed cabinet.
+- **Historical fact:** the three changes of the amendment of 2 VIII 1926 — the dissolution of the Sejm and the Senate by the President on a motion of the cabinet, decrees with the force of law while the Sejm is dissolved or under a statutory authorisation, and the budget of the cabinet coming into force when the chambers do not pass it in time; the vote of PPS for the dissolution power and against the decrees (`PL-AUGUST-AMENDMENT-1926`).
+- **Gameplay simplification (P):**
+  - **The amendment:** the option „Głosuj tylko za prawem do rozwiązania Sejmu” votes against the decrees and the budget of the cabinet; how PPS voted on the article on the budget was not checked.
+  - **The reappointed cabinet:** the card calls the reappointment of the same ministers „an open breach” of the Constitution — the assessment of the card, after the user's sentence; the legal dispute of 1926 is not settled by it.
+  - **Our organisations and the camp:** the description is general — the camp founds its own workers' organisations; no particular organisation of 1926–1928 is named.
+  - **Unity:** the card speaks of one faction at a time.
+  - **The rule of Piłsudski:** three options — join the cabinet, back it from outside, opposition; joining a cabinet of the camp, also at the start of chapter II, means choosing two of six portfolios (Labour, Treasury, Industry and Trade, Justice, Agriculture, Education), while the camp keeps Military Affairs, the Interior and Foreign Affairs. Historically PPS did not join the cabinets of the camp: Moraczewski became a minister in X 1926, and PPS said he went in as a private person (`PL-POST-COUP-1926-COURSE`). The effects of the options are game values.
+  - **The Sejm on the top bar:** the hemicycle shows the clubs of the Sejm as they sit now, not the electoral lists; the results of an election show each party of a joint list under it.
+- **Alternate-history outcome:** PPS with two portfolios in a cabinet of the camp of Piłsudski.
+- **Unresolved:** the vote of PPS on the budget article of the amendment — `TBD — historical research required`.
+
 ## PL-CARDS-1.75 — the eleventh set of the player's notes: the withdrawal of our support, the army, the letter of the KPP, the coup and the elections of the President
 
 - **Authority:** the user's notes 1, 2 and 6 and decisions 3A, 4 (with „zwolenników” instead of „wojaków”) and 5A of 10 December 2026; the rule of item 1 and the text of the outcome of the coup are the user's own words, the latter with its grammar corrected.
@@ -3059,6 +3074,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CARDS-1.73 | Cards / gameplay | The card of a wage dispute with the situation, its cause, the leaders of the unions, the sides and our choices; the strike and the threat in whole sentences; our demands on the repair of the currency only when Grabski needs PPS; the times that weigh on the cabinet in plain sentences | Gameplay simplification; no new source; the strength of PPS in each union TBD | 1.73, 10 December 2026 |
 | PL-CARDS-1.74 | Cards / gameplay | No characteristics on the month page; „Nie reaguj” with the effects of „Idź w zaparte” and „Przekonaj” for a faction without a demand; the review of a toleration as one simple card with a persuasion for 2 resources; the answers of the parties in plain sentences | Gameplay simplification; no new source | 1.74, 10 December 2026 |
 | PL-CARDS-1.75 | Cards / gameplay | No motion after our own withdrawal; no sentence on the fighting on the army card; one letter of the KPP; the outcome and the balance of the coup in the user's words; two elections of the President | Gameplay simplification; new source PL-PRESIDENT-ELECTIONS-1926 | 1.75, 10 December 2026 |
+| PL-CARDS-1.76 | Cards / gameplay / interface | The amendment of 1926 explained; the reappointed cabinet as an open breach; one faction on the card of unity; three options and two portfolios in a cabinet of the camp; the clubs on the hemicycle and the parties of a joint list in the results | Gameplay simplification; alternate history for the portfolios | 1.76, 10 December 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
 | PL-LEGISLATIVE-INITIATIVE-1922-1926 | Laws / PPS initiatives | The acts, the PPS motion on tenants of 1925, the May Day demands of 1924 and the penal code of 1932 behind the twelve laws of the card Legislative Initiative | Researched; implemented with the gaps marked TBD | 0.81, 20 October 2026 |
 | PL-CONSTITUTION-DEBATE-1924-1926 | Constitution / debate | Art. 125, the left's demands (one chamber, Chamber of Labour, referendum, separation of the Church), the motions of 1926 and the August Novelization behind the seven motions of the debate | Researched; implemented with the gaps marked TBD | 0.82, 21 October 2026 |

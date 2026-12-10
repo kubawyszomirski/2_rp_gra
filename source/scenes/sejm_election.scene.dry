@@ -82,6 +82,15 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
         tr.append('td').text(row.votes.toFixed(1));
         tr.append('td').text(row.seats);
         tr.append('td').text(change === null || change === undefined ? '—' : change > 0 ? '+' + change : change < 0 ? '\u2212' + (-change) : '0');
+        // Z — 1.76 (the user's note of 10 XII 2026): under a joint list, each of its parties with its votes and MPs.
+        for (var part of row.parts || []) {
+            var sub = body.append('tr').attr('class', 'pl-part').classed('pl-pps', part.id === 'pps');
+            sub.append('td').append('span').attr('class', 'box').style('background-color', Q.party_colors[part.id] || Q.sejm_chart_colors[row.id]);
+            sub.append('td').text('\u2014 ' + part.name);
+            sub.append('td').text(part.votes.toFixed(1));
+            sub.append('td').text(part.seats);
+            sub.append('td').text('');
+        }
     }
     var total = table.append('tfoot').append('tr');
     total.append('td');

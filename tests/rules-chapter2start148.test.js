@@ -56,7 +56,7 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
     assert.match(page(), /Rząd obozu Piłsudskiego.*Maciej Rataj, pełniący obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi.*Obóz Piłsudskiego może się obejść bez naszych głosów\./);
     const Q = engine.state.qualities;
     assert.equal(PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available, false);
-    assert.match(Q.pl_c2_g_enter_why, /Piłsudski nie proponuje nam resortu, bo jego obóz może się obejść bez naszych głosów\./, 'joining is closed with its reason');
+    assert.match(Q.pl_c2_g_enter_why, /Piłsudski nie proponuje nam resortów, bo jego obóz może się obejść bez naszych głosów\./, 'joining is closed with its reason');
     dendry.choose(engine, 'polish_chapter_two_government.support');
     assert.match(page(), /PPS popiera rząd Bartla z zewnątrz, bez własnych ministrów\./);
     // Z — 1.50: the election of the President, then the game of chapter II.

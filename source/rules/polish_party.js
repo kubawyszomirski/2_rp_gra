@@ -3908,6 +3908,7 @@
   const hasDemand = (Q, factionId) => !!(activeCase(Q.S, factionId) || factionDemand(Q, factionId));
   function unityRelevant(Q, option, factionId) {
     const S = Q.S, f = factionsOf(S)[factionId];
+    if (factionId !== unityFocus(Q)) return false; // Z — 1.76 (4): one faction on the card
     if (option === 'concession') return f.dissent >= 30 && hasDemand(Q, factionId);
     if (option === 'persuade') return f.dissent >= 30 && !hasDemand(Q, factionId);
     if (option === 'firm') return false;
@@ -3951,13 +3952,22 @@
         Q['pl_unity_' + option + '_' + id + '_show'] = unityRelevant(Q, option, id) ? 1 : 0;
       }
     }
-    const troubled = FACTIONS.filter(id => f[id].dissent >= 30 || activeCase(S, id));
+    const troubled = unityTroubled(Q);
     Q.pl_unity_intro = troubled.map(id => unityFactionText(Q, id)).join('<br><br>');
     Q.pl_unity_silent_line = silentLine(Q, troubled);
   }
   // Z — 1.74 (the user's note of 10 XII 2026): „Nie reaguj” refuses what the discontented factions want — each of them +5, and the calm
   // factions stand behind the leadership (−3 each); like before, it does not use the decision of the month.
-  const unityTroubled = Q => FACTIONS.filter(id => factionsOf(Q.S)[id].dissent >= 30 || activeCase(Q.S, id));
+  // Z — 1.76 (the user's note of 10 XII 2026, „nie powinno być dwóch na raz”): the card speaks of one faction at a time — the one that
+  // already firmly demands, then one with a demand, then the most discontented; another discontented faction comes on the card the next
+  // month. „Nie reaguj” raises the discontent of this faction and the other factions stand behind the leadership.
+  function unityFocus(Q) {
+    const S = Q.S, f = factionsOf(S);
+    const troubled = FACTIONS.filter(id => f[id].dissent >= 30 || activeCase(S, id));
+    const rank = id => (activeCase(S, id) ? 2 : hasDemand(Q, id) ? 1 : 0);
+    return troubled.reduce((best, id) => best === null || rank(id) > rank(best) || (rank(id) === rank(best) && f[id].dissent > f[best].dissent) ? id : best, null);
+  }
+  const unityTroubled = Q => { const id = unityFocus(Q); return id ? [id] : []; };
   function silentLine(Q, troubled) {
     const calm = FACTIONS.length - troubled.length, demand = troubled.some(id => hasDemand(Q, id));
     const lead = demand ? L('The leadership refuses ' + (troubled.length > 1 ? 'the demands' : 'the demand'), 'Kierownictwo odrzuca ' + (troubled.length > 1 ? 'żądania' : 'żądanie')) :
@@ -4834,6 +4844,7 @@
     unityStatus: unityStatus,
     unityChoose: unityChoose,
     unityView: unityView,
+    unityFocus: unityFocus,
     kppRuleBroken: kppRuleBroken,
     activeAdvisers: activeAdvisers,
     adviserInPool: adviserInPool,

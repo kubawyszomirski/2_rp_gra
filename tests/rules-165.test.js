@@ -24,7 +24,8 @@ test('1.65 (1B, 3A, 8): „Zgłoś własnego kandydata”, ponowne powołanie rz
   engine.goToScene('polish_event_sanacja_confidence');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Po zamachu majowym rządzi gabinet obozu Piłsudskiego, który nie ma większości w Sejmie\./);
-  assert.match(text, /Konstytucja marcowa każe rządowi ustąpić na żądanie Sejmu, a powołanie tych samych ludzi obchodzi ten przepis i odbiera Sejmowi wpływ na rząd\./);
+  // Z — 1.76 (the user's note of 10 XII 2026): the sentence on the Constitution in the user's words.
+  assert.match(text, /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.ok(choices(engine).every(c => !/relacja/.test(c.subtitle)), 'stosunki, not relacja');
   // The page of a cabinet of the camp that stays opens no new page, so the hemicycle and the table above it stay.
   assert.ok(!engine.game.scenes['sejm_election.sanacja'].newPage);

@@ -213,7 +213,12 @@ try {
 
         function displayRows(record) {
             var rows = record.lists.filter(function(row) { return !row.anonymous; }).map(function(row) {
-                return {id: row.id, name: row.name, members: row.members.slice(),
+                // Z — 1.76 (the user's note of 10 XII 2026): a joint list carries its parties with their votes and MPs.
+                var parts = row.members.length > 1 && row.party_seats ? row.members.map(function(member) {
+                    return {id: member, name: (record.party_names && record.party_names[member]) || Q.party_names[member] || member,
+                        votes: record.party_votes ? record.party_votes[member] || 0 : 0, seats: row.party_seats[member] || 0};
+                }) : null;
+                return {id: row.id, name: row.name, members: row.members.slice(), parts: parts,
                     votes: row.vote_share, seats: row.seats, share: 100 * row.seats / record.total_seats};
             });
             var small = record.lists.filter(function(row) { return row.anonymous; });
@@ -227,7 +232,28 @@ try {
         Q.sejm_display_rows = result ? displayRows(result) : Q.parties.map(function(party) {
             return {id: party, name: Q.parliament_names[party], seats: Q[party + '_seats'], share: Q[party + '_r']};
         });
-        Q.sejm_chart_colors = Object.assign({chzjn: '#3F7BC1'}, Q.party_colors);
+        Q.sejm_chart_colors = Object.assign({chzjn: '#3F7BC1', pps_dfr: '#B4505A', pps_split_centrum: '#F08A8A', pps_split_lewica: '#F08A8A',
+            pps_split_pilsudczycy: '#F08A8A'}, Q.party_colors);
+        // Z — 1.76 (the user's note of 10 XII 2026): the hemicycle of the top bar and the chart of the Sejm in the Library show the clubs of
+        // the Sejm as it sits now — PPS apart from the partners of a joint list and from a club that left it — not the electoral lists.
+        Q.sejm_club_rows = S && S.parliament && S.parliament.clubs && S.parliament.clubs.length ? (function() {
+            var seats = {}, splinter = {}, order = [];
+            S.parliament.clubs.forEach(function(club) {
+                var id = club.splinter_of ? club.id : (club.electoral_party_id || club.id);
+                if (!(id in seats)) { seats[id] = 0; order.push(id); }
+                if (club.splinter_of) splinter[id] = club.splinter_of;
+                seats[id] += club.seats || 0;
+            });
+            var rank = function(id) {
+                var base = Q.parties.indexOf(splinter[id] || id);
+                return (base < 0 ? Q.parties.length : base) * 2 + (splinter[id] ? 1 : 0);
+            };
+            return order.filter(function(id) { return seats[id] > 0; }).sort(function(a, b) { return rank(a) - rank(b); }).map(function(id) {
+                var name = id === 'pps_dfr' ? PolishRules.L('PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna') :
+                    splinter[id] ? PolishRules.L('The splinter of PPS', 'Rozłamowcy z PPS') : Q.parliament_names[id] || id;
+                return {id: id, name: name, seats: seats[id], share: 100 * seats[id] / parliament.total_seats};
+            });
+        })() : Q.sejm_display_rows;
         Q.sejm_history = Q.sejm_results.map(function(record) {
             return {id: record.id, date: record.date.slice(0, 7), total: record.total_seats,
                 kind: record.kind, rows: displayRows(record)};

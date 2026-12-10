@@ -1,0 +1,101 @@
+title: The Portfolios of PPS
+new-page: true
+on-arrival: {!
+// Z — 1.76 (decision 5A of 10 XII 2026): joining a cabinet of the camp of Piłsudski, PPS chooses two of six portfolios, one page each
+// (PolishSecurity.portfolioPickChoose); the camp keeps Military Affairs, the Interior and Foreign Affairs. Each portfolio brings its
+// ministry cards, as in chapter I. The page is reached from the card of the cabinet at the start of chapter II and from the card
+// „Stosunek do rządów Piłsudskiego”.
+PolishSecurity.portfolioPickView(Q);
+!}
+
+= The portfolios of PPS
+
+[? if pl_c2_pf_step = 1 : The camp of Piłsudski keeps the Ministries of Military Affairs, the Interior and Foreign Affairs for itself. Of the other six PPS takes two, and each of them brings its ministry cards. Which portfolio do we take first? ?][? if pl_c2_pf_step = 2 : Our first portfolio is [+ pl_c2_pf_first +]. Which portfolio do we take second? ?]
+
+- @labor
+- @finance
+- @economic
+- @justice
+- @agriculture
+- @education
+
+@labor
+title: Labour and Social Welfare
+subtitle: Cost: 0 resources. It brings the cards „Workers’ Rights”, „Benefits and Insurance” and „Public Works”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'labor').available !}
+unavailable-subtitle: [+ pl_c2_pf_labor_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'labor');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@finance
+title: Treasury
+subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'finance').available !}
+unavailable-subtitle: [+ pl_c2_pf_finance_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'finance');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@economic
+title: Industry and Trade
+subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'economic').available !}
+unavailable-subtitle: [+ pl_c2_pf_economic_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'economic');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@justice
+title: Justice
+subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'justice').available !}
+unavailable-subtitle: [+ pl_c2_pf_justice_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'justice');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@agriculture
+title: Agriculture
+subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'agriculture').available !}
+unavailable-subtitle: [+ pl_c2_pf_agriculture_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'agriculture');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@education
+title: Education
+subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.
+choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'education').available !}
+unavailable-subtitle: [+ pl_c2_pf_education_why +]
+on-arrival: {!
+PolishSecurity.portfolioPickChoose(Q, 'education');
+!}
+go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_pending = 0
+
+@done
+title: The Portfolios of PPS
+new-page: true
+
+= The cabinet of the camp of Piłsudski
+
+[? if pl_c2_pf_from = 1 : [+ pl_c2_g_result +] ?][? if pl_c2_pf_from = 2 : [+ pl_c2_s_result +] ?]
+
+- @to_chapter
+- @to_hand
+
+@to_chapter
+title: Continue.
+view-if: pl_c2_pf_from = 1
+go-to: polish_chapter_two
+
+@to_hand
+title: Continue.
+view-if: pl_c2_pf_from = 2
+go-to: root

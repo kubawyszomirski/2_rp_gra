@@ -98,10 +98,11 @@ test('1.74 (2A): frakcja bez żądania — zamiast ustępstwa „Przekonaj” za
   setDissent(R, 'lewica', 40, null);
   R.S.party_orgs.cash = 0;
   assert.equal(PolishParty.unityStatus(R, 'persuade', 'lewica').reason, 'Wymaga 1 jednostki środków.');
-  // Two discontented factions: „Nie reaguj” raises both, and the calm one stands behind the leadership.
+  // Two discontented factions: since 1.76 the card speaks of one of them, and „Nie reaguj” raises only its discontent; the other two
+  // factions stand behind the leadership.
   setDissent(R, 'centrum', 35, null);
   PolishParty.unityView(R);
-  assert.equal(R.pl_unity_silent_line, 'Kierownictwo nie reaguje: niezadowolenie tych frakcji rośnie (+5 każda), ale pozostała frakcja staje za kierownictwem (−3).');
+  assert.equal(R.pl_unity_silent_line, 'Kierownictwo nie reaguje: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
 }));
 
 test('1.74 (3B): przegląd tolerowania — co rząd robi w budżecie, a opcje: utrzymać, przekonać za 2 środki, wycofać; groźba tylko gdy potrzebuje naszych głosów', () => pl(() => {

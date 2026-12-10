@@ -91,7 +91,11 @@ test('Rozdział II 1.49: joining the cabinet of the camp of Piłsudski needs his
   assert.equal(PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available, true);
   const lewica = S.actors.pps.factions.lewica.dissent;
   PolishSecurity.chapterTwoGovernmentChoose(Q, 'enter');
-  assert.deepEqual([S.cabinet.pps_mode, S.cabinet.portfolios.labor, S.cabinet.partner_ids], ['member', 'pps', ['pps']]);
+  // Z — 1.76 (5A): PPS then chooses two portfolios.
+  assert.deepEqual([S.cabinet.pps_mode, S.cabinet.portfolios.labor, S.cabinet.partner_ids], ['member', 'expert', ['pps']]);
+  PolishSecurity.portfolioPickChoose(Q, 'labor');
+  PolishSecurity.portfolioPickChoose(Q, 'finance');
+  assert.deepEqual([S.cabinet.portfolios.labor, S.cabinet.portfolios.finance, PolishSecurity.portfolioPickPending(Q)], ['pps', 'pps', false]);
   assert.equal(S.actors.pps.factions.lewica.dissent, Math.min(99, lewica + 4));
   assert.equal(PolishSecurity.chapterTwoGovernmentStatus(Q, 'support').available, false, 'one decision');
   assert.deepEqual(PolishRules.validateState(S), []);

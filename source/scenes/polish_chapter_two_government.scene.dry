@@ -3,6 +3,7 @@ new-page: true
 on-arrival: {!
 // Z — 1.49 (the user's answer to P3 of 29 XI 2026): the first decision of chapter II on the path S — join the cabinet of Bartel (only when
 // Piłsudski needs the votes of PPS: the hidden strength of his camp and leverage of PPS, K2A), back it from outside or go into opposition.
+// Z — 1.76 (decision 5A of 10 XII 2026): joining, PPS chooses two portfolios on the pages of polish_chapter_two_portfolios.
 PolishSecurity.chapterTwoGovernmentView(Q);
 !}
 
@@ -16,13 +17,13 @@ PolishSecurity.chapterTwoGovernmentView(Q);
 
 @enter
 title: Join the cabinet of [+ pl_c2_g_pm +]
-subtitle: Cost: 0 resources. PPS takes the Ministry of Labour and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).
+subtitle: Cost: 0 resources. PPS chooses two portfolios and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).
 choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available !}
 unavailable-subtitle: [+ pl_c2_g_enter_why +]
 on-arrival: {!
 PolishSecurity.chapterTwoGovernmentChoose(Q, 'enter');
 !}
-go-to: result
+go-to: polish_chapter_two_portfolios
 
 @support
 title: Back the cabinet from outside

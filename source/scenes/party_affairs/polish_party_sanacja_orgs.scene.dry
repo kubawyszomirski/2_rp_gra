@@ -6,12 +6,12 @@ tags: party_affairs
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaOrgsAvailable(Q) !}
 on-arrival: {!
 // Z — 1.50: on the path of Sanacja, once a year: cooperation of the unions and other organisations of PPS with those of the camp
-// (PolishSecurity.sanacjaOrgsChoose).
+// (PolishSecurity.sanacjaOrgsChoose). Z — 1.76 (the user's note of 10 XII 2026): a plainer description.
 !}
 
 = Our organisations and the camp
 
-The camp of Piłsudski builds its own organisations and invites our unions to work with them. Cooperation brings the help of the state, but opens our organisations to its influence.
+The camp of Piłsudski founds its own workers' organisations and offers our unions to act together with them. The unions that work with them can count on the goodwill of the offices and win members more easily, but the people of the camp then gain influence in our organisations.
 
 - @cooperate
 - @labour
