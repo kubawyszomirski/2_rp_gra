@@ -32,7 +32,8 @@ test('1.68 (1A): groźba jest wyszarzona, gdy rząd ma większość bez PPS, a k
   assert.deepEqual([status.available, status.reason], [false, 'Rząd ma większość także bez naszych głosów, więc groźba nic nie znaczy.']);
   assert.equal(PolishGovernment.supportOptionStatus(Q, 'persuade', 'ordinary', 'worker_protection').available, true, 'a request without a threat stays');
   const game = gamePl();
-  assert.ok(game.includes('Rząd ma większość także bez naszych głosów, więc nie możemy mu grozić'), 'the review card says it');
+  // Z — 1.74 (decision 3B): the review card is one simple card; its text is built by PolishProjects.tolerationReviewText (tests/rules-174.test.js).
+  assert.ok(!game.includes('Rząd ma większość także bez naszych głosów, więc nie możemy mu grozić'), 'the old review sentence is gone');
 }));
 
 test('1.68 (2, 2A): „Stoimy z Marszałkiem” poprawia stosunki z Piłsudskim i nie zmienia presji na zamach', () => pl(() => {

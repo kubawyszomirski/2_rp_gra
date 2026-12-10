@@ -11,7 +11,8 @@ on-arrival: {!
 // text on top names the discontented faction and its demand in two sentences. There is no plain "hold the line". Z — 0.79
 // (decision 8A of 14 X 2026): the page says why the card is here and shows only the options that fit (pl_unity_*_show).
 // Z — 1.67 (decisions 10a A and 10d A of 5 XII 2026): a free concession, „Stand firm” in place of „Persuade … to wait”, and
-// „Do not react”, which does not use the month's decision.
+// „Do not react”, which does not use the month's decision. Z — 1.74 (decision 2A and the user's notes of 10 XII 2026): „Stand firm” left the card
+// and „Do not react” has its effects; a faction without a demand gets „Persuade” for 1 resource instead of a concession.
 PolishParty.unityView(Q);
 !}
 
@@ -22,9 +23,9 @@ PolishParty.unityView(Q);
 - @concession_centrum
 - @concession_lewica
 - @concession_pilsudczycy
-- @firm_centrum
-- @firm_lewica
-- @firm_pilsudczycy
+- @persuade_centrum
+- @persuade_lewica
+- @persuade_pilsudczycy
 - @expel_centrum
 - @expel_lewica
 - @expel_pilsudczycy
@@ -34,7 +35,7 @@ PolishParty.unityView(Q);
 @concession_centrum
 title: A concession to Centrum PPS
 view-if: pl_unity_concession_centrum_show = 1
-subtitle: Cost: 0 resources. The faction calms down (−8); another concession to it is possible in four months.
+subtitle: Cost: 0 resources. The faction calms down (−8).
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'centrum').available !}
 unavailable-subtitle: [+ pl_unity_concession_centrum_why +]
 on-arrival: {!
@@ -45,7 +46,7 @@ go-to: result
 @concession_lewica
 title: A concession to Lewica PPS
 view-if: pl_unity_concession_lewica_show = 1
-subtitle: Cost: 0 resources. The faction calms down (−8); another concession to it is possible in four months.
+subtitle: Cost: 0 resources. The faction calms down (−8).
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'lewica').available !}
 unavailable-subtitle: [+ pl_unity_concession_lewica_why +]
 on-arrival: {!
@@ -56,7 +57,7 @@ go-to: result
 @concession_pilsudczycy
 title: A concession to Piłsudczycy
 view-if: pl_unity_concession_pilsudczycy_show = 1
-subtitle: Cost: 0 resources. The faction calms down (−8); another concession to it is possible in four months.
+subtitle: Cost: 0 resources. The faction calms down (−8).
 choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_unity_concession_pilsudczycy_why +]
 on-arrival: {!
@@ -64,36 +65,36 @@ PolishParty.unityChoose(Q, 'concession', 'pilsudczycy');
 !}
 go-to: result
 
-@firm_centrum
-title: Stand firm against Centrum PPS
-view-if: pl_unity_firm_centrum_show = 1
-subtitle: Cost: 0 resources. The leadership refuses the demand: the faction's discontent rises (+5), but the other factions stand behind the leadership (−3 each).
-choose-if: {! return PolishParty.unityStatus(Q, 'firm', 'centrum').available !}
-unavailable-subtitle: [+ pl_unity_firm_centrum_why +]
+@persuade_centrum
+title: Persuade Centrum PPS
+view-if: pl_unity_persuade_centrum_show = 1
+subtitle: Cost: 1 resource. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'persuade', 'centrum').available !}
+unavailable-subtitle: [+ pl_unity_persuade_centrum_why +]
 on-arrival: {!
-PolishParty.unityChoose(Q, 'firm', 'centrum');
+PolishParty.unityChoose(Q, 'persuade', 'centrum');
 !}
 go-to: result
 
-@firm_lewica
-title: Stand firm against Lewica PPS
-view-if: pl_unity_firm_lewica_show = 1
-subtitle: Cost: 0 resources. The leadership refuses the demand: the faction's discontent rises (+5), but the other factions stand behind the leadership (−3 each).
-choose-if: {! return PolishParty.unityStatus(Q, 'firm', 'lewica').available !}
-unavailable-subtitle: [+ pl_unity_firm_lewica_why +]
+@persuade_lewica
+title: Persuade Lewica PPS
+view-if: pl_unity_persuade_lewica_show = 1
+subtitle: Cost: 1 resource. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'persuade', 'lewica').available !}
+unavailable-subtitle: [+ pl_unity_persuade_lewica_why +]
 on-arrival: {!
-PolishParty.unityChoose(Q, 'firm', 'lewica');
+PolishParty.unityChoose(Q, 'persuade', 'lewica');
 !}
 go-to: result
 
-@firm_pilsudczycy
-title: Stand firm against Piłsudczycy
-view-if: pl_unity_firm_pilsudczycy_show = 1
-subtitle: Cost: 0 resources. The leadership refuses the demand: the faction's discontent rises (+5), but the other factions stand behind the leadership (−3 each).
-choose-if: {! return PolishParty.unityStatus(Q, 'firm', 'pilsudczycy').available !}
-unavailable-subtitle: [+ pl_unity_firm_pilsudczycy_why +]
+@persuade_pilsudczycy
+title: Persuade Piłsudczycy
+view-if: pl_unity_persuade_pilsudczycy_show = 1
+subtitle: Cost: 1 resource. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'persuade', 'pilsudczycy').available !}
+unavailable-subtitle: [+ pl_unity_persuade_pilsudczycy_why +]
 on-arrival: {!
-PolishParty.unityChoose(Q, 'firm', 'pilsudczycy');
+PolishParty.unityChoose(Q, 'persuade', 'pilsudczycy');
 !}
 go-to: result
 
@@ -132,7 +133,7 @@ go-to: result
 
 @silent
 title: Do not react
-subtitle: Cost: 0 resources. Nothing changes for now; the card comes back in four months if the faction is still discontented.
+subtitle: Cost: 0 resources. [+ pl_unity_silent_line +]
 on-arrival: {!
 PolishParty.unityChoose(Q, 'silent');
 !}

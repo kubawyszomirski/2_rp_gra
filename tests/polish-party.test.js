@@ -251,13 +251,15 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   const text = content(engine);
   // Z — 1.61 (decision 2A of 5 XII 2026): two sentences — the faction and its demand, then what threatens — without numbers or the calm factions.
   // Z — 1.64 (decision 8A of 5 XII 2026): the demand in plain words, without the names of the lines and of the cards.
-  assert.match(text, /In the Centre of PPS discontent is growing: they want PPS to withdraw its declaration on the Soviet state\. If the discontent grows further, the faction will press its demand, and that may end in a split\./);
+  // Z — 1.74: the user's sentence on the concession.
+  assert.match(text, /In the Centre of PPS discontent is growing: they want PPS to withdraw its declaration on the Soviet state\. We can satisfy the faction with a concession before the discontent turns into open revolt\./);
   assert.doesNotMatch(text, /uncommitted|Calm|dissent 44|communists/);
   // Z — 1.67 (decisions 10a A and 10d A): a free concession, „Stand firm” and „Do not react” instead of the postponement; the options name
   // the change of the discontent, as the user approved.
-  assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.firm_centrum', 'polish_party_unity.expel_centrum',
+  // Z — 1.74: „Stand firm” left the card; „Do not react” has its effects.
+  assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum',
     'polish_party_unity.silent', 'easy_discard'], 'no options for the calm factions, no postponement, no line on the communists');
-  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.firm_centrum', 'polish_party_unity.silent']) {
+  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.silent']) {
     assert.match(plain(choice(engine, id).subtitle), /^Cost: 0 resources\./, id);
   }
   PolishRules.setLanguage('pl');
@@ -278,7 +280,7 @@ test('Jedność i kierownictwo 1.64: the demand of a faction in plain words', ()
     Q.S.actors.pps.factions.pilsudczycy.dissent = 35;
     PolishParty.unityView(Q);
     assert.equal(Q.pl_unity_intro, 'Wśród piłsudczyków rośnie niezadowolenie: chcą, żeby PPS znów współpracowała z Piłsudskim, choć na własnych warunkach. ' +
-      'Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
+      'Możemy zadowolić frakcję ustępstwem, zanim niezadowolenie zamieni się w otwarty bunt.');
     assert.doesNotMatch(Q.pl_unity_intro, /linii|„|Wpływ Piłsudskiego/);
   } finally {
     PolishRules.setLanguage('en');

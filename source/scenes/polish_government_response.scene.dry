@@ -28,6 +28,12 @@ Q.pl_resp_what = brief.what;
 Q.pl_resp_risk = brief.risk;
 Q.pl_resp_fix = PolishProjects.responseRemedy(Q, function (id) { var scene = engine.game.scenes[id]; return scene ? scene.title : ''; });
 Q.pl_sup_extension_conditions = PolishGovernment.extensionConditions(Q);
+// Z — 1.74 (decision 3B of 10 XII 2026): the review and the end of a toleration are one simple card — what the cabinet does in the budget,
+// then keep our support, try to win the cabinet over to changes for 2 resources, a threat only when it needs our votes, or end our support.
+Q.pl_resp_review = open && (open.kind === 'review' || open.kind === 'renewal') ? 1 : 0;
+Q.pl_resp_threat = Q.pl_resp_review && !Q.pl_resp_no_need ? 1 : 0;
+Q.pl_resp_review_text = Q.pl_resp_review ? PolishProjects.tolerationReviewText(Q) : '';
+Q.pl_resp_convince_why = PolishGovernment.convinceStatus(Q).reason;
 !}
 
 = [? if pl_resp_kind = "warning" : A warning from [+ pl_resp_by +] ?][? if pl_resp_kind = "ultimatum" : An ultimatum from [+ pl_resp_by +] ?][? if pl_resp_kind = "motion" : A motion to dismiss the cabinet ?][? if pl_resp_kind = "review" : The review of our toleration of [+ pl_resp_by +] ?][? if pl_resp_kind = "renewal" : The end of our toleration of [+ pl_resp_by +] ?]
@@ -42,24 +48,17 @@ Q.pl_sup_extension_conditions = PolishGovernment.extensionConditions(Q);
 
 [? if pl_resp_kind = "motion" and pl_resp_competing : PSL Piast, PSChD and ZLN present their own land and cabinet compromise and move to dismiss the government; the motion is before the Sejm. Without our answer PPS abstains when it is voted at the next settlement. If the government falls, PPS makes its own offer in the formation. ?]
 
-[? if pl_resp_kind = "review" and not pl_resp_no_need : Our toleration of [+ pl_resp_by +] is an agreement for six months, and three of them have passed. We can keep our support, bargain or persuade for a new demand, or end our support. ?]
+[? if pl_resp_review : [+ pl_resp_review_text +] ?]
 
-[? if pl_resp_kind = "review" and pl_resp_no_need : Our toleration of [+ pl_resp_by +] is an agreement for six months, and three of them have passed. The cabinet has a majority without our votes as well, so we cannot threaten it: we can keep our support, ask for a new concession without a threat, or end our support. ?]
-
-[? if pl_resp_kind = "renewal" : The six months of our toleration of [+ pl_resp_by +] are over. Keeping our support renews the agreement for six months, with a new review after three; without an answer the toleration goes on unchanged. ?]
-
-[? if pl_resp_kind = "renewal" and pl_resp_no_need : The cabinet has a majority without our votes as well, so we cannot threaten it with ending our support. ?]
-
-Leaving this card without an answer changes nothing.
+[? if not pl_resp_review : Leaving this card without an answer changes nothing. ?]
 
 - @polish_government_support.maintain
 - view-if: pl_resp_kind != "motion"
+- @convince
 - @polish_government_support.extension
-- view-if: pl_resp_kind != "motion"
+- view-if: pl_resp_kind != "motion" and not pl_resp_review
 - @polish_government_support.bargain
-- view-if: pl_resp_kind = "review" or pl_resp_kind = "renewal"
-- @polish_government_support.persuade
-- view-if: pl_resp_kind = "review" or pl_resp_kind = "renewal"
+- view-if: pl_resp_threat = 1
 - @polish_government_support.withdraw
 - view-if: pl_resp_kind != "motion"
 - @motion_support
@@ -86,7 +85,33 @@ PolishGovernment.answerMotion(Q, 'refuse');
 !}
 go-to: polish_government_support.vote_result
 
+@convince
+title: Try to win the cabinet over to changes
+subtitle: Cost: 2 resources. We ask for financed benefits for the unemployed; there is no certainty that the cabinet will agree. Our support goes on.
+view-if: pl_resp_review = 1
+choose-if: {! return PolishGovernment.convinceStatus(Q).available !}
+unavailable-subtitle: [+ pl_resp_convince_why +]
+on-arrival: {!
+var out = PolishGovernment.convinceCabinet(Q);
+Q.pl_resp_convinced = out.accepted ? 1 : 0;
+!}
+go-to: convince_result
+
+@convince_result
+new-page: true
+
+= The answer
+
+[? if pl_resp_convinced : We have won the cabinet over: financed benefits for the unemployed enter its plan, and its minister of Labour is to start them within four months. ?]
+
+[? if not pl_resp_convinced : We have not convinced the cabinet: it does not change its budget. ?]
+
+[? if pl_resp_kind = "renewal" : Our support goes on, and the toleration is renewed for six months. ?][? if pl_resp_kind = "review" : Our support goes on to the end of the six months. ?]
+
+- @root: Continue.
+
 @later
+view-if: not pl_resp_review
 title: Not now
 subtitle: The case stays open; the card stays in the hand.
 go-to: root

@@ -2294,6 +2294,31 @@
     return CABINET_PROFILES.expert;
   }
 
+  // Z — 1.74 (decision 3B of 10 XII 2026): the review of a toleration says in plain words what the cabinet does in the budget (its revenue
+  // programme above, cuts first), whether we agree, and whether it needs our votes.
+  const BUDGET_WORDS = Object.freeze({admin_cuts: ['cuts in the spending of the state', 'cięcia wydatków państwa'],
+    broad: ['taxes that everyone pays', 'podatki, które płacą wszyscy'], wealth_tax: ['a wealth tax', 'podatek majątkowy'],
+    progressive: ['higher taxes on the well-off', 'wyższe podatki dla zamożnych']});
+  function tolerationReviewText(Q) {
+    const S = Q.S, cabinet = S.cabinet, open = government.responseCase(Q);
+    if (!cabinet || !open || (open.kind !== 'review' && open.kind !== 'renewal')) return '';
+    const gen = (government.NAME_GEN_PL && government.NAME_GEN_PL[cabinet.pm]) || cabinet.pm_name;
+    const head = open.kind === 'review' ?
+      L('For three months we have tolerated the cabinet of ' + cabinet.pm_name + '.', 'Od trzech miesięcy tolerujemy rząd ' + gen + '.') :
+      L('Our six-month agreement to tolerate the cabinet of ' + cabinet.pm_name + ' is ending.', 'Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu ' + gen + '.');
+    const revenue = cabinetProfile(cabinet).revenue.slice().sort((a, b) => (b === 'admin_cuts') - (a === 'admin_cuts'));
+    const words = revenue.filter((k, i) => BUDGET_WORDS[k] && revenue.indexOf(k) === i).map(k => L(BUDGET_WORDS[k][0], BUDGET_WORDS[k][1]));
+    const list = words.length > 1 ? words.slice(0, -1).join(', ') + L(' and ', ' i ') + words[words.length - 1] : words.join('');
+    const course = list ? L(' In the budget it relies on ' + list + '.', ' W budżecie stawia on na ' + list + '.') : '';
+    const harsh = revenue.indexOf('admin_cuts') >= 0 || revenue.indexOf('broad') >= 0;
+    const need = !government.majorityWithoutPPS(S);
+    const stance = harsh ? (need ? L(' We do not agree with this, and the cabinet needs our votes.', ' Nie zgadzamy się z tym, a rząd potrzebuje naszych głosów.') :
+      L(' We do not agree with this, but the cabinet has a majority without our votes as well.', ' Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów.')) :
+      (need ? L(' The cabinet needs our votes.', ' Rząd potrzebuje naszych głosów.') : L(' The cabinet has a majority without our votes as well.', ' Rząd ma większość także bez naszych głosów.'));
+    const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on for another six months.', ' Jeśli pozostaniemy przy poparciu, tolerowanie potrwa kolejne sześć miesięcy.') : '';
+    return head + course + stance + tail;
+  }
+
   function financialCrisis(S) {
     const E = S.economy;
     return economy.fiscalCrisis(E) || economy.currencyCrisis(E) || !!currencyProject(S);
@@ -6143,6 +6168,7 @@
     ministryBadge: ministryBadge,
     ministryLine: ministryLine,
     responseRemedy: responseRemedy,
+    tolerationReviewText: tolerationReviewText,
     landAccessStatus: landAccessStatus,
     optionStatus: optionStatus,
     pairOptionShown: pairOptionShown,

@@ -4602,20 +4602,7 @@
     const record = {id: negotiationId, kind: 'support', action: kind, postulate_id: postulateId, cabinet_id: cabinet.id, t: t,
       cost_t: mode === 'response' ? 0 : 1, threat_discounted: discounted, evaluations: evaluations, accepted: accepted, threat_answer: null};
     if (accepted) {
-      cabinet.programme = offer.programme;
-      cabinet.accepted_postulates.push(postulateId);
-      // Z — Koalicja (2A): an accepted demand enters the plan of the cabinet with its date from the acceptance; the minister of
-      // its portfolio carries it out, but a late demand is no broken promise. A point the plan already has keeps its earlier date.
-      cabinet.plan = cabinet.plan || [];
-      if (!cabinet.plan.some(o => o.topic === postulate.id && o.status !== 'void')) {
-        const item = planItem(cabinet.id, postulate.id, {weight: postulate.weight, due_at: t + postulate.months, beneficiaries: ['pps'],
-          required_project: postulate.required_project || null, required_variants: postulate.required_variants ? postulate.required_variants.slice() : null,
-          required_stage: postulate.required_stage || null, portfolio: postulate.portfolio || null});
-        if (postulate.required_military) item.required_military = postulate.required_military;
-        // Z — 1.33: a reform PPS won as the price of its support counts in its record once the cabinet starts it.
-        if (postulate.reform) item.reform_demand = true;
-        cabinet.plan.push(item);
-      }
+      acceptPostulate(Q, postulateId, offer);
       if (kind === 'bargain') {
         for (const e of evaluations) if (S.actors.relations[e.actor] !== undefined) changeRelation(Q, e.actor, FORCED_CONCESSION_RELATION, 'forced_concession:' + negotiationId);
       }
@@ -4625,6 +4612,60 @@
     S.history.negotiations.push(record);
     writeGovernmentMirrors(Q);
     return record;
+  }
+
+  // An accepted demand enters the programme and the plan of the cabinet (supportDemand, convinceCabinet).
+  function acceptPostulate(Q, postulateId, offer) {
+    const S = Q.S, cabinet = S.cabinet, t = Q.time, postulate = POSTULATES[postulateId];
+    cabinet.programme = offer.programme;
+    cabinet.accepted_postulates.push(postulateId);
+    // Z — Koalicja (2A): an accepted demand enters the plan of the cabinet with its date from the acceptance; the minister of
+    // its portfolio carries it out, but a late demand is no broken promise. A point the plan already has keeps its earlier date.
+    cabinet.plan = cabinet.plan || [];
+    if (!cabinet.plan.some(o => o.topic === postulate.id && o.status !== 'void')) {
+      const item = planItem(cabinet.id, postulate.id, {weight: postulate.weight, due_at: t + postulate.months, beneficiaries: ['pps'],
+        required_project: postulate.required_project || null, required_variants: postulate.required_variants ? postulate.required_variants.slice() : null,
+        required_stage: postulate.required_stage || null, portfolio: postulate.portfolio || null});
+      if (postulate.required_military) item.required_military = postulate.required_military;
+      // Z — 1.33: a reform PPS won as the price of its support counts in its record once the cabinet starts it.
+      if (postulate.reform) item.reform_demand = true;
+      cabinet.plan.push(item);
+    }
+  }
+
+  // Z — 1.74 (decision 3B of 10 XII 2026, after the original's „Dealing with Toleration”): on the review and at the end of a toleration
+  // PPS may try to win the cabinet over to financed benefits for the unemployed for 2 resources, without a threat and without a
+  // guarantee — the chance is our relation with the premier (or the partner of the agreement) in per cent, from 10 to 90. Our support
+  // goes on as after „Utrzymujemy poparcie”; a refusal changes nothing else (P).
+  const CONVINCE_COST = 2;
+  const tolerationReview = open => !!open && (open.kind === 'review' || open.kind === 'renewal');
+  function convinceChance(Q) {
+    const open = responseCase(Q), rel = open ? relation(Q.S, open.by) : undefined;
+    return clip(typeof rel === 'number' ? rel : 50, 10, 90) / 100;
+  }
+  function convinceStatus(Q) {
+    const S = Q.S, open = responseCase(Q);
+    if (!tolerationReview(open)) return {available: false, reason: L('Only on the review of our toleration.', 'Tylko przy przeglądzie tolerowania.')};
+    const postulate = postulateStatus(Q, 'worker_protection');
+    if (!postulate.available) return postulate;
+    if (S.party_orgs.cash + 1e-9 < CONVINCE_COST) return {available: false, reason: L('Needs 2 resources.', 'Wymaga 2 jednostek środków.')};
+    return {available: true, reason: ''};
+  }
+  function convinceCabinet(Q) {
+    const status = convinceStatus(Q);
+    if (!status.available) throw new Error('convinceCabinet: ' + status.reason);
+    const S = Q.S, cabinet = S.cabinet, t = Q.time, open = responseCase(Q);
+    syncRelations(Q);
+    const chance = convinceChance(Q);
+    const accepted = rules.roll(S, 'toleration:convince:' + open.case_id) < chance;
+    S.party_orgs.cash = Math.max(0, S.party_orgs.cash - CONVINCE_COST);
+    if (accepted) acceptPostulate(Q, 'worker_protection', demandOffer(S, POSTULATES.worker_protection));
+    S.history.negotiations.push({id: 'neg-' + (S.history.negotiations.length + 1) + '-t' + t, kind: 'support', action: 'convince',
+      postulate_id: 'worker_protection', cabinet_id: cabinet.id, t: t, cost_t: 0, resource_cost: {R: CONVINCE_COST}, chance: chance,
+      evaluations: [], accepted: accepted, threat_answer: null});
+    maintainSupport(Q);
+    writeGovernmentMirrors(Q);
+    return {accepted: accepted, chance: chance};
   }
 
   // After a refused threat, in the same transaction and for 0 T: carry it out (withdraw) or back down
@@ -5055,13 +5096,65 @@
 
   // The answers to one negotiation, with reasons, for the result screens.
   // Z — 1.60 (audit of chapter II): one plain sentence per party, without the score of the evaluation („PSL Wyzwolenie: akceptuje (78,7)”).
+  // Z — 1.74 (the user's note of 10 XII 2026, „co to za bełkot”): the answers in plain sentences — who agrees, then who refuses and why,
+  // the parties with the same reason together — „Zgadzają się tylko … ; NPR, PSL „Piast”, chadecja i endecja odmawiają, bo …”.
+  const ANSWER_NAMES = Object.freeze({psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”'], psl_piast: ['PSL Piast', 'PSL „Piast”'],
+    pschd: ['the Christian Democrats', 'chadecja'], zln: ['the National Democrats', 'endecja']});
+  // The Polish pronoun of one answering party: „jej” for a party called by a feminine noun, „jego” for a man or a neuter Stronnictwo;
+  // the other national minorities are plural.
+  const ANSWER_FEMININE = Object.freeze(['npr', 'pschd', 'zln', 'kpp', 'jewish_rep']);
+  const ANSWER_PLURAL = Object.freeze(['other_minorities_rep']);
+  // One key for the same reason, whatever its number („score 41.0” and „score 30.0” are the same refusal).
+  const reasonKey = reason => (/^score [\d.]+ is below 60$/.test(reason) ? 'score' : /^relation below \d+$/.test(reason) ? 'relation' : reason);
+  const answerName = id => {
+    if (ANSWER_NAMES[id]) return L(ANSWER_NAMES[id][0], ANSWER_NAMES[id][1]);
+    const profile = profileOf(id);
+    return profile ? (ACTOR_PROFILES[id] ? actorName(id) : profile.name) : id;
+  };
+  const nameList = names => (names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names.join(''));
+  // A refusal as a clause after „bo”; a reason without a clause of its own keeps its stored words after a colon.
+  function refusalClause(reason, many, feminine) {
+    const his = many ? 'ich' : feminine ? 'jej' : 'jego', him = many ? 'nich' : feminine ? 'niej' : 'niego';
+    if (/^score [\d.]+ is below 60$/.test(reason)) {
+      return {because: true, text: L('the programme is too far from ' + (many ? 'their' : 'its') + ' views', 'ten program jest zbyt odległy od ' + his + ' poglądów')};
+    }
+    if (/^relation below \d+$/.test(reason)) {
+      return {because: true, text: L((many ? 'their' : 'its') + ' relations with us are too cold', (many ? 'mają' : 'ma') + ' z nami zbyt chłodne stosunki')};
+    }
+    if (reason === 'an opponent of the prime minister') {
+      return {because: true, text: L((many ? 'they are opponents' : 'it is an opponent') + ' of the prime minister', (many ? 'są przeciwnikami' : 'jest przeciwnikiem') + ' premiera')};
+    }
+    const red = reason.match(/^red line: (.+)$/);
+    if (red) return {because: true, text: L('for ' + (many ? 'them' : 'it') + ' this is unacceptable: ' + red[1], 'to dla ' + him + ' nie do przyjęcia: ' + redLineText(red[1]))};
+    return {because: false, text: reasonText(reason)};
+  }
   function describeAnswers(record) {
-    return record.evaluations.map(e => {
-      const profile = profileOf(e.actor);
-      const name = profile ? (ACTOR_PROFILES[e.actor] ? actorName(e.actor) : profile.name) : e.actor;
-      return name + (e.accept ? L(' accepts the proposal.', ' przyjmuje propozycję.') :
-        L(' refuses: ', ' odmawia: ') + e.reasons.map(reasonText).join('; ') + '.');
-    }).join(' ') || L('Nobody could answer.', 'Nikt nie mógł odpowiedzieć.');
+    const evaluations = record.evaluations || [];
+    if (!evaluations.length) return L('Nobody could answer.', 'Nikt nie mógł odpowiedzieć.');
+    const agree = evaluations.filter(e => e.accept).map(e => answerName(e.actor));
+    const groups = [];
+    for (const e of evaluations.filter(x => !x.accept)) {
+      const key = (e.reasons || []).map(reasonKey).join('|');
+      const group = groups.find(g => g.key === key);
+      if (group) group.ids.push(e.actor); else groups.push({key: key, reasons: e.reasons || [], ids: [e.actor]});
+    }
+    const parts = [];
+    if (agree.length) {
+      const only = groups.length ? L('only ', 'tylko ') : '';
+      parts.push(L((only ? 'Only ' : '') + nameList(agree) + (agree.length > 1 ? ' agree' : ' agrees'),
+        (agree.length > 1 ? 'Zgadzają się ' : 'Zgadza się ') + only + nameList(agree)));
+    }
+    for (const g of groups) {
+      const many = g.ids.length > 1 || ANSWER_PLURAL.indexOf(g.ids[0]) >= 0;
+      const clauses = g.reasons.map(r => refusalClause(r, many, ANSWER_FEMININE.indexOf(g.ids[0]) >= 0));
+      const because = clauses.filter(c => c.because).map(c => c.text), other = clauses.filter(c => !c.because).map(c => c.text);
+      let text = nameList(g.ids.map(answerName)) + L(many ? ' refuse' : ' refuses', many ? ' odmawiają' : ' odmawia');
+      if (because.length) text += L(', because ', ', bo ') + because.join(L(' and ', ' i '));
+      if (other.length) text += (because.length ? '; ' : ': ') + other.join('; ');
+      parts.push(text);
+    }
+    const sentence = parts.join('; ') + '.';
+    return sentence.charAt(0).toUpperCase() + sentence.slice(1);
   }
 
   // Display of the agreements for Status, Library and the main screen.
@@ -5285,6 +5378,10 @@
     partnerAgreement: partnerAgreement,
     ppsAgreements: ppsAgreements,
     responseCase: responseCase,
+    convinceStatus: convinceStatus,
+    convinceChance: convinceChance,
+    convinceCabinet: convinceCabinet,
+    CONVINCE_COST: CONVINCE_COST,
     responseDeadline: responseDeadline,
     responsePromises: responsePromises,
     responseBrief: responseBrief,

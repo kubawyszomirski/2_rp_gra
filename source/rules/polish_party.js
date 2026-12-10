@@ -3793,6 +3793,7 @@
   const UNITY_CONCESSION_WAIT = 4;
   const UNITY_FIRM_DISSENT = 5;
   const UNITY_FIRM_OTHERS = -3;
+  const UNITY_PERSUADE_COST = 1;
   function unityStatus(Q, option, factionId) {
     const S = Q.S, f = factionsOf(S);
     if (option === 'silent') return OK;
@@ -3805,6 +3806,12 @@
     }
     if (option === 'firm') {
       return f[factionId].dissent >= 30 ? OK : no(L('There is nothing to refuse: the faction is not discontented.', 'Nie ma czego odrzucać: frakcja nie jest niezadowolona.'));
+    }
+    if (option === 'persuade') {
+      if (f[factionId].dissent < 30) return no(L('Persuasion is for a faction with dissent of 30 or more.', 'Przekonywanie ma sens tylko wobec wyraźnie niezadowolonej frakcji.'));
+      const wait = waitReason(Q, 'party.faction_conference.' + factionId);
+      if (wait) return no(wait);
+      return S.party_orgs.cash + 1e-9 >= UNITY_PERSUADE_COST ? OK : no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
     }
     if (option === 'expel') {
       if (!(f[factionId].strength > 0)) return no(L('The faction has no strength.', 'Frakcja nie ma siły.'));
@@ -3824,10 +3831,35 @@
     if (!status.available) throw new Error('unityChoose: ' + status.reason);
     const S = Q.S, t = Q.time;
     if (option === 'silent') {
-      S.history.actions.push({t: t, action_id: 'party.unity.silent', cost_t: 0});
+      // Z — 1.74 (the user's note of 10 XII 2026): the effects of the old „Idź w zaparte” for every discontented faction, without the month.
+      const troubled = unityTroubled(Q), demand = troubled.some(id => hasDemand(Q, id));
+      S.history.actions.push({t: t, action_id: 'party.unity.silent', cost_t: 0, factions: troubled.slice()});
+      for (const id of troubled) {
+        government.factionReaction(Q, id, {dissent: UNITY_FIRM_DISSENT}, {id: 'party.unity.silent:' + id + ':t' + t, kind: 'refusal', reverse: null});
+      }
+      for (const other of FACTIONS.filter(id => troubled.indexOf(id) < 0)) {
+        government.factionReaction(Q, other, {dissent: UNITY_FIRM_OTHERS}, {id: 'party.unity.silent:rally:' + other + ':t' + t, kind: 'rally', reverse: null});
+      }
       rules.skipCard(Q);
-      return result(Q, L('The leadership does not react for now. The card comes back in four months if a faction is still discontented.',
-        'Kierownictwo na razie nie reaguje. Karta wróci za cztery miesiące, jeśli frakcja nadal będzie niezadowolona.'));
+      writeMirrors(Q);
+      const names = troubled.map(id => L(FACTION_NAMES[id], FACTION_GEN_PL[id]));
+      const list = names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names.join('');
+      const calm = FACTIONS.length - troubled.length;
+      return result(Q, (demand ? L('The leadership refuses the demands of ' + list + '. ', 'Kierownictwo odrzuca żądania ' + list + '. ') :
+        L('The leadership does not react to the discontent of ' + list + '. ', 'Kierownictwo nie reaguje na niezadowolenie ' + list + '. ')) +
+        (troubled.length > 1 ? L('These factions are more discontented', 'Te frakcje są bardziej niezadowolone') : L('The faction is more discontented', 'Frakcja jest bardziej niezadowolona')) +
+        (!calm ? '.' : calm > 1 ? L(', but the other factions stand behind the leadership.', ', ale pozostałe frakcje stają za kierownictwem.') :
+          L(', but the other faction stands behind the leadership.', ', ale pozostała frakcja staje za kierownictwem.')));
+    }
+    if (option === 'persuade') {
+      // Z — 1.74 (decision 2A): the leadership talks the faction round for 1 resource; the same calm and wait as a concession.
+      rules.commitMainAction(Q, 'party.faction_persuade', {faction: factionId, resource_cost: {R: UNITY_PERSUADE_COST}});
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - UNITY_PERSUADE_COST);
+      S.cooldowns['party.faction_conference.' + factionId] = t + UNITY_CONCESSION_WAIT;
+      government.factionReaction(Q, factionId, {dissent: -8}, {id: 'party.faction_persuade:' + factionId + ':t' + t, kind: 'persuasion', reverse: null});
+      writeMirrors(Q);
+      return result(Q, L('The leadership talks with the activists of ' + FACTION_NAMES[factionId] + ' and persuades them; the faction calms down.',
+        'Kierownictwo rozmawia z działaczami ' + FACTION_GEN_PL[factionId] + ' i przekonuje ich; frakcja się uspokaja.'));
     }
     if (option === 'concession') {
       rules.commitMainAction(Q, 'party.faction_conference', {faction: factionId});
@@ -3869,9 +3901,14 @@
   // Z — 0.79 (decision 8A of 14 X 2026): the card says why it is here — which faction is discontented, what it demands and what
   // threatens — and offers only the options that fit; the calm factions get one sentence. Earlier one line per faction and all
   // ten options, most of them greyed.
+  // Z — 1.74 (decision 2A of 10 XII 2026): a concession only to a faction with a demand; a faction without one can be persuaded for
+  // 1 resource; „Idź w zaparte” left the card and „Nie reaguj” has its effects.
+  const hasDemand = (Q, factionId) => !!(activeCase(Q.S, factionId) || factionDemand(Q, factionId));
   function unityRelevant(Q, option, factionId) {
     const S = Q.S, f = factionsOf(S)[factionId];
-    if (option === 'concession' || option === 'firm') return f.dissent >= 30;
+    if (option === 'concession') return f.dissent >= 30 && hasDemand(Q, factionId);
+    if (option === 'persuade') return f.dissent >= 30 && !hasDemand(Q, factionId);
+    if (option === 'firm') return false;
     if (option === 'expel') return f.strength > 0 && f.dissent >= Math.max(30, 100 * partyDissent(S));
     return false;
   }
@@ -3894,24 +3931,41 @@
         ': frakcja stanowczo żąda, żeby PPS ' + demandWish(Q, demand) + '. Dopóki niezadowolenie trwa, grozi rozłam.');
     }
     if (demand) {
-      return head + L(': they want PPS to ' + demandWish(Q, demand) + '. If the discontent grows further, the faction will press its demand, and that may end in a split.',
-        ': chcą, żeby PPS ' + demandWish(Q, demand) + '. Jeśli niezadowolenie jeszcze wzrośnie, frakcja postawi sprawę twardo, a to może skończyć się rozłamem.');
+      // Z — 1.74 (the user's sentence of 10 XII 2026).
+      return head + L(': they want PPS to ' + demandWish(Q, demand) + '. We can satisfy the faction with a concession before the discontent turns into open revolt.',
+        ': chcą, żeby PPS ' + demandWish(Q, demand) + '. Możemy zadowolić frakcję ustępstwem, zanim niezadowolenie zamieni się w otwarty bunt.');
     }
-    return head + L(', though the faction has no concrete demand yet. A concession can calm it before the discontent grows.',
-      ', choć frakcja nie stawia jeszcze konkretnego żądania. Ustępstwo może ją uspokoić, zanim niezadowolenie urośnie.');
+    // Z — 1.74 (decision 2A): without a demand there is nothing to concede, so we can only persuade the faction.
+    return head + L('. We can persuade the faction before the discontent turns into open revolt.',
+      '. Możemy przekonać frakcję, zanim niezadowolenie zamieni się w otwarty bunt.');
   }
 
   function unityView(Q) {
     syncMirrors(Q);
     const S = Q.S, f = factionsOf(S);
     for (const id of FACTIONS) {
-      for (const option of ['concession', 'firm', 'expel']) {
+      for (const option of ['concession', 'persuade', 'firm', 'expel']) {
         Q['pl_unity_' + option + '_' + id + '_why'] = unityStatus(Q, option, id).reason;
         Q['pl_unity_' + option + '_' + id + '_show'] = unityRelevant(Q, option, id) ? 1 : 0;
       }
     }
     const troubled = FACTIONS.filter(id => f[id].dissent >= 30 || activeCase(S, id));
     Q.pl_unity_intro = troubled.map(id => unityFactionText(Q, id)).join('<br><br>');
+    Q.pl_unity_silent_line = silentLine(Q, troubled);
+  }
+  // Z — 1.74 (the user's note of 10 XII 2026): „Nie reaguj” refuses what the discontented factions want — each of them +5, and the calm
+  // factions stand behind the leadership (−3 each); like before, it does not use the decision of the month.
+  const unityTroubled = Q => FACTIONS.filter(id => factionsOf(Q.S)[id].dissent >= 30 || activeCase(Q.S, id));
+  function silentLine(Q, troubled) {
+    const calm = FACTIONS.length - troubled.length, demand = troubled.some(id => hasDemand(Q, id));
+    const lead = demand ? L('The leadership refuses ' + (troubled.length > 1 ? 'the demands' : 'the demand'), 'Kierownictwo odrzuca ' + (troubled.length > 1 ? 'żądania' : 'żądanie')) :
+      L('The leadership does not react', 'Kierownictwo nie reaguje');
+    const rise = troubled.length > 1 ? L(': the discontent of these factions rises (+' + UNITY_FIRM_DISSENT + ' each)', ': niezadowolenie tych frakcji rośnie (+' + UNITY_FIRM_DISSENT + ' każda)') :
+      L(': the discontent of the faction rises (+' + UNITY_FIRM_DISSENT + ')', ': niezadowolenie frakcji rośnie (+' + UNITY_FIRM_DISSENT + ')');
+    const rally = !calm ? '' : calm > 1 ? L(', but the other factions stand behind the leadership (−' + Math.abs(UNITY_FIRM_OTHERS) + ' each)',
+      ', ale pozostałe frakcje stają za kierownictwem (−' + Math.abs(UNITY_FIRM_OTHERS) + ' każda)') :
+      L(', but the other faction stands behind the leadership (−' + Math.abs(UNITY_FIRM_OTHERS) + ')', ', ale pozostała frakcja staje za kierownictwem (−' + Math.abs(UNITY_FIRM_OTHERS) + ')');
+    return lead + rise + rally + '.';
   }
 
   // ---- Advisers: the change of the team and the actions of 10.4 (cards 6.5–6.6) ------------------------

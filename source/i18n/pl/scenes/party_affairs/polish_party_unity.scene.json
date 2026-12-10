@@ -13,12 +13,21 @@
     "title: Expel part of Lewica PPS": "title: Usuń z partii część Lewicy PPS",
     "title: Expel part of Piłsudczycy": "title: Usuń z partii część piłsudczyków",
     "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: 0 resources. The faction calms down (−8); another concession to it is possible in four months.": "subtitle: Koszt: 0 jednostek środków. Frakcja się uspokaja (−8); kolejne ustępstwo wobec niej możliwe za cztery miesiące.",
-    "title: Stand firm against Centrum PPS": "title: Idź w zaparte wobec Centrum PPS",
-    "title: Stand firm against Lewica PPS": "title: Idź w zaparte wobec Lewicy PPS",
-    "title: Stand firm against Piłsudczycy": "title: Idź w zaparte wobec piłsudczyków",
-    "subtitle: Cost: 0 resources. The leadership refuses the demand: the faction's discontent rises (+5), but the other factions stand behind the leadership (−3 each).": "subtitle: Koszt: 0 jednostek środków. Kierownictwo odrzuca żądanie: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).",
+    "subtitle: Cost: 0 resources. The faction calms down (−8).": "subtitle: Koszt: 0 jednostek środków. Frakcja się uspokaja (−8).",
     "title: Do not react": "title: Nie reaguj",
-    "subtitle: Cost: 0 resources. Nothing changes for now; the card comes back in four months if the faction is still discontented.": "subtitle: Koszt: 0 jednostek środków. Na razie nic się nie zmienia; karta wróci za cztery miesiące, jeśli frakcja nadal będzie niezadowolona."
+    "subtitle: Cost: 0 resources. [+ pl_unity_silent_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_unity_silent_line +]",
+    "- @persuade_centrum": "- @persuade_centrum",
+    "title: Persuade Centrum PPS": "title: Przekonaj Centrum PPS",
+    "view-if: pl_unity_persuade_centrum_show = 1": "view-if: pl_unity_persuade_centrum_show = 1",
+    "unavailable-subtitle: [+ pl_unity_persuade_centrum_why +]": "unavailable-subtitle: [+ pl_unity_persuade_centrum_why +]",
+    "- @persuade_lewica": "- @persuade_lewica",
+    "title: Persuade Lewica PPS": "title: Przekonaj Lewicę PPS",
+    "view-if: pl_unity_persuade_lewica_show = 1": "view-if: pl_unity_persuade_lewica_show = 1",
+    "unavailable-subtitle: [+ pl_unity_persuade_lewica_why +]": "unavailable-subtitle: [+ pl_unity_persuade_lewica_why +]",
+    "- @persuade_pilsudczycy": "- @persuade_pilsudczycy",
+    "title: Persuade Piłsudczycy": "title: Przekonaj piłsudczyków",
+    "view-if: pl_unity_persuade_pilsudczycy_show = 1": "view-if: pl_unity_persuade_pilsudczycy_show = 1",
+    "unavailable-subtitle: [+ pl_unity_persuade_pilsudczycy_why +]": "unavailable-subtitle: [+ pl_unity_persuade_pilsudczycy_why +]",
+    "subtitle: Cost: 1 resource. The faction calms down (−8).": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja (−8)."
   }
 }

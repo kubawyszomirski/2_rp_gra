@@ -72,7 +72,9 @@ test('1.67 (9A): karta partii odpoczywa 4 miesiące, „Praca partyjna” 2, kar
   assert.equal(PolishRules.cardRest(Q, 'polish_party_agenda'), 2);
 });
 
-test('1.67 (10a A, 10d A): ustępstwo bez kosztu, „Idź w zaparte” (+5, pozostałe −3) i „Nie reaguj” bez decyzji miesiąca; bez odraczania', () => pl(() => {
+// Z — 1.74 (decision 2A and the user's notes of 10 XII 2026): „Idź w zaparte” left the card and „Nie reaguj” has its effects; a faction
+// without a demand gets „Przekonaj” for 1 resource instead of a concession (tests/rules-174.test.js).
+test('1.67 (10a A, 10d A) i 1.74: „Nie reaguj” ze skutkami „Idź w zaparte” (+5, pozostałe −3) bez decyzji miesiąca; bez odraczania', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
   const f = S.actors.pps.factions;
   PolishGovernment.factionReaction(Q, 'centrum', {dissent: 50 - f.centrum.dissent}, {id: 'fixture:centrum', kind: 'stance', reverse: null});
@@ -81,18 +83,15 @@ test('1.67 (10a A, 10d A): ustępstwo bez kosztu, „Idź w zaparte” (+5, pozo
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_unity');
   const list = choices(engine);
-  assert.deepEqual(list.map(c => c.id), ['polish_party_unity.concession_centrum', 'polish_party_unity.firm_centrum', 'polish_party_unity.expel_centrum',
-    'polish_party_unity.silent', 'easy_discard'], 'no postponement (1.67)');
+  assert.deepEqual(list.map(c => c.id), ['polish_party_unity.persuade_centrum', 'polish_party_unity.expel_centrum',
+    'polish_party_unity.silent', 'easy_discard'], 'no postponement (1.67), no „Idź w zaparte” and no concession without a demand (1.74)');
   const by = id => list.find(c => c.id === 'polish_party_unity.' + id);
-  assert.equal(by('concession_centrum').subtitle, 'Koszt: 0 jednostek środków. Frakcja się uspokaja (−8); kolejne ustępstwo wobec niej możliwe za cztery miesiące.');
-  assert.equal(by('firm_centrum').title, 'Idź w zaparte wobec Centrum PPS');
-  assert.equal(by('firm_centrum').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo odrzuca żądanie: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
   assert.equal(by('silent').title, 'Nie reaguj');
-  assert.equal(by('silent').subtitle, 'Koszt: 0 jednostek środków. Na razie nic się nie zmienia; karta wróci za cztery miesiące, jeśli frakcja nadal będzie niezadowolona.');
-  // Do not react: no month's decision, nothing changes, the card rests four months.
+  assert.equal(by('silent').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo nie reaguje: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
+  // Do not react: no month's decision, the faction +5, the others −3, no money, the card rests four months.
   const before = [f.centrum.dissent, f.lewica.dissent, f.pilsudczycy.dissent, S.party_orgs.cash];
   dendry.choose(engine, 'polish_party_unity.silent');
-  assert.deepEqual([f.centrum.dissent, f.lewica.dissent, f.pilsudczycy.dissent, S.party_orgs.cash], before);
+  assert.deepEqual([f.centrum.dissent, f.lewica.dissent, f.pilsudczycy.dissent, S.party_orgs.cash], [before[0] + 5, before[1] - 3, Math.max(0, before[2] - 3), before[3]]);
   assert.equal(Q.month_actions || 0, 0, 'the month is still free');
   assert.equal(PolishRules.cardRest(Q, 'polish_party_unity'), 4);
   // Stand firm: the faction +5, the others −3, the month used, no money.

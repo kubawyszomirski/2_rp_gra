@@ -1,5 +1,18 @@
 # Historical Source Register
 
+## PL-CARDS-1.74 — the tenth set of the player's notes: the characteristics on the month page, the card „Jedność i kierownictwo”, the review of a toleration and the answers of the parties
+
+- **Authority:** the user's decisions 2A (given as „1A”, the only decision of item 2) and 3B of 10 December 2026, and the user's notes 1 and 4 of the same day, implemented as proposed; the sentences „Możemy zadowolić frakcję ustępstwem, zanim niezadowolenie zamieni się w otwarty bunt” and „Kierownictwo odrzuca żądanie: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda)” on „Nie reaguj”, and the simple choice of the review after the original's card „Dealing with Toleration” (`source/scenes/government_affairs/dealing_with_toleration.scene.dry`), are the user's own requests.
+- **Sources:** no new source.
+- **Historical fact:** none new.
+- **Gameplay simplification (P):**
+  - **The month page:** the sentence that a characteristic starts or stops working is no longer shown; the characteristics stay on the Party tab.
+  - **„Jedność i kierownictwo”:** „Idź w zaparte” left the card; „Nie reaguj” has its effects (each discontented faction +5, each calm one −3) and still does not use the decision of the month. A concession is offered only to a faction with a demand; a faction without one can be persuaded for 1 resource (−8, the decision of the month).
+  - **The review of a toleration:** the card says what the cabinet relies on in the budget (its revenue programme of the game), and offers to keep the support, to try to win the cabinet over to financed benefits for the unemployed for 2 resources with a chance equal to our relation with the premier (from 10% to 90%), a threat only when the cabinet needs our votes, and to end the support.
+  - **The answers of the parties:** display sentences of the game; the reasons are those of the evaluation, unchanged.
+- **Alternate-history outcome:** none new.
+- **Unresolved:** none new.
+
 ## PL-CARDS-1.73 — the ninth set of the player's notes: the card of a wage dispute, the strike, the government that gives way, our demands on the repair of the currency and the times that weigh on the cabinet
 
 - **Authority:** the user's decisions 1A (with the user's „ponieważ ceny rosną szybciej niż zarobki”) and 4B of 10 December 2026, and the user's notes 2, 3 and 5 of the same day, implemented as proposed; the sentence that the activists of PPS lead the class unions, so the party decides, is the user's own request („prym wiodą nasze partyjne związki i możemy podjąć decyzję”).
@@ -3029,6 +3042,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CARDS-1.71 | Cards / gameplay | The card „Piłsudski i wojsko” from July 1923 as the position of the party, the results of the cards of the line in one sentence, the contact with the KPP at most twice in a chapter and the card „Współpraca z KPP”, the fall of a cabinet in plain words, the summary in opposition, the card of a wage dispute | Cutter for the army; Sacewicz, Karbowniczek and Nowak, Hass, Wachowska and the IV Conference of the KPP for the KPP; gameplay simplification and alternate history | 1.71, 10 December 2026 |
 | PL-CARDS-1.72 | Cards / gameplay | The campaign „W obronie Republiki” counts as a campaign in defence of democracy for the broken word of the Left | Gameplay simplification; no new source | 1.72, 10 December 2026 |
 | PL-CARDS-1.73 | Cards / gameplay | The card of a wage dispute with the situation, its cause, the leaders of the unions, the sides and our choices; the strike and the threat in whole sentences; our demands on the repair of the currency only when Grabski needs PPS; the times that weigh on the cabinet in plain sentences | Gameplay simplification; no new source; the strength of PPS in each union TBD | 1.73, 10 December 2026 |
+| PL-CARDS-1.74 | Cards / gameplay | No characteristics on the month page; „Nie reaguj” with the effects of „Idź w zaparte” and „Przekonaj” for a faction without a demand; the review of a toleration as one simple card with a persuasion for 2 resources; the answers of the parties in plain sentences | Gameplay simplification; no new source | 1.74, 10 December 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
 | PL-LEGISLATIVE-INITIATIVE-1922-1926 | Laws / PPS initiatives | The acts, the PPS motion on tenants of 1925, the May Day demands of 1924 and the penal code of 1932 behind the twelve laws of the card Legislative Initiative | Researched; implemented with the gaps marked TBD | 0.81, 20 October 2026 |
 | PL-CONSTITUTION-DEBATE-1924-1926 | Constitution / debate | Art. 125, the left's demands (one chamber, Chamber of Labour, referendum, separation of the Church), the motions of 1926 and the August Novelization behind the seven motions of the debate | Researched; implemented with the gaps marked TBD | 0.82, 21 October 2026 |

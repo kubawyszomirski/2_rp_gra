@@ -231,6 +231,8 @@ new-page: true
 
 = The answer
 
+[? if not pl_sup_accepted and pl_sup_member : **Our coalition partners reject our proposal.** ?][? if not pl_sup_accepted and not pl_sup_member : **The government rejects our request.** ?]
+
 [+ pl_sup_answers +]
 
 [? if pl_sup_accepted and pl_sup_postulate = "worker_protection" : **The government accepts.** Financed worker protection enters the plan of the cabinet; its minister of Labour is to start it within four months. ?]
@@ -239,9 +241,9 @@ new-page: true
 
 [? if pl_sup_accepted and pl_sup_postulate = "reform" : **The government accepts.** The reform enters the plan of the cabinet; its minister of Labour is to start it within three months. Once it comes into force, it counts as a reform of PPS. ?]
 
-[? if not pl_sup_accepted and pl_sup_member : **Our coalition partners refuse.** We stay in the cabinet as before. ?]
+[? if not pl_sup_accepted and pl_sup_member : We stay in the cabinet as before. ?]
 
-[? if not pl_sup_accepted and not pl_sup_member : **The government refuses.** Our support stays as it was. ?]
+[? if not pl_sup_accepted and not pl_sup_member : Our support stays as it was. ?]
 
 - @root: Continue.
 
