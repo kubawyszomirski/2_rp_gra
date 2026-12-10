@@ -82,7 +82,7 @@ new-page: true
 
 = Zgromadzenie Narodowe — 9 December 1922
 
-The first President of the Republic is elected by the **National Assembly**, the 444-member Sejm together with the 111 senators: each club votes for its preferred candidate still in the race, and in each round the weakest drops out until someone has more than half of the votes.
+The first President of the Republic is elected by the **National Assembly**, the 444 members of the Sejm together with the 111 senators. The vote goes in rounds: after each round the candidate with the fewest votes drops out, until someone has more than half of the votes.
 
 The candidates of the other groups are **Maurycy Zamoyski** for the right, **Stanisław Wojciechowski** for PSL Piast, **Jan Baudouin de Courtenay** for the national minorities and **Gabriel Narutowicz** for PSL Wyzwolenie. PPS decides whether to nominate **Ignacy Daszyński**.
 
@@ -320,15 +320,13 @@ if (pending && pending.phase === 'assassination') {
     pending.phase = 'second_nomination';
     Q.polish_presidential_phase = 'second_nomination';
 }
-var current = Q.polish_presidency.current;
-Q.pl_acting_president = current.status === 'acting' ? current.holder_name : '';
+// Z — 1.70 (the user's note 5 of 10 XII 2026): the page no longer says that the Marshal substitutes for the President; the card
+// After the Assassination says it.
 !}
 
 = The assassination of Gabriel Narutowicz
 
 On 16 December, Gabriel Narutowicz is assassinated at the Zachęta gallery by Eligiusz Niewiadomski after a campaign of nationalist hostility against the elected President.
-
-[? if pl_acting_president : As Marshal of the Sejm, [+ pl_acting_president +] substitutes for the President until the National Assembly elects a successor. ?]
 
 PPS must now answer the assassination; the National Assembly will then meet again to elect a successor.
 

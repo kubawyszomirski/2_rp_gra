@@ -675,7 +675,7 @@ Q.pl_form_promises = view.promises;
 
 = The summary of our offer
 
-**Our offer:** [+ pl_form_recap +]
+[+ pl_form_recap +]
 
 [? if pl_form_promises : **What we promise.** [+ pl_form_promises +] ?]
 
@@ -683,7 +683,7 @@ Q.pl_form_promises = view.promises;
 
 [? if not pl_form_is_opposition : **Votes in the Sejm:** [+ pl_form_votes +] ?]
 
-**Result:** [+ pl_form_verdict +]
+[? if pl_form_verdict : **Result:** [+ pl_form_verdict +] ?]
 
 - @min_jewish_rep
 - @min_other_minorities_rep
@@ -773,9 +773,8 @@ if (Q.S.negotiation && Q.S.negotiation.kind === 'cabinet' && Q.S.negotiation.pha
     }
 }
 var view = PolishGovernment.formationResultView(Q);
-Q.pl_fres_offer = view.offer;
-Q.pl_fres_forecast = view.forecast;
-Q.pl_fres_answers = view.answers;
+// Z — 1.70 (decision 3A of 10 XII 2026): one sentence on our offer only when it did not pass, then the new cabinet.
+Q.pl_fres_lead = view.lead;
 Q.pl_fres_appointed = view.appointed;
 Q.pl_fres_minority = view.minority_note;
 Q.pl_fres_failed = view.failed;
@@ -787,11 +786,7 @@ new-page: true
 
 = The result
 
-Our offer: [+ pl_fres_offer +].
-
-[? if pl_fres_forecast : [+ pl_fres_forecast +] ?]
-
-[? if pl_fres_answers : [+ pl_fres_answers +] ?]
+[? if pl_fres_lead : [+ pl_fres_lead +] ?]
 
 [? if pl_fres_appointed : **[+ pl_fres_appointed +]** ?]
 

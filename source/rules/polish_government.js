@@ -2467,30 +2467,33 @@
   }
 
   // Z — 0.71: the offer in words, for the summary — what we chose, apart from what follows from it.
+  // Z — 1.70 (the user's note 1 of 10 XII 2026): one fact per line, without the label "Our offer" (the page is the summary of our
+  // offer) and without the programme — the kind of cabinet, the role of PPS and the prime minister by name, then only what applies.
+  const RECAP_CLUBS = Object.freeze({jewish_rep: ['the Jewish representation', 'reprezentacja żydowska'],
+    other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości narodowe']});
   function offerRecap(Q) {
     const neg = Q.S.negotiation, draft = neg.draft, config = CONFIGURATIONS[draft.configuration_id];
     if (draft.pps_mode === 'opposition') return L('PPS stays in opposition.', 'PPS zostaje w opozycji.');
     const offer = buildCabinetOffer(Q, draft, neg.context);
     const own = PORTFOLIOS.filter(key => offer.portfolios[key] === 'pps');
-    // Z — 0.80: the cabinet, its programme and the price in words, as on the variants page.
-    const role = draft.pps_mode === 'member' ? L('PPS in the cabinet', 'PPS w rządzie') : L('PPS supports it from outside', 'PPS popiera go z zewnątrz');
-    const parts = [capitalise(cabinetWords(draft.configuration_id)) + ', ' + role, L('prime minister: ', 'premier: ') + roleAndName(Q, draft.candidate_id)];
-    if (draft.pps_mode === 'member' && !config.expert) parts.push(L('PPS portfolios: ', 'resorty PPS: ') + (own.length ? own.map(portfolioShort).join(', ') : L('none', 'brak')));
+    const lines = [capitalise(cabinetWords(draft.configuration_id)),
+      draft.pps_mode === 'member' ? L('PPS in the cabinet', 'PPS w rządzie') : L('PPS supports it from outside', 'PPS popiera z zewnątrz'),
+      L('Prime minister: ', 'Premier: ') + ((CANDIDATES[draft.candidate_id] || {}).name || '—')];
+    if (draft.pps_mode === 'member' && !config.expert) lines.push(L('PPS portfolios: ', 'Resorty PPS: ') + (own.length ? own.map(portfolioShort).join(', ') : L('none', 'brak')));
     const clubs = offer.supporters.filter(id => SEGMENTS.indexOf(id) >= 0);
     if (clubs.length) {
-      const named = {jewish_rep: ['the Jewish representation', 'reprezentacji żydowskiej'], other_minorities_rep: ['the other national minorities', 'pozostałych mniejszości narodowych']};
-      parts.push(L('with the support of ', 'z poparciem ') + clubs.map(id => L(named[id][0], named[id][1]) + ' (' + concessionName(concessionOf(offer, id)) + ')').join(L(' and ', ' i ')));
+      lines.push(L('Support of the minorities: ', 'Poparcie mniejszości: ') +
+        clubs.map(id => L(RECAP_CLUBS[id][0], RECAP_CLUBS[id][1]) + ' (' + concessionName(concessionOf(offer, id)) + ')').join(L(' and ', ' i ')));
     }
     if (againstNaczelnik(Q, draft)) {
-      parts.push(L('against the Naczelnik’s candidate: relations with Piłsudski worsen (−' + AGAINST_NACZELNIK.relation + ') and the talks cost ' + AGAINST_NACZELNIK.cash + ' unit of party money',
-        'wbrew kandydatowi Naczelnika: stosunki z Piłsudskim się pogorszą (−' + AGAINST_NACZELNIK.relation + '), a rokowania kosztują ' + AGAINST_NACZELNIK.cash + ' jednostkę środków'));
+      lines.push(L('Against the Naczelnik’s candidate: relations with Piłsudski worsen (−' + AGAINST_NACZELNIK.relation + ') and the talks cost ' + AGAINST_NACZELNIK.cash + ' unit of party money',
+        'Wbrew kandydatowi Naczelnika: stosunki z Piłsudskim się pogorszą (−' + AGAINST_NACZELNIK.relation + '), a rokowania kosztują ' + AGAINST_NACZELNIK.cash + ' jednostkę środków'));
     }
     if (stabilisationTermsOpen(draft) && offer.stabilisation_terms !== 'none') {
-      parts.push(L({loan: 'terms: a loan and limited cuts', protections: 'terms: protections and a heavier burden on wealth'}[offer.stabilisation_terms],
-        {loan: 'warunki: pożyczka i ograniczone cięcia', protections: 'warunki: zasiłki dla bezrobotnych i większe obciążenie majątku'}[offer.stabilisation_terms]));
+      lines.push(L({loan: 'Terms: a loan and limited cuts', protections: 'Terms: protections and a heavier burden on wealth'}[offer.stabilisation_terms],
+        {loan: 'Warunki: pożyczka i ograniczone cięcia', protections: 'Warunki: zasiłki dla bezrobotnych i większe obciążenie majątku'}[offer.stabilisation_terms]));
     }
-    const programme = plainProgramme(config.expert ? (CANDIDATES[draft.candidate_id] || {}).programme : offer.programme);
-    return parts.join('; ') + '.' + (programme ? L(' Its programme: ', ' W programie: ') + programme + '.' : '');
+    return lines.join(LINE_BREAK);
   }
 
   // Z — Koalicja (the user's decisions of 7 XI 2026): what PPS promises in the offer — only the concessions that win the support
@@ -2556,17 +2559,11 @@
     let verdict;
     if (!record) {
       // Z — 0.81: the same words as the variant „We stay in opposition”.
-      verdict = L('PPS stays in opposition. ', 'PPS zostaje w opozycji. ') + oppositionLine(Q);
-    } else if (record.accepted && config.expert) {
-      verdict = L('Enough clubs sign their support and the Sejm supports it: after the commit the cabinet is appointed at once — ' +
-        cabinetWords(draft.configuration_id) + ', prime minister: ' + roleAndName(Q, draft.candidate_id) + '.',
-        'Wystarczająco wiele klubów podpisuje poparcie i Sejm go poprze: po zatwierdzeniu rząd powstanie od razu — ' + cabinetWords(draft.configuration_id) +
-        ', premier: ' + roleAndName(Q, draft.candidate_id) + '.');
+      // Z — 1.70 (decision 2B of 10 XII 2026): without "PPS stays in opposition", which the summary already says above.
+      verdict = oppositionLine(Q);
     } else if (record.accepted) {
-      verdict = L('The partners agree and the Sejm supports it: after the commit the cabinet is appointed at once — ' +
-        cabinetWords(draft.configuration_id) + ', prime minister: ' + roleAndName(Q, draft.candidate_id) + '.',
-        'Partnerzy się zgadzają i Sejm go poprze: po zatwierdzeniu rząd powstanie od razu — ' + cabinetWords(draft.configuration_id) +
-        ', premier: ' + roleAndName(Q, draft.candidate_id) + '.');
+      // Z — 1.70 (decision 2B): an offer that passes needs no verdict — the partners and the votes above already show it.
+      verdict = '';
     } else {
       verdict = L('This offer fails (' + record.reason + '). Then ', 'Ta oferta nie przejdzie (' + reasonText(record.reason) + '). Wtedy ') + fallbackText(Q) + '.';
     }
@@ -3069,56 +3066,26 @@
     return portfolioStatusFor(Q, neg.draft, key, neg.context);
   }
 
-  // The result screen: the partners' answers with reasons and who was appointed.
+  // The result screen: what happened to our offer and who was appointed.
+  // Z — 1.70 (the user's note 3, decision 3A of 10 XII 2026): no repetition of the summary — the offer, the forecast of the vote and
+  // the answers of the clubs are on the summary page. The page says in the user's words that the Sejm supports the new cabinet; before
+  // it, only when our offer did not pass or we stayed in opposition, one short sentence on that; a minority cabinet is still explained.
   function formationResultView(Q) {
     const S = Q.S;
     const neg = S.history.negotiations.filter(n => n.kind === 'cabinet').slice(-1)[0];
     if (!neg || !neg.result) return null;
     const r = neg.result;
-    // Z — 0.80 (decision 3 of 20 X 2026): who supported the offer and who did not, without scores; a reason only where it is not
-    // obvious (not for an opponent of the prime minister).
-    let answers = '';
-    if (r.pps_offer) {
-      const yes = r.pps_offer.evaluations.filter(e => e.accept).map(e => e.actor);
-      const refusals = r.pps_offer.evaluations.filter(e => !e.accept);
-      const plainReason = e => e.reasons.filter(x => x !== 'an opponent of the prime minister').map(x => /^score /.test(x) ?
-        L('too little for them in this offer', 'za mało korzyści w tej ofercie') : /^relation below/.test(x) ? L('relations with PPS too cool', 'zbyt chłodne stosunki z PPS') :
-          reasonText(x)).filter((x, i, list) => list.indexOf(x) === i).join('; ');
-      const quiet = refusals.filter(e => !plainReason(e)).map(e => e.actor);
-      // Clubs with the same reason share one entry, so both minority representations read as "the deputies of the national minorities".
-      const byReason = {};
-      for (const e of refusals.filter(e => plainReason(e))) (byReason[plainReason(e)] = byReason[plainReason(e)] || []).push(e.actor);
-      const explained = Object.keys(byReason).map(reason => plainParties(byReason[reason]) + ' (' + reason + ')');
-      const noList = (quiet.length ? [plainParties(quiet)] : []).concat(explained);
-      answers = (yes.length ? L('Supported: ', 'Poparli: ') + plainParties(yes) + '.' : '') +
-        (noList.length ? (yes.length ? ' ' : '') + L('Did not support: ', 'Nie poparli: ') + noList.join(L('; ', '; ')) + '.' : '');
-    }
     const crisis = S.cabinet_crisis;
-    const president = Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.office_id === 'prezydent_rp';
+    const lead = !r.pps_offer ? L('PPS stays in opposition.', 'PPS zostaje w opozycji.') : r.pps_offer.accepted ? '' :
+      L('Our offer did not win the support of the Sejm (' + r.pps_offer.reason + ').',
+        'Nasza oferta nie zdobyła poparcia Sejmu (' + reasonText(r.pps_offer.reason) + ').');
     const appointedText = a => {
-      const pmId = Object.keys(CANDIDATES).find(id => CANDIDATES[id].name === a.pm_name);
-      const head = president ? L('The President', 'Prezydent') : L('The Naczelnik Państwa', 'Naczelnik Państwa');
-      const without = a.by === 'npc' ? L(', formed without PPS', ', utworzony bez PPS') : '';
-      if (FALLBACK_KIND[a.configuration_id]) {
-        return L(head + ' appoints the ' + FALLBACK_KIND[a.configuration_id][0] + ' of ' + a.pm_name + without + '; ' + a.support_seats + ' MPs back it.',
-          head + ' powołuje ' + FALLBACK_KIND[a.configuration_id][1] + ' ' + (NAME_GEN_PL[pmId] || a.pm_name) + without + '; popiera go ' + a.support_seats + ' posłów.');
-      }
-      return L(head + ' appoints ' + cabinetWords(a.configuration_id) + without + '; ' + a.pm_name + ' becomes prime minister. ' + a.support_seats + ' MPs back it.',
-        head + ' powołuje ' + cabinetWords(a.configuration_id) + without + '; premierem zostaje ' + a.pm_name + '. Popiera go ' + a.support_seats + ' posłów.');
+      const pmId = a.candidate_id || Object.keys(CANDIDATES).find(id => CANDIDATES[id].name === a.pm_name);
+      return L('The Sejm expresses its support for the cabinet of ' + a.pm_name + ', and the new Council of Ministers is appointed.',
+        'Sejm wyraża poparcie rządowi ' + (NAME_GEN_PL[pmId] || a.pm_name) + ', nowa rada ministrów zostaje powołana.');
     };
     return {
-      offer: r.pps_offer ? (L(capitalise(cabinetWords(r.pps_offer.configuration_id)) + ', prime minister ' + CANDIDATES[r.pps_offer.candidate_id].name,
-        capitalise(cabinetWords(r.pps_offer.configuration_id)) + ', premier ' + CANDIDATES[r.pps_offer.candidate_id].name) +
-        (r.pps_offer.accepted ? L(' — accepted', ' — przyjęta') : L(' — not accepted (', ' — nieprzyjęta (') + reasonText(r.pps_offer.reason) + ')') +
-        // Z — 0.76: the price of going against the Naczelnik's own candidate, paid when the offer was submitted.
-        (r.against_naczelnik ? L('; against the Naczelnik’s candidate: relations with Piłsudski worsen (−' + AGAINST_NACZELNIK.relation + ') and the talks cost ' +
-          AGAINST_NACZELNIK.cash + ' unit of party money', '; wbrew kandydatowi Naczelnika: stosunki z Piłsudskim się pogarszają (−' + AGAINST_NACZELNIK.relation +
-          '), a rokowania kosztują ' + AGAINST_NACZELNIK.cash + ' jednostkę środków') : '')) :
-        L('PPS stays in opposition', 'PPS pozostaje w opozycji'),
-      forecast: r.pps_offer ? L(r.pps_offer.forecast.yes + ' MPs would vote for our offer, ' + r.pps_offer.forecast.no + ' against, and ' +
-        r.pps_offer.forecast.abstain + ' would abstain.', 'Za naszą ofertą stanęłoby ' + r.pps_offer.forecast.yes + ' posłów, przeciw ' +
-        r.pps_offer.forecast.no + ', a ' + r.pps_offer.forecast.abstain + ' wstrzymałoby się.') : '',
-      answers: answers,
+      lead: lead,
       appointed: r.appointed ? appointedText(r.appointed) : '',
       // Z — 0.56: a minority cabinet is explained on the screen. Every appointment needs more MPs for than against (8.6); the
       // Sejm resolves by an ordinary majority, abstentions not counted (March Constitution art. 32 and 58; HISTORICAL_SOURCES).
@@ -3126,10 +3093,10 @@
         'so it can govern until the Sejm dismisses it.', 'To rząd mniejszościowy: ma mniej niż połowę Sejmu, ale więcej zwolenników niż przeciwników, ' +
         'więc może rządzić, dopóki Sejm go nie odwoła.') : '',
       failed: r.appointed ? '' : (crisis && crisis.status === 'impasse' ?
-        L('No cabinet could be appointed. After three failed proposals the crisis is an impasse: the caretaker cabinet governs.',
-          'Nie udało się powołać gabinetu. Po trzech nieudanych propozycjach kryzys przeszedł w impas: rządzi gabinet tymczasowy.') :
-        L('No cabinet could be appointed. The caretaker cabinet governs; the crisis stays open.',
-          'Nie udało się powołać gabinetu. Rządzi gabinet tymczasowy; kryzys trwa.')),
+        L('No new cabinet could be appointed. After three failed proposals the crisis is an impasse, so the caretaker cabinet goes on governing.',
+          'Nie udało się powołać nowego rządu. Po trzech nieudanych próbach kryzys przeszedł w impas, więc dalej rządzi gabinet tymczasowy.') :
+        L('No new cabinet could be appointed, so the caretaker cabinet goes on governing.',
+          'Nie udało się powołać nowego rządu, więc dalej rządzi gabinet tymczasowy.')),
     };
   }
 

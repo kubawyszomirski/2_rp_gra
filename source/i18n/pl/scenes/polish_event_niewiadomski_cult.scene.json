@@ -13,7 +13,7 @@
     "title: Do not engage our organisations": "title: Nie angażuj naszych organizacji",
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: Cost: 0 resources. Our members keep away from the churches.": "subtitle: Koszt: 0 jednostek środków. Nasi członkowie trzymają się z dala od kościołów.",
-    "subtitle: Cost: 0 resources. PPS does not speak on the services. If in the last year we campaigned in defence of democracy, the Left of the party sees our silence as a broken word (+3).": "subtitle: Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw. Jeśli w ostatnim roku prowadziliśmy kampanię w obronie demokracji, Lewica PPS uzna milczenie za złamane słowo (+3).",
+    "subtitle: Cost: 0 resources. PPS does not speak on the services.[? if pl_b5_stay_out_note : [+ pl_b5_stay_out_note +] ?]": "subtitle: Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw.[? if pl_b5_stay_out_note : [+ pl_b5_stay_out_note +] ?]",
     "Eligiusz Niewiadomski, who killed President Narutowicz, was executed on 31 January 1923, and on 6 February about ten thousand people follow his funeral at the Powązki cemetery in Warsaw. Services in his honour are announced in churches in other towns; PPS must decide how to answer.": "Eligiusz Niewiadomski, który zabił prezydenta Narutowicza, został stracony 31 stycznia 1923 roku, a 6 lutego za jego trumną na Powązkach idzie około dziesięciu tysięcy ludzi. W kościołach innych miast zapowiadane są nabożeństwa ku jego czci; PPS musi zdecydować, jak odpowie."
   }
 }

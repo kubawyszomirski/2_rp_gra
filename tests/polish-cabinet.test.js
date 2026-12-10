@@ -168,11 +168,14 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   assert.deepEqual(Q.S.negotiation.draft, { configuration_id: 'left_labour', candidate_id: 'daszynski', pps_mode: 'member',
     seek_minority_support: false, portfolio_claim: ['labor', 'interior'] });
   // The summary: our offer apart from what follows from it; each club in one line, its parts open on a click.
-  assert.match(content(engine), /Our offer:"\]\}," ","A cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party, PPS in the cabinet; prime minister: the candidate of PPS \(the Centre\), Ignacy Daszyński; PPS portfolios: Labour, Interior\. Its programme: /);
+  // Z — 1.70 (the user's note 1 of 10 XII 2026): one fact per line, without the label "Our offer" and without the programme.
+  assert.match(content(engine), /"A cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party<br>PPS in the cabinet<br>Prime minister: Ignacy Daszyński<br>PPS portfolios: Labour, Interior"/);
+  assert.doesNotMatch(content(engine), /Our offer|Its programme/);
   // Z — 1.22 (the user's note of 22 XI 2026): who agrees in one line, without the scores of the clubs.
   assert.match(content(engine), /Partners:"\]\}," ","Agree: PSL Wyzwolenie and the National Workers’ Party\./);
   assert.doesNotMatch(content(engine), /pl-score|\/60/);
-  assert.match(content(engine), /after the commit the cabinet is appointed at once — a cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party, prime minister: the candidate of PPS \(the Centre\), Ignacy Daszyński/);
+  // Z — 1.70 (decision 2B): an offer that passes has no verdict on the summary.
+  assert.doesNotMatch(content(engine), /Result:|appointed at once/);
   choose(engine, 'polish_cabinet_formation.back_summary');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.portfolio_menu', 'Back from the summary to the portfolios');
   choose(engine, 'polish_cabinet_formation.ports_next');
@@ -189,10 +192,10 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   assert.equal(Q.S.history.negotiations.length, before.negotiations + 1, 'one commit');
   assert.deepEqual([Q.time, Q.month_actions], [before.t, before.actions], 'the mandatory formation costs no month');
-  // Z — 0.80 (decision 3 of 20 X 2026): who supported the offer, without scores, and the cabinet in words.
-  assert.match(content(engine), /Our offer: ","A cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party, prime minister Ignacy Daszyński — accepted/);
-  assert.match(content(engine), /Supported: PSL Wyzwolenie and the National Workers’ Party\./);
-  assert.match(content(engine), /The Naczelnik Państwa appoints a cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party; Ignacy Daszyński becomes prime minister\. 210 MPs back it\./);
+  // Z — 1.70 (the user's note 3, decision 3A of 10 XII 2026): the result repeats nothing of the summary — one sentence on the new
+  // cabinet in the user's words, and the note on a minority cabinet.
+  assert.match(content(engine), /The Sejm expresses its support for the cabinet of Ignacy Daszyński, and the new Council of Ministers is appointed\./);
+  assert.doesNotMatch(content(engine), /Our offer|Supported:|MPs would vote|MPs back it/);
   assert.match(content(engine), /This is a minority cabinet: it has less than half of the Sejm, but more supporters than opponents/, 'explained (Z — 0.56)');
   assert.equal(Q.S.cabinet.pm, 'daszynski');
   assert.deepEqual([Q.S.cabinet.portfolios.labor, Q.S.cabinet.portfolios.interior, Q.S.cabinet.portfolios.economic], ['pps', 'pps', 'npr']);
@@ -244,12 +247,13 @@ test('Warianty 0.80: plain Polish variants, summary and result, without abbrevia
     choose(engine, 'polish_cabinet_formation.var_left_labour');
     choose(engine, 'polish_cabinet_formation.cand_daszynski');
     choose(engine, 'polish_cabinet_formation.ports_next');
-    assert.match(content(engine), /Rząd PPS, PSL „Wyzwolenie” i Narodowej Partii Robotniczej, PPS w rządzie; premier: kandydat PPS \(Centrum\), Ignacy Daszyński; resorty PPS: [^.]+\. W programie: szybsza reforma rolna z odszkodowaniem/);
+    assert.match(content(engine), /"Rząd PPS, PSL „Wyzwolenie” i Narodowej Partii Robotniczej<br>PPS w rządzie<br>Premier: Ignacy Daszyński<br>Resorty PPS: [^"<]+"/);
+    assert.doesNotMatch(content(engine), /Nasza oferta|W programie|Wynik:/);
     assert.doesNotMatch(plain(choice(engine, 'polish_cabinet_formation.submit').subtitle), /miesiąca/, 'the mandatory formation says nothing about the month');
     choose(engine, 'polish_cabinet_formation.submit');
     const result = content(engine);
-    assert.match(result, /Poparli: PSL „Wyzwolenie” i Narodowa Partia Robotnicza\./);
-    assert.match(result, /Naczelnik Państwa powołuje rząd PPS, PSL „Wyzwolenie” i Narodowej Partii Robotniczej; premierem zostaje Ignacy Daszyński\. Popiera go 210 posłów\./);
+    assert.match(result, /Sejm wyraża poparcie rządowi Ignacego Daszyńskiego, nowa rada ministrów zostaje powołana\./);
+    assert.doesNotMatch(result, /Poparli|Nasza oferta|Za naszą ofertą/);
     assert.doesNotMatch(result, /przeciwnik premiera|\/60|\bNPR\b/);
   } finally {
     PolishRules.setLanguage('en');
@@ -676,7 +680,8 @@ test('Funkcja kandydata w grze 0.88: Polish titles of the candidates by their fu
     ['□ Poparcie reprezentacji żydowskiej', '□ Poparcie pozostałych mniejszości narodowych']);
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.min_jewish_rep').subtitle),
     /^\["\+\d+ posłów za rządem, w zamian za (równość wobec prawa|prawa językowe i szkoły mniejszości)\. Nie podoba się to prawicy\./);
-  assert.match(content(engine), /premier: kandydat PPS \(Centrum\), Ignacy Daszyński/);
+  // Z — 1.70 (the user's note 1): the summary names the prime minister only; his function stays on the page of the candidates.
+  assert.match(content(engine), /<br>Premier: Ignacy Daszyński<br>/);
   // Z — 1.10 (the user's note of 8 XI 2026): no counts of the first budget; a budget that passes is not mentioned.
   assert.doesNotMatch(content(engine), /pierwszy budżet/);
 });

@@ -229,13 +229,14 @@ test('Wbrew Naczelnikowi 0.76: Nowak instead of Śliwiński costs relation with 
   assert.ok(cash >= 1);
   choose(engine, 'polish_cabinet_formation.cand_nowak');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
-  // Z — 0.80: the price in words, not in abbreviations.
-  assert.match(JSON.stringify(engine.ui.paragraphs), /against the Naczelnik’s candidate: relations with Piłsudski worsen \(−5\) and the talks cost 1 unit of party money/);
+  // Z — 0.80: the price in words, not in abbreviations; Z — 1.70: on a line of its own in the summary.
+  assert.match(JSON.stringify(engine.ui.paragraphs), /<br>Against the Naczelnik’s candidate: relations with Piłsudski worsen \(−5\) and the talks cost 1 unit of party money/);
   assert.deepEqual([S.party_orgs.cash, S.actors.relations.pilsudski], [cash, relation], 'nothing is paid before the commit');
   choose(engine, 'polish_cabinet_formation.submit');
   assert.ok(Math.abs(S.party_orgs.cash - (cash - 1)) < 1e-9, '1 R for the talks');
   assert.equal(S.actors.relations.pilsudski, relation - 5);
-  assert.match(JSON.stringify(engine.ui.paragraphs), /against the Naczelnik’s candidate: relations with Piłsudski worsen \(−5\) and the talks cost 1 unit of party money/);
+  // Z — 1.70 (decision 3A): the result page no longer repeats the price shown on the summary.
+  assert.match(JSON.stringify(engine.ui.paragraphs), /The Sejm expresses its support for the cabinet of Julian Nowak/);
   // Supporting the Naczelnik's own candidate costs nothing; without 1 R Nowak cannot be proposed.
   const poor = dendry.startJanuaryGame();
   const P = poor.state.qualities;
@@ -366,7 +367,8 @@ test('Po zabójstwie Narutowicza 0.79: the result says what PPS did, what happen
   };
   assert.equal(run('retaliation'), 'We allow our Milicja to answer by force (0.5 resources). Centrum PPS sees it as recklessness: its dissent rises (+8). ' +
     'No clash happened, so there are no victims and no case against PPS.');
-  assert.match(run('restraint'), /^We choose restraint: a declaration and our votes in the National Assembly, without a mass campaign\. Nothing else changes\./);
+  // Z — 1.70 (decision 7A of 10 XII 2026): what PPS does in plain words.
+  assert.match(run('restraint'), /^PPS condemns the assassination and calls for calm, but does not bring people into the streets\. The National Assembly will elect the successor of the President\.$/);
   try {
     assert.match(run('retaliation', 'pl'), /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie \(\+8\)\. Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS\.$/);
   } finally {

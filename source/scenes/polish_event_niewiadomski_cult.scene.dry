@@ -55,7 +55,7 @@ go-to: result
 
 @stay_out
 title: Do not engage our organisations
-subtitle: Cost: 0 resources. PPS does not speak on the services. If in the last year we campaigned in defence of democracy, the Left of the party sees our silence as a broken word (+3).
+subtitle: Cost: 0 resources. PPS does not speak on the services.[? if pl_b5_stay_out_note : [+ pl_b5_stay_out_note +] ?]
 choose-if: {! return PolishPolitics.cultStatus(Q, 'stay_out').available !}
 unavailable-subtitle: [+ pl_b5_stay_out_why +]
 on-arrival: {!

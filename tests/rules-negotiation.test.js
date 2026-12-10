@@ -782,7 +782,9 @@ test('Powołanie od razu 0.61: an accepted PPS offer is appointed even when the 
   gov.setDraft(Q, 'configuration_id', 'centre_left');
   const fallback = gov.fallbackCabinet(Q);
   assert.deepEqual([fallback.offer.configuration_id, fallback.offer.candidate_id], ['chjeno_piast', 'witos']);
-  assert.match(gov.formationView(Q).verdict, /after the commit the cabinet is appointed at once — a cabinet of the centre-left: PPS, both peasant parties and the National Workers’ Party, prime minister: the candidate of PPS \(the Centre\), Ignacy Daszyński/);
+  // Z — 1.70 (decision 2B of 10 XII 2026): an offer that passes needs no verdict on the summary.
+  assert.equal(gov.formationView(Q).verdict, '');
+  assert.equal(gov.assessDraft(Q).pps_offer.accepted, true);
   const result = gov.submitFormation(Q);
   assert.deepEqual([result.appointed.configuration_id, result.appointed.by], ['centre_left', 'pps']);
   // In opposition PPS sees beforehand which cabinet the head of state would appoint.
@@ -790,7 +792,8 @@ test('Powołanie od razu 0.61: an accepted PPS offer is appointed even when the 
     { time: rules.timeOf(1923, 6), year: 1923, month: 6 });
   formation(O, 'crisis');
   gov.setDraft(O, 'pps_mode', 'opposition');
-  assert.match(gov.formationView(O).verdict, /^PPS stays in opposition\. The Naczelnik Państwa will then appoint a Chjeno-Piast cabinet of Wincenty Witos without us\.$/);
+  // Z — 1.70: without "PPS stays in opposition", which the summary already says above the verdict.
+  assert.match(gov.formationView(O).verdict, /^The Naczelnik Państwa will then appoint a Chjeno-Piast cabinet of Wincenty Witos without us\.$/);
 });
 
 test('Premier 0.71: a party cabinet is led by the leader of its largest club (Thugutt also in the centre-left); the leader of a partner party wins PPS +5 with it once; an expert leads only a cabinet of experts', () => {

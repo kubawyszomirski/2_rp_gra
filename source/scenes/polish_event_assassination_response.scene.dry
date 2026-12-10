@@ -18,7 +18,7 @@ Q.pl_b4_acting = current && current.status === 'acting' ? current.holder_name : 
 
 [? if pl_b4_acting : [+ pl_b4_acting +], Marshal of the Sejm, substitutes for the President until the National Assembly elects a successor. ?]
 
-PPS must defend the constitutional order and keep grief and anger from turning into revenge.
+Now we must decide how PPS answers the assassination of the President.
 
 - @defend
 - @restraint
@@ -38,7 +38,7 @@ go-to: result
 
 @restraint
 title: Restraint and a focus on the lawful succession
-subtitle: Cost: 0 resources. We speak in the National Assembly without calling people into the streets; those who expected a mass protest may be disappointed.
+subtitle: Cost: 0 resources. We speak in the National Assembly without calling people into the streets.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]
 choose-if: {! return PolishPolitics.responseStatus(Q, 'restraint').available !}
 unavailable-subtitle: [+ pl_b4_restraint_why +]
 on-arrival: {!

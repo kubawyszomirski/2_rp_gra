@@ -1303,12 +1303,13 @@
           'Na zgromadzeniu dochodzi do starcia. Przemoc uliczna rośnie, prokuratura wszczyna śledztwo w sprawie starcia, a demokracja nic nie zyskuje.'));
       }
     } else if (choice === 'restraint') {
+      // Z — 1.70 (decision 7A of 10 XII 2026): what PPS does, in plain words, and the disappointment of the Left only after a campaign.
+      lines.push(L('PPS condemns the assassination and calls for calm, but does not bring people into the streets. The National Assembly will elect the successor of the President.',
+        'PPS potępia zabójstwo i wzywa do spokoju, ale nie wyprowadza ludzi na ulice. Następcę prezydenta wybierze Zgromadzenie Narodowe.'));
       if (publicPromise(S, t)) {
         government.factionReaction(Q, 'lewica', {dissent: 3}, {id: 'b4_restraint:' + key, kind: 'broken_promise', reverse: null});
-        lines.push(L('The Left had been promised a public mobilisation, so its dissent rises by 3.', 'Lewicy obiecano publiczną mobilizację, więc jej sprzeciw rośnie o 3.'));
+        lines.push(L('The Left of the party had counted on a great demonstration, so it is dissatisfied.', 'Lewica partii liczyła na wielką manifestację, więc jest niezadowolona.'));
       }
-      lines.unshift(L('We choose restraint: a declaration and our votes in the National Assembly, without a mass campaign. Nothing else changes.',
-        'Wybieramy powściągliwość: deklaracja i nasze głosy w Zgromadzeniu Narodowym, bez masowej kampanii. Nic więcej się nie zmienia.'));
     } else {
       record.cost_R = 0.5;
       S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - 0.5, 6));
@@ -1339,9 +1340,18 @@
     return record;
   }
 
+  // Z — 1.70 (decision 8A of 10 XII 2026): the card checks itself whether we campaigned in defence of democracy in the last 12 months
+  // (publicPromise) and says what silence costs only then; without such a campaign the option says nothing more.
+  function brokenWordNote(Q, what) {
+    if (!publicPromise(Q.S, Q.time)) return '';
+    return L(' Because we recently campaigned in defence of democracy, the Left of PPS will see ' + what[0] + ' as a broken word (+3).',
+      ' Ponieważ niedawno prowadziliśmy kampanię w obronie demokracji, Lewica PPS uzna ' + what[1] + ' za złamane słowo (+3).');
+  }
+
   function responseView(Q) {
     for (const choice of RESPONSES) Q['pl_b4_' + choice + '_why'] = responseStatus(Q, choice).reason;
     Q.pl_b4_protect_why = responseStatus(Q, 'defend', true).reason;
+    Q.pl_b4_restraint_note = brokenWordNote(Q, ['it', 'to']);
     Q.pl_b4_result = '';
   }
 
@@ -1480,6 +1490,7 @@
 
   function cultView(Q) {
     for (const choice of CULT_ANSWERS) Q['pl_b5_' + choice + '_why'] = cultStatus(Q, choice).reason;
+    Q.pl_b5_stay_out_note = brokenWordNote(Q, ['our silence', 'milczenie']);
     Q.pl_b5_result = '';
   }
 
