@@ -652,6 +652,8 @@ Q.pl_form_need_premier = st.premier ? 1 : 0;
 Q.pl_form_need_ports = st.portfolios ? 1 : 0;
 Q.pl_form_recap = view.recap;
 Q.pl_form_is_opposition = neg.draft.pps_mode === 'opposition' ? 1 : 0;
+// Z — 1.71 (the user's note 7 of 10 XII 2026): in opposition PPS makes no offer, so the page is „Podsumowanie” and the button „Zostajemy w opozycji”.
+Q.pl_form_summary_heading = Q.pl_form_is_opposition ? PolishRules.L('The summary', 'Podsumowanie') : PolishRules.L('The summary of our offer', 'Podsumowanie naszej oferty');
 Q.pl_form_minority_allowed = view.minority_allowed && neg.draft.pps_mode !== 'opposition' ? 1 : 0;
 Q.pl_form_seek = neg.draft.seek_minority_support ? 1 : 0;
 Q.pl_form_minority_seats = view.minority_seats;
@@ -673,7 +675,7 @@ Q.pl_form_partners = view.partners_text;
 Q.pl_form_promises = view.promises;
 !}
 
-= The summary of our offer
+= [+ pl_form_summary_heading +]
 
 [+ pl_form_recap +]
 
@@ -759,7 +761,7 @@ PolishGovernment.setDraft(Q, 'stabilisation_terms', 'protections');
 go-to: summary
 
 @submit
-title: Submit the offer
+title: [? if pl_form_is_opposition = 1 : We stay in opposition ?][? if pl_form_is_opposition = 0 : Submit the offer ?]
 choose-if: {! return PolishGovernment.submitStatus(Q).available !}
 unavailable-subtitle: [+ pl_form_submit_reason +]
 on-arrival: {!

@@ -13,7 +13,7 @@ PolishParty.stanceView(Q, 'form_of_power');
 
 = What Power Do We Want
 
-The present line: **[+ pl_stance_current +]**. A new declaration changes no law in force and gives no reform by itself.
+The present line: **[+ pl_stance_current +]**.
 
 - @parliamentarism
 - @strong_presidency

@@ -13,7 +13,7 @@ PolishParty.stanceView(Q, 'direction');
 
 = Political Direction
 
-The present line: **[+ pl_stance_current +]**. A new declaration changes no law in force and gives no reform by itself.
+The present line: **[+ pl_stance_current +]**.
 
 - @parliamentary_socialism
 - @class_independence

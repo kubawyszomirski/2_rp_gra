@@ -542,23 +542,26 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
 test('Obecna linia in the game: the present line can be confirmed for the month; returning the card costs nothing and keeps it in the hand', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
-  for (const id of ['polish_party_direction', 'polish_party_main_opponent', 'polish_party_pils_influence', 'polish_party_form_of_power',
+  for (const id of ['polish_party_direction', 'polish_party_main_opponent', 'polish_party_form_of_power',
     'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation', 'polish_party_ussr_position'])
     assert.ok(deck(engine).includes(id), id);
-  playFromHand(engine, 'polish_party_pils_influence');
-  assert.equal(choice(engine, 'polish_party_pils_influence.conditional').canChoose, true);
-  assert.match(plain(choice(engine, 'polish_party_pils_influence.conditional').subtitle), /^Cost: 0 resources\. Present line Confirming it changes nothing/);
-  assert.deepEqual(bold(choice(engine, 'polish_party_pils_influence.conditional').subtitle), ['Present line'], 'the label is bold');
-  assert.doesNotMatch(plain(choice(engine, 'polish_party_pils_influence.support').subtitle), /present line/i);
+  // Z — 1.71 (decision 1A of 10 XII 2026): „Piłsudski i wojsko” comes only from VII 1923, when Piłsudski has left the army, so this
+  // test of the present line plays the card of the political direction; the card on Piłsudski is tested in rules-171.
+  assert.ok(!deck(engine).includes('polish_party_pils_influence'), 'not before July 1923');
+  playFromHand(engine, 'polish_party_direction');
+  assert.equal(choice(engine, 'polish_party_direction.parliamentary_socialism').canChoose, true);
+  assert.match(plain(choice(engine, 'polish_party_direction.parliamentary_socialism').subtitle), /^Cost: 0 resources\. Present line Once confirmed, it makes parliamentarism and reformism grow every month\./);
+  assert.deepEqual(bold(choice(engine, 'polish_party_direction.parliamentary_socialism').subtitle), ['Present line'], 'the label is bold');
+  assert.doesNotMatch(plain(choice(engine, 'polish_party_direction.class_independence').subtitle), /present line/i);
   choose(engine, 'easy_discard');
-  assert.deepEqual([Q.time, Q.month_actions, Q.S.cooldowns['party.pils_influence']], [1, 0, undefined]);
-  assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_party_pils_influence']);
-  engine.playCard('polish_party_pils_influence');
-  choose(engine, 'polish_party_pils_influence.support');
-  assert.match(content(engine), /relation with Piłsudski \+4/);
+  assert.deepEqual([Q.time, Q.month_actions, Q.S.cooldowns['party.direction']], [1, 0, undefined]);
+  assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_party_direction']);
+  engine.playCard('polish_party_direction');
+  choose(engine, 'polish_party_direction.class_independence');
+  assert.match(content(engine), /PPS declares that it follows an independent class policy and puts the interests of the workers first\./);
   choose(engine, 'root');
   assert.deepEqual([Q.time, Q.month_actions || 0], [1, 0], 'Z — 1.30: a change of the line costs no month');
-  assert.ok(!deck(engine).includes('polish_party_pils_influence'), 'the card waits six months');
+  assert.ok(!deck(engine).includes('polish_party_direction'), 'the card waits six months');
 });
 
 // Z — 1.66 (decision 6A of 5 XII 2026): the card Economic Programme left the game with its effects; it replaced the tests of

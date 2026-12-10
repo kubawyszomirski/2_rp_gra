@@ -1,5 +1,5 @@
-title: Piłsudski’s Influence
-subtitle: The lasting line of PPS towards Piłsudski.
+title: Piłsudski and the Army
+subtitle: The position of PPS in the dispute over the command of the army.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -8,12 +8,18 @@ view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.stanceAvailabl
 on-arrival: {!
 // Card party.pils_influence (catalogue 4.3; technical reference 10.7): 1 T, 0 R, the card then waits 6 months. Z — 0.51: the present line can be
 // confirmed for 1 T and the usual wait; returning the card to the hand is free.
+// Z — 1.71 (decision 1A of 10 XII 2026): „Piłsudski i wojsko” — the line in the dispute over the command of the army, from VII 1923 in
+// chapter I; the card says that the line is the position of the party, not a law.
 PolishParty.stanceView(Q, 'pils_influence');
 !}
 
-= Piłsudski’s Influence
+= Piłsudski and the Army
 
-The present line: **[+ pl_stance_current +]**. A new declaration changes no law in force and gives no reform by itself.
+[+ pl_pils_army_now +] There is a dispute over who should command the army: Piłsudski wants to stand at its head without being subordinate to a minister responsible to the Sejm, and his opponents want the army to answer to the minister.
+
+This is only the position of our party, not a law: by itself it changes nothing in the army, but it decides what we can offer Piłsudski and how the party behaves if it comes to a coup.
+
+The present line: **[+ pl_stance_current +]**.
 
 - @support
 - @conditional
@@ -21,7 +27,7 @@ The present line: **[+ pl_stance_current +]**. A new declaration changes no law 
 - @easy_discard
 
 @support
-title: Support his influence
+title: Give the army to Piłsudski
 subtitle: Cost: 0 resources. [? if pl_stance_support_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_support_present = 0 : Our relations with Piłsudski improve (at most once a year), but the Centre of the party is displeased. If a coup comes, backing Piłsudski divides the party less. Grows every month: militarism. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'support').available !}
 unavailable-subtitle: [+ pl_stance_support_why +]
@@ -31,8 +37,8 @@ PolishParty.stanceChoose(Q, 'pils_influence', 'support');
 go-to: result
 
 @conditional
-title: Support it on conditions
-subtitle: Cost: 0 resources. [? if pl_stance_conditional_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_conditional_present = 0 : We agree to concessions to Piłsudski only with civilian control of the army or the responsibility of the government before the Sejm. ?]
+title: Piłsudski in the army, but under a minister responsible to the Sejm
+subtitle: Cost: 0 resources. [? if pl_stance_conditional_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_conditional_present = 0 : We agree to a post for Piłsudski in the army only under a minister responsible to the Sejm. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'conditional').available !}
 unavailable-subtitle: [+ pl_stance_conditional_why +]
 on-arrival: {!
@@ -41,8 +47,8 @@ PolishParty.stanceChoose(Q, 'pils_influence', 'conditional');
 go-to: result
 
 @oppose_military_interference
-title: Oppose the army’s interference
-subtitle: Cost: 0 resources. [? if pl_stance_oppose_military_interference_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_oppose_military_interference_present = 0 : Our relations with Piłsudski worsen, and the Piłsudczycy in the party are displeased. While this line holds, we agree to no military power independent of the government. ?]
+title: The army answers to the government and the Sejm
+subtitle: Cost: 0 resources. [? if pl_stance_oppose_military_interference_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_oppose_military_interference_present = 0 : Our relations with Piłsudski worsen, and the Piłsudczycy in the party are displeased. While this line holds, we will not offer Piłsudski an independent inspectorate. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'oppose_military_interference').available !}
 unavailable-subtitle: [+ pl_stance_oppose_military_interference_why +]
 on-arrival: {!
@@ -53,7 +59,7 @@ go-to: result
 @result
 new-page: true
 
-= Piłsudski’s Influence
+= Piłsudski and the Army
 
 [+ pl_party_result +]
 

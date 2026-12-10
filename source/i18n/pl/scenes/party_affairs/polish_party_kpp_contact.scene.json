@@ -11,7 +11,7 @@
   "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]": "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]",
   "A first, careful contact with the communists is made.": "Dochodzi do pierwszego, ostrożnego kontaktu z komunistami.",
   "title: Do not take up the contact": "title: Nie podejmuj kontaktu",
-  "subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.": "subtitle: Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.",
-  "For now the leadership does not answer the communists. The question may come back in half a year.": "Kierownictwo na razie nie odpowiada komunistom. Sprawa może wrócić za pół roku."
+  "subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. [? if pl_kpp_last_decline = 0 : The card comes back in six months. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]": "subtitle: Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. [? if pl_kpp_last_decline = 0 : Karta wróci za sześć miesięcy. ?][? if pl_kpp_last_decline = 1 : W tym rozdziale karta już nie wróci. ?]",
+  "For now the leadership does not answer the communists. [? if pl_kpp_last_decline = 0 : The question may come back in half a year. ?][? if pl_kpp_last_decline = 1 : In this chapter the question will not come back. ?]": "Kierownictwo na razie nie odpowiada komunistom. [? if pl_kpp_last_decline = 0 : Sprawa może wrócić za pół roku. ?][? if pl_kpp_last_decline = 1 : W tym rozdziale sprawa już nie wróci. ?]"
  }
 }

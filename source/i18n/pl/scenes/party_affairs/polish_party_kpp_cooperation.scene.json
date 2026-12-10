@@ -1,0 +1,18 @@
+{
+ "source": "scenes/party_affairs/polish_party_kpp_cooperation.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Cooperation with the KPP": "title: Współpraca z KPP",
+  "subtitle: What to do with our contact with the communists.": "subtitle: Co dalej z naszym kontaktem z komunistami.",
+  "= Cooperation with the KPP": "= Współpraca z KPP",
+  "Since [+ pl_kppc_since +] we have kept a contact with the KPP on strikes. The communists now propose a joint action against high prices and unemployment: the Left of the party wants it, and the Centre is against any joint meetings with the communists.": "Od [+ pl_kppc_since +] utrzymujemy kontakt z KPP w sprawie strajków. Teraz komuniści proponują wspólną akcję przeciw drożyźnie i bezrobociu: Lewica partii tego chce, a Centrum jest przeciw wszelkim wspólnym wiecom z komunistami.",
+  "title: Hold a joint meeting against high prices and unemployment": "title: Zorganizujmy wspólny wiec przeciw drożyźnie i bezrobociu",
+  "subtitle: Cost: 1 resource and the month's decision. The workers and the KPP come closer to us and the Left of the party is pleased, but the Centre protests and the right is stirred.": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. Robotnicy i KPP zbliżają się do nas, a Lewica partii jest zadowolona, ale Centrum protestuje, a prawica się burzy.",
+  "unavailable-subtitle: [+ pl_kppc_joint_reason +]": "unavailable-subtitle: [+ pl_kppc_joint_reason +]",
+  "title: Keep the contact on strikes only": "title: Utrzymajmy kontakt tylko w sprawie strajków",
+  "subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.": "subtitle: Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.",
+  "title: Break off the contact with the KPP": "title: Zerwijmy kontakt z KPP",
+  "subtitle: Cost: 0 resources. The Centre of the party is relieved and the Left is displeased, our relations with the KPP worsen, and the communists will no longer cooperate fully in our strikes. In this chapter the contact cannot be opened again.": "subtitle: Koszt: 0 jednostek środków. Centrum partii przyjmie to z ulgą, a Lewica będzie niezadowolona. Nasze stosunki z KPP się pogorszą, a komuniści nie będą już w pełni współpracować przy naszych strajkach. W tym rozdziale nie da się ponownie nawiązać kontaktu.",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

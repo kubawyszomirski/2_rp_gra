@@ -1344,8 +1344,10 @@
     main_opponent: {field: 'main_opponent', action: 'party.main_opponent', cooldown: 6, name: 'Main opponent',
       values: {nationalist_right: 'The national right', communists: 'The communists', capital_land: 'The defenders of capital and landed estates',
         unconstitutional_force: 'Violence against the constitution, from any side'}},
-    pils_influence: {field: 'pils_influence', action: 'party.pils_influence', cooldown: 6, name: 'Piłsudski’s influence',
-      values: {support: 'Support his influence', conditional: 'Support it on conditions', oppose_military_interference: 'Oppose the army’s interference'}},
+    // Z — 1.71 (decision 1A of 10 XII 2026): the card „Piłsudski i wojsko” — the line of PPS in the dispute over the command of the army.
+    pils_influence: {field: 'pils_influence', action: 'party.pils_influence', cooldown: 6, name: 'Piłsudski and the army',
+      values: {support: 'Give the army to Piłsudski', conditional: 'Piłsudski in the army, but under a minister responsible to the Sejm',
+        oppose_military_interference: 'The army answers to the government and the Sejm, without a separate power for Piłsudski'}},
     form_of_power: {field: 'form_of_power', action: 'party.form_of_power', cooldown: 6, name: 'What power do we want',
       values: {parliamentarism: 'Parliamentarism', strong_presidency: 'A stronger presidency', workers_councils: 'Workers’ councils'}},
     electoral_base: {field: 'electoral_base', action: 'party.electoral_base', cooldown: 6, name: 'Character of the party',
@@ -1366,8 +1368,9 @@
       workers_gains: 'Obrona zdobyczy robotniczych', democratic_movement: 'Szeroki ruch demokratyczny'}},
     main_opponent: {name: 'Główny przeciwnik', values: {nationalist_right: 'Prawica narodowa', communists: 'Komuniści',
       capital_land: 'Obrońcy kapitału i wielkiej własności ziemskiej', unconstitutional_force: 'Przemoc wymierzona w konstytucję, z każdej strony'}},
-    pils_influence: {name: 'Wpływ Piłsudskiego', values: {support: 'Poparcie dla jego wpływu', conditional: 'Poparcie pod warunkami',
-      oppose_military_interference: 'Sprzeciw wobec ingerencji wojska'}},
+    pils_influence: {name: 'Piłsudski i wojsko', values: {support: 'Oddajmy wojsko Piłsudskiemu',
+      conditional: 'Piłsudski w wojsku, ale pod ministrem odpowiedzialnym przed Sejmem',
+      oppose_military_interference: 'Wojsko podlega rządowi i Sejmowi, bez osobnej władzy dla Piłsudskiego'}},
     form_of_power: {name: 'Jakiej władzy chcemy', values: {parliamentarism: 'Parlamentaryzm', strong_presidency: 'Silniejsza prezydentura',
       workers_councils: 'Rady robotnicze'}},
     // Z — 1.68 (decision 8A of 5 XII 2026): the card „Kogo reprezentujemy” (until 1.67 „Na kogo stawiamy”).
@@ -1383,6 +1386,52 @@
   });
   const stanceName = cardId => L(STANCES[cardId].name, STANCES_PL[cardId].name);
   const stanceValue = (cardId, value) => L(STANCES[cardId].values[value], STANCES_PL[cardId].values[value]);
+  // Z — 1.71 (decision 3A of 10 XII 2026): the result of a card of the line says in one sentence what PPS declares („PPS ogłasza, że…”,
+  // or „PPS potwierdza, że…” for the present line), then the reactions.
+  const STANCE_CLAUSES = Object.freeze({
+    direction: {
+      parliamentary_socialism: ['it will reach socialism by the parliamentary way: by elections, laws and reforms', 'do socjalizmu chce dojść drogą parlamentarną: przez wybory, ustawy i reformy'],
+      class_independence: ['it follows an independent class policy and puts the interests of the workers first', 'prowadzi niezależną politykę klasową i stawia na pierwszym miejscu interes robotników'],
+      workers_gains: ['its first task is to defend what the workers have won: the eight-hour day, benefits and labour inspection', 'jej pierwszym zadaniem jest obrona zdobyczy robotniczych: ośmiogodzinnego dnia pracy, zasiłków i inspekcji pracy'],
+      democratic_movement: ['it wants to build a broad democratic movement with all the defenders of the Republic', 'chce budować szeroki ruch demokratyczny ze wszystkimi obrońcami Republiki']},
+    main_opponent: {
+      nationalist_right: ['its main opponent is the nationalist right', 'jej głównym przeciwnikiem jest prawica narodowa'],
+      communists: ['its main opponents are the communists', 'jej głównym przeciwnikiem są komuniści'],
+      capital_land: ['its main opponents are the defenders of capital and of the great landed estates', 'jej głównym przeciwnikiem są obrońcy kapitału i wielkiej własności ziemskiej'],
+      unconstitutional_force: ['its main opponent is anyone who uses force against the constitution, from the right or from the left', 'jej głównym przeciwnikiem jest każdy, kto sięga po przemoc przeciw konstytucji, z prawa czy z lewa']},
+    pils_influence: {
+      support: ['it supports the return of Piłsudski at the head of the army, independent of the minister and the Sejm', 'popiera powrót Piłsudskiego na czele wojska, niezależnego od ministra i Sejmu'],
+      conditional: ['it will agree to a post for Piłsudski in the army only under a minister responsible to the Sejm', 'zgodzi się na stanowisko dla Piłsudskiego w wojsku tylko pod ministrem odpowiedzialnym przed Sejmem'],
+      oppose_military_interference: ['the army must answer to the government and the Sejm, without a separate power for Piłsudski', 'wojsko ma podlegać rządowi i Sejmowi, bez osobnej władzy dla Piłsudskiego']},
+    form_of_power: {
+      parliamentarism: ['it wants the rule of a majority in the Sejm and a government responsible to the Sejm', 'chce rządów większości w Sejmie i rządu odpowiedzialnego przed Sejmem'],
+      strong_presidency: ['it is in favour of a stronger power of the President', 'opowiada się za silniejszą władzą prezydenta'],
+      workers_councils: ['its aim is the power of workers’ councils', 'jej celem jest władza rad robotniczych']},
+    electoral_base: {
+      workers: ['it is above all a workers’ party', 'jest przede wszystkim partią robotników'],
+      workers_peasants: ['it is a party of workers and peasants', 'jest partią robotników i chłopów'],
+      broad_democratic: ['it wants to be a broad democratic party, also of the intelligentsia and the lower middle class', 'chce być szeroką partią demokratyczną, także inteligencji i drobnomieszczaństwa'],
+      allied_reach: ['it keeps its own profile and reaches other voters through its allies', 'zachowuje własny profil, a do innych wyborców dociera przez sojuszników']},
+    slavic_autonomy: {
+      federation: ['it is in favour of a federal state', 'opowiada się za państwem federacyjnym'],
+      regional_autonomy: ['it is in favour of the autonomy of the voivodeships in a unitary state', 'opowiada się za autonomią województw w państwie jednolitym'],
+      cultural_rights: ['it defends the freedom of language, schools and organisations of the minorities, without political autonomy', 'broni swobody języka, szkół i organizacji mniejszości, ale bez autonomii politycznej'],
+      polonisation: ['it supports neither autonomy nor separate national institutions of the minorities', 'nie popiera ani autonomii, ani odrębnych instytucji narodowych mniejszości']},
+    jewish_cooperation: {
+      broad: ['it wants broad cooperation with Jewish organisations, above all the Bund, and puts the rights of the Jews in its programme', 'chce szerokiej współpracy z organizacjami żydowskimi, przede wszystkim z Bundem, i wpisuje prawa Żydów do programu'],
+      labour_only: ['it cooperates with the Jewish workers’ organisations, above all the Bund', 'współpracuje z żydowskimi organizacjami robotniczymi, przede wszystkim z Bundem'],
+      none: ['it takes up no new joint actions with Jewish organisations', 'nie podejmuje nowych wspólnych akcji z organizacjami żydowskimi']},
+    ussr_position: {
+      sympathetic: ['it stands in solidarity with the Soviet state as an attempt to build socialism', 'solidaryzuje się z państwem sowieckim jako próbą budowy socjalizmu'],
+      independent: ['it wants the cooperation of workers without the Soviet model of power', 'chce współpracy robotniczej bez sowieckiego modelu władzy'],
+      critical: ['it condemns Soviet authoritarianism and the subordination of the labour movement to the state', 'potępia sowiecki autorytaryzm i podporządkowanie ruchu robotniczego władzy']},
+  });
+  function stanceDeclaration(cardId, value, kept) {
+    const clause = (STANCE_CLAUSES[cardId] || {})[value];
+    if (!clause) return stanceName(cardId) + ': ' + stanceValue(cardId, value) + '.';
+    return kept ? L('PPS confirms that ' + clause[0] + '.', 'PPS potwierdza, że ' + clause[1] + '.') :
+      L('PPS declares that ' + clause[0] + '.', 'PPS ogłasza, że ' + clause[1] + '.');
+  }
   const STANCE_ORDER = Object.freeze(Object.keys(STANCES));
   // Z — 0.32, the test profile faction_stance_profile_v1: the rejected lines of the factions (10.5).
   const FACTION_STANCE_PROFILE_ID = 'faction_stance_profile_v1';
@@ -1405,11 +1454,15 @@
     return STANCES[cardId].action;
   }
 
+  const PILS_OUT_OF_ARMY = T(1923, 7);
   function stanceAvailable(Q, cardId) {
     // Z — 1.50 (Q3A): on the path of Sanacja the line towards Piłsudski is the card „Stosunek do rządów Piłsudskiego” (PolishSecurity).
     if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S') return false;
     // Z — 1.54 (decision 4A): on the path L Piłsudski is under arrest; the card „Piłsudski w Sulejówku” takes the place of the line.
     if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'L') return false;
+    // Z — 1.71 (decision 1A of 10 XII 2026): in chapter I the card „Piłsudski i wojsko” comes only once Piłsudski has left his last military
+    // function (2 VII 1923, PL-MILITARY-CASE-1923-1926); until then the opening line holds.
+    if (cardId === 'pils_influence' && rules.chapterNumber(Q.S) === 1 && Q.time < PILS_OUT_OF_ARMY) return false;
     return partyReady(Q) && !!STANCES[cardId] && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, stanceCooldownKey(cardId)) === 0;
   }
 
@@ -1461,8 +1514,7 @@
       lineRecord(Q, card.action, {from: previous, to: value, kept: true});
       S.cooldowns[stanceCooldownKey(cardId)] = t + card.cooldown;
       writeMirrors(Q);
-      return result(Q, stanceName(cardId) + ': ' + stanceValue(cardId, value) + L('. PPS confirms its present line; nothing else changes.',
-        '. PPS potwierdza swoją obecną linię; nic więcej się nie zmienia.'));
+      return result(Q, stanceDeclaration(cardId, value, true));
     }
     lineRecord(Q, card.action, {from: previous, to: value});
     strategy[card.field] = value;
@@ -1513,8 +1565,8 @@
     writeProgramme(S);
     writeMirrors(Q);
     // Z — 1.60 (audit of chapter II): in Polish every reaction is a sentence („Stosunki z KPP się poprawiają (+5).”).
-    return result(Q, stanceName(cardId) + ': ' + stanceValue(cardId, value) + '.' + (lines.length ? ' ' + lines.join(L('; ', '. ')) + '.' :
-      L(' No immediate reaction.', ' Bez natychmiastowej reakcji.')));
+    // Z — 1.71 (decision 3A): first what PPS declares, then the reactions; no filler when there is none.
+    return result(Q, stanceDeclaration(cardId, value, false) + (lines.length ? ' ' + lines.join(L('; ', '. ')) + '.' : ''));
   }
 
   function stanceView(Q, cardId) {
@@ -1526,6 +1578,16 @@
       Q['pl_stance_' + value + '_present'] = value === current ? 1 : 0;
     }
     Q.pl_stance_current = card.values[current] ? stanceValue(cardId, current) : L('not declared', 'nie zadeklarowano');
+    // Z — 1.71 (decision 1A of 10 XII 2026): the card „Piłsudski i wojsko” says where Piłsudski stands now — out of the army since VII 1923,
+    // or back in it through an executed agreement on a military function or the inspectorate.
+    if (cardId === 'pils_influence') {
+      const S = Q.S, id = S.actors.pilsudski && S.actors.pilsudski.agreement_id, agreement = id ? S.agreements[id] : null;
+      const back = !!agreement && agreement.status === 'active' && agreement.execution_started_at !== null &&
+        (agreement.variant === 'military_function' || agreement.variant === 'inspectorate');
+      Q.pl_pils_army_now = back ? L('Under an agreement with the government Piłsudski is back in the army, but the dispute over who should command it goes on.',
+        'Na mocy porozumienia z rządem Piłsudski wrócił do wojska, ale spór o to, kto ma dowodzić armią, trwa dalej.') :
+        L('Since July 1923 Piłsudski has held no function in the army.', 'Od lipca 1923 roku Piłsudski nie pełni żadnej funkcji w wojsku.');
+    }
     // Z — 1.59: the pair actions on the cards of the line (the Bund, the front with the Hromada).
     for (const id of Object.keys(PAIR_ACTIONS)) Q['pl_pair_' + id + '_why'] = pairActionStatus(Q, id).reason;
     // Z — 1.41 (decision C4A): the present line says what it builds every month, or that confirming it will start that.
@@ -1752,6 +1814,77 @@
 
   function kppAgendaAvailable(Q) {
     return partyReady(Q) && channelOpen(Q.S);
+  }
+
+  // Z — 1.71 (decision 4A of 10 XII 2026): the card „Współpraca z KPP” — while the contact lasts, six months after it was opened and then
+  // every six months (CARD_REST_MONTHS): a joint meeting against high prices and unemployment, the contact on strikes only, or a break.
+  // The proposals of the communists are documented (open letters to the CKW and the class unions for a joint May Day and joint action
+  // against high prices, unemployment and cuts in social insurance, 1922–1926), and so are the bans of the PPS leadership and local joint
+  // actions against them (PL-CARDS-1.71); the effects are game design (P).
+  const KPP_JOINT = Object.freeze({cost: 1, impulse: 1, kpp: 5, right: 3, centrum: 4, centrum_opponent: 3, lewica: 3});
+  const KPP_BREAK = Object.freeze({kpp: 5, centrum: 3, lewica: 3});
+  const KPP_REVIEW_MONTHS = 6;
+  function kppCooperationAvailable(Q) {
+    const S = Q.S, channel = S && S.actors && S.actors.kpp_channel;
+    return partyReady(Q) && channelOpen(S) && channel.opened_at !== null && Q.time >= channel.opened_at + KPP_REVIEW_MONTHS;
+  }
+  function kppJointStatus(Q) {
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (Q.S.party_orgs.cash + 1e-9 < KPP_JOINT.cost) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+    return OK;
+  }
+  function kppCooperationView(Q) {
+    syncMirrors(Q);
+    const channel = Q.S.actors.kpp_channel;
+    Q.pl_kppc_since = channel.opened_at !== null ? rules.monthYear(channel.opened_at, 'gen') : '';
+    Q.pl_kppc_joint_reason = kppJointStatus(Q).reason || '';
+  }
+  function kppJointAction(Q) {
+    syncMirrors(Q);
+    const status = kppJointStatus(Q);
+    if (!status.available) throw new Error('kppJointAction: ' + status.reason);
+    const S = Q.S, t = Q.time, cause = 'kpp.joint_action:t' + t;
+    rules.commitMainAction(Q, 'kpp.joint_action', {resource_cost: {R: KPP_JOINT.cost}});
+    S.party_orgs.cash = Math.max(0, S.party_orgs.cash - KPP_JOINT.cost);
+    government.changeRelation(Q, 'kpp', KPP_JOINT.kpp, cause);
+    if (electorate.hasCells(S)) impulse(Q, cell => cell.class_id === 'workers', KPP_JOINT.impulse);
+    const politics = globalThis.PolishPolitics;
+    if (politics && politics.rightMobilise) politics.rightMobilise(Q, KPP_JOINT.right, cause);
+    const centrum = KPP_JOINT.centrum + (S.actors.pps.strategy.main_opponent === 'communists' ? KPP_JOINT.centrum_opponent : 0);
+    factionReaction(Q, 'centrum', {dissent: centrum}, {id: cause + ':centrum', kind: 'kpp_joint', reverse: null});
+    const lewica = S.actors.pps.factions.lewica;
+    if (lewica && !lewica.split && lewica.dissent > 0) {
+      factionReaction(Q, 'lewica', {dissent: -Math.min(KPP_JOINT.lewica, lewica.dissent)}, {id: cause + ':lewica', kind: 'kpp_joint', reverse: null});
+    }
+    rules.seedProfile(Q, 'radicalism', 1, 'kpp.joint_action');
+    S.history.reasons.push({t: t, kind: 'kpp_joint_action'});
+    writeMirrors(Q);
+    return result(Q, L('PPS and the KPP hold a joint meeting against high prices and unemployment. The workers and the communists come closer to us and ' +
+      'the Left of the party is pleased, but the Centre protests and the right is stirred.',
+      'PPS i KPP organizują wspólny wiec przeciw drożyźnie i bezrobociu. Robotnicy i komuniści zbliżają się do nas, a Lewica partii jest zadowolona, ' +
+      'ale Centrum protestuje, a prawica się burzy.'));
+  }
+  function kppKeepContact(Q) {
+    Q.S.history.actions.push({t: Q.time, action_id: 'kpp.contact.kept', cost_t: 0});
+    rules.skipCard(Q);
+    return result(Q, L('The contact with the KPP stays, but only on strikes.', 'Kontakt z KPP zostaje, ale tylko w sprawie strajków.'));
+  }
+  function kppBreakContact(Q) {
+    syncMirrors(Q);
+    const S = Q.S, t = Q.time, cause = 'kpp.contact.broken:t' + t;
+    S.actors.kpp_channel = Object.assign({}, S.actors.kpp_channel, {contact_open: false, broken_at: t, broken_chapter: rules.chapterNumber(S)});
+    S.history.actions.push({t: t, action_id: 'kpp.contact.broken', cost_t: 0});
+    government.changeRelation(Q, 'kpp', -KPP_BREAK.kpp, cause);
+    const centrum = S.actors.pps.factions.centrum;
+    if (centrum && centrum.dissent > 0) {
+      factionReaction(Q, 'centrum', {dissent: -Math.min(KPP_BREAK.centrum, centrum.dissent)}, {id: cause + ':centrum', kind: 'kpp_break', reverse: null});
+    }
+    factionReaction(Q, 'lewica', {dissent: KPP_BREAK.lewica}, {id: cause + ':lewica', kind: 'kpp_break', reverse: null});
+    rules.skipCard(Q);
+    writeMirrors(Q);
+    return result(Q, L('PPS breaks off the contact with the KPP. The Centre of the party is relieved and the Left is displeased; the communists will no ' +
+      'longer cooperate fully in our strikes.', 'PPS zrywa kontakt z KPP. Centrum partii przyjmuje to z ulgą, a Lewica jest niezadowolona. Komuniści nie będą ' +
+      'już w pełni współpracować przy naszych strajkach.'));
   }
 
   // The next steps of 9.5 in the party agenda, each 1 T (the broader agreement also 1 R).
@@ -4526,6 +4659,7 @@
     BRANCHES: BRANCHES,
     BRANCH_NAMES: BRANCH_NAMES,
     BRANCH_NAMES_PL: BRANCH_NAMES_PL,
+    strengthWords: strengthWords,
     PACKAGES: PACKAGES,
     PACKAGE_ORDER: PACKAGE_ORDER,
     COURSES: COURSES,
@@ -4666,6 +4800,14 @@
     successfulTrials: successfulTrials,
     kppStepStatus: kppStepStatus,
     kppAgendaAvailable: kppAgendaAvailable,
+    KPP_JOINT: KPP_JOINT,
+    KPP_BREAK: KPP_BREAK,
+    kppCooperationAvailable: kppCooperationAvailable,
+    kppJointStatus: kppJointStatus,
+    kppCooperationView: kppCooperationView,
+    kppJointAction: kppJointAction,
+    kppKeepContact: kppKeepContact,
+    kppBreakContact: kppBreakContact,
     kppStep: kppStep,
     kppView: kppView,
     kppLetterDue: kppLetterDue,

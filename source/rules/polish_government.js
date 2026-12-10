@@ -489,9 +489,23 @@
     return {available: true, reason: ''};
   }
 
+  // Z — 1.71 (decision 4A of 10 XII 2026): the card of the contact comes at most twice in a chapter — after a second refusal, or after a
+  // break of the contact, it comes back only in the next chapter.
+  const KPP_CONTACT_DECLINES = 2;
+  function kppContactDeclines(S) {
+    const d = S.actors.kpp_channel.declines;
+    return d && d.chapter === rules.chapterNumber(S) ? d.count : 0;
+  }
+  const kppContactLastDecline = Q => kppContactDeclines(Q.S) === KPP_CONTACT_DECLINES - 1;
   function kppContactStatus(Q) {
     const S = Q.S;
     if (S.actors.kpp_channel.contact_open) return {available: false, reason: L('The channel to the KPP is already open.', 'Kanał do KPP jest już otwarty.')};
+    if (S.actors.kpp_channel.broken_chapter === rules.chapterNumber(S)) {
+      return {available: false, reason: L('In this chapter we have already broken off the contact with the KPP.', 'W tym rozdziale zerwaliśmy już kontakt z KPP.')};
+    }
+    if (kppContactDeclines(S) >= KPP_CONTACT_DECLINES) {
+      return {available: false, reason: L('In this chapter we have already refused the contact twice.', 'W tym rozdziale dwa razy odmówiliśmy już kontaktu.')};
+    }
     if (relation(S, 'kpp') < 10) return {available: false, reason: L('Our relations with the KPP are too cold.', 'Nasze stosunki z KPP są zbyt chłodne.')};
     return {available: true, reason: ''};
   }
@@ -565,14 +579,16 @@
     const status = kppContactStatus(Q);
     if (!status.available) throw new Error('kppContact: ' + status.reason);
     rules.commitMainAction(Q, 'kpp.contact', {partner: 'kpp'});
-    Q.S.actors.kpp_channel = {contact_open: true, opened_at: Q.time};
+    Q.S.actors.kpp_channel = Object.assign({}, Q.S.actors.kpp_channel, {contact_open: true, opened_at: Q.time});
     changeRelation(Q, 'kpp', 4, 'kpp.contact');
   }
 
   // Z — 1.69 (decision 2A of 9 XII 2026): „Do not take up the contact” — nothing changes, the month's decision stays free, and the card
   // rests six months (CARD_REST_MONTHS) before it can come back.
   function kppContactDecline(Q) {
-    Q.S.history.actions.push({t: Q.time, action_id: 'kpp.contact.declined', cost_t: 0});
+    const S = Q.S, chapter = rules.chapterNumber(S);
+    S.history.actions.push({t: Q.time, action_id: 'kpp.contact.declined', cost_t: 0});
+    S.actors.kpp_channel = Object.assign({}, S.actors.kpp_channel, {declines: {chapter: chapter, count: kppContactDeclines(S) + 1}});
     rules.skipCard(Q);
   }
 
@@ -2438,8 +2454,11 @@
       why = L('A cabinet crisis is open. PPS can make its own offer.',
         'Trwa kryzys gabinetowy. PPS może złożyć własną ofertę.');
     } else {
-      why = L('The cabinet of ' + fallen + ' has fallen and governs as caretaker until a new one is appointed.',
-        'Gabinet, na którego czele stał ' + fallen + ', upadł i rządzi tymczasowo, dopóki nie zostanie powołany nowy.');
+      // Z — 1.71 (decision 5A of 10 XII 2026): two plain sentences, the cabinet named by its prime minister.
+      const pmId = S.cabinet && S.cabinet.pm;
+      const fell = pmId && NAME_GEN_PL[pmId] ? 'Rząd ' + NAME_GEN_PL[pmId] + ' upadł.' : 'Rząd, na którego czele stał ' + fallen + ', upadł.';
+      why = L('The cabinet of ' + fallen + ' has fallen. Until a new cabinet is appointed, it carries on as a caretaker cabinet.',
+        fell + ' Do czasu powołania nowego rządu pełni obowiązki jako rząd tymczasowy.');
     }
     const head = Q.polish_presidency && Q.polish_presidency.current;
     const president = head && head.office_id === 'prezydent_rp';
@@ -2451,9 +2470,9 @@
     // Z — 1.67 (decision 1A): what the candidate of the head of state means — the prime minister he wants for a cabinet of experts
     // (another expert goes against the Naczelnik, AGAINST_NACZELNIK).
     const who = president ? L('the President', 'Prezydent') : L('the Naczelnik', 'Naczelnik');
+    // Z — 1.71 (the user's note 6 of 10 XII 2026): nothing is said when the head of state has no candidate.
     const candidate = expert ? L(' If a cabinet of experts is formed, ' + who + ' wants ' + CANDIDATES[expert].name + ' to lead it.',
-      ' Jeśli powstanie rząd fachowców, ' + who + ' chce, by stanął na jego czele ' + CANDIDATES[expert].name + '.') :
-      L(' In this period ' + who + ' has no candidate to lead a cabinet of experts.', ' ' + capitalise(who) + ' nie ma w tym okresie kandydata na premiera rządu fachowców.');
+      ' Jeśli powstanie rząd fachowców, ' + who + ' chce, by stanął na jego czele ' + CANDIDATES[expert].name + '.') : '';
     const clubs = S.parliament.clubs.filter(c => c.id !== 'other' && c.seats > 0).slice().sort((a, b) => b.seats - a.seats)
       .slice(0, 6).map(c => describeParty(c.id) + ' ' + c.seats).join(', ');
     const sejm = L('The Sejm has ' + seatsOfList(S, S.parliament.clubs.map(c => c.id)) + ' MPs; a majority is ' + majorityRequired(S) +
@@ -5472,5 +5491,7 @@
     outreach: outreach,
     kppContact: kppContact,
     kppContactDecline: kppContactDecline,
+    kppContactLastDecline: kppContactLastDecline,
+    KPP_CONTACT_DECLINES: KPP_CONTACT_DECLINES,
   });
 }));

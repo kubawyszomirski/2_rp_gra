@@ -58,7 +58,8 @@ test('1.69 (2A): „Kontakt z KPP” ma słowa gracza i opcję „Nie podejmuj k
   assert.match(flat(engine.ui.paragraphs), /Komuniści ze związków zawodowych szukają pól do współpracy z nami\. Stały kontakt z KPP pozwoli im w pełni współpracować przy naszych strajkach\./);
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.title), ['Nawiąż kontakt z KPP', 'Nie podejmuj kontaktu', 'Odłóż na rękę']);
-  assert.equal(list[1].subtitle, 'Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.');
+  // Z — 1.71 (decision 4A): the sentence on the return is conditional now, so the subtitle ends with a space.
+  assert.equal(list[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.');
   const kpp = S.actors.relations.kpp, t = Q.time;
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.match(flat(engine.ui.paragraphs), /Kierownictwo na razie nie odpowiada komunistom\./);

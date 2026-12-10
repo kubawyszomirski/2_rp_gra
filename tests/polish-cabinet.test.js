@@ -335,7 +335,8 @@ test('a due mandatory formation is routed before events, cannot be closed and co
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation');
   assert.equal(Q.S.negotiation.mandatory, true);
   assert.equal(choice(engine, 'easy_discard'), undefined);
-  assert.match(content(engine), /The cabinet of Antoni Ponikowski has fallen and governs as caretaker until a new one is appointed\./);
+  // Z — 1.71 (decision 5A of 10 XII 2026): two plain sentences.
+  assert.match(content(engine), /The cabinet of Antoni Ponikowski has fallen\. Until a new cabinet is appointed, it carries on as a caretaker cabinet\./);
   engine.goToScene('main');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation', 'main routes to it as well');
   choose(engine, 'polish_cabinet_formation.variants');

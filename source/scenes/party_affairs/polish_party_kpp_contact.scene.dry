@@ -9,6 +9,8 @@ on-arrival: {!
 // hand while the contact is closed and our relations with the KPP are at least 10; opening it is the month's decision (PolishGovernment.kppContact).
 PolishGovernment.syncRelations(Q);
 Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
+// Z — 1.71 (decision 4A of 10 XII 2026): the card comes at most twice in a chapter, so a second refusal says that it will not come back.
+Q.pl_kpp_last_decline = PolishGovernment.kppContactLastDecline(Q) ? 1 : 0;
 !}
 
 = Contact with the KPP
@@ -33,9 +35,9 @@ A first, careful contact with the communists is made.
 # Z — 1.69 (decision 2A of 9 XII 2026): PPS may refuse the contact for now; the card comes back in six months.
 @decline
 title: Do not take up the contact
-subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.
+subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. [? if pl_kpp_last_decline = 0 : The card comes back in six months. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]
 on-arrival: {!
 PolishGovernment.kppContactDecline(Q);
 !}
 
-For now the leadership does not answer the communists. The question may come back in half a year.
+For now the leadership does not answer the communists. [? if pl_kpp_last_decline = 0 : The question may come back in half a year. ?][? if pl_kpp_last_decline = 1 : In this chapter the question will not come back. ?]

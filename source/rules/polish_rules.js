@@ -76,7 +76,8 @@
   const PARTY_REST_MONTHS = 4;
   const LINE_REST_MONTHS = 6;
   // Z — 1.69 (decision 2A of 9 XII 2026): the contact with the KPP, when PPS does not take it up, comes back in six months.
-  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2, polish_party_kpp_contact: 6});
+  // Z — 1.71 (decision 4A of 10 XII 2026): the card „Współpraca z KPP” comes back every six months while the contact lasts.
+  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2, polish_party_kpp_contact: 6, polish_party_kpp_cooperation: 6});
   // Z — 0.77 (decision 3A of 8 X 2026): an ordinary card of the Government deck rests 3 months as well. Coalition Affairs keeps
   // its own rhythm (half a year, or at once after an act of the cabinet against PPS); urgent cards never rest.
   const GOVT_REST_MONTHS = 3;

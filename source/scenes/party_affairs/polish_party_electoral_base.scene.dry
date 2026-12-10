@@ -14,7 +14,7 @@ PolishParty.stanceView(Q, 'electoral_base');
 
 = Character of the Party
 
-The present line: **[+ pl_stance_current +]**. A new declaration changes no law in force and gives no reform by itself.
+The present line: **[+ pl_stance_current +]**.
 
 - @workers
 - @workers_peasants

@@ -1,0 +1,55 @@
+title: Cooperation with the KPP
+subtitle: What to do with our contact with the communists.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.kppCooperationAvailable(Q) !}
+on-arrival: {!
+// Z — 1.71 (decision 4A of 10 XII 2026): the card polish_party_kpp_cooperation — while the contact with the KPP lasts, six months after
+// it was opened and then every six months (CARD_REST_MONTHS): a joint meeting, the contact on strikes only, or a break (PL-CARDS-1.71).
+PolishParty.kppCooperationView(Q);
+!}
+
+= Cooperation with the KPP
+
+Since [+ pl_kppc_since +] we have kept a contact with the KPP on strikes. The communists now propose a joint action against high prices and unemployment: the Left of the party wants it, and the Centre is against any joint meetings with the communists.
+
+- @joint
+- @strikes_only
+- @break
+- @easy_discard
+
+@joint
+title: Hold a joint meeting against high prices and unemployment
+subtitle: Cost: 1 resource and the month's decision. The workers and the KPP come closer to us and the Left of the party is pleased, but the Centre protests and the right is stirred.
+choose-if: {! return PolishParty.kppJointStatus(Q).available !}
+unavailable-subtitle: [+ pl_kppc_joint_reason +]
+on-arrival: {!
+PolishParty.kppJointAction(Q);
+!}
+go-to: result
+
+@strikes_only
+title: Keep the contact on strikes only
+subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.
+on-arrival: {!
+PolishParty.kppKeepContact(Q);
+!}
+go-to: result
+
+@break
+title: Break off the contact with the KPP
+subtitle: Cost: 0 resources. The Centre of the party is relieved and the Left is displeased, our relations with the KPP worsen, and the communists will no longer cooperate fully in our strikes. In this chapter the contact cannot be opened again.
+on-arrival: {!
+PolishParty.kppBreakContact(Q);
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Cooperation with the KPP
+
+[+ pl_party_result +]
+
+- @root: Continue.

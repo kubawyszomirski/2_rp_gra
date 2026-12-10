@@ -1670,18 +1670,22 @@
   }
 
   const branchNames = ids => (PL() ? ids.map(id => party.BRANCH_NAMES_PL[id]).join(' i ') : ids.map(id => BRANCH_NAMES[id]).join(' and '));
+  // Z — 1.71 (decision 10B of 10 XII 2026): „Spór o płace w przemyśle i na kolei” — the branches in the locative.
+  const BRANCH_IN = Object.freeze({industry: ['in industry', 'w przemyśle'], rail: ['on the railways', 'na kolei'],
+    farm_labour: ['among the agricultural labourers', 'wśród robotników rolnych']});
+  const branchesIn = ids => (PL() ? ids.map(id => BRANCH_IN[id][1]).join(' i ') : ids.map(id => BRANCH_IN[id][0]).join(' and '));
   function disputeTitle(rec) {
     if (rec.kind === 'harvest') return L('A dispute of the agricultural labourers', 'Spór robotników rolnych');
-    return L('A dispute in ', 'Spór: ') + (PL() ? branchList(rec.branches) : rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and '));
+    return L('A wage dispute ', 'Spór o płace ') + branchesIn(rec.branches);
   }
   function disputeCause(S, rec) {
-    if (rec.kind === 'harvest') return L('The harvest is under way. The agricultural labourers demand higher pay and better conditions from the estates and look to PPS.',
-      'Trwają żniwa. Robotnicy rolni żądają od majątków wyższej płacy i lepszych warunków i patrzą na PPS.');
+    // Z — 1.71 (the user's note 8 of 10 XII 2026): the demand alone, without saying that the workers look to the party.
+    if (rec.kind === 'harvest') return L('The harvest is under way. The agricultural labourers demand higher pay and better conditions from the estates.',
+      'Trwają żniwa. Robotnicy rolni żądają od majątków wyższej płacy i lepszych warunków.');
     const low = S.economy.real_wage < WAGE_CASE_LIMIT;
     return (low ? L('Real wages have fallen to ' + fmt(S.economy.real_wage) + '. ', 'Płace realne spadły do ' + fmt(S.economy.real_wage) + '. ') :
       L('The grievance of the employed workers is high (' + fmt(workersGrievance(S)) + '). ', 'Rozgoryczenie zatrudnionych robotników jest wysokie (' + fmt(workersGrievance(S)) + '). ')) +
-      L('The workers of ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ' demand a rise and look to PPS.',
-        'Robotnicy (' + branchList(rec.branches) + ') żądają podwyżek i patrzą na PPS.');
+      L('The workers ' + branchesIn(rec.branches) + ' demand a rise.', 'Robotnicy ' + branchesIn(rec.branches) + ' żądają podwyżek.');
   }
   // Z — 1.10 (the user's note of 8 XI 2026): the state of a branch on the dispute card in words, without numbers.
   const fifth = (v, words) => words[v < 20 ? 0 : v < 40 ? 1 : v < 60 ? 2 : v < 80 ? 3 : 4];
@@ -1691,14 +1695,14 @@
     v < 40 ? L('large', 'duży') : L('very large', 'bardzo duży'));
   const influenceWord = share => (share < 5 ? L('weak', 'słabe') : share < 15 ? L('noticeable', 'zauważalne') : L('strong', 'silne'));
   const relationWord = v => fifth(v, [L('hostile', 'wrogie'), L('cool', 'chłodne'), L('neutral', 'neutralne'), L('good', 'dobre'), L('close', 'bliskie')]);
+  // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch, „Przemysł — siła organizacji: słaba; gotowość do walki: duża;
+  // zaufanie do PPS: średnie”, the strength in the words of the union cards (1.69).
   const unionNumbers = (S, id) => {
-    const u = S.unions[id];
-    return branchName(id) + ': ' + L('reach ' + fifth(u.reach, ['very weak', 'weak', 'medium', 'strong', 'very strong']) + ', the workers ' +
-      fifth(u.readiness, ['do not want to fight', 'are hardly ready to fight', 'are ready to fight', 'are very ready to fight', 'are eager to fight']) + ', and ' +
-      fifth(u.trust, ['do not trust us', 'trust us little', 'trust us moderately', 'trust us', 'trust us very much']),
-      'zasięg ' + fifth(u.reach, ['bardzo słaby', 'słaby', 'średni', 'mocny', 'bardzo mocny']) + ', robotnicy ' +
-      fifth(u.readiness, ['nie chcą walczyć', 'są mało gotowi do walki', 'są gotowi do walki', 'są bardzo gotowi do walki', 'rwą się do walki']) + ' i ' +
-      fifth(u.trust, ['nie ufają nam', 'mało nam ufają', 'ufają nam średnio', 'ufają nam', 'bardzo nam ufają']));
+    const u = S.unions[id], strength = party.strengthWords(u.reach);
+    return branchName(id) + ' — ' + L('strength of the organisation: ' + strength[0] + '; readiness to fight: ' +
+      fifth(u.readiness, ['very low', 'low', 'medium', 'high', 'very high']) + '; trust in PPS: ' + fifth(u.trust, ['very low', 'low', 'medium', 'high', 'very high']),
+      'siła organizacji: ' + strength[1] + '; gotowość do walki: ' + fifth(u.readiness, ['bardzo mała', 'mała', 'średnia', 'duża', 'bardzo duża']) +
+      '; zaufanie do PPS: ' + fifth(u.trust, ['bardzo małe', 'małe', 'średnie', 'duże', 'bardzo duże']));
   };
   const chanceWord = chance => (chance >= 0.6 ? L('high', 'wysoka') : chance >= 0.35 ? L('medium', 'średnia') : chance >= 0.15 ? L('low', 'niska') : L('very low', 'bardzo niska'));
 
@@ -1738,7 +1742,7 @@
     if (rec) {
       Q.pl_dsp_title = disputeTitle(rec);
       Q.pl_dsp_text = disputeCause(S, rec) + (rec.pps_answered ? ' ' + L('The government has rejected the threat of a strike.', 'Rząd odrzucił groźbę strajku.') : '');
-      Q.pl_dsp_numbers = rec.branches.map(b => unionNumbers(S, b)).join('. ') + '.';
+      Q.pl_dsp_numbers = rec.branches.map(b => unionNumbers(S, b)).join('<br>');
       // Z — 1.38 (decision D1A of 25 XI 2026): one sentence on what a strike gives and what it costs.
       Q.pl_dsp_note = L('A won strike raises wages for two months and wins PPS the trust of the unions and of the voters, and each month of a strike costs the party ' +
           strikePayWords(S).en + ' for each branch', 'Wygrany strajk podnosi płace na dwa miesiące i zjednuje PPS związki i wyborców, a każdy miesiąc strajku kosztuje partię ' +

@@ -35,7 +35,8 @@ test('Obecna linia (rules): confirming the present line costs the usual wait and
   assert.equal(Q.month_actions || 0, 0, 'Z — 1.30: confirming costs no month');
   assert.equal(Q.S.cooldowns['party.pils_influence'], Q.time + 6, 'and the usual wait of the card');
   assert.equal(snapshot(), before, 'the line, its history, the factions and the relations do not change');
-  assert.match(Q.pl_party_result, /confirms its present line/);
+  // Z — 1.71 (decision 3A of 10 XII 2026): the result says in one sentence what PPS confirms.
+  assert.equal(Q.pl_party_result, 'PPS confirms that it will agree to a post for Piłsudski in the army only under a minister responsible to the Sejm.');
   free(Q);
   PolishParty.stanceChoose(Q, 'direction', 'class_independence');
   assert.equal(Q.month_actions || 0, 0, 'Z — 1.30: a new line costs no month');

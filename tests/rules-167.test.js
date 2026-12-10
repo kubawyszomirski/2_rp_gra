@@ -64,7 +64,8 @@ test('1.67 (5): odwet Milicji i starcie opisane prostymi zdaniami; zakaz Milicji
 test('1.67 (9A): karta partii odpoczywa 4 miesiące, „Praca partyjna” 2, karty linii nadal 6', () => {
   assert.equal(PolishRules.PARTY_REST_MONTHS, 4);
   // Z — 1.69 (decision 2A of 9 XII 2026): the contact with the KPP, when refused, comes back in six months.
-  assert.deepEqual(PolishRules.CARD_REST_MONTHS, {polish_party_agenda: 2, polish_party_kpp_contact: 6});
+  // Z — 1.71 (decision 4A of 10 XII 2026): the card „Współpraca z KPP” rests six months as well.
+  assert.deepEqual(PolishRules.CARD_REST_MONTHS, {polish_party_agenda: 2, polish_party_kpp_contact: 6, polish_party_kpp_cooperation: 6});
   const engine = dendry.startGame(), Q = engine.state.qualities;
   dendry.playCard(engine, 'polish_party_agenda');
   dendry.choose(engine, 'polish_party_agenda.organize_unions');
