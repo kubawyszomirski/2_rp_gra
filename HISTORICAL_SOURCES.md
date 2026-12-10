@@ -1,5 +1,14 @@
 # Historical Source Register
 
+## PL-CARDS-1.72 — the campaign „W obronie Republiki” counts for the broken word of the Left
+
+- **Authority:** the user's decision of 10 December 2026 („niech »W obronie Republiki« się liczy”), answering the follow-up offered with 1.70.
+- **Sources:** no new source.
+- **Historical fact:** none new.
+- **Gameplay simplification (P):** a public promise of PPS (publicPromise) is now a press campaign in defence of democracy or the issue campaign „W obronie Republiki” in the last 12 months; after either, restraint after the assassination of the President and silence on the commemoration of the assassin anger the Left (+3) as before, and the note on these options names the campaign we held last. A rule of the game.
+- **Alternate-history outcome:** none new.
+- **Unresolved:** none new.
+
 ## PL-CARDS-1.71 — the eighth set of the player's notes: the card „Piłsudski i wojsko”, the results of the cards of the line in one sentence, the contact and the cooperation with the KPP, the fall of a cabinet in plain words, the summary in opposition and the card of a wage dispute
 
 - **Authority:** the user's decisions 1A (one card from July 1923, with the user's request to say that it is only the position of the party and not a law), 3A, 4A, 5A, 9A and 10B of 10 December 2026, and the user's notes 2, 6, 7 and 8 of the same day, implemented as proposed.
@@ -3005,6 +3014,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CARDS-1.69 | Cards / gameplay | The Workers' University Society at once, „Nie podejmuj kontaktu” with the KPP, the event „Komitety bezrobotnych”, Piłsudski's speech of 1922 in September, the strength of the union organisation in words, the variants of a cabinet in lines, the folded unavailable options | Gameplay simplification; the committees of the unemployed researched (Wachowska 1981); the answer of PPS TBD | 1.69, 9–10 December 2026 |
 | PL-CARDS-1.70 | Cards / gameplay | The summary of our offer in lines, the result of the formation in the user's sentence, the rule of the election of the President in plain words, the closing sentence and the result of restraint after the assassination, the broken word of the Left said only after a campaign | Gameplay simplification; no new source | 1.70, 10 December 2026 |
 | PL-CARDS-1.71 | Cards / gameplay | The card „Piłsudski i wojsko” from July 1923 as the position of the party, the results of the cards of the line in one sentence, the contact with the KPP at most twice in a chapter and the card „Współpraca z KPP”, the fall of a cabinet in plain words, the summary in opposition, the card of a wage dispute | Cutter for the army; Sacewicz, Karbowniczek and Nowak, Hass, Wachowska and the IV Conference of the KPP for the KPP; gameplay simplification and alternate history | 1.71, 10 December 2026 |
+| PL-CARDS-1.72 | Cards / gameplay | The campaign „W obronie Republiki” counts as a campaign in defence of democracy for the broken word of the Left | Gameplay simplification; no new source | 1.72, 10 December 2026 |
 | PL-MINORITY-AUTONOMY-1922-1926 | Minorities / party programmes | Party positions on territorial autonomy; PPS autonomy bills of 1921 and 1925 | Researched and approved; implemented in `actor_profiles_v2` | Stage 8, part 8f, 4 October 2026 |
 | PL-LEGISLATIVE-INITIATIVE-1922-1926 | Laws / PPS initiatives | The acts, the PPS motion on tenants of 1925, the May Day demands of 1924 and the penal code of 1932 behind the twelve laws of the card Legislative Initiative | Researched; implemented with the gaps marked TBD | 0.81, 20 October 2026 |
 | PL-CONSTITUTION-DEBATE-1924-1926 | Constitution / debate | Art. 125, the left's demands (one chamber, Chamber of Labour, referendum, separation of the Church), the motions of 1926 and the August Novelization behind the seven motions of the debate | Researched; implemented with the gaps marked TBD | 0.82, 21 October 2026 |

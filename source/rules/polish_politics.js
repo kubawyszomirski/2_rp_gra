@@ -1161,8 +1161,14 @@
 
   // P (5.3, 17.6–17.7): a public promise of mobilisation or of a public answer is a campaign of PPS on the defence of
   // democracy in the last twelve months; staying passive afterwards breaks it.
+  // Z — 1.72 (the user's decision of 10 XII 2026): the issue campaign „W obronie Republiki” ('issue:republic') counts as well.
+  const PROMISE_TOPICS = Object.freeze(['democracy', 'issue:republic']);
+  function promiseCampaign(S, t) {
+    const found = (S.party_orgs.press.campaigns || []).filter(c => PROMISE_TOPICS.indexOf(c.topic) >= 0 && c.t <= t && t - c.t < 12);
+    return found.length ? found[found.length - 1] : null;
+  }
   function publicPromise(S, t) {
-    return (S.party_orgs.press.campaigns || []).some(c => c.topic === 'democracy' && c.t <= t && t - c.t < 12);
+    return !!promiseCampaign(S, t);
   }
 
   // 17.4: the unrest outside the control of the organisations, computed and never added to membership:
@@ -1343,9 +1349,12 @@
   // Z — 1.70 (decision 8A of 10 XII 2026): the card checks itself whether we campaigned in defence of democracy in the last 12 months
   // (publicPromise) and says what silence costs only then; without such a campaign the option says nothing more.
   function brokenWordNote(Q, what) {
-    if (!publicPromise(Q.S, Q.time)) return '';
-    return L(' Because we recently campaigned in defence of democracy, the Left of PPS will see ' + what[0] + ' as a broken word (+3).',
-      ' Ponieważ niedawno prowadziliśmy kampanię w obronie demokracji, Lewica PPS uzna ' + what[1] + ' za złamane słowo (+3).');
+    const campaign = promiseCampaign(Q.S, Q.time);
+    if (!campaign) return '';
+    // Z — 1.72: the note names the campaign we held last — in defence of democracy or „W obronie Republiki”.
+    const republic = campaign.topic === 'issue:republic';
+    return L(' Because we recently campaigned ' + (republic ? 'in defence of the Republic' : 'in defence of democracy') + ', the Left of PPS will see ' + what[0] + ' as a broken word (+3).',
+      ' Ponieważ niedawno prowadziliśmy kampanię ' + (republic ? '„W obronie Republiki”' : 'w obronie demokracji') + ', Lewica PPS uzna ' + what[1] + ' za złamane słowo (+3).');
   }
 
   function responseView(Q) {
