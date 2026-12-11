@@ -19,10 +19,10 @@ Meetings, rallies and the unions: a campaign costs no money and reaches several 
 - @eight_hours
 - @prices
 - @land
+- @land_radical
 - @republic
 - @unemployed
-- @land_wyzwolenie
-- @land_piast
+- @land_peasants
 - @equal_rights
 - @kpp_rallies
 - @worker_peasant_together
@@ -58,6 +58,17 @@ PolishParty.issueCampaign(Q, 'land');
 !}
 go-to: result
 
+# Z — 1.77 (decision 1A of 11 XII 2026): the radical campaign on land, for every PPS.
+@land_radical
+title: Land without compensation
+subtitle: Cost: 0 resources. [+ pl_issue_land_radical_effect +]
+choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_radical').available !}
+unavailable-subtitle: [+ pl_issue_land_radical_why +]
+on-arrival: {!
+PolishParty.issueCampaign(Q, 'land_radical');
+!}
+go-to: result
+
 @republic
 title: In defence of the Republic
 subtitle: Cost: 0 resources. [+ pl_issue_republic_effect +]
@@ -79,25 +90,15 @@ PolishParty.issueCampaign(Q, 'unemployed');
 go-to: result
 
 # Z — 1.33 (the user's decisions of 25 XI 2026): campaigns opened by an adopted characteristic; hidden without it.
-@land_wyzwolenie
-title: Land for the peasants, together with PSL “Wyzwolenie”
-subtitle: Cost: 0 resources. [+ pl_issue_land_wyzwolenie_effect +]
-view-if: {! return PolishParty.issueUnlocked(Q, 'land_wyzwolenie') !}
-choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_wyzwolenie').available !}
-unavailable-subtitle: [+ pl_issue_land_wyzwolenie_why +]
+# Z — 1.77 (the user's note of 11 XII 2026): one joint campaign on land with both PSL instead of two.
+@land_peasants
+title: Land for the peasants, together with the peasant parties
+subtitle: Cost: 0 resources. [+ pl_issue_land_peasants_effect +]
+view-if: {! return PolishParty.issueUnlocked(Q, 'land_peasants') !}
+choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_peasants').available !}
+unavailable-subtitle: [+ pl_issue_land_peasants_why +]
 on-arrival: {!
-PolishParty.issueCampaign(Q, 'land_wyzwolenie');
-!}
-go-to: result
-
-@land_piast
-title: Land for the peasants, together with PSL “Piast”
-subtitle: Cost: 0 resources. [+ pl_issue_land_piast_effect +]
-view-if: {! return PolishParty.issueUnlocked(Q, 'land_piast') !}
-choose-if: {! return PolishParty.issueCampaignStatus(Q, 'land_piast').available !}
-unavailable-subtitle: [+ pl_issue_land_piast_why +]
-on-arrival: {!
-PolishParty.issueCampaign(Q, 'land_piast');
+PolishParty.issueCampaign(Q, 'land_peasants');
 !}
 go-to: result
 

@@ -8,6 +8,7 @@ on-arrival: {!
 // Z — 1.52 (decision E6A of 3 XII 2026): the first step of the Centrolew, only while PPS is in opposition (PolishSecurity.centrolewChoose;
 // PL-CENTROLEW-1928-29). The congress and the joint list come in 1.53.
 // Z — 1.60 (decision D2A of 5 XII 2026): an option whose partner has a relation below 55 is greyed with the reason.
+// Z — 1.77 (decision 3A of 11 XII 2026): only the two PSL need it; NPR and the Christian Democrats join the broad agreement without a condition.
 PolishSecurity.centrolewView(Q);
 !}
 
@@ -21,7 +22,7 @@ The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the le
 
 @left
 title: Propose an agreement of the left
-subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
+subtitle: Cost: 0 resources. With PSL Wyzwolenie: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_c2_cl_left_why +]
 on-arrival: {!
@@ -31,7 +32,7 @@ go-to: result
 
 @broad
 title: Propose a broad agreement with the centre
-subtitle: Cost: 0 resources. Also with PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
+subtitle: Cost: 0 resources. Also with PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
 unavailable-subtitle: [+ pl_c2_cl_broad_why +]
 on-arrival: {!

@@ -471,8 +471,9 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   const Q = engine.state.qualities;
   assert.ok(deck(engine).includes('polish_party_campaign'));
   playFromHand(engine, 'polish_party_campaign');
+  // Z — 1.77 (1A): the radical campaign on land „Ziemia bez wykupu” is open to every PPS.
   assert.deepEqual(ids(engine), ['polish_party_campaign.eight_hours', 'polish_party_campaign.prices', 'polish_party_campaign.land',
-    'polish_party_campaign.republic', 'polish_party_campaign.unemployed', 'easy_discard'], 'no rallies');
+    'polish_party_campaign.land_radical', 'polish_party_campaign.republic', 'polish_party_campaign.unemployed', 'easy_discard'], 'no rallies');
   assert.match(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle),
     /^Cost: 0 resources\. Very popular among employed workers \(\+[\d.]+\), popular among the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle), /points|in the whole country/);

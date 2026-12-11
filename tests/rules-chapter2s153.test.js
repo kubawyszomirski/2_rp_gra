@@ -168,7 +168,9 @@ test('Brześć (G5A, G6A): the arrests follow the congress; a won strike frees t
   assert.equal(PolishSecurity.brestStatus(Q, 'armed').available, false);
   Q.S.militia.strength = 800;
   Q.S.chapter_two.centrolew = Q.S.chapter_two.centrolew || {partners: []};
+  // Z — 1.77 (3A): the agreement of the left has one partner now, so the fixture sets the partners of the joint list too.
   Q.S.chapter_two.centrolew.partners = ['psl_wyzwolenie', 'npr'];
+  Q.S.chapter_two.centrolew.list_partners = ['psl_wyzwolenie', 'npr'];
   assert.equal(PolishSecurity.brestStatus(Q, 'armed').available, true);
   assert.ok(PolishSecurity.armedChance(Q) <= 0.3, 'success is rare');
   Q.S.rng.rolls['chapter_two:brest_armed'] = 0.99;

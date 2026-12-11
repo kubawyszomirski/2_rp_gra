@@ -2181,16 +2181,114 @@
     Q.pl_bud_support_line = L('PPS votes for and shares the responsibility for the package.', 'PPS głosuje za i współodpowiada za pakiet.') +
       (lewica.some(v => v > 0) ? L(' The Left of PPS will protest.', ' Lewica PPS będzie protestować.') : lewica.some(v => v < 0) ? L(' The Left of PPS will be pleased.', ' Lewica PPS będzie zadowolona.') : '');
     const fall = pkg.necessary ? L(', and the premier may resign.', ', a premier może podać się do dymisji.') : '.';
+    // Z — 1.77 (decision 2A of 11 XII 2026): a PPS in the cabinet that does not vote for its package meets the threat of the premier.
+    const threat = budgetThreatens(Q) ? ' ' + L('Because we sit in the cabinet, the premier will threaten to dismiss our ministers.',
+      'Ponieważ jesteśmy w rządzie, premier zagrozi odwołaniem naszych ministrów.') : '';
     Q.pl_bud_refuse_line = L('PPS votes against. ', 'PPS głosuje przeciw. ') + (packagePassesWith(Q, pkg, 'no') ?
-      L('The package will probably pass all the same.', 'Pakiet i tak raczej przejdzie.') : L('Without our votes the package will probably fail', 'Bez naszych głosów pakiet raczej upadnie') + fall);
+      L('The package will probably pass all the same.', 'Pakiet i tak raczej przejdzie.') : L('Without our votes the package will probably fail', 'Bez naszych głosów pakiet raczej upadnie') + fall) + threat;
     Q.pl_bud_abstain_line = L('PPS abstains: it takes no responsibility and does not vote against. ', 'PPS wstrzymuje się: nie bierze odpowiedzialności i nie głosuje przeciw. ') +
       (packagePassesWith(Q, pkg, 'abstain') ? L('The package will probably pass all the same.', 'Pakiet i tak raczej przejdzie.') :
-        L('Without our votes for it the package will probably fail', 'Bez naszych głosów za pakiet raczej upadnie') + fall);
+        L('Without our votes for it the package will probably fail', 'Bez naszych głosów za pakiet raczej upadnie') + fall) + threat;
   }
   function budgetAnswerText(Q, option) {
+    const threatened = (option === 'refuse' || option === 'abstain') && budgetThreatens(Q);
     answerBudget(Q, option);
+    Q.pl_bud_threat = threatened ? 1 : 0;
+    if (threatened) {
+      Q.S.economy.pending_package.threat = {option: option, t: Q.time, choice: null, won: null};
+      budgetThreatView(Q);
+    }
     return option === 'support' ? L('PPS will vote for the package.', 'PPS zagłosuje za pakietem.') : option === 'refuse' ?
       L('PPS will vote against the package.', 'PPS zagłosuje przeciw pakietowi.') : L('PPS will abstain in the vote on the package.', 'PPS wstrzyma się od głosu nad pakietem.');
+  }
+
+  // ---- Z — 1.77 (the user's note and decision 2A of 11 XII 2026): the threat of the premier -----------------------------------------
+  // A PPS that sits in a cabinet led by another party and votes against its package, or abstains, hears from the premier that he will
+  // dismiss its ministers. As on the card „Piłsudski żąda posłuszeństwa”: PPS gives way and votes for the package, leaves the cabinet
+  // (since 1.75 a cabinet without a majority without us falls at once, one with a majority governs on), or leans on its unions and the
+  // Milicja: when the cabinet has no majority without us the premier gives way, otherwise only by chance (PolishSecurity.organisationsChance),
+  // and if he does not, he dismisses our ministers. The reactions are game values (P).
+  const THREAT_EFFECTS = Object.freeze({
+    yield: {lewica: 4, credibility: -2},
+    leave: {lewica: -3, credibility: 2, premier: -3},
+    resist_won: {lewica: -2, credibility: 2, premier: -3},
+    resist_lost: {lewica: -2, centrum: 2, premier: -5},
+  });
+  function budgetThreatens(Q) {
+    const S = Q.S;
+    return government.ppsStance(S) === 'member' && S.cabinet.party !== 'pps';
+  }
+  const premierParty = S => (S.cabinet.sanacja ? 'pilsudski' : S.cabinet.party);
+  const premierWith = S => (S.cabinet.sanacja ? L('Piłsudski', 'Piłsudskim') : L('the party of the premier', 'partią premiera'));
+  function budgetThreatView(Q) {
+    const S = Q.S, pkg = S.economy.pending_package;
+    if (!pkg || !pkg.threat) return;
+    const against = pkg.threat.option === 'refuse', needs = !government.majorityWithoutPPS(S);
+    Q.pl_bud_threat_intro = L('The premier warns that if PPS ' + (against ? 'votes against the package' : 'abstains') +
+        ', he will dismiss our ministers, because a party that sits in the cabinet must vote for its budget. ',
+      'Premier ostrzega, że jeśli PPS ' + (against ? 'zagłosuje przeciw pakietowi' : 'wstrzyma się od głosu') +
+        ', odwoła naszych ministrów, bo partia, która zasiada w rządzie, ma głosować za jego budżetem. ') +
+      (needs ? L('Without our votes the cabinet has no majority.', 'Bez naszych głosów rząd nie ma większości.') :
+        L('The cabinet has a majority without us too.', 'Rząd ma większość także bez nas.'));
+    Q.pl_bud_yield_line = L('PPS votes for the package after all and stays in the cabinet. The Left is displeased (+4), and our credibility falls.',
+      'PPS jednak głosuje za pakietem i zostaje w rządzie. Lewica jest niezadowolona (+4), a nasza wiarygodność spada.');
+    Q.pl_bud_leave_line = L('PPS ' + (against ? 'votes against' : 'abstains') + ' and our ministers leave the cabinet; the Left is pleased (−3), and our credibility grows. ',
+      'PPS ' + (against ? 'głosuje przeciw' : 'wstrzymuje się od głosu') + ', a nasi ministrowie odchodzą z rządu; Lewica jest zadowolona (−3), a nasza wiarygodność rośnie. ') +
+      government.withdrawOutcomeText(Q);
+    Q.pl_bud_resist_line = L('We show the strength of our unions and the Milicja. ', 'Pokazujemy siłę naszych związków i Milicji. ') + (needs ?
+      L('The cabinet has no majority without us, so the premier will give way and PPS will stay in the cabinet; our relation with ' + premierWith(S) + ' will worsen.',
+        'Rząd nie ma większości bez nas, więc premier ustąpi, a PPS zostanie w rządzie; relacja z ' + premierWith(S) + ' się pogorszy.') :
+      L('The cabinet has a majority without us, so the premier will give way only if this strength frightens him; otherwise he will dismiss our ministers.',
+        'Rząd ma większość bez nas, więc premier ustąpi tylko wtedy, gdy ta siła go przestraszy; inaczej odwoła naszych ministrów.'));
+  }
+  function threatReact(Q, spec, cause) {
+    const S = Q.S, premier = premierParty(S);
+    for (const faction of ['lewica', 'centrum']) {
+      if (spec[faction]) government.factionReaction(Q, faction, {dissent: spec[faction]}, {id: cause, kind: 'budget_threat', reverse: null});
+    }
+    if (spec.credibility) government.changeCredibility(Q, cause, spec.credibility, 'budget_threat');
+    if (spec.premier && premier && S.actors.relations[premier] !== undefined) government.changeRelation(Q, premier, spec.premier, cause);
+  }
+  const LEFT_TEXT = Object.freeze({
+    falls: ['Without our votes the cabinet has no majority and resigns.', 'Bez naszych głosów rząd nie ma większości i podaje się do dymisji.'],
+    majority: ['The cabinet governs on without us.', 'Rząd rządzi dalej bez nas.'],
+    constructive: ['The cabinet governs on without a majority until the Sejm elects a successor.', 'Rząd rządzi dalej bez większości, dopóki Sejm nie wybierze następcy.'],
+    kept: ['The President keeps the cabinet in office.', 'Prezydent utrzymuje rząd u władzy.'],
+  });
+  function budgetThreatChoose(Q, choice) {
+    const S = Q.S, pkg = S.economy.pending_package;
+    if (!pkg || !pkg.threat || pkg.threat.choice || ['yield', 'leave', 'resist'].indexOf(choice) < 0 || !budgetThreatens(Q)) throw new Error('budgetThreatChoose: ' + choice);
+    const against = pkg.threat.option === 'refuse', cause = 'budget_threat:' + pkg.id + ':' + choice;
+    const vote = against ? L('votes against the package', 'głosuje przeciw pakietowi') : L('abstains', 'wstrzymuje się od głosu');
+    const leftText = left => { const text = LEFT_TEXT[left.fell ? 'falls' : left.outcome] || LEFT_TEXT.majority; return L(text[0], text[1]); };
+    pkg.threat.choice = choice;
+    S.history.actions.push({t: Q.time, action_id: 'parliament.finance_amendment.threat_' + choice, package_id: pkg.id, cost_t: 0});
+    let text;
+    if (choice === 'yield') {
+      threatReact(Q, THREAT_EFFECTS.yield, cause);
+      pkg.pps_answer = 'support';
+      pkg.pps_vote = 'yes';
+      text = L('PPS gives way: it will vote for the package, and our ministers stay in the cabinet.', 'PPS ustępuje: zagłosuje za pakietem, a nasi ministrowie zostają w rządzie.');
+    } else if (choice === 'leave') {
+      threatReact(Q, THREAT_EFFECTS.leave, cause);
+      const left = government.leaveCabinet(Q, 'pps', 'budget_threat');
+      text = 'PPS ' + vote + L(', and our ministers leave the cabinet. ', ', a nasi ministrowie odchodzą z rządu. ') + leftText(left);
+    } else {
+      const won = !government.majorityWithoutPPS(S) || rules.roll(S, 'budget_threat:' + pkg.id) < securityModule().organisationsChance(S);
+      pkg.threat.won = won;
+      threatReact(Q, won ? THREAT_EFFECTS.resist_won : THREAT_EFFECTS.resist_lost, cause + (won ? ':won' : ':lost'));
+      if (won) {
+        text = L('PPS refuses and shows the strength of its unions and the Milicja; the premier gives way, and our ministers stay in the cabinet. PPS ',
+          'PPS odmawia i pokazuje siłę swoich związków i Milicji; premier ustępuje, a nasi ministrowie zostają w rządzie. PPS ') + vote + '.';
+      } else {
+        const left = government.leaveCabinet(Q, 'pps', 'budget_dismissed');
+        text = L('PPS refuses, but the premier does not give way and dismisses our ministers. ', 'PPS odmawia, ale premier nie ustępuje i odwołuje naszych ministrów. ') + leftText(left);
+      }
+    }
+    government.writeGovernmentMirrors(Q);
+    if (lateParty && lateParty()) lateParty().writeMirrors(Q);
+    Q.pl_bud_result = text;
+    return pkg.threat;
   }
 
   // ---- Z — 1.11 (decision 1A of 8 XI 2026): the plan of a PPS Treasury when the budget is below zero ---------------------------
@@ -6110,6 +6208,9 @@
     budgetView: budgetView,
     budgetCrisisView: budgetCrisisView,
     budgetAnswerText: budgetAnswerText,
+    budgetThreatens: budgetThreatens,
+    budgetThreatView: budgetThreatView,
+    budgetThreatChoose: budgetThreatChoose,
     budgetPlanAvailable: budgetPlanAvailable,
     budgetPlanStatus: budgetPlanStatus,
     budgetPlanView: budgetPlanView,

@@ -2426,6 +2426,10 @@
   // relations with the partner by 3; the campaign of the nationalities improves the relations with both clubs of the minorities by 2;
   // the joint rallies with the KPP reach 30% more, improve the relations with the KPP by 3, anger the Centre (+3) and stir the right.
   const JOINT_RURAL_FACTOR = 1.3, JOINT_RELATION = 3, MINORITY_CAMPAIGN_RELATION = 2, KPP_RALLY_FACTOR = 1.3;
+  // Z — 1.77 (the user's note and decision 1A of 11 XII 2026): one joint campaign on land with both PSL instead of two (each +2), and the
+  // radical campaign „Ziemia bez wykupu” for every PPS: stronger among the peasants, much more disliked by the landowners, the Centre of PPS
+  // protests and the right grows restless (game values, P; the position of PPS on compensation in 1919–1925 is TBD, PL-CARDS-1.77).
+  const JOINT_PEASANTS_RELATION = 2, LAND_RADICAL = Object.freeze({centrum: 3, right: 5});
   const KPP_RALLY = Object.freeze({relation: 3, centrum: 3, right: 5});
   // The relations these campaigns win stop at 75: a campaign every month does not make a party a sure friend.
   const CAMPAIGN_RELATION_CEILING = 75;
@@ -2469,8 +2473,9 @@
       situation_text: ['stronger at high unemployment (' + HIGH_UNEMPLOYMENT + '% or more)', 'silniejsza przy wysokim bezrobociu (' + HIGH_UNEMPLOYMENT + '% i więcej)']}),
     // Z — 1.33 (the user's decisions of 25 XI 2026): campaigns opened by an adopted characteristic. The joint campaigns on land share
     // the weariness and the record of „Land for the peasants”; each names its other effects.
+    // Z — 1.77: the two joint campaigns are retired (not on the card); they stay defined for the records of older games.
     land_wyzwolenie: Object.freeze({name: ['Land for the peasants, together with PSL “Wyzwolenie”', 'Ziemia dla chłopów, razem z PSL „Wyzwolenie”'],
-      requires: 'worker_peasant', key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
+      requires: 'worker_peasant', retired: true, key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
       relations: Object.freeze({psl_wyzwolenie: JOINT_RELATION}),
       effect_text: ['Our relations with PSL “Wyzwolenie” will improve.', 'Nasze stosunki z PSL „Wyzwolenie” się poprawią.'],
       after_text: ['Our relations with PSL “Wyzwolenie” improve.', 'Nasze stosunki z PSL „Wyzwolenie” się poprawiają.'],
@@ -2479,12 +2484,33 @@
       situation: S => ISSUES.land.situation(S),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
     land_piast: Object.freeze({name: ['Land for the peasants, together with PSL “Piast”', 'Ziemia dla chłopów, razem z PSL „Piast”'],
-      requires: 'worker_peasant', key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
+      requires: 'worker_peasant', retired: true, key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
       relations: Object.freeze({psl_piast: JOINT_RELATION}),
       effect_text: ['Our relations with PSL “Piast” will improve.', 'Nasze stosunki z PSL „Piast” się poprawią.'],
       after_text: ['Our relations with PSL “Piast” improve.', 'Nasze stosunki z PSL „Piast” się poprawiają.'],
       groups: Object.freeze({rural: 0.6, workers: 0.3, bourgeois_landowners: -0.3}),
       directions: Object.freeze(['parliamentary_socialism']),
+      situation: S => ISSUES.land.situation(S),
+      situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
+    land_peasants: Object.freeze({name: ['Land for the peasants, together with the peasant parties', 'Ziemia dla chłopów, razem z partiami chłopskimi'],
+      requires: 'worker_peasant', key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
+      relations: Object.freeze({psl_wyzwolenie: JOINT_PEASANTS_RELATION, psl_piast: JOINT_PEASANTS_RELATION}),
+      lead_text: ['Joint rallies with both PSL reach more peasants than our own campaign.', 'Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania.'],
+      effect_text: ['Our relations with PSL “Wyzwolenie” and PSL “Piast” will improve.', 'Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią.'],
+      after_text: ['Our relations with PSL “Wyzwolenie” and PSL “Piast” improve.', 'Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawiają.'],
+      groups: Object.freeze({rural: 0.6, workers: 0.3, bourgeois_landowners: -0.3}),
+      directions: Object.freeze(['parliamentary_socialism']),
+      situation: S => ISSUES.land.situation(S),
+      situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
+    land_radical: Object.freeze({name: ['Land without compensation', 'Ziemia bez wykupu'], key: 'land', record: 'land',
+      dissent: Object.freeze({centrum: LAND_RADICAL.centrum}), right: LAND_RADICAL.right,
+      lead_text: ['We demand the expropriation of the large estates without compensation.', 'Żądamy wywłaszczenia wielkich majątków bez odszkodowania.'],
+      effect_text: ['The Centre of PPS will protest, and the right will grow restless.', 'Centrum PPS zaprotestuje, a prawica się zaniepokoi.'],
+      after_text: ['The Centre of PPS protests, and the right grows restless.', 'Centrum PPS protestuje, a prawica się niepokoi.'],
+      // Weights (P): the peasants 1.0 against 0.6 of „Ziemia dla chłopów”, so that it is stronger among them also when the plain campaign has
+      // the bonus of the direction of parliamentary socialism; the landowners −0.8 against −0.3.
+      groups: Object.freeze({rural: 1.0, workers: 0.2, bourgeois_landowners: -0.8}),
+      directions: Object.freeze(['class_independence']),
       situation: S => ISSUES.land.situation(S),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
     equal_rights: Object.freeze({name: ['Equal rights for the nationalities', 'Równe prawa narodowości'], requires: 'federalism',
@@ -2513,8 +2539,8 @@
       situation: S => (S.economy.unemployment || 0) >= HIGH_UNEMPLOYMENT || ISSUES.land.situation(S),
       situation_text: ['stronger at high unemployment or while a land reform is prepared or carried out', 'silniejsza przy wysokim bezrobociu albo gdy reforma rolna jest w toku']}),
   });
-  const ISSUE_ORDER = Object.freeze(['eight_hours', 'prices', 'land', 'republic', 'unemployed', 'land_wyzwolenie', 'land_piast', 'equal_rights', 'kpp_rallies', 'worker_peasant_together']);
-  const issueUnlocked = (S, id) => !!ISSUES[id] && [].concat(ISSUES[id].requires || []).every(p => rules.profileActive(S, p));
+  const ISSUE_ORDER = Object.freeze(['eight_hours', 'prices', 'land', 'land_radical', 'republic', 'unemployed', 'land_peasants', 'equal_rights', 'kpp_rallies', 'worker_peasant_together']);
+  const issueUnlocked = (S, id) => !!ISSUES[id] && !ISSUES[id].retired && [].concat(ISSUES[id].requires || []).every(p => rules.profileActive(S, p));
   const issueName = id => L(ISSUES[id].name[0], ISSUES[id].name[1]);
   // Z — 1.33: the name in quotes; a name with a party in quotes gets the inner quotes (»…« in Polish, ‘…’ in English).
   const issueQuoted = id => L('“' + ISSUES[id].name[0].replace(/“([^”]*)”/g, '‘$1’') + '”', '„' + ISSUES[id].name[1].replace(/„([^”]*)”/g, '»$1«') + '”');
@@ -2696,6 +2722,7 @@
   function issueCampaignStatus(Q, id) {
     const S = Q.S;
     if (!ISSUES[id]) return no(L('Unknown campaign.', 'Nieznana kampania.'));
+    if (ISSUES[id].retired) return no(L('This campaign is no longer offered.', 'Tej kampanii już nie ma na karcie.'));
     if (!issueUnlocked(S, id)) {
       const needed = [].concat(ISSUES[id].requires);
       return no(needed.length > 1 ? L('Only with the characteristics ' + needed.map(profileName).join(' and ') + '.',
@@ -2723,7 +2750,8 @@
     const boosts = issueBoosts(Q, id);
     const issue = ISSUES[id];
     // Z — 1.38 (decision D1A): what makes the campaign stronger, and what does so now, in one sentence.
-    return changesWords(changes, 'preview') + '. ' + capitalise(L(issue.situation_text[0], issue.situation_text[1])) +
+    // Z — 1.77: a campaign with a sentence of its own says it first.
+    return (issue.lead_text ? L(issue.lead_text[0], issue.lead_text[1]) + ' ' : '') + changesWords(changes, 'preview') + '. ' + capitalise(L(issue.situation_text[0], issue.situation_text[1])) +
       (boosts.length ? L('; now it is strengthened by ', '; teraz wzmacnia ją ') + boosts.join(L(' and ', ' i ')) : '') + '.' +
       (issue.effect_text ? ' ' + L(issue.effect_text[0], issue.effect_text[1]) : '') + (issue.requires ? ' ' + thanksText(issue.requires) : '');
   }
@@ -2735,6 +2763,8 @@
     const S = Q.S, t = Q.time;
     rules.commitMainAction(Q, 'party.campaign', {kind: 'issue', topic: id, audience: 'bundle', resource_cost: {R: 0}});
     if (id === 'land') rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land');
+    // Z — 1.77: the radical campaign on land builds the alliance with the peasants and radicalism (P).
+    if (id === 'land_radical') { rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land'); rules.seedProfile(Q, 'radicalism', 1, 'campaign_land_radical'); }
     const moved = bundleCampaign(Q, issueSpec(Q, id), true);
     const changes = bundleChanges(S, ISSUES[id].groups, moved);
     const total = Object.keys(moved).reduce((n, cellId) => n + (S.society.cells.find(c => c.id === cellId).mass * moved[cellId]), 0);

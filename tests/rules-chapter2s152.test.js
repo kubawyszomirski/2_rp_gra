@@ -141,15 +141,16 @@ test('Rząd pułkowników (E5A) and the Centrolew (E6A): joining the colonels ne
   S.cabinet.pps_mode = 'opposition';
   S.cabinet.partner_ids = [];
   assert.equal(PolishSecurity.centrolewAvailable(Q), true);
-  S.actors.relations.npr = 40;
+  // Z — 1.77 (3A): only the two PSL decide; PSL Wyzwolenie refuses when it is cool, NPR is not asked.
+  S.actors.relations.psl_wyzwolenie = 40;
+  S.actors.relations.npr = 10;
   PolishSecurity.centrolewChoose(Q, 'left');
-  assert.equal(S.chapter_two.centrolew, undefined, 'NPR refuses');
+  assert.equal(S.chapter_two.centrolew, undefined, 'PSL Wyzwolenie refuses');
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'three months to wait');
   Q.time += 3;
   S.turn.pending = null; Q.month_actions = 0; // Z — 1.54 (10A): the card is the month's action; a new month frees it
-  S.actors.relations.npr = 60;
   S.actors.relations.psl_wyzwolenie = 60;
   PolishSecurity.centrolewChoose(Q, 'left');
-  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr']);
+  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie']);
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'once');
 });

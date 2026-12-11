@@ -44,26 +44,27 @@ test('Uzwiązkowienie 1.33: strikes cost the party half as much; with the cooper
 test('Kampanie 1.33: the joint campaign on land, the campaign of the nationalities and the rallies with the KPP need their characteristic', () => {
   const Q = game();
   const S = Q.S;
-  for (const id of ['land_wyzwolenie', 'land_piast', 'equal_rights', 'kpp_rallies']) {
+  // Z — 1.77: one joint campaign with both PSL (land_peasants) instead of two.
+  for (const id of ['land_peasants', 'equal_rights', 'kpp_rallies']) {
     assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
     assert.equal(PolishParty.issueCampaignStatus(Q, id).available, false, id);
   }
   assert.equal(PolishParty.issueCampaignStatus(Q, 'equal_rights').reason, 'Only with the characteristic Multinationality.');
-  // A joint campaign with PSL „Wyzwolenie” reaches the peasants more strongly than the plain one and improves the relations by 3.
+  // The joint campaign with both PSL reaches the peasants more strongly than the plain one and improves both relations by 2 (1.77).
   const plain = game();
   adopt(plain, 'worker_peasant'); adopt(Q, 'worker_peasant');
   const before = [ruralPps(plain.S), ruralPps(S)];
   PolishParty.issueCampaign(plain, 'land');
-  const rel = S.actors.relations.psl_wyzwolenie;
-  const text = PolishParty.issueCampaign(Q, 'land_wyzwolenie');
+  const rel = [S.actors.relations.psl_wyzwolenie, S.actors.relations.psl_piast];
+  const text = PolishParty.issueCampaign(Q, 'land_peasants');
   assert.ok(ruralPps(S) - before[1] > (ruralPps(plain.S) - before[0]) * 1.2, 'the joint campaign reaches the peasants more strongly');
-  assert.equal(S.actors.relations.psl_wyzwolenie, rel + 3);
+  assert.deepEqual([S.actors.relations.psl_wyzwolenie, S.actors.relations.psl_piast], rel.map(v => Math.min(75, v + 2)));
   // The relations these campaigns win stop at 75.
   S.actors.relations.psl_wyzwolenie = 74;
   free(Q);
-  PolishParty.issueCampaign(Q, 'land_wyzwolenie');
+  PolishParty.issueCampaign(Q, 'land_peasants');
   assert.equal(S.actors.relations.psl_wyzwolenie, 75);
-  assert.match(JSON.stringify(Q.pl_party_result || text), /Our relations with PSL “Wyzwolenie” improve\./);
+  assert.match(JSON.stringify(Q.pl_party_result || text), /Our relations with PSL “Wyzwolenie” and PSL “Piast” improve\./);
   // The campaign of the nationalities: both clubs of the minorities +2.
   const F = game();
   adopt(F, 'federalism');

@@ -36,7 +36,7 @@ subtitle: Cost: 0 resources. [+ pl_bud_refuse_line +]
 on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'refuse');
 !}
-go-to: result
+go-to: threat if pl_bud_threat = 1; result if pl_bud_threat = 0
 
 @abstain
 title: Abstain
@@ -44,12 +44,49 @@ subtitle: Cost: 0 resources. [+ pl_bud_abstain_line +]
 on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'abstain');
 !}
-go-to: result
+go-to: threat if pl_bud_threat = 1; result if pl_bud_threat = 0
 
 @later
 title: Not now
 subtitle: Without an answer PPS votes as its role binds it; the card stays in the hand until the vote.
 go-to: root
+
+# Z — 1.77 (the user's note and decision 2A of 11 XII 2026): a PPS in the cabinet that votes against the package or abstains hears the
+# threat of the premier (PolishProjects.budgetThreatChoose).
+@threat
+new-page: true
+
+= The premier threatens
+
+[+ pl_bud_threat_intro +]
+
+- @threat_yield
+- @threat_leave
+- @threat_resist
+
+@threat_yield
+title: Give way
+subtitle: Cost: 0 resources. [+ pl_bud_yield_line +]
+on-arrival: {!
+PolishProjects.budgetThreatChoose(Q, 'yield');
+!}
+go-to: result
+
+@threat_leave
+title: Leave the cabinet
+subtitle: Cost: 0 resources. [+ pl_bud_leave_line +]
+on-arrival: {!
+PolishProjects.budgetThreatChoose(Q, 'leave');
+!}
+go-to: result
+
+@threat_resist
+title: Lean on our organisations
+subtitle: Cost: 0 resources. [+ pl_bud_resist_line +]
+on-arrival: {!
+PolishProjects.budgetThreatChoose(Q, 'resist');
+!}
+go-to: result
 
 @result
 new-page: true

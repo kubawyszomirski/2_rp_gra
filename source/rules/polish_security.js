@@ -2187,9 +2187,12 @@
   // then): an agreement in defence of the Republic, of the left only (PSL Wyzwolenie, NPR) or broad (also PSL Piast and the Christian
   // Democrats). A partner accepts at a relation of at least 55; after a refusal the card waits three months (PL-CENTROLEW-1928-29).
   const CENTROLEW_KEY = 'centrolew_step1', CENTROLEW_RETRY = 3, CENTROLEW_RELATION = 55;
+  // Z — 1.77 (the user's note and decision 3A of 11 XII 2026): NPR does not decide the agreement. The agreement of the left is PPS and PSL
+  // Wyzwolenie, as the commission of 14 XI 1928 (without NPR); the broad one adds PSL Piast, and NPR and the Christian Democrats join it
+  // without a condition, as in the Centrolew of 14 IX 1929. Only the two PSL need a relation of 55 (`required`).
   const CENTROLEW = Object.freeze({
-    left: {partners: ['psl_wyzwolenie', 'npr'], factions: {lewica: -2, pilsudczycy: 5}},
-    broad: {partners: ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd'], factions: {lewica: 2, centrum: -2, pilsudczycy: 5}},
+    left: {partners: ['psl_wyzwolenie'], required: ['psl_wyzwolenie'], factions: {lewica: -2, pilsudczycy: 5}},
+    broad: {partners: ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd'], required: ['psl_wyzwolenie', 'psl_piast'], factions: {lewica: 2, centrum: -2, pilsudczycy: 5}},
   });
   function centrolewAvailable(Q) {
     const S = Q.S;
@@ -2200,7 +2203,7 @@
   function centrolewStatus(Q, kind) {
     if (!centrolewAvailable(Q) || !CENTROLEW[kind]) return no('');
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
-    const S = Q.S, low = CENTROLEW[kind].partners.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+    const S = Q.S, low = CENTROLEW[kind].required.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
     if (!low.length) return OK;
     const en = low.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p), pl = low.map(p => PARTY_WITH[p] || p);
     const and = (items, word) => (items.length > 1 ? items.slice(0, -1).join(', ') + word + items[items.length - 1] : items[0]);
@@ -2214,7 +2217,7 @@
     if (!centrolewAvailable(Q) || !CENTROLEW[kind]) throw new Error('centrolewChoose: ' + kind);
     rules.commitMainAction(Q, 'party.centrolew', {option: kind}); // Z — 1.54 (10A)
     const S = Q.S, spec = CENTROLEW[kind], cause = 'chapter_two:centrolew:' + kind + ':t' + Q.time;
-    const refusing = spec.partners.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+    const refusing = spec.required.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
     if (refusing.length) {
       S.cooldowns[CENTROLEW_KEY] = Q.time + CENTROLEW_RETRY;
       const names = refusing.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p);
@@ -2228,9 +2231,9 @@
     react(Q, {relation: -4, relations: relations, factions: spec.factions}, cause);
     S.chapter_two.centrolew = {kind: kind, partners: spec.partners.slice(), t: Q.time};
     Q.pl_c2_cl_result = kind === 'left' ?
-      L('PPS, PSL Wyzwolenie and NPR form a commission for the defence of the Republic and democracy.', 'PPS, PSL „Wyzwolenie” i NPR tworzą komisję porozumiewawczą w obronie Republiki i demokracji.') :
-      L('PPS and the parties of the centre and the left, PSL Piast and the Christian Democrats among them, agree to defend the Republic and democracy together.',
-        'PPS i stronnictwa centrum i lewicy, wśród nich PSL „Piast” i chadecja, porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.');
+      L('PPS and PSL Wyzwolenie form a commission for the defence of the Republic and democracy.', 'PPS i PSL „Wyzwolenie” tworzą komisję porozumiewawczą w obronie Republiki i demokracji.') :
+      L('PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats agree to defend the Republic and democracy together.',
+        'PPS, PSL „Wyzwolenie”, PSL „Piast”, NPR i chadecja porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.');
     party.writeMirrors(Q);
     return S.chapter_two.centrolew;
   }
@@ -2342,8 +2345,11 @@
   }
   const demandKind = S => DEMANDS[demands(S).length % DEMANDS.length];
   function resistChance(Q) {
-    const S = Q.S;
     if (sanacjaNeedsPPS(Q)) return 1;
+    return organisationsChance(Q.S);
+  }
+  // Z — 1.77: the chance that the strength of our unions and the Milicja makes a cabinet give way, also on the card „Budżet w kryzysie”.
+  function organisationsChance(S) {
     const ids = Object.keys(S.unions || {}), reach = ids.length ? ids.reduce((n, id) => n + S.unions[id].reach, 0) / ids.length : 0;
     const militia = S.militia && !S.militia.banned ? S.militia.strength : 0;
     return round(clip(0.1 + reach / 200 + (militia >= 300 ? 0.1 : 0), 0.1, 0.5), 4);
@@ -5358,6 +5364,7 @@
     demandView: demandView,
     demandChoose: demandChoose,
     resistChance: resistChance,
+    organisationsChance: organisationsChance,
     noConfidenceAvailable: noConfidenceAvailable,
     noConfidenceTally: noConfidenceTally,
     noConfidenceView: noConfidenceView,

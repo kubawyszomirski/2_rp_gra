@@ -13,6 +13,13 @@
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: Cost: 0 resources. [+ pl_bud_support_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_support_line +]",
     "subtitle: Cost: 0 resources. [+ pl_bud_refuse_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_refuse_line +]",
-    "subtitle: Cost: 0 resources. [+ pl_bud_abstain_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_abstain_line +]"
+    "subtitle: Cost: 0 resources. [+ pl_bud_abstain_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_abstain_line +]",
+    "= The premier threatens": "= Premier grozi",
+    "title: Give way": "title: Ustępujemy",
+    "subtitle: Cost: 0 resources. [+ pl_bud_yield_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_yield_line +]",
+    "title: Leave the cabinet": "title: Odchodzimy z rządu",
+    "subtitle: Cost: 0 resources. [+ pl_bud_leave_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_leave_line +]",
+    "title: Lean on our organisations": "title: Opieramy się na naszych organizacjach",
+    "subtitle: Cost: 0 resources. [+ pl_bud_resist_line +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_bud_resist_line +]"
   }
 }

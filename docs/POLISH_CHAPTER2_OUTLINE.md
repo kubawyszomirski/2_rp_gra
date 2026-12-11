@@ -198,6 +198,7 @@ Karty nie muszą ściśle trzymać się historii ani dat, byle przebieg mniej wi
 - **Sprawa nadużyć rządu:** obecna komisja śledcza, z parlamentaryzmem, plus nowy krok — Trybunał Stanu. Zeznanie Piłsudskiego uderza w autorytet Sejmu. Historycznie sprawa Czechowicza, 1929 **[F]**.
 - **Rząd twardej ręki** (pułkownicy): gdy siła Sanacji rośnie. Przy militaryzmie i dobrej relacji z Piłsudskim pojawia się oferta resortu.
 - **Centrolew, krok 1.**
+  - **Z — 1.77 (uwaga użytkownika i decyzja 3A z 11 XII 2026):** NPR nie decyduje już o porozumieniu. Porozumienie lewicy to PPS i PSL „Wyzwolenie”, jak komisja z 14 XI 1928; szerokie dodaje PSL „Piast”, a NPR i chadecja przystępują do niego bez warunku, jak do Centrolewu z 14 IX 1929. Stosunków co najmniej 55 potrzeba tylko z oboma PSL.
 - **Rozłam piłsudczyków** — z mechaniki, nie z kalendarza.
 
 W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt Sanacji z Sejmem i lewicą. Piłsudski zakłada, że lewica jest wciąż jego zapleczem. Gdy PPS jest w rządzie, w wydarzeniach ataku na Sejm może łagodzić albo iść z Piłsudskim.
