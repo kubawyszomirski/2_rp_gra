@@ -92,9 +92,9 @@ test('1.65 (7, 7b, 7c): rozmowy z lewicą parlamentarną, PSL Piast, prawicą, m
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities, S = Q.S, R = S.actors.relations;
   engine.goToScene('inter_party_relationships');
-  // Z — 1.79: the talks with the bishops after the right.
+  // Z — 1.83 (decision 1B): the talks with the bishops left the card.
   assert.deepEqual(choices(engine).map(c => c.title), ['Rozmowy z lewicą parlamentarną', 'Rozmowy z PSL Piast', 'Rozmowy z prawicą',
-    'Rozmowy z biskupami', 'Rozmowy z klubami mniejszości narodowych', 'Rozmowy z komunistami', 'Odłóż na rękę']);
+    'Rozmowy z klubami mniejszości narodowych', 'Rozmowy z komunistami', 'Odłóż na rękę']);
   assert.match(choices(engine)[0].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z PSL Wyzwolenie i NPR\. Nasze stosunki z PSL Wyzwolenie: \S+, z NPR: \S+; rozmowy poprawią jedne i drugie\.$/);
   assert.match(choices(engine)[2].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z chadecją i endecją\./);
   // One talk with the right improves both parties and the group waits three months.

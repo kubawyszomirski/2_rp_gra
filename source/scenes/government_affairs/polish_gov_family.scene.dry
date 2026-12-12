@@ -30,7 +30,7 @@ Each part of the country has a different civil law, and marriages and divorces a
 
 @civil_marriage
 title: Introduce civil marriage and divorce
-subtitle: Cost: 0 budget units. Workers and the intelligentsia trust PPS more (+3), but the Church and the Christian Democrats protest: our relations with the Church (−8) and the Christian Democrats (−8) worsen. The right grows restless. [? if pl_family_law_civil_marriage_coalition : [+ pl_family_law_civil_marriage_coalition +] ?]
+subtitle: Cost: 0 budget units. Workers and the intelligentsia trust PPS more (+3), but the Church and the Christian Democrats protest: our relations with the Church (−8) and the Christian Democrats (−8) worsen. The right grows restless. [? if pl_church_truce = 1 : It breaks our truce with the Church: relations with the Church (−15) and the Christian Democrats (−8) worsen further. ?] [? if pl_family_law_civil_marriage_coalition : [+ pl_family_law_civil_marriage_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'family_law', 'civil_marriage').available !}
 unavailable-subtitle: [+ pl_family_law_civil_marriage_why +]
 on-arrival: {!
@@ -40,7 +40,7 @@ go-to: result
 
 @women_rights
 title: Give women equal rights in civil law
-subtitle: Cost: 0 budget units. The intelligentsia trusts PPS more (+2) and democracy grows stronger (+1), but our relations with the Church (−4) and the Christian Democrats (−5) worsen. [? if pl_family_law_women_rights_coalition : [+ pl_family_law_women_rights_coalition +] ?]
+subtitle: Cost: 0 budget units. The intelligentsia trusts PPS more (+2) and democracy grows stronger (+1), but our relations with the Church (−4) and the Christian Democrats (−5) worsen. [? if pl_church_truce = 1 : It breaks our truce with the Church: relations with the Church (−15) and the Christian Democrats (−8) worsen further. ?] [? if pl_family_law_women_rights_coalition : [+ pl_family_law_women_rights_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'family_law', 'women_rights').available !}
 unavailable-subtitle: [+ pl_family_law_women_rights_why +]
 on-arrival: {!

@@ -5,7 +5,7 @@
 // peasants and petty bourgeoisie before an election, below 20 the bishops may issue a pastoral letter (an urgent card). From 60: the pulpit
 // is silent before an election (A), the Christian Democrats view our social bills more kindly and their unions join our strikes (B), our
 // campaigns reach the Polish peasants and petty bourgeoisie more strongly (C2), the concordat card offers support for a quick parcellation
-// of the church land (D), and the Left of PPS grumbles every three months (F). The talks with the bishops raise the relation.
+// of the church land (D), and the Left of PPS grumbles every three months (F). The talks with the bishops of 1.79 left the game in 1.83.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const dendry = require('./helpers/dendry');
@@ -59,21 +59,7 @@ test('Kościół 1.79: the Party tab shows the relation in words with what it do
   } finally { done(); }
 });
 
-test('Kościół 1.79: the talks with the bishops — the month\'s decision, +4 (+2 from 70), the Left of PPS +2, the next after three months', () => {
-  const { engine, Q, S } = start();
-  try {
-    engine.goToScene('inter_party_relationships');
-    const option = (engine.getCurrentChoices() || []).find(c => c.id === 'inter_party_relationships.church');
-    assert.ok(option && option.canChoose, 'the talks with the bishops are on the card');
-    const lewica = lew(S), pschd = S.actors.relations.pschd;
-    assert.equal(PolishGovernment.churchTalk(Q), 4);
-    assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [34, pschd + 2, lewica + 2]);
-    assert.equal(S.cooldowns['outreach.church'], Q.time + 3);
-    assert.equal(PolishGovernment.churchTalkStatus(Q).available, false);
-    S.actors.relations.church = 72;
-    assert.equal(PolishGovernment.churchTalkGain(S), 2);
-  } finally { done(); }
-});
+// The talks with the bishops of 1.79 left the game in 1.83 (decision 1B); tests/rules-183.test.js checks that the card has none.
 
 test('Kościół 1.79: the concordat moves the relation, and from 60 PPS may back it for the church land (D)', () => {
   const { Q, S } = start();

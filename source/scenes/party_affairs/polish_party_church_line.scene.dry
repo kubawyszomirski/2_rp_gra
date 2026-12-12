@@ -1,0 +1,59 @@
+title: The Line towards the Church
+subtitle: A truce with the Church, the secular state on our banners, or the present line.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishPolitics.churchLineAvailable(Q) !}
+on-arrival: {!
+// Z — 1.83 (the user's decision of 12 XII 2026): the line of PPS towards the Church, chosen once in chapter I from January 1923. A game
+// idea, not a documented decision of PPS (HISTORICAL_SOURCES.md, PL-CARDS-1.83).
+PolishPolitics.churchLineView(Q);
+!}
+
+= The line towards the Church
+
+The right presents PPS as a party that fights the faith, and priests in the villages and small towns repeat it from the pulpits. The Central Executive Committee must decide what line the party takes towards the Church.
+
+- @truce
+- @secular
+- @keep
+- @easy_discard
+
+@truce
+title: We fight clericalism, not religion
+subtitle: [+ pl_cl_truce_line +]
+choose-if: {! return PolishPolitics.churchLineStatus(Q, 'truce').available !}
+unavailable-subtitle: [+ pl_cl_truce_why +]
+on-arrival: {!
+PolishPolitics.churchLineChoose(Q, 'truce');
+!}
+go-to: result
+
+@secular
+title: The secular state on our banners
+subtitle: [+ pl_cl_secular_line +]
+choose-if: {! return PolishPolitics.churchLineStatus(Q, 'secular').available !}
+unavailable-subtitle: [+ pl_cl_secular_why +]
+on-arrival: {!
+PolishPolitics.churchLineChoose(Q, 'secular');
+!}
+go-to: result
+
+@keep
+title: We keep our line
+subtitle: [+ pl_cl_keep_line +]
+choose-if: {! return PolishPolitics.churchLineStatus(Q, 'keep').available !}
+unavailable-subtitle: [+ pl_cl_keep_why +]
+on-arrival: {!
+PolishPolitics.churchLineChoose(Q, 'keep');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The line towards the Church
+
+[+ pl_cl_result +]
+
+- @root: Continue.

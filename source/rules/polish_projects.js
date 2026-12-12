@@ -1917,6 +1917,8 @@
       if (variant.relations && project.sponsor === 'pps' && project.type !== 'minority_schools') {
         applyOnce(project, 'relations', () => {
           for (const party of Object.keys(variant.relations).sort()) government.changeRelation(Q, party, variant.relations[party], project.type + ':' + project.id);
+          // Z — 1.83: a secular law of our ministries breaks the truce with the Church.
+          if (variant.relations.church < 0) government.breakChurchTruce(Q, project.type + ':' + project.id);
         });
       }
       if (variant.grievance_start) pend(project, {system: 'grievance', stage: 7, value: variant.grievance_start, when: 'law', note: 'recipients, once'});
@@ -3038,7 +3040,8 @@
       const support = (motion.support || []).map(filingText);
       // Z — 1.38 (decision D1A of 25 XI 2026): two sentences at most. Z — 1.44 (N3B): the postulate and the effects of our support,
       // without a forecast — the government decides in June 1926.
-      Q['pl_con_' + id + '_line'] = L(motion.text[0], motion.text[1]) + (support.length ? ' ' + L('Our support alone: ', 'Samo poparcie: ') + support.join(', ') + '.' : '');
+      Q['pl_con_' + id + '_line'] = L(motion.text[0], motion.text[1]) + (support.length ? ' ' + L('Our support alone: ', 'Samo poparcie: ') + support.join(', ') + '.' : '') +
+        (id === 'church_separation' ? government.truceWarning(S) : '');
     }
     Q.pl_con_draft_text = list.length ? list.map(id => motionName(id)).join(', ') : L('none yet', 'na razie żaden');
   }
@@ -3063,6 +3066,8 @@
       }
     });
     S.history.reasons.push({t: t, kind: 'constitution_position', ranking: ranking.slice()});
+    // Z — 1.83: our support for the separation of the Church and the state breaks the truce with the Church.
+    const truce = ranking.indexOf('church_separation') >= 0 ? government.breakChurchTruce(Q, 'constitution_debate:church_separation') : '';
     debateView(Q);
     if (!ranking.length) {
       return L('PPS announces no postulate. The amendment the government prepares in the middle of 1926 will do without us.',
@@ -3071,7 +3076,7 @@
     return L('PPS announces its postulates: ', 'PPS ogłasza swoje postulaty: ') + ranking.map(id => motionName(id)).join(', ') + '. ' +
       L('In the middle of 1926 the government prepares an amendment of the constitution and decides on each of them separately.',
         'W połowie 1926 roku rząd przygotuje nowelę konstytucji i o każdym z nich zdecyduje osobno.') +
-      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '');
+      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '') + truce;
   }
 
   // The monthly roll of the Constitutional Committee (settleMonth, period t): at most one motion a month, none while a vote
@@ -4122,8 +4127,13 @@
     // Z — 1.33: the bonus grows with the stage of parliamentarism (10 points at the old +25%, so 16 and then 24).
     return clip(passChance(counts) + PARLIAMENTARISM_CHANCE * rules.profileBonus(S, 'parliamentarism') / 0.25, INITIATIVE_CHANCE_MIN, INITIATIVE_CHANCE_MAX);
   }
-  function rolledCounts(Q, law, index, key, sponsor, deal) {
-    const counts = initiativeCounts(Q, law, index, sponsor, deal), chance = initiativeChance(Q.S, counts);
+  // Z — 1.83 (the user's decision 3B of 12 XII 2026): a compromise chosen in the debate passes with a chance of at most 80%, because the
+  // clubs it wins may still break away; a bill with a majority of its own, and a compromise agreed with our partners in a cabinet when the
+  // bill is filed, keep the chance of the forecast (P).
+  const COMPROMISE_CHANCE_MAX = 0.80;
+  function rolledCounts(Q, law, index, key, sponsor, deal, compromise) {
+    const counts = initiativeCounts(Q, law, index, sponsor, deal);
+    const chance = compromise ? Math.min(COMPROMISE_CHANCE_MAX, initiativeChance(Q.S, counts)) : initiativeChance(Q.S, counts);
     const passes = rules.roll(Q.S, key) < chance;
     const out = Object.assign({}, counts, {chance: chance, passed: passes, absent: 0, forecast_passed: counts.passed});
     if (passes !== counts.passed) {
@@ -4409,7 +4419,7 @@
     const cost = costLine(INITIATIVE_COST);
     const crisis = law.costs_budget && S.economy.budget < 0 && !partners ? L(' The budget is below zero, so the clubs outside the cabinet will vote against it.',
       ' Budżet jest poniżej zera, więc kluby spoza rządu zagłosują przeciw.') : '';
-    const effects = filingNow(filing);
+    const effects = filingNow(filing) + (TRUCE_BILLS.indexOf(id) >= 0 ? government.truceWarning(S) : '');
     // Z — 1.79 (D): after the deal of the church land the card of the land reform says what it changes.
     Q.pl_bill_intro = T2(path.card) + (id === 'land_reform' && churchLand(S) ? L(' The church land above the norms of the concordat goes to parcellation too, and PSL Piast no longer rejects our bill on principle.',
       ' Do parcelacji pójdzie też ziemia kościelna ponad normy konkordatu, a PSL „Piast” nie odrzuca już z zasady naszego projektu.') : '');
@@ -4480,6 +4490,7 @@
     if (id === 'autonomy') rules.seedProfile(Q, 'federalism', 2, 'initiative:autonomy');
     const effects = filingEffects(S, law);
     applyFiling(Q, law, Q.time);
+    const truce = TRUCE_BILLS.indexOf(id) >= 0 ? government.breakChurchTruce(Q, 'bill:' + id) : '';
     const record = lawCardRecord(S, id);
     record.filings += 1;
     record.window_from = null;
@@ -4500,7 +4511,7 @@
     return (partners ? L('Our partners agree, and the cabinet files the bill “' + name + '”; the Sejm debates it next month.',
       'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + name + '”; Sejm zajmie się nim w przyszłym miesiącu.') :
       L('PPS files its bill “' + name + '”; the Sejm debates it next month.', 'PPS wnosi projekt ustawy „' + name + '”; Sejm zajmie się nim w przyszłym miesiącu.')) +
-      filingDone(effects) + dealText;
+      filingDone(effects) + dealText + truce;
   }
   // After a vote: a law passed in full is done for the game, a limited one, a rejected or a withdrawn one for the chapter; with
   // parliamentarism and reformism a rejected or withdrawn bill may come back once, three months later.
@@ -5032,9 +5043,13 @@
     if (S.party_orgs.cash + 1e-9 < cost) return no(L('Needs ' + rules.units(cost) + '.', 'Wymaga ' + rules.units(cost, 'resources', 'gen') + '.'));
     return OK;
   }
+  // Z — 1.83 (the card „Linia wobec Kościoła”): what breaks our truce with the Church among the bills and their roads.
+  const TRUCE_BILLS = Object.freeze(['secular_school', 'abortion']);
+  const truceRoad = (id, key) => id === 'secular_school' && key === 'o1';
   function outsideLine(Q, id, opt, where) {
     const outlook = outsideOutlook(Q, opt);
-    return costLine(outsideCost(Q, id, opt, where)) + T2(opt.lead) + (outlook ? ' ' + outlook : '') + effectsSentence(Q.S, billAdjust(Q.S, opt.effects, opt, 'outside'), ' ');
+    return costLine(outsideCost(Q, id, opt, where)) + T2(opt.lead) + (outlook ? ' ' + outlook : '') + effectsSentence(Q.S, billAdjust(Q.S, opt.effects, opt, 'outside'), ' ') +
+      (truceRoad(id, opt.key) ? government.truceWarning(Q.S) : '');
   }
   function billOutside(Q, id, key, where) {
     const status = billOutsideStatus(Q, id, key, where);
@@ -5053,7 +5068,8 @@
     record.history.push({t: t, kind: 'outside', key: key, where: where, success: success});
     if (where === 'card') { record.window_from = null; record.window_until = null; }
     else initiativeState(S).after = null;
-    return T2(opt.lead) + (branch ? ' ' + T2(branch.lead) : '') + effectsSentence(S, list, ' ');
+    const truce = truceRoad(id, key) ? government.breakChurchTruce(Q, 'bill:' + id + ':' + key) : '';
+    return T2(opt.lead) + (branch ? ' ' + T2(branch.lead) : '') + effectsSentence(S, list, ' ') + truce;
   }
 
   // ---- Not taking the matter up: no month's action, the gains of the card, and the card does not come back in this chapter. ---------
@@ -5082,7 +5098,7 @@
     const law = INITIATIVE_BY_ID[pending.id], deal = chosen || (pending.deal ? dealOf(pending.id, pending.deal) : null);
     const index = deal ? variantIndex(law, deal.variant) : pending.index || 0;
     const key = 'initiative:' + law.id + ':t' + pending.filed_at + ':' + (deal ? deal.key : index ? 'limited' : 'full');
-    return rolledCounts(Q, law, index, key, pending.sponsor || 'pps', deal);
+    return rolledCounts(Q, law, index, key, pending.sponsor || 'pps', deal, !!chosen);
   }
   const lawChance = c => L('Today the law ', 'Dziś ustawa ') + chanceWords(c.chance) + '.';
   function initiativeVoteView(Q) {

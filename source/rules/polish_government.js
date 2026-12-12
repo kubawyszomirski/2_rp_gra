@@ -196,6 +196,30 @@
       L('relations with the Church' + both[0] + ' improve', 'stosunki z Kościołem' + both[1] + ' się poprawiają');
   }
 
+  // Z — 1.83 (the user's decision of 12 XII 2026, the card „Linia wobec Kościoła”): the line of PPS towards the Church, chosen once in
+  // chapter I and kept in S.actors.church_line ({choice, t, broken_at, broken_by}). The truce (the Church +15, the Left of PPS +8) silences the
+  // pulpit before elections and the pastoral letters while it lasts. It breaks when PPS files the bill of the secular school or of the
+  // termination of pregnancy, campaigns against the power of the clergy over the school, backs the separation of the Church and the state,
+  // or passes a secular law of its ministries (the secular school, civil marriage, the equal rights of women): the Church −15. The secular
+  // banner: the Church −10, the Left of PPS −5, workers and the intelligentsia +2. P: game values; the card is a game idea, not a documented
+  // decision of PPS (HISTORICAL_SOURCES.md, PL-CARDS-1.83).
+  const CHURCH_LINE = Object.freeze({truce: 15, truce_lewica: 8, broken: -15, secular: -10, secular_lewica: -5, secular_trust: 2});
+  const churchLine = S => (S && S.actors && S.actors.church_line) || null;
+  const churchTruce = S => { const line = churchLine(S); return !!line && line.choice === 'truce' && line.broken_at === null; };
+  // The sentence an option adds when it would break the truce.
+  const truceWarning = S => (churchTruce(S) ? L(' It breaks our truce with the Church: ' + churchWords(CHURCH_LINE.broken) + '.',
+    ' Zerwie to nasz rozejm z Kościołem: ' + churchWords(CHURCH_LINE.broken) + '.') : '');
+  function breakChurchTruce(Q, cause) {
+    const S = Q.S;
+    if (!churchTruce(S)) return '';
+    S.actors.church_line.broken_at = Q.time;
+    S.actors.church_line.broken_by = cause;
+    Q.pl_church_truce = 0;
+    changeRelation(Q, 'church', CHURCH_LINE.broken, 'church_truce:' + cause);
+    S.history.reasons.push({t: Q.time, kind: 'church_truce_broken', cause: cause});
+    return L(' This breaks our truce with the Church: ' + churchWords(CHURCH_LINE.broken) + '.', ' Zrywamy tym rozejm z Kościołem: ' + churchWords(CHURCH_LINE.broken) + '.');
+  }
+
   // Reputation of execution (17.4): 50 at the start; a fulfilled significant obligation +3, a new
   // culpable breach −5 and a backed-down threat (9.8) −5; once per ID, bounded 0–100.
   function changeCredibility(Q, id, delta, kind) {
@@ -590,38 +614,13 @@
   const minorityTalkStatus = Q => groupTalkStatus(Q, 'minorities');
   const minorityTalk = Q => groupTalk(Q, 'minorities');
 
-  // Z — 1.79: the talks with the bishops, like the other talks — the month's action and no resources, +4 (or +2 from 70), the next talk
-  // after three months — and the Left of PPS, true to the anticlerical tradition of the party, is displeased (+2). P: game values; the
-  // words of the card follow the line of PPS in the Sejm of 1920: against the clericalisation of the state and the school, not against
-  // religion (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
-  const CHURCH_TALK = Object.freeze({gain: 4, high_gain: 2, high: 70, lewica: 2});
-  const churchTalkGain = S => (churchRelation(S) >= CHURCH_TALK.high ? CHURCH_TALK.high_gain : CHURCH_TALK.gain);
-  function churchTalkStatus(Q) {
-    const S = Q.S;
-    if (!S || !S.actors) return {available: false, reason: ''};
-    const wait = rules.cooldownRemaining(Q, 'outreach.church');
-    if (wait > 0) {
-      return {available: false, reason: L('Talked recently: ' + wait + (wait === 1 ? ' month' : ' months') + ' before the next talk.',
-        'Niedawna rozmowa: następna za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.')};
-    }
-    return {available: true, reason: ''};
-  }
-  function churchTalk(Q) {
-    syncRelations(Q);
-    const status = churchTalkStatus(Q);
-    if (!status.available) throw new Error('churchTalk: ' + status.reason);
-    rules.commitMainAction(Q, 'party.outreach', {partner: 'church'});
-    const gain = churchTalkGain(Q.S);
-    changeRelation(Q, 'church', gain, 'party.outreach');
-    factionReaction(Q, 'lewica', {dissent: CHURCH_TALK.lewica}, {id: 'church_talk:t' + Q.time, kind: 'church_talk', reverse: null});
-    Q.S.cooldowns['outreach.church'] = Q.time + OUTREACH_COOLDOWN_MONTHS;
-    return gain;
-  }
+  // Z — 1.79 brought the talks with the bishops (the month's action, +4 or +2 from 70, the Left of PPS +2, the next after three months);
+  // Z — 1.83 (the user's decision 1B of 12 XII 2026): they left the game.
 
   // Z — 1.65: the card of the talks offers PSL Piast alone and the four groups; the contact with the KPP is a card of its own.
   function outreachAvailable(Q) {
-    return outreachStatus(Q, 'psl_piast').available || Object.keys(TALK_GROUPS).some(group => groupTalkStatus(Q, group).available) ||
-      churchTalkStatus(Q).available;
+    // Z — 1.83 (the user's decision 1B of 12 XII 2026): the talks with the bishops left the card.
+    return outreachStatus(Q, 'psl_piast').available || Object.keys(TALK_GROUPS).some(group => groupTalkStatus(Q, group).available);
   }
 
   // One talk with one partner: 1 T, 0 R, cd 3 M for this partner; +4, or +2 from relation 70 (8.1).
@@ -5687,10 +5686,11 @@
     churchHostile: churchHostile,
     churchSpill: churchSpill,
     churchWords: churchWords,
-    CHURCH_TALK: CHURCH_TALK,
-    churchTalkGain: churchTalkGain,
-    churchTalkStatus: churchTalkStatus,
-    churchTalk: churchTalk,
+    CHURCH_LINE: CHURCH_LINE,
+    churchLine: churchLine,
+    churchTruce: churchTruce,
+    truceWarning: truceWarning,
+    breakChurchTruce: breakChurchTruce,
     changeCredibility: changeCredibility,
     powerRecord: powerRecord,
     programFit: programFit,

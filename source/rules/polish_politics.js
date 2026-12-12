@@ -903,7 +903,8 @@
     const value = government.churchRelation(S);
     // The pulpit before an election (below 25), or its silence (A, from 60).
     if (beforeElection(S, t) && electorate.hasCells(S)) {
-      if (value < government.CHURCH.hostile && electorate.shiftPps(S, catholicVoters, -CHURCH_EFFECTS.pulpit) < 0) notes.push('pulpit');
+      // Z — 1.83: while our truce with the Church lasts, the pulpit does not call to vote against PPS.
+      if (value < government.CHURCH.hostile && !government.churchTruce(S) && electorate.shiftPps(S, catholicVoters, -CHURCH_EFFECTS.pulpit) < 0) notes.push('pulpit');
       else if (value >= government.CHURCH.friendly && electorate.shiftPps(S, catholicVoters, CHURCH_EFFECTS.silent) > 0) notes.push('silent');
     }
     // F: the price of good relations.
@@ -917,7 +918,8 @@
     // The pastoral letter: an unanswered one is read without an answer; a new one below 20, at most once a year.
     if (C.letter && C.letter.status === 'open' && t >= C.letter.until) letterApply(Q, 'silent', t);
     const last = C.letters.length ? C.letters[C.letters.length - 1].opened_at : null;
-    if (value < government.CHURCH.letter && (!C.letter || C.letter.status !== 'open') && (last === null || t - last >= CHURCH_EFFECTS.letter_gap)) {
+    // Z — 1.83: and the bishops issue no pastoral letter against us.
+    if (value < government.CHURCH.letter && !government.churchTruce(S) && (!C.letter || C.letter.status !== 'open') && (last === null || t - last >= CHURCH_EFFECTS.letter_gap)) {
       C.letter = {opened_at: t, from: t + 1, until: t + 2, status: 'open', answer: null};
       C.letters.push(C.letter);
     }
@@ -939,8 +941,12 @@
     const S = Q && Q.S;
     if (!S || !S.politics || !S.politics.church) return '';
     const C = S.politics.church;
-    if (C.notes_t !== Q.time - 1 || !C.notes.length) return '';
-    return C.notes.map(n => {
+    // Z — 1.83: the month after our truce with the Church broke, the page says so.
+    const line = government.churchLine(S);
+    const broken = line && line.broken_at === Q.time - 1 ? L('Our truce with the Church is broken: the pulpit and the bishops may turn against PPS again.',
+      'Nasz rozejm z Kościołem jest zerwany: ambona i biskupi mogą znów wystąpić przeciw PPS.') : '';
+    if (C.notes_t !== Q.time - 1 || !C.notes.length) return broken;
+    return (broken ? broken + ' ' : '') + C.notes.map(n => {
       if (n === 'pulpit') return L('Before the election the priests call from the pulpits not to vote for PPS, and the Polish peasants and petty bourgeoisie turn away from us.',
         'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, i polscy chłopi oraz drobnomieszczaństwo odwracają się od nas.');
       if (n === 'silent') return L('Before the election the pulpit is silent, and the Polish peasants and petty bourgeoisie vote for us a little more readily.',
@@ -954,6 +960,13 @@
     const S = Q && Q.S;
     if (!S || !S.actors) return '';
     const value = government.churchRelation(S);
+    // Z — 1.83: the truce of the card „Linia wobec Kościoła” and what breaks it.
+    if (government.churchTruce(S)) {
+      return L('We keep a truce with the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it.',
+        'Mamy rozejm z Kościołem: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.') +
+        (value >= government.CHURCH.friendly ? ' ' + L('Our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
+          'Nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.') : '');
+    }
     if (value < government.CHURCH.letter) return L('Before an election the priests call from the pulpits not to vote for PPS, and the bishops may issue a pastoral letter against us.',
       'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, a biskupi mogą wydać przeciw nam list pasterski.');
     if (value < government.CHURCH.hostile) return L('Before an election the priests call from the pulpits not to vote for PPS.',
@@ -961,6 +974,72 @@
     if (value >= government.CHURCH.friendly) return L('Before an election the pulpit is silent, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
       'Przed wyborami ambona milczy, nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.');
     return '';
+  }
+
+  // ---- Z — 1.83 (the user's decision of 12 XII 2026): the card „Linia wobec Kościoła” in the deck „Sprawy partii”, once in chapter I from
+  // January 1923. The truce and the secular banner are the decision of the month; keeping the line costs nothing and ends the card. The
+  // values and the state are in polish_government.js (CHURCH_LINE). P: a game idea, not a documented decision of PPS. -----------------------
+  const clCap = text => text.charAt(0).toUpperCase() + text.slice(1);
+  const clNum = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const CHURCH_LINE_OPTIONS = Object.freeze(['truce', 'secular', 'keep']);
+  function churchLineAvailable(Q) {
+    if (!ready(Q) || Q.S.chapter.status === 'ended' || rules.chapterNumber(Q.S) !== 1) return false;
+    return Q.time >= T(1923, 1) && !government.churchLine(Q.S);
+  }
+  function churchLineStatus(Q, option) {
+    if (CHURCH_LINE_OPTIONS.indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!churchLineAvailable(Q)) return no(L('The party has already chosen its line towards the Church.', 'Partia wybrała już swoją linię wobec Kościoła.'));
+    if (option !== 'keep' && (Q.month_actions || 0) >= 1) return no(L('The decision of this month is already used.', 'Decyzja tego miesiąca jest już wykorzystana.'));
+    return OK;
+  }
+  function churchLineView(Q) {
+    const V = government.CHURCH_LINE, rel = Math.round(government.churchRelation(Q.S));
+    Q.pl_cl_relation = rel;
+    for (const option of CHURCH_LINE_OPTIONS) Q['pl_cl_' + option + '_why'] = churchLineStatus(Q, option).reason;
+    Q.pl_cl_truce_line = L('Cost: 0 resources. PPS says that religion is a matter of each person’s conscience and that the party fights clericalism, not the faith; it sets aside the calls for the separation of the Church and the state and for the secular school, and our press stops attacking the Church. ',
+      'Koszt: 0 jednostek środków. PPS ogłasza, że religia jest sprawą sumienia każdego człowieka, a partia walczy z klerykalizmem, nie z wiarą; odkłada hasła rozdziału Kościoła od państwa i świeckiej szkoły, a nasza prasa przestaje atakować Kościół. ') +
+      clCap(government.churchWords(V.truce)) + L(', and the dissent of the Left of PPS rises (+' + V.truce_lewica + ').', ', a sprzeciw Lewicy PPS rośnie (+' + V.truce_lewica + ').') + ' ' +
+      L('While the truce lasts, the pulpit does not call to vote against PPS before elections and the bishops issue no pastoral letter against us; a bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it, and the relations with the Church then worsen (' + clNum(V.broken) + ').',
+        'Dopóki trwa rozejm, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw, a wtedy stosunki z Kościołem się pogorszą (' + clNum(V.broken) + ').');
+    Q.pl_cl_secular_line = L('Cost: 0 resources. The separation of the Church and the state and the secular school become the main calls of PPS. ',
+      'Koszt: 0 jednostek środków. Rozdział Kościoła od państwa i świecka szkoła stają się głównymi hasłami PPS. ') +
+      L('Workers and the intelligentsia trust us more (+' + V.secular_trust + ') and the dissent of the Left of PPS falls (' + clNum(V.secular_lewica) + '), but ',
+        'Robotnicy i inteligencja bardziej nam ufają (+' + V.secular_trust + '), a sprzeciw Lewicy PPS spada (' + clNum(V.secular_lewica) + '), ale ') +
+      government.churchWords(V.secular) + '.';
+    Q.pl_cl_keep_line = L('Cost: 0 resources. PPS keeps its present line, and nothing changes; the card does not come back.',
+      'Koszt: 0 jednostek środków. PPS zostaje przy dotychczasowej linii i nic się nie zmienia; karta nie wróci.');
+  }
+  function churchLineChoose(Q, option) {
+    const status = churchLineStatus(Q, option);
+    if (!status.available) throw new Error('churchLineChoose: ' + option + ': ' + status.reason);
+    const S = Q.S, V = government.CHURCH_LINE, t = Q.time, cause = 'church_line:' + option + ':t' + t;
+    if (option !== 'keep') rules.commitMainAction(Q, 'party.church_line', {option: option});
+    S.actors.church_line = {choice: option, t: t, broken_at: null, broken_by: null};
+    let text;
+    if (option === 'truce') {
+      Q.pl_church_truce = 1;
+      government.changeRelation(Q, 'church', V.truce, cause);
+      government.factionReaction(Q, 'lewica', {dissent: V.truce_lewica}, {id: cause + ':lewica', kind: 'church', reverse: null});
+      text = L('PPS announces that religion is a matter of each person’s conscience and that the party fights clericalism, not the faith. ',
+        'PPS ogłasza, że religia jest sprawą sumienia każdego człowieka, a partia walczy z klerykalizmem, nie z wiarą. ') +
+        clCap(government.churchWords(V.truce)) + L(', and the Left of PPS protests (+' + V.truce_lewica + ').', ', a Lewica PPS protestuje (+' + V.truce_lewica + ').') + ' ' +
+        L('While the truce lasts, the pulpit does not call to vote against us and the bishops issue no pastoral letter against PPS.',
+          'Dopóki trwa rozejm, ambona nie wzywa, by nie głosować na nas, a biskupi nie wydają przeciw PPS listów pasterskich.');
+    } else if (option === 'secular') {
+      government.changeRelation(Q, 'church', V.secular, cause);
+      government.factionReaction(Q, 'lewica', {dissent: V.secular_lewica}, {id: cause + ':lewica', kind: 'church', reverse: null});
+      const filter = electorate.hasCells(S) ? electorate.filterOfList(['workers', 'new_middle']) : null;
+      if (filter) { electorate.changeCells(S, filter, {trust_pps: V.secular_trust}); electorate.writeClassMirrors(Q); }
+      text = L('The separation of the Church and the state and the secular school become the main calls of PPS. Workers and the intelligentsia trust us more (+' +
+        V.secular_trust + ') and the Left of PPS is pleased (' + clNum(V.secular_lewica) + '), but ',
+        'Rozdział Kościoła od państwa i świecka szkoła stają się głównymi hasłami PPS. Robotnicy i inteligencja bardziej nam ufają (+' +
+        V.secular_trust + '), a Lewica PPS jest zadowolona (' + clNum(V.secular_lewica) + '), ale ') + government.churchWords(V.secular) + '.';
+    } else {
+      text = L('PPS keeps its present line towards the Church.', 'PPS zostaje przy dotychczasowej linii wobec Kościoła.');
+    }
+    S.history.reasons.push({t: t, kind: 'church_line', choice: option});
+    Q.pl_cl_result = text;
+    return text;
   }
 
   // The urgent card „List pasterski”: it costs no decision of the month; unanswered, it is read without our answer.
@@ -2101,6 +2180,10 @@
     settleChurch: settleChurch,
     churchNotices: churchNotices,
     churchEffectLine: churchEffectLine,
+    churchLineAvailable: churchLineAvailable,
+    churchLineStatus: churchLineStatus,
+    churchLineView: churchLineView,
+    churchLineChoose: churchLineChoose,
     letterAvailable: letterAvailable,
     campaignLetter: campaignLetter,
     letterStatus: letterStatus,
