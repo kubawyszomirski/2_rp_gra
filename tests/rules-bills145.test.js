@@ -28,10 +28,9 @@ test('Ustawa w rządzie 1.45 (U4): without the ministry PPS proposes the bill to
     PolishProjects.billWindows(Q, Q.time - 1);
     assert.equal(PolishProjects.billCardAvailable(Q, 'unemployment'), true);
     PolishProjects.billCardView(Q, 'unemployment');
-    assert.match(Q.pl_bill_intro, /PPS jest w rządzie, ale resort pracy nie jest nasz: proponujemy tę ustawę partnerom z rządu, a gdy wszyscy się zgodzą, wniesie ją rząd i kluby koalicji zagłosują za\.$/);
-    assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_title, Q.pl_bill_limited_show], ['Proponujemy ustawę partnerom', 'Proponujemy wersję okrojoną', 1]);
-    assert.match(Q.pl_bill_file_line, /^Koszt: 1 jednostka środków\. Pełna wersja: pełny zasiłek\. Dziś /);
-    assert.match(Q.pl_bill_limited_line, /^Koszt: 1 jednostka środków\. Wersja okrojona: ograniczony zasiłek\. Dziś /);
+    // Z — 1.78: no limited version; who files the bill stands in the option.
+    assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_show], ['Proponujemy ustawę partnerom', 0]);
+    assert.match(Q.pl_bill_file_line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Dziś ustawa /);
     Q.S.actors.relations.npr = 0;
     const refused = PolishProjects.billFileStatus(Q, 'unemployment', 'file');
     assert.deepEqual([refused.available, refused.reason], [false, 'Partnerzy się nie zgodzą: odmawia Narodowa Partia Robotnicza.']);
@@ -45,16 +44,20 @@ test('Ustawa w rządzie 1.45 (U4): with the partners’ consent the cabinet file
   for (const id of ['psl_wyzwolenie', 'npr']) Q.S.actors.relations[id] = 90;
   Q.S.economy.unemployment = 6;
   PolishProjects.billWindows(Q, Q.time - 1);
-  assert.deepEqual(PolishProjects.billRefusals(Q, 'unemployment', 1), []);
-  const text = PolishProjects.billFile(Q, 'unemployment', 'limited');
-  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed”; the Sejm votes on it next month\./);
+  // Z — 1.78: NPR will not agree to the full benefit, but it agrees to the compromise of the card proposed to the partners.
+  assert.deepEqual(PolishProjects.billRefusals(Q, 'unemployment', 0), ['npr']);
+  assert.deepEqual(PolishProjects.billRefusals(Q, 'unemployment', 1, 'c0'), []);
+  assert.equal(PolishProjects.billFileStatus(Q, 'unemployment', 'c0').available, true);
+  const text = PolishProjects.billFile(Q, 'unemployment', 'c0');
+  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed \(a benefit without the farm labourers and the small workshops\)”; the Sejm debates it next month\./);
   const pending = PolishProjects.initiativeState(Q.S).pending;
-  assert.deepEqual([pending.sponsor, pending.index, pending.offer], ['cabinet', 1, 'limited']);
+  assert.deepEqual([pending.sponsor, pending.index, pending.offer, pending.deal], ['cabinet', 1, 'both', 'c0']);
   Q.S.turn.pending = null; Q.month_actions = 0;
   Q.time += 1;
   const view = PolishProjects.initiativeVoteView(Q);
-  assert.match(view.line, /^The Sejm (passes|rejects) the bill of the cabinet/);
-  const votes = PolishProjects.initiativeCounts(Q, 'unemployment', 1, 'cabinet').club_votes;
+  assert.match(view.line, /^(Besides the clubs of the cabinet, .* for the bill|Only the clubs of the cabinet are for the bill)/);
+  assert.match(PolishProjects.initiativeResolve(Q, view.forced ? 'vote' : 'plain'), /^The Sejm (passes|rejects) the bill of the cabinet/);
+  const votes = PolishProjects.initiativeCounts(Q, 'unemployment', 1, 'cabinet', 'c0').club_votes;
   assert.deepEqual([votes.psl_wyzwolenie.vote, votes.npr.vote], ['yes', 'yes'], 'the coalition votes for the bill of its cabinet');
 });
 

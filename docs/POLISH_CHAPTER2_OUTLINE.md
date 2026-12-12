@@ -100,6 +100,7 @@ Związki, współpraca z komunistami i sojusze z mniejszościami procentują w k
   - po stronie rządu: to samo plus reformizm;
   - neutralność nic nie daje.
 - **Ustawy** mają swoje momenty (od 1.45). Część może się w rozdziale II w ogóle nie pojawić, a każda najwyżej dwa razy w grze. W rozdziale II dochodzą nowe momenty, na przykład bezrobocie w 1930. W ścieżce S rząd może przejąć projekt PPS dekretem, jak przy dekretach o inspekcji pracy i ubezpieczeniu pracowników umysłowych w 1927 **[F]**. PPS przypisuje sobie wtedy zasługę albo krytykuje omijanie Sejmu.
+  - **Z — 1.78 (decyzje z 12 XII 2026):** w rozdziale II karty ustaw działają tak samo jak w rozdziale I: sprawa z projektem, drogami poza Sejmem albo „Nie podejmujemy tej sprawy”, debata w następnym miesiącu z kompromisami i strona „Poza Sejmem” po głosowaniu. Karta „Przerwanie ciąży” (od I 1930) daje wniesienie własnego projektu zniesienia kary, obronę przepisu z projektu kodeksu u ministra sprawiedliwości i w prasie oraz poradnię świadomego macierzyństwa; pod rządami obozu wolną rękę daje klubom rządu nasza relacja z obozem Piłsudskiego (65; z partią obozu, a gdy jej nie ma, z Piłsudskim).
 - **Dług zwycięzcy:** gdy udział PPS w zamachu był rozstrzygający, gra już zapisuje warunki, które zwycięzca jest jej winien (`S.coup.concessions_to_pps`). W rozdziale II zwycięzca je spłaca albo łamie, w ścieżkach S i L.
 - **Rozłam z mechaniki.** Każda niezgoda z Piłsudskim mocno podnosi sprzeciw piłsudczyków:
   - opozycja wobec rządu;

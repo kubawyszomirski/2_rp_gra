@@ -1,14 +1,14 @@
 title: Old-Age Insurance of Workers
-subtitle: A bill for the Sejm.
+subtitle: A matter for PPS: in the Sejm or outside it.
 new-page: true
 is-card: true
 tags: parliament_affairs
 view-if: {! return !!Q.S && PolishProjects.billCardAvailable(Q, 'old_age') !}
 on-arrival: {!
-// Card parliament.bill.old_age (Z — 1.45, decision U1A of 28 XI 2026 and U2A, U4 of the sketch): the bill comes at its moment and lies
-// three months, once a chapter. Outside the cabinet PPS files it as a bill of its club; in a cabinet without the ministry it concerns
-// PPS proposes it to its partners (U4). Filing costs 1 resource and this month's action; the Sejm votes the next month on the urgent
-// card polish_initiative_vote (technical reference 7.2).
+// Card parliament.bill.old_age (Z — 1.45, decision U1A of 28 XI 2026; Z — 1.78, the bill cards of 12 XII 2026): the matter comes at its moment
+// and lies three months, once a chapter. PPS files the bill (1 resource and this month's action; the Sejm debates it the next month on the
+// urgent card polish_initiative_vote), takes one of the roads outside the Sejm (this month's action), or does not take the matter up (no
+// month's action; the gains of the card). In a cabinet without the ministry it concerns PPS proposes the bill to its partners (U4).
 PolishProjects.billCardView(Q, 'old_age');
 !}
 
@@ -17,7 +17,12 @@ PolishProjects.billCardView(Q, 'old_age');
 [+ pl_bill_intro +]
 
 - @file
-- @limited
+- @c0
+- @c1
+- @o0
+- @o1
+- @o2
+- @skip
 - @easy_discard
 
 @file
@@ -30,14 +35,68 @@ Q.pl_ini_result = PolishProjects.billFile(Q, 'old_age', 'file');
 !}
 go-to: result
 
-@limited
-title: [+ pl_bill_limited_title +]
-subtitle: [+ pl_bill_limited_line +]
-view-if: pl_bill_limited_show = 1
-choose-if: {! return PolishProjects.billFileStatus(Q, 'old_age', 'limited').available !}
-unavailable-subtitle: [+ pl_bill_limited_why +]
+# Z — 1.78: in a cabinet, a compromise of the card proposed to the partners.
+@c0
+title: [+ pl_bill_c0_title +]
+subtitle: [+ pl_bill_c0_line +]
+view-if: pl_bill_c0_show = 1
+choose-if: {! return PolishProjects.billFileStatus(Q, 'old_age', 'c0').available !}
+unavailable-subtitle: [+ pl_bill_c0_why +]
 on-arrival: {!
-Q.pl_ini_result = PolishProjects.billFile(Q, 'old_age', 'limited');
+Q.pl_ini_result = PolishProjects.billFile(Q, 'old_age', 'c0');
+!}
+go-to: result
+
+# Z — 1.78: in a cabinet, a compromise of the card proposed to the partners.
+@c1
+title: [+ pl_bill_c1_title +]
+subtitle: [+ pl_bill_c1_line +]
+view-if: pl_bill_c1_show = 1
+choose-if: {! return PolishProjects.billFileStatus(Q, 'old_age', 'c1').available !}
+unavailable-subtitle: [+ pl_bill_c1_why +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billFile(Q, 'old_age', 'c1');
+!}
+go-to: result
+
+@o0
+title: [+ pl_bill_o0_title +]
+subtitle: [+ pl_bill_o0_line +]
+view-if: pl_bill_o0_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, 'old_age', 'o0', 'card').available !}
+unavailable-subtitle: [+ pl_bill_o0_why +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billOutside(Q, 'old_age', 'o0', 'card');
+!}
+go-to: result
+
+@o1
+title: [+ pl_bill_o1_title +]
+subtitle: [+ pl_bill_o1_line +]
+view-if: pl_bill_o1_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, 'old_age', 'o1', 'card').available !}
+unavailable-subtitle: [+ pl_bill_o1_why +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billOutside(Q, 'old_age', 'o1', 'card');
+!}
+go-to: result
+
+@o2
+title: [+ pl_bill_o2_title +]
+subtitle: [+ pl_bill_o2_line +]
+view-if: pl_bill_o2_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, 'old_age', 'o2', 'card').available !}
+unavailable-subtitle: [+ pl_bill_o2_why +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billOutside(Q, 'old_age', 'o2', 'card');
+!}
+go-to: result
+
+@skip
+title: [+ pl_bill_skip_title +]
+subtitle: [+ pl_bill_skip_line +]
+on-arrival: {!
+Q.pl_ini_result = PolishProjects.billSkip(Q, 'old_age');
 !}
 go-to: result
 

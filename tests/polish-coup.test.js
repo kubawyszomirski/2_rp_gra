@@ -268,8 +268,9 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
   assert.deepEqual(Object.keys(PolishProjects.BILL_CARDS).sort(), PolishProjects.INITIATIVE_IDS.slice().sort(), 'twelve bills with a card of their own');
   // Z — 1.59: the bill on land reform has a third variant of the pair of radicalism and nationalism (without our ministry of agriculture).
   for (const card of Object.values(PolishProjects.BILL_CARDS)) {
-    assert.deepEqual(optionIds(engine, card).filter(id => id !== 'result'), card === 'polish_bill_land_reform' ? ['file', 'limited', 'german_estates', 'easy_discard'] :
-      ['file', 'limited', 'easy_discard'], card);
+    // Z — 1.78: the matter — the bill, the roads outside the Sejm, not taking it up; no limited version.
+    assert.deepEqual(optionIds(engine, card).filter(id => id !== 'result'), card === 'polish_bill_land_reform' ? ['file', 'german_estates', 'c0', 'c1', 'o0', 'o1', 'o2', 'skip', 'easy_discard'] :
+      ['file', 'c0', 'c1', 'o0', 'o1', 'o2', 'skip', 'easy_discard'], card);
   }
 });
 

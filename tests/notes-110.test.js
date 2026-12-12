@@ -115,9 +115,11 @@ test('Głosowanie 1.10 (decision 1A): the counts of a bill of the initiative add
     const pending = P.initiativeState(S).pending, key = 'initiative:' + pending.id + ':t' + pending.filed_at;
     S.rng.rolls[key + ':full'] = 0.01;
     Q.time = 14; Q.month_actions = 0;
+    // Z — 1.78: the counts stand in the result of the vote, after the debate.
     const view = P.initiativeVoteView(Q);
-    const m = view.line.match(/za (\d+) posłów, przeciw (\d+), wstrzymało się (\d+)\.(?: Część przeciwników \((\d+) posłów\))?/);
-    assert.ok(m, view.line);
+    const text = P.initiativeResolve(Q, view.forced ? 'vote' : 'plain');
+    const m = text.match(/za (\d+) posłów, przeciw (\d+), wstrzymało się (\d+)\.(?: Część przeciwników \((\d+) posłów\))?/);
+    assert.ok(m, text);
     const total = S.parliament.clubs.reduce((n, c) => n + c.seats, 0);
     assert.equal(Number(m[1]) + Number(m[2]) + Number(m[3]) + Number(m[4] || 0), total);
   } finally {

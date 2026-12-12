@@ -1,72 +1,145 @@
-title: The Vote on Our Bill
-subtitle: An urgent card: the Sejm votes on the bill of PPS.
+title: The Debate on Our Bill
+subtitle: An urgent card: the Sejm debates the bill of PPS.
 new-page: true
 is-card: true
 tags: parliament_affairs
 view-if: {! return !!Q.S && PolishProjects.initiativeVoteActive(Q) !}
 on-arrival: {!
-// The vote on a bill of the legislative initiative (Z — 0.81): the month after the filing; it costs no month. The full bill
-// passes, or only its limited variant would pass (then the limited variant or a withdrawal), or the Sejm rejects it.
-var view = PolishProjects.initiativeVoteView(Q);
-Q.pl_iv_name = view ? view.name : '';
-Q.pl_iv_line = view ? view.line : '';
-Q.pl_iv_outcome = view ? view.outcome : '';
-Q.pl_iv_limited = view ? view.limited_name : '';
-Q.pl_iv_withdraw = view ? view.withdraw : '';
+// The debate on a bill of the legislative initiative (Z — 0.81; Z — 1.78, the bill cards of 12 XII 2026): the month after the filing; it
+// costs no month. With a majority PPS puts the bill to the vote; without one it votes it unchanged, makes one of the compromises of the card
+// (1 resource each) or withdraws it. After the vote, passed or not, the page „Poza Sejmem” offers the roads outside the Sejm of the card
+// (this month's action) and „Nie robimy nic więcej” (decision 1A).
+PolishProjects.initiativeDebateView(Q);
 !}
 
-= The vote on our bill
+= The debate on our bill
 
 **[+ pl_iv_name +]**
 
 [+ pl_iv_line +]
 
-- @passed
-- @limited
+- @vote
+- @plain
+- @c0
+- @c1
 - @withdraw
-- @rejected
 
-@passed
-title: Continue
-view-if: pl_iv_outcome = "full"
+@vote
+title: [+ pl_iv_vote_title +]
+subtitle: [+ pl_iv_vote_line +]
+view-if: pl_iv_forced = 1
 on-arrival: {!
-Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'full');
+Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'vote');
 !}
 go-to: result
 
-@limited
-title: We accept the limited variant
-subtitle: Cost: 0 resources. [+ pl_iv_limited +]: the law takes effect at once.
-view-if: pl_iv_outcome = "choice"
+@plain
+title: [+ pl_iv_plain_title +]
+subtitle: [+ pl_iv_plain_line +]
+view-if: pl_iv_forced = 0
 on-arrival: {!
-Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'limited');
+Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'plain');
+!}
+go-to: result
+
+@c0
+title: [+ pl_iv_c0_title +]
+subtitle: [+ pl_iv_c0_line +]
+view-if: pl_iv_c0_show = 1
+choose-if: {! return PolishProjects.initiativeChoiceStatus(Q, 'c0').available !}
+unavailable-subtitle: [+ pl_iv_c0_why +]
+on-arrival: {!
+Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'c0');
+!}
+go-to: result
+
+@c1
+title: [+ pl_iv_c1_title +]
+subtitle: [+ pl_iv_c1_line +]
+view-if: pl_iv_c1_show = 1
+choose-if: {! return PolishProjects.initiativeChoiceStatus(Q, 'c1').available !}
+unavailable-subtitle: [+ pl_iv_c1_why +]
+on-arrival: {!
+Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'c1');
 !}
 go-to: result
 
 @withdraw
-title: We withdraw the bill
-subtitle: Cost: 0 resources. [+ pl_iv_withdraw +]
-view-if: pl_iv_outcome = "choice"
+title: [+ pl_iv_withdraw_title +]
+subtitle: [+ pl_iv_withdraw_line +]
+view-if: pl_iv_forced = 0
 on-arrival: {!
 Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'withdraw');
 !}
 go-to: result
 
-@rejected
-title: Continue
-view-if: pl_iv_outcome = "rejected"
-on-arrival: {!
-Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'rejected');
-!}
-go-to: result
-
 @result
 new-page: true
+on-arrival: {!
+PolishProjects.billAfterView(Q);
+!}
 
-= The vote on our bill
+= The debate on our bill
 
 **[+ pl_iv_name +]**
 
 [+ pl_iv_result +]
+
+[+ pl_iv_after +]
+
+- @o0
+- @o1
+- @o2
+- @nothing
+
+@o0
+title: [+ pl_iv_o0_title +]
+subtitle: [+ pl_iv_o0_line +]
+view-if: pl_iv_o0_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, Q.pl_iv_id, 'o0', 'after').available !}
+unavailable-subtitle: [+ pl_iv_o0_why +]
+on-arrival: {!
+Q.pl_iv_done = PolishProjects.billOutside(Q, Q.pl_iv_id, 'o0', 'after');
+!}
+go-to: done
+
+@o1
+title: [+ pl_iv_o1_title +]
+subtitle: [+ pl_iv_o1_line +]
+view-if: pl_iv_o1_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, Q.pl_iv_id, 'o1', 'after').available !}
+unavailable-subtitle: [+ pl_iv_o1_why +]
+on-arrival: {!
+Q.pl_iv_done = PolishProjects.billOutside(Q, Q.pl_iv_id, 'o1', 'after');
+!}
+go-to: done
+
+@o2
+title: [+ pl_iv_o2_title +]
+subtitle: [+ pl_iv_o2_line +]
+view-if: pl_iv_o2_show = 1
+choose-if: {! return PolishProjects.billOutsideStatus(Q, Q.pl_iv_id, 'o2', 'after').available !}
+unavailable-subtitle: [+ pl_iv_o2_why +]
+on-arrival: {!
+Q.pl_iv_done = PolishProjects.billOutside(Q, Q.pl_iv_id, 'o2', 'after');
+!}
+go-to: done
+
+@nothing
+title: We do nothing more
+subtitle: Cost: 0 resources.
+on-arrival: {!
+Q.pl_iv_done = PolishProjects.billNothing(Q);
+!}
+go-to: done
+
+@done
+new-page: true
+
+= The debate on our bill
+
+**[+ pl_iv_name +]**
+
+[+ pl_iv_done +]
 
 - @root: Continue.

@@ -153,27 +153,33 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     assert.equal(PolishRules.cardDeadline(Q, 'polish_bill_unemployment'), Q.time + 2, 'the badge of the hand: three months');
     const t = Q.time;
     dendry.playCard(engine, 'polish_bill_unemployment');
-    assert.match(content(engine), /Ochrona bezrobotnych.*Zasiłek dla bezrobotnych z budżetu państwa.*Klub PPS wnosi projekt, a Sejm zagłosuje nad nim w przyszłym miesiącu\./);
-    assert.deepEqual(ids(engine), ['polish_bill_unemployment.file', 'easy_discard'], 'outside the cabinet one bill of our club');
-    assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy projekt');
+    // Z — 1.78: the matter — the bill, the roads outside the Sejm and not taking it up.
+    assert.match(content(engine), /Ochrona bezrobotnych.*Bezrobocie rośnie, a ludzie bez pracy nie mają stałego prawa do zasiłku\./);
+    assert.deepEqual(ids(engine), ['polish_bill_unemployment.file', 'polish_bill_unemployment.o0', 'polish_bill_unemployment.o1', 'polish_bill_unemployment.skip', 'easy_discard']);
+    assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy projekt do Sejmu');
+    assert.match(plain(choice(engine, 'polish_bill_unemployment.skip').subtitle), /^Koszt: 0 jednostek środków\. Rząd nie musi szukać pieniędzy na zasiłki\./);
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
-    assert.match(line, /^Koszt: 1 jednostka środków\. Dziś (pełna wersja )?(niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
+    assert.match(line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* Dziś ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
     assert.ok(Math.abs(Q.S.party_orgs.cash - (cash - 1)) < 1e-9, 'filing costs 1 unit of resources');
-    assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”; Sejm zagłosuje nad nim w przyszłym miesiącu/);
+    assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”; Sejm zajmie się nim w przyszłym miesiącu/);
     choose(engine, 'root');
     assert.equal(Q.time, t + 1, 'taking a law up costs one month');
     settle();
     dendry.playCard(engine, 'polish_initiative_vote');
     const outcome = Q.pl_iv_outcome;
-    assert.ok(['full', 'choice', 'rejected'].includes(outcome));
-    assert.match(content(engine), /Głosowanie nad naszym projektem.*Ochrona bezrobotnych/);
-    choose(engine, 'polish_initiative_vote.' + (outcome === 'full' ? 'passed' : outcome === 'choice' ? 'limited' : 'rejected'));
+    assert.ok(['full', 'rejected'].includes(outcome));
+    assert.match(content(engine), /Debata nad naszym projektem.*Ochrona bezrobotnych/);
+    choose(engine, 'polish_initiative_vote.' + (Q.pl_iv_forced ? 'vote' : 'plain'));
+    // Z — 1.78: after the vote the page „Poza Sejmem” — the roads of the card and „Nie robimy nic więcej”.
+    assert.ok(ids(engine).includes('polish_initiative_vote.nothing'));
+    assert.equal(plain(choice(engine, 'polish_initiative_vote.nothing').title), 'Nie robimy nic więcej');
+    choose(engine, 'polish_initiative_vote.nothing');
     choose(engine, 'root');
     assert.equal(Q.time, t + 1, 'the vote costs no month');
-    if (outcome !== 'rejected') assert.ok(PolishProjects.operatingProtection(Q.S), 'the protection works');
+    if (Q.S.parliament.laws.at(-1).status === 'enacted') assert.ok(PolishProjects.operatingProtection(Q.S), 'the protection works');
     assert.ok(!Q.S.parliament.laws.some(l => l.status === 'in_procedure'), 'no Senate stage');
     assert.ok(!parliament().includes('polish_bill_unemployment'), 'once a chapter');
   } finally {

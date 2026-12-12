@@ -843,6 +843,19 @@
     return agreement;
   }
 
+  // Z — 1.78 (the bill cards of 12 XII 2026; P): the government gives way to the pressure of our unions (a memorandum or a general strike
+  // against high prices): wages in the branch rise as under a collective agreement, for its two months.
+  function pressureAgreement(Q, branch, signedBy) {
+    const S = Q.S, t = Q.time, union = S.unions && S.unions[branch];
+    if (!union) return null;
+    const agreement = {id: 'coll-' + branch + '-t' + t + '-' + signedBy, kind: 'collective', employer: 'employers:' + branch, union: branch,
+      covered: 'the workers of the branch', covered_share: 1, conditions: ['wages'], wage_pp: WAGE_AGREEMENT_PP * WAGE_SCOPE[branch],
+      signed_at: t, starts_at: t, expires_at: t + WAGE_AGREEMENT_MONTHS, term_until: t + WAGE_AGREEMENT_MONTHS, status: 'active', signed_by: signedBy};
+    union.agreements.push(agreement);
+    S.history.reasons.push({t: t, kind: 'collective_agreement', branch: branch, agreement_id: agreement.id, by: signedBy});
+    return agreement;
+  }
+
   // The legal basis of a derogation is the law on working time in force: the inspection of card 8.1 (P).
   function workingTimeLaw(S) {
     return Object.keys(S.projects).sort().map(id => S.projects[id])
@@ -2429,6 +2442,7 @@
     plantsLine: plantsLine,
     collectiveStatus: collectiveStatus,
     signCollective: signCollective,
+    pressureAgreement: pressureAgreement,
     collectiveTarget: collectiveTarget,
     derogationStatus: derogationStatus,
     grantDerogation: grantDerogation,

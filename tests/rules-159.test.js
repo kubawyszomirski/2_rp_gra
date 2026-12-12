@@ -170,12 +170,13 @@ test('1.59 (1A): pary bierne przy ustawach — polska większość i ludowcy za 
   assert.equal(bonus('npr'), 0);
   assert.equal(PolishProjects.billPairsLine(S), '');
   adopt(Q, 'nationalism', 'parliamentarism');
-  assert.deepEqual(['psl_piast', 'npr', 'pschd', 'jewish_rep', 'other_minorities_rep'].map(c => bonus(c)), [10, 10, 10, -10, -10]);
+  // Z — 1.78: parliamentarism alone adds 6 to every club's view of our bills.
+  assert.deepEqual(['psl_piast', 'npr', 'pschd', 'jewish_rep', 'other_minorities_rep'].map(c => bonus(c)), [16, 16, 16, -4, -4]);
   assert.match(PolishProjects.billPairsLine(S), /nationalism and parliamentarism/);
   const P = fresh();
   adopt(P, 'parliamentarism', 'worker_peasant');
-  assert.deepEqual(['psl_piast', 'psl_wyzwolenie', 'npr'].map(c => PolishProjects.pairStanceBonus(P.S, c, bill)), [10, 10, 0]);
-  assert.equal(PolishProjects.pairStanceBonus(P.S, 'psl_piast', land), 20, 'the land reform most of all');
+  assert.deepEqual(['psl_piast', 'psl_wyzwolenie', 'npr'].map(c => PolishProjects.pairStanceBonus(P.S, c, bill)), [16, 16, 6]);
+  assert.equal(PolishProjects.pairStanceBonus(P.S, 'psl_piast', land), 26, 'the land reform most of all');
 });
 
 // Z — 1.59 (the user's answer of 4 XII 2026): „Majątki niemieckie” — A with our ministry of agriculture (the card „Reforma rolna”),
@@ -213,8 +214,9 @@ test('1.59: majątki niemieckie — przy naszym Rolnictwie opcja resortu, bez ni
     S.rng.rolls['initiative:land_reform:t' + pending.filed_at + ':limited'] = 0;
     freeMonth(Q);
     Q.time += 1;
-    assert.equal(PolishProjects.initiativeVoteView(Q).outcome, 'full');
-    PolishProjects.initiativeResolve(Q, 'full');
+    const view = PolishProjects.initiativeVoteView(Q);
+    assert.deepEqual(view.deals, [], 'no compromise on the bill of a pair');
+    PolishProjects.initiativeResolve(Q, view.forced ? 'vote' : 'plain');
     assert.deepEqual(PolishProjects.projectsOf(S, 'land_program').map(p => p.variant), ['german_estates']);
     assert.equal(S.actors.relations.psl_piast, piast + 4);
     assert.equal(S.actors.relations.zln, zln - 5 + 4, 'the filing (−5) and the law (+4)');

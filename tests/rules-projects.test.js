@@ -115,11 +115,13 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   const open = (R, id) => proj.billCardAvailable(R, id);
   const windows = R => proj.billWindows(R, R.time - 1);
   const at = (R, y, m) => { R.time = rules.timeOf(y, m); R.year = y; R.month = m; freeAction(R); };
-  const fix = (R, full, limited) => {
+  const fix = (R, full, deal) => {
     const p = proj.initiativeState(R.S).pending, base = 'initiative:' + p.id + ':t' + p.filed_at;
     R.S.rng.rolls[base + ':full'] = full;
-    if (limited !== undefined) R.S.rng.rolls[base + ':limited'] = limited;
+    if (deal !== undefined) for (const k of ['c0', 'c1']) R.S.rng.rolls[base + ':' + k] = deal;
   };
+  // Z — 1.78: the debate — with a majority the bill is put to the vote, without one it is voted unchanged.
+  const vote = R => proj.initiativeResolve(R, proj.initiativeVoteView(R).forced ? 'vote' : 'plain');
   Q.S.economy.unemployment = 6;
   Q.sejm_first_election_completed = 0;
   windows(Q);
@@ -141,10 +143,18 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   assert.equal(open(Q, 'unemployment'), false, 'the card leaves with the filing');
   assert.equal(proj.initiativeVoteActive(Q), false, 'the vote only next month');
   month(Q);
-  assert.equal(proj.initiativeVoteView(Q).outcome, 'choice', 'the full benefit has no majority, the limited one has');
-  assert.throws(() => proj.initiativeResolve(Q, 'full'));
-  assert.match(proj.initiativeResolve(Q, 'limited'), /Its full version can come in a later chapter\./);
+  // Z — 1.78: the full benefit has no majority; the compromise with PSL Piast (1 resource) wins it.
+  const debate = proj.initiativeVoteView(Q);
+  assert.deepEqual([debate.majority, debate.forced, debate.deals.map(d => d.key)], [false, false, ['c0', 'c1']]);
+  assert.throws(() => proj.initiativeResolve(Q, 'vote'), /not open/);
+  assert.match(proj.initiativeResolve(Q, 'c0'), /Its full version can come in a later chapter\./);
   assert.equal(Q.month_actions, 0, 'the vote costs no month');
+  assert.equal(Q.S.party_orgs.cash, 3, 'the compromise costs 1 unit');
+  assert.deepEqual(proj.initiativeState(Q.S).after, { id: 'unemployment', t: Q.time, passed: true }, 'the page „Poza Sejmem” follows the vote');
+  assert.equal(proj.billOutsideStatus(Q, 'unemployment', 'o0', 'after').available, true);
+  proj.billNothing(Q);
+  assert.equal(proj.initiativeState(Q.S).after, null);
+  assert.deepEqual(proj.lawCardRecord(Q.S, 'unemployment').history.filter(h => h.kind === 'compromise').map(h => h.key), ['c0'], 'the record keeps the choice');
   const protection = proj.operatingProtection(Q.S);
   assert.deepEqual([protection.variant, protection.price_B, protection.sponsor, protection.responsibility.pps], ['limited', 1, 'pps', 0.40]);
   Q.S.economy.unemployment = 6;
@@ -167,7 +177,7 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   fix(Q, 0.99, 0.99);
   month(Q);
   assert.equal(proj.initiativeVoteView(Q).outcome, 'rejected');
-  assert.match(proj.initiativeResolve(Q, 'rejected'), /The bill is rejected\. This bill does not come back in this chapter\./);
+  assert.match(vote(Q), /^The Sejm rejects our bill: .* This bill does not come back in this chapter\./);
   // With parliamentarism and reformism a rejected bill comes back once, three months later.
   const R = world({ seats: OPENING, time: rules.timeOf(1925, 10), senate: true });
   R.sejm_first_election_completed = 1;
@@ -177,14 +187,14 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   proj.billFile(R, 'tenants', 'file');
   fix(R, 0.99, 0.99);
   month(R);
-  assert.match(proj.initiativeResolve(R, 'rejected'), /its card comes back once, in three months\./);
+  assert.match(vote(R), /its card comes back once, in three months\./);
   assert.equal(proj.lawCardRecord(R.S, 'tenants').return_at, R.time + 3);
   for (let i = 0; i < 3; i++) month(R);
   assert.equal(open(R, 'tenants'), true, 'back after three months');
   proj.billFile(R, 'tenants', 'file');
   fix(R, 0.99, 0.99);
   month(R);
-  assert.match(proj.initiativeResolve(R, 'rejected'), /does not come back in this chapter/, 'only once');
+  assert.match(vote(R), /does not come back in this chapter/, 'only once');
   // Without a unit of resources no bill can be filed.
   at(Q, 1925, 10);
   windows(Q);
@@ -275,11 +285,10 @@ test('Los głosowania 0.81: a majority can fail and a minority can pass; the cou
   Q.S.rng.rolls[key('full')] = 0.97;
   Q.S.rng.rolls[key('limited')] = 0.99;
   month(Q);
+  // Z — 1.78: the debate shows the majority; the result of the vote follows the roll.
   const view = proj.initiativeVoteView(Q);
-  assert.equal(view.outcome, 'rejected');
-  assert.match(view.line, /89\) did not come to the vote/, 'the supporters who stayed away');
-  assert.equal(proj.initiativeVoteView(Q).outcome, 'rejected', 'the recorded roll does not change');
-  proj.initiativeResolve(Q, 'rejected');
+  assert.deepEqual([view.majority, view.forced], [true, true]);
+  assert.match(proj.initiativeResolve(Q, 'vote'), /89\) did not come to the vote/, 'the supporters who stayed away');
   const ballot = Q.S.ballots.at(-1);
   assert.deepEqual([ballot.result, ballot.yes < ballot.no], ['failed', true], 'the recorded counts match the result');
   assert.equal(proj.projectsOf(Q.S, 'labor_inspection').length, 0);
@@ -289,9 +298,8 @@ test('Los głosowania 0.81: a majority can fail and a minority can pass; the cou
   Q.S.rng.rolls[key('full')] = 0.01;
   month(Q);
   const pass = proj.initiativeVoteView(Q);
-  assert.equal(pass.outcome, 'full');
-  assert.match(pass.line, /Some of its opponents \(51\) did not come to the vote/);
-  proj.initiativeResolve(Q, 'full');
+  assert.equal(pass.majority, false);
+  assert.match(proj.initiativeResolve(Q, 'plain'), /Some of its opponents \(51\) did not come to the vote/);
   assert.equal(Q.S.ballots.at(-1).result, 'passed');
   assert.equal(proj.initiativeState(Q.S).records.progressive_tax.level, 'full');
 });

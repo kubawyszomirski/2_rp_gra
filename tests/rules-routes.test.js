@@ -35,11 +35,14 @@ test('Drogi do reform 1.39 (Z — 1.45): the card of a bill says who files it �
     Q.sejm_first_election_completed = 1;
     Q.time = PolishRules.timeOf(1925, 10);
     PolishProjects.billWindows(Q, Q.time - 1);
+    // Z — 1.78: who files the bill stands in the option that files it.
+    const file = () => (engine.getCurrentChoices() || []).find(c => c.id === 'polish_bill_tenants.file');
     engine.goToScene('polish_bill_tenants');
-    assert.match(page(engine), /Klub PPS wnosi projekt, a Sejm zagłosuje nad nim w przyszłym miesiącu\./);
+    assert.equal(plain(file().title), 'Wnosimy projekt do Sejmu');
     Object.assign(Q.S.cabinet, { partner_ids: ['psl_wyzwolenie', 'pps'], party: 'psl_wyzwolenie', pps_mode: 'member', status: 'active' });
     engine.goToScene('polish_bill_tenants');
-    assert.match(page(engine), /PPS jest w rządzie: proponujemy tę ustawę partnerom z rządu, a gdy wszyscy się zgodzą, wniesie ją rząd i kluby koalicji zagłosują za\./);
+    assert.equal(plain(file().title), 'Proponujemy ustawę partnerom');
+    assert.match(plain(file().subtitle), /Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\./);
   } finally {
     PolishRules.setLanguage('en');
   }

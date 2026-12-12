@@ -202,7 +202,8 @@ const PASSIVE_EVENTS = {
   polish_gov_right_protests: ['concede'],
   // Z — 1.46: the cuts of spring 1926 while PPS sits in a cabinet — a passive PPS puts its name to them.
   polish_gov_budget_cuts: ['stay'],
-  polish_initiative_vote: ['passed', 'rejected', 'withdraw'],
+  // Z — 1.78: the debate on our bill — a passive PPS votes it as it is and does nothing more outside the Sejm.
+  polish_initiative_vote: ['vote', 'plain', 'nothing'],
   // Z — 0.82: the motions PPS supports in the constitutional debate, in its order (none by default); the vote card has one answer.
   constitution_debate: [],
   polish_constitution_vote: ['resolve'],
@@ -231,7 +232,8 @@ const ACTIVE_EVENTS = Object.assign({}, PASSIVE_EVENTS, {
   polish_gov_right_protests: ['concede'],
   // Z — 1.46: an active PPS fights the cuts while it has the resources, then puts its name to them.
   polish_gov_budget_cuts: ['fight', 'stay'],
-  polish_initiative_vote: ['passed', 'limited', 'rejected'],
+  // Z — 1.78: an active PPS makes the first compromise of the card when its bill has no majority.
+  polish_initiative_vote: ['vote', 'c0', 'plain', 'nothing'],
   polish_union_agenda: ['threaten', 'small'],
   coup_stance: 'defend_legal', coup_commit: 'both', coup_f9: 'accept',
 });
