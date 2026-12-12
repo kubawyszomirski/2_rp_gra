@@ -1,0 +1,23 @@
+{
+  "source": "scenes/polish_followup_levy.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Levy Comes In Only in Part": "title: Danina wpływa tylko w części",
+    "subtitle: A matter that returns: the one-off levy brings less than planned.": "subtitle: Sprawa, która wraca: jednorazowa danina przynosi mniej, niż zakładano.",
+    "= The Levy Comes In Only in Part": "= Danina wpływa tylko w części",
+    "[+ pl_fu_intro +]": "[+ pl_fu_intro +]",
+    "title: [+ pl_fu_a_title +]": "title: [+ pl_fu_a_title +]",
+    "subtitle: [+ pl_fu_a_line +]": "subtitle: [+ pl_fu_a_line +]",
+    "unavailable-subtitle: [+ pl_fu_a_why +]": "unavailable-subtitle: [+ pl_fu_a_why +]",
+    "title: [+ pl_fu_b_title +]": "title: [+ pl_fu_b_title +]",
+    "subtitle: [+ pl_fu_b_line +]": "subtitle: [+ pl_fu_b_line +]",
+    "unavailable-subtitle: [+ pl_fu_b_why +]": "unavailable-subtitle: [+ pl_fu_b_why +]",
+    "title: [+ pl_fu_c_title +]": "title: [+ pl_fu_c_title +]",
+    "subtitle: [+ pl_fu_c_line +]": "subtitle: [+ pl_fu_c_line +]",
+    "unavailable-subtitle: [+ pl_fu_c_why +]": "unavailable-subtitle: [+ pl_fu_c_why +]",
+    "title: Not now": "title: Nie teraz",
+    "subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.": "subtitle: Karta zostaje na chwilę w ręce; jeśli nie odpowiemy, sprawa potoczy się bez nas.",
+    "[+ pl_fu_result +]": "[+ pl_fu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,54 @@
+title: The Cement and Brick Cartel
+subtitle: A matter that returns: the producers raise the prices of the public works.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'cartel') !}
+on-arrival: {!
+// Card of Z — 1.80 (the follow-ups of the matters, the user’s decisions of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80). Follow-up 3: half a year after the works with orders for industry (public_works c1). A game idea: the cement cartel existed from December 1926; state orders of 1924–27 are TBD — historical research required.
+// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer.
+PolishProjects.followupView(Q, 'cartel');
+!}
+
+= The Cement and Brick Cartel
+
+[+ pl_fu_intro +]
+
+- @a
+- @b
+- @later
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'cartel', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'cartel', 'a');
+!}
+go-to: result
+
+@b
+title: [+ pl_fu_b_title +]
+subtitle: [+ pl_fu_b_line +]
+view-if: pl_fu_b_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'cartel', 'b').available !}
+unavailable-subtitle: [+ pl_fu_b_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'cartel', 'b');
+!}
+go-to: result
+
+@later
+title: Not now
+subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.
+go-to: root
+
+@result
+new-page: true
+
+= The Cement and Brick Cartel
+
+[+ pl_fu_result +]
+
+- @root: Continue.

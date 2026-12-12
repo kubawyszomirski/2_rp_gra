@@ -1,0 +1,36 @@
+title: The Communists: PPS Is Silent
+subtitle: A matter that returns: the communist press attacks our silence.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'passivity') !}
+on-arrival: {!
+// Card of Z — 1.80 (the follow-ups of the matters, the user’s decisions of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80). Follow-up 7: the third matter not taken up in one chapter. The KPP called PPS „socjalugodowcy” (1924); an attack for silence in the Sejm is a game simplification. Only an acknowledgement (the user’s note).
+// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer.
+PolishProjects.followupView(Q, 'passivity');
+!}
+
+= The Communists: PPS Is Silent
+
+[+ pl_fu_intro +]
+
+- @a
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'passivity', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'passivity', 'a');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Communists: PPS Is Silent
+
+[+ pl_fu_result +]
+
+- @root: Continue.

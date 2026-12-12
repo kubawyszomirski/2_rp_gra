@@ -1,0 +1,66 @@
+title: The Farm Labourers and the Benefit
+subtitle: A matter that returns: a motion in the Sejm on the benefit for the farm labourers.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'farm_labourers') !}
+on-arrival: {!
+// Card of Z — 1.80 (the follow-ups of the matters, the user’s decisions of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80). Follow-up 1: a year after the benefit without the farm labourers (the compromise with PSL Piast, unemployment c0). NPR moved such a motion in 1925 (druk 1843); a demand of the farm labourers’ union itself is TBD — historical research required.
+// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer.
+PolishProjects.followupView(Q, 'farm_labourers');
+!}
+
+= The Farm Labourers and the Benefit
+
+[+ pl_fu_intro +]
+
+- @a
+- @b
+- @c
+- @later
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'farm_labourers', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'farm_labourers', 'a');
+!}
+go-to: result
+
+@b
+title: [+ pl_fu_b_title +]
+subtitle: [+ pl_fu_b_line +]
+view-if: pl_fu_b_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'farm_labourers', 'b').available !}
+unavailable-subtitle: [+ pl_fu_b_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'farm_labourers', 'b');
+!}
+go-to: result
+
+@c
+title: [+ pl_fu_c_title +]
+subtitle: [+ pl_fu_c_line +]
+view-if: pl_fu_c_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'farm_labourers', 'c').available !}
+unavailable-subtitle: [+ pl_fu_c_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'farm_labourers', 'c');
+!}
+go-to: result
+
+@later
+title: Not now
+subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.
+go-to: root
+
+@result
+new-page: true
+
+= The Farm Labourers and the Benefit
+
+[+ pl_fu_result +]
+
+- @root: Continue.

@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_followup_passivity.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Communists: PPS Is Silent": "title: Komuniści: PPS milczy",
+    "subtitle: A matter that returns: the communist press attacks our silence.": "subtitle: Sprawa, która wraca: prasa komunistyczna atakuje nasze milczenie.",
+    "= The Communists: PPS Is Silent": "= Komuniści: PPS milczy",
+    "[+ pl_fu_intro +]": "[+ pl_fu_intro +]",
+    "title: [+ pl_fu_a_title +]": "title: [+ pl_fu_a_title +]",
+    "subtitle: [+ pl_fu_a_line +]": "subtitle: [+ pl_fu_a_line +]",
+    "unavailable-subtitle: [+ pl_fu_a_why +]": "unavailable-subtitle: [+ pl_fu_a_why +]",
+    "[+ pl_fu_result +]": "[+ pl_fu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

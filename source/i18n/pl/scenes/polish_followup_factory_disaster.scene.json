@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_followup_factory_disaster.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Disaster in a Factory": "title: Katastrofa w fabryce",
+    "subtitle: A matter that returns: workers die where we warned of the conditions.": "subtitle: Sprawa, która wraca: giną robotnicy tam, gdzie ostrzegaliśmy przed warunkami pracy.",
+    "= A Disaster in a Factory": "= Katastrofa w fabryce",
+    "[+ pl_fu_intro +]": "[+ pl_fu_intro +]",
+    "title: [+ pl_fu_a_title +]": "title: [+ pl_fu_a_title +]",
+    "subtitle: [+ pl_fu_a_line +]": "subtitle: [+ pl_fu_a_line +]",
+    "unavailable-subtitle: [+ pl_fu_a_why +]": "unavailable-subtitle: [+ pl_fu_a_why +]",
+    "title: [+ pl_fu_b_title +]": "title: [+ pl_fu_b_title +]",
+    "subtitle: [+ pl_fu_b_line +]": "subtitle: [+ pl_fu_b_line +]",
+    "unavailable-subtitle: [+ pl_fu_b_why +]": "unavailable-subtitle: [+ pl_fu_b_why +]",
+    "title: Not now": "title: Nie teraz",
+    "subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.": "subtitle: Karta zostaje na chwilę w ręce; jeśli nie odpowiemy, sprawa potoczy się bez nas.",
+    "[+ pl_fu_result +]": "[+ pl_fu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

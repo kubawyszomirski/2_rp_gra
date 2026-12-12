@@ -1749,6 +1749,13 @@
       enactLaw(Q, bill, bill.submitted_at, bill.variant);
       return bill;
     }
+    // Z — 1.80 (follow-up 18): the government gives way to our threat, and the cabinet's clubs and PPS pass the law without a rolled vote.
+    if (spec.agreed) {
+      bill.agreed = true;
+      bill.senate = 'not_required';
+      enactLaw(Q, bill, bill.submitted_at, bill.variant);
+      return bill;
+    }
     // Z — 1.44 (decision D2A of 28 XI 2026): the amendment of the government of June 1926 passes with what it took, without a vote.
     if (spec.cabinet_amendment) {
       bill.cabinet_amendment = true;
@@ -2796,6 +2803,8 @@
       economy.settleGovernmentClimate(Q, t);
       economy.settleDisappointment(Q, t, ppsOverdueWeight(Q, t + 1), ppsResponsibility(S));
       updateObligations(Q, t);
+      // Z — 1.80: the follow-ups of the matters (their cards, and the return of the card of the benefit, D3).
+      followScan(Q, t);
       // Z — 1.45 (U1A): the cards of the bills that come next month, and the ones whose three months end.
       billWindows(Q, t);
       return reading;
@@ -3607,6 +3616,8 @@
       r.window_until = null;
       r.return_at = null;
     }
+    // Z — 1.80: a follow-up card left at the end of chapter I lapses without its effects.
+    if (next.followups) for (const f of next.followups.list) if (f.status === 'open') f.status = 'void';
     return next;
   }
   function initiativeState(S) {
@@ -3968,10 +3979,10 @@
   // The names of the parties in the instrumental case, for "relations with … improve".
   const WITH_PL = Object.freeze({psl_wyzwolenie: 'PSL „Wyzwolenie”', psl_piast: 'PSL „Piast”', npr: 'Narodową Partią Robotniczą', pschd: 'chadecją',
     zln: 'endecją', other_minorities_rep: 'posłami innych mniejszości', jewish_rep: 'posłami żydowskimi', pilsudski: 'Piłsudskim', bbwr: 'BBWR',
-    church: 'Kościołem'});
+    church: 'Kościołem', kpp: 'komunistami'});
   const WITH_EN = Object.freeze({psl_wyzwolenie: 'PSL Wyzwolenie', psl_piast: 'PSL Piast', npr: 'the National Workers’ Party', pschd: 'the Christian Democrats',
     zln: 'the National Democrats', other_minorities_rep: 'the deputies of the other minorities', jewish_rep: 'the Jewish deputies', pilsudski: 'Piłsudski', bbwr: 'BBWR',
-    church: 'the Church'});
+    church: 'the Church', kpp: 'the communists'});
   const FACTION_OF_PL = Object.freeze({lewica: 'Lewicy PPS', centrum: 'Centrum PPS', pilsudczycy: 'piłsudczyków w PPS'});
   const FACTION_OF_EN = Object.freeze({lewica: 'the Left of PPS', centrum: 'the Centre of PPS', pilsudczycy: 'the Piłsudczycy in PPS'});
   const filingPlus = e => (e.type === 'relation' && e.value > 0) || (e.type === 'faction' && e.dissent < 0) || (e.type === 'trust' && e.value > 0);
@@ -4543,8 +4554,11 @@
   const BE = Object.freeze({
     rel: (a, v) => ({t: 'rel', a: a, v: v}), gov: v => ({t: 'gov', v: v}), fac: (f, v) => ({t: 'fac', f: f, v: v}), biz: v => ({t: 'biz', v: v}),
     trust: (l, v) => ({t: 'trust', l: l, v: v}), right: v => ({t: 'right', v: v}), viol: v => ({t: 'viol', v: v}), cred: v => ({t: 'cred', v: v}),
+    fights: v => ({t: 'viol', v: v, w: 'fights'}),
     unions: (o, b) => Object.assign({t: 'unions', b: b || null}, o), seed: (p, v) => ({t: 'seed', p: p, v: v}), militia: () => ({t: 'militia'}),
-    wages: () => ({t: 'wages'})});
+    wages: () => ({t: 'wages'}),
+    // Z — 1.80 (the follow-ups): the budget pool, dearer prices for some months, the communists among the workers and the unrest in the army.
+    budget: v => ({t: 'budget', v: v}), price: (v, m) => ({t: 'price', v: v, m: m}), kpp: v => ({t: 'kpp', v: v}), pressure: v => ({t: 'pressure', v: v})});
   const BILL_PATHS = Object.freeze({
     unemployment: {
       card: ['Unemployment is rising, and people out of work have no lasting right to a benefit. We can demand a benefit for everyone who has lost work: in a factory, in a small workshop and on a farm.',
@@ -4890,6 +4904,15 @@
       } else if (e.t === 'seed') rules.seedProfile(Q, e.p, e.v, cause);
       else if (e.t === 'militia') billMilitia(S);
       else if (e.t === 'wages') { if (unions) for (const b of BILL_UNION_BRANCHES) unions.pressureAgreement(Q, b, 'union_pressure'); }
+      else if (e.t === 'budget') economy.changePool(S, e.v, t, id, 'A follow-up of a matter', 'Następstwo sprawy');
+      else if (e.t === 'price') economy.addShock(S.economy, {id: id + ':price', channel: 'price', value: e.v, starts_at: t + 1, ends_at: t + 1 + e.m});
+      else if (e.t === 'pressure') { if (pol && S.coup) pol.applyImpulse(Q, id, e.v, 'followup'); }
+      else if (e.t === 'kpp' && electorate.hasCells(S)) {
+        for (const cell of S.society.cells.filter(c => c.class_id === 'workers')) {
+          if (e.v > 0) electorate.transfer(cell, 'pps', 'kpp', e.v); else electorate.transfer(cell, 'kpp', 'pps', -e.v);
+        }
+        cells = true;
+      }
     });
     if (cells) electorate.writeClassMirrors(Q);
   }
@@ -4932,20 +4955,28 @@
         parts.push(e.v > 0 ? L('the trust of ' + en + ' in PPS grows' + tail, 'zaufanie ' + pl + ' do PPS rośnie' + tail) :
           L('the trust of ' + en + ' in PPS falls' + tail, 'zaufanie ' + pl + ' do PPS spada' + tail));
       } else if (e.t === 'right') parts.push(L('the right is stirred', 'prawica się burzy'));
-      else if (e.t === 'viol') parts.push(L('there are clashes with the police in the streets', 'na ulicach dochodzi do starć z policją'));
+      else if (e.t === 'viol') parts.push(e.w === 'fights' ? L('there are fights in the streets', 'na ulicach dochodzi do bójek') :
+        L('there are clashes with the police in the streets', 'na ulicach dochodzi do starć z policją'));
       else if (e.t === 'cred') parts.push(e.v < 0 ? L('the credibility of PPS falls (' + n(e.v) + ')', 'wiarygodność PPS spada (' + n(e.v) + ')') :
         L('the credibility of PPS grows (' + n(e.v) + ')', 'wiarygodność PPS rośnie (' + n(e.v) + ')'));
       else if (e.t === 'unions') {
         const farm = e.b && e.b.length === 1 && e.b[0] === 'farm_labour';
-        if (e.reach) parts.push(farm ? L('the farm labourers’ union gains members (' + n(e.reach) + ')', 'związek robotników rolnych zyskuje członków (' + n(e.reach) + ')') :
+        if (e.reach > 0) parts.push(farm ? L('the farm labourers’ union gains members (' + n(e.reach) + ')', 'związek robotników rolnych zyskuje członków (' + n(e.reach) + ')') :
           L('our unions gain members (' + n(e.reach) + ')', 'nasze związki zyskują członków (' + n(e.reach) + ')'));
+        else if (e.reach < 0) parts.push(farm ? L('the farm labourers’ union loses members (' + n(e.reach) + ')', 'związek robotników rolnych traci członków (' + n(e.reach) + ')') :
+          L('our unions lose members (' + n(e.reach) + ')', 'nasze związki tracą członków (' + n(e.reach) + ')'));
         if (e.trust) parts.push(farm ? (e.trust > 0 ? L('the farm labourers trust their union more (' + n(e.trust) + ')', 'robotnicy rolni bardziej ufają swojemu związkowi (' + n(e.trust) + ')') :
           L('the farm labourers trust their union less (' + n(e.trust) + ')', 'robotnicy rolni mniej ufają swojemu związkowi (' + n(e.trust) + ')')) :
           (e.trust > 0 ? L('the workers trust our unions more (' + n(e.trust) + ')', 'robotnicy bardziej ufają naszym związkom (' + n(e.trust) + ')') :
             L('the workers trust our unions less (' + n(e.trust) + ')', 'robotnicy mniej ufają naszym związkom (' + n(e.trust) + ')')));
         if (e.readiness) parts.push(farm ? L('the readiness of the farm labourers to strike grows (' + n(e.readiness) + ')', 'gotowość robotników rolnych do strajku rośnie (' + n(e.readiness) + ')') :
           L('the readiness of our unions to strike grows (' + n(e.readiness) + ')', 'gotowość naszych związków do strajku rośnie (' + n(e.readiness) + ')'));
-      }
+      } else if (e.t === 'budget') parts.push(e.v > 0 ? L('the state budget gains (' + n(e.v) + ')', 'budżet państwa zyskuje (' + n(e.v) + ')') :
+        L('the state budget loses (' + n(e.v) + ')', 'budżet państwa traci (' + n(e.v) + ')'));
+      else if (e.t === 'price') parts.push(L('prices rise for ' + e.m + ' months', 'ceny rosną przez ' + e.m + ' miesiące'));
+      else if (e.t === 'kpp') parts.push(e.v > 0 ? L('the communists gain among the workers', 'komuniści zyskują wśród robotników') :
+        L('the communists lose among the workers', 'komuniści tracą wśród robotników'));
+      else if (e.t === 'pressure') parts.push(e.v > 0 ? L('the army grows restless', 'wojsko się burzy') : L('the army calms down', 'wojsko się uspokaja'));
     }
     if (!parts.length) return '';
     const text = parts.length > 1 ? parts.slice(0, -1).join(', ') + L(', and ', ', a ') + parts[parts.length - 1] : parts[0];
@@ -6887,6 +6918,388 @@
     return lines.join(' ');
   }
 
+  // ---- Z — 1.80: the follow-ups of the matters (the user's decisions D1–D4 and notes of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80) ------
+  // A road of a bill card, or a law it passed, brings an urgent card some months later. A card lies two months („Nie teraz”) and, unanswered,
+  // takes its weakest answer; it costs no decision of the month. The state lives in the initiatives of the chapter and passes to chapter II.
+  // Every number here is P (a gameplay simplification); the historical anchors and the TBD of each card are in PL-CARDS-1.80.
+  const FOLLOW = Object.freeze({
+    wait: 1,                                  // the card lies in the months t + 1 and t + 2
+    farm_after: 12, farm_reach: 10,           // a year after the compromise with Piast; D3: the card returns at +10 of the farm labourers' union
+    levy_after: 12, cartel_after: 6, inspector_after: 3, inspector_until: 12, disaster_after: 8,
+    second_gap: 6, second_reach: 5,           // our labour bill rejected at least six months ago, and our unions grew by 5 since
+    stewards_first: 6, stewards_every: 24,    // the elections of shop stewards every two years (the user's note)
+    passivity_skips: 3,                       // the third matter not taken up in one chapter
+    militia_cost: 0.5, threat_cost: 1, brickworks_cost: 1,
+    inspector_chance: 0.35, rally_brawl: 0.5});
+  const FOLLOW_CARDS = Object.freeze({farm_labourers: 'polish_followup_farm_labourers', levy: 'polish_followup_levy',
+    cartel: 'polish_followup_cartel', inspector: 'polish_followup_inspector', lwow_rally: 'polish_followup_lwow_rally',
+    passivity: 'polish_followup_passivity', factory_disaster: 'polish_followup_factory_disaster',
+    second_chance: 'polish_followup_second_chance', stewards: 'polish_followup_stewards'});
+  const FOLLOW_DECKS = Object.freeze({farm_labourers: 'main.parliament', levy: 'main.govt', cartel: 'main.govt', inspector: 'main.parliament',
+    lwow_rally: 'main.party', passivity: 'main.party', factory_disaster: 'main.govt', second_chance: 'main.party', stewards: 'main.party'});
+  const FOLLOW_LABOUR_BILLS = Object.freeze(['unemployment', 'labor_inspection', 'old_age']);
+  const FOLLOW_KEYS = Object.freeze(['a', 'b', 'c']);
+
+  function followState(S) {
+    const st = initiativeState(S);
+    if (!st.followups) st.followups = {seq: 0, list: [], done: {}, seen: {}, last: {}};
+    return st.followups;
+  }
+  const followOpen = (S, kind) => followState(S).list.filter(f => f.kind === kind && f.status === 'open')[0] || null;
+  function followCurrent(Q, kind) {
+    const S = Q.S;
+    if (!S || !S.chapter || S.chapter.status === 'ended' || !S.chapter.initiatives || !FOLLOW_CARDS[kind]) return null;
+    const f = followOpen(S, kind);
+    return f && Q.time >= f.from && Q.time <= f.until ? f : null;
+  }
+  const followAvailable = (Q, kind) => !!followCurrent(Q, kind);
+  function followOpenCard(S, kind, t, data) {
+    const F = followState(S);
+    F.seq += 1;
+    const f = {id: kind + '-' + F.seq + '-t' + t, kind: kind, opened_at: t, from: t + 1, until: t + 1 + FOLLOW.wait, status: 'open',
+      answer: null, answered_at: null, data: data || {}};
+    F.list.push(f);
+    S.history.reasons.push({t: t, kind: 'followup_opened', followup: kind, id: f.id});
+    return f;
+  }
+  const historyOf = (S, id) => lawCardRecord(S, id).history;
+  const enactedWith = (S, id, key) => historyOf(S, id).filter(h => h.kind === 'enacted' && h.deal === key)[0] || null;
+  const inCabinetAsMember = S => cabinetSits(S) && S.cabinet.partner_ids.indexOf('pps') >= 0;
+  const lawInForce = (S, id) => ['full', 'limited'].indexOf(INITIATIVE_BY_ID[id].level(S)) >= 0;
+  function chapterStart(S) {
+    if (rules.chapterNumber(S) < 2) return 0;
+    const two = S.chapter_two || {};
+    return typeof two.started_at === 'number' ? two.started_at : (two.entered_at || 0);
+  }
+  // The matters not taken up in this chapter (follow-up 7).
+  const skippedInChapter = S => Object.keys(initiativeState(S).records || {})
+    .reduce((n, id) => n + historyOf(S, id).filter(h => h.kind === 'skipped' && h.t >= chapterStart(S)).length, 0);
+
+  // Follow-up 17: the cabinet needs our votes, is not a cabinet of the camp, and Labour is not ours.
+  function labourTakeoverPossible(S) {
+    return cabinetSits(S) && !S.cabinet.sanacja && !government.majorityWithoutPPS(S) && S.cabinet.portfolios.labor !== 'pps';
+  }
+  // PPS enters the cabinet with Labour only (D2 A): the minister of labour is dismissed and his party takes it ill.
+  function takeLabour(Q) {
+    const S = Q.S, c = S.cabinet, before = c.portfolios.labor;
+    if (c.partner_ids.indexOf('pps') < 0) c.partner_ids.push('pps');
+    c.supporter_ids = c.supporter_ids.filter(id => id !== 'pps');
+    c.pps_mode = 'member';
+    c.portfolios.labor = 'pps';
+    const fc = government.forecast(Q, government.cabinetAsOffer(S), c.partner_ids.concat(c.supporter_ids));
+    c.support_seats = fc.yes;
+    c.majority = fc.majority;
+    S.history.reasons.push({t: Q.time, kind: 'followup_labour_taken', cabinet_id: c.id, from: before || null});
+    government.writeGovernmentMirrors(Q);
+    return before && before !== 'expert' && before !== 'pps' && typeof S.actors.relations[before] === 'number' ? before : null;
+  }
+
+  // Follow-up 18: the government gives way and the Sejm passes the smaller version of our law (P: the cabinet and its clubs vote with us).
+  function passConceded(Q, id) {
+    const S = Q.S, law = INITIATIVE_BY_ID[id], v = law.variants[1] || law.variants[0], record = lawCardRecord(S, id);
+    const bill = submitLaw(Q, {kind: 'initiative', title: law.name[0] + ' (' + v.name[0] + ')', sponsor: 'cabinet', pps_vote: 'yes', programme: v.programme,
+      flags: (v.flags || []).slice(), variant: v.key, initiative: {id: law.id, raise: false, deal: null}, agreed: true});
+    record.history.push({t: Q.time, kind: 'enacted', variant: v.key, law_id: bill.id, deal: null, via: 'strike_threat'});
+    record.level = record.level === 'full' ? 'full' : variantLevel(law, v.key);
+    const effect = lastInitiativeText;
+    lastInitiativeText = '';
+    return L('The government gives way, and the Sejm passes the law in a smaller version: ' + v.name[0] + '. ', 'Rząd ustępuje, a Sejm uchwala ustawę w mniejszej wersji: ' +
+      v.name[1] + '. ') + effect;
+  }
+
+  // ---- The cards: their description, their options and what each answer does. ----------------------------------------------------------
+  // An option: {key, title, line, cost, effects, why(Q, f) → a reason it cannot be chosen, run(Q, f) → {effects, text}}.
+  function followSpec(Q, f) {
+    const S = Q.S, kind = f.kind;
+    if (kind === 'farm_labourers') return {
+      intro: L('The benefit for the unemployed is paid without the farm labourers, as we agreed with PSL Piast. Now a motion in the Sejm demands that it cover them too, and the farm labourers’ union waits for our word.',
+        'Zasiłek dla bezrobotnych jest wypłacany bez robotników rolnych, tak jak umówiliśmy się z PSL „Piast”. Teraz w Sejmie pada wniosek, by objąć nim także ich, a związek robotników rolnych czeka na nasze słowo.'),
+      fallback: 'c', options: [
+        {key: 'a', title: ['We support the motion', 'Popieramy wniosek'], cost: 0,
+          line: ['The motion falls, because the majority keeps to the compromise with Piast. The card „Protection of the Unemployed” comes back with the full bill once the farm labourers’ union is clearly stronger.',
+            'Wniosek upadnie, bo większość trzyma się kompromisu z „Piastem”. Karta „Ochrona bezrobotnych” wróci z pełną ustawą, gdy związek robotników rolnych wyraźnie urośnie.'],
+          effects: [BE.rel('psl_piast', -5), BE.unions({trust: 3}, ['farm_labour'])],
+          result: ['We support the motion, but it falls, because the majority keeps to the compromise with Piast. When the farm labourers’ union is clearly stronger, the card „Protection of the Unemployed” comes back with the full bill.',
+            'Popieramy wniosek, ale upada, bo większość trzyma się kompromisu z „Piastem”. Gdy związek robotników rolnych wyraźnie urośnie, wróci karta „Ochrona bezrobotnych” z pełną ustawą.'],
+          run: () => { f.data.await_return = true; return {}; }},
+        {key: 'b', title: ['The farm labourers’ union takes the matter up itself', 'Związek robotników rolnych sam podejmuje sprawę'], cost: 0,
+          line: ['The union demands that the landowners pay their labourers in the dead season.', 'Związek żąda od ziemian zapłaty dla robotników w martwym sezonie.'],
+          effects: [BE.unions({readiness: 10, trust: 2}, ['farm_labour']), BE.rel('psl_piast', -2)]},
+        {key: 'c', title: ['We stay silent', 'Milczymy'], cost: 0,
+          line: ['The farm labourers feel left to themselves.', 'Robotnicy rolni poczują się zostawieni sami sobie.'],
+          effects: [BE.rel('psl_piast', 2), BE.unions({trust: -3}, ['farm_labour'])]}]};
+    if (kind === 'levy') return {
+      intro: L('The one-off levy on wealth brings the treasury much less than planned: the owners delay their payments, and the offices collect them slowly. The government is looking for the missing money.',
+        'Jednorazowa danina od majątku przynosi skarbowi znacznie mniej, niż zakładano: właściciele zwlekają z wpłatami, a urzędy ściągają je powoli. Rząd szuka brakujących pieniędzy.'),
+      fallback: 'c', options: [
+        {key: 'a', title: ['We demand that the levy be collected', 'Żądamy ściągnięcia daniny'], cost: 0,
+          line: ['The tax offices press the owners, and the treasury recovers part of the arrears.', 'Urzędy skarbowe przyciskają właścicieli, a skarb odzyskuje część zaległości.'],
+          effects: [BE.budget(1), BE.biz(5), BE.gov(-3)]},
+        {key: 'b', title: ['We accept the match monopoly in exchange for a foreign loan', 'Godzimy się na monopol zapałczany w zamian za pożyczkę zagraniczną'], cost: 0,
+          line: ['A Swedish concern gets the monopoly of matches and lends the state money.', 'Szwedzki koncern dostaje monopol na zapałki i pożycza państwu pieniądze.'],
+          effects: [BE.budget(2), BE.price(1, 3), BE.trust(['workers', 'rural'], -1), BE.fac('lewica', 5), BE.biz(-3)]},
+        {key: 'c', title: ['We let it go', 'Odpuszczamy'], cost: 0,
+          line: ['The budget stays short of that money.', 'Budżetowi dalej będzie brakować tych pieniędzy.'],
+          effects: [BE.gov(2), BE.biz(-2)]}]};
+    if (kind === 'cartel') return {
+      intro: L('The public works bring large orders, and the producers of cement and bricks have agreed on common, higher prices. Every road and every school now costs the treasury more.',
+        'Roboty publiczne przyniosły duże zamówienia, a producenci cementu i cegły umówili się na wspólne, wyższe ceny. Każda droga i każda szkoła kosztują teraz skarb więcej.'),
+      fallback: 'a', options: [
+        {key: 'a', title: ['We pay the higher prices', 'Płacimy wyższe ceny'], cost: 0,
+          line: ['The works go on without a dispute with the producers.', 'Roboty idą dalej bez sporu z producentami.'],
+          effects: [BE.budget(-1), BE.biz(-2)]},
+        {key: 'b', title: ['Towns with our councillors open their own brickworks', 'Miasta z naszymi radnymi otwierają własne cegielnie'], cost: FOLLOW.brickworks_cost,
+          line: ['The municipal brickworks sell bricks to the works at cost and employ the unemployed.', 'Miejskie cegielnie sprzedają cegłę na roboty po kosztach i zatrudniają bezrobotnych.'],
+          effects: [BE.trust(['workers'], 2), BE.trust(['unemployed'], 1), BE.biz(4), BE.seed('etatism', 1)]}]};
+    if (kind === 'inspector') {
+      const sec = securityModule();
+      const elected = () => { if (sec) sec.sejmInspector(Q); f.data.elected = 'pilsudski'; };
+      return {
+        intro: L('Under the new law the Sejm elects the general inspector of the army for seven years. The followers of Piłsudski put him forward, and the right puts forward a general of its own.',
+          'Zgodnie z nową ustawą Sejm wybiera generalnego inspektora sił zbrojnych na siedem lat. Zwolennicy Piłsudskiego zgłaszają jego kandydaturę, a prawica swojego generała.'),
+        fallback: 'c', options: [
+          {key: 'a', title: ['We vote for Piłsudski', 'Głosujemy za Piłsudskim'], cost: 0,
+            line: ['With our votes Piłsudski wins and has what he wanted, so the army stops preparing a coup.', 'Z naszymi głosami Piłsudski wygrywa i ma to, czego chciał, więc wojsko przestaje szykować zamach.'],
+            result: ['The Sejm elects Piłsudski with our votes, and the army stops preparing a coup.', 'Sejm wybiera Piłsudskiego naszymi głosami, a wojsko przestaje szykować zamach.'],
+            effects: [BE.rel('pilsudski', 10), BE.fac('pilsudczycy', -8), BE.fac('centrum', 5), BE.rel('zln', -5), BE.right(8), BE.pressure(-25)],
+            run: () => { elected(); return {}; }},
+          {key: 'b', title: ['We vote for the general of the right', 'Głosujemy za generałem prawicy'], cost: 0,
+            line: ['With our votes the general of the right wins, and Piłsudski takes it as an affront.', 'Z naszymi głosami wygrywa generał prawicy, a Piłsudski uzna to za zniewagę.'],
+            result: ['The Sejm elects the general of the right with our votes.', 'Sejm wybiera generała prawicy naszymi głosami.'],
+            effects: [BE.rel('pilsudski', -15), BE.fac('pilsudczycy', 8), BE.rel('zln', 5), BE.pressure(10)],
+            run: () => { f.data.elected = 'right'; return {}; }},
+          {key: 'c', title: ['We abstain', 'Wstrzymujemy się'], cost: 0,
+            line: ['The other clubs decide, and the general of the right will probably win.', 'Zdecydują inne kluby, a wygra raczej generał prawicy.'],
+            effects: [],
+            run: () => {
+              if (rules.roll(S, 'followup:' + f.id + ':abstain') < FOLLOW.inspector_chance) {
+                elected();
+                return {text: L('The Sejm elects Piłsudski without our votes, and the army stops preparing a coup.', 'Sejm wybiera Piłsudskiego bez naszych głosów, a wojsko przestaje szykować zamach.'),
+                  effects: [BE.rel('pilsudski', 3), BE.right(5), BE.pressure(-25)]};
+              }
+              f.data.elected = 'right';
+              return {text: L('The Sejm elects the general of the right.', 'Sejm wybiera generała prawicy.'), effects: [BE.rel('pilsudski', -5), BE.pressure(5)]};
+            }}]};
+    }
+    if (kind === 'lwow_rally') return {
+      intro: L('Our Lwów organisation calls a rally with the Ukrainian students for the Ukrainian university we demanded in the Sejm. Nationalist students announce that they will break it up.',
+        'Nasza organizacja lwowska zwołuje razem ze studentami ukraińskimi wiec za uniwersytetem ukraińskim, którego zażądaliśmy w Sejmie. Studenci endeccy zapowiadają, że go rozbiją.'),
+      fallback: 'c', options: [
+        {key: 'a', title: ['The Milicja protects the rally', 'Milicja chroni wiec'], cost: FOLLOW.militia_cost,
+          line: ['Our squads keep the attackers away, and the Ukrainians see that PPS keeps its word.', 'Nasze oddziały odpędzą napastników, a Ukraińcy zobaczą, że PPS dotrzymuje słowa.'],
+          result: ['The Milicja guards the rally and drives the attackers away.', 'Milicja chroni wiec i odpędza napastników.'],
+          effects: [BE.rel('other_minorities_rep', 5), BE.trust(['other_minorities'], 2), BE.fights(2), BE.right(3)],
+          why: () => (!S.militia || S.militia.banned ? L('Needs a Milicja that is not banned.', 'Wymaga Milicji, która nie jest zakazana.') : '')},
+        {key: 'b', title: ['The rally goes ahead without protection', 'Wiec odbywa się bez ochrony'], cost: 0,
+          line: ['It may pass calmly or end in a brawl; the outcome is uncertain.', 'Może przejść spokojnie albo skończyć się bójką; wynik jest niepewny.'],
+          effects: [],
+          run: () => (rules.roll(S, 'followup:' + f.id + ':brawl') < FOLLOW.rally_brawl ?
+            {text: L('The attackers break the rally up, and several people are beaten.', 'Napastnicy rozbijają wiec, kilka osób zostaje pobitych.'),
+              effects: [BE.rel('other_minorities_rep', 1), BE.fights(3), BE.right(2)]} :
+            {text: L('The rally passes calmly.', 'Wiec przechodzi spokojnie.'), effects: [BE.rel('other_minorities_rep', 3)]})},
+        {key: 'c', title: ['We call the rally off', 'Odwołujemy wiec'], cost: 0,
+          line: ['There is no brawl, but the Ukrainians see that we back down.', 'Bójki nie będzie, ale Ukraińcy zobaczą, że się wycofujemy.'],
+          effects: [BE.rel('other_minorities_rep', -4), BE.trust(['other_minorities'], -2), BE.rel('zln', 2)]}]};
+    if (kind === 'passivity') return {
+      intro: L('In this chapter we have not taken up three matters that came to us. The communist press writes that the „social-compromisers” of PPS are silent in the Sejm, and the Left of PPS asks the leadership the same.',
+        'W tym rozdziale nie podjęliśmy już trzech spraw, z którymi do nas przyszli ludzie. Prasa komunistyczna pisze, że „socjalugodowcy” z PPS milczą w Sejmie, a Lewica PPS pyta kierownictwo o to samo.'),
+      fallback: 'a', options: [
+        {key: 'a', title: ['We take note', 'Przyjmujemy do wiadomości'], cost: 0,
+          line: null,
+          effects: [BE.kpp(0.5), BE.fac('lewica', 5)]}]};
+    if (kind === 'factory_disaster') {
+      const options = [
+        {key: 'a', title: ['We take note', 'Przyjmujemy to do wiadomości'], cost: 0,
+          line: ['We do not attack the government over the disaster.', 'Nie atakujemy rządu za katastrofę.'],
+          effects: [BE.gov(2), BE.trust(['workers'], -2)]}];
+      // D2 A and the user's note: the second option only when the cabinet has no majority without us.
+      if (labourTakeoverPossible(S)) options.push(
+        {key: 'b', title: ['We demand the dismissal of the minister of labour and take the ministry ourselves', 'Żądamy dymisji ministra pracy i sami obejmujemy resort'], cost: 0,
+          line: ['The government needs our votes, so it gives way: a minister of PPS takes over Labour and Social Welfare, with its cards.',
+            'Rząd potrzebuje naszych głosów, więc ustąpi: minister z PPS obejmie resort Pracy i Opieki Społecznej razem z jego kartami.'],
+          effects: [BE.trust(['workers'], 3), BE.gov(-3), BE.fac('lewica', 4), BE.biz(3)],
+          result: ['The government gives way: the minister of labour goes, and a minister of PPS takes over Labour and Social Welfare.',
+            'Rząd ustępuje: minister pracy odchodzi, a resort Pracy i Opieki Społecznej obejmuje minister z PPS.'],
+          why: () => (labourTakeoverPossible(S) ? '' : L('The government has a majority without us now.', 'Rząd ma teraz większość bez nas.')),
+          run: () => { const loser = takeLabour(Q); return {effects: loser ? [BE.rel(loser, -5)] : []}; }});
+      return {
+        intro: L('A disaster in a factory kills workers. Our interpellations warned of such conditions, but the labour inspection has no power to stop them, and the workers ask what PPS will do now.',
+          'W katastrofie w fabryce giną robotnicy. Nasze interpelacje ostrzegały przed takimi warunkami, ale inspekcja pracy nie ma siły ich ukrócić, a robotnicy pytają, co teraz zrobi PPS.'),
+        fallback: 'a', options: options};
+    }
+    if (kind === 'second_chance') {
+      const law = INITIATIVE_BY_ID[f.data.law], v = law.variants[1] || law.variants[0], needed = cabinetSits(S) && !government.majorityWithoutPPS(S);
+      const chance = needed ? 1 : (securityModule() ? securityModule().organisationsChance(S) : 0.3);
+      return {
+        intro: L('The Sejm rejected our bill „' + law.name[0] + '”, but since then our unions in industry and on the railways have grown. The union centre demands that we fight for the law again, with a strike if need be.',
+          'Sejm odrzucił nasz projekt „' + law.name[1] + '”, ale od tego czasu nasze związki w przemyśle i na kolei urosły. Centrala związkowa żąda, byśmy znów walczyli o tę ustawę, w razie potrzeby strajkiem.'),
+        fallback: 'b', options: [
+          {key: 'a', title: ['We threaten a general strike', 'Grozimy strajkiem powszechnym'], cost: FOLLOW.threat_cost,
+            line: needed ? ['The government needs our votes, so it will give way and pass a smaller version of the law: ' + v.name[0] + '.',
+              'Rząd potrzebuje naszych głosów, więc ustąpi i uchwali mniejszą wersję ustawy: ' + v.name[1] + '.'] :
+              ['The government has a majority without us: it gives way only if it fears our organisations, and otherwise the unions strike and the right is stirred.',
+                'Rząd ma większość bez nas: ustąpi tylko wtedy, gdy przestraszy się naszych organizacji, a inaczej związki zastrajkują, a prawica się wzburzy.'],
+            effects: [],
+            why: () => (cabinetSits(S) ? '' : L('There is no government today that could give way.', 'Nie ma dziś rządu, który mógłby ustąpić.')),
+            run: () => {
+              if (needed || rules.roll(S, 'followup:' + f.id + ':threat') < chance) {
+                return {text: passConceded(Q, law.id), effects: [BE.unions({trust: 3}), BE.biz(3)]};
+              }
+              return {text: L('The government does not give way, and the unions hold a one-day general strike.', 'Rząd nie ustępuje, a związki przeprowadzają jednodniowy strajk powszechny.'),
+                effects: [BE.right(5), BE.viol(2), BE.biz(5), BE.cred(-3)]};
+            }},
+          {key: 'b', title: ['We restrain the unions', 'Powstrzymujemy związki'], cost: 0,
+            line: ['We calm the union centre and do not threaten the government.', 'Uspokajamy centralę związkową i nie grozimy rządowi.'],
+            effects: [BE.unions({trust: -3}), BE.fac('lewica', 4), BE.biz(-5), BE.gov(5)]}]};
+    }
+    // The user's note of 12 XII 2026: no campaign of our own on the card; two decisions.
+    if (kind === 'stewards') {
+      return {
+        intro: L('The workers of the large factories elect their shop stewards. Our unions stand against the communists and the National Workers’ Party, and the stewards will speak for the workers in the next disputes.',
+          'Robotnicy wielkich zakładów wybierają mężów zaufania. Nasze związki stają przeciw komunistom i NPR, a wybrani będą mówić w imieniu robotników w następnych sporach.'),
+        fallback: 'b', options: [
+          {key: 'a', title: ['We keep the communists off the union lists', 'Wykluczamy komunistów z list związkowych'], cost: 0,
+            line: ['Our lists win for certain, but some workers leave the unions.', 'Nasze listy wygrają na pewno, ale część robotników odejdzie ze związków.'],
+            effects: [BE.unions({reach: -2}), BE.rel('kpp', -10), BE.fac('lewica', 4)]},
+          {key: 'b', title: ['We share the seats in proportion with the communists and NPR', 'Dzielimy mandaty proporcjonalnie z komunistami i NPR'], cost: 0,
+            line: ['The elections pass calmly.', 'Wybory przejdą spokojnie.'],
+            effects: [BE.unions({trust: 2}), BE.rel('npr', 3), BE.rel('kpp', 3), BE.fac('centrum', 3)]}]};
+    }
+    throw new Error('followSpec: unknown follow-up ' + kind);
+  }
+  const followOption = (Q, f, key) => followSpec(Q, f).options.filter(o => o.key === key)[0] || null;
+
+  function followStatus(Q, kind, key) {
+    const f = followCurrent(Q, kind);
+    if (!f) return no(L('There is no such matter now.', 'Nie ma teraz takiej sprawy.'));
+    const opt = followOption(Q, f, key);
+    if (!opt) return no('');
+    const why = opt.why ? opt.why() : '';
+    if (why) return no(why);
+    if (opt.cost && Q.S.party_orgs.cash + 1e-9 < opt.cost) return no(L('Needs ' + rules.units(opt.cost) + '.', 'Wymaga ' + rules.units(opt.cost, 'resources', 'gen') + '.'));
+    return OK;
+  }
+  function followView(Q, kind) {
+    const f = followCurrent(Q, kind);
+    if (!f) return;
+    const spec = followSpec(Q, f);
+    Q.pl_fu_intro = spec.intro;
+    for (const key of FOLLOW_KEYS) {
+      const opt = spec.options.filter(o => o.key === key)[0];
+      Q['pl_fu_' + key + '_show'] = opt ? 1 : 0;
+      Q['pl_fu_' + key + '_title'] = opt ? T2(opt.title) : '';
+      Q['pl_fu_' + key + '_line'] = opt ? (costLine(opt.cost) + (opt.line ? T2(opt.line) + ' ' : '') + billEffectsText(Q.S, opt.effects)).trim() : '';
+      Q['pl_fu_' + key + '_why'] = opt ? followStatus(Q, kind, key).reason || '' : '';
+    }
+    // A card with one answer has no „Nie teraz” (the user's note: only an acknowledgement).
+    Q.pl_fu_later_show = spec.options.length > 1 ? 1 : 0;
+  }
+  function followApply(Q, f, key, t, unanswered) {
+    const S = Q.S, opt = followOption(Q, f, key);
+    if (!unanswered && opt.cost) S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - opt.cost, 6));
+    const out = opt.run ? opt.run() || {} : {};
+    const list = opt.effects.concat(out.effects || []);
+    billApply(Q, list, 'followup:' + f.id + ':' + key);
+    f.status = unanswered ? 'lapsed' : 'answered';
+    f.answer = key;
+    f.answered_at = t;
+    S.history.reasons.push({t: t, kind: 'followup_answered', followup: f.kind, id: f.id, answer: key, unanswered: !!unanswered});
+    return ((unanswered ? '' : (opt.result ? T2(opt.result) : T2(opt.title) + '.') + ' ') + (out.text ? out.text + ' ' : '') + billEffectsText(S, list)).trim();
+  }
+  function followChoose(Q, kind, key) {
+    const status = followStatus(Q, kind, key);
+    if (!status.available) throw new Error('followChoose: ' + kind + '.' + key + ': ' + status.reason);
+    return followApply(Q, followCurrent(Q, kind), key, Q.time, false);
+  }
+
+  // ---- The monthly scan (from the settlement of month t, before the windows of the bill cards). --------------------------------------
+  function followScan(Q, t) {
+    const S = Q.S, now = t + 1;
+    if (!S.chapter || S.chapter.status === 'ended' || !S.unions) return;
+    const F = followState(S);
+    // The cards whose two months end take their weakest answer.
+    for (const f of F.list.filter(x => x.status === 'open' && t >= x.until)) followApply(Q, f, followSpec(Q, f).fallback, t, true);
+    const once = (key, fn) => { if (!F.done[key] && fn()) F.done[key] = t; };
+    const free = kind => !followOpen(S, kind);
+    const unionReach = b => (S.unions[b] ? S.unions[b].reach : 0);
+
+    // 1. The farm labourers outside the benefit: a year after the compromise with Piast; D3: the card of the benefit returns only when the
+    // farm labourers' union is clearly stronger than at the compromise.
+    const farm = enactedWith(S, 'unemployment', 'c0');
+    if (farm && F.seen.farm === undefined) F.seen.farm = unionReach('farm_labour');
+    if (farm) once('farm_labourers', () => now >= farm.t + FOLLOW.farm_after && free('farm_labourers') && followOpenCard(S, 'farm_labourers', t, {base: F.seen.farm}));
+    for (const f of F.list.filter(x => x.kind === 'farm_labourers' && x.data.await_return && !x.data.returned_at)) {
+      const record = lawCardRecord(S, 'unemployment');
+      if (unionReach('farm_labour') + 1e-9 >= (f.data.base || 0) + FOLLOW.farm_reach && record.window_from === null && record.return_at === null &&
+        billOpenable(Q, 'unemployment', now)) {
+        record.return_at = now;
+        f.data.returned_at = now;
+      }
+    }
+    // 2. The levy comes in only in part (PL-CARDS-1.80: 1924 about 60% of the plan, 1925 about 19%).
+    const levy = enactedWith(S, 'progressive_tax', 'c0');
+    if (levy) once('levy', () => now >= levy.t + FOLLOW.levy_after && followOpenCard(S, 'levy', t));
+    // 3. The cement and brick cartel after the works with orders for industry.
+    const works = enactedWith(S, 'public_works', 'c1');
+    if (works) once('cartel', () => now >= works.t + FOLLOW.cartel_after && followOpenCard(S, 'cartel', t));
+    // 4. The Sejm elects the general inspector (a game idea): not in a coup and not under the camp.
+    const army = enactedWith(S, 'army_oversight', 'c1');
+    if (army && !F.done.inspector && now >= army.t + FOLLOW.inspector_after) {
+      const C = S.coup, calm = !C || C.attempt_id === null || C.phase === 'resolved';
+      if (now > army.t + FOLLOW.inspector_until || (S.cabinet && S.cabinet.sanacja)) F.done.inspector = 'lapsed';
+      else if (calm) once('inspector', () => followOpenCard(S, 'inspector', t));
+    }
+    // 5. The Lwów rally after the demand of a Ukrainian university, also when the bill fails.
+    const uni = historyOf(S, 'autonomy').filter(h => (h.kind === 'compromise' && h.key === 'c1') || (h.kind === 'filed' && h.deal === 'c1'))[0];
+    if (uni) once('lwow_rally', () => followOpenCard(S, 'lwow_rally', t));
+    // 6. The campaign against the clergy brings the pastoral letter within two months, whatever our relations with the Church.
+    const pol = politicsModule();
+    for (const h of historyOf(S, 'secular_school').filter(x => x.kind === 'outside' && x.key === 'o1')) {
+      const key = 'letter:t' + h.t;
+      if (F.seen[key] === undefined) F.seen[key] = pol && pol.campaignLetter ? pol.campaignLetter(Q, t) : false;
+    }
+    // 7. The third matter not taken up in a chapter: the KPP says that PPS is silent.
+    once('passivity:' + rules.chapterNumber(S), () => skippedInChapter(S) >= FOLLOW.passivity_skips && followOpenCard(S, 'passivity', t));
+    // 17. The factory disaster after our interpellations, if the inspection law is not in force and Labour is not ours.
+    const asked = historyOf(S, 'labor_inspection').filter(h => h.kind === 'outside' && h.key === 'o0')[0];
+    if (asked && !F.done.factory_disaster && now >= asked.t + FOLLOW.disaster_after) {
+      if (lawInForce(S, 'labor_inspection') || (cabinetSits(S) && S.cabinet.portfolios.labor === 'pps')) F.done.factory_disaster = 'lapsed';
+      else once('factory_disaster', () => followOpenCard(S, 'factory_disaster', t));
+    }
+    // 18. Our labour bill rejected, and our unions grew since: the union centre wants another try (once per bill).
+    const grown = (w, b) => unionReach(b) + 1e-9 >= w[b] + FOLLOW.second_reach;
+    for (const id of FOLLOW_LABOUR_BILLS) {
+      const record = lawCardRecord(S, id), key = 'second:' + id;
+      if (F.done[key]) continue;
+      for (const h of record.history.filter(x => x.kind === 'rejected')) {
+        if (!F.seen[key + ':t' + h.t]) F.seen[key + ':t' + h.t] = {industry: unionReach('industry'), rail: unionReach('rail')};
+      }
+      const rej = record.history.filter(h => h.kind === 'rejected').slice(-1)[0];
+      if (!rej || record.history.some(h => h.kind === 'enacted') || lawInForce(S, id) || initiativeState(S).pending) continue;
+      const w = F.seen[key + ':t' + rej.t];
+      if (!w || now < rej.t + FOLLOW.second_gap || !(grown(w, 'industry') || grown(w, 'rail'))) continue;
+      if (!cabinetSits(S) || inCabinetAsMember(S) || !free('second_chance')) continue;
+      F.done[key] = t;
+      followOpenCard(S, 'second_chance', t, {law: id});
+    }
+    // 19. The elections of shop stewards every two years, once the unions have stewards or their own funds.
+    const stewards = historyOf(S, 'labor_inspection').filter(h => h.kind === 'outside' && h.key === 'o1')[0];
+    const funds = enactedWith(S, 'unemployment', 'c1');
+    const from = Math.min(stewards ? stewards.t : Infinity, funds ? funds.t : Infinity);
+    if (from < Infinity && free('stewards')) {
+      const next = F.last.stewards !== undefined ? F.last.stewards + FOLLOW.stewards_every : from + FOLLOW.stewards_first;
+      if (now >= next) {
+        F.last.stewards = now;
+        followOpenCard(S, 'stewards', t);
+      }
+    }
+  }
+  // Z — 1.80: the cards of the follow-ups and the month until which each lies.
+  for (const kind of Object.keys(FOLLOW_CARDS)) {
+    rules.registerUrgentCard(FOLLOW_CARDS[kind], {deck: () => FOLLOW_DECKS[kind], active: Q => followAvailable(Q, kind)});
+    rules.registerCardDeadline(FOLLOW_CARDS[kind], Q => { const f = Q.S && Q.S.chapter && Q.S.chapter.initiatives ? followCurrent(Q, kind) : null; return f ? f.until : null; });
+  }
+
   // Z — 0.74 (decisions 1A–3A of 8 X 2026): the urgent cards of this module (PolishRules.registerUrgentCard). The budget card
   // belongs to the Parliament deck until the vote of the package; the vote on a motion of the constitutional debate (Z — 0.82),
   // from the month after the Committee brought it to the floor. Z — 0.93 (decision 4A): the card of the prepared reforms is gone.
@@ -7118,5 +7531,14 @@
     armyOversightStatus: armyOversightStatus,
     armyOversightChoose: armyOversightChoose,
     armyOversightView: armyOversightView,
+    // Z — 1.80: the follow-ups of the matters.
+    FOLLOW: FOLLOW,
+    FOLLOW_CARDS: FOLLOW_CARDS,
+    followState: followState,
+    followScan: followScan,
+    followupAvailable: followAvailable,
+    followupView: followView,
+    followupStatus: followStatus,
+    followupChoose: followChoose,
   });
 }));

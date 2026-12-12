@@ -1,0 +1,23 @@
+{
+  "source": "scenes/polish_followup_lwow_rally.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Rally for the University in Lwów": "title: Wiec za uniwersytetem we Lwowie",
+    "subtitle: A matter that returns: the rally for the Ukrainian university.": "subtitle: Sprawa, która wraca: wiec za uniwersytetem ukraińskim.",
+    "= A Rally for the University in Lwów": "= Wiec za uniwersytetem we Lwowie",
+    "[+ pl_fu_intro +]": "[+ pl_fu_intro +]",
+    "title: [+ pl_fu_a_title +]": "title: [+ pl_fu_a_title +]",
+    "subtitle: [+ pl_fu_a_line +]": "subtitle: [+ pl_fu_a_line +]",
+    "unavailable-subtitle: [+ pl_fu_a_why +]": "unavailable-subtitle: [+ pl_fu_a_why +]",
+    "title: [+ pl_fu_b_title +]": "title: [+ pl_fu_b_title +]",
+    "subtitle: [+ pl_fu_b_line +]": "subtitle: [+ pl_fu_b_line +]",
+    "unavailable-subtitle: [+ pl_fu_b_why +]": "unavailable-subtitle: [+ pl_fu_b_why +]",
+    "title: [+ pl_fu_c_title +]": "title: [+ pl_fu_c_title +]",
+    "subtitle: [+ pl_fu_c_line +]": "subtitle: [+ pl_fu_c_line +]",
+    "unavailable-subtitle: [+ pl_fu_c_why +]": "unavailable-subtitle: [+ pl_fu_c_why +]",
+    "title: Not now": "title: Nie teraz",
+    "subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.": "subtitle: Karta zostaje na chwilę w ręce; jeśli nie odpowiemy, sprawa potoczy się bez nas.",
+    "[+ pl_fu_result +]": "[+ pl_fu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

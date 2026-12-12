@@ -527,6 +527,12 @@
   function reviewAgreements(Q, t) {
     const S = Q.S, agreement = pilsAgreement(S);
     if (!agreement || agreement.status !== 'active' || agreement.review_at === null || t + 1 < agreement.review_at) return null;
+    // Z — 1.80: the inspector elected by the Sejm holds his post for seven years.
+    if (agreement.executor === 'sejm') {
+      agreement.review_at += REVIEW_MONTHS;
+      agreement.history.push({t: t, kind: 'extended', review_at: agreement.review_at, by: 'sejm'});
+      return 'extended';
+    }
     // The competent executor: PPS in the cabinet with Military Affairs; for the premiership, his own active cabinet; for
     // the compromise carried out by the cabinet (stage 8, 16.7), that same cabinet while it governs (decision A3).
     const competent = agreement.executor === 'cabinet' ? !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.id === agreement.cabinet_id :
@@ -3921,6 +3927,16 @@
     return agreement;
   }
 
+  // Z — 1.80 (follow-up 4, decision D1 A of 12 XII 2026): the Sejm elects Piłsudski general inspector for seven years. It works as the agreement
+  // with Piłsudski: the inspectorate, in force at once; the Sejm, not a minister, carries it out, so its reviews always extend it, and the
+  // preparations of a coup stop. The relation, the currents and the unrest of the army are the effects of the card (polish_projects.js).
+  function sejmInspector(Q) {
+    const agreement = shadowAgreement(Q, 'inspectorate', 'sejm_inspector');
+    agreement.executor = 'sejm';
+    Q.S.actors.pilsudski.history.push({t: Q.time, kind: 'agreed', variant: agreement.variant, agreement_id: agreement.id, by: 'sejm'});
+    return agreement;
+  }
+
   // The start of the path C, after the page of the balance or of the opening: the first coup is kept in the record and the coup returns to its
   // dormant state; after a compromise the pressure starts again from half (K8) and the clauses of the settlement take effect (7A).
   function shadowStart(Q, record) {
@@ -5269,7 +5285,7 @@
     legalPacificationView: legalPacificationView, legalPacificationChoose: legalPacificationChoose,
     legalFalls: legalFalls, legalDissolutionDue: legalDissolutionDue, legalSettle: legalSettle, legalComparison: legalComparison,
     // Z — 1.56: the path C.
-    shadowPath: shadowPath, shadowRule: shadowRule, playingC: playingC, shadowTrigger: shadowTrigger, shadowAgreement: shadowAgreement,
+    shadowPath: shadowPath, shadowRule: shadowRule, playingC: playingC, shadowTrigger: shadowTrigger, shadowAgreement: shadowAgreement, sejmInspector: sejmInspector,
     shadowStart: shadowStart, shadowSettle: shadowSettle, SHADOW_WARNING_LAST: SHADOW_WARNING_LAST, SHADOW_COUP_LAST: SHADOW_COUP_LAST,
     shadowSwitch: shadowSwitch, shadowPeaceful: shadowPeaceful, shadowAfterCoup: shadowAfterCoup, shadowEntryPage: shadowEntryPage,
     ULTIMATUM_EFFECTS: ULTIMATUM_EFFECTS, ultimatumDue: ultimatumDue, mediationChance: mediationChance, ultimatumStatus: ultimatumStatus,

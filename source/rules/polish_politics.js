@@ -925,6 +925,15 @@
     C.notes_t = t;
     if (notes.indexOf('pulpit') >= 0 || notes.indexOf('silent') >= 0) electorate.writeClassMirrors(Q);
   }
+  // Z — 1.80 (follow-up 6): our campaign against the power of the clergy over the school brings a pastoral letter in the next month,
+  // whatever our relations with the Church; not while a letter is open.
+  function campaignLetter(Q, t) {
+    const S = Q.S, C = churchState(S);
+    if (S.chapter.status === 'ended' || (C.letter && C.letter.status === 'open')) return false;
+    C.letter = {opened_at: t, from: t + 1, until: t + 2, status: 'open', answer: null, cause: 'school_campaign'};
+    C.letters.push(C.letter);
+    return true;
+  }
   // The line of the month page.
   function churchNotices(Q) {
     const S = Q && Q.S;
@@ -2093,6 +2102,7 @@
     churchNotices: churchNotices,
     churchEffectLine: churchEffectLine,
     letterAvailable: letterAvailable,
+    campaignLetter: campaignLetter,
     letterStatus: letterStatus,
     letterView: letterView,
     letterChoose: letterChoose,

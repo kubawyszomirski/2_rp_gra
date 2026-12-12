@@ -1,0 +1,54 @@
+title: The Unions Want Another Try
+subtitle: A matter that returns: the union centre wants to fight for our law again.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'second_chance') !}
+on-arrival: {!
+// Card of Z — 1.80 (the follow-ups of the matters, the user’s decisions of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80). Follow-up 18: our labour bill was rejected at least six months ago, and our unions in industry or on the railways grew since. A threat of a strike for a law in 1925–26 is TBD — historical research required.
+// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer.
+PolishProjects.followupView(Q, 'second_chance');
+!}
+
+= The Unions Want Another Try
+
+[+ pl_fu_intro +]
+
+- @a
+- @b
+- @later
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'second_chance', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'second_chance', 'a');
+!}
+go-to: result
+
+@b
+title: [+ pl_fu_b_title +]
+subtitle: [+ pl_fu_b_line +]
+view-if: pl_fu_b_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'second_chance', 'b').available !}
+unavailable-subtitle: [+ pl_fu_b_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'second_chance', 'b');
+!}
+go-to: result
+
+@later
+title: Not now
+subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.
+go-to: root
+
+@result
+new-page: true
+
+= The Unions Want Another Try
+
+[+ pl_fu_result +]
+
+- @root: Continue.

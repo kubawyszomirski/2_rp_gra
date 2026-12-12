@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_followup_stewards.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Elections of Shop Stewards": "title: Wybory mężów zaufania",
+    "subtitle: A matter that returns: the workers elect their representatives in the factories.": "subtitle: Sprawa, która wraca: robotnicy wybierają swoich przedstawicieli w zakładach.",
+    "= Elections of Shop Stewards": "= Wybory mężów zaufania",
+    "[+ pl_fu_intro +]": "[+ pl_fu_intro +]",
+    "title: [+ pl_fu_a_title +]": "title: [+ pl_fu_a_title +]",
+    "subtitle: [+ pl_fu_a_line +]": "subtitle: [+ pl_fu_a_line +]",
+    "unavailable-subtitle: [+ pl_fu_a_why +]": "unavailable-subtitle: [+ pl_fu_a_why +]",
+    "title: [+ pl_fu_b_title +]": "title: [+ pl_fu_b_title +]",
+    "subtitle: [+ pl_fu_b_line +]": "subtitle: [+ pl_fu_b_line +]",
+    "unavailable-subtitle: [+ pl_fu_b_why +]": "unavailable-subtitle: [+ pl_fu_b_why +]",
+    "title: Not now": "title: Nie teraz",
+    "subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.": "subtitle: Karta zostaje na chwilę w ręce; jeśli nie odpowiemy, sprawa potoczy się bez nas.",
+    "[+ pl_fu_result +]": "[+ pl_fu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
