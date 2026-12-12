@@ -1,5 +1,5 @@
 title: The Line towards the Church
-subtitle: A truce with the Church, the secular state on our banners, or the present line.
+subtitle: Seeking the support of the Church, a truce with it, the secular state on our banners, or the present line.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -7,6 +7,8 @@ view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishPolitics.churchLi
 on-arrival: {!
 // Z — 1.83 (the user's decision of 12 XII 2026): the line of PPS towards the Church, chosen once in chapter I from January 1923. A game
 // idea, not a documented decision of PPS (HISTORICAL_SOURCES.md, PL-CARDS-1.83).
+// Z — 1.84 (the user's decisions 1A and 2A of 12 XII 2026): the truce changes no relation, and the new line „Wiara i sprawiedliwość
+// społeczna idą razem” seeks the support of the Church (PL-CARDS-1.84).
 PolishPolitics.churchLineView(Q);
 !}
 
@@ -14,10 +16,21 @@ PolishPolitics.churchLineView(Q);
 
 The right presents PPS as a party that fights the faith, and priests in the villages and small towns repeat it from the pulpits. The Central Executive Committee must decide what line the party takes towards the Church.
 
+- @faith
 - @truce
 - @secular
 - @keep
 - @easy_discard
+
+@faith
+title: Faith and social justice go together
+subtitle: [+ pl_cl_faith_line +]
+choose-if: {! return PolishPolitics.churchLineStatus(Q, 'faith').available !}
+unavailable-subtitle: [+ pl_cl_faith_why +]
+on-arrival: {!
+PolishPolitics.churchLineChoose(Q, 'faith');
+!}
+go-to: result
 
 @truce
 title: We fight clericalism, not religion

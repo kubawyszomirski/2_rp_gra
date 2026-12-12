@@ -4,6 +4,8 @@
 // good relations with the Church stays as it is (2A); a compromise chosen in the debate on our bill passes with a chance of at most 80% (3B);
 // and the card „Linia wobec Kościoła” in the deck „Sprawy partii”, once in chapter I from January 1923: a truce with the Church that
 // silences the pulpit and the pastoral letters until PPS breaks it, the secular state on our banners, or the present line.
+// Z — 1.84 (decisions 1A and 2A): the truce changes no relation (the Left +4) and breaking it costs −10; the card has the line „Wiara i
+// sprawiedliwość społeczna idą razem” first (tests/rules-184.test.js).
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const dendry = require('./helpers/dendry');
@@ -83,7 +85,7 @@ const ppsAmong = (S, filter) => {
   return cells.reduce((n, c) => n + c.mass * c.propensity.pps, 0) / mass;
 };
 
-test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from January 1923, with three options and the usual „Odłóż na rękę”', () => {
+test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from January 1923, with four options (1.84) and the usual „Odłóż na rękę”', () => {
   try {
     const { engine, Q, S } = january1923('pl');
     assert.equal(PolishPolitics.churchLineAvailable(Q), true);
@@ -92,9 +94,12 @@ test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from Ja
     Q.time = PolishRules.timeOf(1923, 1);
     engine.goToScene('polish_party_church_line');
     const choices = (engine.getCurrentChoices() || []).map(c => ({ title: flat(c.title), subtitle: flat(c.subtitle) }));
-    assert.deepEqual(choices.map(c => c.title), ['Walczymy z klerykalizmem, nie z religią', 'Państwo świeckie na naszych sztandarach', 'Nie zmieniamy linii', 'Odłóż na rękę']);
+    assert.deepEqual(choices.map(c => c.title), ['Wiara i sprawiedliwość społeczna idą razem', 'Walczymy z klerykalizmem, nie z religią', 'Państwo świeckie na naszych sztandarach', 'Nie zmieniamy linii', 'Odłóż na rękę']);
+    choices.shift();
     for (const c of choices.slice(0, 3)) assert.match(c.subtitle, /^Koszt: 0 jednostek środków\. /, c.title);
-    assert.match(choices[0].subtitle, /Stosunki z Kościołem \(\+15\) i chadecją \(\+8\) się poprawiają, a sprzeciw Lewicy PPS rośnie \(\+8\)\./);
+    // Z — 1.84 (decision 1A): the truce changes no relation.
+    assert.match(choices[0].subtitle, /Stosunki z Kościołem i chadecją się nie zmieniają, ale sprzeciw Lewicy PPS rośnie \(\+4\)\./);
+    assert.match(choices[0].subtitle, /a wtedy stosunki z Kościołem się pogorszą \(−10\)\.$/);
     assert.match(choices[0].subtitle, /Dopóki trwa rozejm, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie go projekt świeckiej szkoły albo przerywania ciąży/);
     assert.match(choices[1].subtitle, /Robotnicy i inteligencja bardziej nam ufają \(\+2\), a sprzeciw Lewicy PPS spada \(−5\), ale stosunki z Kościołem \(−10\) i chadecją \(−5\) się pogarszają\./);
     assert.match(choices[2].subtitle, /karta nie wróci\./);
@@ -102,13 +107,14 @@ test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from Ja
   } finally { PolishRules.setLanguage('en'); }
 });
 
-test('1.83: the truce — the Church +15, the Left of PPS +8, the month’s decision; no pulpit and no pastoral letter while it lasts', () => {
+test('1.83: the truce — no relation changes and the Left of PPS +4 (1.84), the month’s decision; no pulpit and no pastoral letter while it lasts', () => {
   try {
     const { Q, S } = january1923('pl');
     const pschd = S.actors.relations.pschd, left = lew(S);
     const text = PolishPolitics.churchLineChoose(Q, 'truce');
     assert.match(text, /^PPS ogłasza, że religia jest sprawą sumienia każdego człowieka/);
-    assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [45, pschd + 8, left + 8]);
+    assert.match(text, /Stosunki z Kościołem i chadecją się nie zmieniają, a Lewica PPS protestuje \(\+4\)\./);
+    assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [30, pschd, left + 4]);
     assert.equal(Q.month_actions, 1, 'the decision of the month');
     assert.equal(Q.pl_church_truce, 1);
     assert.equal(PolishPolitics.churchLineAvailable(Q), false, 'once');
@@ -135,7 +141,7 @@ test('1.83: the truce breaks when PPS files the bill of the secular school, and 
     // The warnings: the card of the matter, its campaign, the debate on the constitution and the ministry cards.
     open(Q, 'secular_school');
     PolishProjects.billCardView(Q, 'secular_school');
-    assert.match(Q.pl_bill_file_line, /Zerwie to nasz rozejm z Kościołem: stosunki z Kościołem \(−15\) i chadecją \(−8\) się pogarszają\./);
+    assert.match(Q.pl_bill_file_line, /Zerwie to nasz rozejm z Kościołem: stosunki z Kościołem \(−10\) i chadecją \(−5\) się pogarszają\./);
     assert.match(Q.pl_bill_o1_line, /Zerwie to nasz rozejm z Kościołem/);
     assert.doesNotMatch(Q.pl_bill_o0_line, /rozejm/, 'our own secular schools do not break it');
     PolishProjects.billCardView(Q, 'unemployment');
@@ -143,8 +149,8 @@ test('1.83: the truce breaks when PPS files the bill of the secular school, and 
     // Filing breaks it.
     const church = S.actors.relations.church;
     const text = PolishProjects.billFile(Q, 'secular_school', 'file');
-    assert.match(text, /Zrywamy tym rozejm z Kościołem: stosunki z Kościołem \(−15\) i chadecją \(−8\) się pogarszają\.$/);
-    assert.equal(S.actors.relations.church, church - 6 - 15, 'the filing (−6) and the broken truce (−15)');
+    assert.match(text, /Zrywamy tym rozejm z Kościołem: stosunki z Kościołem \(−10\) i chadecją \(−5\) się pogarszają\.$/);
+    assert.equal(S.actors.relations.church, church - 6 - 10, 'the filing (−6) and the broken truce (−10)');
     assert.deepEqual([S.actors.church_line.broken_at, S.actors.church_line.broken_by], [Q.time, 'bill:secular_school']);
     assert.equal(PolishGovernment.churchTruce(S), false);
     assert.equal(Q.pl_church_truce, 0);
@@ -158,9 +164,9 @@ test('1.83: the truce breaks when PPS files the bill of the secular school, and 
 test('1.83: the secular options of the ministry cards warn of the truce while it lasts', () => {
   try {
     const { engine, Q, S } = january1923('pl');
-    // The warning is a conditional part of the subtitle, shown while pl_church_truce is 1.
+    // The warning is a conditional part of the subtitle, shown while pl_church_truce is 1 (Z — 1.84: −10 and −5).
     const warning = id => (engine.game.scenes[id].subtitle.content || []).filter(c => c && c.type === 'conditional' && /rozejm/.test(flat(c.content))).map(c => flat(c.content));
-    assert.deepEqual(warning('polish_gov_family.civil_marriage'), ['Zerwie to nasz rozejm z Kościołem: stosunki z Kościołem (−15) i chadecją (−8) pogorszą się jeszcze bardziej. ']);
+    assert.deepEqual(warning('polish_gov_family.civil_marriage'), ['Zerwie to nasz rozejm z Kościołem: stosunki z Kościołem (−10) i chadecją (−5) pogorszą się jeszcze bardziej. ']);
     for (const id of ['polish_gov_family.women_rights', 'polish_gov_education.secular']) assert.equal(warning(id).length, 1, id);
     PolishPolitics.churchLineChoose(Q, 'truce');
     assert.equal(Q.pl_church_truce, 1);
@@ -184,5 +190,5 @@ test('1.83: the secular banner and keeping the line', () => {
   // A month already used: the truce and the banner wait, keeping the line does not.
   ({ Q, S } = january1923('en'));
   Q.month_actions = 1;
-  assert.deepEqual(['truce', 'secular', 'keep'].map(o => PolishPolitics.churchLineStatus(Q, o).available), [false, false, true]);
+  assert.deepEqual(['faith', 'truce', 'secular', 'keep'].map(o => PolishPolitics.churchLineStatus(Q, o).available), [false, false, false, true]);
 });

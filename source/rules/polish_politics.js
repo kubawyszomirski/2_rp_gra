@@ -943,8 +943,11 @@
     const C = S.politics.church;
     // Z — 1.83: the month after our truce with the Church broke, the page says so.
     const line = government.churchLine(S);
-    const broken = line && line.broken_at === Q.time - 1 ? L('Our truce with the Church is broken: the pulpit and the bishops may turn against PPS again.',
-      'Nasz rozejm z Kościołem jest zerwany: ambona i biskupi mogą znów wystąpić przeciw PPS.') : '';
+    const broken = !line || line.broken_at !== Q.time - 1 ? '' : line.choice === 'faith'
+      ? L('Our agreement with the Church is broken: the pulpit and the bishops may turn against PPS again.',
+        'Nasze porozumienie z Kościołem jest zerwane: ambona i biskupi mogą znów wystąpić przeciw PPS.')
+      : L('Our truce with the Church is broken: the pulpit and the bishops may turn against PPS again.',
+        'Nasz rozejm z Kościołem jest zerwany: ambona i biskupi mogą znów wystąpić przeciw PPS.');
     if (C.notes_t !== Q.time - 1 || !C.notes.length) return broken;
     return (broken ? broken + ' ' : '') + C.notes.map(n => {
       if (n === 'pulpit') return L('Before the election the priests call from the pulpits not to vote for PPS, and the Polish peasants and petty bourgeoisie turn away from us.',
@@ -961,9 +964,13 @@
     if (!S || !S.actors) return '';
     const value = government.churchRelation(S);
     // Z — 1.83: the truce of the card „Linia wobec Kościoła” and what breaks it.
+    // Z — 1.84: the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” works as the truce.
     if (government.churchTruce(S)) {
-      return L('We keep a truce with the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it.',
-        'Mamy rozejm z Kościołem: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.') +
+      return (government.churchFaith(S)
+        ? L('We seek the support of the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks our agreement.',
+          'Zabiegamy o poparcie Kościoła: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Nasze porozumienie zerwie projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')
+        : L('We keep a truce with the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it.',
+          'Mamy rozejm z Kościołem: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')) +
         (value >= government.CHURCH.friendly ? ' ' + L('Our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
           'Nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.') : '');
     }
@@ -981,7 +988,8 @@
   // values and the state are in polish_government.js (CHURCH_LINE). P: a game idea, not a documented decision of PPS. -----------------------
   const clCap = text => text.charAt(0).toUpperCase() + text.slice(1);
   const clNum = v => (v > 0 ? '+' : '−') + Math.abs(v);
-  const CHURCH_LINE_OPTIONS = Object.freeze(['truce', 'secular', 'keep']);
+  // Z — 1.84 (the user's decision 2A of 12 XII 2026): the line „Wiara i sprawiedliwość społeczna idą razem” (faith) comes first.
+  const CHURCH_LINE_OPTIONS = Object.freeze(['faith', 'truce', 'secular', 'keep']);
   function churchLineAvailable(Q) {
     if (!ready(Q) || Q.S.chapter.status === 'ended' || rules.chapterNumber(Q.S) !== 1) return false;
     return Q.time >= T(1923, 1) && !government.churchLine(Q.S);
@@ -998,9 +1006,17 @@
     for (const option of CHURCH_LINE_OPTIONS) Q['pl_cl_' + option + '_why'] = churchLineStatus(Q, option).reason;
     Q.pl_cl_truce_line = L('Cost: 0 resources. PPS says that religion is a matter of each person’s conscience and that the party fights clericalism, not the faith; it sets aside the calls for the separation of the Church and the state and for the secular school, and our press stops attacking the Church. ',
       'Koszt: 0 jednostek środków. PPS ogłasza, że religia jest sprawą sumienia każdego człowieka, a partia walczy z klerykalizmem, nie z wiarą; odkłada hasła rozdziału Kościoła od państwa i świeckiej szkoły, a nasza prasa przestaje atakować Kościół. ') +
-      clCap(government.churchWords(V.truce)) + L(', and the dissent of the Left of PPS rises (+' + V.truce_lewica + ').', ', a sprzeciw Lewicy PPS rośnie (+' + V.truce_lewica + ').') + ' ' +
+      L('The relations with the Church and the Christian Democrats do not change, but the dissent of the Left of PPS rises (+' + V.truce_lewica + ').',
+        'Stosunki z Kościołem i chadecją się nie zmieniają, ale sprzeciw Lewicy PPS rośnie (+' + V.truce_lewica + ').') + ' ' +
       L('While the truce lasts, the pulpit does not call to vote against PPS before elections and the bishops issue no pastoral letter against us; a bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it, and the relations with the Church then worsen (' + clNum(V.broken) + ').',
         'Dopóki trwa rozejm, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw, a wtedy stosunki z Kościołem się pogorszą (' + clNum(V.broken) + ').');
+    Q.pl_cl_faith_line = L('Cost: 0 resources. PPS seeks the support of the Church: it says that faith and social justice go together, and so it softens some of its demands, sets aside the separation of the Church and the state and the secular school, and our press stops attacking the Church. ',
+      'Koszt: 0 jednostek środków. PPS zabiega o poparcie Kościoła: głosi, że wiara i sprawiedliwość społeczna idą razem, i dlatego łagodzi niektóre swoje postulaty, odkłada rozdział Kościoła od państwa i świecką szkołę, a nasza prasa przestaje atakować Kościół. ') +
+      clCap(government.churchWords(V.faith)) + L(', and the dissent of the Left of PPS rises (+' + V.faith_lewica + '). ', ', a sprzeciw Lewicy PPS rośnie (+' + V.faith_lewica + '). ') +
+      L('The peasants trust us more (+' + V.faith_rural + ') and the intelligentsia less (' + clNum(V.faith_intelligentsia) + '). ',
+        'Chłopi bardziej nam ufają (+' + V.faith_rural + '), a inteligencja mniej (' + clNum(V.faith_intelligentsia) + '). ') +
+      L('While the agreement lasts, the pulpit does not call to vote against PPS before elections and the bishops issue no pastoral letter against us; a bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it, and the relations with the Church then worsen (' + clNum(V.faith_broken) + ').',
+        'Dopóki trwa porozumienie, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie je projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw, a wtedy stosunki z Kościołem się pogorszą (' + clNum(V.faith_broken) + ').');
     Q.pl_cl_secular_line = L('Cost: 0 resources. The separation of the Church and the state and the secular school become the main calls of PPS. ',
       'Koszt: 0 jednostek środków. Rozdział Kościoła od państwa i świecka szkoła stają się głównymi hasłami PPS. ') +
       L('Workers and the intelligentsia trust us more (+' + V.secular_trust + ') and the dissent of the Left of PPS falls (' + clNum(V.secular_lewica) + '), but ',
@@ -1016,13 +1032,30 @@
     if (option !== 'keep') rules.commitMainAction(Q, 'party.church_line', {option: option});
     S.actors.church_line = {choice: option, t: t, broken_at: null, broken_by: null};
     let text;
-    if (option === 'truce') {
+    if (option === 'faith') {
+      // Z — 1.84: pl_church_truce is 2 for the agreement, so the ministry cards show its higher price.
+      Q.pl_church_truce = 2;
+      government.changeRelation(Q, 'church', V.faith, cause);
+      government.factionReaction(Q, 'lewica', {dissent: V.faith_lewica}, {id: cause + ':lewica', kind: 'church', reverse: null});
+      if (electorate.hasCells(S)) {
+        electorate.changeCells(S, electorate.filterOfList(['rural']), {trust_pps: V.faith_rural});
+        electorate.changeCells(S, electorate.filterOfList(['new_middle']), {trust_pps: V.faith_intelligentsia});
+        electorate.writeClassMirrors(Q);
+      }
+      text = L('PPS seeks the support of the Church: it says that faith and social justice go together, and it softens some of its demands. ',
+        'PPS zabiega o poparcie Kościoła: głosi, że wiara i sprawiedliwość społeczna idą razem, i łagodzi niektóre swoje postulaty. ') +
+        clCap(government.churchWords(V.faith)) + L(', and the Left of PPS protests (+' + V.faith_lewica + '). ', ', a Lewica PPS protestuje (+' + V.faith_lewica + '). ') +
+        L('The peasants trust us more (+' + V.faith_rural + ') and the intelligentsia less (' + clNum(V.faith_intelligentsia) + '). ',
+          'Chłopi bardziej nam ufają (+' + V.faith_rural + '), a inteligencja mniej (' + clNum(V.faith_intelligentsia) + '). ') +
+        L('While the agreement lasts, the pulpit does not call to vote against us and the bishops issue no pastoral letter against PPS.',
+          'Dopóki trwa porozumienie, ambona nie wzywa, by nie głosować na nas, a biskupi nie wydają przeciw PPS listów pasterskich.');
+    } else if (option === 'truce') {
       Q.pl_church_truce = 1;
-      government.changeRelation(Q, 'church', V.truce, cause);
       government.factionReaction(Q, 'lewica', {dissent: V.truce_lewica}, {id: cause + ':lewica', kind: 'church', reverse: null});
       text = L('PPS announces that religion is a matter of each person’s conscience and that the party fights clericalism, not the faith. ',
         'PPS ogłasza, że religia jest sprawą sumienia każdego człowieka, a partia walczy z klerykalizmem, nie z wiarą. ') +
-        clCap(government.churchWords(V.truce)) + L(', and the Left of PPS protests (+' + V.truce_lewica + ').', ', a Lewica PPS protestuje (+' + V.truce_lewica + ').') + ' ' +
+        L('The relations with the Church and the Christian Democrats do not change, and the Left of PPS protests (+' + V.truce_lewica + ').',
+          'Stosunki z Kościołem i chadecją się nie zmieniają, a Lewica PPS protestuje (+' + V.truce_lewica + ').') + ' ' +
         L('While the truce lasts, the pulpit does not call to vote against us and the bishops issue no pastoral letter against PPS.',
           'Dopóki trwa rozejm, ambona nie wzywa, by nie głosować na nas, a biskupi nie wydają przeciw PPS listów pasterskich.');
     } else if (option === 'secular') {

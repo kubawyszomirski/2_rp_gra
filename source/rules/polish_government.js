@@ -203,21 +203,34 @@
   // or passes a secular law of its ministries (the secular school, civil marriage, the equal rights of women): the Church −15. The secular
   // banner: the Church −10, the Left of PPS −5, workers and the intelligentsia +2. P: game values; the card is a game idea, not a documented
   // decision of PPS (HISTORICAL_SOURCES.md, PL-CARDS-1.83).
-  const CHURCH_LINE = Object.freeze({truce: 15, truce_lewica: 8, broken: -15, secular: -10, secular_lewica: -5, secular_trust: 2});
+  // Z — 1.84 (the user's decisions 1A and 2A of 12 XII 2026, after the note that merely stopping our attacks cannot win the Church over):
+  // the truce no longer changes the relations, the Left of PPS +4, and breaking it costs the Church −10. The new line „Wiara i
+  // sprawiedliwość społeczna idą razem” (faith) seeks the support of the Church and softens some of our demands: the Church +15, the Left
+  // of PPS +10, the trust of the countryside +2 and of the intelligentsia −2; it silences the pulpit and the letters as the truce does, is
+  // broken by the same steps and then costs the Church −20. P: game values, an alternate-history line (PL-CARDS-1.84).
+  const CHURCH_LINE = Object.freeze({truce: 0, truce_lewica: 4, broken: -10, faith: 15, faith_lewica: 10, faith_rural: 2, faith_intelligentsia: -2,
+    faith_broken: -20, secular: -10, secular_lewica: -5, secular_trust: 2});
+  const CHURCH_PEACE_LINES = Object.freeze(['truce', 'faith']);
   const churchLine = S => (S && S.actors && S.actors.church_line) || null;
-  const churchTruce = S => { const line = churchLine(S); return !!line && line.choice === 'truce' && line.broken_at === null; };
-  // The sentence an option adds when it would break the truce.
-  const truceWarning = S => (churchTruce(S) ? L(' It breaks our truce with the Church: ' + churchWords(CHURCH_LINE.broken) + '.',
-    ' Zerwie to nasz rozejm z Kościołem: ' + churchWords(CHURCH_LINE.broken) + '.') : '');
+  // True while the truce or the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” lasts.
+  const churchTruce = S => { const line = churchLine(S); return !!line && CHURCH_PEACE_LINES.indexOf(line.choice) >= 0 && line.broken_at === null; };
+  const churchFaith = S => churchTruce(S) && churchLine(S).choice === 'faith';
+  const truceCost = S => (churchFaith(S) ? CHURCH_LINE.faith_broken : CHURCH_LINE.broken);
+  // The sentence an option adds when it would break the truce or the agreement.
+  const truceWarning = S => (!churchTruce(S) ? '' : churchFaith(S)
+    ? L(' It breaks our agreement with the Church: ' + churchWords(truceCost(S)) + '.', ' Zerwie to nasze porozumienie z Kościołem: ' + churchWords(truceCost(S)) + '.')
+    : L(' It breaks our truce with the Church: ' + churchWords(truceCost(S)) + '.', ' Zerwie to nasz rozejm z Kościołem: ' + churchWords(truceCost(S)) + '.'));
   function breakChurchTruce(Q, cause) {
     const S = Q.S;
     if (!churchTruce(S)) return '';
+    const faith = churchFaith(S), cost = truceCost(S);
     S.actors.church_line.broken_at = Q.time;
     S.actors.church_line.broken_by = cause;
     Q.pl_church_truce = 0;
-    changeRelation(Q, 'church', CHURCH_LINE.broken, 'church_truce:' + cause);
+    changeRelation(Q, 'church', cost, 'church_truce:' + cause);
     S.history.reasons.push({t: Q.time, kind: 'church_truce_broken', cause: cause});
-    return L(' This breaks our truce with the Church: ' + churchWords(CHURCH_LINE.broken) + '.', ' Zrywamy tym rozejm z Kościołem: ' + churchWords(CHURCH_LINE.broken) + '.');
+    return faith ? L(' This breaks our agreement with the Church: ' + churchWords(cost) + '.', ' Zrywamy tym porozumienie z Kościołem: ' + churchWords(cost) + '.')
+      : L(' This breaks our truce with the Church: ' + churchWords(cost) + '.', ' Zrywamy tym rozejm z Kościołem: ' + churchWords(cost) + '.');
   }
 
   // Reputation of execution (17.4): 50 at the start; a fulfilled significant obligation +3, a new
@@ -5689,6 +5702,7 @@
     CHURCH_LINE: CHURCH_LINE,
     churchLine: churchLine,
     churchTruce: churchTruce,
+    churchFaith: churchFaith,
     truceWarning: truceWarning,
     breakChurchTruce: breakChurchTruce,
     changeCredibility: changeCredibility,
