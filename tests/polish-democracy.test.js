@@ -417,7 +417,9 @@ test('Msza B5: four answers (Z — 0.59: also breaking up the services); without
   choose(restored, 'polish_event_niewiadomski_cult.democracy_mass');
   assert.ok(Math.abs(R.S.party_orgs.cash - (cash - 1)) < 1e-6, '1 R');
   assert.deepEqual(R.S.politics.democracy_effects.filter(e => e.cause === 'B5').map(e => e.value), [2]);
-  assert.equal(R.S.actors.relations.pschd, relation, 'no automatic alliance');
+  // Z — 1.79: no alliance, only the half of the Church (+3 → +2) that follows with the Christian Democrats.
+  assert.equal(R.S.actors.relations.pschd, relation + 2, 'no automatic alliance');
+  assert.equal(R.S.actors.relations.church, 33);
   assert.ok(R.S.party_orgs.press.campaigns.some(k => k.topic === 'democracy'));
   choose(restored, 'root');
   assert.equal(PolishPolitics.cultDue(R), false, 'held once');

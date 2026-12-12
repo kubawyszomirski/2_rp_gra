@@ -14,20 +14,32 @@ PolishPolitics.concordatView(Q);
 The talks with the Holy See are over. The concordat would make Catholic instruction compulsory in public schools, and the clergy would swear an oath of loyalty to the state; the decision belongs to the cabinet.
 
 - @accept
+- @accept_land
 - @reject
 - @later
 
 @accept
 title: Accept the concordat
-subtitle: Cost: 0 resources. [? if pl_conc_catholic : The Catholic partners in the cabinet are pleased, but ?][? if not pl_conc_catholic : No partner in the cabinet objects, but ?] the Left of the party protests (+8).
+subtitle: Cost: 0 resources. [? if pl_conc_catholic : The Catholic partners in the cabinet are pleased, but ?][? if not pl_conc_catholic : No partner in the cabinet objects, but ?] the Left of the party protests (+8). Our relations with the Church (+10) and the Christian Democrats (+5) improve.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'accept');
 !}
 go-to: result
 
+@accept_land
+title: Accept the concordat on condition of a quick parcellation of the church land
+subtitle: Cost: 0 resources. The concordat lets the state take the church land above its norms: a parish keeps 15 to 30 hectares, a bishopric or a monastery up to 180. Our land reform will have more land to give out, and our relations with the Church (+6) and the Christian Democrats (+3) improve, but the Left of the party protests (+6).
+view-if: pl_conc_land = 1
+on-arrival: {!
+// Z — 1.79 (decision D of 12 XII 2026): an answer of alternate history from a relation with the Church of 60 (HISTORICAL_SOURCES.md,
+// PL-CARDS-1.79).
+Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'accept_land');
+!}
+go-to: result
+
 @reject
 title: Reject the concordat
-subtitle: Cost: 0 resources. The Left of the party is with us, [? if pl_conc_catholic : but the Catholic partners in the cabinet are outraged (+20). ?][? if not pl_conc_catholic : but we lose among Catholic voters in the countryside. ?]
+subtitle: Cost: 0 resources. The Left of the party is with us, [? if pl_conc_catholic : but the Catholic partners in the cabinet are outraged (+20). ?][? if not pl_conc_catholic : but we lose among Catholic voters in the countryside. ?] Our relations with the Church (−12) and the Christian Democrats (−6) worsen.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'reject');
 !}

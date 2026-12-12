@@ -845,7 +845,7 @@ test('Debata 0.82 (Z — 1.44): the postulates of PPS without an order; the line
   proj.debateToggle(Q, 'church_separation');
   assert.equal(Q.pl_con_draft_text, 'Constructive vote of no confidence, Democratic guarantees, Separation of the Church and the state');
   assert.deepEqual([Q.pl_con_church_separation_mark, Q.pl_con_referendum_mark], ['■', '□'], 'no numbers: the postulates have no order');
-  assert.match(Q.pl_con_church_separation_line, /^The end of the leading position of the Catholic Church.*\. Our support alone: relations with the Christian Democrats worsen \(−3\)/);
+  assert.match(Q.pl_con_church_separation_line, /^The end of the leading position of the Catholic Church.*\. Our support alone: relations with the Church \(−6\) and the Christian Democrats \(−3\) worsen/);
   assert.doesNotMatch(Q.pl_con_church_separation_line + Q.pl_con_referendum_line, /Today|would/, 'no forecast on the page of the debate (N3B)');
   const before = { pschd: Q.S.actors.relations.pschd, piast: Q.S.actors.relations.psl_piast, lewica: Q.lewica_dissent };
   const text = proj.debateDeclare(Q);

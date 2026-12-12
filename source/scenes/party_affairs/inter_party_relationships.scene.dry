@@ -22,6 +22,9 @@ Q.pl_out_left_reason = PolishGovernment.groupTalkStatus(Q, 'left').reason;
 Q.pl_out_right_reason = PolishGovernment.groupTalkStatus(Q, 'right').reason;
 Q.pl_out_camp_reason = PolishGovernment.groupTalkStatus(Q, 'camp').reason;
 Q.pl_out_pilsudski_relation = Math.round(Q.S.actors.relations.pilsudski || 0);
+// Z — 1.79: the talks with the bishops.
+Q.pl_out_church_reason = PolishGovernment.churchTalkStatus(Q).reason;
+Q.pl_out_church_relation = PolishGovernment.churchRelation(Q.S);
 // Z — 1.61 (decision 11A of 5 XII 2026): the cooperation with the communists came here from the card Party Work, in place of the talks with the KPP.
 if (Q.polish_party_rules) {
     Q.pl_pa_work_kpp_why = PolishParty.agendaWorkStatus(Q, 'kpp').reason;
@@ -36,6 +39,7 @@ Thanks to good relations our partners accept our offers more readily, which help
 - @left
 - @psl_piast
 - @right
+- @church
 - @minorities
 - @kpp_work
 - @camp
@@ -62,6 +66,18 @@ PolishGovernment.groupTalk(Q, 'right');
 !}
 
 PPS holds careful parliamentary talks with the Christian Democrats and the National Democrats. They create no coalition.
+
+@church
+title: Talk to the bishops
+subtitle: Cost: 0 resources. Our deputies assure the bishops that PPS fights the clericalisation of the state and the school, not religion. Our relations with the Church: [+ pl_out_church_relation : relationships +]; the talks improve them, and by half our relations with the Christian Democrats, but the Left of PPS is displeased.
+choose-if: {! return PolishGovernment.churchTalkStatus(Q).available !}
+unavailable-subtitle: [+ pl_out_church_reason +]
+on-arrival: {!
+// Z — 1.79: like the other talks; the Left of PPS +2 (P).
+PolishGovernment.churchTalk(Q);
+!}
+
+PPS holds careful talks with the bishops. The Church does not change its view of socialism, but it listens.
 
 @camp
 title: Talk to [+ pl_camp_name +]

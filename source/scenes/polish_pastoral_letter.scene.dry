@@ -1,0 +1,60 @@
+title: The Pastoral Letter
+subtitle: An urgent card: the bishops warn the faithful against the socialists.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishPolitics.letterAvailable(Q) !}
+on-arrival: {!
+// Card of the Party deck (Z — 1.79, the user's decisions of 12 XII 2026): when our relations with the Church fall below 20, at most once a
+// year; it costs no decision of the month, and unanswered it is read without our answer. A game event: which pastoral letters of the
+// 1920s named PPS is TBD — historical research required (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
+PolishPolitics.letterView(Q);
+!}
+
+= The pastoral letter
+
+The bishops issue a pastoral letter, and on Sunday the priests read it from the pulpits: it warns the faithful against the parties that fight religion and the Church, and many parish priests name PPS outright. The Polish peasants and petty bourgeoisie will turn away from us; how much depends on our answer.
+
+- @answer
+- @assure
+- @silent
+- @later
+
+@answer
+title: Answer in our press and at rallies
+subtitle: Cost: 1 resource. We say that PPS fights the clericalisation of the state, not the faith: workers and the intelligentsia trust us more, the Left of PPS is pleased and the countryside turns away less, but our relations with the Church worsen further.
+choose-if: {! return PolishPolitics.letterStatus(Q, 'answer').available !}
+unavailable-subtitle: [+ pl_letter_answer_why +]
+on-arrival: {!
+Q.pl_letter_result = PolishPolitics.letterChoose(Q, 'answer');
+!}
+go-to: result
+
+@assure
+title: Assure the bishops that PPS does not fight the faith
+subtitle: Cost: 0 resources. The countryside turns away less and our relations with the Church improve, but the Left of PPS protests.
+on-arrival: {!
+Q.pl_letter_result = PolishPolitics.letterChoose(Q, 'assure');
+!}
+go-to: result
+
+@silent
+title: Do not answer
+subtitle: Cost: 0 resources. The letter does its work: the Polish peasants and petty bourgeoisie turn away from us.
+on-arrival: {!
+Q.pl_letter_result = PolishPolitics.letterChoose(Q, 'silent');
+!}
+go-to: result
+
+@later
+title: Not now
+subtitle: The card stays in the hand for a short while; if we do not answer, the letter is read without our answer.
+go-to: root
+
+@result
+new-page: true
+
+= The pastoral letter
+
+[+ pl_letter_result +]
+
+- @root: Continue.

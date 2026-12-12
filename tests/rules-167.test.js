@@ -35,7 +35,8 @@ test('1.67 (2, 2b A, 4, 6A–8): tytuły wyborów marszałka, bez drugiego akapi
     'Koszt: 0 jednostek środków. Kandydatem jest ']) assert.ok(game.includes(text), text);
   assert.ok(!/komisjach sejmowych|regulamin/i.test(game.split('polish_speaker_election')[1] || ''), 'no committees or standing orders on the Marshal card');
   assert.ok(!en.includes('The presidency is governed by the March Constitution'), 'the second paragraph of the presidency is gone (4)');
-  assert.ok(game.includes('Koszt: pół jednostki środków. Milicja przerywa nabożeństwa ku czci zamachowca, co oburzy Centrum PPS (+8), chadecję i katolickich wyborców.'));
+  // Z — 1.79: with the relations with the Church and the Christian Democrats.
+  assert.ok(game.includes('Koszt: pół jednostki środków. Milicja przerywa nabożeństwa ku czci zamachowca, co oburzy Centrum PPS (+8) i katolickich wyborców, a nasze stosunki z Kościołem (−10) i chadecją (−5) się pogorszą.'));
   // Z — 1.70 (decision 8A): the condition is checked by the card (tests/rules-170.test.js).
   assert.ok(game.includes('Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw.",{"type":"conditional"'));
   assert.ok(!game.includes('Chadecja może przyłączyć się'), 'no sentence on the Christian Democrats in the subtitle of the condemnation (6A)');

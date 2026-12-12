@@ -23,7 +23,7 @@ Eligiusz Niewiadomski, who killed President Narutowicz, was executed on 31 Janua
 
 @condemn
 title: Condemn the cult and order our members not to disturb the service
-subtitle: Cost: 0 resources. Our members keep away from the churches.
+subtitle: Cost: 0 resources. Our members keep away from the churches, and the bishops take it well: our relations with the Church (+2) and the Christian Democrats (+1) improve.
 choose-if: {! return PolishPolitics.cultStatus(Q, 'condemn').available !}
 unavailable-subtitle: [+ pl_b5_condemn_why +]
 on-arrival: {!
@@ -33,7 +33,7 @@ go-to: result
 
 @democracy_mass
 title: Organise a mass for the defence of democracy
-subtitle: Cost: 1 resource. It needs a priest who agrees to celebrate it; the mass in defence of democracy strengthens it (+2), without changing our view of the Church.
+subtitle: Cost: 1 resource. It needs a priest who agrees to celebrate it; the mass in defence of democracy strengthens it (+2), and our relations with the Church (+3) and the Christian Democrats (+2) improve.
 choose-if: {! return PolishPolitics.cultStatus(Q, 'democracy_mass').available !}
 unavailable-subtitle: [+ pl_b5_democracy_mass_why +]
 on-arrival: {!
@@ -43,7 +43,7 @@ go-to: result
 
 @disrupt
 title: Break up the services with the Milicja
-subtitle: Cost: half a resource. The Milicja interrupts the services in honour of the assassin, which outrages the Centrum of the party (+8), the Christian Democrats and Catholic voters.
+subtitle: Cost: half a resource. The Milicja interrupts the services in honour of the assassin, which outrages the Centrum of the party (+8) and Catholic voters, and our relations with the Church (−10) and the Christian Democrats (−5) worsen.
 choose-if: {! return PolishPolitics.cultStatus(Q, 'disrupt').available !}
 unavailable-subtitle: [+ pl_b5_disrupt_why +]
 on-arrival: {!

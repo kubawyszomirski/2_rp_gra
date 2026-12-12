@@ -116,6 +116,8 @@
       Q[party + '_relation'] = value;
       S.actors.mirror_base[party] = value;
     }
+    // Z — 1.79: the relation with the Church for the Party tab and the Library (read only; nothing writes it back).
+    Q.pl_church_relation = ensureChurch(S);
   }
 
   // Inherited scenes (advisers and others) still write the mirror fields. Their changes are taken
@@ -155,11 +157,43 @@
   function changeRelation(Q, id, delta, reason) {
     const S = Q.S;
     syncRelations(Q);
+    if (id === 'church') ensureChurch(S);
     if (!Object.prototype.hasOwnProperty.call(S.actors.relations, id)) throw new Error('changeRelation: unknown actor ' + id);
     S.actors.relations[id] = clip(S.actors.relations[id] + delta, 0, 100);
     S.history.reasons.push({t: Q.time, kind: 'relation', actor: id, delta: delta, reason: reason || ''});
     writeRelationMirrors(Q);
-    return S.actors.relations[id];
+    const value = S.actors.relations[id];
+    // Z — 1.79: the Christian Democrats follow the bishops, so every change of the relation with the Church moves theirs by half.
+    const spill = id === 'church' ? churchSpill(delta) : 0;
+    if (spill && Object.prototype.hasOwnProperty.call(S.actors.relations, 'pschd')) changeRelation(Q, 'pschd', spill, 'church:' + (reason || ''));
+    return value;
+  }
+
+  // ---- Z — 1.79 (the user's decisions of 12 XII 2026): the relation of PPS with the Catholic Church -------------------------------
+  // P: a scale of 0–100 kept with the relations of the parties (S.actors.relations.church). It starts at 30, as PPS demanded the
+  // separation of the Church and the state and a secular school (HISTORICAL_SOURCES.md, PL-CARDS-1.79). Below 25 the priests call from
+  // the pulpits before an election not to vote for PPS, below 20 the bishops may issue a pastoral letter against us, and from 60 the
+  // Church stops fighting PPS. A save from before 1.79 gets the start value when the relation is first read.
+  const CHURCH = Object.freeze({start: 30, hostile: 25, letter: 20, friendly: 60});
+  function ensureChurch(S) {
+    if (!S || !S.actors || !S.actors.relations) return CHURCH.start;
+    if (typeof S.actors.relations.church !== 'number') S.actors.relations.church = CHURCH.start;
+    return S.actors.relations.church;
+  }
+  const churchRelation = S => ensureChurch(S);
+  const churchFriendly = S => churchRelation(S) >= CHURCH.friendly;
+  const churchHostile = S => churchRelation(S) < CHURCH.hostile;
+  // Half of a change, rounded away from zero (+5 → +3, −5 → −3).
+  const churchSpill = delta => (delta < 0 ? -1 : 1) * Math.round(Math.abs(delta) / 2);
+  // A change in the words of the cards, with the half that follows with the Christian Democrats: „stosunki z Kościołem (−8) i chadecją
+  // (−4) się pogarszają”. `extra` is a change of the Christian Democrats of the same option, counted in their number.
+  function churchWords(delta, extra) {
+    const n = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    const pschd = churchSpill(delta) + (extra || 0);
+    const both = pschd ? [' (' + n(delta) + ') and the Christian Democrats (' + n(pschd) + ')', ' (' + n(delta) + ') i chadecją (' + n(pschd) + ')'] :
+      [' (' + n(delta) + ')', ' (' + n(delta) + ')'];
+    return delta < 0 ? L('relations with the Church' + both[0] + ' worsen', 'stosunki z Kościołem' + both[1] + ' się pogarszają') :
+      L('relations with the Church' + both[0] + ' improve', 'stosunki z Kościołem' + both[1] + ' się poprawiają');
   }
 
   // Reputation of execution (17.4): 50 at the start; a fulfilled significant obligation +3, a new
@@ -556,9 +590,38 @@
   const minorityTalkStatus = Q => groupTalkStatus(Q, 'minorities');
   const minorityTalk = Q => groupTalk(Q, 'minorities');
 
+  // Z — 1.79: the talks with the bishops, like the other talks — the month's action and no resources, +4 (or +2 from 70), the next talk
+  // after three months — and the Left of PPS, true to the anticlerical tradition of the party, is displeased (+2). P: game values; the
+  // words of the card follow the line of PPS in the Sejm of 1920: against the clericalisation of the state and the school, not against
+  // religion (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
+  const CHURCH_TALK = Object.freeze({gain: 4, high_gain: 2, high: 70, lewica: 2});
+  const churchTalkGain = S => (churchRelation(S) >= CHURCH_TALK.high ? CHURCH_TALK.high_gain : CHURCH_TALK.gain);
+  function churchTalkStatus(Q) {
+    const S = Q.S;
+    if (!S || !S.actors) return {available: false, reason: ''};
+    const wait = rules.cooldownRemaining(Q, 'outreach.church');
+    if (wait > 0) {
+      return {available: false, reason: L('Talked recently: ' + wait + (wait === 1 ? ' month' : ' months') + ' before the next talk.',
+        'Niedawna rozmowa: następna za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.')};
+    }
+    return {available: true, reason: ''};
+  }
+  function churchTalk(Q) {
+    syncRelations(Q);
+    const status = churchTalkStatus(Q);
+    if (!status.available) throw new Error('churchTalk: ' + status.reason);
+    rules.commitMainAction(Q, 'party.outreach', {partner: 'church'});
+    const gain = churchTalkGain(Q.S);
+    changeRelation(Q, 'church', gain, 'party.outreach');
+    factionReaction(Q, 'lewica', {dissent: CHURCH_TALK.lewica}, {id: 'church_talk:t' + Q.time, kind: 'church_talk', reverse: null});
+    Q.S.cooldowns['outreach.church'] = Q.time + OUTREACH_COOLDOWN_MONTHS;
+    return gain;
+  }
+
   // Z — 1.65: the card of the talks offers PSL Piast alone and the four groups; the contact with the KPP is a card of its own.
   function outreachAvailable(Q) {
-    return outreachStatus(Q, 'psl_piast').available || Object.keys(TALK_GROUPS).some(group => groupTalkStatus(Q, group).available);
+    return outreachStatus(Q, 'psl_piast').available || Object.keys(TALK_GROUPS).some(group => groupTalkStatus(Q, group).available) ||
+      churchTalkStatus(Q).available;
   }
 
   // One talk with one partner: 1 T, 0 R, cd 3 M for this partner; +4, or +2 from relation 70 (8.1).
@@ -5607,6 +5670,17 @@
     syncRelations: syncRelations,
     relation: relation,
     changeRelation: changeRelation,
+    CHURCH: CHURCH,
+    ensureChurch: ensureChurch,
+    churchRelation: churchRelation,
+    churchFriendly: churchFriendly,
+    churchHostile: churchHostile,
+    churchSpill: churchSpill,
+    churchWords: churchWords,
+    CHURCH_TALK: CHURCH_TALK,
+    churchTalkGain: churchTalkGain,
+    churchTalkStatus: churchTalkStatus,
+    churchTalk: churchTalk,
     changeCredibility: changeCredibility,
     powerRecord: powerRecord,
     programFit: programFit,

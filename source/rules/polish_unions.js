@@ -324,8 +324,11 @@
 
   function participation(S, branchId) {
     const branch = S.unions[branchId];
-    return branch.reach * (effectiveReadiness(branch) / 100) * callCompliance(S, branch, 'strike');
+    // Z — 1.79 (decision B of 12 XII 2026; P): from a relation with the Church of 60 the Christian unions join our strikes (+10%).
+    const church = government.churchFriendly && government.churchFriendly(S) ? CHURCH_STRIKE : 1;
+    return Math.min(100, branch.reach * (effectiveReadiness(branch) / 100) * callCompliance(S, branch, 'strike') * church);
   }
+  const CHURCH_STRIKE = 1.1;
 
   // Z — 0.86 (decisions 7 and 8 of 24 X 2026): the unions have no funds of their own. Every active month of a strike costs the party
   // half a unit of its money for each striking branch; a month the party cannot pay is a month without strike pay — half of the

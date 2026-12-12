@@ -144,7 +144,7 @@
       variants: {rural_access: {price: 2, trust: 4, beneficiaries: ['rural']},
         urban_worker_adult_access: {price: 2, trust: 4, beneficiaries: ['workers']},
         // Z — 0.97: the Christian Democrats protest when the law takes effect (relation −8).
-        secular: {price: 2, tranches: 1, trust: 4, beneficiaries: ['workers', 'new_middle'], relations: {pschd: -8},
+        secular: {price: 2, tranches: 1, trust: 4, beneficiaries: ['workers', 'new_middle'], relations: {church: -8, pschd: -4},
           law: {title: 'Secular school with religious freedom', programme: {church: 1}}}}},
     minority_schools: {name: 'Language rights and minority schools', card: 'minority_school_rights', portfolios: ['education'],
       klass: 'large', investment: true, ongoing: true, law: null, beneficiaries: ['national_minorities'],
@@ -230,10 +230,10 @@
       ongoing: true, beneficiaries: ['workers'], law: null, variants: {aid: {price: 1, union_trust: 5}}},
     civil_marriage: {name: 'Civil marriage and divorce', card: 'family_law', portfolios: ['justice'], klass: 'large', investment: false,
       beneficiaries: ['workers', 'new_middle'], law: {title: 'Civil marriage and divorce', programme: {church: 1}},
-      variants: {civil: {price: 0, trust: 3, relations: {pschd: -8}}}},
+      variants: {civil: {price: 0, trust: 3, relations: {church: -8, pschd: -4}}}},
     women_rights: {name: 'Equal rights of women in civil law', card: 'family_law', portfolios: ['justice'], klass: 'large', investment: false,
       beneficiaries: ['new_middle'], law: {title: 'Equal rights of women in civil law', programme: {church: 1}},
-      variants: {equal: {price: 0, trust: 2, democracy: 1, relations: {pschd: -5}}}},
+      variants: {equal: {price: 0, trust: 2, democracy: 1, relations: {church: -4, pschd: -3}}}},
     // Z — 0.81 (the legislative initiative of PPS, 20 X 2026; P): the protection of tenants after the act of 11 IV 1924 (the PPS
     // motion of X 1925; the act of 27 III 1926 suspended the rises for nine months) and the old-age insurance of workers (a PPS
     // demand of 1924; introduced only in 1933). The courts apply the tenant law; no ministry card of PPS carries either.
@@ -912,7 +912,16 @@
     applyOnce(project, 'first', () => {
       if (project.type === 'land_program') {
         inputs.land_units += 1;
-        pend(project, {system: 'grievance', stage: 7, value: -4, when: 'first_effect', note: 'recipients of the tranche, once'});
+        // Z — 1.79 (decision D): the first tranche after the deal of the church land has more land to give out — one more unit of land and
+        // a deeper fall of the grievance of the countryside (P).
+        const deal = churchLand(S);
+        const extra = !!deal && (deal.used_at === null || deal.used_at === undefined);
+        if (extra) {
+          deal.used_at = t;
+          deal.project_id = project.id;
+          inputs.land_units += CHURCH_LAND.units;
+        }
+        pend(project, {system: 'grievance', stage: 7, value: -4 + (extra ? CHURCH_LAND.grievance : 0), when: 'first_effect', note: 'recipients of the tranche, once'});
       } else if (project.type === 'agriculture_development') {
         if (variant.agrarian) inputs.agrarian_delta += variant.agrarian;
         if (variant.trust_lost) pend(project, {system: 'trust', stage: 5, value: variant.trust_lost, when: 'first_effect_traders', beneficiaries: ['old_middle']});
@@ -2835,6 +2844,7 @@
   // declaration; `flags`: the special votes (senate_abolition: the clubs that made the Senate in 1920 vote against). Game
   // values (P); the historical grounds of each motion are in HISTORICAL_SOURCES.md (PL-CONSTITUTION-DEBATE-1924-1926).
   const CHAMBER_LINES = Object.freeze(['parliamentarism', 'workers_councils']);
+  const SEPARATION_CHURCH = -15;
   const MOTIONS = Object.freeze([
     {id: 'democratic_guarantees', name: ['Democratic guarantees', 'Gwarancje demokratyczne'],
       text: ['The constitution would protect associations, equal rights and self-government.', 'Konstytucja chroniłaby stowarzyszenia, równe prawa i samorząd.'],
@@ -2842,7 +2852,8 @@
     {id: 'church_separation', name: ['Separation of the Church and the state', 'Rozdział Kościoła od państwa'],
       text: ['The end of the leading position of the Catholic Church and of compulsory religious instruction in schools.',
         'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach.'],
-      support: [{type: 'relation', actor: 'pschd', value: -3}, {type: 'relation', actor: 'psl_piast', value: -3}, {type: 'faction', faction: 'lewica', dissent: -2}]},
+      // Z — 1.79: the bishops take it worst; the Christian Democrats follow them by half (−3 as before).
+      support: [{type: 'relation', actor: 'church', value: -6}, {type: 'relation', actor: 'psl_piast', value: -3}, {type: 'faction', faction: 'lewica', dissent: -2}]},
     {id: 'constructive_vonc', name: ['Constructive vote of no confidence', 'Konstruktywne wotum nieufności'],
       text: ['The Sejm could dismiss a cabinet only by electing its successor at the same time, which would also protect cabinets PPS does not want.',
         'Sejm mógłby odwołać rząd tylko razem z wyborem nowego, co chroniłoby też rządy, których PPS nie chce.'],
@@ -3276,11 +3287,13 @@
       text = L('The dissent of the Left of PPS rises (+8).', 'Sprzeciw Lewicy PPS rośnie (+8).');
     }
     if (reform === 'church_separation') {
-      const changes = {psl_wyzwolenie: 3, jewish_rep: 3, other_minorities_rep: 2, pschd: -3};
+      // Z — 1.79: the separation is the heaviest blow to the Church (−15); the Christian Democrats follow it by half (−8).
+      const changes = {psl_wyzwolenie: 3, jewish_rep: 3, other_minorities_rep: 2};
       for (const id of Object.keys(changes)) if (has(id)) government.changeRelation(Q, id, changes[id], cause);
+      government.changeRelation(Q, 'church', SEPARATION_CHURCH, cause);
       checkConstraints(Q, 'church', 2, {instrument: 'church_separation'});
-      text = L('Relations with PSL Wyzwolenie and the Jewish deputies improve (+3), with the deputies of the other minorities too (+2); with the Christian Democrats they worsen (−3).',
-        'Poprawiają się stosunki z PSL „Wyzwolenie” i posłami żydowskimi (+3), a także z posłami innych mniejszości (+2); z chadecją się pogarszają (−3).');
+      text = L('Relations with PSL Wyzwolenie and the Jewish deputies improve (+3), with the deputies of the other minorities too (+2); ',
+        'Poprawiają się stosunki z PSL „Wyzwolenie” i posłami żydowskimi (+3), a także z posłami innych mniejszości (+2); ') + government.churchWords(SEPARATION_CHURCH) + '.';
     }
     if (reform === 'referendum') {
       if (has('psl_wyzwolenie')) government.changeRelation(Q, 'psl_wyzwolenie', 2, cause);
@@ -3492,9 +3505,18 @@
   const PEASANTS_FOR_BILLS = Object.freeze({clubs: Object.freeze(['psl_piast', 'psl_wyzwolenie']), bonus: 10, land: 10});
   // Z — 1.78: parliamentarism makes the clubs view our bills more kindly (+6), and a compromise of the debate wins some clubs over.
   const PARLIAMENTARISM_STANCE = 6;
+  // Z — 1.79 (decisions B and D of 12 XII 2026; P): from a relation with the Church of 60 the Christian Democrats view our social bills more
+  // kindly (+15); after the deal of the church land PSL Piast stops voting against our land reform on principle and views it more kindly
+  // (+10), and the first tranche of the reform after the deal has more land to give out.
+  const CHURCH_SOCIAL_BILLS = Object.freeze(['unemployment', 'old_age', 'labor_inspection', 'public_works', 'workers_housing', 'tenants']);
+  const CHURCH_SOCIAL = 15;
+  const CHURCH_LAND = Object.freeze({piast: 10, units: 1, grievance: -2});
+  const churchLand = S => (S && S.politics && S.politics.concordat && S.politics.concordat.church_land) || null;
   function pairStanceBonus(S, clubId, bill) {
     let bonus = (bill.compromise_stance && bill.compromise_stance[clubId]) || 0;
     if (!ownBill(bill)) return bonus;
+    if (clubId === 'pschd' && CHURCH_SOCIAL_BILLS.indexOf(bill.law_id) >= 0 && government.churchFriendly(S)) bonus += CHURCH_SOCIAL;
+    if (clubId === 'psl_piast' && bill.law_id === 'land_reform' && churchLand(S)) bonus += CHURCH_LAND.piast;
     if (rules.profileActive(S, 'parliamentarism')) bonus += PARLIAMENTARISM_STANCE;
     if (rules.pairActive(S, 'parliamentarism', 'reformism') && CENTRE_KIND.clubs.indexOf(clubId) >= 0) bonus += CENTRE_KIND.bonus;
     if (rules.pairActive(S, 'nationalism', 'parliamentarism')) {
@@ -3539,7 +3561,7 @@
     const flags = bill.flags || [];
     // Z — 1.09 (decision 6c of 8 XI 2026; P): PSL Piast votes against a land reform of PPS unless both sit in one cabinet — it
     // wants to carry the reform itself (a gameplay rule of the user; for now only Piast has such a matter of its own).
-    if (flags.indexOf('pps_land_reform') >= 0 && clubId === 'psl_piast' && !inCabinetWithPps(S, clubId)) return 'no';
+    if (flags.indexOf('pps_land_reform') >= 0 && clubId === 'psl_piast' && !inCabinetWithPps(S, clubId) && !churchLand(S)) return 'no';
     const t = bill.submitted_t !== undefined ? bill.submitted_t : bill.t;
     if (flags.indexOf('army_against_pilsudski') >= 0 && pilsFriendly(t).indexOf(clubId) >= 0) return 'no';
     if (flags.indexOf('army_compromise') >= 0 && pilsFriendly(t).indexOf(clubId) >= 0) return 'abstain';
@@ -3745,7 +3767,10 @@
         {key: 'religion_exemption', name: ['the commune council decides on the school', 'o szkole decyduje rada gminy'], programme: {church: 0}}],
       level: S => projectLevel(S, 'education_program', ['secular'], []) !== 'none' ? 'full' : (initiativeRecord(S, 'secular_school').level || 'none'),
       blocked: Q => constraintConflict(Q, 'church', 1),
-      filing: [{type: 'relation', actor: 'pschd', value: -8}, {type: 'relation', actor: 'psl_piast', value: -3}, {type: 'faction', faction: 'lewica', dissent: -2}],
+      // Z — 1.79: the Church −6 at the filing and −8 more when the secular school is built (the ministry option); the Christian Democrats −8 at
+      // each step, as before.
+      filing: [{type: 'relation', actor: 'church', value: -6}, {type: 'relation', actor: 'pschd', value: -5}, {type: 'relation', actor: 'psl_piast', value: -3},
+        {type: 'faction', faction: 'lewica', dissent: -2}],
       enact: (Q, variant, bill, m) => {
         const S = Q.S;
         if (variant === 'secular') {
@@ -3910,8 +3935,9 @@
         {key: 'indications', name: ['for the woman’s health or after a crime', 'ze względu na zdrowie kobiety albo po przestępstwie'], programme: {church: 1}}],
       level: S => initiativeRecord(S, 'abortion').level || 'none',
       blocked: Q => constraintConflict(Q, 'church', 1),
-      filing: [{type: 'relation', actor: 'pschd', value: -8}, {type: 'relation', actor: 'zln', value: -4}, {type: 'relation', actor: 'psl_piast', value: -4},
-        {type: 'faction', faction: 'centrum', dissent: 3}],
+      // Z — 1.79: the Church −10, the Christian Democrats −8 in all, as before.
+      filing: [{type: 'relation', actor: 'church', value: -10}, {type: 'relation', actor: 'pschd', value: -3}, {type: 'relation', actor: 'zln', value: -4},
+        {type: 'relation', actor: 'psl_piast', value: -4}, {type: 'faction', faction: 'centrum', dissent: 3}],
       enact: (Q, variant, bill, m, raise) => {
         const S = Q.S, size = raise || variant === 'indications' ? 0.5 : 1;
         if (electorate.hasCells(S)) {
@@ -3941,9 +3967,11 @@
 
   // The names of the parties in the instrumental case, for "relations with … improve".
   const WITH_PL = Object.freeze({psl_wyzwolenie: 'PSL „Wyzwolenie”', psl_piast: 'PSL „Piast”', npr: 'Narodową Partią Robotniczą', pschd: 'chadecją',
-    zln: 'endecją', other_minorities_rep: 'posłami innych mniejszości', jewish_rep: 'posłami żydowskimi', pilsudski: 'Piłsudskim', bbwr: 'BBWR'});
+    zln: 'endecją', other_minorities_rep: 'posłami innych mniejszości', jewish_rep: 'posłami żydowskimi', pilsudski: 'Piłsudskim', bbwr: 'BBWR',
+    church: 'Kościołem'});
   const WITH_EN = Object.freeze({psl_wyzwolenie: 'PSL Wyzwolenie', psl_piast: 'PSL Piast', npr: 'the National Workers’ Party', pschd: 'the Christian Democrats',
-    zln: 'the National Democrats', other_minorities_rep: 'the deputies of the other minorities', jewish_rep: 'the Jewish deputies', pilsudski: 'Piłsudski', bbwr: 'BBWR'});
+    zln: 'the National Democrats', other_minorities_rep: 'the deputies of the other minorities', jewish_rep: 'the Jewish deputies', pilsudski: 'Piłsudski', bbwr: 'BBWR',
+    church: 'the Church'});
   const FACTION_OF_PL = Object.freeze({lewica: 'Lewicy PPS', centrum: 'Centrum PPS', pilsudczycy: 'piłsudczyków w PPS'});
   const FACTION_OF_EN = Object.freeze({lewica: 'the Left of PPS', centrum: 'the Centre of PPS', pilsudczycy: 'the Piłsudczycy in PPS'});
   const filingPlus = e => (e.type === 'relation' && e.value > 0) || (e.type === 'faction' && e.dissent < 0) || (e.type === 'trust' && e.value > 0);
@@ -3952,6 +3980,8 @@
     // Z — 1.56: the party of the camp under the name of the game in progress (BBWR or ZNR).
     const camp = e.actor === 'bbwr' && government.campName ? government.campName() : null;
     const en = camp || WITH_EN[e.actor], pl = camp || WITH_PL[e.actor];
+    // Z — 1.79: a change of the relation with the Church names the half that follows with the Christian Democrats.
+    if (e.type === 'relation' && e.actor === 'church' && !e.merged) return government.churchWords(e.value);
     if (e.type === 'relation') return e.value > 0 ? L('relations with ' + en + ' improve (' + n(e.value) + ')', 'stosunki z ' + pl + ' się poprawiają (' + n(e.value) + ')') :
       L('relations with ' + en + ' worsen (' + n(e.value) + ')', 'stosunki z ' + pl + ' się pogarszają (' + n(e.value) + ')');
     if (e.type === 'faction') return e.dissent < 0 ? L('the dissent of ' + FACTION_OF_EN[e.faction] + ' falls (' + n(e.dissent) + ')', 'sprzeciw ' + FACTION_OF_PL[e.faction] + ' spada (' + n(e.dissent) + ')') :
@@ -3966,17 +3996,33 @@
   // („stosunki z chadecją (−8), endecją (−4) i PSL „Piast” (−4) się pogarszają, a sprzeciw Centrum PPS rośnie (+3)”).
   function filingClause(list) {
     if (!list.length) return '';
-    if (!PL()) return list.map(filingText).join(', ');
+    if (!PL()) return mergedRelations(list).map(filingText).concat(list.filter(e => e.type !== 'relation').map(filingText)).join(', ');
     const n = v => (v > 0 ? '+' : '−') + (Number.isInteger(v) ? String(Math.abs(v)) : rules.num(Math.abs(v), 1));
     const name = e => (e.actor === 'bbwr' && government.campName ? government.campName() : WITH_PL[e.actor]) + ' (' + n(e.value) + ')';
     const and = items => (items.length > 1 ? items.slice(0, -1).join(', ') + ' i ' + items[items.length - 1] : items[0]);
-    const worse = list.filter(e => e.type === 'relation' && e.value < 0), better = list.filter(e => e.type === 'relation' && e.value > 0);
+    const rels = mergedRelations(list);
+    const worse = rels.filter(e => e.value < 0), better = rels.filter(e => e.value > 0);
     const parts = [];
     if (worse.length) parts.push('stosunki z ' + and(worse.map(name)) + ' się pogarszają');
     if (better.length) parts.push('stosunki z ' + and(better.map(name)) + ' się poprawiają');
     for (const e of list) if (e.type !== 'relation') parts.push(filingText(e));
     const text = parts.filter(Boolean);
     return text.length > 1 ? text.slice(0, -1).join(', ') + ', a ' + text[text.length - 1] : text[0] || '';
+  }
+  // Z — 1.79: the relations of a list of effects, one entry for each actor, with the half of a change of the Church that follows with the
+  // Christian Democrats, so the sentence names the real change.
+  function mergedRelations(list) {
+    const out = [], at = {};
+    const add = (actor, value) => {
+      if (at[actor] === undefined) { at[actor] = out.length; out.push({type: 'relation', actor: actor, value: 0, merged: true}); }
+      out[at[actor]].value += value;
+    };
+    for (const e of list) {
+      if (e.type !== 'relation') continue;
+      add(e.actor, e.value);
+      if (e.actor === 'church') add('pschd', government.churchSpill(e.value));
+    }
+    return out.filter(e => e.value);
   }
   const filingNow = list => (list.length ? ' ' + L('Taking it up: ', 'Już po wniesieniu projektu ') + filingClause(list) + '.' : '');
   const filingDone = list => (list.length ? ' ' + L('At once: ', 'Od razu ') + filingClause(list) + '.' : '');
@@ -4353,7 +4399,9 @@
     const crisis = law.costs_budget && S.economy.budget < 0 && !partners ? L(' The budget is below zero, so the clubs outside the cabinet will vote against it.',
       ' Budżet jest poniżej zera, więc kluby spoza rządu zagłosują przeciw.') : '';
     const effects = filingNow(filing);
-    Q.pl_bill_intro = T2(path.card);
+    // Z — 1.79 (D): after the deal of the church land the card of the land reform says what it changes.
+    Q.pl_bill_intro = T2(path.card) + (id === 'land_reform' && churchLand(S) ? L(' The church land above the norms of the concordat goes to parcellation too, and PSL Piast no longer rejects our bill on principle.',
+      ' Do parcelacji pójdzie też ziemia kościelna ponad normy konkordatu, a PSL „Piast” nie odrzuca już z zasady naszego projektu.') : '');
     const what = raise ? L(law.raise[0], law.raise[1]) : T2(path.file);
     if (partners) {
       const ministry = law.portfolio && PORTFOLIO_WORDS[law.portfolio] ? L(PORTFOLIO_WORDS[law.portfolio][0], PORTFOLIO_WORDS[law.portfolio][1]) : '';
@@ -4362,7 +4410,10 @@
         'PPS jest w rządzie, ale ' + ministry + ' nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.') :
         L('When all our partners agree, the cabinet files the bill.', 'Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.')) + ' ' + billForecast(Q, law, 0, 'cabinet') + effects;
     } else {
-      const pairs = billPairsLine(S);
+      // Z — 1.79 (B): the Christian Democrats and our social bills.
+      const church = CHURCH_SOCIAL_BILLS.indexOf(id) >= 0 && government.churchFriendly(S) ? L('Thanks to our good relations with the Church, the Christian Democrats view this bill more kindly.',
+        'Dzięki dobrym stosunkom z Kościołem chadecja ocenia ten projekt życzliwiej.') : '';
+      const pairs = [billPairsLine(S), church].filter(Boolean).join(' ');
       Q.pl_bill_file_title = path.file_title ? T2(path.file_title) : L('We file the bill in the Sejm', 'Wnosimy projekt do Sejmu');
       Q.pl_bill_file_line = cost + what + ' ' + billForecast(Q, law, 0, 'pps') + crisis + (pairs ? ' ' + pairs : '') + effects;
     }
@@ -4691,7 +4742,7 @@
       card: ['In a public school religion is compulsory for every pupil, and the Church supervises the lessons. We can demand that the parents decide on the religion of their child.',
         'W szkole publicznej religia jest obowiązkowa dla każdego ucznia, a lekcje nadzoruje Kościół. Możemy zażądać, by o religii dziecka decydowali rodzice.'],
       file: ['The programme of the secular school costs 2 budget units, and the trust of workers and the intelligentsia in PPS grows.', 'Program szkoły świeckiej kosztuje 2 jednostki budżetu, a zaufanie robotników i inteligencji do PPS rośnie.'],
-      skip: {lead: ['The bishops and the Catholic countryside have no reason to turn against us.', 'Biskupi i katolicka wieś nie mają powodu, by występować przeciw nam.'], effects: [BE.rel('pschd', 3), BE.rel('psl_piast', 3)]},
+      skip: {lead: ['The bishops and the Catholic countryside have no reason to turn against us.', 'Biskupi i katolicka wieś nie mają powodu, by występować przeciw nam.'], effects: [BE.rel('church', 5), BE.rel('psl_piast', 3)]},
       compromises: [
         {key: 'c0', variant: 'religion_exemption', short: ['the commune council decides on the school', 'o szkole decyduje rada gminy'], stance: {psl_wyzwolenie: 10, npr: 10, psl_piast: 10},
           title: ['We make a compromise: the commune council decides on the school', 'Zawieramy kompromis: o szkole decyduje rada gminy'],
@@ -4702,10 +4753,10 @@
         {key: 'o0', when: 'both', cost: 2, tags: {institution: true}, title: ['We open our own secular schools and day rooms', 'Otwieramy własne świeckie szkoły i świetlice'],
           lead: ['The compulsion of religion does not cover private schools, so our day rooms and schools for workers’ children teach in their own way.',
             'Przymus religii nie obejmuje szkół prywatnych, więc nasze świetlice i szkoły dla dzieci robotniczych uczą po swojemu.'],
-          effects: [BE.trust(['workers', 'new_middle'], 2), BE.rel('pschd', -3), BE.seed('unionism', 1)]},
+          effects: [BE.trust(['workers', 'new_middle'], 2), BE.rel('church', -4), BE.rel('pschd', -1), BE.seed('unionism', 1)]},
         {key: 'o1', when: 'both', cost: 1, tags: {street: true}, title: ['We campaign against the power of the clergy over the school', 'Prowadzimy kampanię przeciw władzy kleru nad szkołą'],
           lead: ['Our press and rallies attack the supervision of the priests over the school.', 'Nasza prasa i wiece atakują nadzór księży nad szkołą.'],
-          effects: [BE.trust(['new_middle'], 3), BE.trust(['rural'], -2), BE.rel('pschd', -5), BE.right(5), BE.seed('radicalism', 1)]}]},
+          effects: [BE.trust(['new_middle'], 3), BE.trust(['rural'], -2), BE.rel('church', -8), BE.rel('pschd', -1), BE.right(5), BE.seed('radicalism', 1)]}]},
     autonomy: {
       card: ['The act of 1922 promised the three voivodeships of Eastern Galicia diets with a Ruthenian chamber and a Ruthenian university within two years, but the government does not carry it out. We can demand more: an autonomy like that of Silesia, with its own diet and treasury.',
         'Ustawa z 1922 roku obiecała trzem województwom Galicji Wschodniej sejmiki z izbą ruską i uniwersytet ruski w ciągu dwóch lat, ale rząd jej nie wykonuje. Możemy zażądać więcej: autonomii takiej, jaką ma Śląsk, z własnym sejmem i skarbem.'],
@@ -4751,17 +4802,17 @@
         'Komisja Kodyfikacyjna, czyli prawnicy, którym Sejm w 1919 roku zlecił napisanie jednego prawa dla całej Polski, kończy kodeks karny. Jej projekt pozwala lekarzowi przerwać ciążę także z powodu ciężkiego położenia materialnego kobiety, a biskupi żądają wykreślenia tego przepisu.'],
       file_title: ['We file our own bill in the Sejm: no penalty', 'Wnosimy w Sejmie własny projekt: zniesienie kary'],
       file: ['A termination of pregnancy by a doctor stops being a crime.', 'Przerwanie ciąży przez lekarza przestaje być przestępstwem.'],
-      skip: {lead: ['The party does not enter a dispute with the bishops.', 'Partia nie wchodzi w spór z biskupami.'], effects: [BE.fac('centrum', -3), BE.rel('pschd', 3)]},
+      skip: {lead: ['The party does not enter a dispute with the bishops.', 'Partia nie wchodzi w spór z biskupami.'], effects: [BE.fac('centrum', -3), BE.rel('church', 5)]},
       compromises: [],
       outside: [
         {key: 'o0', when: 'both', cost: 1, tags: {}, roll: 'code', title: ['We defend the clause of the draft code', 'Bronimy przepisu z projektu kodeksu'],
           lead: ['Our deputies, doctors and lawyers speak to the minister of justice and in the press.', 'Nasi posłowie, lekarze i prawnicy występują u ministra sprawiedliwości i w prasie.'],
           success: {lead: ['The minister keeps the clause in the code.', 'Minister zostawia przepis w kodeksie.'], effects: [BE.trust(['workers', 'new_middle'], 2)]},
           failure: {lead: ['The minister strikes the clause out under the pressure of the bishops.', 'Minister skreśla przepis pod naciskiem biskupów.'], effects: []},
-          effects: [BE.rel('pschd', -5), BE.fac('centrum', 3), BE.seed('reformism', 1)]},
+          effects: [BE.rel('church', -6), BE.rel('pschd', -2), BE.fac('centrum', 3), BE.seed('reformism', 1)]},
         {key: 'o1', when: 'both', cost: 2, tags: {institution: true, town: true}, clinic: true, title: ['We open a clinic of conscious motherhood', 'Otwieramy poradnię świadomego macierzyństwa'],
           lead: ['Women doctors and activists advise women how to avoid pregnancy.', 'Lekarki i działaczki radzą kobietom, jak zapobiegać ciąży.'],
-          effects: [BE.trust(['workers', 'new_middle'], 2), BE.rel('pschd', -2), BE.seed('urban', 1)]}]},
+          effects: [BE.trust(['workers', 'new_middle'], 2), BE.rel('church', -4), BE.seed('urban', 1)]}]},
   });
 
   const pathOf = id => BILL_PATHS[id] || null;
@@ -4854,6 +4905,11 @@
       if (!a) continue;
       if (rel[a] === undefined) { rel[a] = 0; order.push(a); }
       rel[a] += e.v;
+      // Z — 1.79: the Christian Democrats follow the bishops by half.
+      if (a === 'church') {
+        if (rel.pschd === undefined) { rel.pschd = 0; order.push('pschd'); }
+        rel.pschd += government.churchSpill(e.v);
+      }
     }
     const parts = [];
     const worse = order.filter(a => rel[a] < 0), better = order.filter(a => rel[a] > 0);
@@ -6257,7 +6313,14 @@
     if (cardId === 'public_works') Q.pl_gc_unemployment = num(round(S.economy.unemployment, 1));
     // Z — 0.97: the state the cards of Agriculture and Education name in their first sentences.
     if (cardId === 'agriculture_development') Q.pl_gc_agrarian = String(Math.round(S.society.agrarian_pressure));
-    if (cardId === 'land_program') Q.pl_gc_land_left = landTranchesLeft(S);
+    if (cardId === 'land_program') {
+      Q.pl_gc_land_left = landTranchesLeft(S);
+      // Z — 1.79 (D): the church land waits for the next part of the reform.
+      const deal = churchLand(S);
+      Q.pl_gc_land_church = deal && (deal.used_at === null || deal.used_at === undefined) ?
+        L('Under the deal on the concordat the next part of the reform also takes the church land above its norms.',
+          'Na mocy umowy przy konkordacie następna część reformy obejmie też ziemię kościelną ponad jego normy.') : '';
+    }
     if (cardId === 'heritage_restoration') Q.pl_gc_heritage_object = heritageName(heritageTarget(S) || 'zamek', 'acc');
     // Z — 0.99: the cards of the Interior. Z — 1.62: the card „Policja” no longer names the command and the lawfulness of the police.
     if (cardId === 'minorities_kresy' && S.politics) Q.pl_gc_minorities = String(Math.round(politicsModule().grievanceOf(S, cell => cell.identity_id !== 'polish')));
@@ -7001,6 +7064,10 @@
     optionStatus: optionStatus,
     pairOptionShown: pairOptionShown,
     pairStanceBonus: pairStanceBonus,
+    clubVote: clubVote,
+    billOffer: billOffer,
+    CHURCH_SOCIAL_BILLS: CHURCH_SOCIAL_BILLS,
+    CHURCH_LAND: CHURCH_LAND,
     billPairsLine: billPairsLine,
     PAIR_OPTIONS: PAIR_OPTIONS,
     chooseOption: chooseOption,

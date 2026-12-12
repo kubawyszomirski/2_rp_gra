@@ -44,6 +44,8 @@ max-cards: 6
 
 [? if pl_support_notices : **Support:** [+ pl_support_notices +] ?]
 
+[? if pl_church_notices : **The Church:** [+ pl_church_notices +] ?]
+
 [? if pl_profile_notices : **Characteristics:** [+ pl_profile_notices +] ?]
 
 [? if pl_achievement_notices : [+ pl_achievement_notices +] ?]

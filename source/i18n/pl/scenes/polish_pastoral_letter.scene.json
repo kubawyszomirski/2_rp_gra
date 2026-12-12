@@ -1,0 +1,21 @@
+{
+  "source": "scenes/polish_pastoral_letter.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Pastoral Letter": "title: List pasterski",
+    "subtitle: An urgent card: the bishops warn the faithful against the socialists.": "subtitle: Karta pilna: biskupi ostrzegają wiernych przed socjalistami.",
+    "= The pastoral letter": "= List pasterski",
+    "The bishops issue a pastoral letter, and on Sunday the priests read it from the pulpits: it warns the faithful against the parties that fight religion and the Church, and many parish priests name PPS outright. The Polish peasants and petty bourgeoisie will turn away from us; how much depends on our answer.": "Biskupi ogłaszają list pasterski, a w niedzielę księża odczytują go z ambon: list ostrzega wiernych przed partiami, które walczą z religią i Kościołem, a wielu proboszczów wymienia PPS wprost. Polscy chłopi i drobnomieszczaństwo odwrócą się od nas; jak bardzo, zależy od naszej odpowiedzi.",
+    "title: Answer in our press and at rallies": "title: Odpowiadamy w prasie i na wiecach",
+    "subtitle: Cost: 1 resource. We say that PPS fights the clericalisation of the state, not the faith: workers and the intelligentsia trust us more, the Left of PPS is pleased and the countryside turns away less, but our relations with the Church worsen further.": "subtitle: Koszt: 1 jednostka środków. Mówimy, że PPS walczy z klerykalizacją państwa, a nie z wiarą: robotnicy i inteligencja bardziej nam ufają, Lewica PPS jest zadowolona, a wieś odwraca się od nas mniej, ale nasze stosunki z Kościołem dalej się psują.",
+    "title: Assure the bishops that PPS does not fight the faith": "title: Zapewniamy biskupów, że PPS nie walczy z wiarą",
+    "subtitle: Cost: 0 resources. The countryside turns away less and our relations with the Church improve, but the Left of PPS protests.": "subtitle: Koszt: 0 jednostek środków. Wieś odwraca się od nas mniej, a nasze stosunki z Kościołem się poprawiają, ale Lewica PPS protestuje.",
+    "title: Do not answer": "title: Nie odpowiadamy",
+    "subtitle: Cost: 0 resources. The letter does its work: the Polish peasants and petty bourgeoisie turn away from us.": "subtitle: Koszt: 0 jednostek środków. List robi swoje: polscy chłopi i drobnomieszczaństwo odwracają się od nas.",
+    "title: Not now": "title: Nie teraz",
+    "subtitle: The card stays in the hand for a short while; if we do not answer, the letter is read without our answer.": "subtitle: Koszt: 0 jednostek środków. Karta zostaje w ręce jeszcze przez krótki czas; jeśli nie odpowiemy, list zostanie odczytany bez naszej odpowiedzi.",
+    "[+ pl_letter_result +]": "[+ pl_letter_result +]",
+    "- @root: Continue.": "- @root: Dalej.",
+    "unavailable-subtitle: [+ pl_letter_answer_why +]": "unavailable-subtitle: [+ pl_letter_answer_why +]"
+  }
+}

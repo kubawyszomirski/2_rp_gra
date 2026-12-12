@@ -334,7 +334,9 @@
   // the minorities trust PPS less), waiting (violence and tension with the partners on the right; after three months on the streets
   // the cabinet falls), or force (−30; violence, democracy −2, the National and the Christian Democrats −10). P: game values.
   const RIGHT = Object.freeze({streets: 50, agitated: 25, decay: 5, concession: 35, pause_months: 6, minority_trust: -3, wait_violence: 3,
-    wait_tension: 10, street_violence: 2, fall_months: 3, fall_drop: 30, force: 30, force_violence: 5, force_democracy: -2, force_relation: -10});
+    wait_tension: 10, street_violence: 2, fall_months: 3, fall_drop: 30, force: 30, force_violence: 5, force_democracy: -2, force_relation: -10,
+    // Z — 1.79 (P): the relation with the Church.
+    concession_church: 4, force_church: -6});
   const RIGHT_PARTNERS = Object.freeze(['zln', 'pschd', 'psl_piast', 'npr']);
   function rightState(S) {
     const P = S.politics;
@@ -407,10 +409,12 @@
         electorate.changeCells(S, cell => cell.identity_id !== 'polish', {trust_pps: RIGHT.minority_trust});
         electorate.writeClassMirrors(Q);
       }
-      return L('The government gives way: no new reforms for the minorities or in the matters of the Church until ' + rules.monthYear(R.pause_until) +
+      // Z — 1.79: the bishops take the pause with relief.
+      government.changeRelation(Q, 'church', RIGHT.concession_church, id);
+      return (L('The government gives way: no new reforms for the minorities or in the matters of the Church until ' + rules.monthYear(R.pause_until) +
         '. The crowds go home, but the minorities trust PPS less (' + RIGHT.minority_trust + ').',
         'Rząd idzie na ustępstwa: do ' + rules.monthYear(R.pause_until, 'gen') + ' żadnych nowych reform dla mniejszości ani w sprawach Kościoła. ' +
-        'Tłumy się rozchodzą, ale mniejszości mniej ufają PPS (−' + Math.abs(RIGHT.minority_trust) + ').').replace('(-', '(−');
+        'Tłumy się rozchodzą, ale mniejszości mniej ufają PPS (−' + Math.abs(RIGHT.minority_trust) + ').') + churchSentence(RIGHT.concession_church)).replace('(-', '(−');
     }
     if (option === 'wait') {
       violenceEffect(Q, id, RIGHT.wait_violence, 'right_protests');
@@ -424,11 +428,16 @@
     R.streets_months = 0;
     violenceEffect(Q, id, RIGHT.force_violence, 'right_protests_force');
     democracyEffect(Q, id, RIGHT.force_democracy, 'right_protests_force');
-    for (const party of ['zln', 'pschd']) government.changeRelation(Q, party, RIGHT.force_relation, id);
+    // Z — 1.79: the Church −6; the Christian Democrats −10 in all, as before (−7 and the half of the Church).
+    government.changeRelation(Q, 'zln', RIGHT.force_relation, id);
+    government.changeRelation(Q, 'church', RIGHT.force_church, id);
+    government.changeRelation(Q, 'pschd', RIGHT.force_relation - government.churchSpill(RIGHT.force_church), id);
     return L('The police disperse the demonstrations. The right withdraws, but there is more violence (+' + RIGHT.force_violence + '), democracy weakens (' +
-      RIGHT.force_democracy + '), and the National and the Christian Democrats turn against us (' + RIGHT.force_relation + ').',
+      RIGHT.force_democracy + '), the National Democrats turn against us (' + RIGHT.force_relation + '), and relations with the Church (' + RIGHT.force_church +
+      ') and the Christian Democrats (' + RIGHT.force_relation + ') worsen.',
       'Policja rozpędza demonstracje. Prawica się cofa, ale przemocy jest więcej (+' + RIGHT.force_violence + '), demokracja słabnie (−' +
-      Math.abs(RIGHT.force_democracy) + '), a endecja i chadecja stają przeciw nam (−' + Math.abs(RIGHT.force_relation) + ').').replace(/\((-)(\d)/g, '(−$2');
+      Math.abs(RIGHT.force_democracy) + '), endecja staje przeciw nam (−' + Math.abs(RIGHT.force_relation) + '), a stosunki z Kościołem (−' +
+      Math.abs(RIGHT.force_church) + ') i chadecją (−' + Math.abs(RIGHT.force_relation) + ') się pogarszają.').replace(/\((-)(\d)/g, '(−$2');
   }
   // The month: the mobilisation falls; while PPS governs and the right stays on the streets, violence grows, and after three
   // months the cabinet falls.
@@ -776,11 +785,17 @@
   // vote, as every decision of a ministry). An unanswered card is settled at the end of March: the concordat is ratified.
   const CONCORDAT_WINDOW = Object.freeze([T(1925, 2), T(1925, 3)]);
   const CATHOLIC_PARTNERS = Object.freeze(['zln', 'pschd', 'psl_piast']);
+  // Z — 1.79: each answer also changes the relation with the Church (and by half with the Christian Democrats). From 60 the card offers a
+  // third answer (decision D of 12 XII 2026, alternate history): PPS backs the concordat in exchange for a quick parcellation of the church
+  // land above its norms (art. XXIV: a parish keeps 15–30 ha, a bishopric, chapter, seminary or monastery up to 180 ha; HISTORICAL_SOURCES.md,
+  // PL-CARDS-1.79). The land reform then gets more land, and PSL Piast stops voting against our land reform on principle (polish_projects.js).
   const CONCORDAT = Object.freeze({
-    against: {mode: 'parliament', lewica: -3, rural_loss: 2},
-    abstain: {mode: 'parliament', lewica: 5, piast: 3},
-    accept: {mode: 'government', lewica: 8, tension: -10},
-    reject: {mode: 'government', lewica: -3, tension: 20, rural_loss: 2},
+    against: {mode: 'parliament', lewica: -3, rural_loss: 2, church: -10},
+    abstain: {mode: 'parliament', lewica: 5, piast: 3, church: 5},
+    accept: {mode: 'government', lewica: 8, tension: -10, church: 10},
+    reject: {mode: 'government', lewica: -3, tension: 20, rural_loss: 2, church: -12},
+    support_land: {mode: 'parliament', lewica: 6, piast: 3, church: 6, land: true},
+    accept_land: {mode: 'government', lewica: 6, tension: -10, church: 6, land: true},
   });
   const concordatMode = S => (government.ppsStance(S) === 'member' ? 'government' : 'parliament');
   function concordatOpen(Q) {
@@ -809,11 +824,18 @@
   }
   function concordatView(Q) {
     Q.pl_conc_catholic = catholicPartners(Q.S).length ? 1 : 0;
+    // Z — 1.79: the answer of the church land, from a relation with the Church of 60.
+    Q.pl_conc_land = government.churchFriendly(Q.S) ? 1 : 0;
   }
+  const churchSentence = (delta, extra) => {
+    const text = government.churchWords(delta, extra);
+    return ' ' + text.charAt(0).toUpperCase() + text.slice(1) + '.';
+  };
   function concordatChoose(Q, choice) {
     const S = Q.S, spec = CONCORDAT[choice];
     if (!spec) throw new Error('concordatChoose: unknown answer ' + choice);
     if (!concordatOpen(Q) || concordatMode(S) !== spec.mode) throw new Error('concordatChoose: the card is not open for ' + choice);
+    if (spec.land && !government.churchFriendly(S)) throw new Error('concordatChoose: the church land needs good relations with the Church');
     party.syncMirrors(Q);
     const cause = {id: 'concordat:' + choice, kind: 'concordat', reverse: null};
     government.factionReaction(Q, 'lewica', {dissent: spec.lewica}, cause);
@@ -827,22 +849,168 @@
       for (const cell of S.society.cells.filter(c => c.class_id === 'rural')) electorate.lossForPps(cell, spec.rural_loss, S.society.parties);
       electorate.writeClassMirrors(Q);
     }
+    if (spec.church) government.changeRelation(Q, 'church', spec.church, 'concordat:' + choice);
     const status = choice === 'reject' ? 'rejected' : 'ratified';
     S.politics.concordat = {t: Q.time, choice: choice, mode: spec.mode, status: status, settled_at: status === 'ratified' ? CONCORDAT_WINDOW[1] : Q.time};
+    if (spec.land) S.politics.concordat.church_land = {t: Q.time, used_at: null};
     S.history.actions.push({t: Q.time, action_id: 'event.concordat.' + choice, cost_t: 0});
     party.writeMirrors(Q);
+    const church = churchSentence(spec.church);
     const ratify = L(' At the end of March the Sejm ratifies the concordat with the votes of the right and the centre.',
       ' Pod koniec marca Sejm ratyfikuje konkordat głosami prawicy i centrum.');
     if (choice === 'against') return L('PPS votes against and demands the separation of the Church and the state. The Left of the party is with us, but Catholic voters in the countryside turn away from PPS.',
-      'PPS głosuje przeciw i żąda rozdziału Kościoła od państwa. Lewica partii jest z nami, ale katoliccy wyborcy na wsi odwracają się od PPS.') + ratify;
+      'PPS głosuje przeciw i żąda rozdziału Kościoła od państwa. Lewica partii jest z nami, ale katoliccy wyborcy na wsi odwracają się od PPS.') + church + ratify;
     if (choice === 'abstain') return L('PPS abstains. PSL “Piast” appreciates it, but the Left of the party protests.',
-      'PPS wstrzymuje się od głosu. PSL „Piast” to docenia, ale Lewica partii protestuje.') + ratify;
+      'PPS wstrzymuje się od głosu. PSL „Piast” to docenia, ale Lewica partii protestuje.') + church + ratify;
+    if (choice === 'support_land') return L('PPS votes for the concordat, and in exchange the government promises to parcel out quickly the church land above the norms of the concordat. PSL “Piast” appreciates it, but the Left of the party protests.',
+      'PPS głosuje za konkordatem, a w zamian rząd obiecuje szybko rozparcelować ziemię kościelną ponad normy konkordatu. PSL „Piast” to docenia, ale Lewica partii protestuje.') + church + ratify;
     if (choice === 'accept') return L('The cabinet accepts the concordat. The Catholic partners are pleased, but the Left of the party protests.',
-      'Rząd przyjmuje konkordat. Katoliccy partnerzy są zadowoleni, ale Lewica partii protestuje.');
-    return lost ? L('The cabinet rejects the concordat. The Left of the party is with us, but Catholic voters in the countryside turn away from PPS.',
+      'Rząd przyjmuje konkordat. Katoliccy partnerzy są zadowoleni, ale Lewica partii protestuje.') + church;
+    if (choice === 'accept_land') return L('The cabinet accepts the concordat on the condition that the church land above its norms is parcelled out quickly. The Catholic partners are pleased, but the Left of the party protests.',
+      'Rząd przyjmuje konkordat pod warunkiem, że ziemia kościelna ponad jego normy zostanie szybko rozparcelowana. Katoliccy partnerzy są zadowoleni, ale Lewica partii protestuje.') + church;
+    return (lost ? L('The cabinet rejects the concordat. The Left of the party is with us, but Catholic voters in the countryside turn away from PPS.',
       'Rząd odrzuca konkordat. Lewica partii jest z nami, ale katoliccy wyborcy na wsi odwracają się od PPS.') :
       L('The cabinet rejects the concordat. The Left of the party is with us, but the Catholic partners in the cabinet are outraged.',
-        'Rząd odrzuca konkordat. Lewica partii jest z nami, ale katoliccy partnerzy w rządzie są oburzeni.');
+        'Rząd odrzuca konkordat. Lewica partii jest z nami, ale katoliccy partnerzy w rządzie są oburzeni.')) + church;
+  }
+  // Z — 1.79 (D): the deal of the church land, once the concordat was backed for it.
+  const churchLandDeal = S => !!(S && S.politics && S.politics.concordat && S.politics.concordat.church_land);
+
+  // ---- Z — 1.79 (the user's decisions of 12 XII 2026): what the relation with the Church does ---------------------------------------
+  // P: game values. Below 25, in the three months before a Sejm election, the priests call from the pulpits not to vote for PPS: the Polish
+  // peasants and petty bourgeoisie turn from it (0.1 points of the whole electorate a month). From 60 the pulpit is silent and they turn to
+  // it a little (A, the same 0.1), our campaigns reach them more strongly (C2, polish_party.js), the Christian Democrats view our social
+  // bills more kindly (B, polish_projects.js) and their unions join our strikes (B, polish_unions.js); but the Left of PPS, true to the
+  // anticlerical tradition of the party, grumbles every three months (F, +3). Below 20 the bishops may issue a pastoral letter against us,
+  // at most once a year: the urgent card „List pasterski”. The pulpit and the letter are game events; which pastoral letters and sermons
+  // of the 1920s named PPS is TBD — historical research required (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
+  const CHURCH_EFFECTS = Object.freeze({pulpit: 0.1, silent: 0.1, lewica_every: 3, lewica: 3, letter_gap: 12, letter_loss: 1, letter_half: 0.5,
+    answer_cost: 1, answer_trust: 2, answer_lewica: -2, answer_church: -3, assure_church: 5, assure_lewica: 5});
+  const catholicVoters = cell => cell.identity_id === 'polish' && (cell.class_id === 'rural' || cell.class_id === 'old_middle');
+  function churchState(S) {
+    const P = S.politics;
+    if (!P.church) P.church = {friendly_months: 0, letter: null, letters: [], notes: [], notes_t: null};
+    return P.church;
+  }
+  function beforeElection(S, t) {
+    const next = S.parliament && S.parliament.next_election;
+    const left = next ? next.time - t : -1;
+    return left >= 0 && left <= 3;
+  }
+  function settleChurch(Q, t) {
+    const S = Q.S, C = churchState(S), notes = [];
+    if (S.chapter.status === 'ended') return;
+    const value = government.churchRelation(S);
+    // The pulpit before an election (below 25), or its silence (A, from 60).
+    if (beforeElection(S, t) && electorate.hasCells(S)) {
+      if (value < government.CHURCH.hostile && electorate.shiftPps(S, catholicVoters, -CHURCH_EFFECTS.pulpit) < 0) notes.push('pulpit');
+      else if (value >= government.CHURCH.friendly && electorate.shiftPps(S, catholicVoters, CHURCH_EFFECTS.silent) > 0) notes.push('silent');
+    }
+    // F: the price of good relations.
+    if (value >= government.CHURCH.friendly) {
+      C.friendly_months += 1;
+      if (C.friendly_months % CHURCH_EFFECTS.lewica_every === 0) {
+        government.factionReaction(Q, 'lewica', {dissent: CHURCH_EFFECTS.lewica}, {id: 'church_friendly:t' + t, kind: 'church', reverse: null});
+        notes.push('lewica');
+      }
+    } else C.friendly_months = 0;
+    // The pastoral letter: an unanswered one is read without an answer; a new one below 20, at most once a year.
+    if (C.letter && C.letter.status === 'open' && t >= C.letter.until) letterApply(Q, 'silent', t);
+    const last = C.letters.length ? C.letters[C.letters.length - 1].opened_at : null;
+    if (value < government.CHURCH.letter && (!C.letter || C.letter.status !== 'open') && (last === null || t - last >= CHURCH_EFFECTS.letter_gap)) {
+      C.letter = {opened_at: t, from: t + 1, until: t + 2, status: 'open', answer: null};
+      C.letters.push(C.letter);
+    }
+    C.notes = notes;
+    C.notes_t = t;
+    if (notes.indexOf('pulpit') >= 0 || notes.indexOf('silent') >= 0) electorate.writeClassMirrors(Q);
+  }
+  // The line of the month page.
+  function churchNotices(Q) {
+    const S = Q && Q.S;
+    if (!S || !S.politics || !S.politics.church) return '';
+    const C = S.politics.church;
+    if (C.notes_t !== Q.time - 1 || !C.notes.length) return '';
+    return C.notes.map(n => {
+      if (n === 'pulpit') return L('Before the election the priests call from the pulpits not to vote for PPS, and the Polish peasants and petty bourgeoisie turn away from us.',
+        'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, i polscy chłopi oraz drobnomieszczaństwo odwracają się od nas.');
+      if (n === 'silent') return L('Before the election the pulpit is silent, and the Polish peasants and petty bourgeoisie vote for us a little more readily.',
+        'Przed wyborami ambona milczy, a polscy chłopi i drobnomieszczaństwo głosują na nas trochę chętniej.');
+      return L('The Left of PPS reproaches the leadership for its closeness to the bishops: its dissent rises (+' + CHURCH_EFFECTS.lewica + ').',
+        'Lewica PPS zarzuca kierownictwu zbliżenie z biskupami: jej sprzeciw rośnie (+' + CHURCH_EFFECTS.lewica + ').');
+    }).join(' ');
+  }
+  // The sentence of the Party tab under the relation: what it does now.
+  function churchEffectLine(Q) {
+    const S = Q && Q.S;
+    if (!S || !S.actors) return '';
+    const value = government.churchRelation(S);
+    if (value < government.CHURCH.letter) return L('Before an election the priests call from the pulpits not to vote for PPS, and the bishops may issue a pastoral letter against us.',
+      'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, a biskupi mogą wydać przeciw nam list pasterski.');
+    if (value < government.CHURCH.hostile) return L('Before an election the priests call from the pulpits not to vote for PPS.',
+      'Przed wyborami księża wzywają z ambon, by nie głosować na PPS.');
+    if (value >= government.CHURCH.friendly) return L('Before an election the pulpit is silent, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
+      'Przed wyborami ambona milczy, nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.');
+    return '';
+  }
+
+  // The urgent card „List pasterski”: it costs no decision of the month; unanswered, it is read without our answer.
+  function letterAvailable(Q) {
+    if (!ready(Q) || Q.S.chapter.status === 'ended') return false;
+    const C = churchState(Q.S), letter = C.letter;
+    return !!letter && letter.status === 'open' && Q.time >= letter.from && Q.time <= letter.until;
+  }
+  function letterStatus(Q, option) {
+    if (!letterAvailable(Q)) return no(L('There is no pastoral letter to answer.', 'Nie ma listu pasterskiego, na który trzeba odpowiedzieć.'));
+    if (option === 'answer' && Q.S.party_orgs.cash + 1e-9 < CHURCH_EFFECTS.answer_cost) return no(L('The party lacks the money for it.', 'Partii brakuje na to środków.'));
+    return OK;
+  }
+  function letterView(Q) {
+    Q.pl_letter_answer_why = letterStatus(Q, 'answer').reason;
+  }
+  function letterApply(Q, option, t) {
+    const S = Q.S, C = churchState(S), letter = C.letter, cause = 'pastoral_letter:' + letter.opened_at;
+    letter.status = 'read';
+    letter.answer = option;
+    letter.answered_at = t;
+    const half = option !== 'silent';
+    if (electorate.hasCells(S)) {
+      for (const cell of S.society.cells.filter(catholicVoters)) {
+        electorate.lossForPps(cell, half ? CHURCH_EFFECTS.letter_half : CHURCH_EFFECTS.letter_loss, S.society.parties);
+      }
+    }
+    const lines = [];
+    if (option === 'answer') {
+      S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - CHURCH_EFFECTS.answer_cost, 6));
+      const filter = electorate.filterOfList(['workers', 'new_middle']);
+      if (filter && electorate.hasCells(S)) electorate.changeCells(S, filter, {trust_pps: CHURCH_EFFECTS.answer_trust});
+      government.factionReaction(Q, 'lewica', {dissent: CHURCH_EFFECTS.answer_lewica}, {id: cause + ':answer', kind: 'church', reverse: null});
+      government.changeRelation(Q, 'church', CHURCH_EFFECTS.answer_church, cause);
+      lines.push(L('Our press and rallies answer that PPS fights the clericalisation of the state, not the faith. Workers and the intelligentsia trust us more (+' +
+        CHURCH_EFFECTS.answer_trust + '), the Left of PPS is pleased, and the Catholic countryside turns away from us less.',
+        'Nasza prasa i wiece odpowiadają, że PPS walczy z klerykalizacją państwa, a nie z wiarą. Robotnicy i inteligencja bardziej nam ufają (+' +
+        CHURCH_EFFECTS.answer_trust + '), Lewica PPS jest zadowolona, a katolicka wieś odwraca się od nas mniej.') + churchSentence(CHURCH_EFFECTS.answer_church));
+    } else if (option === 'assure') {
+      government.changeRelation(Q, 'church', CHURCH_EFFECTS.assure_church, cause);
+      government.factionReaction(Q, 'lewica', {dissent: CHURCH_EFFECTS.assure_lewica}, {id: cause + ':assure', kind: 'church', reverse: null});
+      lines.push(L('Our deputies assure the bishops that PPS does not fight the faith. The Catholic countryside turns away from us less, but the Left of PPS protests (+' +
+        CHURCH_EFFECTS.assure_lewica + ').', 'Nasi posłowie zapewniają biskupów, że PPS nie walczy z wiarą. Katolicka wieś odwraca się od nas mniej, ale Lewica PPS protestuje (+' +
+        CHURCH_EFFECTS.assure_lewica + ').') + churchSentence(CHURCH_EFFECTS.assure_church));
+    } else {
+      lines.push(L('PPS does not answer. The Polish peasants and petty bourgeoisie turn away from us.', 'PPS nie odpowiada. Polscy chłopi i drobnomieszczaństwo odwracają się od nas.'));
+    }
+    electorate.writeClassMirrors(Q);
+    S.history.actions.push({t: t, action_id: 'event.pastoral_letter.' + option, cost_t: 0});
+    return lines.join(' ');
+  }
+  function letterChoose(Q, option) {
+    if (['answer', 'assure', 'silent'].indexOf(option) < 0) throw new Error('letterChoose: unknown answer ' + option);
+    const status = letterStatus(Q, option);
+    if (!status.available) throw new Error('letterChoose: ' + option + ': ' + status.reason);
+    party.syncMirrors(Q);
+    const text = letterApply(Q, option, Q.time);
+    party.writeMirrors(Q);
+    return text;
   }
   // The end of March without an answer: the concordat is ratified, and PPS said nothing.
   function settleConcordat(Q, t) {
@@ -1377,6 +1545,9 @@
   const DISRUPT_COST = 0.5;
   const DISRUPT_PSCHD = -5;
   const DISRUPT_CATHOLIC_LOSS = 1;
+  // Z — 1.79 (P): the relation with the Church after each answer; breaking up the services −10, with the Christian Democrats −5 in all as
+  // before.
+  const CULT_CHURCH = Object.freeze({condemn: 2, democracy_mass: 3, disrupt: -10});
   const CULT_PLACE = 'Warsaw, the Powązki cemetery: the funeral of Eligiusz Niewiadomski on 6 February 1923';
   const HOST_RELATION = 40; // P: the relation with PSChD at which a clergyman or host agrees, and PSChD joins a condemnation
 
@@ -1440,6 +1611,8 @@
         lines.push(L('The Christian Democrats join the condemnation of violence: relation +2.', 'Chadecja przyłącza się do potępienia przemocy: stosunki się poprawiają (+2).'));
       }
       lines.push(L('PPS condemns the cult of the assassin and orders its members not to disturb the service.', 'PPS potępia kult zamachowca i nakazuje członkom nie zakłócać nabożeństwa.'));
+      government.changeRelation(Q, 'church', CULT_CHURCH.condemn, 'b5_condemn:' + key);
+      lines.push(L('The bishops take it well.', 'Biskupi przyjmują to dobrze.') + churchSentence(CULT_CHURCH.condemn));;
     } else if (choice === 'democracy_mass') {
       record.cost_R = 1;
       S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - 1, 6));
@@ -1447,6 +1620,8 @@
       democracyEffect(Q, 'society.niewiadomski_cult:' + key, 2, 'B5');
       record.democracy_effect = 2;
       lines.push(L('The mass for the defence of democracy is held and strengthens democracy (+2).', 'Msza w obronie demokracji zostaje odprawiona i wzmacnia demokrację (+2).'));
+      government.changeRelation(Q, 'church', CULT_CHURCH.democracy_mass, 'b5_democracy_mass:' + key);
+      lines.push(L('The priests who celebrate it bring us closer to the Church.', 'Księża, którzy ją odprawiają, zbliżają nas do Kościoła.') + churchSentence(CULT_CHURCH.democracy_mass));
     } else if (choice === 'disrupt') {
       // The model of the retaliation of B4 (17.6): an authorised confrontation of the Milicja, the Centrum objects; a religious
       // service also outrages the Christian Democrats and Catholic opinion among the peasants and the petty bourgeoisie (P).
@@ -1455,8 +1630,10 @@
       S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - DISRUPT_COST, 6));
       government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'b5_disrupt:' + key, kind: 'retaliation', reverse: null});
       lines.push(L('The Centrum objects to breaking up a religious service: dissent +8.', 'Centrum protestuje przeciw rozbijaniu nabożeństw: sprzeciw +8.'));
-      government.changeRelation(Q, 'pschd', DISRUPT_PSCHD, 'b5_disrupt:' + key);
-      lines.push(L('The Christian Democrats are outraged: relation −5.', 'Chadecja jest oburzona: relacja −5.'));
+      government.changeRelation(Q, 'church', CULT_CHURCH.disrupt, 'b5_disrupt:' + key);
+      const pschd = DISRUPT_PSCHD - government.churchSpill(CULT_CHURCH.disrupt);
+      if (pschd) government.changeRelation(Q, 'pschd', pschd, 'b5_disrupt:' + key);
+      lines.push(L('The bishops and the Christian Democrats are outraged.', 'Biskupi i chadecja są oburzeni.') + churchSentence(CULT_CHURCH.disrupt, pschd));
       if (electorate.hasCells(S)) {
         for (const cell of S.society.cells.filter(c => c.class_id === 'rural' || c.class_id === 'old_middle')) {
           electorate.lossForPps(cell, DISRUPT_CATHOLIC_LOSS, S.society.parties);
@@ -1539,6 +1716,8 @@
     try {
       scenarioInputs(Q, t);
       settleConcordat(Q, t);
+      // Z — 1.79: the pulpit before an election, the price of good relations with the Church and the pastoral letter.
+      settleChurch(Q, t);
       scanDispute(Q);
       scanGrabskiResignation(Q);
       scanCabinetFall1926(Q);
@@ -1632,6 +1811,8 @@
   rules.registerUrgentCard('polish_concordat_government', {deck: () => 'main.govt', active: concordatGovernmentActive});
   // Z — 1.13 (decisions 1A–4A of 8 XI 2026): the right on the streets, an urgent card of the Government deck while PPS governs.
   rules.registerUrgentCard('polish_gov_right_protests', {deck: () => 'main.govt', active: Q => rightCardAvailable(Q)});
+  // Z — 1.79: the pastoral letter, an urgent card of the Party deck.
+  rules.registerUrgentCard('polish_pastoral_letter', {deck: () => 'main.party', active: Q => letterAvailable(Q)});
 
   function criticismStatus(Q, choice) {
     if (!CRITICISM[choice]) return {available: false, reason: L('Unknown answer.', 'Nieznana odpowiedź.')};
@@ -1906,6 +2087,15 @@
     concordatGovernmentActive: concordatGovernmentActive,
     concordatView: concordatView,
     concordatChoose: concordatChoose,
+    churchLandDeal: churchLandDeal,
+    CHURCH_EFFECTS: CHURCH_EFFECTS,
+    settleChurch: settleChurch,
+    churchNotices: churchNotices,
+    churchEffectLine: churchEffectLine,
+    letterAvailable: letterAvailable,
+    letterStatus: letterStatus,
+    letterView: letterView,
+    letterChoose: letterChoose,
     applyImpulse: applyImpulse,
     protectiveAgreement: protectiveAgreement,
     scanImpulses: scanImpulses,

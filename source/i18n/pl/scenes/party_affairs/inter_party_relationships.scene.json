@@ -45,6 +45,9 @@
   "title: Talk to [+ pl_camp_name +]": "title: Rozmowy z [+ pl_camp_name +]",
   "subtitle: Cost: 0 resources. [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them.": "subtitle: Koszt: 0 jednostek środków. [+ pl_camp_name +] to ugrupowanie obozu Piłsudskiego. Nasze stosunki z Piłsudskim: [+ pl_out_pilsudski_relation : relationships +]; rozmowy je poprawią.",
   "unavailable-subtitle: [+ pl_out_camp_reason +]": "unavailable-subtitle: [+ pl_out_camp_reason +]",
-  "PPS meets the activists of the camp of Piłsudski.": "PPS spotyka się z działaczami obozu Piłsudskiego."
+  "PPS meets the activists of the camp of Piłsudski.": "PPS spotyka się z działaczami obozu Piłsudskiego.",
+  "title: Talk to the bishops": "title: Rozmowy z biskupami",
+  "subtitle: Cost: 0 resources. Our deputies assure the bishops that PPS fights the clericalisation of the state and the school, not religion. Our relations with the Church: [+ pl_out_church_relation : relationships +]; the talks improve them, and by half our relations with the Christian Democrats, but the Left of PPS is displeased.": "subtitle: Koszt: 0 jednostek środków. Nasi posłowie zapewniają biskupów, że PPS walczy z klerykalizacją państwa i szkoły, a nie z religią. Nasze stosunki z Kościołem: [+ pl_out_church_relation : relationships +]; rozmowa je poprawia, a o połowę także stosunki z chadecją, ale Lewica PPS jest niezadowolona.",
+  "PPS holds careful talks with the bishops. The Church does not change its view of socialism, but it listens.": "PPS prowadzi ostrożne rozmowy z biskupami. Kościół nie zmienia zdania o socjalizmie, ale słucha."
  }
 }

@@ -15,11 +15,12 @@ The cabinet has signed a concordat with the Holy See: Catholic instruction will 
 
 - @against
 - @abstain
+- @support_land
 - @later
 
 @against
 title: Vote against and demand the separation of the Church and the state
-subtitle: Cost: 0 resources. The Left of the party is with us (−3), but we lose among Catholic voters in the countryside.
+subtitle: Cost: 0 resources. The Left of the party is with us (−3), but we lose among Catholic voters in the countryside, and our relations with the Church (−10) and the Christian Democrats (−5) worsen.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'against');
 !}
@@ -27,9 +28,20 @@ go-to: result
 
 @abstain
 title: Abstain, so as not to provoke the partners
-subtitle: Cost: 0 resources. PSL “Piast” will appreciate it (+3), but the Left of the party protests.
+subtitle: Cost: 0 resources. PSL “Piast” will appreciate it (+3), and our relations with the Church (+5) and the Christian Democrats (+3) improve, but the Left of the party protests.
 on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'abstain');
+!}
+go-to: result
+
+@support_land
+title: Vote for the concordat in exchange for a quick parcellation of the church land
+subtitle: Cost: 0 resources. The concordat lets the state take the church land above its norms: a parish keeps 15 to 30 hectares, a bishopric or a monastery up to 180. Our land reform will have more land to give out, PSL “Piast” will appreciate it (+3), and our relations with the Church (+6) and the Christian Democrats (+3) improve, but the Left of the party protests.
+view-if: pl_conc_land = 1
+on-arrival: {!
+// Z — 1.79 (decision D of 12 XII 2026): an answer of alternate history from a relation with the Church of 60; PPS voted against the
+// concordat in March 1925 (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
+Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'support_land');
 !}
 go-to: result
 

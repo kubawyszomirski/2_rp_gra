@@ -27,6 +27,13 @@ if (Q.S && Q.S.actors && Q.S.actors.relations && typeof Q.S.actors.relations.pil
     Q.pl_pils_relation = Q.S.actors.relations.pilsudski;
     Q.pl_pils_relation_shown = 1;
 }
+// Z — 1.79: the relation with the Catholic Church, in the words of the other relations, and one sentence on what it does now.
+Q.pl_church_relation_shown = 0;
+if (Q.S && Q.S.actors && Q.S.actors.relations && typeof PolishGovernment !== 'undefined' && PolishGovernment.churchRelation) {
+    Q.pl_church_relation = PolishGovernment.churchRelation(Q.S);
+    Q.pl_church_relation_shown = 1;
+    Q.pl_church_effect = typeof PolishPolitics !== 'undefined' && PolishPolitics.churchEffectLine ? PolishPolitics.churchEffectLine(Q) : '';
+}
 // The Party tab of the top bar also shows the Milicja PPS and the nine positions of the party line.
 if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {
     PolishSecurity.defenseView(Q);
@@ -107,6 +114,11 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 # Z — 1.61 (decision 3C of 5 XII 2026): the relation of PPS with Piłsudski, in the words of the other relations; it left the Overview.
 [? if pl_pils_relation_shown : **Józef Piłsudski:** {!<i class="pl-rel" data-q="pl_pils_relation"></i>!}[+ pl_pils_relation : relationships +] ?]
+
+# Z — 1.79: the relation with the Church and what it does now.
+[? if pl_church_relation_shown : **The Catholic Church:** {!<i class="pl-rel" data-q="pl_church_relation"></i>!}[+ pl_church_relation : relationships +] ?]
+
+[? if pl_church_effect : [+ pl_church_effect +] ?]
 
 = Factions in the PPS
 

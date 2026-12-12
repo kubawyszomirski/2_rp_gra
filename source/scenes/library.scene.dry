@@ -370,6 +370,8 @@ The following parties take part in elections, polling and the formation of cabin
 
 **Inne partie:** an aggregate of smaller parties, counted as 2% lists at the election.
 
+**The Catholic Church:** not a party, but a force PPS has to reckon with. The bishops and the parish priests speak to the Catholic countryside and the petty bourgeoisie, and the Christian Democrats follow them: every change of our relations with the Church moves our relations with the Christian Democrats by half. When the relations are bad, the priests call from the pulpits before an election not to vote for PPS, and the bishops may issue a pastoral letter against us. When they are good, the pulpit is silent before an election, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily, but the Left of PPS grumbles. Current relations: [+ pl_church_relation : relationships +]
+
 [? if pl_bbwr_desc : **BBWR:** the Non-party Bloc of Cooperation with the Government, the electoral organisation of the camp of Piłsudski, founded before the election of 1928. ?]
 
 [? if pl_znr : **ZNR:** the Union for the Repair of the Republic. Historically a group of the followers of Piłsudski formed after the coup of May 1926, which wanted him as President and a stronger government. In this game, when Piłsudski stays out of power, it is founded before the election of 1928 and puts up his list. ?]

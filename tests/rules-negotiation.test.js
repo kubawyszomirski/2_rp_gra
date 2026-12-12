@@ -31,7 +31,7 @@ function fixture(overrides = {}) {
 test('the new game has one owner of relations, both minority representations at 50 (5.5)', () => {
   const Q = fixture();
   assert.deepEqual(Q.S.actors.relations, { psl_wyzwolenie: 65, psl_piast: 45, npr: 50, pschd: 30, zln: 5, kpp: 10,
-    jewish_rep: 50, other_minorities_rep: 50 });
+    jewish_rep: 50, other_minorities_rep: 50, church: 30 });
   assert.equal(Q.S.actors.pps.credibility, 50, '17.4: reputation of execution starts at 50');
   // Z — 1.63 (decisions 1A, 2A): the cabinet of Nowak, PPS outside it with no agreement.
   assert.equal(Q.S.cabinet.id, 'nowak_1922');

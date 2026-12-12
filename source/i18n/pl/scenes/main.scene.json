@@ -13,6 +13,7 @@
     "[? if pl_army_notice : **Army:** [+ pl_army_notice +] ?]": "[? if pl_army_notice : **Wojsko:** [+ pl_army_notice +] ?]",
     "[? if pl_country_notice : **Country:** [+ pl_country_notice +] ?]": "[? if pl_country_notice : **Kraj:** [+ pl_country_notice +] ?]",
     "[? if pl_support_notices : **Support:** [+ pl_support_notices +] ?]": "[? if pl_support_notices : **Poparcie:** [+ pl_support_notices +] ?]",
-    "[? if pl_profile_notices : **Characteristics:** [+ pl_profile_notices +] ?]": "[? if pl_profile_notices : **Charakterystyka:** [+ pl_profile_notices +] ?]"
+    "[? if pl_profile_notices : **Characteristics:** [+ pl_profile_notices +] ?]": "[? if pl_profile_notices : **Charakterystyka:** [+ pl_profile_notices +] ?]",
+    "[? if pl_church_notices : **The Church:** [+ pl_church_notices +] ?]": "[? if pl_church_notices : **Kościół:** [+ pl_church_notices +] ?]"
   }
 }

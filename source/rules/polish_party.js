@@ -130,6 +130,7 @@
     const actor = createPpsActor(Q);
     Object.assign(S.actors.pps, actor);
     if (S.actors.relations.pilsudski === undefined) S.actors.relations.pilsudski = 60; // 3.2: relation PPS–Piłsudski 60
+    government.ensureChurch(S); // Z — 1.79: the relation with the Church, 30 at the start
     S.actors.bund = {trust: 50, joint_actions: []}; // 5.5: an organisation, not a party
     S.actors.communist_cooperation = {trial_records: [], rules: {legal_vote: false, no_forced_merger: false, agreed_strike_end: false},
       rules_agreed: false, pps_internal_acceptance: {centrum: 50, lewica: 50, pilsudczycy: 50}, active_agreement: null};
@@ -3132,8 +3133,12 @@
     if (cell.class_id === 'new_middle') factor *= rules.profileFactor(S, 'urban');
     if (cell.class_id === 'workers') factor *= 1 + rules.profileBonus(S, 'urban') / 2;
     if (cell.class_id === 'rural') factor *= 1 - rules.profileBonus(S, 'urban') / 4;
+    // Z — 1.79 (decision C2 of 12 XII 2026; P): from a relation with the Church of 60 the parish priests stop fighting our campaigns among the
+    // Polish peasants and petty bourgeoisie, so they reach them more strongly (+15%).
+    if (cell.identity_id === 'polish' && (cell.class_id === 'rural' || cell.class_id === 'old_middle') && government.churchFriendly(S)) factor *= CHURCH_CAMPAIGN;
     return factor;
   }
+  const CHURCH_CAMPAIGN = 1.15;
   const URBAN_DRIFT = 0.5;
   // The months that build a profile: reformism for each month in the cabinet, the alliance for a cabinet with PSL "Wyzwolenie".
   function profileMonth(Q) {

@@ -7,11 +7,13 @@
   "= The concordat": "= Konkordat",
   "The cabinet has signed a concordat with the Holy See: Catholic instruction will be compulsory in public schools, and the clergy will swear an oath of loyalty to the state. The agreement comes before the Sejm.": "Rząd podpisał konkordat ze Stolicą Apostolską: religia katolicka będzie obowiązkowa w szkołach publicznych, a duchowni złożą przysięgę wierności państwu. Umowa trafia do Sejmu.",
   "title: Vote against and demand the separation of the Church and the state": "title: Głosuj przeciw i żądaj rozdziału Kościoła od państwa",
-  "subtitle: Cost: 0 resources. The Left of the party is with us (−3), but we lose among Catholic voters in the countryside.": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest z nami i się uspokaja (−3), ale tracimy wśród katolickich wyborców na wsi.",
   "title: Abstain, so as not to provoke the partners": "title: Wstrzymaj się od głosu, żeby nie drażnić partnerów",
-  "subtitle: Cost: 0 resources. PSL “Piast” will appreciate it (+3), but the Left of the party protests.": "subtitle: Koszt: 0 jednostek środków. PSL „Piast” to doceni (+3), ale Lewica PPS protestuje.",
   "title: Not now": "title: Nie teraz",
   "subtitle: The card stays in the hand until the vote at the end of March.": "subtitle: Koszt: 0 jednostek środków. Karta zostaje w ręce do głosowania pod koniec marca.",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "subtitle: Cost: 0 resources. The Left of the party is with us (−3), but we lose among Catholic voters in the countryside, and our relations with the Church (−10) and the Christian Democrats (−5) worsen.": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest z nami i się uspokaja (−3), ale tracimy wśród katolickich wyborców na wsi, a nasze stosunki z Kościołem (−10) i chadecją (−5) się pogarszają.",
+  "subtitle: Cost: 0 resources. PSL “Piast” will appreciate it (+3), and our relations with the Church (+5) and the Christian Democrats (+3) improve, but the Left of the party protests.": "subtitle: Koszt: 0 jednostek środków. PSL „Piast” to doceni (+3), a nasze stosunki z Kościołem (+5) i chadecją (+3) się poprawią, ale Lewica PPS protestuje.",
+  "title: Vote for the concordat in exchange for a quick parcellation of the church land": "title: Głosuj za konkordatem w zamian za szybką parcelację ziemi kościelnej",
+  "subtitle: Cost: 0 resources. The concordat lets the state take the church land above its norms: a parish keeps 15 to 30 hectares, a bishopric or a monastery up to 180. Our land reform will have more land to give out, PSL “Piast” will appreciate it (+3), and our relations with the Church (+6) and the Christian Democrats (+3) improve, but the Left of the party protests.": "subtitle: Koszt: 0 jednostek środków. Konkordat pozwala państwu przejąć ziemię kościelną ponad jego normy: parafia zachowuje od 15 do 30 hektarów, a biskupstwo czy klasztor do 180. Nasza reforma rolna będzie miała więcej ziemi do rozdania, PSL „Piast” to doceni (+3), a nasze stosunki z Kościołem (+6) i chadecją (+3) się poprawią, ale Lewica PPS protestuje."
  }
 }

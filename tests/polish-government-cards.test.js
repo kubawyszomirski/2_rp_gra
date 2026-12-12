@@ -256,7 +256,7 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     assert.deepEqual([arbitration.canChoose, plain(arbitration.subtitle)], [false, 'Tylko przy linii „Silniejsza prezydentura” (karta „Jakiej władzy chcemy”).']);
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_referendum').title), '□ Referendum ludowe');
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_church_separation').subtitle),
-      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z chadecją się pogarszają (−3), stosunki z PSL „Piast” się pogarszają (−3), sprzeciw Lewicy PPS spada (−2).');
+      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z Kościołem (−6) i chadecją (−3) się pogarszają, stosunki z PSL „Piast” się pogarszają (−3), sprzeciw Lewicy PPS spada (−2).');
     choose(engine, 'polish_event_constitution_debate.m_constructive_vonc');
     choose(engine, 'polish_event_constitution_debate.m_labour_chamber');
     assert.equal(engine.state.sceneId, 'polish_event_constitution_debate.menu');
