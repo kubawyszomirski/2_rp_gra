@@ -222,6 +222,8 @@ if (settlement) {
     if (Q.polish_union_rules) {
         PolishUnions.beginMonth(Q, settlement);
     }
+    // Z — 1.82 (decision A): a dismissal motion left without an answer is voted before the cabinet's review of the month and its bills.
+    PolishGovernment.voteUnansweredMotion(Q, Q.time);
     if (Q.polish_economy_system) {
         PolishProjects.settleMonth(Q, settlement);
     }

@@ -3522,14 +3522,10 @@
         events.push({kind: 'ultimatum', agreement_id: id, by: partner});
       }
     }
-    // A motion that PPS did not answer is voted at the next settlement, PPS abstaining (decision 7).
-    const cabinet = S.cabinet;
-    if (cabinet && cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open' && cabinet.dismissal_motion.opened_at < t) {
-      const by = !!cabinet.dismissal_motion.by_opposition;
-      const ballot = decideDismissal(Q, 'unanswered');
-      if (by) cabinet.opposition_vote = {t: t, result: ballot.result, yes: ballot.yes, no: ballot.no};
-      events.push({kind: 'dismissal_vote', result: ballot.result});
-    }
+    // A motion that PPS did not answer is voted at the next settlement, PPS abstaining (decision 7). Z — 1.82: it is voted at the start of
+    // the settlement (voteUnansweredMotion, from post_event); this call only catches a motion still open here.
+    const unanswered = voteUnansweredMotion(Q, t);
+    if (unanswered) events.push({kind: 'dismissal_vote', result: unanswered.result});
     // Z — 1.27 (decision 4A): the opposition gathers the signatures when it outnumbers the cabinet with PPS ministers.
     if (S.cabinet && oppositionMotionDue(Q, t)) {
       openOppositionMotion(Q, t);
@@ -4250,6 +4246,19 @@
   }
 
   // choice: 'support' | 'refuse' (PPS abstains) | 'bound' (PPS votes against) | 'unanswered' (abstains).
+  // Z — 1.82 (the user's decision A of 12 XII 2026): a dismissal motion that PPS left without an answer is voted at the start of the next
+  // settlement, before the cabinet's review of the month and its new bills, so that ignoring the card ends as answering it does (an
+  // answered motion is voted at once, during the month). Before 1.82 the vote came after the review, and a cabinet that was falling
+  // could still pass its law in its last settlement: the cabinet of experts of 1923 passed the currency reform when PPS in opposition
+  // did not answer, and the złoty came in XI 1923 instead of IV 1924. Returns the ballot, or null when no such motion is open.
+  function voteUnansweredMotion(Q, t) {
+    const S = Q.S, cabinet = S && S.cabinet, motion = cabinet && cabinet.dismissal_motion;
+    if (!motion || motion.status !== 'open' || !(motion.opened_at < t)) return null;
+    const ballot = decideDismissal(Q, 'unanswered');
+    if (motion.by_opposition) cabinet.opposition_vote = {t: t, result: ballot.result, yes: ballot.yes, no: ballot.no};
+    return ballot;
+  }
+
   function decideDismissal(Q, choice) {
     const S = Q.S, cabinet = S.cabinet, motion = cabinet && cabinet.dismissal_motion;
     if (!motion || motion.status !== 'open') throw new Error('decideDismissal: no open motion');
@@ -5473,6 +5482,7 @@
     dismissalSupportStatus: dismissalSupportStatus,
     dismissalBallot: dismissalBallot,
     decideDismissal: decideDismissal,
+    voteUnansweredMotion: voteUnansweredMotion,
     ppsStance: ppsStance,
     partnerAgreement: partnerAgreement,
     ppsAgreements: ppsAgreements,
