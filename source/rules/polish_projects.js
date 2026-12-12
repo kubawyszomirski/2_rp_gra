@@ -4876,6 +4876,8 @@
     const next = levels.filter(v => v > (m.militancy || 0) + 1e-9)[0];
     if (next !== undefined) m.militancy = next;
     m.strength = Math.min(BILL_MILITIA.max, (m.strength || 0) + BILL_MILITIA.recruits);
+    // Z — 1.81 (D3 A): an armed Milicja counts in the fighting of a coup from 400 members (PolishSecurity.militiaStrong).
+    m.armed = true;
   }
   const militiaFull = S => !!S.militia && (S.militia.militancy || 0) >= BILL_MILITIA.levels[BILL_MILITIA.levels.length - 1] - 1e-9 &&
     (S.militia.strength || 0) >= BILL_MILITIA.max;
@@ -6930,13 +6932,28 @@
     stewards_first: 6, stewards_every: 24,    // the elections of shop stewards every two years (the user's note)
     passivity_skips: 3,                       // the third matter not taken up in one chapter
     militia_cost: 0.5, threat_cost: 1, brickworks_cost: 1,
-    inspector_chance: 0.35, rally_brawl: 0.5});
+    inspector_chance: 0.35, rally_brawl: 0.5,
+    // Z — 1.81 (follow-ups 8–16 „after years”; the user's decisions D1–D5 of 12 XII 2026): a crisis is an unemployment of 7.5% or more (D1),
+    // reached in 22 of the 26 scripted campaigns in 1925–26 and in chapter II in 1926–27 and from the summer of 1930.
+    crisis: 7.5, years: 24,                    // a matter taken up at least two years ago
+    fund_gap: 24,                              // the benefit fund in a crisis again only after two years
+    camp_after: 12, arms_after: 6,             // the commissioners after a year of the camp, the weapons after half a year
+    evict_months: Object.freeze([10, 11]),     // the winter is coming: October and November
+    works_new: 6,                              // the premier formed his cabinet in the last six months
+    protest_cost: 1, rent_loan_cost: 1, arbitration_cost: 1, arms_found: 1 / 3,
+    partners_more: 3, partners_less: -5});     // follow-up 14: the pacification with our Ukrainian partners
   const FOLLOW_CARDS = Object.freeze({farm_labourers: 'polish_followup_farm_labourers', levy: 'polish_followup_levy',
     cartel: 'polish_followup_cartel', inspector: 'polish_followup_inspector', lwow_rally: 'polish_followup_lwow_rally',
     passivity: 'polish_followup_passivity', factory_disaster: 'polish_followup_factory_disaster',
-    second_chance: 'polish_followup_second_chance', stewards: 'polish_followup_stewards'});
+    second_chance: 'polish_followup_second_chance', stewards: 'polish_followup_stewards',
+    // Z — 1.81: the follow-ups after years.
+    fund_crisis: 'polish_followup_fund_crisis', sickness_funds: 'polish_followup_sickness_funds', town_council: 'polish_followup_town_council',
+    coop_crisis: 'polish_followup_coop_crisis', winter_evictions: 'polish_followup_winter_evictions', militia_arms: 'polish_followup_militia_arms',
+    women_hell: 'polish_followup_women_hell', works_offer: 'polish_followup_works_offer'});
   const FOLLOW_DECKS = Object.freeze({farm_labourers: 'main.parliament', levy: 'main.govt', cartel: 'main.govt', inspector: 'main.parliament',
-    lwow_rally: 'main.party', passivity: 'main.party', factory_disaster: 'main.govt', second_chance: 'main.party', stewards: 'main.party'});
+    lwow_rally: 'main.party', passivity: 'main.party', factory_disaster: 'main.govt', second_chance: 'main.party', stewards: 'main.party',
+    fund_crisis: 'main.govt', sickness_funds: 'main.govt', town_council: 'main.party', coop_crisis: 'main.party', winter_evictions: 'main.parliament',
+    militia_arms: 'main.party', women_hell: 'main.party', works_offer: 'main.govt'});
   const FOLLOW_LABOUR_BILLS = Object.freeze(['unemployment', 'labor_inspection', 'old_age']);
   const FOLLOW_KEYS = Object.freeze(['a', 'b', 'c']);
 
@@ -6995,16 +7012,75 @@
   }
 
   // Follow-up 18: the government gives way and the Sejm passes the smaller version of our law (P: the cabinet and its clubs vote with us).
-  function passConceded(Q, id) {
+  function passConceded(Q, id, via, lead) {
     const S = Q.S, law = INITIATIVE_BY_ID[id], v = law.variants[1] || law.variants[0], record = lawCardRecord(S, id);
     const bill = submitLaw(Q, {kind: 'initiative', title: law.name[0] + ' (' + v.name[0] + ')', sponsor: 'cabinet', pps_vote: 'yes', programme: v.programme,
       flags: (v.flags || []).slice(), variant: v.key, initiative: {id: law.id, raise: false, deal: null}, agreed: true});
-    record.history.push({t: Q.time, kind: 'enacted', variant: v.key, law_id: bill.id, deal: null, via: 'strike_threat'});
+    record.history.push({t: Q.time, kind: 'enacted', variant: v.key, law_id: bill.id, deal: null, via: via || 'strike_threat'});
     record.level = record.level === 'full' ? 'full' : variantLevel(law, v.key);
     const effect = lastInitiativeText;
     lastInitiativeText = '';
-    return L('The government gives way, and the Sejm passes the law in a smaller version: ' + v.name[0] + '. ', 'Rząd ustępuje, a Sejm uchwala ustawę w mniejszej wersji: ' +
-      v.name[1] + '. ') + effect;
+    const words = lead || ['The government gives way, and the Sejm passes the law in a smaller version: ', 'Rząd ustępuje, a Sejm uchwala ustawę w mniejszej wersji: '];
+    return L(words[0] + v.name[0] + '. ', words[1] + v.name[1] + '. ') + effect;
+  }
+
+  // ---- Z — 1.81: the helpers of the follow-ups after years. -----------------------------------------------------------------------------
+  const crisisNow = S => !!S.economy && S.economy.unemployment + 1e-9 >= FOLLOW.crisis;
+  // The cabinet of the camp of Piłsudski governs (chapter II).
+  const campGoverns = S => rules.chapterNumber(S) === 2 && cabinetSits(S) && !!S.cabinet.sanacja;
+  // A sentence of effects after a colon or a comma starts with a small letter (unless it starts with a name such as PPS).
+  const afterColon = text => (/^[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
+  const sejmSits = Q => billBase(Q) && !Q.sejm_election_in_progress && !(Q.S.chapter_two && Q.S.chapter_two.dissolution);
+  const taken = (S, id, test) => historyOf(S, id).filter(test)[0] || null;
+  const outsideTaken = (S, id, key) => taken(S, id, h => h.kind === 'outside' && h.key === key);
+  // Follow-up 16: PPS backs the cabinet from outside (the premier keeps his ministers).
+  function supportFromOutside(Q) {
+    const S = Q.S, c = S.cabinet;
+    if (c.partner_ids.indexOf('pps') < 0 && c.supporter_ids.indexOf('pps') < 0) c.supporter_ids.push('pps');
+    if (c.pps_mode !== 'member') c.pps_mode = 'external_support';
+    const fc = government.forecast(Q, government.cabinetAsOffer(S), c.partner_ids.concat(c.supporter_ids));
+    c.support_seats = fc.yes;
+    c.majority = fc.majority;
+    S.history.reasons.push({t: Q.time, kind: 'followup_support_from_outside', cabinet_id: c.id});
+    government.writeGovernmentMirrors(Q);
+  }
+  // Follow-up 16: the works start — the smaller version of our law when it is not in force, otherwise one more unit of the budget.
+  function worksStart(Q) {
+    if (lawInForce(Q.S, 'public_works')) return {effects: [BE.budget(-1)]};
+    return {text: passConceded(Q, 'public_works', 'works_offer', ['The cabinet and its clubs pass the works with us: ', 'Rząd i jego kluby uchwalają z nami roboty: '])};
+  }
+  // Follow-up 13: the weapons handed over — the Milicja is no longer armed and loses one level of training.
+  function disarmMilitia(S) {
+    const m = S.militia;
+    if (!m) return;
+    m.armed = false;
+    const lower = BILL_MILITIA.levels.filter(v => v < (m.militancy || 0) - 1e-9).slice(-1)[0];
+    if (lower !== undefined) m.militancy = lower;
+  }
+  // Follow-up 13: the police find the weapons, and the cabinet bans the Milicja (a lawful restriction, as after the coup).
+  function banMilitia(Q, id) {
+    const S = Q.S, pol = politicsModule();
+    if (!S.militia || S.militia.banned) return;
+    if (pol && pol.addRestriction) pol.addRestriction(Q, {id: 'militia_ban:' + id, kind: 'militia_ban', target: 'Milicja PPS', lawful: true, imposed_by: 'cabinet'});
+    S.militia.banned = true;
+    S.militia.armed = false;
+  }
+  // Follow-up 12: the short law against evictions in winter, voted by the Sejm on its programme (P: as a bill of a fiscal reach of 1).
+  const WINTER_BILL = Object.freeze({kind: 'followup', title: 'The ban on evictions in winter', sponsor: 'pps', programme: Object.freeze({fiscal: 1}), flags: Object.freeze([])});
+  function winterForecast(Q) {
+    const counts = sejmCounts(Q, Object.assign({}, WINTER_BILL, {programme: copy(WINTER_BILL.programme), flags: []}));
+    return counts.yes > counts.no;
+  }
+  // Follow-up 14: the agreement with the Ukrainian parties that act legally (autonomy o0), until silence over the pacification breaks it.
+  function ukrainianAgreement(S) {
+    if (!S || !S.chapter || !S.chapter.initiatives) return false;
+    return !!outsideTaken(S, 'autonomy', 'o0') && !followState(S).done.ukrainian_broken;
+  }
+  function breakUkrainianAgreement(Q) {
+    const S = Q.S;
+    if (!ukrainianAgreement(S)) return;
+    followState(S).done.ukrainian_broken = Q.time;
+    S.history.reasons.push({t: Q.time, kind: 'followup_ukrainian_agreement_broken'});
   }
 
   // ---- The cards: their description, their options and what each answer does. ----------------------------------------------------------
@@ -7165,6 +7241,144 @@
             line: ['The elections pass calmly.', 'Wybory przejdą spokojnie.'],
             effects: [BE.unions({trust: 2}), BE.rel('npr', 3), BE.rel('kpp', 3), BE.fac('centrum', 3)]}]};
     }
+    // ---- Z — 1.81: the follow-ups after years (PL-CARDS-1.81). ----
+    // 8. The benefit fund in a crisis (the deficits of the Unemployment Fund of 1930–31 and the act of 17 III 1932; PL-CARDS-1.81).
+    if (kind === 'fund_crisis') {
+      const unionFunds = !!enactedWith(S, 'unemployment', 'c1');
+      return {
+        intro: unionFunds ?
+          L('Unemployment is rising, and the union funds pay out more in benefits than they receive from the contributions and the subsidy of the state. In a few months there will be nothing to pay with.',
+            'Bezrobocie rośnie, a kasy związkowe wypłacają więcej zasiłków, niż wpływa do nich ze składek i dopłaty państwa. Za kilka miesięcy nie będzie z czego płacić.') :
+          L('Unemployment is rising, and the benefit fund pays out more than it receives. In a few months there will be nothing left to pay the benefits with.',
+            'Bezrobocie rośnie, a kasa zasiłków wypłaca więcej, niż do niej wpływa. Za kilka miesięcy nie będzie z czego płacić zasiłków.'),
+        fallback: 'b', options: [
+          {key: 'a', title: ['We demand that the treasury cover the deficit', 'Żądamy, by skarb pokrył deficyt'], cost: 0,
+            line: ['The benefits are paid in full, but the treasury must find the money.', 'Zasiłki będą wypłacane w całości, ale skarb musi znaleźć pieniądze.'],
+            effects: [BE.budget(-2), BE.gov(-3)]},
+          {key: 'b', title: ['We tighten the rules of the benefit', 'Zaostrzamy warunki zasiłku'], cost: 0,
+            line: ['The benefit goes only to those who worked longer, and it is lower.', 'Zasiłek dostaną tylko ci, którzy dłużej pracowali, i będzie niższy.'],
+            effects: [BE.trust(['unemployed'], -3), BE.kpp(0.5)]},
+          {key: 'c', title: ['We raise the contributions', 'Podnosimy składki'], cost: 0,
+            line: ['Employers and workers pay more into the fund.', 'Pracodawcy i robotnicy płacą do kasy więcej.'],
+            effects: [BE.biz(3), BE.trust(['workers'], -1)]}]};
+    }
+    // 9. The commissioners in the sickness funds (1927–29; the motion of PPS against Prystor of III 1930 — D4 A: a protest without a vote).
+    if (kind === 'sickness_funds') return {
+      intro: L('The Minister of Labour dissolves the elected boards of the sickness funds, among them those where our people sit, and sends in commissioners. The government speaks of an end to waste, and our people of a purge.',
+        'Minister pracy rozwiązuje wybrane zarządy kas chorych, także te, w których zasiadają nasi ludzie, i przysyła komisarzy. Rząd mówi o końcu marnotrawstwa, a nasi ludzie o czystce.'),
+      fallback: 'b', options: [
+        {key: 'a', title: ['We defend the boards in the Sejm and in the press', 'Bronimy zarządów w Sejmie i w prasie'], cost: 0,
+          line: ['The commissioners stay, but the workers see that we stand by their funds.', 'Komisarze zostaną, ale robotnicy zobaczą, że stoimy przy ich kasach.'],
+          effects: [BE.trust(['workers'], 2), BE.gov(-5)]},
+        {key: 'b', title: ['Our people stay on as advisers to the commissioners', 'Nasi ludzie zostają jako doradcy komisarzy'], cost: 0,
+          line: ['We keep a say over the clinics, but the Left of PPS speaks of working with the Sanacja.', 'Zachowujemy wpływ na przychodnie, ale Lewica PPS mówi o współpracy z sanacją.'],
+          effects: [BE.gov(3), BE.fac('lewica', 4)]}]};
+    // 10. The council of a town of ours dissolved (Radom, 1 X 1930; the debts of the works are a gameplay simplification).
+    if (kind === 'town_council') return {
+      intro: L('The Minister of the Interior dissolves the council and the board of a town where we had the majority, and a commissioner takes over the town. The official reason is the finances of the town, which ran into debt with the public works.',
+        'Minister spraw wewnętrznych rozwiązuje radę i magistrat miasta, w którym mieliśmy większość, a miastem rządzi komisarz. Jako powód podaje finanse miasta, zadłużonego robotami publicznymi.'),
+      fallback: 'b', options: [
+        {key: 'a', title: ['We protest at a rally and in „Robotnik”', 'Protestujemy na wiecu i w „Robotniku”'], cost: FOLLOW.protest_cost,
+          line: ['The council stays dissolved, but the people of the town will know who governed it for them.', 'Rada pozostanie rozwiązana, ale mieszkańcy będą wiedzieć, kto rządził miastem dla nich.'],
+          effects: [BE.trust(['workers'], 2), BE.gov(-3)]},
+        {key: 'b', title: ['We take note', 'Przyjmujemy to do wiadomości'], cost: 0,
+          line: ['We do not quarrel with the government over the town.', 'Nie wchodzimy w spór z rządem o miasto.'],
+          effects: [BE.fac('lewica', 3)]}]};
+    // 11. The housing cooperative in a crisis (the rent loans of the WSM in 1932; the criticism of the communists of 1933).
+    if (kind === 'coop_crisis') {
+      const bathrooms = !!outsideTaken(S, 'workers_housing', 'o1');
+      return {
+        intro: L('Many tenants of our housing cooperative have lost their work and are behind with the rent. The cooperative must repay its credit, and its board asks the party what to do.',
+          'Wielu lokatorów naszej spółdzielni mieszkaniowej straciło pracę i zalega z czynszem. Spółdzielnia musi spłacać kredyt, a jej zarząd pyta partię, co robić.') +
+          (bathrooms ? L(' In the estate with bathrooms live mostly officials and teachers, and the communists call it an anti-worker cooperative.',
+            ' Na osiedlu z łazienkami mieszkają głównie urzędnicy i nauczyciele, a komuniści nazywają spółdzielnię antyrobotniczą.') : ''),
+        fallback: 'b', options: [
+          {key: 'a', title: ['We lend the unemployed the rent', 'Pożyczamy bezrobotnym na czynsz'], cost: FOLLOW.rent_loan_cost,
+            line: ['The families stay in their flats and repay when they find work.', 'Rodziny zostaną w mieszkaniach i oddadzą, gdy znajdą pracę.'],
+            effects: [BE.trust(['workers'], 2)]},
+          {key: 'b', title: ['We evict those who do not pay', 'Eksmitujemy tych, którzy nie płacą'], cost: 0,
+            line: ['The cooperative loses no money, but families end up on the street.', 'Spółdzielnia nie straci pieniędzy, ale rodziny trafią na bruk.'],
+            effects: [BE.trust(['workers'], -2), BE.kpp(0.3)]}]};
+    }
+    // 12. Evictions in winter (the act of 7 XI 1931: no eviction for rent from flats of one or two rooms from November to March; D2 A).
+    if (kind === 'winter_evictions') {
+      const passed = [BE.trust(['workers'], 3), BE.trust(['old_middle'], -1)];
+      const likely = sejmSits(Q) && winterForecast(Q);
+      return {
+        intro: L('Winter is coming, and our tenants’ union has listed the families whom the owners want to evict for unpaid rent. Many of them have lost their work in the crisis.',
+          'Idzie zima, a nasz związek lokatorów spisał rodziny, które właściciele chcą eksmitować za niezapłacony czynsz. Wiele z nich straciło pracę w kryzysie.'),
+        fallback: null, lapse: ['In the winter some of the families lose their flats.', 'Zimą część rodzin traci mieszkania.'], options: [
+          {key: 'a', title: ['We file a short bill: no evictions in winter', 'Wnosimy krótką ustawę: zimą bez eksmisji'], cost: 0,
+            line: [(likely ? 'By the count of the clubs the Sejm will pass it. ' : 'By the count of the clubs the Sejm will reject it. ') +
+              'From November to March no one may be evicted for rent from a flat of one or two rooms. If it passes, ' + afterColon(billEffectsText(S, passed)),
+              (likely ? 'Według rachuby klubów Sejm ją uchwali. ' : 'Według rachuby klubów Sejm ją odrzuci. ') +
+              'Od listopada do marca nikogo nie wolno eksmitować za czynsz z mieszkania o jednej lub dwóch izbach. Jeśli przejdzie: ' + afterColon(billEffectsText(S, passed))],
+            effects: [],
+            why: () => (sejmSits(Q) ? '' : L('The Sejm is not sitting.', 'Sejm nie obraduje.')),
+            run: () => {
+              const bill = submitLaw(Q, {kind: WINTER_BILL.kind, title: WINTER_BILL.title, sponsor: WINTER_BILL.sponsor, pps_vote: 'yes',
+                programme: copy(WINTER_BILL.programme), flags: []});
+              f.data.law_id = bill.id;
+              return bill.status === 'enacted' ?
+                {text: L('The Sejm passes the law: in winter no one may be evicted for rent from a flat of one or two rooms.',
+                  'Sejm uchwala ustawę: zimą nikogo nie wolno eksmitować za czynsz z mieszkania o jednej lub dwóch izbach.'), effects: passed} :
+                {text: L('The Sejm rejects the bill, but the workers see that we tried.', 'Sejm odrzuca projekt, ale robotnicy widzą, że próbowaliśmy.'),
+                  effects: [BE.trust(['workers'], 1)]};
+            }},
+          {key: 'b', title: ['The union defends the families before the rent arbitration office', 'Związek broni rodzin przed urzędem rozjemczym'], cost: FOLLOW.arbitration_cost,
+            line: ['The office may postpone some of the evictions.', 'Urząd może odroczyć część eksmisji.'],
+            effects: [BE.trust(['workers'], 1)]}]};
+    }
+    // 13. The weapons of the Milicja (a game idea after the act on assemblies of 11 III 1932, art. 12: no armed persons at assemblies).
+    if (kind === 'militia_arms') return {
+      intro: L('The government forbids armed people at assemblies and demands that the parties hand over their weapons. The police know that our Milicja drills with rifles.',
+        'Rząd zakazuje przychodzenia z bronią na zgromadzenia i żąda, by partie oddały broń. Policja wie, że nasza Milicja ćwiczy z karabinami.'),
+      fallback: 'b', options: [
+        {key: 'a', title: ['We hand over the weapons', 'Oddajemy broń'], cost: 0,
+          line: ['The Milicja keeps guarding our rallies, but without weapons it loses one level of training.', 'Milicja dalej chroni nasze wiece, ale bez broni traci jeden stopień wyszkolenia.'],
+          effects: [BE.gov(3)],
+          run: () => { disarmMilitia(S); return {}; }},
+        {key: 'b', title: ['We hide the weapons', 'Ukrywamy broń'], cost: 0,
+          line: ['The Milicja keeps its strength, but if the police find the weapons, the government will ban it.', 'Milicja zachowa siłę, ale jeśli policja znajdzie broń, rząd jej zakaże.'],
+          effects: [],
+          run: () => {
+            if (rules.roll(S, 'followup:' + f.id + ':found') < FOLLOW.arms_found) {
+              banMilitia(Q, f.id);
+              return {text: L('The police find the weapons, and the government bans the Milicja.', 'Policja znajduje broń, a rząd zakazuje Milicji.'), effects: [BE.gov(-5)]};
+            }
+            return {text: L('The police find nothing.', 'Policja niczego nie znajduje.')};
+          }}]};
+    // 15. „Piekło kobiet” (the book of Tadeusz Boy-Żeleński, 1930).
+    if (kind === 'women_hell') return {
+      intro: L('The writer Tadeusz Boy-Żeleński publishes „Piekło kobiet”, a collection of articles in which he attacks the Codification Commission for deciding in the penal code on the fate of pregnant women. We have spoken on this matter ourselves, so all eyes are on whether we stand beside him.',
+        'Pisarz Tadeusz Boy-Żeleński wydaje „Piekło kobiet”, zbiór felietonów, w których atakuje Komisję Kodyfikacyjną za to, jak w kodeksie karnym rozstrzyga o losie kobiet w ciąży. Sami występowaliśmy w tej sprawie, więc wszyscy patrzą, czy staniemy obok niego.'),
+      fallback: 'b', options: [
+        {key: 'a', title: ['We stand beside him publicly', 'Stajemy obok niego publicznie'], cost: 0,
+          line: ['„Robotnik” prints his articles, and our women doctors speak with him at meetings.', '„Robotnik” drukuje jego teksty, a nasze lekarki występują z nim na zebraniach.'],
+          effects: [BE.rel('church', -5), BE.trust(['new_middle'], 3), BE.fac('centrum', 3)]},
+        {key: 'b', title: ['We keep aside', 'Trzymamy się z boku'], cost: 0,
+          line: ['We give the bishops no new reason to attack us.', 'Nie dajemy biskupom nowego powodu do ataku.'],
+          effects: [BE.fac('centrum', -2)]}]};
+    // 16. Our plan of works returns in a crisis (the cabinet of Skrzyński of 20 XI 1925: Moraczewski at Public Works, Ziemięcki at Labour; D5 A).
+    if (kind === 'works_offer') {
+      const why = () => (labourTakeoverPossible(S) ? '' : L('The government has a majority without us now.', 'Rząd ma teraz większość bez nas.'));
+      const works = lawInForce(S, 'public_works') ? ['The works grow by one more unit of the budget.', 'Roboty powiększą się o jeszcze jedną jednostkę budżetu.'] :
+        ['The cabinet and its clubs pass with us the smaller version of our works.', 'Rząd i jego kluby uchwalą z nami mniejszą wersję naszych robót.'];
+      return {
+        intro: L('Unemployment is high, and the new premier needs a plan against it and our votes in the Sejm. He offers PPS the ministry of Labour and Social Welfare, which runs the public works, on the basis of the plan we proposed ourselves.',
+          'Bezrobocie jest wysokie, a nowy premier potrzebuje planu przeciw niemu i naszych głosów w Sejmie. Proponuje PPS resort Pracy i Opieki Społecznej, który prowadzi roboty publiczne, na podstawie planu, który sami zgłosiliśmy.'),
+        fallback: null, lapse: ['The premier looks for support elsewhere.', 'Premier szuka poparcia gdzie indziej.'], options: [
+          {key: 'a', title: ['We enter the cabinet with Labour', 'Wchodzimy do rządu z resortem pracy'], cost: 0,
+            line: ['A minister of PPS takes over Labour and Social Welfare with its cards. ' + works[0], 'Minister z PPS obejmie resort Pracy i Opieki Społecznej razem z jego kartami. ' + works[1]],
+            result: ['A minister of PPS takes over Labour and Social Welfare.', 'Resort Pracy i Opieki Społecznej obejmuje minister z PPS.'],
+            effects: [BE.trust(['unemployed'], 3)], why: why,
+            run: () => { const loser = takeLabour(Q), out = worksStart(Q); return {text: out.text, effects: (loser ? [BE.rel(loser, -5)] : []).concat(out.effects || [])}; }},
+          {key: 'b', title: ['We support the cabinet from outside if it starts the works', 'Popieramy rząd z zewnątrz, jeśli ruszy z robotami'], cost: 0,
+            line: ['We take no ministry, but our votes keep the cabinet. ' + works[0], 'Nie bierzemy resortu, ale nasze głosy utrzymają rząd. ' + works[1]],
+            result: ['PPS backs the cabinet from outside.', 'PPS popiera rząd z zewnątrz.'],
+            effects: [BE.gov(5), BE.trust(['unemployed'], 1)], why: why,
+            run: () => { supportFromOutside(Q); return worksStart(Q); }}]};
+    }
     throw new Error('followSpec: unknown follow-up ' + kind);
   }
   const followOption = (Q, f, key) => followSpec(Q, f).options.filter(o => o.key === key)[0] || null;
@@ -7195,7 +7409,17 @@
     Q.pl_fu_later_show = spec.options.length > 1 ? 1 : 0;
   }
   function followApply(Q, f, key, t, unanswered) {
-    const S = Q.S, opt = followOption(Q, f, key);
+    const S = Q.S;
+    // Z — 1.81: a card without a weakest answer lapses with its own sentence and no effects.
+    if (key === null) {
+      f.status = 'lapsed';
+      f.answer = null;
+      f.answered_at = t;
+      S.history.reasons.push({t: t, kind: 'followup_answered', followup: f.kind, id: f.id, answer: null, unanswered: true});
+      const lapse = followSpec(Q, f).lapse;
+      return lapse ? T2(lapse) : '';
+    }
+    const opt = followOption(Q, f, key);
     if (!unanswered && opt.cost) S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - opt.cost, 6));
     const out = opt.run ? opt.run() || {} : {};
     const list = opt.effects.concat(out.effects || []);
@@ -7292,6 +7516,41 @@
         F.last.stewards = now;
         followOpenCard(S, 'stewards', t);
       }
+    }
+
+    // ---- Z — 1.81: the follow-ups after years (PL-CARDS-1.81). A crisis is an unemployment of 7.5% or more (D1).
+    const crisis = crisisNow(S), aged = h => !!h && now >= h.t + FOLLOW.years;
+    const campYear = campGoverns(S) && now >= chapterStart(S) + FOLLOW.camp_after;
+    // 8. The benefit fund in a crisis, two years after the law; again after two more years.
+    const benefit = taken(S, 'unemployment', h => h.kind === 'enacted');
+    if (aged(benefit) && crisis && lawInForce(S, 'unemployment') && free('fund_crisis') &&
+      (F.last.fund_crisis === undefined || now >= F.last.fund_crisis + FOLLOW.fund_gap)) {
+      F.last.fund_crisis = now;
+      followOpenCard(S, 'fund_crisis', t);
+    }
+    // 9. The commissioners in the sickness funds after a year of the camp, where our people sit on the boards.
+    if (outsideTaken(S, 'old_age', 'o1')) once('sickness_funds', () => campYear && followOpenCard(S, 'sickness_funds', t));
+    // 10. The council of a town of ours dissolved in a crisis under the camp, two years after the town works.
+    const townWorks = enactedWith(S, 'public_works', 'c0') || outsideTaken(S, 'public_works', 'o1');
+    if (townWorks) once('town_council', () => aged(townWorks) && crisis && campGoverns(S) && followOpenCard(S, 'town_council', t));
+    // 11. The housing cooperative in a crisis, two years after it was founded.
+    const coop = outsideTaken(S, 'workers_housing', 'o0') || outsideTaken(S, 'workers_housing', 'o1');
+    if (coop) once('coop_crisis', () => aged(coop) && crisis && followOpenCard(S, 'coop_crisis', t));
+    // 12. Evictions in winter: in October or November of a crisis, two years after the tenants' union was founded.
+    const tenants = outsideTaken(S, 'tenants', 'o0');
+    if (tenants) once('winter_evictions', () => aged(tenants) && crisis && FOLLOW.evict_months.indexOf(rules.monthOf(now)) >= 0 && followOpenCard(S, 'winter_evictions', t));
+    // 13. The weapons of the Milicja, half a year into the rule of the camp.
+    if (S.militia && S.militia.armed && !S.militia.banned) {
+      once('militia_arms', () => campGoverns(S) && now >= chapterStart(S) + FOLLOW.arms_after && followOpenCard(S, 'militia_arms', t));
+    }
+    // 15. „Piekło kobiet” (1930), when we spoke on the termination of pregnancy.
+    const spoke = taken(S, 'abortion', h => h.kind === 'filed' || h.kind === 'outside');
+    if (spoke) once('women_hell', () => now >= rules.timeOf(1930, 1) && followOpenCard(S, 'women_hell', t));
+    // 16. Our plan of works returns: a crisis, a new premier outside the camp without a majority without us, and Labour not ours.
+    const plan = taken(S, 'public_works', h => ['filed', 'outside', 'compromise', 'enacted'].indexOf(h.kind) >= 0);
+    if (plan) {
+      once('works_offer', () => crisis && labourTakeoverPossible(S) && !inCabinetAsMember(S) && typeof S.cabinet.formed_at === 'number' &&
+        now - S.cabinet.formed_at <= FOLLOW.works_new && followOpenCard(S, 'works_offer', t));
     }
   }
   // Z — 1.80: the cards of the follow-ups and the month until which each lies.
@@ -7540,5 +7799,8 @@
     followupView: followView,
     followupStatus: followStatus,
     followupChoose: followChoose,
+    // Z — 1.81: the agreement with the Ukrainian parties on the cards of the pacification (follow-up 14).
+    ukrainianAgreement: ukrainianAgreement,
+    breakUkrainianAgreement: breakUkrainianAgreement,
   });
 }));

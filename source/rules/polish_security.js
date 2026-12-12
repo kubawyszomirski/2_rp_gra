@@ -638,7 +638,11 @@
   const RAIL_STRONG = Object.freeze({reach: 70, readiness: 40});
   const MILITIA_STRONG = Object.freeze({stage: 2, members: 500});
   const railStrong = S => !!S.unions && !!S.unions.rail && S.unions.rail.reach >= RAIL_STRONG.reach && S.unions.rail.readiness >= RAIL_STRONG.readiness;
-  const militiaStrong = S => !!S.militia && S.militia.stage === MILITIA_STRONG.stage && S.militia.strength >= MILITIA_STRONG.members;
+  // Z — 1.81 (the user's decision D3 A of 12 XII 2026): a Milicja armed on the card of the army oversight counts in the fighting from 400
+  // members, before it becomes Akcja Socjalistyczna (P); handing over the weapons (follow-up 13) ends it.
+  const MILITIA_ARMED = 400;
+  const militiaArmed = S => !!S.militia && !!S.militia.armed && !S.militia.banned && S.militia.stage !== MILITIA_STRONG.stage && S.militia.strength >= MILITIA_ARMED;
+  const militiaStrong = S => !!S.militia && ((S.militia.stage === MILITIA_STRONG.stage && S.militia.strength >= MILITIA_STRONG.members) || militiaArmed(S));
   // Z — 1.35 (decision D4A): when no side prevails clearly and no settlement can be made, the stronger side wins after weeks of
   // fighting, with greater destruction and more victims (6 rounds of losses instead of 2).
   const LONG_FIGHT_ROUNDS = 6;
@@ -2748,13 +2752,35 @@
   });
   const pacificationDue = Q => sanacjaRule(Q) && Q.S.chapter.status === 'active' && !stageEvents(Q.S).pacification && Q.time >= PACIFICATION_AT &&
     !Q.sejm_election_in_progress && !!latestChapterTwoElection(Q);
+  // Z — 1.81 (follow-up 14): with an agreement with the Ukrainian parties (the road of the autonomy card) our partners wait for our word: a
+  // condemnation counts 3 more with the minorities, silence 5 less and breaks the agreement (P).
+  const PARTNER_MORE = Object.freeze(['condemn', 'm_stop']), PARTNER_LESS = Object.freeze(['silent', 'm_allow']);
+  const ukrainianPartners = S => !!projects.ukrainianAgreement && projects.ukrainianAgreement(S);
+  function withPartners(Q, effects, choice) {
+    if (!ukrainianPartners(Q.S)) return effects;
+    const extra = PARTNER_MORE.indexOf(choice) >= 0 ? projects.FOLLOW.partners_more : PARTNER_LESS.indexOf(choice) >= 0 ? projects.FOLLOW.partners_less : 0;
+    if (!extra) return effects;
+    const out = Object.assign({}, effects, {relations: Object.assign({}, effects.relations || {})});
+    out.relations.other_minorities_rep = (out.relations.other_minorities_rep || 0) + extra;
+    return out;
+  }
+  function partnersSentence(Q) {
+    return ukrainianPartners(Q.S) ? L(' Our partners in the Ukrainian parties wait for the word of PPS: if we keep silent, our agreement with them breaks.',
+      ' Nasi partnerzy z ukraińskich partii czekają na słowo PPS: jeśli przemilczymy pacyfikację, nasze porozumienie z nimi się rozpadnie.') : '';
+  }
+  function partnersAfter(Q, choice) {
+    if (!ukrainianPartners(Q.S) || PARTNER_LESS.indexOf(choice) < 0) return '';
+    projects.breakUkrainianAgreement(Q);
+    return L(' Our agreement with the Ukrainian parties breaks.', ' Nasze porozumienie z ukraińskimi partiami się rozpada.');
+  }
   function pacificationView(Q) {
     Q.pl_c2_pc_member = ppsMode(Q.S) === 'member' ? 1 : 0;
+    Q.pl_c2_pc_partners = partnersSentence(Q);
   }
   function pacificationChoose(Q, choice) {
     if (!pacificationDue(Q) || !PACIFICATION_EFFECTS[choice]) throw new Error('pacificationChoose: ' + choice);
     const S = Q.S, member = ppsMode(S) === 'member';
-    react(Q, PACIFICATION_EFFECTS[choice], 'chapter_two:pacification:' + choice);
+    react(Q, withPartners(Q, PACIFICATION_EFFECTS[choice], choice), 'chapter_two:pacification:' + choice);
     // Z — 1.57 (2A): as on the path L — a condemnation builds multinationality, silence nationalism.
     if (choice === 'condemn') rules.seedProfile(Q, 'federalism', 2, 'chapter_two:pacification:' + choice);
     if (choice === 'silent') rules.seedProfile(Q, 'nationalism', 1, 'chapter_two:pacification:' + choice);
@@ -2765,7 +2791,7 @@
           '„Robotnik” potępia zbiorowe karanie ukraińskich wsi; prasa ukraińska zauważa, że tylko socjaliści piszą o tym uczciwie.'),
       commission: L('PPS announces that in the new Sejm it will demand a committee to examine the pacification.', 'PPS zapowiada, że w nowym Sejmie zażąda komisji do zbadania pacyfikacji.'),
       silent: L('PPS says nothing about the pacification.', 'PPS milczy o pacyfikacji.'),
-    })[choice];
+    })[choice] + partnersAfter(Q, choice);
     party.writeMirrors(Q);
     return stageEvents(S).pacification;
   }
@@ -3786,12 +3812,20 @@
       (minister ? L('The Minister of the Interior is ours, so the decision is his.', 'Minister spraw wewnętrznych jest nasz, więc decyzja należy do niego.') :
         member ? L('The Minister of the Interior is not ours and lets them do it; the ministers of PPS must decide how they answer.',
           'Minister spraw wewnętrznych nie jest z naszej partii i im na to pozwala; ministrowie PPS muszą zdecydować, jak odpowiedzą.') :
-        L('The cabinet lets them do it, and PPS must decide how it answers.', 'Rząd im na to pozwala, a PPS musi zdecydować, jak odpowie.'));
+        L('The cabinet lets them do it, and PPS must decide how it answers.', 'Rząd im na to pozwala, a PPS musi zdecydować, jak odpowie.')) +
+      partnersSentence(Q);
+    // Z — 1.81 (follow-up 14): the numbers of the options with our Ukrainian partners.
+    const partners = ukrainianPartners(Q.S), n = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    Q.pl_c2_lpc_partners = partners ? 1 : 0;
+    Q.pl_c2_lpc_condemn_n = n(LEGAL_PACIFICATION_EFFECTS.condemn.relations.other_minorities_rep + (partners ? projects.FOLLOW.partners_more : 0));
+    Q.pl_c2_lpc_silent_n = n(LEGAL_PACIFICATION_EFFECTS.silent.relations.other_minorities_rep + (partners ? projects.FOLLOW.partners_less : 0));
+    Q.pl_c2_lpc_stop_n = n(LEGAL_PACIFICATION_EFFECTS.m_stop.relations.other_minorities_rep + (partners ? projects.FOLLOW.partners_more : 0));
+    Q.pl_c2_lpc_allow_n = n(LEGAL_PACIFICATION_EFFECTS.m_allow.relations.other_minorities_rep + (partners ? projects.FOLLOW.partners_less : 0));
   }
   function legalPacificationChoose(Q, choice) {
     if (!legalPacificationStatus(Q, choice).available) throw new Error('legalPacificationChoose: ' + choice);
     const S = Q.S, cause = 'chapter_two:pacification:' + choice, member = ppsMode(S) === 'member';
-    react(Q, LEGAL_PACIFICATION_EFFECTS[choice], cause);
+    react(Q, withPartners(Q, LEGAL_PACIFICATION_EFFECTS[choice], choice), cause);
     raiseGrievance(S, 'other_minorities', LEGAL_PACIFICATION_GRIEVANCE[choice]);
     if (choice === 'condemn' || choice === 'm_stop') rules.seedProfile(Q, 'federalism', 2, cause);
     // Z — 1.57 (2A): silence builds nationalism, the pacification allowed by our minister more so.
@@ -3810,7 +3844,7 @@
         'Nasz minister wysyła policję tylko do wsi, w których ukrywali się sabotażyści; bicia jest mniej, ale się zdarza.'),
       m_allow: L('Our minister lets the police and the army pacify the villages; the minorities will not forget it, and the Left of PPS is outraged.',
         'Nasz minister pozwala policji i wojsku pacyfikować wsie; mniejszości tego nie zapomną, a Lewica PPS jest oburzona.'),
-    })[choice];
+    })[choice] + partnersAfter(Q, choice);
     party.writeMirrors(Q);
     return stageEvents(S).pacification;
   }
@@ -4830,11 +4864,12 @@
         steps >= DETERRENCE.steps ? L('the government holds the army, but democracy is not yet strong enough.', 'rząd panuje nad wojskiem, ale demokracja nie jest jeszcze dość silna.') :
         L('today we are far from it.', 'dziś jesteśmy od tego daleko.'));
     const rail = railStrong(S), militia = militiaStrong(S);
-    Q.pl_cw_fight = L('In the fighting Piłsudski will most probably win without us, and only a strong railway union and a large Akcja Socjalistyczna can tip the balance: ',
-      'W walkach bez nas najpewniej wygra Piłsudski, a szalę przechylić mogą tylko silny związek kolejarzy i liczna Akcja Socjalistyczna: ') +
+    Q.pl_cw_fight = L('In the fighting Piłsudski will most probably win without us, and only a strong railway union and a large Akcja Socjalistyczna or an armed Milicja can tip the balance: ',
+      'W walkach bez nas najpewniej wygra Piłsudski, a szalę przechylić mogą tylko silny związek kolejarzy i liczna Akcja Socjalistyczna albo uzbrojona Milicja: ') +
       (rail ? L('our railway union is strong enough', 'nasz związek kolejarzy jest dość silny') : L('our railway union is still too weak', 'nasz związek kolejarzy jest jeszcze za słaby')) +
       L(', and ', ', a ') +
-      (militia ? L('Akcja Socjalistyczna is ready.', 'Akcja Socjalistyczna jest gotowa.') : S.militia.stage === 2 ?
+      (militia ? (militiaArmed(S) ? L('our armed Milicja is large enough.', 'nasza uzbrojona Milicja jest dość liczna.') :
+        L('Akcja Socjalistyczna is ready.', 'Akcja Socjalistyczna jest gotowa.')) : S.militia.stage === 2 ?
         L('Akcja Socjalistyczna is still too small.', 'Akcja Socjalistyczna jest jeszcze za mała.') :
         L('our Milicja is not yet Akcja Socjalistyczna.', 'nasza Milicja nie jest jeszcze Akcją Socjalistyczną.'));
   }
@@ -5414,6 +5449,7 @@
     legalPresidentProfile: legalPresidentProfile,
     railStrong: railStrong,
     militiaStrong: militiaStrong,
+    militiaArmed: militiaArmed,
     workersGuard: workersGuard,
     unrestView: unrestView,
     unrestChoose: unrestChoose,

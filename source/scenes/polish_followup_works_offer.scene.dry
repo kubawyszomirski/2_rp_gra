@@ -1,0 +1,54 @@
+title: Our Plan of Works Returns
+subtitle: A matter that returns: the premier offers us Labour.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'works_offer') !}
+on-arrival: {!
+// Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 16: in a crisis, when we took up the public works and a new premier outside the camp has no majority without us (D5 A). On 20 XI 1925 PPS entered the cabinet of Skrzyński with Public Works and Labour.
+// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+PolishProjects.followupView(Q, 'works_offer');
+!}
+
+= Our Plan of Works Returns
+
+[+ pl_fu_intro +]
+
+- @a
+- @b
+- @later
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'works_offer', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'works_offer', 'a');
+!}
+go-to: result
+
+@b
+title: [+ pl_fu_b_title +]
+subtitle: [+ pl_fu_b_line +]
+view-if: pl_fu_b_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'works_offer', 'b').available !}
+unavailable-subtitle: [+ pl_fu_b_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'works_offer', 'b');
+!}
+go-to: result
+
+@later
+title: Not now
+subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.
+go-to: root
+
+@result
+new-page: true
+
+= Our Plan of Works Returns
+
+[+ pl_fu_result +]
+
+- @root: Continue.
