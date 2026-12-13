@@ -150,7 +150,8 @@ test('1.86 (6B): the discontent of a group grows or falls; no „są bardziej/mn
   const files = ['out/html/game_pl.json', ...fs.readdirSync(path.join(__dirname, '..', 'source/rules')).map(f => 'source/rules/' + f)];
   for (const file of files) assert.doesNotMatch(read(file), /(bardziej|mniej) niezadowolen/, file);
   // Z — 1.92 (12): the measures of the cabinet in the future tense.
-  assert.match(read('source/rules/polish_projects.js'), /budżet zyska, niezadowolenie przemysłowców wzrośnie, a Lewica PPS będzie zadowolona/);
+  // Z — 1.94 (decision 11A): the progressive tax also stirs the right and the National and the Christian Democrats.
+  assert.match(read('source/rules/polish_projects.js'), /budżet zyska, niezadowolenie przemysłowców wyraźnie wzrośnie, prawica się wzburzy, endecja i chadecja będą nam bardziej wrogie, a Lewica PPS będzie zadowolona/);
   const land = JSON.parse(read('source/i18n/pl/scenes/government_affairs/polish_gov_land.scene.json')).lines;
   assert.ok(Object.values(land).some(v => v.includes('więc niezadowolenie przemysłowców wzrasta mniej (+5)')));
 });

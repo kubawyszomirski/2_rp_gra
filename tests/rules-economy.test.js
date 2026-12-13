@@ -355,13 +355,13 @@ function ppsTreasury(Q) {
   return Q;
 }
 
-test('Podatek majątkowy (Z — 1.01): +3 B to the pool at once and business +8 once; in force for 6 M, then a new one may follow', () => {
+test('Podatek majątkowy (Z — 1.01, 1.94): +3 B to the pool at once and business +20 once; in force for 6 M, then a new one may follow', () => {
   const Q = isolated(ppsTreasury(fixture()));
   Q.time = 5;
   const policy = proj.applyInstrument(Q, 'wealth_tax', 5, { sponsor: 'pps' });
   assert.equal(Q.S.economy.budget, 7);
   assert.deepEqual([4, 5, 10, 11].map(t => econ.budgetAt(Q.S, t).budget), [7, 7, 7, 7], 'the pool, not a monthly revenue');
-  assert.equal(Q.S.economy.business_pressure, 18, 'business pressure +8 once');
+  assert.equal(Q.S.economy.business_pressure, 30, 'Z — 1.94 (11A): business pressure +20 once');
   assert.match(proj.instrumentBlocked(Q, 'wealth_tax'), /already in force/);
   Q.time = 11;
   assert.equal(proj.instrumentBlocked(Q, 'wealth_tax'), '', 'after it expires an extension needs a new decision');

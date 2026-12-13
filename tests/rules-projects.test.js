@@ -767,9 +767,9 @@ test('Warianty funduszu inwestycyjnego and Ratunek zakładu: 1 B a month, banks 
   // Stage 6: the rescue needs a recorded plant (tests/rules-strike.test.js, "Ratunek zakładu").
   assert.match(proj.optionStatus(I, 'industrial_policy', 'rescue').reason, /recorded plant/);
   proj.chooseOption(I, 'investment_fund', 'public');
-  assert.equal(Object.values(I.S.projects).find(p => p.type === 'credit_instrument').variant, 'public', 'the general credit: +5 to the credit target');
+  assert.equal(Object.values(I.S.projects).find(p => p.type === 'credit_instrument').variant, 'public', 'the general credit: +12 to the credit target (Z — 1.94)');
   assert.match(proj.optionStatus(I, 'industrial_policy', 'credit').reason, /Unknown option/, 'Z — 0.94: no second card of the same credit');
-  assert.equal(proj.PROJECT_TYPES.credit_instrument.variants.public.credit_support, 5);
+  assert.equal(proj.PROJECT_TYPES.credit_instrument.variants.public.credit_support, 12);
 });
 
 test('Szkoły and Szkoła świecka bez reakcji frakcji: separate projects with their costs; a secular school against the agreement with NPR breaks it, no faction reaction', () => {

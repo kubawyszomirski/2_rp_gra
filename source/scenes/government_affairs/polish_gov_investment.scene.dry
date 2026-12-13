@@ -18,7 +18,7 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_investment');
 
 *[+ pl_gc_ministry +]*
 
-For a year the state can give firms cheaper credit, so that they invest more and output grows a little. The ways differ in who pays and whom the credit helps.
+For a year the state can give firms cheaper credit, so that they invest more: output grows and unemployment falls. The ways differ in who pays and whom the credit helps.
 
 [+ pl_gc_budget +]
 

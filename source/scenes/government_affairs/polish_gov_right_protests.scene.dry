@@ -1,5 +1,5 @@
 title: The Right on the Streets
-subtitle: An urgent card: the right protests against our reforms for the minorities and in the matters of the Church.
+subtitle: An urgent card: the right turns against the government in which PPS sits.
 new-page: true
 is-card: true
 view-if: {! return !!Q.S && typeof PolishPolitics !== 'undefined' && PolishPolitics.rightCardAvailable(Q) !}
@@ -7,6 +7,8 @@ on-arrival: {!
 // Card government.right_protests (Z — 1.13, decisions 1A, 2B, 3A and 4A of 8 XI 2026; P): while PPS governs and the mobilisation of
 // the right is 50 or more. Concessions (half a year without such reforms), waiting (after three months on the streets the cabinet
 // falls) or force. The answer costs no month; waiting brings the card back next month.
+// Z — 1.94 (decision 4B of 13 XII 2026): the card comes already at a growing threat (25); waiting then brings it back only when the
+// right is on the streets; the government can confiscate the printings of the National Democratic press.
 PolishPolitics.rightView(Q);
 !}
 
@@ -15,6 +17,7 @@ PolishPolitics.rightView(Q);
 [+ pl_right_text +]
 
 - @concede
+- @confiscate
 - @wait
 - @force
 
@@ -26,9 +29,17 @@ Q.pl_right_result = PolishPolitics.rightChoose(Q, 'concede');
 !}
 go-to: result
 
+@confiscate
+title: We confiscate the printings of the National Democratic press
+subtitle: Cost: 0 resources. The threat falls, but democracy weakens, the National and the Christian Democrats turn against us, and the dissent of the Centre of PPS grows, because we ourselves fought the confiscations of „Robotnik”.
+on-arrival: {!
+Q.pl_right_result = PolishPolitics.rightChoose(Q, 'confiscate');
+!}
+go-to: result
+
 @wait
 title: Wait it out
-subtitle: Cost: 0 resources. Clashes in the streets bring more violence, and the tension with our partners on the right grows; after three months on the streets the government falls.
+subtitle: [+ pl_right_wait_line +]
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'wait');
 !}

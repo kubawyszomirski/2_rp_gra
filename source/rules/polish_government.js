@@ -92,6 +92,7 @@
     return {
       profile_id: ACTOR_PROFILE_ID,
       relations: relations,
+      relation_base: Object.assign({}, relations),
       mirror_base: {},
       pps: {credibility: 50, applied: []},
       kpp_channel: {contact_open: false, opened_at: null},
@@ -167,6 +168,45 @@
     const spill = id === 'church' ? churchSpill(delta) : 0;
     if (spill && Object.prototype.hasOwnProperty.call(S.actors.relations, 'pschd')) changeRelation(Q, 'pschd', spill, 'church:' + (reason || ''));
     return value;
+  }
+
+  // ---- Z — 1.94 (decision 5A of 13 XII 2026, „ale nie za ostro też”; P): the relations with the parties drift back -----------------
+  // Every two months each relation with a party that is more than 10 points from its value of 1922 moves 1 point back towards it.
+  // In the last month before a Sejm election the campaign worsens the relations with the parties outside our list (−5) and improves
+  // those with our partners on the list (+3), once per election. The Church and Piłsudski are not parties and do not drift.
+  const RELATION_DRIFT = Object.freeze({every: 2, band: 10, step: 1, campaign_rival: -5, campaign_partner: 3});
+  const DRIFT_EXCLUDED = Object.freeze(['church', 'pilsudski']);
+  // The opening values of 1922, for saves made before 1.94.
+  const RELATION_BASE_1922 = Object.freeze({psl_wyzwolenie: 65, psl_piast: 45, npr: 50, pschd: 30, zln: 5, kpp: 10, jewish_rep: 50, other_minorities_rep: 50});
+  function relationBase(S) {
+    if (!S.actors.relation_base) S.actors.relation_base = Object.assign({}, RELATION_BASE_1922);
+    return S.actors.relation_base;
+  }
+  function settleRelations(Q, t) {
+    const S = Q.S;
+    if (!S || !S.actors || !S.actors.relations) return;
+    const base = relationBase(S), R = S.actors.relations;
+    syncRelations(Q);
+    if (t % RELATION_DRIFT.every === 0) {
+      for (const id of Object.keys(R)) {
+        if (DRIFT_EXCLUDED.indexOf(id) >= 0 || base[id] === undefined) continue;
+        const gap = R[id] - base[id];
+        if (Math.abs(gap) > RELATION_DRIFT.band) R[id] = clip(R[id] - Math.sign(gap) * RELATION_DRIFT.step, 0, 100);
+      }
+    }
+    const next = S.parliament && S.parliament.next_election;
+    if (next && next.time - 1 === t && S.actors.campaign_election !== next.id) {
+      S.actors.campaign_election = next.id;
+      const list = alliancesFor(S, next.id).find(a => a.members.indexOf('pps') >= 0);
+      const partners = list ? list.members.filter(m => m !== 'pps') : [];
+      for (const id of Object.keys(R)) {
+        if (DRIFT_EXCLUDED.indexOf(id) >= 0 || base[id] === undefined) continue;
+        const delta = partners.indexOf(id) >= 0 ? RELATION_DRIFT.campaign_partner : RELATION_DRIFT.campaign_rival;
+        R[id] = clip(R[id] + delta, 0, 100);
+        S.history.reasons.push({t: t, kind: 'relation', actor: id, delta: delta, reason: 'campaign:' + next.id});
+      }
+    }
+    writeRelationMirrors(Q);
   }
 
   // ---- Z — 1.79 (the user's decisions of 12 XII 2026): the relation of PPS with the Catholic Church -------------------------------
@@ -5814,7 +5854,7 @@
     describeAnswers: describeAnswers,
     recordSpeakerOutcome: recordSpeakerOutcome,
     describeParty: describeParty,
-    chapterOneMemberStatus: chapterOneMemberStatus, skrzynskiReason: skrzynskiReason, portfolioStatusFor: portfolioStatusFor,
+    chapterOneMemberStatus: chapterOneMemberStatus, settleRelations: settleRelations, RELATION_DRIFT: RELATION_DRIFT, skrzynskiReason: skrzynskiReason, portfolioStatusFor: portfolioStatusFor,
     historicalCabinet: historicalCabinet,
     NAME_GEN_PL: NAME_GEN_PL,
     reasonText: reasonText,

@@ -115,11 +115,14 @@ test('1.58 (1A, 2A): po wyborach 1928 endecja i ZNR są w opozycji; konkurencyjn
 
 test('1.58 (4A): w rozdziale II ustawy z datą co około pół roku, ustawy gospodarcze od 1929, przerwanie ciąży od 1930, nie w rozdziale I', () => {
   const engine = legalCoup(), Q = engine.state.qualities, S = Q.S;
-  assert.ok(Object.keys(S.chapter.initiatives.records || {}).every(id => !cardTimes(S, id).some(t => t >= T(1926, 5))), 'no card yet');
+  // Z — 1.94: a card dealt in the last month of chapter I (May 1926) belongs to chapter I; only the cards of chapter II are counted.
+  const before = {};
+  for (const id of Object.keys(S.chapter.initiatives.records || {})) before[id] = cardTimes(S, id).length;
+  assert.ok(Object.keys(before).every(id => !cardTimes(S, id).some(t => t > T(1926, 5))), 'no card yet');
   assert.ok(!cardTimes(S, 'abortion').length, 'the termination of pregnancy did not come in chapter I (U3B)');
   play(engine);
   assert.equal(S.chapter.status, 'ended');
-  const later = id => cardTimes(S, id).filter(t => t >= T(1926, 5));
+  const later = id => cardTimes(S, id).slice(before[id] || 0).filter(t => t >= T(1926, 5));
   const dated = ['old_age', 'tenants', 'workers_housing', 'secular_school', 'land_reform', 'autonomy', 'army_oversight', 'abortion']
     .map(id => ({ id, t: later(id)[0] })).filter(x => x.t !== undefined).sort((a, b) => a.t - b.t);
   assert.ok(dated.length >= 5, 'the bills of a date come: ' + JSON.stringify(dated));

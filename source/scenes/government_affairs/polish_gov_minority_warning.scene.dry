@@ -1,0 +1,45 @@
+title: The Bloc of National Minorities Warns Us
+subtitle: An urgent card: the clubs of the minorities that back our government threaten to withdraw their support.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && typeof PolishPolitics !== 'undefined' && PolishPolitics.minorityCardAvailable(Q) !}
+on-arrival: {!
+// Card government.minority_warning (Z — 1.94, decision 6A with a warning of 13 XII 2026; P): while the clubs of the minorities back a
+// cabinet in which PPS sits and our relations with them fall below neutral, the Bloc warns us; a month later, if they are still cold,
+// it withdraws its support and votes with the right to dismiss the cabinet. The answer costs no month.
+PolishPolitics.minorityView(Q);
+!}
+
+= The Bloc of National Minorities warns us
+
+[+ pl_minority_text +]
+
+- @talks
+- @refuse
+
+@talks
+title: Talks with the Bloc
+subtitle: Cost: 1 resource. We promise that the equal rights of citizens will be respected; our relations with the clubs of the minorities improve, but the National Democrats accuse us of yielding to the minorities.
+choose-if: {! return PolishPolitics.minorityStatus(Q, 'talks').available !}
+unavailable-subtitle: [+ pl_minority_talks_why +]
+on-arrival: {!
+Q.pl_minority_result = PolishPolitics.minorityChoose(Q, 'talks');
+!}
+go-to: result
+
+@refuse
+title: We do not give way
+subtitle: Cost: 0 resources. If our relations with the clubs of the minorities stay cold until the end of the month, the Bloc withdraws its support and votes with the right to dismiss the government.
+on-arrival: {!
+Q.pl_minority_result = PolishPolitics.minorityChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Bloc of National Minorities warns us
+
+[+ pl_minority_result +]
+
+- @root: Continue.

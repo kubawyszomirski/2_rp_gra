@@ -333,7 +333,11 @@
   // is on the streets (50 or more), the urgent card "Prawica na ulicach": concessions (−35 and half a year without such reforms;
   // the minorities trust PPS less), waiting (violence and tension with the partners on the right; after three months on the streets
   // the cabinet falls), or force (−30; violence, democracy −2, the National and the Christian Democrats −10). P: game values.
-  const RIGHT = Object.freeze({streets: 50, agitated: 25, decay: 5, concession: 35, pause_months: 6, minority_trust: -3, wait_violence: 3,
+  // Z — 1.94 (decision 4B of 13 XII 2026; P): the right is also stirred by PPS entering the cabinet (+15) and by the measures against
+  // property (PROPERTY_RIGHT in polish_projects.js); the threat falls by 3 a month, not 5. The card comes already at a growing threat
+  // (25), and the government can confiscate the printings of the National Democratic press.
+  const RIGHT = Object.freeze({streets: 50, agitated: 25, decay: 3, decay_governing: 1, join: 15, confiscate: 20, confiscate_democracy: -2, confiscate_zln: -8,
+    confiscate_pschd: -4, confiscate_centrum: 5, concession: 35, pause_months: 6, minority_trust: -3, wait_violence: 3,
     wait_tension: 10, street_violence: 2, fall_months: 3, fall_drop: 30, force: 30, force_violence: 5, force_democracy: -2, force_relation: -10,
     // Z — 1.79 (P): the relation with the Church.
     concession_church: 4, force_church: -6});
@@ -341,6 +345,7 @@
   function rightState(S) {
     const P = S.politics;
     if (!P.right) P.right = {mobilisation: 0, streets_months: 0, pause_until: null, answered_at: null, history: []};
+    if (P.right.waited_low === undefined) P.right.waited_low = false;
     return P.right;
   }
   function rightMobilise(Q, value, cause) {
@@ -370,14 +375,39 @@
       'Rząd obiecał przerwę w takich reformach do ' + rules.monthYear(R.pause_until, 'gen') + '.');
   }
   const ppsGoverns = S => government.ppsStance(S) === 'member';
+  // Z — 1.94 (decision 4B): at a growing threat the card comes once; after „Przeczekaj” it comes back only when the right is on the streets.
   function rightCardAvailable(Q) {
-    const S = Q.S;
-    return ready(Q) && S.chapter.status !== 'ended' && ppsGoverns(S) && rightLevel(S) === 2 && rightState(S).answered_at !== Q.time;
+    const S = Q.S, R = rightState(S), level = rightLevel(S);
+    return ready(Q) && S.chapter.status !== 'ended' && ppsGoverns(S) && (level === 2 || (level === 1 && !R.waited_low)) && R.answered_at !== Q.time;
+  }
+  // What the right protests against: the causes of the last year, in the order of the card.
+  const RIGHT_CAUSES = Object.freeze([
+    ['cabinet', /^pps_joins_cabinet$/, 'the socialists in the government', 'socjalistom w rządzie'],
+    ['minorities', /^(minorities_kresy|minority_school_rights|education_program|family_law)\.|^initiative:(autonomy|secular_school|abortion)$/,
+      'our reforms for the minorities and in the matters of the Church', 'naszym reformom dla mniejszości i w sprawach Kościoła'],
+    ['property', /^instrument:|^initiative:land_reform$|^public_control:/, 'the taxes on wealth and the reforms that strike at property',
+      'podatkom od majątku i reformom uderzającym we własność'],
+    ['left', /^(campaign:|militia|kpp|army_unrest_general_strike|general_strike|strike)/, 'the strikes and the rallies of the left', 'strajkom i wiecom lewicy']]);
+  function rightCauses(Q) {
+    const R = rightState(Q.S), recent = R.history.filter(h => h.delta > 0 && h.t > Q.time - 12).map(h => h.cause);
+    const names = RIGHT_CAUSES.filter(c => recent.some(cause => c[1].test(cause))).map(c => L(c[2], c[3]));
+    if (!names.length) return L('the government with the socialists', 'rządowi z socjalistami');
+    return names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names[0];
   }
   function rightView(Q) {
     const S = Q.S, R = rightState(S), months = R.streets_months;
-    Q.pl_right_text = L('The right has led crowds into the streets of the great cities: the National Democrats and their allies demand that our reforms for the minorities and in the matters of the Church be undone, and our partners in the government begin to waver.',
-      'Prawica wyprowadziła tłumy na ulice wielkich miast: endecja i jej sojusznicy żądają cofnięcia naszych reform dla mniejszości i w sprawach Kościoła, a partnerzy w rządzie zaczynają się wahać.') + ' ' +
+    Q.pl_right_wait_line = rightLevel(S) < 2 ?
+      L('Cost: 0 resources. The right keeps gathering its forces; the card comes back only when it leads crowds into the streets.',
+        'Koszt: 0 jednostek środków. Prawica dalej zbiera siły; karta wróci dopiero wtedy, gdy wyprowadzi tłumy na ulice.') :
+      L('Cost: 0 resources. Clashes in the streets bring more violence, and the tension with our partners on the right grows; after three months on the streets the government falls.',
+        'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy, a partnerzy z prawicy tracą cierpliwość; po trzech miesiącach demonstracji rząd upada.');
+    if (rightLevel(S) < 2) {
+      Q.pl_right_text = L('The right is gathering its forces: the National Democratic press calls for the fall of the government with the socialists, and the National Democrats and their allies hold rallies against ' + rightCauses(Q) + '. If the threat keeps growing, the right will lead crowds into the streets.',
+        'Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw ' + rightCauses(Q) + '. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.');
+      return;
+    }
+    Q.pl_right_text = L('The right has led crowds into the streets of the great cities: the National Democrats and their allies protest against ' + rightCauses(Q) + ', and our partners in the government begin to waver.',
+      'Prawica wyprowadziła tłumy na ulice wielkich miast: endecja i jej sojusznicy protestują przeciw ' + rightCauses(Q) + ', a partnerzy w rządzie zaczynają się wahać.') + ' ' +
       (months > 0 ? L('The demonstrations have gone on for ' + (months === 1 ? 'a month' : months + ' months') + '; if they go on for three, the government falls.',
         'Demonstracje trwają już ' + (months === 1 ? 'miesiąc' : months + ' miesiące') + '; jeśli potrwają trzy, rząd upadnie.') :
         L('If the demonstrations go on for three months, the government falls.', 'Jeśli demonstracje potrwają trzy miesiące, rząd upadnie.'));
@@ -399,6 +429,7 @@
   function rightChoose(Q, option) {
     const S = Q.S, t = Q.time, R = rightState(S), id = 'right_protests:' + option + ':t' + t;
     if (!rightCardAvailable(Q)) throw new Error('rightChoose: the right is not on the streets');
+    const low = rightLevel(S) < 2;
     R.answered_at = t;
     S.history.actions.push({t: t, action_id: 'government.right_protests.' + option, cost_t: 0});
     if (option === 'concede') {
@@ -416,6 +447,27 @@
         'Rząd idzie na ustępstwa: do ' + rules.monthYear(R.pause_until, 'gen') + ' żadnych nowych reform dla mniejszości ani w sprawach Kościoła. ' +
         'Tłumy się rozchodzą, ale mniejszości mniej ufają PPS (−' + Math.abs(RIGHT.minority_trust) + ').') + churchSentence(RIGHT.concession_church)).replace('(-', '(−');
     }
+    if (option === 'wait' && low) {
+      R.waited_low = true;
+      return L('The government does not react. The right keeps gathering its forces; if it leads crowds into the streets, the card comes back.',
+        'Rząd nie reaguje. Prawica dalej zbiera siły; jeśli wyprowadzi tłumy na ulice, karta wróci.');
+    }
+    // Z — 1.94 (decision 4B of 13 XII 2026; P): the government confiscates the printings of the National Democratic press. The threat
+    // falls, but democracy weakens, the National and the Christian Democrats turn against us, and the Centre of PPS objects, because
+    // PPS itself fought the confiscations of „Robotnik”.
+    if (option === 'confiscate') {
+      rightMobilise(Q, -RIGHT.confiscate, 'confiscation');
+      democracyEffect(Q, id, RIGHT.confiscate_democracy, 'right_press_confiscation');
+      government.changeRelation(Q, 'zln', RIGHT.confiscate_zln, id);
+      government.changeRelation(Q, 'pschd', RIGHT.confiscate_pschd, id);
+      government.factionReaction(Q, 'centrum', {dissent: RIGHT.confiscate_centrum}, {id: id, kind: 'right_press_confiscation', reverse: null});
+      return L('The police confiscate the printings of the National Democratic papers. The right loses its voice for a while and the threat falls, but democracy weakens (' +
+        RIGHT.confiscate_democracy + '), the National Democrats (' + RIGHT.confiscate_zln + ') and the Christian Democrats (' + RIGHT.confiscate_pschd +
+        ') turn against us, and the dissent of the Centre of PPS grows (+' + RIGHT.confiscate_centrum + '), because we ourselves fought the confiscations of „Robotnik”.',
+        'Policja konfiskuje nakłady gazet endeckich. Prawica na pewien czas traci głos, a groźba maleje, ale demokracja słabnie (−' + Math.abs(RIGHT.confiscate_democracy) +
+        '), endecja (−' + Math.abs(RIGHT.confiscate_zln) + ') i chadecja (−' + Math.abs(RIGHT.confiscate_pschd) + ') są nam bardziej wrogie, a niezadowolenie Centrum PPS wzrasta (+' +
+        RIGHT.confiscate_centrum + '), bo sami walczyliśmy z konfiskatami „Robotnika”.').replace(/\((-)(\d)/g, '(−$2');
+    }
     if (option === 'wait') {
       violenceEffect(Q, id, RIGHT.wait_violence, 'right_protests');
       const partners = rightTension(Q, t);
@@ -432,6 +484,7 @@
     government.changeRelation(Q, 'zln', RIGHT.force_relation, id);
     government.changeRelation(Q, 'church', RIGHT.force_church, id);
     government.changeRelation(Q, 'pschd', RIGHT.force_relation - government.churchSpill(RIGHT.force_church), id);
+    if (low) R.waited_low = false;
     return L('The police disperse the demonstrations. The right withdraws, but there is more violence (+' + RIGHT.force_violence + '), democracy weakens (' +
       RIGHT.force_democracy + '), the National Democrats turn against us (' + RIGHT.force_relation + '), and relations with the Church (' + RIGHT.force_church +
       ') and the Christian Democrats (' + RIGHT.force_relation + ') worsen.',
@@ -439,13 +492,110 @@
       Math.abs(RIGHT.force_democracy) + '), endecja staje przeciw nam (−' + Math.abs(RIGHT.force_relation) + '), a stosunki z Kościołem (−' +
       Math.abs(RIGHT.force_church) + ') i chadecją (−' + Math.abs(RIGHT.force_relation) + ') się pogarszają.').replace(/\((-)(\d)/g, '(−$2');
   }
+  // ---- Z — 1.94 (decision 6A with a warning, 13 XII 2026; P): the Bloc of National Minorities and the cabinet ------------------------
+  // When the relation with the clubs of the minorities (their seat-weighted average) falls below neutral (40) while they back a cabinet in
+  // which PPS sits, the Bloc first warns us: the urgent card „Blok Mniejszości Narodowych ostrzega” gives a month to win it back. If at the
+  // end of that month the relation is still below neutral, the clubs withdraw their support and move, with the right, to dismiss the
+  // cabinet; without their votes a cabinet with no majority falls.
+  const MINORITY_CLUBS = Object.freeze(['jewish_rep', 'other_minorities_rep']);
+  const MINORITY_WARNING = Object.freeze({neutral: 40, talks_cost: 1, talks_relation: 12, talks_zln: -3});
+  function minorityState(S) {
+    const P = S.politics;
+    if (!P.minority_warning) P.minority_warning = {warned_at: null, answered_at: null, history: []};
+    return P.minority_warning;
+  }
+  const blocClubs = S => !S.cabinet || S.cabinet.status !== 'active' ? [] :
+    MINORITY_CLUBS.filter(id => S.cabinet.partner_ids.indexOf(id) >= 0 || S.cabinet.supporter_ids.indexOf(id) >= 0);
+  const blocAngry = S => ppsGoverns(S) && blocClubs(S).length > 0 && government.minorityBlocRelation(S) < MINORITY_WARNING.neutral;
+  function settleMinorityWarning(Q, t) {
+    const S = Q.S, W = minorityState(S);
+    if (!blocAngry(S)) {
+      if (W.warned_at !== null) W.history.push({t: t, kind: 'appeased'});
+      W.warned_at = null;
+      return;
+    }
+    if (W.warned_at === null) {
+      W.warned_at = t;
+      W.history.push({t: t, kind: 'warning'});
+      return;
+    }
+    if (t < W.warned_at + 1) return;
+    W.warned_at = null;
+    const clubs = blocClubs(S);
+    W.history.push({t: t, kind: 'withdrawn', clubs: clubs.slice()});
+    S.history.reasons.push({t: t, kind: 'minority_bloc_withdraws', cabinet_id: S.cabinet.id, clubs: clubs.slice()});
+    let left = null;
+    for (const id of clubs) left = government.leaveCabinet(Q, id, 'minority_bloc_withdraws');
+    const motion = S.cabinet && S.cabinet.dismissal_motion;
+    if (left && motion && motion.status === 'open') {
+      motion.movers = MINORITY_CLUBS.slice();
+      if (government.ppsBound(S)) government.decideDismissal(Q, 'bound');
+    }
+    government.writeGovernmentMirrors(Q);
+  }
+  function minorityCardAvailable(Q) {
+    const S = Q.S, W = minorityState(S);
+    return ready(Q) && S.chapter.status !== 'ended' && W.warned_at !== null && W.answered_at !== W.warned_at && blocAngry(S);
+  }
+  function minorityStatus(Q, option) {
+    const S = Q.S;
+    if (option !== 'talks' && option !== 'refuse') return {available: false, reason: L('Unknown option.', 'Nieznana opcja.')};
+    if (!minorityCardAvailable(Q)) return {available: false, reason: L('The Bloc does not warn us now.', 'Blok nas teraz nie ostrzega.')};
+    if (option === 'talks' && !(S.party_orgs.cash >= MINORITY_WARNING.talks_cost - 1e-9)) {
+      return {available: false, reason: L('Needs 1 resource.', 'Wymaga 1 jednostki środków.')};
+    }
+    return {available: true, reason: ''};
+  }
+  function minorityView(Q) {
+    const S = Q.S, recent = S.history.reasons.filter(r => r.kind === 'relation' && r.delta < 0 && MINORITY_CLUBS.indexOf(r.actor) >= 0 && r.t > Q.time - 12)
+      .map(r => String(r.reason || ''));
+    const causes = [];
+    if (recent.some(r => /^minority_schools:/.test(r))) causes.push(L('the school with Polish as its language', 'szkołę z językiem polskim'));
+    if (recent.some(r => /^land_settlers:/.test(r))) causes.push(L('the land for Polish settlers on the Kresy', 'ziemię dla polskich osadników na Kresach'));
+    const why = causes.length ? L(' It names ' + causes.join(' and ') + '.', ' Wymienia ' + causes.join(' i ') + '.') : '';
+    Q.pl_minority_talks_why = minorityStatus(Q, 'talks').reason;
+    Q.pl_minority_text = L('The Bloc of National Minorities accuses the government of breaking the equal rights of citizens.' + why +
+      ' If nothing changes within a month, the Bloc will withdraw its support and vote with the right to dismiss the government.',
+      'Blok Mniejszości Narodowych zarzuca rządowi, że łamie równe prawa obywateli.' + why +
+      ' Jeśli w ciągu miesiąca nic się nie zmieni, Blok cofnie poparcie i zagłosuje z prawicą za odwołaniem rządu.');
+  }
+  function minorityChoose(Q, option) {
+    const S = Q.S, t = Q.time, W = minorityState(S), status = minorityStatus(Q, option);
+    if (!status.available) throw new Error('minorityChoose: ' + option + ': ' + status.reason);
+    const id = 'minority_warning:' + option + ':t' + t;
+    W.answered_at = W.warned_at;
+    S.history.actions.push({t: t, action_id: 'government.minority_warning.' + option, cost_t: 0});
+    if (option === 'talks') {
+      S.party_orgs.cash = round(S.party_orgs.cash - MINORITY_WARNING.talks_cost, 6);
+      for (const club of MINORITY_CLUBS) government.changeRelation(Q, club, MINORITY_WARNING.talks_relation, id);
+      government.changeRelation(Q, 'zln', MINORITY_WARNING.talks_zln, id);
+      const kept = government.minorityBlocRelation(S) >= MINORITY_WARNING.neutral;
+      return L('Our ministers meet the leaders of the Bloc and promise that the equal rights of citizens will be respected. Our relations with the clubs of the minorities improve (+' +
+        MINORITY_WARNING.talks_relation + '), and the National Democrats accuse us of yielding to the minorities (' + MINORITY_WARNING.talks_zln + '). ' +
+        (kept ? 'The Bloc keeps its support.' : 'The Bloc is still not convinced; if nothing changes by the end of the month, it withdraws its support.'),
+        'Nasi ministrowie spotykają się z przywódcami Bloku i obiecują, że równe prawa obywateli będą szanowane. Stosunki z klubami mniejszości się poprawiają (+' +
+        MINORITY_WARNING.talks_relation + '), a endecja zarzuca nam uleganie mniejszościom (−' + Math.abs(MINORITY_WARNING.talks_zln) + '). ' +
+        (kept ? 'Blok zachowuje poparcie.' : 'Blok nadal nie jest przekonany; jeśli do końca miesiąca nic się nie zmieni, cofnie poparcie.'));
+    }
+    return L('We do not give way. If our relations with the clubs of the minorities stay cold until the end of the month, the Bloc withdraws its support and votes with the right to dismiss the government.',
+      'Nie ustępujemy. Jeśli do końca miesiąca nasze stosunki z klubami mniejszości pozostaną chłodne, Blok cofnie poparcie i zagłosuje z prawicą za odwołaniem rządu.');
+  }
+
   // The month: the mobilisation falls; while PPS governs and the right stays on the streets, violence grows, and after three
   // months the cabinet falls.
   function settleRight(Q, t) {
     const S = Q.S, R = rightState(S);
+    // Z — 1.94 (decision 4B): PPS entering the cabinet stirs the right once.
+    if (ppsGoverns(S) && !R.pps_member) {
+      R.pps_member = true;
+      rightMobilise(Q, RIGHT.join, 'pps_joins_cabinet');
+    } else if (!ppsGoverns(S)) R.pps_member = false;
+    // Z — 1.94 (decision 4B): while PPS sits in the cabinet the threat falls by 1 a month, otherwise by 3 (5 before 1.94).
     if (R.mobilisation > 0) {
-      R.mobilisation = Math.max(0, R.mobilisation - RIGHT.decay);
+      R.mobilisation = Math.max(0, R.mobilisation - (ppsGoverns(S) ? RIGHT.decay_governing : RIGHT.decay));
     }
+    // After „Przeczekaj” at a growing threat, the card waits for the streets or for a new rise from calm.
+    if (rightLevel(S) !== 1) R.waited_low = false;
     if (!ppsGoverns(S) || rightLevel(S) < 2) {
       R.streets_months = 0;
       return;
@@ -1871,6 +2021,10 @@
       C.history.push({t: t, pressure: C.pressure, delta: delta, parts: parts});
       // Z — 1.13: the mobilisation of the right after the pressure of the month.
       settleRight(Q, t);
+      // Z — 1.94 (decision 5A): the relations with the parties drift back towards 1922, and the campaign before an election moves them.
+      government.settleRelations(Q, t);
+      // Z — 1.94 (decision 6A): the warning of the Bloc of National Minorities and its withdrawal a month later.
+      settleMinorityWarning(Q, t);
       // 15.2: democracy from the authority, the national grievance and new unlawful acts and legal defences.
       const acts = Object.keys(P.cases).map(id => P.cases[id]).filter(c => c.institutional && c.counted_at === null);
       for (const c of acts) c.counted_at = t;
@@ -1936,6 +2090,7 @@
   rules.registerUrgentCard('polish_concordat_government', {deck: () => 'main.govt', active: concordatGovernmentActive});
   // Z — 1.13 (decisions 1A–4A of 8 XI 2026): the right on the streets, an urgent card of the Government deck while PPS governs.
   rules.registerUrgentCard('polish_gov_right_protests', {deck: () => 'main.govt', active: Q => rightCardAvailable(Q)});
+  rules.registerUrgentCard('polish_gov_minority_warning', {deck: () => 'main.govt', active: Q => minorityCardAvailable(Q)});
   // Z — 1.79: the pastoral letter, an urgent card of the Party deck.
   rules.registerUrgentCard('polish_pastoral_letter', {deck: () => 'main.party', active: Q => letterAvailable(Q)});
 
@@ -2214,6 +2369,8 @@
     rightCardAvailable: rightCardAvailable,
     rightView: rightView,
     rightChoose: rightChoose,
+    minorityCardAvailable: minorityCardAvailable, minorityStatus: minorityStatus, minorityView: minorityView, minorityChoose: minorityChoose,
+    MINORITY_WARNING: MINORITY_WARNING, settleMinorityWarning: settleMinorityWarning,
     settleRight: settleRight,
     applyRecordedEffects: applyRecordedEffects,
     ongoingRelief: ongoingRelief,

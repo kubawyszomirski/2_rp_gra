@@ -151,6 +151,9 @@ test('Ścieżka L 1.54, PPS w rządzie: it governs on or calls for the crisis ca
   dendry.choose(engine, 'polish_chapter_two');
   // The formation after the election: the centre (PPS, PSL Piast, the Christian Democrats and NPR) is open in chapter II.
   play(engine, ['silence', 'against', 'l_hromada', 'rataj_l', 'own', 'ports_next', 'submit'], q => PolishGovernment.formationPending(q));
+  // Z — 1.94 (decision 5A): the campaign of 1928 cooled our relations with the parties outside our list (−5); the fixture warms them again.
+  for (const id of ['psl_piast', 'pschd', 'npr']) S.actors.relations[id] = Math.max(S.actors.relations[id], 60);
+  PolishGovernment.writeRelationMirrors(Q);
   assert.equal(PolishGovernment.variantStatus(Q, 'centre').available, true, PolishGovernment.variantStatus(Q, 'centre').reason);
   play(engine, ['var_centre', 'ports_next', 'submit', 'rataj_l', 'own']);
   assert.equal(newSejm(Q), true);

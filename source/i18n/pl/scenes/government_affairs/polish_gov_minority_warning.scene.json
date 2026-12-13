@@ -1,0 +1,15 @@
+{
+  "source": "scenes/government_affairs/polish_gov_minority_warning.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Bloc of National Minorities Warns Us": "title: Blok Mniejszości Narodowych ostrzega",
+    "subtitle: An urgent card: the clubs of the minorities that back our government threaten to withdraw their support.": "subtitle: Karta pilna: kluby mniejszości, które popierają nasz rząd, grożą cofnięciem poparcia.",
+    "= The Bloc of National Minorities warns us": "= Blok Mniejszości Narodowych ostrzega",
+    "title: Talks with the Bloc": "title: Rozmowy z Blokiem",
+    "subtitle: Cost: 1 resource. We promise that the equal rights of citizens will be respected; our relations with the clubs of the minorities improve, but the National Democrats accuse us of yielding to the minorities.": "subtitle: Koszt: 1 jednostka środków. Obiecujemy, że równe prawa obywateli będą szanowane; stosunki z klubami mniejszości się poprawiają, ale endecja zarzuca nam uleganie mniejszościom.",
+    "unavailable-subtitle: [+ pl_minority_talks_why +]": "unavailable-subtitle: [+ pl_minority_talks_why +]",
+    "title: We do not give way": "title: Nie ustępujemy",
+    "subtitle: Cost: 0 resources. If our relations with the clubs of the minorities stay cold until the end of the month, the Bloc withdraws its support and votes with the right to dismiss the government.": "subtitle: Koszt: 0 jednostek środków. Jeśli do końca miesiąca nasze stosunki z klubami mniejszości pozostaną chłodne, Blok cofnie poparcie i zagłosuje z prawicą za odwołaniem rządu.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

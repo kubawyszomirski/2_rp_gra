@@ -1,0 +1,18 @@
+{
+  "source": "scenes/government_affairs/polish_gov_union_mood.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Unions Are Discontented": "title: Związki są niezadowolone",
+    "subtitle: An urgent card: the class unions expect more from the government in which PPS sits.": "subtitle: Karta pilna: związki klasowe oczekują więcej od rządu, w którym zasiada PPS.",
+    "= The unions are discontented": "= Związki są niezadowolone",
+    "title: Talks with the leaders of the unions": "title: Rozmowy z kierownictwem związków",
+    "subtitle: Cost: 1 resource. Our ministers and the leaders of the party explain what the government does for the workers; the discontent of the unions falls.": "subtitle: Koszt: 1 jednostka środków. Nasi ministrowie i przywódcy partii tłumaczą, co rząd robi dla robotników; niezadowolenie związków spada.",
+    "unavailable-subtitle: [+ pl_union_mood_talks_why +]": "unavailable-subtitle: [+ pl_union_mood_talks_why +]",
+    "title: Wage rises in the state enterprises": "title: Podwyżki w przedsiębiorstwach państwowych",
+    "subtitle: Cost: 1 budget unit. The railways, the post and the state monopolies raise wages; the discontent of the unions falls clearly, but the displeasure of the industrialists grows.": "subtitle: Koszt: 1 jednostka budżetu. Koleje, poczta i monopole państwowe podnoszą płace; niezadowolenie związków wyraźnie spada, ale niezadowolenie przemysłowców wzrasta.",
+    "unavailable-subtitle: [+ pl_union_mood_rises_why +]": "unavailable-subtitle: [+ pl_union_mood_rises_why +]",
+    "title: We do not react": "title: Nie reagujemy",
+    "subtitle: [+ pl_union_mood_ignore_line +]": "subtitle: [+ pl_union_mood_ignore_line +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

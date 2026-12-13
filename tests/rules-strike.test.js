@@ -771,7 +771,7 @@ test('Układ zbiorowy i odstępstwo: an agreement in the strongest branch costs 
   assert.match(PolishProjects.optionStatus(G, 'labor_rights', 'derogation').reason, /Derogations are in force until/);
 });
 
-test('Ratunek zakładu: the general credit adds 5 to the credit target; the rescue of a recorded plant costs 2 B once (Z — 1.01) and restores its lost capacity once', () => {
+test('Ratunek zakładu: the general credit adds 12 to the credit target (Z — 1.94); the rescue of a recorded plant costs 2 B once (Z — 1.01) and restores its lost capacity once', () => {
   const Q = withPortfolios(game(), 'economic');
   const S = Q.S;
   S.economy.budget = 10; // Z — 1.01: a pool of 10 units
@@ -780,7 +780,7 @@ test('Ratunek zakładu: the general credit adds 5 to the credit target; the resc
   PolishProjects.chooseOption(Q, 'investment_fund', 'public');
   free(Q);
   const credit = Object.values(S.projects).find(p => p.type === 'credit_instrument');
-  assert.deepEqual([credit.variant, PolishProjects.PROJECT_TYPES.credit_instrument.variants.public.credit_support], ['public', 5]);
+  assert.deepEqual([credit.variant, PolishProjects.PROJECT_TYPES.credit_instrument.variants.public.credit_support], ['public', 12]);
   const plant = creditCrisisPlant(Q);
   assert.equal(PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').available, true);
   const calm = S.economy.business_pressure;

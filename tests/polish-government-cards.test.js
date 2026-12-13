@@ -445,14 +445,20 @@ test('Prawica na ulicach 1.13: the reforms raise the right; the word on the Over
     POL.rightMobilise(Q, 10, 'test');
     PolishTopbar.overviewView(Q);
     assert.equal(Q.pl_top_right, 'rosnąca');
-    assert.equal(POL.rightCardAvailable(Q), false, 'not yet on the streets');
+    // Z — 1.94 (decision 4B of 13 XII 2026): the card comes already at a growing threat; „Przeczekaj” then waits for the streets.
+    assert.equal(POL.rightCardAvailable(Q), true, 'already at a growing threat');
+    POL.rightView(Q);
+    assert.match(Q.pl_right_text, /^Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw naszym reformom dla mniejszości i w sprawach Kościoła\./);
+    assert.match(POL.rightChoose(Q, 'wait'), /^Rząd nie reaguje\. Prawica dalej zbiera siły; jeśli wyprowadzi tłumy na ulice, karta wróci\.$/);
+    S.politics.right.answered_at = null;
+    assert.equal(POL.rightCardAvailable(Q), false, 'after waiting at a growing threat the card waits for the streets');
     POL.rightMobilise(Q, 25, 'test');
     PolishTopbar.overviewView(Q);
     assert.equal(Q.pl_top_right, '<span class="pl-army-alarm">wysoka</span>');
     engine.goToScene('main');
     assert.ok(dendry.urgentCards(engine).includes('polish_gov_right_protests'));
     dendry.playCard(engine, 'polish_gov_right_protests');
-    assert.deepEqual(ids(engine), ['polish_gov_right_protests.concede', 'polish_gov_right_protests.wait', 'polish_gov_right_protests.force']);
+    assert.deepEqual(ids(engine), ['polish_gov_right_protests.concede', 'polish_gov_right_protests.confiscate', 'polish_gov_right_protests.wait', 'polish_gov_right_protests.force']);
     assert.match(content(engine), /Prawica wyprowadziła tłumy na ulice wielkich miast/);
     assert.equal(plain(choice(engine, 'polish_gov_right_protests.concede').title), 'Idź na ustępstwa');
     choose(engine, 'polish_gov_right_protests.concede');

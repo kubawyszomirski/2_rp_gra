@@ -112,10 +112,12 @@
         gdynia: {price: 3, units: 1, output_pp: 0.40, relations: {zln: 4, pschd: 4}}}},
     credit_instrument: {name: 'Credit instrument', card: 'investment_fund', portfolios: ['finance', 'economic'], klass: 'large',
       investment: true, ongoing: true, beneficiaries: ['workers', 'old_middle'], law: null,
-      variants: {public: {price: 2, credit_support: 5},
+      // Z — 1.94 (the user's „kredyt też wzmocnij” of 14 XII 2026; P): the credit support 5 → 12 (the economy caps it at 20), so a year of
+      // the programme raises output by about 1.5% and lowers unemployment a little, instead of about 0.5%.
+      variants: {public: {price: 2, credit_support: 12},
         // Z — 0.94 (decision 2A): the banks share the cost — half a unit — and the Left of PPS protests (chooseOption).
-        banks: {price: 1, credit_support: 5, business: -8},
-        cooperative: {price: 2, credit_support: 5, beneficiaries: ['rural', 'old_middle']}}},
+        banks: {price: 1, credit_support: 12, business: -8},
+        cooperative: {price: 2, credit_support: 12, beneficiaries: ['rural', 'old_middle']}}},
     orders: {name: 'Public orders for industry', card: 'industrial_policy', portfolios: ['economic'], klass: 'small', investment: false,
       ongoing: true, on_launch: 'operating', beneficiaries: ['workers'], law: null,
       variants: {orders: {price: 2, months: 3, output_pp: 0.30}}},
@@ -152,7 +154,8 @@
       // bilingualism is the compromise (trust +2, no protest), the dominance of Polish pleases them (+5).
       variants: {own_language: {price: 2, trust: 4, relations: {zln: -5}},
         agreed_bilingual: {price: 2, trust: 2},
-        polish_dominance: {price: 2, trust: -6, relations: {zln: 5}}}},
+        // Z — 1.94 (decision 6A of 13 XII 2026; P): the Polish school turns the clubs of the minorities against us.
+        polish_dominance: {price: 2, trust: -6, relations: {zln: 5, jewish_rep: -10, other_minorities_rep: -15}}}},
     heritage: {name: 'Restoration of a monument', card: 'heritage_restoration', portfolios: ['education'], klass: 'small', investment: true,
       law: null, beneficiaries: ['new_middle'],
       variants: {conservation: {price: 1, klass: 'small', credibility: 1},
@@ -383,15 +386,17 @@
   // tax_level by one level. Z — 1.01: pool — the units it brings to the pool at once (P); months — how long it stays in force,
   // with no second one meanwhile; repay — what a loan takes back from the pool after its months.
   const INSTRUMENTS = Object.freeze({
-    progressive: {name: 'progressive tax on high incomes and wealth', position: 2, law: true, tax: 1, pool: 2, incidence: 'progressive', business: 4, lewica: -3},
+    // Z — 1.94 (decision 11A of 13 XII 2026; P): the taxes on wealth raise the displeasure of the industrialists clearly, so two or three of
+    // them stop investment (the warning at 40, the stop at 60, from the opening 10); see PROPERTY_RIGHT for the right and the relations.
+    progressive: {name: 'progressive tax on high incomes and wealth', position: 2, law: true, tax: 1, pool: 2, incidence: 'progressive', business: 15, lewica: -3},
     // Z — 0.81 (decision 4B): the limited variant of the legislative initiative and its later raise to the full tax; not on card 8.3.
-    progressive_top: {name: 'tax on the highest incomes only, without wealth', position: 1, law: true, tax: 0.5, pool: 1, incidence: 'progressive', business: 2, lewica: -1},
-    progressive_raise: {name: 'progressive tax raised to incomes and wealth', position: 2, law: true, tax: 0.5, pool: 1, incidence: 'progressive', business: 2, lewica: -2},
-    wealth_tax: {name: 'extraordinary wealth tax', position: 2, law: true, pool: 3, months: 6, business: 8},
+    progressive_top: {name: 'tax on the highest incomes only, without wealth', position: 1, law: true, tax: 0.5, pool: 1, incidence: 'progressive', business: 8, lewica: -1},
+    progressive_raise: {name: 'progressive tax raised to incomes and wealth', position: 2, law: true, tax: 0.5, pool: 1, incidence: 'progressive', business: 8, lewica: -2},
+    wealth_tax: {name: 'extraordinary wealth tax', position: 2, law: true, pool: 3, months: 6, business: 20},
     // Z — 1.78 (P): the compromises of the debate on the bill on the progressive tax — a levy on wealth paid once, and the tax given to
     // cheaper salt, sugar and matches (the indirect taxes fall by as much as it brings, so the budget gains nothing); not on card 8.3.
-    levy: {name: 'one-off levy on wealth', position: 1, law: true, pool: 3, months: 12, business: 3},
-    progressive_relief: {name: 'progressive tax for cheaper salt, sugar and matches', position: 2, law: true, incidence: 'progressive', business: 4, lewica: -3},
+    levy: {name: 'one-off levy on wealth', position: 1, law: true, pool: 3, months: 12, business: 10},
+    progressive_relief: {name: 'progressive tax for cheaper salt, sugar and matches', position: 2, law: true, incidence: 'progressive', business: 15, lewica: -3},
     indirect: {name: 'indirect taxes', position: -1, law: true, tax: 1, pool: 2, incidence: 'indirect', lewica: 3,
       pending: {system: 'grievance', stage: 7, value: 3, recipients: 'poor recipients'}},
     broad: {name: 'a broader tax base', position: 0, law: true, tax: 1, pool: 2, incidence: 'broad', business: 4,
@@ -519,6 +524,20 @@
     return EMISSION_POINTS;
   }
 
+  // Z — 1.94 (decisions 4B and 11A of 13 XII 2026; P): a tax on wealth that PPS answers for (its Treasury, its bill or its vote) stirs the
+  // right and turns the National and the Christian Democrats against us.
+  const PROPERTY_RIGHT = Object.freeze({
+    progressive: {right: 10, zln: -5, pschd: -3}, progressive_relief: {right: 10, zln: -5, pschd: -3}, wealth_tax: {right: 10, zln: -5, pschd: -3},
+    progressive_top: {right: 5, zln: -3, pschd: -2}, progressive_raise: {right: 5, zln: -3, pschd: -2}, levy: {right: 5, zln: -3, pschd: -2}});
+  // Z — 1.94 (decision 4B; P): the expropriation of the estates without compensation and a plant under public control stir the right too.
+  const LAND_RIGHT = Object.freeze({expropriation: 15});
+  const PUBLIC_CONTROL_RIGHT = 10;
+  function propertyReaction(Q, spec, cause) {
+    const pol = politicsModule();
+    if (spec.right && pol) pol.rightMobilise(Q, spec.right, cause);
+    for (const actor of ['zln', 'pschd']) if (spec[actor]) government.changeRelation(Q, actor, spec[actor], cause);
+  }
+
   // Applying an instrument from its effective month (11.9): one record per instrument, the tax level as
   // the only source of ordinary taxes, the business reaction once per record (11.7).
   function applyInstrument(Q, kind, m, context) {
@@ -553,6 +572,11 @@
       }
     }
     if (spec.business) economy.changeBusinessPressure(S, spec.business, id, m, kind);
+    if (ctx.pps_answers && PROPERTY_RIGHT[kind]) propertyReaction(Q, PROPERTY_RIGHT[kind], 'instrument:' + kind);
+    // Z — 1.94 (decision 9): the unions hold a cut of the benefit and indirect taxes against a cabinet with PPS.
+    if ((kind === 'benefit_cut' || kind === 'indirect') && unionsModule() && unionsModule().unionDiscontent) {
+      unionsModule().unionDiscontent(Q, unionsModule().UNION_MOOD[kind], kind);
+    }
     // Faction reactions of 11.9 apply when PPS answers for the instrument (its Treasury or its vote).
     if (spec.lewica && ctx.pps_answers) {
       // Stage 5: the reaction keeps its cause; the policy of a cabinet PPS belongs to can be left (decision 3).
@@ -774,11 +798,18 @@
 
   // prepared → executing (or operating for payments): the law, the financing and the executor (12.2).
   // Returns the law record when a vote was needed.
+  // Z — 1.94 (decision 9): a reform of PPS for the workers lowers the discontent of the unions.
+  function workersReform(Q, project) {
+    const type = PROJECT_TYPES[project.type], unions = unionsModule();
+    if (project.sponsor !== 'pps' || !type || (type.beneficiaries || []).indexOf('workers') < 0 || !unions || !unions.unionDiscontent) return;
+    unions.unionDiscontent(Q, unions.UNION_MOOD.workers_reform, 'reform:' + project.type);
+  }
   function launchProject(Q, project, options) {
     const S = Q.S, opts = options || {}, t = Q.time;
     const law = projectLaw(project);
     project.launched_at = t;
     project.sponsor = opts.sponsor || project.sponsor;
+    workersReform(Q, project);
     project.cabinet_id = S.cabinet ? S.cabinet.id : null;
     project.history.push({t: t, kind: 'launch', by: project.sponsor});
     const type = PROJECT_TYPES[project.type];
@@ -1534,6 +1565,7 @@
     plant.management = 'a public board under Industry and Trade';
     plant.history.push({t: m, kind: 'public_control', law_id: bill.id});
     economy.changeBusinessPressure(S, PUBLIC_CONTROL_BUSINESS, 'public_control:' + plant.id, m, 'public_control');
+    if (bill.sponsor === 'pps' || bill.pps_vote === 'yes') propertyReaction(Q, {right: PUBLIC_CONTROL_RIGHT}, 'public_control:' + plant.id);
     programmeReaction(Q, ['law:public_control'], bill.id, {kind: 'law', law: 'public_control'}, m, bill.sponsor === 'pps' || bill.pps_vote === 'yes');
   }
 
@@ -1925,6 +1957,11 @@
         pend(project, {system: 'trust', stage: 5, value: -6, when: 'law', note: 'excluded cells'});
         // Z — 0.97 (decision 1 of the sketch): the land goes first to Polish settlers, which pleases PSL Piast (+5).
         applyOnce(project, 'relation:settlers', () => government.changeRelation(Q, 'psl_piast', SETTLERS_PIAST, 'land_settlers:' + project.id));
+        // Z — 1.94 (decision 6A; P): the land for Polish settlers on the Kresy turns the clubs of the minorities against us.
+        applyOnce(project, 'relation:minorities', () => {
+          government.changeRelation(Q, 'other_minorities_rep', -10, 'land_settlers:' + project.id);
+          government.changeRelation(Q, 'jewish_rep', -5, 'land_settlers:' + project.id);
+        });
       }
       if (project.type === 'education_program' && project.variant === 'secular') checkConstraints(Q, 'church', 1, {instrument: 'secular_school'});
       // The law of a reform is enacted once, but its hooks may be reached again in the same decision: each reaction once.
@@ -2210,10 +2247,12 @@
     coinage: ['mint a transitional coinage', 'wybić przejściowy bilon'],
   });
   const INSTRUMENT_EFFECTS = Object.freeze({
-    progressive: ['the budget will gain, the displeasure of the industrialists will grow, and the Left of PPS will be pleased', 'budżet zyska, niezadowolenie przemysłowców wzrośnie, a Lewica PPS będzie zadowolona'],
+    progressive: ['the budget will gain, the displeasure of the industrialists will grow clearly, the right will be stirred, the National and the Christian Democrats will be more hostile to us, and the Left of PPS will be pleased',
+      'budżet zyska, niezadowolenie przemysłowców wyraźnie wzrośnie, prawica się wzburzy, endecja i chadecja będą nam bardziej wrogie, a Lewica PPS będzie zadowolona'],
     progressive_top: ['the budget will gain a little, and the displeasure of the industrialists will grow', 'budżet trochę zyska, a niezadowolenie przemysłowców wzrośnie'],
     progressive_raise: ['the budget will gain, and the displeasure of the industrialists will grow', 'budżet zyska, a niezadowolenie przemysłowców wzrośnie'],
-    wealth_tax: ['the budget will gain quickly, but the industrialists will be outraged', 'budżet szybko zyska, ale przemysłowcy będą oburzeni'],
+    wealth_tax: ['the budget will gain quickly, but the industrialists will be outraged, the right will be stirred, and the National and the Christian Democrats will be more hostile to us',
+      'budżet szybko zyska, ale przemysłowcy będą oburzeni, prawica się wzburzy, a endecja i chadecja będą nam bardziej wrogie'],
     indirect: ['the budget will gain, but the poorest will pay more for everyday goods, and the Left of PPS will protest', 'budżet zyska, ale najbiedniejsi zapłacą więcej za codzienne towary, a Lewica PPS zaprotestuje'],
     broad: ['the budget will gain, but the discontent of the industrialists and the middle class will grow', 'budżet zyska, ale niezadowolenie przemysłowców i klasy średniej wzrośnie'],
     customs: ['the budget will gain a little, but prices will rise', 'budżet trochę zyska, ale ceny wzrosną'],
@@ -2378,7 +2417,8 @@
   // An urgent card of the Government deck: one of four instruments as a budget law; the Sejm votes at the next settlement, and a law
   // that passes brings one unit more than the same decision on the card of the Treasury (P). After a plan the card rests three months.
   const PLAN_KINDS = Object.freeze(['progressive', 'loan', 'admin_cuts', 'emission']);
-  const PLAN_EFFECTS = Object.freeze({progressive: ['the industrialists are more displeased, and the Left of PPS is pleased', 'niezadowolenie przemysłowców wzrasta, a Lewica PPS jest zadowolona'],
+  const PLAN_EFFECTS = Object.freeze({progressive: ['the industrialists are much more displeased, the right is stirred, the National and the Christian Democrats turn against us, and the Left of PPS is pleased',
+    'niezadowolenie przemysłowców wyraźnie wzrasta, prawica się burzy, endecja i chadecja są nam bardziej wrogie, a Lewica PPS jest zadowolona'],
     loan: ['in a year 2 of them must be repaid', 'za rok trzeba będzie spłacić 2 z nich'], admin_cuts: ['the public employees are discontented', 'urzędnicy są niezadowoleni'],
     emission: ['inflation rises', 'rośnie inflacja']});
   const PLAN_BONUS = 1;
@@ -3748,6 +3788,7 @@
     project.law_id = bill.id;
     project.history.push({t: m, kind: 'launch', by: 'pps', via: 'legislative_initiative'});
     authorize(Q, project, m, bill.id, true);
+    workersReform(Q, project);
     if (variant.business) economy.changeBusinessPressure(S, variant.business, project.id + ':business', m, typeId);
     return project;
   }
@@ -3799,8 +3840,8 @@
         return L('The labour administration builds the inspection.', 'Administracja resortu Pracy buduje inspekcję.');
       }},
     {id: 'progressive_tax', portfolio: 'finance', name: ['Progressive tax on high incomes and wealth', 'Podatek progresywny od wysokich dochodów i majątku'],
-      text: ['The budget gains 2 units at once, the industrialists are more displeased (+4) and the Left of PPS is satisfied.',
-        'Budżet od razu zyskuje 2 jednostki, niezadowolenie przemysłowców wzrasta (+4), a Lewica PPS jest zadowolona.'],
+      text: ['The budget gains 2 units at once, the industrialists are much more displeased (+15), the right is stirred, the National and the Christian Democrats turn against us, and the Left of PPS is satisfied.',
+        'Budżet od razu zyskuje 2 jednostki, niezadowolenie przemysłowców wyraźnie wzrasta (+15), prawica się burzy, endecja i chadecja są nam bardziej wrogie, a Lewica PPS jest zadowolona.'],
       raise: ['Today only the highest incomes are taxed; the law extends the tax to high incomes and wealth.', 'Dziś opodatkowane są tylko najwyższe dochody; ustawa obejmuje podatkiem wysokie dochody i majątek.'],
       variants: [{key: 'progressive', name: ['the tax on high incomes and wealth', 'podatek od wysokich dochodów i majątku'], programme: {fiscal: 2}},
         {key: 'progressive_top', name: ['the tax on the highest incomes only, without wealth', 'podatek tylko od najwyższych dochodów, bez majątku'], programme: {fiscal: 1}},
@@ -4298,7 +4339,7 @@
     if (!law) return;
     const pol = politicsModule();
     // Z — 1.78: the Ukrainian university stirs the right less than an autonomy (P).
-    const right = law.id === 'autonomy' && bill.variant === 'university' ? UNIVERSITY_RIGHT : RIGHT_LAWS[law.id];
+    const right = law.id === 'autonomy' && bill.variant === 'university' ? UNIVERSITY_RIGHT : law.id === 'land_reform' ? LAND_RIGHT[bill.variant] : RIGHT_LAWS[law.id];
     if (right && pol) pol.rightMobilise(Q, right, 'initiative:' + law.id);
     lastInitiativeText = law.enact(Q, bill.variant, bill, m, !!bill.initiative.raise) || '';
     // Z — 1.78: the effects of a compromise of the debate when its law takes effect.
@@ -4700,8 +4741,8 @@
     progressive_tax: {
       card: ['The treasury is empty, and it is kept mostly by the poor, because the taxes sit in the prices of sugar, tobacco and other everyday goods, while great fortunes pay little. We can demand a lasting tax on high incomes and wealth.',
         'Skarb jest pusty i utrzymują go głównie biedni, bo podatki siedzą w cenach cukru, tytoniu i innych towarów codziennego użytku, a wielkie fortuny płacą niewiele. Możemy zażądać stałego podatku od wysokich dochodów i majątków.'],
-      file: ['The richest will pay a lasting tax on high incomes and wealth, and the budget gains 2 units at once. The displeasure of the industrialists will grow (+4), and the Left of PPS will be satisfied.',
-        'Najbogatsi zapłacą stały podatek od wysokich dochodów i majątków, a budżet od razu zyska 2 jednostki. Niezadowolenie przemysłowców wzrośnie (+4), a Lewica PPS będzie zadowolona.'],
+      file: ['The richest will pay a lasting tax on high incomes and wealth, and the budget gains 2 units at once. The displeasure of the industrialists will grow clearly (+15), the right will be stirred, the National and the Christian Democrats will be more hostile to us, and the Left of PPS will be satisfied.',
+        'Najbogatsi zapłacą stały podatek od wysokich dochodów i majątków, a budżet od razu zyska 2 jednostki. Niezadowolenie przemysłowców wyraźnie wzrośnie (+15), prawica się wzburzy, endecja i chadecja będą nam bardziej wrogie, a Lewica PPS będzie zadowolona.'],
       skip: {lead: ['The industrialists and the government need not fear new taxes.', 'Przemysłowcy i rząd nie muszą się obawiać nowych podatków.'], effects: [BE.biz(-3), BE.gov(3)]},
       compromises: [
         {key: 'c0', variant: 'levy', short: ['a one-off levy instead of a lasting tax', 'jednorazowa danina zamiast stałego podatku'], stance: {npr: 15, psl_piast: 15, pschd: 15, psl_wyzwolenie: 15},

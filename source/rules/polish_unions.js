@@ -765,6 +765,7 @@
         }
       }
       govStrikeMonth(Q, t);
+      settleUnionMood(Q, t);
       watchWages(Q, t);
       watchHarvest(Q, t);
       recordPlants(Q, t);
@@ -1638,6 +1639,126 @@
   function govStrikeRecord(S) {
     return ppsGoverns(S) ? disputeRecord(S) : null;
   }
+  // ---- Z — 1.94 (decision 9 of 13 XII 2026, the user's own design; P): the discontent of the unions while PPS governs -------------
+  // A hidden measure of 0–100, without deadlines. While PPS sits in the cabinet it grows by 1 a month, by 2 more when real wages fall
+  // and by 2 more when unemployment rises; a cut of the benefit (+10), indirect taxes (+8) and a strike ended by order (+10) raise it.
+  // Reforms for the workers (−10), a strike met (−10) or arbitrated (−5) and rising real wages (−1 a month) lower it. Outside the cabinet
+  // it falls by 5 a month. From 50 the card „Związki są niezadowolone”: talks with the leaders of the unions (1 resource, −20), rises in
+  // the state enterprises (1 budget unit, −35, the industrialists more displeased), or no reaction (trust −5 and the communists gain in
+  // the unions, the Left of PPS +5; the second time part of the workers turn away from PPS). After an answer the card rests 3 months.
+  const UNION_MOOD = Object.freeze({threshold: 50, monthly: 1, wage_fall: 2, unemployment_rise: 2, outside: -5, benefit_cut: 10, indirect: 8,
+    ordered_end: 10, workers_reform: -10, strike_met: -10, arbitration: -5, wage_rise: -1, talks: -20, talks_cost: 1, rises: -35, rises_budget: 1,
+    rises_business: 5, ignore_trust: -5, ignore_dissent: 5, ignore_lewica: 5, ignore_workers: -0.5, rest: 3});
+  const UNION_MOOD_OPTIONS = Object.freeze(['talks', 'rises', 'ignore']);
+  function moodState(S) {
+    if (!S.union_mood) S.union_mood = {discontent: 0, ignored: 0, answered_at: null, rest_until: null, history: []};
+    return S.union_mood;
+  }
+  function unionDiscontent(Q, delta, cause) {
+    const S = Q.S;
+    if (!S || !delta) return 0;
+    if (delta > 0 && government.ppsStance(S) !== 'member') return 0;
+    const M = moodState(S), before = M.discontent;
+    M.discontent = clip(M.discontent + delta, 0, 100);
+    M.history.push({t: Q.time, delta: round(M.discontent - before, 2), cause: cause || ''});
+    if (M.history.length > 40) M.history.splice(0, M.history.length - 40);
+    return M.discontent - before;
+  }
+  function settleUnionMood(Q, t) {
+    const S = Q.S, M = moodState(S), E = S.economy;
+    if (government.ppsStance(S) !== 'member') {
+      if (M.discontent > 0) unionDiscontent(Q, UNION_MOOD.outside, 'outside_cabinet');
+      return;
+    }
+    const readings = E && Array.isArray(E.history) ? E.history.filter(r => r && r.t <= t).slice(-2) : [];
+    let delta = UNION_MOOD.monthly;
+    if (readings.length === 2) {
+      const [a, b] = readings;
+      if (b.real_wage < a.real_wage - 0.05) delta += UNION_MOOD.wage_fall;
+      else if (b.real_wage > a.real_wage + 0.05) delta += UNION_MOOD.wage_rise;
+      if (b.unemployment > a.unemployment + 0.05) delta += UNION_MOOD.unemployment_rise;
+    }
+    unionDiscontent(Q, delta, 'month');
+  }
+  function unionMoodCardAvailable(Q) {
+    if (!agendaAvailable(Q) || government.formationPending(Q)) return false;
+    const S = Q.S, M = moodState(S);
+    return government.ppsStance(S) === 'member' && M.discontent >= UNION_MOOD.threshold && M.answered_at !== Q.time &&
+      (M.rest_until === null || Q.time >= M.rest_until);
+  }
+  function unionMoodStatus(Q, option) {
+    const S = Q.S;
+    if (UNION_MOOD_OPTIONS.indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!unionMoodCardAvailable(Q)) return no(L('The unions are not discontented now.', 'Związki nie są teraz niezadowolone.'));
+    if (option === 'talks' && !(S.party_orgs.cash >= UNION_MOOD.talks_cost - 1e-9)) {
+      return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+    }
+    if (option === 'rises' && S.economy.budget - UNION_MOOD.rises_budget < GOV_STRIKE.floor - 1e-9) {
+      return no(L('The budget cannot go below −3.', 'Budżet nie może spaść poniżej −3.'));
+    }
+    return OK;
+  }
+  function unionMoodView(Q) {
+    const S = Q.S, M = moodState(S);
+    const causes = M.history.filter(h => h.delta > 0 && h.t > Q.time - 12).map(h => h.cause);
+    const named = [];
+    if (causes.indexOf('benefit_cut') >= 0) named.push(L('the cut of the benefit for the unemployed', 'cięcie zasiłku dla bezrobotnych'));
+    if (causes.indexOf('indirect') >= 0) named.push(L('the higher indirect taxes', 'wyższe podatki pośrednie'));
+    if (causes.indexOf('ordered_end') >= 0) named.push(L('the strike ended by order', 'strajk zakończony nakazem'));
+    const reason = named.length ? L(' They hold against us ' + named.join(', ') + '.', ' Wypominają nam ' + named.join(', ') + '.') : '';
+    Q.pl_union_mood_text = L('The class unions are discontented with the government in which PPS sits: wages and work do not improve as they expected.' + reason,
+      'Związki klasowe są niezadowolone z rządu, w którym zasiada PPS: płace i praca nie poprawiają się tak, jak oczekiwały.' + reason) + ' ' +
+      L('Their leaders ask what the party will do for the workers.', 'Ich przywódcy pytają, co partia zrobi dla robotników.');
+    Q.pl_union_mood_talks_why = unionMoodStatus(Q, 'talks').reason;
+    Q.pl_union_mood_rises_why = unionMoodStatus(Q, 'rises').reason;
+    Q.pl_union_mood_ignore_line = M.ignored > 0 ?
+      L('Cost: 0 resources. The unions trust PPS less and the communists gain in them; the dissent of the Left of PPS grows. We have already ignored them once, so part of the workers turn away from PPS.',
+        'Koszt: 0 jednostek środków. Związki mniej ufają PPS, a komuniści zyskują w nich wpływy; niezadowolenie Lewicy PPS wzrasta. Raz już je zlekceważyliśmy, więc część robotników odwraca się od PPS.') :
+      L('Cost: 0 resources. The unions trust PPS less and the communists gain in them; the dissent of the Left of PPS grows. If we ignore them again, part of the workers will turn away from PPS.',
+        'Koszt: 0 jednostek środków. Związki mniej ufają PPS, a komuniści zyskują w nich wpływy; niezadowolenie Lewicy PPS wzrasta. Jeśli zlekceważymy je drugi raz, część robotników odwróci się od PPS.');
+  }
+  function unionMoodChoose(Q, option) {
+    const S = Q.S, t = Q.time, M = moodState(S), status = unionMoodStatus(Q, option);
+    if (!status.available) throw new Error('unionMoodChoose: ' + option + ': ' + status.reason);
+    const id = 'union_mood:' + option + ':t' + t;
+    S.history.actions.push({t: t, action_id: 'government.union_mood.' + option, cost_t: 0});
+    M.answered_at = t;
+    M.rest_until = t + UNION_MOOD.rest;
+    if (option === 'talks') {
+      S.party_orgs.cash = round(S.party_orgs.cash - UNION_MOOD.talks_cost, 6);
+      unionDiscontent(Q, UNION_MOOD.talks, 'talks');
+      return L('Our ministers and the leaders of the party meet the leaders of the unions and explain what the government is doing for the workers. The discontent of the unions falls.',
+        'Nasi ministrowie i przywódcy partii spotykają się z kierownictwem związków i tłumaczą, co rząd robi dla robotników. Niezadowolenie związków spada.');
+    }
+    if (option === 'rises') {
+      economy.changePool(S, -UNION_MOOD.rises_budget, t, id, 'Wage rises in the state enterprises', 'Podwyżki w przedsiębiorstwach państwowych');
+      unionDiscontent(Q, UNION_MOOD.rises, 'rises');
+      economy.changeBusinessPressure(S, UNION_MOOD.rises_business, id, t, 'state_wage_rises');
+      return L('The railways, the post and the state monopolies raise wages; it costs the budget 1 unit. The discontent of the unions falls clearly, but the displeasure of the industrialists grows (+' +
+        UNION_MOOD.rises_business + '), because their workers will demand the same.',
+        'Koleje, poczta i monopole państwowe podnoszą płace; kosztuje to budżet 1 jednostkę. Niezadowolenie związków wyraźnie spada, ale niezadowolenie przemysłowców wzrasta (+' +
+        UNION_MOOD.rises_business + '), bo ich robotnicy zażądają tego samego.');
+    }
+    const second = M.ignored > 0;
+    M.ignored += 1;
+    for (const b of Object.keys(S.unions)) {
+      const u = S.unions[b];
+      if (!u || typeof u.trust !== 'number') continue;
+      u.trust = clip(u.trust + UNION_MOOD.ignore_trust, 0, 100);
+      u.dissent = clip((u.dissent || 0) + UNION_MOOD.ignore_dissent, 0, 100);
+    }
+    government.factionReaction(Q, 'lewica', {dissent: UNION_MOOD.ignore_lewica}, {id: id, kind: 'union_mood', reverse: null});
+    let lost = 0;
+    if (second && electorate.hasCells(S)) {
+      lost = electorate.shiftPps(S, c => c.class_id === 'workers', UNION_MOOD.ignore_workers, 2);
+      electorate.writeClassMirrors(Q);
+    }
+    return L('The government does not react. The unions trust PPS less (' + UNION_MOOD.ignore_trust + '), the communists gain in them, and the dissent of the Left of PPS grows (+' +
+      UNION_MOOD.ignore_lewica + ')' + (lost < 0 ? '; part of the workers turn away from PPS' : '') + '.',
+      'Rząd nie reaguje. Związki mniej ufają PPS (−' + Math.abs(UNION_MOOD.ignore_trust) + '), komuniści zyskują w nich wpływy, a niezadowolenie Lewicy PPS wzrasta (+' +
+      UNION_MOOD.ignore_lewica + ')' + (lost < 0 ? '; część robotników odwraca się od PPS' : '') + '.');
+  }
+
   function govStrikeAvailable(Q) {
     if (!agendaAvailable(Q) || government.formationPending(Q)) return false;
     const rec = govStrikeRecord(Q.S);
@@ -1683,6 +1804,7 @@
       economy.changeBusinessPressure(S, option === 'meet' ? GOV_STRIKE.business_meet : GOV_STRIKE.business_arbitration, id, t, 'government_strike');
       rec.agreed_end = true;
       endRecord(S, rec, option === 'meet' ? 'government_concession' : 'arbitration', t, Q);
+      unionDiscontent(Q, option === 'meet' ? UNION_MOOD.strike_met : UNION_MOOD.arbitration, 'strike_' + option);
       if (option === 'meet') {
         economy.changePool(S, -GOV_STRIKE.price, t, id, 'Wage rise after a strike', 'Podwyżka po strajku');
         const gained = wonSupport(Q, rec.branches);
@@ -1700,6 +1822,7 @@
       for (const b of rec.branches) imposeEnd(S.unions[b], rec, t, S);
       government.factionReaction(Q, 'lewica', {dissent: GOV_STRIKE.lewica}, {id: id, kind: 'cabinet_policy', reverse: null});
       endRecord(S, rec, 'ordered_end', t, Q);
+      unionDiscontent(Q, UNION_MOOD.ordered_end, 'ordered_end');
       return L('The government orders the end of the strike without concessions. The unions feel betrayed (dissent +10, trust −8), and the Left of PPS protests (+' +
         GOV_STRIKE.lewica + ').', 'Rząd nakazuje zakończenie strajku bez ustępstw. Związki czują się zdradzone (sprzeciw +10, zaufanie −8), a Lewica PPS protestuje (+' +
         GOV_STRIKE.lewica + ').');
@@ -2451,6 +2574,7 @@
   rules.registerUrgentCard('polish_union_agenda', {deck: () => 'main.party', active: disputeUrgent});
   // Z — 1.12 (decision 7A): the strike while PPS governs, an urgent card of the Government deck.
   rules.registerUrgentCard('polish_gov_strike', {deck: () => 'main.govt', active: govStrikeAvailable});
+  rules.registerUrgentCard('polish_gov_union_mood', {deck: () => 'main.govt', active: unionMoodCardAvailable});
   rules.registerUrgentCard('polish_strike_offer', {deck: () => 'main.party', active: offerCardActive});
 
   return Object.freeze({
@@ -2464,6 +2588,8 @@
     govStrikeStatus: govStrikeStatus,
     govStrikeView: govStrikeView,
     govStrikeChoose: govStrikeChoose,
+    unionDiscontent: unionDiscontent, unionMoodCardAvailable: unionMoodCardAvailable, unionMoodStatus: unionMoodStatus, unionMoodView: unionMoodView,
+    unionMoodChoose: unionMoodChoose, UNION_MOOD: UNION_MOOD, settleUnionMood: settleUnionMood,
     GOV_STRIKE: GOV_STRIKE,
     disputeUrgent: disputeUrgent,
     disputeView: disputeView,

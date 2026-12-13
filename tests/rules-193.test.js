@@ -180,7 +180,8 @@ test('1.93 (7): the cheaper credit works for twelve months; the card is hidden w
 
 test('1.93 (7): the card „Kapitał na inwestycje” says that the credit is given for a year', () => {
   const map = JSON.parse(read('source/i18n/pl/scenes/government_affairs/polish_gov_investment.scene.json')).lines;
-  assert.ok(Object.values(map).includes('Państwo może przez rok dawać przedsiębiorstwom tańszy kredyt, żeby więcej inwestowały, a produkcja trochę wzrosła. Drogi różnią się tym, kto płaci i komu kredyt pomaga.'));
+  // Z — 1.94: the stronger credit raises output and lowers unemployment.
+  assert.ok(Object.values(map).includes('Państwo może przez rok dawać przedsiębiorstwom tańszy kredyt, żeby więcej inwestowały: produkcja rośnie, a bezrobocie spada. Drogi różnią się tym, kto płaci i komu kredyt pomaga.'));
 });
 
 // ---- 8 and 10 ---------------------------------------------------------------------------------------------------------------------

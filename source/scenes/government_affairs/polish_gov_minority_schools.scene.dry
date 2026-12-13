@@ -56,7 +56,7 @@ go-to: result
 
 @polish_dominance
 title: Impose a school with Polish as its language
-subtitle: Cost: [+ pl_cost2 +]. The national democrats are pleased (+5), but the minorities lose trust (−6); if we made agreements with them, we break them. [? if pl_minority_school_rights_polish_dominance_coalition : [+ pl_minority_school_rights_polish_dominance_coalition +] ?]
+subtitle: Cost: [+ pl_cost2 +]. The national democrats are pleased (+5), but the minorities lose trust (−6), and the clubs of the minorities turn against us; if a cabinet relies on their votes, they may withdraw their support. If we made agreements with them, we break them. [? if pl_minority_school_rights_polish_dominance_coalition : [+ pl_minority_school_rights_polish_dominance_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'minority_school_rights', 'polish_dominance').available !}
 unavailable-subtitle: [+ pl_minority_school_rights_polish_dominance_why +]
 on-arrival: {!

@@ -130,7 +130,14 @@ test('Ścieżka L 1.55/1.58, PPS poza rządem: amnestia, trzy ustawy prawicy, af
 test('Ścieżka L 1.55, PPS w rządzie z PSL „Piast”: ustawy prawicy jako żądanie partnerów, karta cięć w 1930, pacyfikacja bez naszego MSW', () => {
   const engine = legalCoup('stay', 'defend_legal', ['militia']);
   const Q = engine.state.qualities, S = Q.S;
-  const met = play(engine, ['continue', 'for', 'l_legality', 'rataj_l', 'own', 'var_centre', 'ports_next', 'submit', 'no', 'soften', 'centre', 'fight', 'condemn']);
+  const prefer = ['continue', 'for', 'l_legality', 'rataj_l', 'own', 'var_centre', 'ports_next', 'submit', 'no', 'soften', 'centre', 'fight', 'condemn'];
+  // Z — 1.94 (decision 5A): the campaign of 1928 cooled our relations with the parties outside our list (−5); the fixture warms them
+  // again before the formation after the election.
+  const campaign = S.actors.campaign_election;
+  const met = play(engine, prefer, q => q.S.actors.campaign_election !== campaign);
+  for (const id of ['psl_piast', 'pschd', 'npr']) S.actors.relations[id] = Math.max(S.actors.relations[id], 60);
+  PolishGovernment.writeRelationMirrors(Q);
+  met.push(...play(engine, prefer));
   assert.equal(S.cabinet.configuration_id, 'centre');
   // 6A: backing the centre from the start, Daszyński does not stand, and the clubs vote only for those who do.
   const president = S.chapter_two.legal.president_1929;
