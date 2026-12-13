@@ -84,8 +84,9 @@ test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it descr
   assert.equal(Q.pl_dsp_numbers, 'Industry — strength of the organisation: medium; readiness to fight: medium; trust in PPS: medium<br>' +
     'Railways — strength of the organisation: medium; readiness to fight: medium; trust in PPS: medium');
   choose(engine, 'polish_union_agenda.start');
+  // Z — 1.86 (decision 1A): the Milicja is one option to tick.
   assert.deepEqual(ids(engine), ['polish_union_agenda.g_small', 'polish_union_agenda.g_big', 'polish_union_agenda.g_political',
-    'polish_union_agenda.p_no', 'polish_union_agenda.p_yes', 'polish_union_agenda.launch', 'polish_union_agenda'], 'no communists in these branches now');
+    'polish_union_agenda.p_yes', 'polish_union_agenda.launch', 'polish_union_agenda'], 'no communists in these branches now');
   const title = id => [].concat(choice(engine, id).title).join('');
   assert.equal(title('polish_union_agenda.g_small'), '■ Wages and working conditions');
   choose(engine, 'polish_union_agenda.g_big');
@@ -219,7 +220,8 @@ test('B8+B10 i B11+B12 (Z — 0.87): one dispute with the communists, coercion a
   S.rng.rolls[`strike:${rec.id}:clash:1`] = 0.99;
   playDispute(engine);
   choose(engine, 'polish_union_agenda.start');
-  assert.ok(ids(engine).includes('polish_union_agenda.c_yes') && ids(engine).includes('polish_union_agenda.c_no'), 'the communists take part: yes or no');
+  // Z — 1.86 (decision 1A): one option for the communists, ticked or not.
+  assert.ok(ids(engine).includes('polish_union_agenda.c_yes') && !ids(engine).includes('polish_union_agenda.c_no'), 'the communists take part: one option to tick');
   choose(engine, 'polish_union_agenda.c_yes');
   choose(engine, 'polish_union_agenda.launch');
   choose(engine, 'root');

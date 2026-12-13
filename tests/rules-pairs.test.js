@@ -48,31 +48,26 @@ test('Pary 1.34: a pair needs both characteristics', () => {
   assert.equal(PolishRules.profileActive(Q.S, 'strike_action'), true);
 });
 
-test('Strajk powszechny 1.34: once in the chapter; 25 points more pressure; the strike pay of every branch; the right stirred', () => {
+// Z — 1.86 (decision 1A of 13 XII 2026): the strike page no longer offers the general strike; a general strike of an old save keeps its
+// pressure until it ends.
+test('Strajk powszechny 1.34, 1.86 (1A): the strike page no longer offers it; a general strike of an old save keeps 25 points more pressure', () => {
   const Q = game();
   const S = Q.S;
   const rec = wageCase(Q);
-  PolishUnions.setupState(S);
-  assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, false, 'only with the pair');
-  // Z — 1.57 (7A): strike action is part of unionism; the general strike opens when unionism has worked for two years.
   adopt(Q, 'unionism');
-  assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, false, 'unionism that has just started is not enough');
   PolishRules.profileState(S).adopted[0].t = S.turn.last_settled_time - PolishRules.PROFILE_STAGE_MONTHS;
-  assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, true);
+  PolishUnions.setupState(S);
+  assert.throws(() => PolishUnions.setupChoose(Q, 'general', true), /setupChoose: general/);
+  assert.equal('general' in S.strikes.setup, false);
   const chance = general => PolishUnions.roundChance(S, Object.assign({}, rec, { status: 'active', general,
     participants: rec.branches.reduce((m, b) => Object.assign(m, { [b]: PolishUnions.participation(S, b) }), {}) }), 40).chance;
-  assert.ok(Math.abs(chance(true) - Math.min(0.95, chance(false) + 0.25)) < 1e-9, 'twenty-five points more');
-  PolishUnions.setupChoose(Q, 'solidarity', true);
-  PolishUnions.setupChoose(Q, 'general', true);
-  assert.equal(S.strikes.setup.solidarity, false, 'a general strike replaces the solidarity strike');
+  assert.ok(Math.abs(chance(true) - Math.min(0.95, chance(false) + 0.25)) < 1e-9, 'an old general strike: twenty-five points more');
   free(Q);
   S.party_orgs.cash = 10;
   const right = S.politics.right ? S.politics.right.mobilisation : 0;
   PolishUnions.launchStrike(Q);
-  assert.equal(rec.general, true);
-  assert.equal(S.strikes.general_at, Q.time);
-  assert.ok(S.politics.right.mobilisation > right, 'the right is stirred');
-  assert.equal(PolishUnions.setupWhy(Q, 'general', true).available, false, 'once in the chapter');
+  assert.equal(rec.general, false);
+  assert.equal(S.politics.right ? S.politics.right.mobilisation : 0, right, 'the right is not stirred');
 });
 
 test('Straż związkowa 1.34: the Milicja protects a strike at no cost and loses no people', () => {

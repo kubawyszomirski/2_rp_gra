@@ -1954,11 +1954,16 @@
     return choice === 'support' && S.actors.pps.strategy.form_of_power === 'parliamentarism';
   }
 
+  // Z — 1.86 (decision 2A of 13 XII 2026): in chapter II on the path S the camp of Piłsudski governs; siding with the government against
+  // the Sejm then also stirs the Left of PPS (+3).
+  const campGoverns = Q => !!(Q && Q.S && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S');
+  const CAMP_SUPPORT_LEFT = 3;
   const CRITICISM = Object.freeze({
     support: {relation: 4, reactions: [{faction: 'pilsudczycy', dissent: -3}, {faction: 'centrum', dissent: 5}], log: 'stance_criticism'},
     defend: {relation: -4, reactions: [{faction: 'pilsudczycy', dissent: 5}, {faction: 'centrum', dissent: -3}], log: 'stance_defense'},
     reform: {relation: 0, reactions: [{faction: 'centrum', dissent: -2}], log: null},
     // Z — 1.66 (decision 2): „Do not react” is the silence of three months without an answer, recorded at once and with no weight.
+    // Z — 1.86 (decision 2A): the card no longer offers it (it is one option with the reform); the answer stays for old saves and the scripts.
     silent: {relation: 0, reactions: [], log: 'stance_silence'},
   });
 
@@ -1977,6 +1982,8 @@
     if (spec.relation) government.changeRelation(Q, 'pilsudski', spec.relation, 'criticism:' + speech.id);
     const reactions = spec.reactions.map(r => Object.assign({}, r));
     if (criticismContradicts(S, choice)) reactions.filter(r => r.faction === 'centrum')[0].dissent += 3;
+    const camp = campGoverns(Q);
+    if (camp && choice === 'support') reactions.push({faction: 'lewica', dissent: CAMP_SUPPORT_LEFT});
     if (reactions.length) government.factionReactions(Q, reactions, {id: 'criticism:' + speech.id, kind: 'criticism_answer', reverse: null});
     if (spec.log) addLogEntry(S, spec.log, speech.id, Q.time);
     // Z — 1.07: defending the Sejm builds parliamentarism; supporting the criticism against the line that opposes the army's
@@ -1986,13 +1993,17 @@
     // Z — 1.66 (decision 2): an event, not the action of the month (Z — 0.56–1.65: the answer used the month).
     S.history.actions.push({t: Q.time, action_id: 'event.pils_criticism.' + choice, speech_id: speech.id, cost_t: 0});
     party.writeMirrors(Q);
-    Q.pl_crit_result = rules.getLanguage() === 'pl' ? {support: 'PPS popiera krytykę parlamentaryzmu. Nasze stosunki z Piłsudskim się poprawiają, ale Centrum protestuje.',
-      defend: 'PPS broni parlamentu i legalnej zmiany rządów. Nasze stosunki z Piłsudskim się psują, a piłsudczycy protestują.',
-      reform: 'PPS mówi, że parlament trzeba zreformować, by działał lepiej. To uspokaja Centrum, a Piłsudski nie ma powodu do urazy.',
+    Q.pl_crit_result = rules.getLanguage() === 'pl' ? {support: camp ? 'PPS staje po stronie rządu w sporze z Sejmem. Nasze stosunki z Piłsudskim się poprawiają, ale Centrum i Lewica PPS protestują.' :
+      'PPS popiera krytykę parlamentaryzmu. Nasze stosunki z Piłsudskim się poprawiają, ale Centrum protestuje.',
+      defend: camp ? 'PPS broni praw Sejmu wobec rządu. Nasze stosunki z Piłsudskim się psują, a piłsudczycy protestują.' :
+        'PPS broni parlamentu i legalnej zmiany rządów. Nasze stosunki z Piłsudskim się psują, a piłsudczycy protestują.',
+      reform: 'PPS nie wchodzi w spór i mówi tylko, że parlament trzeba usprawnić. Centrum trochę się uspokaja, a Piłsudski nie ma powodu do urazy.',
       silent: 'PPS nie zabiera głosu w sprawie wystąpienia Piłsudskiego.'}[choice] :
-      {support: 'PPS supports the criticism of parliamentarism. Our relations with Piłsudski improve, but the Centre objects.',
-        defend: 'PPS defends parliament and the lawful change of governments. Our relations with Piłsudski worsen, and the Piłsudczycy object.',
-        reform: 'PPS says parliament should be reformed to work better. It calms the Centre, and Piłsudski has no cause for offence.',
+      {support: camp ? 'PPS sides with the government in its dispute with the Sejm. Our relations with Piłsudski improve, but the Centre and the Left of PPS object.' :
+        'PPS supports the criticism of parliamentarism. Our relations with Piłsudski improve, but the Centre objects.',
+        defend: camp ? 'PPS defends the rights of the Sejm against the government. Our relations with Piłsudski worsen, and the Piłsudczycy object.' :
+          'PPS defends parliament and the lawful change of governments. Our relations with Piłsudski worsen, and the Piłsudczycy object.',
+        reform: 'PPS stays out of the dispute and says only that parliament needs mending. The Centre calms down a little, and Piłsudski has no cause for offence.',
         silent: 'PPS does not speak on the speech of Piłsudski.'}[choice];
     return speech;
   }
@@ -2004,6 +2015,7 @@
     const gen = speech && CRITICISM_TOPICS_GEN_PL[speech.topic];
     Q.pl_crit_topic_phrase = gen ? 'w sprawie ' + gen : 'w sprawie: ' + Q.pl_crit_topic;
     Q.pl_crit_quote = speech ? criticismQuote(S, speech) : '';
+    Q.pl_crit_camp = campGoverns(Q) ? 1 : 0;
     Q.pl_crit_why = criticismStatus(Q, 'reform').reason;
     Q.pl_crit_warning = criticismContradicts(S, 'support') ?
       L('This contradicts our line of parliamentarism: the Centre objects once more (+3).', 'To sprzeczne z naszą linią parlamentaryzmu: Centrum protestuje jeszcze raz (+3).') : '';

@@ -51,7 +51,7 @@ test('1.83 (3B): a compromise of the debate is at most 80% sure, and a roll abov
     const view = PolishProjects.initiativeVoteView(Q);
     assert.deepEqual([view.majority, view.deals.map(d => d.key)], [false, ['c0', 'c1']]);
     const c0 = view.deals.find(d => d.key === 'c0');
-    assert.match(c0.line, /Dziś ustawa raczej by przeszła\./, c0.line);
+    assert.match(c0.line, /Gdyby Sejm głosował dziś, ustawa raczej by przeszła\./, c0.line);
     assert.doesNotMatch(c0.line, /niemal na pewno/);
     // The forecast itself is above 80%: Piast votes for the compromise.
     assert.equal(PolishProjects.initiativeCounts(Q, 'unemployment', 1, 'pps', 'c0').club_votes.psl_piast.vote, 'yes');

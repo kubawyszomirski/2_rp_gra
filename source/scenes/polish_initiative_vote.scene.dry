@@ -10,7 +10,10 @@ on-arrival: {!
 // (1 resource each) or withdraws it. After the vote, passed or not, the page „Poza Sejmem” offers the roads outside the Sejm of the card
 // (this month's action) and „Nie robimy nic więcej” (decision 1A).
 PolishProjects.initiativeDebateView(Q);
+// Z — 1.86 (decision 5A of 13 XII 2026): a bill with a majority has nothing to choose, so the Sejm votes at once and the card shows the result.
+if (Q.pl_iv_forced === 1) Q.pl_iv_result = PolishProjects.initiativeResolve(Q, 'vote');
 !}
+go-to: result if pl_iv_forced = 1
 
 = The debate on our bill
 
@@ -24,6 +27,7 @@ PolishProjects.initiativeDebateView(Q);
 - @c1
 - @withdraw
 
+# Z — 1.86: shown no longer (the card goes to the result at once); kept for a save made on this page.
 @vote
 title: [+ pl_iv_vote_title +]
 subtitle: [+ pl_iv_vote_line +]

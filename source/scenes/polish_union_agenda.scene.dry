@@ -104,18 +104,16 @@ PolishUnions.setupView(Q);
 
 = [+ pl_su_title +]
 
-Mark the goal of the strike, the cooperation with the communists and the protection of the Milicja, then announce the strike.
+Choose the goal of the strike and tick what else it should have, then announce the strike.
 
+# Z — 1.86 (decision 1A of 13 XII 2026): the communists, the Milicja and the solidarity strike are one option each; choosing it ticks or
+# unticks it. The general strike is gone from this page.
 - @g_small
 - @g_big
 - @g_political
-- @c_no
 - @c_yes
-- @p_no
 - @p_yes
-- @s_no
 - @s_yes
-- @gs_yes
 - @launch
 - @polish_union_agenda: Back to the dispute.
 
@@ -143,50 +141,24 @@ PolishUnions.setupChoose(Q, 'goal', 'political');
 !}
 go-to: setup
 
-@c_no
-title: [+ pl_su_c_no_mark +] Without the communists
-subtitle: PPS leads the strike alone; the communists act on their own.
-view-if: pl_su_communists = 1
-on-arrival: {!
-PolishUnions.setupChoose(Q, 'communists', false);
-!}
-go-to: setup
-
 @c_yes
 title: [+ pl_su_c_yes_mark +] Together with the communists
 subtitle: [+ pl_su_c_yes_line +]
 view-if: pl_su_communists = 1
-choose-if: {! return PolishUnions.setupWhy(Q, 'communists', true).available !}
+choose-if: {! return PolishUnions.setupToggleStatus(Q, 'communists').available !}
 unavailable-subtitle: [+ pl_su_c_yes_why +]
 on-arrival: {!
-PolishUnions.setupChoose(Q, 'communists', true);
-!}
-go-to: setup
-
-@p_no
-title: [+ pl_su_p_no_mark +] Without the protection of the Milicja
-subtitle: The Milicja stays out of the strike.
-on-arrival: {!
-PolishUnions.setupChoose(Q, 'protection', false);
+PolishUnions.setupToggle(Q, 'communists');
 !}
 go-to: setup
 
 @p_yes
 title: [+ pl_su_p_yes_mark +] Under the protection of the Milicja
 subtitle: [+ pl_su_p_yes_line +]
-choose-if: {! return PolishUnions.setupWhy(Q, 'protection', true).available !}
+choose-if: {! return PolishUnions.setupToggleStatus(Q, 'protection').available !}
 unavailable-subtitle: [+ pl_su_p_yes_why +]
 on-arrival: {!
-PolishUnions.setupChoose(Q, 'protection', true);
-!}
-go-to: setup
-
-@s_no
-title: [+ pl_su_s_no_mark +] Without a solidarity strike
-subtitle: Only the branches of the dispute strike.
-view-if: pl_su_solidarity = 1
-on-arrival: {!
-PolishUnions.setupChoose(Q, 'solidarity', false);
+PolishUnions.setupToggle(Q, 'protection');
 !}
 go-to: setup
 
@@ -194,21 +166,10 @@ go-to: setup
 title: [+ pl_su_s_yes_mark +] With a solidarity strike
 subtitle: [+ pl_su_s_yes_line +]
 view-if: pl_su_solidarity = 1
-choose-if: {! return PolishUnions.setupWhy(Q, 'solidarity', true).available !}
+choose-if: {! return PolishUnions.setupToggleStatus(Q, 'solidarity').available !}
 unavailable-subtitle: [+ pl_su_s_yes_why +]
 on-arrival: {!
-PolishUnions.setupChoose(Q, 'solidarity', true);
-!}
-go-to: setup
-
-@gs_yes
-title: [+ pl_su_gs_yes_mark +] A general strike
-subtitle: Cost: the strike pay of all three branches each month. Once in the chapter all three branches strike together: the government will hardly hold out, but the industrialists and the right are furious. Available when unionism has worked for at least two years.
-view-if: pl_su_general = 1
-choose-if: {! return PolishUnions.setupWhy(Q, 'general', true).available !}
-unavailable-subtitle: [+ pl_su_gs_yes_why +]
-on-arrival: {!
-PolishUnions.setupChoose(Q, 'general', true);
+PolishUnions.setupToggle(Q, 'solidarity');
 !}
 go-to: setup
 

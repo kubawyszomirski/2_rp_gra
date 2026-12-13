@@ -159,7 +159,7 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy projekt do Sejmu');
     assert.match(plain(choice(engine, 'polish_bill_unemployment.skip').subtitle), /^Koszt: 0 jednostek środków\. Rząd nie musi szukać pieniędzy na zasiłki\./);
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
-    assert.match(line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* Dziś ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
+    assert.match(line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
@@ -172,7 +172,8 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     const outcome = Q.pl_iv_outcome;
     assert.ok(['full', 'rejected'].includes(outcome));
     assert.match(content(engine), /Debata nad naszym projektem.*Ochrona bezrobotnych/);
-    choose(engine, 'polish_initiative_vote.' + (Q.pl_iv_forced ? 'vote' : 'plain'));
+    // Z — 1.86 (5A): a bill with a majority goes to the result at once; one without is voted unchanged here.
+    if (!Q.pl_iv_forced) choose(engine, 'polish_initiative_vote.plain');
     // Z — 1.78: after the vote the page „Poza Sejmem” — the roads of the card and „Nie robimy nic więcej”.
     assert.ok(ids(engine).includes('polish_initiative_vote.nothing'));
     assert.equal(plain(choice(engine, 'polish_initiative_vote.nothing').title), 'Nie robimy nic więcej');

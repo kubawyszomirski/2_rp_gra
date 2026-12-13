@@ -11,9 +11,9 @@ on-arrival: {!
 
 Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the conservative landowners; the camp of the government seeks their support. Among the socialists and the peasant parties it causes alarm.
 
+# Z — 1.86 (the user's note of 13 XII 2026): the option „Call it a matter of the state” is gone; PPS condemns the meeting or says nothing.
 - @condemn
 - @silent
-- @accept
 
 @condemn
 title: Condemn the alliance with the landowners
@@ -28,14 +28,6 @@ title: Say nothing
 subtitle: Cost: 0 resources. The Left is a little displeased (+2).
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'silent');
-!}
-go-to: result
-
-@accept
-title: Call it a matter of the state
-subtitle: Cost: 0 resources. The relation with Piłsudski improves (+2), but the dissent of the Left rises (+4).
-on-arrival: {!
-PolishSecurity.landownersChoose(Q, 'accept');
 !}
 go-to: result
 

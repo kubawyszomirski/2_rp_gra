@@ -71,7 +71,8 @@ test('Start w lipcu 1922 (1.63, 1.66, 1.69): no B1 and no cabinet crisis; the sp
   assert.deepEqual(S.politics.speeches.map(sp => [sp.id, sp.t, sp.response]), [['speech_1922_dispute', 9, null]]);
   // Z — 1.66 (decision 2 of 5 XII 2026): an event on the screen, not a timed card of the Parliament deck.
   assert.equal(engine.state.sceneId, 'polish_event_pils_criticism');
-  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
+  // Z — 1.86 (decision 2A): „Do not react” is one option with the reform.
+  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform']);
   assert.ok(!offered(engine).includes('polish_event_pils_criticism'), 'no card in the Parliament deck');
   assert.deepEqual(PolishRules.TIMED_CARDS, [], 'no timed card');
   const page = JSON.stringify(engine.ui.paragraphs);
@@ -90,13 +91,14 @@ test('Start w lipcu 1922 (1.63, 1.66, 1.69): no B1 and no cabinet crisis; the sp
 });
 
 // Z — 1.66 (decision 2): „Do not react” records the silence at once, with no weight, as three months without an answer do.
+// Z — 1.86 (decision 2A): the card no longer offers it; the answer stays in the rules for an old save and the scripts.
 test('B2 1.66: „Nie reaguj” records silence at once, with no weight and no change of the relations', () => {
   const engine = dendry.startGame(1922, 'en', { event: 'keep' });
   const Q = engine.state.qualities, S = Q.S;
   toSeptember1922(engine);
   const before = [S.actors.relations.pilsudski, S.actors.pps.factions.centrum.dissent, S.actors.pps.factions.pilsudczycy.dissent];
   const authority = S.politics.parliament_authority;
-  choose(engine, 'polish_event_pils_criticism.silent');
+  PolishPolitics.criticismChoose(Q, 'silent');
   assert.deepEqual([S.politics.speeches[0].response, S.politics.speeches[0].silent_at], ['silence', 9]);
   assert.equal(S.politics.institutional_log.filter(e => e.kind === 'stance_silence').length, 1);
   assert.equal(PolishRules.authorityFromLog(S.politics.institutional_log, Q.time), authority, 'silence has no weight');
@@ -111,7 +113,8 @@ test('Karta B2 (an event again since 1.66): the speech of June 1922 in an old sa
   formationAfterB1(engine, 'opposition');
   assert.equal(engine.state.sceneId, 'polish_event_pils_criticism', 'the event follows the formation');
   assert.equal(Q.S.politics.speeches[0].response, null);
-  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
+  // Z — 1.86 (decision 2A): „Do not react” is one option with the reform.
+  assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'defend', 'reform']);
   const page = JSON.stringify(engine.ui.paragraphs);
   assert.ok(page.includes(PolishPolitics.QUOTES[0][0]), 'the first and mildest quotation');
   assert.doesNotMatch(page, /not a historical quotation|19[23]\d/, 'no synthetic disclaimer and no date');

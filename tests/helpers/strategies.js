@@ -170,7 +170,8 @@ const PASSIVE_EVENTS = {
   // Z — 0.72: B1 has one answer; the formation itself is answered by each strategy's formation.
   polish_event_cabinet_1922: ['formation'],
   // Z — 1.66 (decision 2): B2 is an event again; the bots do not react, as they never played the timed card of 0.56–1.65.
-  polish_event_pils_criticism: ['silent'],
+  // Z — 1.86 (decision 2A): „Nie reaguj” is one option with the reform, „Nie wchodź w spór”; the bots take it.
+  polish_event_pils_criticism: ['reform'],
   polish_event_assassination_response: ['restraint'],
   polish_event_niewiadomski_cult: ['stay_out'],
   // Z — 1.24: the card of the unrest in the army; the bots wave it off, as they used to read the event.

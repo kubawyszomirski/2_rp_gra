@@ -135,10 +135,9 @@ test('Przegląd i „Nic nie robimy” 1.08: the Overview shows the resources an
 // nothing ("Koszt: 0 jednostek środków."). Moving around (do nothing, put back, not now) and the sub-steps of the strike page have none.
 test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost line', () => {
   const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen']);
+  // Z — 1.86 (decision 1A): the options „without” the communists, the Milicja and the solidarity strike are gone; the three that remain
+  // are ticked and name their cost.
   const SUBSTEPS = new Set(['polish_union_agenda.scene.dry:g_small', 'polish_union_agenda.scene.dry:g_big', 'polish_union_agenda.scene.dry:g_political',
-    'polish_union_agenda.scene.dry:c_no', 'polish_union_agenda.scene.dry:c_yes', 'polish_union_agenda.scene.dry:p_no',
-    // Z — 1.33: without a solidarity strike (its other step, with one, names its cost).
-    'polish_union_agenda.scene.dry:s_no',
     'polish_event_credit_crisis.scene.dry:protection',
     // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps; the cost stands on confirming.
     'party_affairs/polish_party_advisers.scene.dry:centrum', 'party_affairs/polish_party_advisers.scene.dry:lewica',

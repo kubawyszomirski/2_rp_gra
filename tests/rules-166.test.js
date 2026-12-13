@@ -39,20 +39,21 @@ test('1.66 (2), 1.69 (4A): „Piłsudski krytykuje parlament” pojawia się na 
   assert.equal(Q.month, 9, 'the event comes in September 1922');
   const opening = Q.time;
   const list = choices(engine);
-  assert.deepEqual(list.map(c => c.id.split('.').pop()), ['support', 'defend', 'reform', 'silent']);
+  // Z — 1.86 (decision 2A): „Nie reaguj” and the reform are one option.
+  assert.deepEqual(list.map(c => c.id.split('.').pop()), ['support', 'defend', 'reform']);
   const silent = list.at(-1);
-  assert.equal(silent.title, 'Nie reaguj');
-  assert.equal(silent.subtitle, 'Koszt: 0 jednostek środków. PPS nie zabiera głosu w tej sprawie; nasze stosunki z Piłsudskim i nastroje w partii się nie zmieniają.');
+  assert.equal(silent.title, 'Nie wchodź w spór: parlament trzeba usprawnić');
+  assert.equal(silent.subtitle, 'Koszt: 0 jednostek środków. PPS ani nie spiera się z Piłsudskim, ani go nie popiera; Centrum trochę się uspokaja, a nasze stosunki z Piłsudskim się nie zmieniają.');
   assert.ok(list.every(c => /^Koszt: /.test(c.subtitle)), 'a Koszt line on every option');
   assert.ok(list.every(c => !/relacja/.test(c.subtitle)), 'stosunki, not relacja');
   assert.ok(!list.some(c => c.id === 'easy_discard'), 'an event is answered, not returned to the hand');
   const relation = S.actors.relations.pilsudski;
-  choose(engine, 'polish_event_pils_criticism.silent');
-  assert.match(flat(engine.ui.paragraphs), /PPS nie zabiera głosu w sprawie wystąpienia Piłsudskiego\./);
+  choose(engine, 'polish_event_pils_criticism.reform');
+  assert.match(flat(engine.ui.paragraphs), /PPS nie wchodzi w spór i mówi tylko, że parlament trzeba usprawnić\./);
   choose(engine, 'root');
   assert.deepEqual([Q.time, Q.month_actions || 0, S.actors.relations.pilsudski], [opening, 0, relation], 'no month and no change of the relation');
   const speech = S.politics.speeches.find(s => s.response);
-  assert.equal(speech.response, 'silence');
+  assert.equal(speech.response, 'reform');
   assert.equal(PolishPolitics.criticismEventDue(Q), false, 'once per speech');
   assert.deepEqual(PolishRules.TIMED_CARDS || [], [], 'no timed card is left');
   const hands = Object.values(engine.state.currentHands || {}).flat().map(c => c.id);

@@ -1130,7 +1130,7 @@
     economy.changeBusinessPressure(S, POLICE_ORDERS_BUSINESS, 'police_orders:t' + t, t, 'police_orders');
     S.history.reasons.push({t: t, kind: 'police_orders', until: S.security.protect_until});
     return result(Q, L('Until ' + rules.monthYear(S.security.protect_until) + ' the police guard lawful rallies and strikes, whoever holds the ministry; the industrialists are more displeased (+' +
-      POLICE_ORDERS_BUSINESS + ').', 'Do ' + rules.monthYear(S.security.protect_until, 'gen') + ' policja pilnuje legalnych wieców i strajków, kto by nie kierował resortem; przemysłowcy są bardziej niezadowoleni (+' +
+      POLICE_ORDERS_BUSINESS + ').', 'Do ' + rules.monthYear(S.security.protect_until, 'gen') + ' policja pilnuje legalnych wieców i strajków, kto by nie kierował resortem; niezadowolenie przemysłowców wzrasta (+' +
       POLICE_ORDERS_BUSINESS + ').'));
   }
 
@@ -2181,12 +2181,12 @@
   // ---- Z — 1.11 (decision 6A of 8 XI 2026): the card “Budżet w kryzysie” in plain words ---------------------------------------
   // What the cabinet wants and what each instrument does, without numbers; four answers: support, against, abstain, not now.
   const INSTRUMENT_EFFECTS = Object.freeze({
-    progressive: ['the budget gains, the industrialists are more displeased, and the Left of PPS is pleased', 'budżet zyskuje, przemysłowcy są bardziej niezadowoleni, a Lewica PPS jest zadowolona'],
-    progressive_top: ['the budget gains a little, and the industrialists are more displeased', 'budżet trochę zyskuje, a przemysłowcy są bardziej niezadowoleni'],
-    progressive_raise: ['the budget gains, and the industrialists are more displeased', 'budżet zyskuje, a przemysłowcy są bardziej niezadowoleni'],
+    progressive: ['the budget gains, the industrialists are more displeased, and the Left of PPS is pleased', 'budżet zyskuje, niezadowolenie przemysłowców wzrasta, a Lewica PPS jest zadowolona'],
+    progressive_top: ['the budget gains a little, and the industrialists are more displeased', 'budżet trochę zyskuje, a niezadowolenie przemysłowców wzrasta'],
+    progressive_raise: ['the budget gains, and the industrialists are more displeased', 'budżet zyskuje, a niezadowolenie przemysłowców wzrasta'],
     wealth_tax: ['the budget gains quickly, but the industrialists are outraged', 'budżet szybko zyskuje, ale przemysłowcy są oburzeni'],
     indirect: ['the budget gains, but prices for the poorest rise and the Left of PPS protests', 'budżet zyskuje, ale ceny dla najbiedniejszych rosną, a Lewica PPS protestuje'],
-    broad: ['the budget gains, the industrialists are more displeased, and the middle class is discontented', 'budżet zyskuje, przemysłowcy są bardziej niezadowoleni, a klasa średnia jest niezadowolona'],
+    broad: ['the budget gains, the industrialists are more displeased, and the middle class is discontented', 'budżet zyskuje, niezadowolenie przemysłowców wzrasta, a klasa średnia jest niezadowolona'],
     customs: ['the budget gains a little, but prices rise', 'budżet trochę zyskuje, ale ceny rosną'],
     loan: ['the budget gains now, but in a year part of the loan must be repaid', 'budżet zyskuje teraz, ale za rok trzeba spłacić część pożyczki'],
     admin_cuts: ['the budget gains a little, but the public employees are discontented', 'budżet trochę zyskuje, ale urzędnicy są niezadowoleni'],
@@ -2344,7 +2344,7 @@
   // An urgent card of the Government deck: one of four instruments as a budget law; the Sejm votes at the next settlement, and a law
   // that passes brings one unit more than the same decision on the card of the Treasury (P). After a plan the card rests three months.
   const PLAN_KINDS = Object.freeze(['progressive', 'loan', 'admin_cuts', 'emission']);
-  const PLAN_EFFECTS = Object.freeze({progressive: ['the industrialists are more displeased, and the Left of PPS is pleased', 'przemysłowcy są bardziej niezadowoleni, a Lewica PPS jest zadowolona'],
+  const PLAN_EFFECTS = Object.freeze({progressive: ['the industrialists are more displeased, and the Left of PPS is pleased', 'niezadowolenie przemysłowców wzrasta, a Lewica PPS jest zadowolona'],
     loan: ['in a year 2 of them must be repaid', 'za rok trzeba będzie spłacić 2 z nich'], admin_cuts: ['the public employees are discontented', 'urzędnicy są niezadowoleni'],
     emission: ['inflation rises', 'rośnie inflacja']});
   const PLAN_BONUS = 1;
@@ -3712,7 +3712,7 @@
       }},
     {id: 'labor_inspection', costs_budget: true, portfolio: 'labor', name: ['Labour inspection and working time', 'Inspekcja pracy i czas pracy'],
       text: ['Inspectors enforce the statutory working time; it costs 1 budget unit. The discontent of the workers falls, and the industrialists are more displeased (+4).',
-        'Inspektorzy pilnują ustawowego czasu pracy; kosztuje to 1 jednostkę budżetu. Niezadowolenie robotników spada, a przemysłowcy są bardziej niezadowoleni (+4).'],
+        'Inspektorzy pilnują ustawowego czasu pracy; kosztuje to 1 jednostkę budżetu. Niezadowolenie robotników spada, a niezadowolenie przemysłowców wzrasta (+4).'],
       raise: ['The inspection works today only in large industry; the law extends it to all workplaces.', 'Dziś inspekcja działa tylko w wielkim przemyśle; ustawa obejmuje nią wszystkie zakłady.'],
       variants: [{key: 'inspection', name: ['inspection everywhere', 'inspekcja we wszystkich zakładach'], programme: {fiscal: 1}},
         {key: 'industry_only', name: ['inspection in large industry only', 'inspekcja tylko w wielkim przemyśle'], programme: {fiscal: 0}}],
@@ -3727,7 +3727,7 @@
       }},
     {id: 'progressive_tax', portfolio: 'finance', name: ['Progressive tax on high incomes and wealth', 'Podatek progresywny od wysokich dochodów i majątku'],
       text: ['The budget gains 2 units at once, the industrialists are more displeased (+4) and the Left of PPS is satisfied.',
-        'Budżet od razu zyskuje 2 jednostki, przemysłowcy są bardziej niezadowoleni (+4), a Lewica PPS jest zadowolona.'],
+        'Budżet od razu zyskuje 2 jednostki, niezadowolenie przemysłowców wzrasta (+4), a Lewica PPS jest zadowolona.'],
       raise: ['Today only the highest incomes are taxed; the law extends the tax to high incomes and wealth.', 'Dziś opodatkowane są tylko najwyższe dochody; ustawa obejmuje podatkiem wysokie dochody i majątek.'],
       variants: [{key: 'progressive', name: ['the tax on high incomes and wealth', 'podatek od wysokich dochodów i majątku'], programme: {fiscal: 2}},
         {key: 'progressive_top', name: ['the tax on the highest incomes only, without wealth', 'podatek tylko od najwyższych dochodów, bez majątku'], programme: {fiscal: 1}},
@@ -3927,7 +3927,7 @@
       }},
     {id: 'old_age', portfolio: null, name: ['Old-age insurance of workers', 'Ubezpieczenie robotników na starość'],
       text: ['Insurance of workers for old age, widows and orphans from the contributions of employers and workers with a state subsidy: it costs 2 budget units; the industrialists are more displeased (+6).',
-        'Ubezpieczenie robotników na starość, wdów i sierot ze składek pracodawców i robotników z dopłatą państwa: kosztuje 2 jednostki budżetu; przemysłowcy są bardziej niezadowoleni (+6).'],
+        'Ubezpieczenie robotników na starość, wdów i sierot ze składek pracodawców i robotników z dopłatą państwa: kosztuje 2 jednostki budżetu; niezadowolenie przemysłowców wzrasta (+6).'],
       raise: ['Only the workers of large industry and the railways are insured today; the law covers all workers.', 'Dziś ubezpieczeni są tylko robotnicy wielkiego przemysłu i kolei; ustawa obejmuje wszystkich robotników.'],
       variants: [{key: 'pension_all', name: ['the insurance of all workers', 'ubezpieczenie wszystkich robotników'], programme: {fiscal: 2}},
         {key: 'pension_industry', name: ['the insurance of large industry and the railways', 'ubezpieczenie wielkiego przemysłu i kolei'], programme: {fiscal: 1}},
@@ -4147,6 +4147,8 @@
   }
   // The words of a chance on the card. Z — 1.06 (the user's request of 7 XI 2026): the chance is no longer shown in per cent, only in
   // words, as on the page of the constitutional debate (1.04) and in the coup (1.03).
+  // Z — 1.86 (decision 5A of 13 XII 2026): a forecast begins „Gdyby Sejm głosował dziś”, so that it is not read as the result of a vote.
+  const IF_TODAY = ['If the Sejm voted today, ', 'Gdyby Sejm głosował dziś, '];
   const chanceWords = chance => (chance >= 0.9 ? L('would almost surely pass', 'niemal na pewno by przeszła') :
     chance >= 0.6 ? L('would probably pass', 'raczej by przeszła') : chance > 0.4 ? L('would have an uncertain fate', 'miałaby niepewny los') :
       chance > 0.1 ? L('would probably fail', 'raczej by upadła') : L('would almost surely fail', 'prawie na pewno by upadła'));
@@ -4155,8 +4157,8 @@
     const limited = offer === 'both' && law.variants[1] && full < 0.5 ? initiativeChance(Q.S, initiativeCounts(Q, law, 1)) : null;
     // Z — 1.60 (audit of chapter II): with two versions the forecast says that it speaks of the full one.
     const two = offer === 'both' && !!law.variants[1];
-    if (limited === null || limited < 0.5) return (two ? L('Today the full version ', 'Dziś pełna wersja ') : L('Today it ', 'Dziś ')) + chanceWords(full) + '.';
-    return L('Today the full version ', 'Dziś pełna wersja ') + chanceWords(full) + L(', the limited one ', ', a ograniczona ') + chanceWords(limited) + '.';
+    if (limited === null || limited < 0.5) return L(IF_TODAY[0] + (two ? 'the full version ' : 'it '), IF_TODAY[1] + (two ? 'pełna wersja ' : 'ustawa ')) + chanceWords(full) + '.';
+    return L(IF_TODAY[0] + 'the full version ', IF_TODAY[1] + 'pełna wersja ') + chanceWords(full) + L(', the limited one ', ', a ograniczona ') + chanceWords(limited) + '.';
   }
 
   // The card: one line per shown law.
@@ -4409,7 +4411,7 @@
   }
   function billForecast(Q, law, index, sponsor, deal) {
     const chance = initiativeChance(Q.S, initiativeCounts(Q, law, index, sponsor, deal));
-    return L('Today the law ', 'Dziś ustawa ') + chanceWords(chance) + '.';
+    return L(IF_TODAY[0] + 'the law ', IF_TODAY[1] + 'ustawa ') + chanceWords(chance) + '.';
   }
   // Z — 1.78: the card of a matter — two sentences on top; filing the bill, the roads outside the Sejm and not taking the matter up.
   function billCardView(Q, id) {
@@ -4682,12 +4684,12 @@
             'Tak buduje socjalistyczny Wiedeń: podatek, który najmocniej obciąża wielkie mieszkania, idzie w całości na domy gminne, więc budżet zapłaci tylko 1 jednostkę. Kamienicznicy i prawica idą z nami na wojnę.'],
           effects: [BE.rel('zln', -5), BE.right(3), BE.seed('urban', 1)], enact: [BE.trust(['old_middle'], -2), BE.biz(2)]}],
       outside: [
-        {key: 'o0', when: 'both', cost: 2, tags: {institution: true, town: true}, housing: true, title: ['We found a cooperative: as cheap and as many as possible', 'Zakładamy spółdzielnię: jak najtaniej i jak najwięcej'],
-          lead: ['A room with a kitchen and a shared bathhouse: a worker can pay the rent.', 'Izba z kuchnią i wspólna łaźnia: na czynsz stać robotnika.'],
-          effects: [BE.trust(['workers'], 3), BE.seed('unionism', 1)]},
-        {key: 'o1', when: 'both', cost: 2, tags: {institution: true, town: true}, housing: true, title: ['We found a cooperative: proper flats with a bathroom', 'Zakładamy spółdzielnię: porządne mieszkania z łazienką'],
-          lead: ['There are fewer flats and they are dear, so mostly officials and teachers move in.', 'Mieszkań jest mniej i są drogie, więc zamieszkają w nich głównie urzędnicy i nauczyciele.'],
-          effects: [BE.trust(['new_middle'], 3), BE.seed('urban', 1)]}]},
+        // Z — 1.86 (the user's note of 13 XII 2026): the two cooperatives of 1.45, the cheap one and the one with bathrooms, are one option
+        // that costs more and does what both did; the key o1 stays only in old saves (the crisis of the cooperative reads it).
+        {key: 'o0', when: 'both', cost: 3, tags: {institution: true, town: true}, housing: true, title: ['We found a housing cooperative', 'Zakładamy spółdzielnię mieszkaniową'],
+          lead: ['It builds cheap rooms with a kitchen for workers and proper flats with a bathroom for officials and teachers.',
+            'Buduje tanie izby z kuchnią dla robotników i porządne mieszkania z łazienką dla urzędników i nauczycieli.'],
+          effects: [BE.trust(['workers'], 3), BE.trust(['new_middle'], 3), BE.seed('unionism', 1), BE.seed('urban', 1)]}]},
     tenants: {
       card: ['Rents rise every quarter, and an owner may throw out a family that cannot keep up with the payments. We can demand that rents stop rising and that people without means may not be evicted.',
         'Czynsze rosną co kwartał, a właściciel może wyrzucić na bruk rodzinę, która nie nadąża z opłatami. Możemy zażądać, by czynsze przestały rosnąć, a ludzi bez środków do życia nie wolno było eksmitować.'],
@@ -5001,7 +5003,8 @@
   function outsideCost(Q, id, opt, where) {
     const S = Q.S, after = initiativeState(S).after;
     let cost = opt.cost;
-    if (opt.housing && where === 'after' && after && after.passed) cost = Math.min(cost, 1);
+    // Z — 1.86: after the law the cooperative costs one resource less (until 1.85 each of the two cost at most 1).
+    if (opt.housing && where === 'after' && after && after.passed) cost = Math.max(0, cost - 1);
     if (opt.clinic && lawCardRecord(S, 'old_age').history.some(h => h.kind === 'outside' && h.key === 'o1')) cost = Math.min(cost, 1);
     if (opt.tags && opt.tags.institution && rules.profileActive(S, 'unionism')) cost = Math.max(0, cost - 1);
     return cost;
@@ -5100,7 +5103,7 @@
     const key = 'initiative:' + law.id + ':t' + pending.filed_at + ':' + (deal ? deal.key : index ? 'limited' : 'full');
     return rolledCounts(Q, law, index, key, pending.sponsor || 'pps', deal, !!chosen);
   }
-  const lawChance = c => L('Today the law ', 'Dziś ustawa ') + chanceWords(c.chance) + '.';
+  const lawChance = c => L(IF_TODAY[0] + 'the law ', IF_TODAY[1] + 'ustawa ') + chanceWords(c.chance) + '.';
   function initiativeVoteView(Q) {
     const S = Q.S, pending = initiativeState(S).pending;
     if (!pending) return null;
@@ -6055,7 +6058,7 @@
           return result(Q, L('The collective agreement of ' + unions.BRANCH_NAMES[branch].toLowerCase() + ' is signed: wages there rise for two months, paid by the employers. ' +
             'The industrialists are more displeased (+' + COLLECTIVE_BUSINESS + '). The agreement runs for ' + unions.COLLECTIVE_TERM + ' months.',
             'Układ zbiorowy (' + unions.branchName(branch).toLowerCase() + ') zostaje podpisany: płace rosną tam na dwa miesiące, a płacą je pracodawcy. ' +
-            'Przemysłowcy są bardziej niezadowoleni (+' + COLLECTIVE_BUSINESS + '). Układ obowiązuje przez ' + months(unions.COLLECTIVE_TERM) + '.'));
+            'Niezadowolenie przemysłowców wzrasta (+' + COLLECTIVE_BUSINESS + '). Układ obowiązuje przez ' + months(unions.COLLECTIVE_TERM) + '.'));
         }
         if (option === 'derogation') {
           const unions = unionsModule(), plant = unions.grantDerogation(Q);
@@ -6064,12 +6067,12 @@
           // Z — 1.21 (decision 2B): without a recorded plant the plants in difficulty in general may work longer.
           if (!plant) {
             return result(Q, L('For ' + unions.DEROGATION_MONTHS + ' months the plants in difficulty may work longer than eight hours.\nThe industrialists are less displeased; the workers are a little more discontented, and the Left of PPS protests.',
-              'Przez ' + months(unions.DEROGATION_MONTHS) + ' zakłady w trudnościach mogą pracować dłużej niż 8 godzin.\nPrzemysłowcy są mniej niezadowoleni; robotnicy są trochę bardziej niezadowoleni, a Lewica PPS protestuje.'));
+              'Przez ' + months(unions.DEROGATION_MONTHS) + ' zakłady w trudnościach mogą pracować dłużej niż 8 godzin.\nNiezadowolenie przemysłowców spada; niezadowolenie robotników trochę wzrasta, a Lewica PPS protestuje.'));
           }
           return result(Q, L('A limited derogation from working time is granted to the ' + unions.plantName(plant) + ' for ' +
             unions.DEROGATION_MONTHS + ' months: the displeasure of the industrialists −4; its workers’ grievance +3 at the next monthly settlement; the Left of PPS protests (+3).',
             'Ograniczone odstępstwo od czasu pracy zostaje przyznane (' + unions.plantName(plant) + ') na ' + months(unions.DEROGATION_MONTHS) +
-            ': przemysłowcy są mniej niezadowoleni (−4), robotnicy zakładu w przyszłym miesiącu bardziej (+3), a Lewica PPS protestuje (+3).'));
+            ': niezadowolenie przemysłowców spada (−4), niezadowolenie robotników zakładu w przyszłym miesiącu wzrasta (+3), a Lewica PPS protestuje (+3).'));
         }
         const project = prepareProject(Q, 'labor_inspection', 'inspection', ppsFields, {match: p => p.sponsor === 'pps'});
         return result(Q, launchPrepared(Q, project));

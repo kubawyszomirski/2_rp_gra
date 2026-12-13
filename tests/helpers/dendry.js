@@ -185,7 +185,8 @@ function startGame(seed = 1922, lang = 'en', { event = 'silent' } = {}) {
   choose(engine, 'root.start');
   choose(engine, 'root.1928_main');
   if (event === 'silent' && engine.state.sceneId === 'polish_event_pils_criticism') {
-    choose(engine, 'polish_event_pils_criticism.silent');
+    // Z — 1.86 (decision 2A): the option of not reacting is „Nie wchodź w spór” (reform).
+    choose(engine, 'polish_event_pils_criticism.reform');
     choose(engine, 'root');
   }
   return engine;

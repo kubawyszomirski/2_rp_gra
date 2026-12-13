@@ -10,11 +10,14 @@
   "subtitle: Cost: 0 resources. Piłsudski and his followers in the party will appreciate it (+4), but the Centre will protest and the authority of the Sejm will weaken. [+ pl_crit_warning +]": "subtitle: Koszt: 0 jednostek środków. Piłsudski i jego zwolennicy w partii to docenią (+4), ale Centrum zaprotestuje, a autorytet Sejmu osłabnie. [+ pl_crit_warning +]",
   "title: Defend parliament and the lawful change of governments": "title: Broń parlamentu i legalnej zmiany rządów",
   "subtitle: Cost: 0 resources. The Centre will appreciate it and the authority of the Sejm will grow, but Piłsudski will move away from us (−4).": "subtitle: Koszt: 0 jednostek środków. Centrum to doceni, a autorytet Sejmu wzrośnie, ale Piłsudski odsunie się od nas (−4).",
-  "title: Parliament should be reformed to work better": "title: Parlament trzeba zreformować, by działał lepiej",
-  "subtitle: Cost: 0 resources. It calms the Centre without provoking Piłsudski.": "subtitle: Koszt: 0 jednostek środków. Uspokaja Centrum, nie drażniąc Piłsudskiego.",
-  "title: Do not react": "title: Nie reaguj",
-  "subtitle: Cost: 0 resources. PPS does not speak on the matter; our relations with Piłsudski and the mood in the party do not change.": "subtitle: Koszt: 0 jednostek środków. PPS nie zabiera głosu w tej sprawie; nasze stosunki z Piłsudskim i nastroje w partii się nie zmieniają.",
   "- @root: Continue.": "- @root: Dalej.",
-  "Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him.": "Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. PPS musi zdecydować, czy i jak mu odpowiedzieć."
+  "[? if pl_crit_camp = 0 : Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him. ?]": "[? if pl_crit_camp = 0 : Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. PPS musi zdecydować, czy i jak mu odpowiedzieć. ?]",
+  "[? if pl_crit_camp = 1 : Since the May coup the camp of Piłsudski has governed, and Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether to stand by the Sejm or by the government. ?]": "[? if pl_crit_camp = 1 : Od zamachu majowego rządzi obóz Piłsudskiego, a Józef Piłsudski znów atakuje Sejm, tym razem [+ pl_crit_topic_phrase +]. PPS musi zdecydować, czy stanąć po stronie Sejmu, czy rządu. ?]",
+  "title: Defend the rights of the Sejm against the government": "title: Broń praw Sejmu wobec rządu",
+  "subtitle: Cost: 0 resources. The Centre will appreciate it and the authority of the Sejm will grow, but Piłsudski will move away from us (−4) and his followers in the party will be displeased.": "subtitle: Koszt: 0 jednostek środków. Centrum to doceni, a autorytet Sejmu wzrośnie, ale Piłsudski odsunie się od nas (−4), a jego zwolennicy w partii będą niezadowoleni.",
+  "title: Side with the government in its dispute with the Sejm": "title: Stań po stronie rządu w sporze z Sejmem",
+  "subtitle: Cost: 0 resources. Piłsudski and his followers in the party will appreciate it (+4), but the Centre and the Left of PPS will protest and the authority of the Sejm will weaken. [+ pl_crit_warning +]": "subtitle: Koszt: 0 jednostek środków. Piłsudski i jego zwolennicy w partii to docenią (+4), ale Centrum i Lewica PPS zaprotestują, a autorytet Sejmu osłabnie. [+ pl_crit_warning +]",
+  "title: Stay out of the dispute: parliament needs mending": "title: Nie wchodź w spór: parlament trzeba usprawnić",
+  "subtitle: Cost: 0 resources. PPS neither argues with Piłsudski nor backs him; the Centre calms down a little, and our relations with Piłsudski do not change.": "subtitle: Koszt: 0 jednostek środków. PPS ani nie spiera się z Piłsudskim, ani go nie popiera; Centrum trochę się uspokaja, a nasze stosunki z Piłsudskim się nie zmieniają."
  }
 }

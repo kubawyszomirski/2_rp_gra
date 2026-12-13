@@ -30,7 +30,7 @@ test('Ustawa w rządzie 1.45 (U4): without the ministry PPS proposes the bill to
     PolishProjects.billCardView(Q, 'unemployment');
     // Z — 1.78: no limited version; who files the bill stands in the option.
     assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_show], ['Proponujemy ustawę partnerom', 0]);
-    assert.match(Q.pl_bill_file_line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Dziś ustawa /);
+    assert.match(Q.pl_bill_file_line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Gdyby Sejm głosował dziś, ustawa /);
     Q.S.actors.relations.npr = 0;
     const refused = PolishProjects.billFileStatus(Q, 'unemployment', 'file');
     assert.deepEqual([refused.available, refused.reason], [false, 'Partnerzy się nie zgodzą: odmawia Narodowa Partia Robotnicza.']);

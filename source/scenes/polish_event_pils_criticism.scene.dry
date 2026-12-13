@@ -16,15 +16,21 @@ PolishPolitics.criticismView(Q);
 
 “[+ pl_crit_quote +]”
 
-Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him.
+[? if pl_crit_camp = 0 : Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether and how to answer him. ?]
+
+# Z — 1.86 (decision 2A of 13 XII 2026): in chapter II on the path S the camp of Piłsudski governs, so the card speaks of the government
+# against the Sejm and its options are its own; „Parliament should be reformed” and „Do not react” are one option in both chapters.
+[? if pl_crit_camp = 1 : Since the May coup the camp of Piłsudski has governed, and Józef Piłsudski again attacks the Sejm, this time over [+ pl_crit_topic +]. PPS must decide whether to stand by the Sejm or by the government. ?]
 
 - @support
 - @defend
+- @camp_defend
+- @camp_support
 - @reform
-- @silent
 
 @support
 title: Support the criticism of parliamentarism
+view-if: pl_crit_camp = 0
 subtitle: Cost: 0 resources. Piłsudski and his followers in the party will appreciate it (+4), but the Centre will protest and the authority of the Sejm will weaken. [+ pl_crit_warning +]
 choose-if: {! return PolishPolitics.criticismStatus(Q, 'support').available !}
 unavailable-subtitle: [+ pl_crit_why +]
@@ -35,6 +41,7 @@ go-to: result
 
 @defend
 title: Defend parliament and the lawful change of governments
+view-if: pl_crit_camp = 0
 subtitle: Cost: 0 resources. The Centre will appreciate it and the authority of the Sejm will grow, but Piłsudski will move away from us (−4).
 choose-if: {! return PolishPolitics.criticismStatus(Q, 'defend').available !}
 unavailable-subtitle: [+ pl_crit_why +]
@@ -43,23 +50,35 @@ PolishPolitics.criticismChoose(Q, 'defend');
 !}
 go-to: result
 
+@camp_defend
+title: Defend the rights of the Sejm against the government
+subtitle: Cost: 0 resources. The Centre will appreciate it and the authority of the Sejm will grow, but Piłsudski will move away from us (−4) and his followers in the party will be displeased.
+view-if: pl_crit_camp = 1
+choose-if: {! return PolishPolitics.criticismStatus(Q, 'defend').available !}
+unavailable-subtitle: [+ pl_crit_why +]
+on-arrival: {!
+PolishPolitics.criticismChoose(Q, 'defend');
+!}
+go-to: result
+
+@camp_support
+title: Side with the government in its dispute with the Sejm
+subtitle: Cost: 0 resources. Piłsudski and his followers in the party will appreciate it (+4), but the Centre and the Left of PPS will protest and the authority of the Sejm will weaken. [+ pl_crit_warning +]
+view-if: pl_crit_camp = 1
+choose-if: {! return PolishPolitics.criticismStatus(Q, 'support').available !}
+unavailable-subtitle: [+ pl_crit_why +]
+on-arrival: {!
+PolishPolitics.criticismChoose(Q, 'support');
+!}
+go-to: result
+
 @reform
-title: Parliament should be reformed to work better
-subtitle: Cost: 0 resources. It calms the Centre without provoking Piłsudski.
+title: Stay out of the dispute: parliament needs mending
+subtitle: Cost: 0 resources. PPS neither argues with Piłsudski nor backs him; the Centre calms down a little, and our relations with Piłsudski do not change.
 choose-if: {! return PolishPolitics.criticismStatus(Q, 'reform').available !}
 unavailable-subtitle: [+ pl_crit_why +]
 on-arrival: {!
 PolishPolitics.criticismChoose(Q, 'reform');
-!}
-go-to: result
-
-@silent
-title: Do not react
-subtitle: Cost: 0 resources. PPS does not speak on the matter; our relations with Piłsudski and the mood in the party do not change.
-choose-if: {! return PolishPolitics.criticismStatus(Q, 'silent').available !}
-unavailable-subtitle: [+ pl_crit_why +]
-on-arrival: {!
-PolishPolitics.criticismChoose(Q, 'silent');
 !}
 go-to: result
 

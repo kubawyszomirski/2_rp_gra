@@ -259,8 +259,9 @@
   // is 25 higher (the government almost surely gives way), the party pays the strike pay of every branch, the employers press harder
   // (+8) and the right is stirred (+10). Z — 1.57 (decision 7A of 4 XII 2026): strike action is part of unionism, so the general strike
   // opens when unionism has strengthened (after two years of work).
+  // Z — 1.86 (decision 1A of 13 XII 2026): the strike page no longer offers the general strike; a general strike of an old save keeps its
+  // pressure (GENERAL.pressure) and the strike pay of its branches until it ends.
   const GENERAL = Object.freeze({pressure: 25, business: 8, right: 10});
-  const generalShown = S => rules.profileStage(S, 'unionism') >= 2 && !(S.strikes.general_at >= 0);
   // Unionism and militarism — the union guard: the Milicja protects a strike at no cost and loses no people in a clash.
   const unionGuard = S => rules.pairActive(S, 'unionism', 'militarism');
   const protectionCost = S => (unionGuard(S) ? 0 : PROTECTION_COST);
@@ -294,7 +295,7 @@
     return result(Q, L('A state arbitrator settles the dispute: for two months wages rise by half of what a won strike would bring, without a strike. ' +
       'The unions trust PPS a little more, and the industrialists are a little more displeased.',
       'Rozjemca państwowy rozstrzyga spór: przez dwa miesiące płace rosną o połowę tego, co dałby wygrany strajk, i to bez strajku. ' +
-      'Związki trochę bardziej ufają PPS, a przemysłowcy są trochę bardziej niezadowoleni.'));
+      'Związki trochę bardziej ufają PPS, a niezadowolenie przemysłowców trochę wzrasta.'));
   }
 
   function updateThreshold(rec) {
@@ -1057,6 +1058,11 @@
     return rec.level === 'structural' ? 'structural' : rec.level === 'broad' ? 'broad' : 'limited';
   }
 
+  // Z — 1.86 (the user's decision of 13 XII 2026): the communists coordinate a strike with us once our relations are at least „chłodne”
+  // (15 on the scale of the relations: wrogie, lodowate, chłodne…), not only from 20.
+  const KPP_COORDINATION = 15;
+  const kppTooCold = relation => L('Needs relations with the KPP that are at least cold; today they are ' + (relation < 5 ? 'hostile' : 'frigid') + '.',
+    'Wymaga co najmniej chłodnych stosunków z KPP; dziś są ' + (relation < 5 ? 'wrogie' : 'lodowate') + '.');
   function cooperationStatus(Q, mode) {
     const S = Q.S, rec = stepsRecord(S);
     if (!rec || rec.steps.cooperation !== 'pending') return no('');
@@ -1069,8 +1075,7 @@
       if (party.goalFit(demandLevel(rec), PARTNER_GOAL) < 50) return no(L('The KPP does not accept these joint demands and rules of the end.', 'KPP nie przyjmuje tych wspólnych postulatów ani zasad zakończenia.'));
       return OK;
     }
-    if (mode === 'limited') return relation >= 20 ? OK : no(L('Needs a relation of 20 with the KPP; it is ' + fmt(relation) + '.',
-      'Wymaga relacji z KPP co najmniej 20; obecnie ' + fmt(relation) + '.'));
+    if (mode === 'limited') return relation >= KPP_COORDINATION ? OK : no(kppTooCold(relation));
     return no(L('Unknown mode.', 'Nieznany tryb.'));
   }
 
@@ -1088,7 +1093,7 @@
   function cooperationMode(S, rec) {
     const relation = S.actors.relations.kpp;
     if (S.actors.kpp_channel && S.actors.kpp_channel.contact_open && relation >= 30 && party.goalFit(demandLevel(rec), PARTNER_GOAL) >= 50) return 'full';
-    return relation >= 20 ? 'limited' : null;
+    return relation >= KPP_COORDINATION ? 'limited' : null;
   }
 
   function applyCooperation(Q, rec, mode) {
@@ -1479,7 +1484,7 @@
       'Bez zgody: ' + branchList(refusing) + '; zakończenie zostaje narzucone (sprzeciw +10, zaufanie −8). ') : '') +
       (gained ? L('The workers the strike covered trust PPS more (support +' + WON_SUPPORT + ').', 'Robotnicy objęci strajkiem bardziej ufają PPS (poparcie +' + WON_SUPPORT + ').') : '') +
       (councils ? ' ' + L('The crews elect works councils; the employers press harder (+' + COUNCILS_BUSINESS + ').',
-        'Załogi wybierają rady zakładowe; przemysłowcy są bardziej niezadowoleni (+' + COUNCILS_BUSINESS + ').') : '');
+        'Załogi wybierają rady zakładowe; niezadowolenie przemysłowców wzrasta (+' + COUNCILS_BUSINESS + ').') : '');
     return {names: names, won: won, refusing: refusing, councils: councils, settlement: settlement, text: text.trim()};
   }
 
@@ -1648,12 +1653,12 @@
         return L('The government meets the demands: wages rise for two months; it costs the budget 1 unit. The unions trust PPS more (+' + trust + ')' +
           (gained ? ', and the workers support it more' : '') + '; the industrialists are more displeased (+' + GOV_STRIKE.business_meet + ').',
           'Rząd spełnia żądania: płace rosną na dwa miesiące; kosztuje to budżet 1 jednostkę. Związki bardziej ufają PPS (+' + trust + ')' +
-          (gained ? ', a robotnicy chętniej ją popierają' : '') + '; przemysłowcy są bardziej niezadowoleni (+' + GOV_STRIKE.business_meet + ').');
+          (gained ? ', a robotnicy chętniej ją popierają' : '') + '; niezadowolenie przemysłowców wzrasta (+' + GOV_STRIKE.business_meet + ').');
       }
       return L('An arbitration ends the strike: for two months wages rise by half of what the unions demanded, at no cost to the budget. The unions trust PPS a little more (+' + trust +
         '), and the industrialists are a little more displeased (+' + GOV_STRIKE.business_arbitration + ').',
         'Arbitraż kończy strajk: przez dwa miesiące płace rosną o połowę mniej, niż żądały związki, bez kosztu dla budżetu. Związki trochę bardziej ufają PPS (+' + trust +
-        '), a przemysłowcy są trochę bardziej niezadowoleni (+' + GOV_STRIKE.business_arbitration + ').');
+        '), a niezadowolenie przemysłowców trochę wzrasta (+' + GOV_STRIKE.business_arbitration + ').');
     }
     if (option === 'order') {
       for (const b of rec.branches) imposeEnd(S.unions[b], rec, t, S);
@@ -1927,7 +1932,7 @@
     const rec = disputeRecord(S);
     if (!rec) return null;
     const st = S.strikes.setup;
-    if (!st || st.record_id !== rec.id) S.strikes.setup = {record_id: rec.id, goal: 'small', communists: false, protection: false, solidarity: false, general: false};
+    if (!st || st.record_id !== rec.id) S.strikes.setup = {record_id: rec.id, goal: 'small', communists: false, protection: false, solidarity: false};
     return S.strikes.setup;
   }
   const communistsShown = S => { const rec = disputeRecord(S); return !!rec && communistsActive(S, rec); };
@@ -1938,10 +1943,25 @@
     if (group === 'goal' && GOALS[value]) st.goal = value;
     else if (group === 'communists') st.communists = !!value;
     else if (group === 'protection') st.protection = !!value;
-    else if (group === 'solidarity') { st.solidarity = !!value; st.general = false; }
-    else if (group === 'general') { st.general = !!value; if (value) st.solidarity = false; }
+    else if (group === 'solidarity') st.solidarity = !!value;
     else throw new Error('setupChoose: ' + group + ' ' + value);
     setupView(Q);
+  }
+  // Z — 1.86 (decision 1A of 13 XII 2026): the communists, the Milicja and the solidarity strike are one option each, ticked and unticked.
+  const TOGGLES = Object.freeze(['communists', 'protection', 'solidarity']);
+  function setupToggle(Q, group) {
+    const st = setupState(Q.S);
+    if (!st) throw new Error('setupToggle: no dispute waits');
+    if (TOGGLES.indexOf(group) < 0) throw new Error('setupToggle: ' + group);
+    const status = setupToggleStatus(Q, group);
+    if (!status.available) throw new Error('setupToggle: ' + status.reason);
+    setupChoose(Q, group, !st[group]);
+  }
+  // A ticked option can always be unticked; an unticked one opens when it is possible.
+  function setupToggleStatus(Q, group) {
+    const st = setupState(Q.S);
+    if (!st) return no('');
+    return st[group] ? OK : setupWhy(Q, group, true);
   }
 
   function setupWhy(Q, group, value) {
@@ -1949,12 +1969,10 @@
     if (!rec) return no('');
     if (group === 'communists' && value) {
       const probe = Object.assign({}, rec, {level: setupState(S).goal === 'big' ? 'broad' : setupState(S).goal === 'political' ? 'structural' : 'limited'});
-      return cooperationMode(S, probe) ? OK : no(L('Needs a relation of 20 with the KPP; it is ' + fmt(S.actors.relations.kpp) + '.',
-        'Wymaga relacji z KPP co najmniej 20; obecnie ' + fmt(S.actors.relations.kpp) + '.'));
+      return cooperationMode(S, probe) ? OK : no(kppTooCold(S.actors.relations.kpp));
     }
     if (group === 'protection' && value) return protectionPossible(S);
     if (group === 'solidarity' && value) return solidarityBranch(S, rec) ? OK : no(L('No other union branch can join.', 'Żadna inna gałąź związków nie może dołączyć.'));
-    if (group === 'general' && value) return generalShown(S) ? OK : no(L('The general strike has already been called in this chapter.', 'Strajk powszechny już był w tym rozdziale.'));
     return OK;
   }
 
@@ -1965,7 +1983,6 @@
     if (st.communists && communistsShown(Q.S)) { const c = setupWhy(Q, 'communists', true); if (!c.available) return c; }
     if (st.protection) { const p = setupWhy(Q, 'protection', true); if (!p.available) return p; }
     if (st.solidarity) { const s = setupWhy(Q, 'solidarity', true); if (!s.available) return s; }
-    if (st.general) { const g = setupWhy(Q, 'general', true); if (!g.available) return g; }
     return OK;
   }
 
@@ -1975,11 +1992,9 @@
     if (!rec || !st) return;
     const mark = on => (on ? '■' : '□');
     for (const goal of Object.keys(GOALS)) Q['pl_su_g_' + goal + '_mark'] = mark(st.goal === goal);
-    Q.pl_su_c_no_mark = mark(!st.communists); Q.pl_su_c_yes_mark = mark(st.communists);
-    Q.pl_su_p_no_mark = mark(!st.protection); Q.pl_su_p_yes_mark = mark(st.protection);
-    Q.pl_su_s_no_mark = mark(!st.solidarity && !st.general); Q.pl_su_s_yes_mark = mark(st.solidarity); Q.pl_su_gs_yes_mark = mark(st.general);
-    Q.pl_su_general = generalShown(S) ? 1 : 0;
-    Q.pl_su_gs_yes_why = setupWhy(Q, 'general', true).reason;
+    Q.pl_su_c_yes_mark = mark(st.communists);
+    Q.pl_su_p_yes_mark = mark(st.protection);
+    Q.pl_su_s_yes_mark = mark(st.solidarity);
     Q.pl_su_p_yes_line = unionGuard(S) ? L('Cost: 0 resources. As a union guard the Milicja protects the strikers for nothing and loses no people. Available thanks to unionism and militarism.',
       'Koszt: 0 jednostek środków. Jako straż związkowa Milicja chroni strajkujących za darmo i nie traci ludzi. Opcja dostępna dzięki uzwiązkowieniu i militaryzmowi.') :
       L('Cost: half a resource. Fewer injured and arrested strikers in a clash with the police.', 'Koszt: pół jednostki środków. Mniej rannych i aresztowanych strajkujących w starciu z policją.');
@@ -1989,21 +2004,21 @@
       ' strike with them: the government gives way more easily, but the employers press harder. Available thanks to unionism.',
       'Koszt: zasiłek strajkowy dla jednej gałęzi więcej co miesiąc. ' + capitalFirst(SOLIDARITY_WORDS[helper][1]) +
       ' strajkują razem z nimi: rząd łatwiej ustępuje, ale przemysłowcy naciskają mocniej. Opcja dostępna dzięki uzwiązkowieniu.') : '';
-    Q.pl_su_s_yes_why = setupWhy(Q, 'solidarity', true).reason;
+    Q.pl_su_s_yes_why = setupToggleStatus(Q, 'solidarity').reason;
     Q.pl_su_communists = communistsShown(S) ? 1 : 0;
     const probe = Object.assign({}, rec, {level: st.goal === 'big' ? 'broad' : st.goal === 'political' ? 'structural' : 'limited'});
     const mode = cooperationMode(S, probe);
-    Q.pl_su_c_yes_line = mode === 'full' ? L('A joint strike committee: more pressure on the government. If the communists keep the agreement, relations with them improve (+5); while the acceptance of such cooperation in PPS is low, the Centre protests (+5).',
+    Q.pl_su_c_yes_line = L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + (mode === 'full' ? L('A joint strike committee: more pressure on the government. If the communists keep the agreement, relations with them improve (+5); while the acceptance of such cooperation in PPS is low, the Centre protests (+5).',
       'Wspólny komitet strajkowy: większy nacisk na rząd. Jeśli komuniści dotrzymają ustaleń, stosunki z nimi się poprawiają (+5); dopóki akceptacja takiej współpracy w PPS jest niska, protestuje Centrum (+5).') :
       L('Coordination with the communists: some more pressure. If they keep the agreement, relations with them improve (+2); while the acceptance in PPS is low, the Centre protests a little (+2).',
-        'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki akceptacja w PPS jest niska, Centrum trochę protestuje (+2).');
-    Q.pl_su_c_yes_why = setupWhy(Q, 'communists', true).reason;
-    Q.pl_su_p_yes_why = setupWhy(Q, 'protection', true).reason;
+        'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki akceptacja w PPS jest niska, Centrum trochę protestuje (+2).'));
+    Q.pl_su_c_yes_why = setupToggleStatus(Q, 'communists').reason;
+    Q.pl_su_p_yes_why = setupToggleStatus(Q, 'protection').reason;
     Q.pl_su_title = L('A strike: ', 'Strajk: ') + (rec.kind === 'harvest' ? L('the agricultural labourers', 'robotnicy rolni') : branchList(rec.branches));
     // Z — 1.14 (the user's request of 8 XI 2026): the expected participation in words.
     const rows = rec.branches.map(b => branchName(b) + ' — ' + participationWord(participation(S, b)));
     const chance = roundChance(S, Object.assign({}, rec, {status: 'active', participants: rec.branches.reduce((m, b) => Object.assign(m, {[b]: participation(S, b)}), {}),
-      communist_cooperation: null, solidarity: st.solidarity ? helper : null, general: !!st.general}), st.goal === 'big' ? THRESHOLDS.broad : THRESHOLDS.limited, S.turn.last_settled_time + 1).chance;
+      communist_cooperation: null, solidarity: st.solidarity ? helper : null}), st.goal === 'big' ? THRESHOLDS.broad : THRESHOLDS.limited, S.turn.last_settled_time + 1).chance;
     Q.pl_su_launch_line = L('Cost: ' + strikePayWords(S).en + ' for each branch every month of the strike. ',
       'Koszt: ' + strikePayWords(S).nom + ' za każdą branżę co miesiąc strajku. ') +
       L('Expected participation: ', 'Oczekiwany udział: ') + rows.join(', ') +
@@ -2028,13 +2043,7 @@
     rec.declined_clauses = null;
     rec.solidarity = st.solidarity ? solidarityBranch(S, rec) : null;
     if (rec.solidarity) economy.changeBusinessPressure(S, SOLIDARITY.business, rec.id + ':solidarity', t, 'solidarity_strike');
-    rec.general = !!st.general && generalShown(S);
-    if (rec.general) {
-      S.strikes.general_at = t;
-      economy.changeBusinessPressure(S, GENERAL.business, rec.id + ':general', t, 'general_strike');
-      const politics = globalThis.PolishPolitics;
-      if (politics && politics.rightMobilise) politics.rightMobilise(Q, GENERAL.right, 'general_strike:' + rec.id);
-    }
+    rec.general = false;
     updateThreshold(rec);
     if (st.goal === 'political') {
       // 17.5: the Left −3 dissent under the class line; the Centre +8 without it.
@@ -2068,9 +2077,7 @@
       'Strajk się zaczyna (' + branchList(rec.branches) + '): o ' + goalText + '. ') + pay +
       (withCommunists ? parts[0] + ' ' : '') + (st.protection ? parts[parts.length - 1] : '') +
       (rec.solidarity ? ' ' + L(capitalFirst(SOLIDARITY_WORDS[rec.solidarity][0]) + ' strike in solidarity with them.',
-        capitalFirst(SOLIDARITY_WORDS[rec.solidarity][1]) + ' strajkują solidarnie razem z nimi.') : '') +
-      (rec.general ? ' ' + L('All three branches stand in a general strike: the government will hardly hold out, but the industrialists and the right are furious.',
-        'Wszystkie trzy gałęzie stają do strajku powszechnego: rząd raczej nie wytrzyma, ale przemysłowcy i prawica są wściekli.') : ''));
+        capitalFirst(SOLIDARITY_WORDS[rec.solidarity][1]) + ' strajkują solidarnie razem z nimi.') : ''));
   }
 
   // ---- The urgent card "The Government's Offer" (Z — 0.87, decision 5A) ----
@@ -2394,6 +2401,8 @@
     arbitrate: arbitrate,
     protectionCost: protectionCost,
     setupWhy: setupWhy,
+    setupToggle: setupToggle,
+    setupToggleStatus: setupToggleStatus,
     setupView: setupView,
     communistsShown: communistsShown,
     cooperationMode: cooperationMode,

@@ -9,7 +9,7 @@
     "title: Place public orders": "title: Złóż zamówienia publiczne",
     "subtitle: Cost: [+ pl_cost2 +]. Output grows for three months (+0.3 percentage points a month).": "subtitle: Koszt: [+ pl_cost2n +]. Przez trzy miesiące produkcja rośnie szybciej.",
     "title: Rescue a threatened plant with credit": "title: Uratuj zagrożony zakład kredytem",
-    "subtitle: Cost: [+ pl_cost2 +]. In return the owner keeps the plant and its jobs; the industrialists are at once less displeased (−4), and the plant works in full again.": "subtitle: Koszt: [+ pl_cost2n +]. W zamian właściciel utrzymuje zakład i zatrudnienie; przemysłowcy od razu są mniej niezadowoleni (−4), a zakład wraca do pełnej produkcji.",
+    "subtitle: Cost: [+ pl_cost2 +]. In return the owner keeps the plant and its jobs; the industrialists are at once less displeased (−4), and the plant works in full again.": "subtitle: Koszt: [+ pl_cost2n +]. W zamian właściciel utrzymuje zakład i zatrudnienie; niezadowolenie przemysłowców od razu spada (−4), a zakład wraca do pełnej produkcji.",
     "title: Take a plant under public control": "title: Weź zakład pod kontrolę publiczną",
     "- @root: Continue.": "- @root: Dalej.",
     "title: Do nothing now": "title: Nic nie robimy",
