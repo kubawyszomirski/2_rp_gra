@@ -142,7 +142,8 @@ test('1.61 (3C, 4A, 5–8, 10A): Przegląd bez Piłsudskiego, nowe nazwy stanu k
   assert.match(display(engine, 'status.politics'), /Poparcie dla demokracji: /);
   // The page of the top bar puts the government on the State tab after the indicators.
   const page = fs.readFileSync(path.join(__dirname, '..', 'out', 'html', 'game.js'), 'utf8');
-  assert.match(page, /state: \[\{id: 'status\.politics', blocks: 1\}, 'status\.government', 'status\.economy', 'status\.paramilitaries'\]/);
+  // Z — 1.90 (7B): the clubs of the Sejm follow the government.
+  assert.match(page, /state: \[\{id: 'status\.politics', blocks: 1\}, 'status\.government', 'status\.sejm_clubs', 'status\.economy', 'status\.paramilitaries'\]/);
   // The army word that agrees with „Nastroje w wojsku”, and the words of the threat of a right-wing revolt.
   Q.S.coup.pressure = 60;
   assert.equal(PolishSecurity.armyMoodWord(Q.S), 'buntownicze');

@@ -46,47 +46,33 @@ function inCabinet(Q, big = false) {
   return PolishProjects.newPackage(Q, { instruments: ['admin_cuts'], necessary: true, reason: 'deficit' });
 }
 
-test('1.77 (1A): jedna wspólna kampania z oboma PSL i radykalna „Ziemia bez wykupu” na karcie', () => pl(() => {
+// Z — 1.90 (decision 6A of 13 XII 2026): „Ziemia bez wykupu” left the card („wykup możemy sobie darować”); the joint campaign with both PSL is a
+// tick „razem z partiami chłopskimi” under „Ziemia dla chłopów”, with the worker-peasant alliance. The two tests of 1.77 test that now.
+test('1.77 (1A), since 1.90 (6A): jedna wspólna kampania z oboma PSL jako przełącznik pod „Ziemia dla chłopów”, bez „Ziemi bez wykupu”', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   engine.goToScene('polish_party_campaign');
   const titles = choicesOf(engine).map(c => c.title);
-  assert.ok(titles.includes('Ziemia bez wykupu'), 'the radical campaign is there without a characteristic');
-  assert.ok(!titles.some(t => /razem z PSL/.test(t)), 'no campaign with one PSL');
-  assert.ok(!titles.includes('Ziemia dla chłopów, razem z partiami chłopskimi'), 'the joint campaign needs the worker-peasant alliance');
-  const radical = find(engine, 'polish_party_campaign.land_radical');
-  assert.equal(radical.ok, true);
-  assert.match(radical.subtitle, /^Koszt: 0 jednostek środków\. Żądamy wywłaszczenia wielkich majątków bez odszkodowania\. Bardzo popularna wśród chłopów/);
-  assert.match(radical.subtitle, /Centrum PPS zaprotestuje, a prawica się zaniepokoi\.$/);
+  assert.ok(!titles.includes('Ziemia bez wykupu'), 'no radical campaign on land');
+  assert.equal(PolishParty.issueCampaignStatus(Q, 'land_radical').reason, 'Tej kampanii już nie ma na karcie.');
+  assert.ok(!titles.some(t => /razem z/.test(t)), 'the joint campaign needs the worker-peasant alliance');
   adopt(Q, 'worker_peasant');
   engine.goToScene('polish_party_campaign');
-  const joint = find(engine, 'polish_party_campaign.land_peasants');
-  assert.equal(joint.title, 'Ziemia dla chłopów, razem z partiami chłopskimi');
-  assert.match(joint.subtitle, /^Koszt: 0 jednostek środków\. Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania\. Bardzo popularna wśród chłopów/);
-  assert.match(joint.subtitle, /Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią\. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu\.$/);
-  assert.equal(choicesOf(engine).filter(c => /razem z/.test(c.title)).length, 1, 'one joint campaign');
-  // The two retired campaigns stay defined for older records but are never offered.
-  for (const id of ['land_wyzwolenie', 'land_piast']) {
+  const tick = find(engine, 'polish_party_campaign.peasants');
+  assert.equal(tick.title, '□ Ziemia dla chłopów razem z partiami chłopskimi');
+  assert.match(tick.subtitle, /^Koszt: 0 jednostek środków\. Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania\./);
+  assert.match(tick.subtitle, /Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią\. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu\.$/);
+  chooseId(engine, 'polish_party_campaign.peasants');
+  assert.equal(find(engine, 'polish_party_campaign.land').title, 'Ziemia dla chłopów, razem z partiami chłopskimi');
+  const [wyz, piast] = [Q.S.actors.relations.psl_wyzwolenie, Q.S.actors.relations.psl_piast];
+  chooseId(engine, 'polish_party_campaign.land');
+  assert.match(page(engine), /Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawiają\./);
+  assert.ok(Q.S.actors.relations.psl_wyzwolenie > wyz && Q.S.actors.relations.psl_piast > piast);
+  // The retired campaigns stay defined for older records but are never offered.
+  for (const id of ['land_wyzwolenie', 'land_piast', 'land_radical', 'worker_peasant_together']) {
     assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
     assert.equal(PolishParty.issueCampaignStatus(Q, id).reason, 'Tej kampanii już nie ma na karcie.');
   }
 }));
-
-test('1.77 (1A): „Ziemia bez wykupu” działa mocniej wśród chłopów niż „Ziemia dla chłopów”, ziemiaństwo jest jej bardziej przeciwne, Centrum protestuje, a prawica się niepokoi', () => {
-  const plain = dendry.startGame().state.qualities, radical = dendry.startGame().state.qualities;
-  const before = [plain, radical].map(Q => ({rural: share(Q.S, 'rural'), owners: share(Q.S, 'bourgeois_landowners')}));
-  const mobilisation = S => (S.politics.right ? S.politics.right.mobilisation : 0) || 0;
-  const centre = radical.S.actors.pps.factions.centrum.dissent, right = mobilisation(radical.S);
-  PolishParty.issueCampaign(plain, 'land');
-  const text = PolishParty.issueCampaign(radical, 'land_radical');
-  const gain = (Q, i) => share(Q.S, 'rural') - before[i].rural, loss = (Q, i) => share(Q.S, 'bourgeois_landowners') - before[i].owners;
-  assert.ok(gain(radical, 1) > gain(plain, 0) * 1.2, 'stronger among the peasants: ' + gain(radical, 1) + ' vs ' + gain(plain, 0));
-  assert.ok(loss(radical, 1) < loss(plain, 0) * 2, 'much more disliked by the landowners: ' + loss(radical, 1) + ' vs ' + loss(plain, 0));
-  assert.equal(radical.S.actors.pps.factions.centrum.dissent, centre + 3);
-  assert.ok(mobilisation(radical.S) > right, 'the right is stirred');
-  assert.match(JSON.stringify(radical.pl_party_result || text), /The Centre of PPS protests, and the right grows restless\./);
-  // It is a campaign on land: it builds the worker-peasant alliance as the plain one does.
-  assert.ok(PolishRules.profileState(radical.S).seeds.worker_peasant >= PolishRules.profileState(plain.S).seeds.worker_peasant);
-});
 
 test('1.77 (2A): PPS w rządzie głosuje przeciw pakietowi — premier grozi, a PPS opiera się na organizacjach; rząd bez większości bez nas ustępuje', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
@@ -198,12 +184,13 @@ test('1.77 (3A): „W obronie Republiki” — NPR i chadecja nie blokują poroz
   // Z — 1.87 (3B): the agreement is an event on the screen.
   engine.goToScene('polish_event_centrolew');
   assert.deepEqual(choicesOf(engine).filter(c => c.ok).map(c => c.id), ['polish_event_centrolew.left', 'polish_event_centrolew.broad', 'polish_event_centrolew.without_agreement']);
-  assert.match(find(engine, 'polish_event_centrolew.left').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie: a clear programme\./);
-  assert.match(find(engine, 'polish_event_centrolew.broad').subtitle, /^Cost: 0 resources\. Also with PSL Piast, NPR and the Christian Democrats: more votes/);
+  // Z — 1.90 (11B): NPR joins the agreement of the left too, without a condition.
+  assert.match(find(engine, 'polish_event_centrolew.left').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie and NPR: a clear programme\./);
+  assert.match(find(engine, 'polish_event_centrolew.broad').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats: more votes/);
   PolishSecurity.centrolewChoose(Q, 'broad');
   assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd']);
-  assert.match(Q.pl_c2_cl_result, /^PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats agree to defend the Republic and democracy together\.$/);
+  assert.match(Q.pl_c2_cl_result, /^PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats form the Centrolew to defend the Republic and democracy together\.$/);
   const map = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'polish_event_centrolew.scene.json'), 'utf8')).lines);
-  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie”: wyraźny program.')));
-  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Także z PSL „Piast”, NPR i chadecją: więcej głosów')));
+  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie” i NPR: wyraźny program.')));
+  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie”, NPR, PSL „Piast” i chadecją: więcej głosów')));
 });

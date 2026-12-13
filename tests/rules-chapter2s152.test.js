@@ -149,6 +149,6 @@ test('Rząd pułkowników (E5A) and the Centrolew (E6A): joining the colonels ne
   S.actors.relations.psl_wyzwolenie = 60;
   assert.equal(PolishSecurity.centrolewAvailable(Q), true);
   PolishSecurity.centrolewChoose(Q, 'left');
-  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie']);
+  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr'], 'Z — 1.90 (11B): NPR joins the agreement of the left');
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'once');
 });

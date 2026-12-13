@@ -882,9 +882,10 @@
   // it a little (A, the same 0.1), our campaigns reach them more strongly (C2, polish_party.js), the Christian Democrats view our social
   // bills more kindly (B, polish_projects.js) and their unions join our strikes (B, polish_unions.js); but the Left of PPS, true to the
   // anticlerical tradition of the party, grumbles every three months (F, +3). Below 20 the bishops may issue a pastoral letter against us,
-  // at most once a year: the urgent card „List pasterski”. The pulpit and the letter are game events; which pastoral letters and sermons
+  // at most once a year (Z — 1.90, decision 8A of 13 XII 2026: once in two years, the letter after our campaign included): the urgent card
+  // „List pasterski”. The pulpit and the letter are game events; which pastoral letters and sermons
   // of the 1920s named PPS is TBD — historical research required (HISTORICAL_SOURCES.md, PL-CARDS-1.79).
-  const CHURCH_EFFECTS = Object.freeze({pulpit: 0.1, silent: 0.1, lewica_every: 3, lewica: 3, letter_gap: 12, letter_loss: 1, letter_half: 0.5,
+  const CHURCH_EFFECTS = Object.freeze({pulpit: 0.1, silent: 0.1, lewica_every: 3, lewica: 3, letter_gap: 24, letter_loss: 1, letter_half: 0.5,
     answer_cost: 1, answer_trust: 2, answer_lewica: -2, answer_church: -3, assure_church: 5, assure_lewica: 5});
   const catholicVoters = cell => cell.identity_id === 'polish' && (cell.class_id === 'rural' || cell.class_id === 'old_middle');
   function churchState(S) {
@@ -915,7 +916,7 @@
         notes.push('lewica');
       }
     } else C.friendly_months = 0;
-    // The pastoral letter: an unanswered one is read without an answer; a new one below 20, at most once a year.
+    // The pastoral letter: an unanswered one is read without an answer; a new one below 20, at most once in two years (Z — 1.90).
     if (C.letter && C.letter.status === 'open' && t >= C.letter.until) letterApply(Q, 'silent', t);
     const last = C.letters.length ? C.letters[C.letters.length - 1].opened_at : null;
     // Z — 1.83: and the bishops issue no pastoral letter against us.
@@ -928,10 +929,13 @@
     if (notes.indexOf('pulpit') >= 0 || notes.indexOf('silent') >= 0) electorate.writeClassMirrors(Q);
   }
   // Z — 1.80 (follow-up 6): our campaign against the power of the clergy over the school brings a pastoral letter in the next month,
-  // whatever our relations with the Church; not while a letter is open.
+  // whatever our relations with the Church; not while a letter is open. Z — 1.90 (decision 8A of 13 XII 2026): not within two years of the
+  // last letter either.
   function campaignLetter(Q, t) {
     const S = Q.S, C = churchState(S);
     if (S.chapter.status === 'ended' || (C.letter && C.letter.status === 'open')) return false;
+    const last = C.letters.length ? C.letters[C.letters.length - 1].opened_at : null;
+    if (last !== null && t - last < CHURCH_EFFECTS.letter_gap) return false;
     C.letter = {opened_at: t, from: t + 1, until: t + 2, status: 'open', answer: null, cause: 'school_campaign'};
     C.letters.push(C.letter);
     return true;

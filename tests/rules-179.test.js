@@ -160,7 +160,7 @@ test('Kościół 1.79: the price of good relations — the Left of PPS +3 every 
   } finally { done(); }
 });
 
-test('Kościół 1.79: the pastoral letter below 20 — an urgent card for two months, three answers, at most once a year', () => {
+test('Kościół 1.79: the pastoral letter below 20 — an urgent card for two months, three answers, at most once a year (since 1.90 once in two years)', () => {
   const { engine, Q, S } = start();
   try {
     const t = Q.time;
@@ -179,14 +179,16 @@ test('Kościół 1.79: the pastoral letter below 20 — an urgent card for two m
     assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [20, pschd + 3, lewica + 5]);
     assert.ok(ppsAmong(S, catholic) < before, 'the letter still costs us, half as much');
     assert.equal(PolishPolitics.letterAvailable(Q), false);
-    // Not again within a year.
+    // Z — 1.90 (decision 8A of 13 XII 2026): not again within two years, and the letter after our campaign neither.
     S.actors.relations.church = 10;
     PolishPolitics.settleChurch(Q, t + 5);
-    assert.equal(S.politics.church.letters.length, 1);
     PolishPolitics.settleChurch(Q, t + 12);
+    assert.equal(PolishPolitics.campaignLetter(Q, t + 13), false, 'no letter after our campaign within two years');
+    assert.equal(S.politics.church.letters.length, 1);
+    PolishPolitics.settleChurch(Q, t + 24);
     assert.equal(S.politics.church.letters.length, 2);
     // Unanswered, it is read at the end of its second month.
-    PolishPolitics.settleChurch(Q, t + 14);
+    PolishPolitics.settleChurch(Q, t + 26);
     assert.equal(S.politics.church.letters[1].answer, 'silent');
   } finally { done(); }
 });

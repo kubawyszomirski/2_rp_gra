@@ -299,6 +299,46 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 [? if pl_chapter_ended_coup : The first chapter has ended with the coup. The chapter report describes the final state. ?]
 
+@sejm_clubs
+
+# Z — 1.90 (decision 7B of 13 XII 2026): the clubs of the Sejm as they sit now, with their seats, only in the State tab (out/html/game.js,
+# TOPBAR_TABS). The rows come from polish_opening_state (sejm_club_rows), which the status scene calls.
+= [? if pl_club_1 : Clubs in the Sejm ?]
+
+[? if pl_club_1 : **[+ pl_club_1_name +]:** [+ pl_club_1_seats +] ?]
+
+[? if pl_club_2 : **[+ pl_club_2_name +]:** [+ pl_club_2_seats +] ?]
+
+[? if pl_club_3 : **[+ pl_club_3_name +]:** [+ pl_club_3_seats +] ?]
+
+[? if pl_club_4 : **[+ pl_club_4_name +]:** [+ pl_club_4_seats +] ?]
+
+[? if pl_club_5 : **[+ pl_club_5_name +]:** [+ pl_club_5_seats +] ?]
+
+[? if pl_club_6 : **[+ pl_club_6_name +]:** [+ pl_club_6_seats +] ?]
+
+[? if pl_club_7 : **[+ pl_club_7_name +]:** [+ pl_club_7_seats +] ?]
+
+[? if pl_club_8 : **[+ pl_club_8_name +]:** [+ pl_club_8_seats +] ?]
+
+[? if pl_club_9 : **[+ pl_club_9_name +]:** [+ pl_club_9_seats +] ?]
+
+[? if pl_club_10 : **[+ pl_club_10_name +]:** [+ pl_club_10_seats +] ?]
+
+[? if pl_club_11 : **[+ pl_club_11_name +]:** [+ pl_club_11_seats +] ?]
+
+[? if pl_club_12 : **[+ pl_club_12_name +]:** [+ pl_club_12_seats +] ?]
+
+[? if pl_club_13 : **[+ pl_club_13_name +]:** [+ pl_club_13_seats +] ?]
+
+[? if pl_club_14 : **[+ pl_club_14_name +]:** [+ pl_club_14_seats +] ?]
+
+[? if pl_club_15 : **[+ pl_club_15_name +]:** [+ pl_club_15_seats +] ?]
+
+[? if pl_club_16 : **[+ pl_club_16_name +]:** [+ pl_club_16_seats +] ?]
+
+[? if pl_club_1 : **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs. ?]
+
 @paramilitaries
 on-arrival: {!
 if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {

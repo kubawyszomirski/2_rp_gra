@@ -3031,10 +3031,12 @@
       S.cabinet.plan.push(planItem(cabinetId, 'worker_protection', {required_project: 'worker_protection', required_variants: ['full'],
         required_stage: 'operating', portfolio: 'labor', weight: 2, due_at: t + 4, beneficiaries: ['pps']}));
     }
-    // P (9.7): the toleration of Grabski is an agreement for six months with a review after three.
+    // P (9.7): the toleration of Grabski is an agreement for six months. Z — 1.90 (decision 2A of 13 XII 2026, the user's note „Nie
+    // potrzebujemy tej karty tak cyklicznie”): no review after three months; the end of the term comes once, and support kept then has
+    // no term (maintainSupport), so PPS ends it with the card „Poparcie dla rządu”, which stays in the Parliament deck while it tolerates.
     if (support && offer.candidate_id === 'grabski' && offer.pps_mode === 'external_support') {
-      support.term = {months: TOLERATION_MONTHS, review_at: t + TOLERATION_REVIEW, expires_at: t + TOLERATION_MONTHS,
-        review_opened: false, renewal_opened: false, renewals: 0};
+      support.term = {months: TOLERATION_MONTHS, review_at: null, expires_at: t + TOLERATION_MONTHS,
+        review_opened: true, renewal_opened: false, renewals: 0, open_ended: false};
     }
     if (S.cabinet_crisis) {
       S.history.reasons.push({t: t, kind: 'cabinet_crisis_resolved', crisis_id: S.cabinet_crisis.id, cabinet_id: cabinetId});
@@ -3483,7 +3485,6 @@
   }
 
   const TOLERATION_MONTHS = 6;
-  const TOLERATION_REVIEW = 3;
 
   // A warning or an ultimatum gives PPS one guaranteed 0 T answer (9.8), once per case; so do the review and the
   // end of a toleration agreement with a term (9.7).
@@ -3545,17 +3546,12 @@
           continue;
         }
       }
-      // 9.7 (P): the review after three months and the end of the six-month term each open the answer of 9.8
-      // once, when no other case of this agreement waits; without an answer the toleration goes on unchanged.
+      // 9.7 (P): the end of the six-month term opens the answer of 9.8 once, when no other case of this agreement waits; without an
+      // answer the toleration goes on unchanged. Z — 1.90 (decision 2A of 13 XII 2026): no review after three months, and a term ends once.
       const term = agreement.term;
-      if (term && (!agreement.response || agreement.response.used)) {
+      if (term && !term.open_ended && (!agreement.response || agreement.response.used)) {
         const by = agreement.parties.filter(p => p !== 'pps')[0];
-        if (!term.review_opened && t >= term.review_at && t < term.expires_at) {
-          term.review_opened = true;
-          agreement.history.push({t: t, kind: 'term_review', by: by});
-          openResponse(agreement, 'review', by, t);
-          events.push({kind: 'review', agreement_id: id, by: by});
-        } else if (!term.renewal_opened && t >= term.expires_at) {
+        if (!term.renewal_opened && t >= term.expires_at) {
           term.renewal_opened = true;
           agreement.history.push({t: t, kind: 'term_end', by: by});
           openResponse(agreement, 'renewal', by, t);
@@ -4410,8 +4406,21 @@
     if (!m || m.status !== 'open' || m.answer || m.no_card || !(m.outsider || (laterChapter(S) && m.competing_offer))) return false;
     return ppsStance(S) === 'opposition' && S.chapter.status !== 'ended' && !formationPending(Q) && !sanacjaCabinet(S);
   }
+  // Z — 1.90 (decision 2A of 13 XII 2026): once PPS keeps its toleration at the end of its term, the toleration has no term and the card is
+  // always in the Parliament deck, so that PPS can end it; only an open answer of 9.8 (a warning) takes its place. Other support from
+  // outside keeps the rhythm of half a year.
+  function tolerationOpenEnded(S) {
+    return !!S && !!S.cabinet && ppsAgreements(S).some(id => {
+      const a = S.agreements[id];
+      return a && a.status === 'active' && a.term && a.term.open_ended;
+    });
+  }
   function supportCardAvailable(Q) {
-    return (relationCardDue(Q, 'supporter') && !sanacjaCabinet(Q.S)) || outsiderMotionOpen(Q);
+    const S = Q.S;
+    if (outsiderMotionOpen(Q)) return true;
+    if (!S || !S.cabinet || S.chapter.status === 'ended' || formationPending(Q) || sanacjaCabinet(S)) return false;
+    if (ppsStance(S) === 'supporter' && tolerationOpenEnded(S)) return !responseCase(Q);
+    return relationCardDue(Q, 'supporter');
   }
 
   // Z — Koalicja (the card „Spory w koalicji”, approved on 7 XI 2026; like „Coalition Affairs” of the original): it comes only when a
@@ -4579,6 +4588,12 @@
     if (ppsStance(Q.S) === 'member') {
       return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
         'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
+    }
+    // Z — 1.90 (decision 2A of 13 XII 2026): a toleration without a term keeps the card in the deck; it says so and, as the review of a
+    // toleration did, what the cabinet does in the budget.
+    if (tolerationOpenEnded(Q.S)) {
+      const proj = globalThis.PolishProjects, budget = proj && proj.tolerationBudgetText ? proj.tolerationBudgetText(Q) : '';
+      return L('We tolerate this cabinet without a term and can end our support at any time.', 'Tolerujemy ten rząd bez terminu i możemy w każdej chwili wycofać poparcie.') + budget;
     }
     if (cabinet && typeof cabinet.support_reviewed_at === 'number') {
       const when = rules.monthYear(cabinet.support_reviewed_at, 'loc');
@@ -4797,31 +4812,38 @@
   // goes on as after „Utrzymujemy poparcie”; a refusal changes nothing else (P).
   const CONVINCE_COST = 2;
   const tolerationReview = open => !!open && (open.kind === 'review' || open.kind === 'renewal');
+  // Z — 1.90 (decision 2A of 13 XII 2026): the option is also on the card „Poparcie dla rządu” while PPS tolerates the cabinet (mode
+  // 'ordinary', the decision of the month); there the chance is our relation with the party of the premier.
   function convinceChance(Q) {
-    const open = responseCase(Q), rel = open ? relation(Q.S, open.by) : undefined;
+    const open = responseCase(Q), cabinet = Q.S.cabinet;
+    const rel = open ? relation(Q.S, open.by) : cabinet ? relation(Q.S, cabinet.party) : undefined;
     return clip(typeof rel === 'number' ? rel : 50, 10, 90) / 100;
   }
-  function convinceStatus(Q) {
+  function convinceStatus(Q, mode) {
     const S = Q.S, open = responseCase(Q);
-    if (!tolerationReview(open)) return {available: false, reason: L('Only on the review of our toleration.', 'Tylko przy przeglądzie tolerowania.')};
+    if (mode === 'ordinary') {
+      if (ppsStance(S) !== 'supporter') return {available: false, reason: L('Only while we support the cabinet from outside.', 'Tylko gdy popieramy rząd z zewnątrz.')};
+      if ((Q.month_actions || 0) >= 1) return {available: false, reason: L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.')};
+    } else if (!tolerationReview(open)) return {available: false, reason: L('Only on the review of our toleration.', 'Tylko przy przeglądzie tolerowania.')};
     const postulate = postulateStatus(Q, 'worker_protection');
     if (!postulate.available) return postulate;
     if (S.party_orgs.cash + 1e-9 < CONVINCE_COST) return {available: false, reason: L('Needs 2 resources.', 'Wymaga 2 jednostek środków.')};
     return {available: true, reason: ''};
   }
-  function convinceCabinet(Q) {
-    const status = convinceStatus(Q);
+  function convinceCabinet(Q, mode) {
+    const status = convinceStatus(Q, mode);
     if (!status.available) throw new Error('convinceCabinet: ' + status.reason);
-    const S = Q.S, cabinet = S.cabinet, t = Q.time, open = responseCase(Q);
+    const S = Q.S, cabinet = S.cabinet, t = Q.time, open = mode === 'ordinary' ? null : responseCase(Q);
     syncRelations(Q);
     const chance = convinceChance(Q);
-    const accepted = rules.roll(S, 'toleration:convince:' + open.case_id) < chance;
+    const accepted = rules.roll(S, 'toleration:convince:' + (open ? open.case_id : cabinet.id + ':t' + t)) < chance;
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - CONVINCE_COST);
     if (accepted) acceptPostulate(Q, 'worker_protection', demandOffer(S, POSTULATES.worker_protection));
     S.history.negotiations.push({id: 'neg-' + (S.history.negotiations.length + 1) + '-t' + t, kind: 'support', action: 'convince',
       postulate_id: 'worker_protection', cabinet_id: cabinet.id, t: t, cost_t: 0, resource_cost: {R: CONVINCE_COST}, chance: chance,
       evaluations: [], accepted: accepted, threat_answer: null});
-    maintainSupport(Q);
+    if (open) maintainSupport(Q);
+    else commitSupport(Q, 'ordinary', 'convince');
     writeGovernmentMirrors(Q);
     return {accepted: accepted, chance: chance};
   }
@@ -4893,12 +4915,12 @@
     const open = commitSupport(Q, 'response', 'maintain');
     const agreement = Q.S.agreements[open.agreement_id];
     agreement.history.push({t: Q.time, kind: 'maintained', case_id: open.case_id});
-    // Keeping the support at the end of the term renews the toleration for six months, with a new review (P).
+    // Z — 1.90 (decision 2A of 13 XII 2026): keeping the support at the end of the term continues the toleration without a term; PPS
+    // ends it with the card „Poparcie dla rządu” of the Parliament deck (supportCardAvailable).
     if (open.kind === 'renewal' && agreement.term) {
-      const t = Q.time;
-      agreement.term = {months: TOLERATION_MONTHS, review_at: t + TOLERATION_REVIEW, expires_at: t + TOLERATION_MONTHS,
-        review_opened: false, renewal_opened: false, renewals: agreement.term.renewals + 1};
-      agreement.history.push({t: t, kind: 'term_renewed', expires_at: agreement.term.expires_at});
+      agreement.term.open_ended = true;
+      agreement.term.renewals += 1;
+      agreement.history.push({t: Q.time, kind: 'term_open_ended'});
     }
     return open;
   }
@@ -5578,7 +5600,7 @@
     againstNaczelnik: againstNaczelnik,
     AGAINST_NACZELNIK: AGAINST_NACZELNIK,
     headCandidate: headCandidate,
-    supportCardAvailable: supportCardAvailable, outsiderMotionOpen: outsiderMotionOpen,
+    supportCardAvailable: supportCardAvailable, tolerationOpenEnded: tolerationOpenEnded, outsiderMotionOpen: outsiderMotionOpen,
     legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
     sanacjaCabinet: sanacjaCabinet,
     campName: campName,
@@ -5690,7 +5712,6 @@
     tolerationOfferStatus: tolerationOfferStatus,
     openTolerationOffer: openTolerationOffer,
     TOLERATION_MONTHS: TOLERATION_MONTHS,
-    TOLERATION_REVIEW: TOLERATION_REVIEW,
     formationView: formationView,
     MINORITY_VOTE_OPPONENTS: MINORITY_VOTE_OPPONENTS,
     POST_ELECTION_OWN_SEATS: POST_ELECTION_OWN_SEATS,

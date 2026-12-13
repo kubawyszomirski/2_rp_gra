@@ -209,7 +209,7 @@ test('Opisy 1.21: „Nic nie robimy” bez opisu, linie partii słowami, kampani
   }
   assert.deepEqual(problems, []);
   const direction = read('source/scenes/party_affairs/polish_party_direction.scene.dry');
-  assert.match(direction, /Grow every month: parliamentarism and reformism\./); // Z — 1.41
+  assert.match(direction, /every month parliamentarism and reformism grow\./); // Z — 1.41; since 1.90 (5A) in the sentence of the line
   const engine = dendry.startGame(1922, 'pl');
   try {
     const Q = engine.state.qualities;

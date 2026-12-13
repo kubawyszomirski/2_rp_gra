@@ -170,16 +170,20 @@ test('Brześć (G5A, G6A): the arrests follow the congress; a won strike frees t
   Q.S = JSON.parse(saved);
   const held = PolishSecurity.electionAbuse(Q, Object.assign({}, votes));
   assert.ok(freed < held, 'a camp forced to give way abuses less: ' + freed + ' < ' + held);
-  // Armed resistance: closed without a strong Milicja and partners; a defeat breaks the Milicja.
+  // Armed resistance: since 1.90 always open, its chance growing with the Milicja and the partners; a defeat breaks the Milicja.
   Q.S.militia.strength = 100;
-  assert.equal(PolishSecurity.brestStatus(Q, 'armed').available, false);
+  const partnersBefore = Q.S.chapter_two.centrolew ? (Q.S.chapter_two.centrolew.list_partners || Q.S.chapter_two.centrolew.partners).length : 0;
+  assert.equal(PolishSecurity.brestStatus(Q, 'armed').available, true, 'Z — 1.90: also with a weak Milicja');
+  const weak = PolishSecurity.armedChance(Q);
   Q.S.militia.strength = 800;
+  assert.ok(PolishSecurity.armedChance(Q) > weak, 'a stronger Milicja has a better chance');
   Q.S.chapter_two.centrolew = Q.S.chapter_two.centrolew || {partners: []};
   // Z — 1.77 (3A): the agreement of the left has one partner now, so the fixture sets the partners of the joint list too.
   Q.S.chapter_two.centrolew.partners = ['psl_wyzwolenie', 'npr'];
   Q.S.chapter_two.centrolew.list_partners = ['psl_wyzwolenie', 'npr'];
   assert.equal(PolishSecurity.brestStatus(Q, 'armed').available, true);
-  assert.ok(PolishSecurity.armedChance(Q) <= 0.3, 'success is rare');
+  assert.ok(partnersBefore >= 2 || PolishSecurity.armedChance(Q) > weak, 'partners raise the chance');
+  assert.ok(PolishSecurity.armedChance(Q) <= 0.4, 'success is rare');
   Q.S.rng.rolls['chapter_two:brest_armed'] = 0.99;
   PolishSecurity.brestChoose(Q, 'armed');
   assert.equal(Q.S.militia.strength, 240);

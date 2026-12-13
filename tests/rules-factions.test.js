@@ -308,7 +308,8 @@ test('Rozłam E3: Lewica (strength 15, dissent 65, 5 MPs) refused: 6% of the bas
   engine.goToScene('post_event');
   assert.equal(engine.state.sceneId, 'polish_event_faction_split');
   // Z — 1.04 (decision 3A of the event audit): the preview in words, with one number — the deputies.
-  assert.equal(Q.pl_e3_preview, 'part of the party leaves with the faction: 2 deputies form a separate club, and its voters go to the KPP.');
+  // Z — 1.90 (the user's note of 13 XII 2026): the first split founds the party of the faction.
+  assert.equal(Q.pl_e3_preview, 'part of the faction leaves and founds a new party, PPS-Left; 2 deputies go to its club, and its voters go to the KPP.');
   choose(engine, 'polish_event_faction_split.refuse');
   const manifest = S.faction_cases.manifests.at(-1);
   close(manifest.removed_share, 0.06);

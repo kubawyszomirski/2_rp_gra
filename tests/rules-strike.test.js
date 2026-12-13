@@ -898,27 +898,29 @@ test('Tolerowanie B14: reach 39/40 and relation 39/40 only open the talks (the a
   assert.ok(answer.accept && answer.score >= 60 && answer.need === 100 && answer.financing === 'wealth_tax');
   assert.deepEqual([A.S.cabinet.pm, A.S.cabinet.pps_mode, A.S.cabinet.stabilisation_terms], ['grabski', 'external_support', 'protections']);
   const support = Object.values(A.S.agreements).find(a => a.term);
-  assert.deepEqual([support.id, support.term.review_at, support.term.expires_at], ['agr-' + A.S.cabinet.id + '-pps', t + 3, t + 6]);
+  // Z — 1.90 (decision 2A of 13 XII 2026): no review after three months.
+  assert.deepEqual([support.id, support.term.review_at, support.term.expires_at], ['agr-' + A.S.cabinet.id + '-pps', null, t + 6]);
   // Z — Koalicja (1A): the terms are the plan of Grabski's cabinet — the full protection by t+4 — and no promise of the agreement.
   const protection = A.S.cabinet.plan.find(o => o.topic === 'worker_protection');
   assert.deepEqual([protection.required_project, protection.required_variants, protection.due_at, protection.portfolio], ['worker_protection', ['full'], t + 4, 'labor']);
   assert.deepEqual(support.obligations, []);
   const profile = PolishProjects.cabinetProfile(A.S.cabinet);
   assert.deepEqual([profile.stabilisation, profile.stabilisation_financing, profile.revenue[0]], ['protected', ['wealth_tax'], 'wealth_tax']);
-  // The review after three months and the end of the six-month term each open the answer of 9.8 once.
+  // Z — 1.90 (decision 2A): the end of the six-month term opens the answer of 9.8 once; kept, the toleration has no term.
   A.time = t + 3;
   PolishGovernment.settleAgreements(A);
-  let open = PolishGovernment.responseCase(A);
-  assert.deepEqual([open.kind, PolishGovernment.describeParty(open.by)], ['review', 'Władysław Grabski']);
-  assert.equal(PolishGovernment.supportOptionStatus(A, 'maintain', 'response').available, true);
-  PolishGovernment.maintainSupport(A);
-  assert.equal(PolishGovernment.responseCase(A), null);
+  assert.equal(PolishGovernment.responseCase(A), null, 'no review after three months');
   A.time = t + 6;
   PolishGovernment.settleAgreements(A);
-  open = PolishGovernment.responseCase(A);
-  assert.equal(open.kind, 'renewal');
+  const open = PolishGovernment.responseCase(A);
+  assert.deepEqual([open.kind, PolishGovernment.describeParty(open.by)], ['renewal', 'Władysław Grabski']);
+  assert.equal(PolishGovernment.supportOptionStatus(A, 'maintain', 'response').available, true);
   PolishGovernment.maintainSupport(A);
-  assert.deepEqual([support.term.review_at, support.term.expires_at, support.term.renewals], [t + 9, t + 12, 1], 'renewed for six months with a new review');
+  assert.deepEqual([support.term.open_ended, support.term.renewals], [true, 1], 'the toleration goes on without a term');
+  A.time = t + 12;
+  PolishGovernment.settleAgreements(A);
+  assert.equal(PolishGovernment.responseCase(A), null, 'no new end of the term');
+  assert.equal(PolishGovernment.supportCardAvailable(A), true, 'the card of the support stays in the Parliament deck');
   assert.deepEqual(PolishRules.validateState(A.S), []);
 });
 

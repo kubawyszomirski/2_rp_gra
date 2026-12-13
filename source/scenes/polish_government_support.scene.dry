@@ -1,5 +1,5 @@
 title: Support for the Government
-subtitle: [? if pl_opp_motion : The opposition moves to dismiss the cabinet: PPS decides whether to vote with it. ?][? if not pl_opp_motion : While PPS tolerates the cabinet from outside: end our support, or make a demand with or without a threat. ?]
+subtitle: [? if pl_opp_motion : The opposition moves to dismiss the cabinet: PPS decides whether to vote with it. ?][? if not pl_opp_motion : While PPS tolerates the cabinet from outside: try to win it over to changes, make a demand under a threat, or end our support. ?]
 new-page: true
 is-card: true
 tags: parliament_affairs
@@ -27,6 +27,9 @@ Q.pl_sup_reform_id = PolishGovernment.nextReformDemand(Q.S) || '';
 Q.pl_sup_reform_name = PolishGovernment.reformDemandName(Q.pl_sup_reform_id);
 Q.pl_sup_reform_shown = Q.pl_sup_reform_id && !Q.pl_sup_member && PolishRules.profileActive(Q.S, 'reformism') ? 1 : 0;
 Q.pl_sup_reform_reason = Q.pl_sup_reform_id ? PolishGovernment.supportOptionStatus(Q, 'bargain', 'ordinary', Q.pl_sup_reform_id).reason : '';
+// Z — 1.90 (decision 2A of 13 XII 2026): the card is in the Parliament deck all the time PPS tolerates the cabinet and has the option of the
+// former review, to win the cabinet over to financed benefits for the unemployed for 2 resources; it replaces the request without a threat.
+Q.pl_sup_convince_why = PolishGovernment.convinceStatus(Q, 'ordinary').reason;
 !}
 
 = [? if pl_sup_outsider : The motion of no confidence ?][? if not pl_sup_outsider : Our support for the government ?]
@@ -42,8 +45,8 @@ Prime minister: [+ prime_minister_display +]. PPS position: [+ pps_government_po
 - @outsider_support
 - @outsider_refuse
 - @withdraw
+- @convince
 - @bargain
-- @persuade
 - @bargain_military
 - @persuade_military
 - @bargain_reform
@@ -111,6 +114,19 @@ Q.pl_sup_answers = PolishGovernment.describeAnswers(record);
 !}
 go-to: demand_result
 
+@convince
+view-if: {! return !Q.pl_sup_outsider && !Q.pl_sup_member !}
+title: Try to win the cabinet over to changes
+subtitle: Cost: 2 resources. We ask for financed benefits for the unemployed, without a threat; the better our relation with the party of the premier, the likelier the cabinet agrees. Our support goes on either way.
+choose-if: {! return PolishGovernment.convinceStatus(Q, 'ordinary').available !}
+unavailable-subtitle: [+ pl_sup_convince_why +]
+on-arrival: {!
+var out = PolishGovernment.convinceCabinet(Q, 'ordinary');
+Q.pl_resp_convinced = out.accepted ? 1 : 0;
+Q.pl_resp_kind = '';
+!}
+go-to: polish_government_response.convince_result
+
 @bargain_military
 view-if: {! return !Q.pl_sup_outsider && PolishGovernment.militaryCaseOpen(Q) !}
 title: [? if pl_sup_member : Demand a compromise with Piłsudski under civilian control, or we leave the cabinet ?][? if not pl_sup_member : Demand a compromise with Piłsudski under civilian control, or we end our support ?]
@@ -170,7 +186,7 @@ go-to: demand_result
 
 @maintain
 title: [? if pl_sup_member : Stay in the cabinet as before ?][? if not pl_sup_member : Keep our support as it is ?]
-subtitle: Cost: 0 resources. [? if pl_resp_kind = "review" : The toleration goes on to the end of its six months. ?][? if pl_resp_kind = "renewal" : The toleration is renewed for six months, with a new review after three. ?][? if pl_resp_kind != "review" and pl_resp_kind != "renewal" : We take note and stay. Nothing changes: the promise still has to be met, or the partner acts as written above. ?]
+subtitle: Cost: 0 resources. [? if pl_resp_kind = "review" : The toleration goes on to the end of its six months. ?][? if pl_resp_kind = "renewal" : The toleration goes on without a term; we can end it with the card Support for the Government. ?][? if pl_resp_kind != "review" and pl_resp_kind != "renewal" : We take note and stay. Nothing changes: the promise still has to be met, or the partner acts as written above. ?]
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'maintain', Q.pl_sup_mode).available !}
 unavailable-subtitle: Only as an answer to a partner's warning or ultimatum.
 on-arrival: {!
@@ -268,7 +284,7 @@ new-page: true
 
 = [? if pl_sup_member : We stay in the cabinet ?][? if not pl_sup_member : We keep our support ?]
 
-[? if pl_resp_kind = "review" : Our toleration goes on as agreed until the end of its six months. ?][? if pl_resp_kind = "renewal" : Our toleration is renewed for six months; its next review comes after three. ?][? if pl_resp_kind != "review" and pl_resp_kind != "renewal" : Nothing changes in our agreement. The partner still waits for the promise. ?]
+[? if pl_resp_kind = "review" : Our toleration goes on as agreed until the end of its six months. ?][? if pl_resp_kind = "renewal" : Our toleration goes on without a term; we can end it at any time with the card Support for the Government in the Parliament deck. ?][? if pl_resp_kind != "review" and pl_resp_kind != "renewal" : Nothing changes in our agreement. The partner still waits for the promise. ?]
 
 - @root: Continue.
 

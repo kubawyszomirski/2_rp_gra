@@ -90,10 +90,10 @@ go-to: polish_government_support.vote_result
 title: Try to win the cabinet over to changes
 subtitle: Cost: 2 resources. We ask for financed benefits for the unemployed; there is no certainty that the cabinet will agree. Our support goes on.
 view-if: pl_resp_review = 1
-choose-if: {! return PolishGovernment.convinceStatus(Q).available !}
+choose-if: {! return PolishGovernment.convinceStatus(Q, 'response').available !}
 unavailable-subtitle: [+ pl_resp_convince_why +]
 on-arrival: {!
-var out = PolishGovernment.convinceCabinet(Q);
+var out = PolishGovernment.convinceCabinet(Q, 'response');
 Q.pl_resp_convinced = out.accepted ? 1 : 0;
 !}
 go-to: convince_result
@@ -107,7 +107,7 @@ new-page: true
 
 [? if not pl_resp_convinced : We have not convinced the cabinet: it does not change its budget. ?]
 
-[? if pl_resp_kind = "renewal" : Our support goes on, and the toleration is renewed for six months. ?][? if pl_resp_kind = "review" : Our support goes on to the end of the six months. ?]
+[? if pl_resp_kind = "renewal" : Our support goes on, now without a term. ?][? if pl_resp_kind = "review" : Our support goes on to the end of the six months. ?][? if pl_resp_kind != "renewal" and pl_resp_kind != "review" : Our support goes on. ?]
 
 - @root: Continue.
 

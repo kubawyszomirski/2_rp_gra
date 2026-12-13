@@ -36,10 +36,14 @@ function grabskiToleration(decides) {
   PolishGovernment.setDraft(Q, 'pps_mode', 'external_support');
   PolishGovernment.submitFormation(Q);
   assert.deepEqual([S.cabinet.pm, S.cabinet.pps_mode], ['grabski', 'external_support']);
-  Q.time += 3; Q.month += 3;
+  // Z — 1.90 (decision 2A of 13 XII 2026): no review after three months; the end of the term after six is the one card of the toleration.
+  for (let i = 0; i < 6; i++) {
+    Q.time += 1; Q.month += 1;
+    PolishGovernment.settleAgreements(Q);
+    if (i < 5) assert.equal(PolishGovernment.responseCase(Q), null, 'no review after three months');
+  }
   S.party_orgs.cash = 3;
-  PolishGovernment.settleAgreements(Q);
-  assert.equal(PolishGovernment.responseCase(Q).kind, 'review');
+  assert.equal(PolishGovernment.responseCase(Q).kind, 'renewal');
   engine.goToScene('polish_government_response');
   return engine;
 }
@@ -105,9 +109,9 @@ test('1.74 (2A): frakcja bez żądania — zamiast ustępstwa „Przekonaj” za
   assert.equal(R.pl_unity_silent_line, 'Kierownictwo nie reaguje: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
 }));
 
-test('1.74 (3B): przegląd tolerowania — co rząd robi w budżecie, a opcje: utrzymać, przekonać za 2 środki, wycofać; groźba tylko gdy potrzebuje naszych głosów', () => pl(() => {
+test('1.74 (3B), since 1.90 (2A) at the end of the term: co rząd robi w budżecie, a opcje: utrzymać, przekonać za 2 środki, wycofać; groźba tylko gdy potrzebuje naszych głosów', () => pl(() => {
   const engine = grabskiToleration(false), Q = engine.state.qualities, S = Q.S;
-  assert.match(page(engine), /Od trzech miesięcy tolerujemy rząd Władysława Grabskiego\. W budżecie stawia on na cięcia wydatków państwa i podatki, które płacą wszyscy\. Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów\./);
+  assert.match(page(engine), /Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu Władysława Grabskiego\. W budżecie stawia on na cięcia wydatków państwa i podatki, które płacą wszyscy\. Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów\./);
   assert.doesNotMatch(page(engine), /Wyjście z tej karty/);
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_government_support.maintain', 'polish_government_response.convince', 'polish_government_support.withdraw']);
   const convince = find(engine, 'polish_government_response.convince');
@@ -119,7 +123,7 @@ test('1.74 (3B): przegląd tolerowania — co rząd robi w budżecie, a opcje: u
   S.rng.rolls['toleration:convince:' + open.case_id] = 0.9;
   choose(engine, 'polish_government_response.convince');
   assert.equal(S.party_orgs.cash, 1);
-  assert.match(page(engine), /Nie przekonaliśmy rządu: nie zmienia swojego budżetu\.\s*Nasze poparcie trwa dalej do końca sześciu miesięcy\./);
+  assert.match(page(engine), /Nie przekonaliśmy rządu: nie zmienia swojego budżetu\.\s*Nasze poparcie trwa dalej, teraz bez terminu\./);
   assert.equal(PolishGovernment.responseCase(Q), null, 'the review is answered');
   assert.ok(!(S.cabinet.plan || []).some(o => o.topic === 'worker_protection'));
   // Where Grabski needs our votes the threat is there too; a success puts the benefits into his plan.

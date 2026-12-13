@@ -1,5 +1,5 @@
 title: Organisations of PPS
-subtitle: One investment in one action: the press, TUR or a cooperative.
+subtitle: One investment in one action: the press, TUR, a cooperative or the Milicja.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -10,20 +10,31 @@ on-arrival: {!
 // in one action, chosen on one page — the press, TUR or a cooperative; Milicja has its own card (polish_party_militia) and the
 // unions theirs (polish_party_union_investments). The choice is carried out at once for its R and this month's action.
 // Z — 0.92 (the user's decision of 24 X 2026): one workers' consumer cooperative, founded at once; it pays half of the strike pay.
+// Z — 1.90 (decision 3A of 13 XII 2026, the user's note „milicja powinna być na tej samej karcie co inne organizacje partyjne”): the options
+// of the Milicja are on this card (their scenes stay in polish_party_militia); an option already carried out leaves the card, and the card
+// weighs twice in a draw (PolishRules.CARD_DRAW_WEIGHTS).
 PolishParty.organizationsView(Q);
+PolishParty.militiaView(Q);
 !}
 
 = Organisations of PPS
 
-PPS has [+ pl_org_cash +] R. Choose one investment; it is carried out at once.
+PPS has [+ pl_org_cash +] R. Choose one investment; it is carried out at once. [? if pl_mil_shown : [+ pl_mil_state +] ?]
 
 - @press_distribution
 - @tur
 - @cooperative_workers
+- @polish_party_militia.expand
+- @polish_party_militia.form_as
+- @polish_party_militia.veterans
+- @polish_party_militia.communists
+- @polish_party_militia.districts
+- @polish_party_militia.strzelec
 - @nothing
 - @easy_discard
 
 @press_distribution
+view-if: {! return PolishParty.pressDistributionShown(Q) !}
 title: Extend the distribution of the press
 subtitle: Cost: 1 resource. The press reaches more readers (+10): the party journal up to 60 of 100, a popular paper up to 100.
 choose-if: {! return PolishParty.selectionStatus(Q, ['press_distribution']).available !}
@@ -46,6 +57,7 @@ PolishParty.organizationsChoose(Q, ['tur']);
 go-to: result
 
 @cooperative_workers
+view-if: {! return !PolishParty.cooperativeWorks(Q.S) !}
 title: Found a workers’ consumer cooperative
 subtitle: Cost: 1 resource. The cooperative supplies the strikers with food, so a strike costs the party half as much.
 choose-if: {! return PolishParty.selectionStatus(Q, ['cooperative_workers']).available !}

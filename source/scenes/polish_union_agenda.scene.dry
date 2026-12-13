@@ -145,7 +145,7 @@ go-to: setup
 
 @g_political
 title: [+ pl_su_g_political_mark +] The resignation of the cabinet
-subtitle: A demonstrative strike: no cabinet resigns under the pressure of a strike, and the talks turn back to wages and working conditions. The government is furious, and our relations with it worsen (−5). Under the line of independent class politics the dissent of the Left of PPS falls (−3); without it the Centre protests (+8).
+subtitle: A demonstrative strike: no cabinet resigns under the pressure of a strike, and the talks turn back to wages and working conditions. The government is furious, and our relations with it worsen (−5). Under the line “No coalition with bourgeois parties” the dissent of the Left of PPS falls (−3); without it the Centre protests (+8).
 on-arrival: {!
 PolishUnions.setupChoose(Q, 'goal', 'political');
 !}

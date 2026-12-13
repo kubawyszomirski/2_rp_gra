@@ -89,7 +89,7 @@ function allocate(values, options = {}) {
   return {engine, Q, result: Q.sejm_results[0]};
 }
 // Stage 5: a campaign of the party (card catalogue 5.3). Z — 0.77: the Campaign card, one campaign on a matter.
-function campaign(engine, option = 'eight_hours') {
+function campaign(engine, option = 'work_wages') {
   assert.ok(engine._compileChoices(engine.game.scenes['main.party']).some((c) => c.id === 'polish_party_campaign'));
   engine.state.currentHands.main = [{id: 'polish_party_campaign', title: 'Campaign'}];
   engine.playCard('polish_party_campaign');

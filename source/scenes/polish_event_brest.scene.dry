@@ -38,7 +38,7 @@ go-to: result
 
 @armed
 title: Resist with arms
-subtitle: Cost: 0 resources. Only with a strong Milicja and the partners of the Centrolew, and success is rare. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
+subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja and the number of our partners; now it is [+ pl_c2_br_armed_chance +]. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
 choose-if: {! return PolishSecurity.brestStatus(Q, 'armed').available !}
 unavailable-subtitle: [+ pl_c2_br_armed_why +]
 on-arrival: {!

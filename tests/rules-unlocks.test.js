@@ -45,7 +45,8 @@ test('Kampanie 1.33: the joint campaign on land, the campaign of the nationaliti
   const Q = game();
   const S = Q.S;
   // Z — 1.77: one joint campaign with both PSL (land_peasants) instead of two.
-  for (const id of ['land_peasants', 'equal_rights', 'kpp_rallies']) {
+  // Z — 1.90 (6A): the rallies with the KPP are the tick of „Praca i płace” (work_wages_kpp).
+  for (const id of ['land_peasants', 'equal_rights', 'work_wages_kpp']) {
     assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
     assert.equal(PolishParty.issueCampaignStatus(Q, id).available, false, id);
   }
@@ -75,7 +76,7 @@ test('Kampanie 1.33: the joint campaign on land, the campaign of the nationaliti
   const K = game();
   adopt(K, 'radicalism');
   const [kpp, centre] = [K.S.actors.relations.kpp, K.S.actors.pps.factions.centrum.dissent];
-  PolishParty.issueCampaign(K, 'kpp_rallies');
+  PolishParty.issueCampaign(K, 'work_wages_kpp');
   assert.equal(K.S.actors.relations.kpp, kpp + 3);
   assert.equal(K.S.actors.pps.factions.centrum.dissent, centre + 3);
   assert.ok(K.S.politics.right.mobilisation > 0, 'the right is stirred');

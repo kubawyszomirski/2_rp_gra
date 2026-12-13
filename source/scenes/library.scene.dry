@@ -609,7 +609,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
 [? if sejm_has_chzjn : {!<tr><td><div class="box" style='background-color:#3F7BC1'> </div></td><td>!} ChZJN (ZLN + PSChD) {!</td><td>!} [+ chzjn_sejm_seats_display +] {!</td></tr>!} ?]
 {!<tr><td><div class="box" style='background-color:#7C5AA6'> </div></td><td>!} [? if opening_sejm_active : Minority deputies ?][? if not opening_sejm_active : Blok Mniejszości Narodowych ?] {!</td><td>!} [+ minorities_bloc_sejm_seats_display +] {!</td></tr>!}
 {!<tr><td><div class="box" style='background-color:#A0A0A0'> </div></td><td>!} Inne {!</td><td>!} [+ other_sejm_seats_display +] {!</td></tr>!}
-[? if pl_bbwr : {!<tr><td><div class="box" style='background-color:#7A6A9E'> </div></td><td>!} [+ pl_camp_name +] {!</td><td>!} [+ bbwr_sejm_seats_display +] {!</td></tr>!} ?]
+[? if pl_bbwr : {!<tr><td><div class="box" style='background-color:#4A5560'> </div></td><td>!} [+ pl_camp_name +] {!</td><td>!} [+ bbwr_sejm_seats_display +] {!</td></tr>!} ?]
 {!</table>!}
 
 = Election history

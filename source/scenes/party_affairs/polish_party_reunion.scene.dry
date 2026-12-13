@@ -1,0 +1,42 @@
+title: Reunion
+subtitle: The party founded by our splitters wants to return to PPS.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.reunionAvailable(Q) !}
+on-arrival: {!
+// Card party.reunion (Z — 1.90, the user's note of 13 XII 2026: „po 3 latach od rozłamu oryginalnego, jeżeli mamy dobre stosunki z tymi
+// rozłamowcami, to możemy się ponownie zjednoczyć”). In the hand three years after the first split of a faction, while our relations with its
+// party are 60 or more (PolishParty.reunionCandidate). The decision does not use the month's action.
+PolishParty.reunionView(Q);
+!}
+
+= Reunion
+
+[+ pl_reu_party +] has been on its own since [+ pl_reu_when +], and our relations with it are good now. Its leaders propose to return to PPS.
+
+- @unite
+- @apart
+
+@unite
+title: Unite again
+subtitle: Cost: 0 resources. [+ pl_reu_back +] The discontent of [+ pl_reu_rival +] grows.
+on-arrival: {!
+PolishParty.reunionChoose(Q, 'unite');
+!}
+go-to: result
+
+@apart
+title: Stay apart
+subtitle: Cost: 0 resources. The discontent of [+ pl_reu_rival +] falls a little. The offer may come back in a year.
+on-arrival: {!
+PolishParty.reunionChoose(Q, 'apart');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Reunion
+
+[+ pl_party_result +]

@@ -187,11 +187,12 @@ test('Milicja i komuniści 1.34: 200 members, the KPP closer, the Centre outrage
   assert.equal(S.cooldowns['militia.militarize'], Q.time + 1, 'the next training in a month');
 });
 
-test('Robotnik i chłop razem 1.34: a campaign to the workers and the peasants at once, only with the pair', () => {
+// Z — 1.90 (decision 6A of 13 XII 2026, „Robotnik i chłop razem też możemy usunąć”): the campaign left the card; it stays defined for the
+// records of older games.
+test('Robotnik i chłop razem 1.34, since 1.90 retired: not offered, also with the pair', () => {
   const Q = game();
-  assert.equal(PolishParty.issueUnlocked(Q, 'worker_peasant_together'), false);
-  assert.equal(PolishParty.issueCampaignStatus(Q, 'worker_peasant_together').reason, 'Only with the characteristics Worker-peasant alliance and Radicalism.'.replace('Worker-peasant alliance', 'The worker-peasant alliance'));
   adopt(Q, 'worker_peasant', 'radicalism');
-  const text = PolishParty.issueCampaign(Q, 'worker_peasant_together');
-  assert.match(JSON.stringify(Q.pl_party_result || text), /The campaign “Worker and peasant together”: PPS gains among/);
+  assert.equal(PolishParty.issueUnlocked(Q, 'worker_peasant_together'), false);
+  assert.equal(PolishParty.issueCampaignStatus(Q, 'worker_peasant_together').reason, 'This campaign is no longer offered.');
+  assert.throws(() => PolishParty.issueCampaign(Q, 'worker_peasant_together'), /no longer offered/);
 });

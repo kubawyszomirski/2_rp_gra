@@ -150,6 +150,24 @@
     "[? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class=\"pl-bar\" data-k=\"bbwr\"></i>!}[+ bbwr_votes +]% ?]": "[? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class=\"pl-bar\" data-k=\"bbwr\"></i>!}[+ bbwr_votes +]% ?]",
     "[? if pl_bbwr : {!<tr><th>!} [+ pl_camp_name +] {!</th><td>!} [+ workers_bbwr_display +] {!</td><td>!} [+ new_middle_bbwr_display +] {!</td><td>!} [+ old_middle_bbwr_display +] {!</td><td>!} [+ rural_bbwr_display +] {!</td><td>!} [+ bourgeois_landowners_bbwr_display +] {!</td><td>!} [+ unemployed_bbwr_display +] {!</td><td>!} [+ national_minorities_bbwr_display +] {!</td></tr>!} ?]": "[? if pl_bbwr : {!<tr><th>!} [+ pl_camp_name +] {!</th><td>!} [+ workers_bbwr_display +] {!</td><td>!} [+ new_middle_bbwr_display +] {!</td><td>!} [+ old_middle_bbwr_display +] {!</td><td>!} [+ rural_bbwr_display +] {!</td><td>!} [+ bourgeois_landowners_bbwr_display +] {!</td><td>!} [+ unemployed_bbwr_display +] {!</td><td>!} [+ national_minorities_bbwr_display +] {!</td></tr>!} ?]",
     "[? if pl_dfr_seats : **PPS – dawna Frakcja Rewolucyjna:** [+ pl_dfr_seats +] ?]": "[? if pl_dfr_seats : **PPS – dawna Frakcja Rewolucyjna:** [+ pl_dfr_seats +] ?]",
-    "[? if pl_church_relation_shown : **The Catholic Church:** {!<i class=\"pl-rel\" data-q=\"pl_church_relation\"></i>!}[+ pl_church_relation : relationships +] ?]": "[? if pl_church_relation_shown : **Kościół katolicki:** {!<i class=\"pl-rel\" data-q=\"pl_church_relation\"></i>!}[+ pl_church_relation : relationships +] ?]"
+    "[? if pl_church_relation_shown : **The Catholic Church:** {!<i class=\"pl-rel\" data-q=\"pl_church_relation\"></i>!}[+ pl_church_relation : relationships +] ?]": "[? if pl_church_relation_shown : **Kościół katolicki:** {!<i class=\"pl-rel\" data-q=\"pl_church_relation\"></i>!}[+ pl_church_relation : relationships +] ?]",
+    "= [? if pl_club_1 : Clubs in the Sejm ?]": "= [? if pl_club_1 : Kluby w Sejmie ?]",
+    "[? if pl_club_1 : **[+ pl_club_1_name +]:** [+ pl_club_1_seats +] ?]": "[? if pl_club_1 : **[+ pl_club_1_name +]:** [+ pl_club_1_seats +] ?]",
+    "[? if pl_club_2 : **[+ pl_club_2_name +]:** [+ pl_club_2_seats +] ?]": "[? if pl_club_2 : **[+ pl_club_2_name +]:** [+ pl_club_2_seats +] ?]",
+    "[? if pl_club_3 : **[+ pl_club_3_name +]:** [+ pl_club_3_seats +] ?]": "[? if pl_club_3 : **[+ pl_club_3_name +]:** [+ pl_club_3_seats +] ?]",
+    "[? if pl_club_4 : **[+ pl_club_4_name +]:** [+ pl_club_4_seats +] ?]": "[? if pl_club_4 : **[+ pl_club_4_name +]:** [+ pl_club_4_seats +] ?]",
+    "[? if pl_club_5 : **[+ pl_club_5_name +]:** [+ pl_club_5_seats +] ?]": "[? if pl_club_5 : **[+ pl_club_5_name +]:** [+ pl_club_5_seats +] ?]",
+    "[? if pl_club_6 : **[+ pl_club_6_name +]:** [+ pl_club_6_seats +] ?]": "[? if pl_club_6 : **[+ pl_club_6_name +]:** [+ pl_club_6_seats +] ?]",
+    "[? if pl_club_7 : **[+ pl_club_7_name +]:** [+ pl_club_7_seats +] ?]": "[? if pl_club_7 : **[+ pl_club_7_name +]:** [+ pl_club_7_seats +] ?]",
+    "[? if pl_club_8 : **[+ pl_club_8_name +]:** [+ pl_club_8_seats +] ?]": "[? if pl_club_8 : **[+ pl_club_8_name +]:** [+ pl_club_8_seats +] ?]",
+    "[? if pl_club_9 : **[+ pl_club_9_name +]:** [+ pl_club_9_seats +] ?]": "[? if pl_club_9 : **[+ pl_club_9_name +]:** [+ pl_club_9_seats +] ?]",
+    "[? if pl_club_10 : **[+ pl_club_10_name +]:** [+ pl_club_10_seats +] ?]": "[? if pl_club_10 : **[+ pl_club_10_name +]:** [+ pl_club_10_seats +] ?]",
+    "[? if pl_club_11 : **[+ pl_club_11_name +]:** [+ pl_club_11_seats +] ?]": "[? if pl_club_11 : **[+ pl_club_11_name +]:** [+ pl_club_11_seats +] ?]",
+    "[? if pl_club_12 : **[+ pl_club_12_name +]:** [+ pl_club_12_seats +] ?]": "[? if pl_club_12 : **[+ pl_club_12_name +]:** [+ pl_club_12_seats +] ?]",
+    "[? if pl_club_13 : **[+ pl_club_13_name +]:** [+ pl_club_13_seats +] ?]": "[? if pl_club_13 : **[+ pl_club_13_name +]:** [+ pl_club_13_seats +] ?]",
+    "[? if pl_club_14 : **[+ pl_club_14_name +]:** [+ pl_club_14_seats +] ?]": "[? if pl_club_14 : **[+ pl_club_14_name +]:** [+ pl_club_14_seats +] ?]",
+    "[? if pl_club_15 : **[+ pl_club_15_name +]:** [+ pl_club_15_seats +] ?]": "[? if pl_club_15 : **[+ pl_club_15_name +]:** [+ pl_club_15_seats +] ?]",
+    "[? if pl_club_16 : **[+ pl_club_16_name +]:** [+ pl_club_16_seats +] ?]": "[? if pl_club_16 : **[+ pl_club_16_name +]:** [+ pl_club_16_seats +] ?]",
+    "[? if pl_club_1 : **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs. ?]": "[? if pl_club_1 : **Wymagana większość:** [+ sejm_majority_required +] z [+ sejm_total_seats +] posłów. ?]"
   }
 }

@@ -1784,7 +1784,8 @@
   // with its allies).
   const BBWR_SOURCES = Object.freeze({npr: 0.35, psl_piast: 0.25, pschd: 0.20, psl_wyzwolenie: 0.15, minorities_bloc: 0.12, zln: 0.08, other: 0.6});
   const BBWR_PPS = Object.freeze({member: 0.15, external_support: 0.10, opposition: 0.05});
-  const BBWR_COLOR = '#7A6A9E';
+  // Z — 1.90 (decision 11B of 13 XII 2026): dark steel grey, apart from the violet of the national minorities (#7C5AA6).
+  const BBWR_COLOR = '#4A5560';
   const bbwrFounded = Q => !!(Q && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0);
   // Z — 1.56: the name of the party of the camp in the texts — ZNR when it was founded on the path C, BBWR otherwise.
   const campName = S => (S && S.chapter_two && S.chapter_two.camp_name === 'znr' ? 'ZNR' : 'BBWR');
@@ -1968,16 +1969,16 @@
       L('PPS stands on a joint list with the Union for the Repair of the Republic; the seats are shared in proportion to the votes, and each keeps its own club.',
         'PPS idzie do wyborów na wspólnej liście ze Związkiem Naprawy Rzeczypospolitej; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
       id === 'centrolew_left' ?
-      L('PPS stands on the joint list of the democratic left with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
+      L('PPS stands on the joint list “The Left in Defence of the Republic” with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
         '. ' + andList(list.left_out.map(m => government.ACTOR_PROFILES[m].name), ' and ') + ' take it badly, and our relations with them worsen.',
-        'PPS idzie do wyborów na wspólnej liście lewicy demokratycznej razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
+        'PPS idzie do wyborów na wspólnej liście „Lewica w obronie Republiki” razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
         '. ' + capitalFirst(andList(list.left_out.map(m => PARTY_NOM[m] || m), ' i ')) + (list.left_out.length > 1 ? ' przyjmują' : ' przyjmuje') +
         ' to źle, a nasze stosunki z ' + (list.left_out.length > 1 ? 'nimi' : list.left_out[0] === 'pschd' ? 'nią' : 'nim') + ' się pogarszają.') :
       id === 'centrolew_list' ?
       // Z — 1.60 (audit of chapter II): „i” before the last partner.
-      L('PPS stands on the joint list of the Centrolew with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
+      L('PPS stands on the joint list ' + (list.name === 'Centrolew' ? 'of the Centrolew' : '“' + list.name + '”') + ' with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
         '; the seats are shared in proportion to the votes, and each party keeps its own club.',
-        'PPS idzie do wyborów na wspólnej liście Centrolewu razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
+        'PPS idzie do wyborów na wspólnej liście ' + (list.name_pl === 'Centrolew' ? 'Centrolewu' : '„' + list.name_pl + '”') + ' razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
         '; mandaty dzielą się według głosów, a każda partia zachowuje własny klub.') : id === 'camp_joint' ?
       L('PPS stands on a joint list with the camp of Piłsudski; the seats are shared in proportion to the votes, and each keeps its own club.',
         'PPS idzie do wyborów na wspólnej liście z obozem Piłsudskiego; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
@@ -2270,8 +2271,10 @@
   // Z — 1.77 (the user's note and decision 3A of 11 XII 2026): NPR does not decide the agreement. The agreement of the left is PPS and PSL
   // Wyzwolenie, as the commission of 14 XI 1928 (without NPR); the broad one adds PSL Piast, and NPR and the Christian Democrats join it
   // without a condition, as in the Centrolew of 14 IX 1929. Only the two PSL need a relation of 55 (`required`).
+  // Z — 1.90 (decision 11B of 13 XII 2026): NPR joins the agreement of the left too, without a condition; the agreement of the left is called
+  // „Lewica w obronie Republiki”, and only the broad one is the Centrolew (a label of the game: PL-CARDS-1.90).
   const CENTROLEW = Object.freeze({
-    left: {partners: ['psl_wyzwolenie'], required: ['psl_wyzwolenie'], factions: {lewica: -2, pilsudczycy: 5}},
+    left: {partners: ['psl_wyzwolenie', 'npr'], required: ['psl_wyzwolenie'], factions: {lewica: -2, pilsudczycy: 5}},
     broad: {partners: ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd'], required: ['psl_wyzwolenie', 'psl_piast'], factions: {lewica: 2, centrum: -2, pilsudczycy: 5}},
   });
   // Z — 1.87 (the user's note and decision 3B of 13 XII 2026): the agreement is an event on the screen, not a card of the party deck, and it
@@ -2341,9 +2344,9 @@
     react(Q, {relation: -4, relations: relations, factions: spec.factions}, cause);
     S.chapter_two.centrolew = {kind: kind, partners: spec.partners.slice(), t: Q.time};
     Q.pl_c2_cl_result = (withdrawn ? L('PPS withdraws its support from the cabinet and goes into opposition. ', 'PPS wycofuje poparcie dla rządu i przechodzi do opozycji. ') : '') + (kind === 'left' ?
-      L('PPS and PSL Wyzwolenie form a commission for the defence of the Republic and democracy.', 'PPS i PSL „Wyzwolenie” tworzą komisję porozumiewawczą w obronie Republiki i demokracji.') :
-      L('PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats agree to defend the Republic and democracy together.',
-        'PPS, PSL „Wyzwolenie”, PSL „Piast”, NPR i chadecja porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.'));
+      L('PPS, PSL Wyzwolenie and NPR form the agreement “The Left in Defence of the Republic”.', 'PPS, PSL „Wyzwolenie” i NPR tworzą porozumienie „Lewica w obronie Republiki”.') :
+      L('PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats form the Centrolew to defend the Republic and democracy together.',
+        'PPS, PSL „Wyzwolenie”, PSL „Piast”, NPR i chadecja tworzą Centrolew, porozumienie we wspólnej obronie Republiki i demokracji.'));
     party.writeMirrors(Q);
     return S.chapter_two.centrolew;
   }
@@ -2634,7 +2637,7 @@
     const leftOut = all.filter(p => AGREEMENT_CENTRE.indexOf(p) >= 0), relations = {bbwr: -3};
     for (const p of partners) relations[p] = 3;
     for (const p of leftOut) relations[p] = LEFT_OUT_RELATION;
-    return {members: ['pps'].concat(partners), left_out: leftOut, name: 'The democratic left', name_pl: 'lewicy demokratycznej',
+    return {members: ['pps'].concat(partners), left_out: leftOut, name: 'The Left in Defence of the Republic', name_pl: 'Lewica w obronie Republiki',
       effects: {relation: -2, relations: relations, factions: {pilsudczycy: 2}}};
   }
   // The list card after the dissolution with the agreement: the lists of chapter I give way to those of the agreement, named by their parties.
@@ -2645,6 +2648,8 @@
     if (!c || !w.election_id) return;
     const names = ids => andList(ids.map(p => L(government.ACTOR_PROFILES[p].name, PARTY_NOM[p] || p)), L(' and ', ' i '));
     Q.pl_list_centrolew_members = names(['pps'].concat(centrolewListPartners(Q, w.election_id)));
+    // Z — 1.90 (decision 11B): the list of the agreement of the left bears its name.
+    Q.pl_list_centrolew_label = c.kind === 'left' ? L('“The Left in Defence of the Republic”', '„Lewica w obronie Republiki”') : L('the Centrolew', 'Centrolewu');
     const gone = (c.partners || []).filter(p => (c.list_partners || c.partners).indexOf(p) < 0);
     Q.pl_list_centrolew_gone = gone.length ? ' ' + L(names(gone) + ' left the agreement after the congress.',
       capitalFirst(names(gone)) + (gone.length > 1 ? ' odeszły' : gone[0] === 'pschd' ? ' odeszła' : ' odeszło') + ' z porozumienia po kongresie.') : '';
@@ -2658,7 +2663,10 @@
   function centrolewList(Q, electionId) {
     const partners = centrolewListPartners(Q, electionId), relations = {bbwr: -3};
     for (const p of partners) relations[p] = 3;
-    return {members: ['pps'].concat(partners), name: 'Centrolew', name_pl: 'Centrolew', effects: {relation: -2, relations: relations, factions: {pilsudczycy: 2}}};
+    // Z — 1.90 (decision 11B): the list of the agreement of the left bears its name; only the broad agreement goes as the Centrolew.
+    const left = Q.S.chapter_two.centrolew && Q.S.chapter_two.centrolew.kind === 'left';
+    return {members: ['pps'].concat(partners), name: left ? 'The Left in Defence of the Republic' : 'Centrolew', name_pl: left ? 'Lewica w obronie Republiki' : 'Centrolew',
+      effects: {relation: -2, relations: relations, factions: {pilsudczycy: 2}}};
   }
 
   // ---- The dissolution of the Sejm (G7A): after the peak of the conflict — by default at the end of August 1930 (PL-ELECTION-1930: the
@@ -2805,7 +2813,7 @@
     armed_won: {relation: -15, factions: {pilsudczycy: 10, centrum: 4, lewica: -6}},
     armed_lost: {relation: -15, factions: {pilsudczycy: 8, centrum: 8, lewica: -2}},
   });
-  const ARMED_MILITIA = 400, ARMED_PARTNERS = 2, ARMED_SETBACK = 10;
+  const ARMED_SETBACK = 10;
   function brestDue(Q) {
     const S = Q.S;
     return sanacjaRule(Q) && S.chapter.status === 'active' && !!S.politics.due && S.politics.due.polish_event_brest === 'arrests' && !stageEvents(S).brest;
@@ -2818,25 +2826,37 @@
     const S = Q.S;
     return round(clip(unionMean(S, 'readiness') / 200 + unionMean(S, 'reach') / 200 - (sanacjaStrength(Q) - 50) / 100, 0.1, 0.6), 4);
   }
+  // Z — 1.90 (the user's note of 13 XII 2026: „opcja oporu zbrojnego powinna być dostępna zawsze, ale tylko bardziej skuteczna w zależności od
+  // siły Milicji/AS oraz partnerów”): the armed resistance has no threshold. Its chance grows with the members of the Milicja (up to +0.10 at
+  // 1000), its training (up to +0.056), the Akcja Socjalistyczna (+0.03), each partner of the agreement (+0.025) and an army that hesitates
+  // (+0.10); from 0.02 to 0.40. A banned Milicja counts only by its partners. Game values (P); 1.54–1.89 needed 400 members and two partners.
+  const ARMED = Object.freeze({base: 0.02, members: 0.10, members_full: 1000, training: 0.08, as: 0.03, partner: 0.025, army: 0.10, min: 0.02, max: 0.40});
+  function armedPartners(S) {
+    const c = S.chapter_two && S.chapter_two.centrolew;
+    return c ? (c.list_partners || c.partners).length : 0;
+  }
   function armedChance(Q) {
-    const S = Q.S, army = forceOf(S, ARMY);
-    return round(clip(0.1 + (S.militia.strength - ARMED_MILITIA) / 2000 + (army && army.loyalty_pils < 0.5 ? 0.1 : 0), 0.05, 0.3), 4);
+    const S = Q.S, army = forceOf(S, ARMY), m = S.militia, active = !!m && !m.banned;
+    const members = active ? ARMED.members * Math.min(1, m.strength / ARMED.members_full) : 0;
+    const training = active ? ARMED.training * (m.militancy || 0) : 0;
+    const as = active && m.stage === 2 ? ARMED.as : 0;
+    return round(clip(ARMED.base + members + training + as + ARMED.partner * armedPartners(S) + (army && army.loyalty_pils < 0.5 ? ARMED.army : 0),
+      ARMED.min, ARMED.max), 4);
+  }
+  // The chance in words for the option: slim, small, fair or real.
+  function armedChanceWords(Q) {
+    const p = armedChance(Q);
+    return p < 0.08 ? L('slim', 'nikłe') : p < 0.16 ? L('small', 'małe') : p < 0.25 ? L('fair', 'umiarkowane') : L('real', 'spore');
   }
   function brestStatus(Q, choice) {
-    const S = Q.S;
     if (!brestDue(Q) || ['protest', 'strike', 'armed'].indexOf(choice) < 0) return no('');
-    if (choice === 'armed') {
-      if (!S.militia || S.militia.banned || S.militia.strength < ARMED_MILITIA) return no(L('Our Milicja is too weak.', 'Nasza Milicja jest za słaba.'));
-      const c = S.chapter_two.centrolew;
-      if (!c || (c.list_partners || c.partners).length < ARMED_PARTNERS) return no(L('We have no partners for an armed resistance.', 'Nie mamy partnerów do oporu zbrojnego.'));
-    }
     return OK;
   }
   function brestView(Q) {
     const arrests = stageEvents(Q.S).arrests;
     Q.pl_c2_br_light = arrests && arrests.heavy === false ? 1 : 0;
-    const S = Q.S;
-    Q.pl_c2_br_armed_why = brestStatus(Q, 'armed').reason;
+    Q.pl_c2_br_armed_why = '';
+    Q.pl_c2_br_armed_chance = armedChanceWords(Q);
   }
   function brestChoose(Q, choice) {
     const status = brestStatus(Q, choice);
@@ -2870,8 +2890,8 @@
         party.liftPressRestriction(Q, 'brest:t' + arrests.t);
         S.chapter_two.setback = ARMED_SETBACK;
         S.politics.violence = clip(S.politics.violence + 10, 0, 100);
-        text = L('The Milicja and the partners of the Centrolew stand up in several cities, and the army hesitates to fire. The camp gives way: the prisoners are released, but blood has been shed.',
-          'Milicja i partnerzy Centrolewu wychodzą do walki w kilku miastach, a wojsko waha się strzelać. Obóz ustępuje: więźniowie wychodzą na wolność, ale polała się krew.');
+        text = L('The Milicja and our partners stand up in several cities, and the army hesitates to fire. The camp gives way: the prisoners are released, but blood has been shed.',
+          'Milicja i nasi partnerzy wychodzą do walki w kilku miastach, a wojsko waha się strzelać. Obóz ustępuje: więźniowie wychodzą na wolność, ale polała się krew.');
       } else {
         S.militia.strength = Math.round(S.militia.strength * 0.3);
         party.addPressRestriction(Q, {id: 'suspension:t' + Q.time, event_id: cause, reach_penalty: 20, expires_at: Q.time + 4});
@@ -4610,9 +4630,12 @@
     const effects = {factions: A.factions, splits: [], relations: [], institutions: null, production: null, rail_fund_used: 0,
       militia_lost: 0, forces: []};
     // Splits without E3 (M16): 40% of a faction whose dissent after F4 reached 60, without advisers.
+    // Z — 1.90: through the same split as the card of the faction, at most twice, the first founding the party of the faction.
     for (const faction of (A.factions && A.factions.split) || []) {
-      const manifest = party.applyDeparture(Q, faction, 0.40, 20, 'coup_split', C.attempt_id);
-      effects.splits.push({faction: faction, manifest_id: manifest.id, removed_share: manifest.removed_share, mps: manifest.mps});
+      const manifest = party.factionSplit(Q, faction, 'coup_split', C.attempt_id, null);
+      if (!manifest) continue;
+      effects.splits.push({faction: faction, manifest_id: manifest.id, removed_share: manifest.removed_share, mps: manifest.mps,
+        party: party.splinterPartyName(faction), second: manifest.splinter_split >= 2});
     }
     // Relations: with Piłsudski +4 for support and +4 more for an executed share; defence −4 and −4; the parties of the
     // attacked cabinet the opposite; neutrality none. Z — 1.50 (the user's addition to Q5A of 29 XI 2026): standing by Piłsudski in the
@@ -4852,8 +4875,12 @@
     if (d > 0) out.push(L('democracy grows stronger (' + sign(d) + ')', 'demokracja się wzmacnia (' + sign(d) + ')'));
     if (v > 0) out.push(L('there is more violence in the country (+' + v + ')', 'w kraju jest więcej przemocy (+' + v + ')'));
     if (pr < 0) out.push(L('production falls (−' + fmt(Math.abs(pr)) + '%)', 'produkcja spada (−' + fmt(Math.abs(pr)) + '%)'));
+    // Z — 1.90: the first split founds the party of the faction, the second joins it.
     const faction = x => L(FACTION_SHORT_EN[x.faction] || x.faction, FACTION_SHORT_PL[x.faction] || x.faction);
-    if (e.splits.length) out.push(L('the party splits: ', 'od partii odłamują się: ') + e.splits.map(faction).join(', '));
+    const founds = x => x.faction === 'pilsudczycy' ? L(' found ', ' zakładają partię ') : L(' founds ', ' zakłada partię ');
+    const split = x => !x.party ? faction(x) : x.second ? L('more of ' + faction(x) + ' join ' + x.party, 'kolejni z frakcji ' + faction(x) + ' przechodzą do tej partii: ' + x.party) :
+      faction(x) + founds(x) + x.party;
+    if (e.splits.length) out.push(L('the party splits: ', 'rozłam w partii: ') + e.splits.map(split).join('; '));
     const rel = r => government.describeParty(r.actor) + ' (' + sign(r.delta) + ')';
     const worse = e.relations.filter(r => r.delta < 0), better = e.relations.filter(r => r.delta > 0);
     if (worse.length) out.push(L('relations worsen: ', 'stosunki się pogarszają: ') + worse.map(rel).join(', '));

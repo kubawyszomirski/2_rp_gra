@@ -255,7 +255,8 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     assert.deepEqual([P.constitutionDebateOpen(Q.S), P.constitutionDebateDue(Q)], [true, false], 'once');
     assert.deepEqual(ids(engine), [...P.MOTION_IDS.map(id => 'polish_event_constitution_debate.m_' + id), 'polish_event_constitution_debate.declare']);
     const arbitration = choice(engine, 'polish_event_constitution_debate.m_presidential_arbitration');
-    assert.deepEqual([arbitration.canChoose, plain(arbitration.subtitle)], [false, 'Tylko przy linii „Silniejsza prezydentura” (karta „Jakiej władzy chcemy”).']);
+    // Z — 1.90 (decision 4A of 13 XII 2026): the arbitration is always open; announcing it adopts the line „Silniejsza prezydentura”.
+    assert.deepEqual([arbitration.canChoose, plain(arbitration.subtitle)], [true, 'Po dwóch nieudanych próbach utworzenia rządu w ciągu trzech miesięcy Prezydent mógłby rozwiązać Sejm, na co Lewica PPS by protestowała. Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.']);
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_referendum').title), '□ Referendum ludowe');
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_church_separation').subtitle),
       'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z Kościołem (−6) i chadecją (−3) się pogarszają, stosunki z PSL „Piast” się pogarszają (−3), sprzeciw Lewicy PPS spada (−2).');

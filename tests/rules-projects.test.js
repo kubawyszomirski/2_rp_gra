@@ -809,7 +809,7 @@ test('Trzy reformy: only the constructive vote in force; no arbitration and no c
   // Z — 0.82: a change of the constitution is a motion of the debate; a change in force cannot be supported again.
   proj.openConstitutionDebate(Q);
   assert.match(proj.motionStatus(Q, 'constructive_vonc').reason, /already in force/);
-  assert.match(proj.motionStatus(Q, 'presidential_arbitration').reason, /stronger presidency/);
+  assert.equal(proj.motionStatus(Q, 'presidential_arbitration').available, true, 'Z — 1.90 (4A): always open');
 });
 
 test('Sprawiedliwość (stage-4 part, Z — 1.00): the card has the amnesty, the jury courts and the legal advice; the democratic guarantees stay a motion of the debate', () => {
@@ -830,7 +830,8 @@ test('Debata 0.82 (Z — 1.44): the postulates of PPS without an order; the line
   proj.openConstitutionDebate(Q);
   assert.deepEqual(proj.MOTION_IDS, ['democratic_guarantees', 'church_separation', 'constructive_vonc', 'referendum', 'presidential_arbitration',
     'labour_chamber', 'unicameral']);
-  assert.match(proj.motionStatus(Q, 'presidential_arbitration').reason, /A stronger presidency/);
+  // Z — 1.90 (4A): the arbitration is open under every line; announcing it adopts „A stronger presidency”.
+  assert.equal(proj.motionStatus(Q, 'presidential_arbitration').available, true);
   Q.S.actors.pps.strategy = { form_of_power: 'strong_presidency' };
   assert.equal(proj.motionStatus(Q, 'presidential_arbitration').available, true);
   assert.match(proj.motionStatus(Q, 'labour_chamber').reason, /Parliamentarism” or “Workers’ councils/);

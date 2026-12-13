@@ -964,13 +964,23 @@
 
   // A drawn card: uniform among the legal cards sorted by ID, with a recorded roll (4.4, 4.6), so
   // the result does not depend on the order of scenes in the build.
+  // Z — 1.90 (decision 3A of 13 XII 2026, the user's note „może się też ona pojawiać odrobinę częściej”): a card may weigh more in a draw. The
+  // card „Organizacje PPS”, which since 1.90 also holds the Milicja, weighs 2: it comes as often as the two cards did together. With every
+  // weight 1 the draw is the same as before.
+  const CARD_DRAW_WEIGHTS = Object.freeze({polish_party_organizations: 2});
   function pickCard(Q, legalCards, deckId) {
     if (!legalCards.length) return null;
     const S = Q.S;
     const sorted = legalCards.slice().sort(byId);
     S.turn.draw_serial += 1;
     const r = roll(S, 'draw:' + deckId + ':t' + Q.time + ':' + S.turn.draw_serial);
-    return sorted[Math.min(sorted.length - 1, Math.floor(r * sorted.length))];
+    const weights = sorted.map(card => CARD_DRAW_WEIGHTS[card.id] || 1);
+    let left = r * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < sorted.length; i++) {
+      left -= weights[i];
+      if (left < 0) return sorted[i];
+    }
+    return sorted[sorted.length - 1];
   }
 
   // Projects stay outside the hand places (4.4); since 0.74 the required answers and the prepared reforms are urgent cards.
@@ -1443,7 +1453,7 @@
     cardDeadline: cardDeadline,
     discardStatus: discardStatus,
     discardCard: discardCard,
-    pickCard: pickCard,
+    pickCard: pickCard, CARD_DRAW_WEIGHTS: CARD_DRAW_WEIGHTS,
     agendaItems: agendaItems,
     nextEvent: nextEvent,
     markEventEntered: markEventEntered,

@@ -249,11 +249,18 @@ try {
                 return (base < 0 ? Q.parties.length : base) * 2 + (splinter[id] ? 1 : 0);
             };
             return order.filter(function(id) { return seats[id] > 0; }).sort(function(a, b) { return rank(a) - rank(b); }).map(function(id) {
-                var name = id === 'pps_dfr' ? PolishRules.L('PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna') :
-                    splinter[id] ? PolishRules.L('The splinter of PPS', 'Rozłamowcy z PPS') : Q.parliament_names[id] || id;
+                // Z — 1.90: a club of the splitters carries the name of their party (PolishParty.splinterClubName).
+                var name = splinter[id] ? PolishParty.splinterClubName(S, id) : Q.parliament_names[id] || id;
                 return {id: id, name: name, seats: seats[id], share: 100 * seats[id] / parliament.total_seats};
             });
         })() : Q.sejm_display_rows;
+        // Z — 1.90 (decision 7B of 13 XII 2026): the list of the clubs with their seats in the State tab (status.sejm_clubs).
+        for (var slot = 1; slot <= 16; slot++) {
+            var club = S && S.parliament && S.parliament.clubs && S.parliament.clubs.length ? Q.sejm_club_rows[slot - 1] : null;
+            Q['pl_club_' + slot] = club ? 1 : 0;
+            Q['pl_club_' + slot + '_name'] = club ? (club.id === 'other' ? PolishRules.L('Others', 'Inni') : club.name) : '';
+            Q['pl_club_' + slot + '_seats'] = club ? club.seats + PolishRules.L(club.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(club.seats, 'poseł', 'posłów', 'posłów')) : '';
+        }
         Q.sejm_history = Q.sejm_results.map(function(record) {
             return {id: record.id, date: record.date.slice(0, 7), total: record.total_seats,
                 kind: record.kind, rows: displayRows(record)};

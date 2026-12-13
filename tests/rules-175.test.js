@@ -19,6 +19,7 @@ const pl = fn => {
 };
 
 // Grabski tolerated by PPS from January 1924, at the review after three months; with `decides` a Sejm in which he has no majority without PPS.
+// Z — 1.90 (decision 2A of 13 XII 2026): no review after three months; the card at the end of the term, after six.
 function grabskiReview(decides) {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
   if (decides) {
@@ -32,8 +33,8 @@ function grabskiReview(decides) {
   PolishGovernment.setDraft(Q, 'candidate_id', 'grabski');
   PolishGovernment.setDraft(Q, 'pps_mode', 'external_support');
   PolishGovernment.submitFormation(Q);
-  Q.time += 3; Q.month += 3;
-  PolishGovernment.settleAgreements(Q);
+  for (let i = 0; i < 6; i++) { Q.time += 1; Q.month += 1; PolishGovernment.settleAgreements(Q); }
+  assert.equal(PolishGovernment.responseCase(Q).kind, 'renewal');
   engine.goToScene('polish_government_response');
   return engine;
 }

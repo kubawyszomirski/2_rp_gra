@@ -46,6 +46,10 @@
   // Z — 1.29: the genitive for „część …” in Polish (P1 of the wording review).
   const FACTION_GEN_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewicy PPS', pilsudczycy: 'piłsudczyków'});
   const FACTION_AMONG_PL = Object.freeze({centrum: 'W Centrum PPS', lewica: 'W Lewicy PPS', pilsudczycy: 'Wśród piłsudczyków'});
+  // Z — 1.90: the people of a faction („działacze Lewicy PPS”, „piłsudczycy”) for the sentences of the splits and the return.
+  const FACTION_PEOPLE_PL = Object.freeze({centrum: 'działacze Centrum PPS', lewica: 'działacze Lewicy PPS', pilsudczycy: 'piłsudczycy'});
+  const FACTION_PEOPLE_PL_CAP = Object.freeze({centrum: 'Działacze Centrum PPS', lewica: 'Działacze Lewicy PPS', pilsudczycy: 'Piłsudczycy'});
+  const FACTION_NAMES_PL_NOM = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'piłsudczycy'});
   // Z — 1.60: a Sejm dissolved before an early election of chapter II (PolishSecurity) has no clubs to join.
   const sejmDissolved = S => !!(S.chapter_two && S.chapter_two.dissolution);
   const BRANCHES = Object.freeze(['industry', 'rail', 'farm_labour']);
@@ -164,7 +168,8 @@
   // Q.dissent = min(0.95, Σ strength×dissent / 10000); cohesion = 100 × (1 − Q.dissent) (10.1).
   function partyDissent(S) {
     const f = factionsOf(S);
-    return Math.min(0.95, FACTIONS.reduce((n, id) => n + f[id].strength * f[id].dissent, 0) / 10000);
+    // Z — 1.90: the discontent of a faction after its second split no longer counts (splinterRecord, spent).
+    return Math.min(0.95, FACTIONS.reduce((n, id) => n + (f[id].spent ? 0 : f[id].strength * f[id].dissent), 0) / 10000);
   }
 
   function cohesion(S) {
@@ -369,6 +374,7 @@
     }
     cooperativeOf(S);
     settleSupport(Q, t);
+    settleSplinters(Q, t);
     // Since stage 6 the unions' own funds are settled by PolishUnions.beginMonth, before a strike draws on them
     // (14.1–14.2).
     orgs.last_ledger = {t: t, cash: round(orgs.cash, 4), member_index: round(apparatus.member_index, 4), member_target: round(target, 4),
@@ -510,10 +516,11 @@
     const tur = S.party_orgs.tur;
     return S.party_orgs.press.reach < distributionCap(S) || (tur.level < 1 && !tur.active_build) || !cooperativeWorks(S);
   }
+  // Z — 1.90 (decision 3A of 13 XII 2026): the Milicja is on this card too; the card stays while the Milicja can still grow or change.
   function organizationsAvailable(Q) {
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
     if (rules.cooldownRemaining(Q, ORGANIZATIONS_CARD) > 0) return false;
-    return organizationsOpen(Q.S);
+    return organizationsOpen(Q.S) || militiaOpen(Q);
   }
 
   function unionInvestmentsAvailable(Q) {
@@ -746,6 +753,22 @@
   const veteransShown = Q => !!(Q.S && rules.profileActive(Q.S, 'militarism') && (Q.S.militia.veterans_at === null || Q.S.militia.veterans_at === undefined));
   function militiaAvailable(Q) {
     return partyReady(Q) && Q.S.chapter.status !== 'ended' && !Q.S.militia.banned;
+  }
+  // Z — 1.90 (decision 3A of 13 XII 2026): the options of the Milicja on the card „Organizacje PPS”. An option already carried out leaves the
+  // card: the expansion at 800 members with the highest training, Akcja Socjalistyczna once formed, and the one-off options once taken.
+  const militiaExpandShown = Q => !!(Q.S && !Q.S.militia.banned && (Q.S.militia.strength < MILITIA_MAX || militiaLevel(Q.S.militia) < MILITIA_LEVELS.length));
+  const pressDistributionShown = Q => !!(Q.S && Q.S.party_orgs.press.reach < distributionCap(Q.S));
+  const militiaAsShown = Q => !!(Q.S && !Q.S.militia.banned && Q.S.militia.stage !== 2);
+  function militiaOpen(Q) {
+    if (!militiaAvailable(Q)) return false;
+    return militiaExpandShown(Q) || militiaAsShown(Q) || veteransShown(Q) ||
+      ['communists', 'districts', 'strzelec'].some(option => pairMilitiaShown(Q, option));
+  }
+  // The mirrors of the options of the Milicja, for the card of the organisations (and the old card of the Milicja).
+  function militiaView(Q) {
+    Q.pl_mil_state = militiaCardLine(Q);
+    Q.pl_mil_shown = militiaAvailable(Q) ? 1 : 0;
+    for (const option of ['expand', 'as', 'veterans', 'communists', 'districts', 'strzelec']) Q['pl_mil_' + option + '_why'] = militiaStatus(Q, option).reason;
   }
 
   function militiaChoose(Q, option) {
@@ -1364,8 +1387,9 @@
 
   const STANCES = Object.freeze({
     direction: {field: 'direction', action: 'party.direction', cooldown: 6, name: 'Political direction',
-      values: {parliamentary_socialism: 'Parliamentary socialism', class_independence: 'Independent class politics',
-        workers_gains: 'Defend the workers’ gains', democratic_movement: 'A broad democratic movement'}},
+      // Z — 1.90 (decision 5A of 13 XII 2026, the user's note „nie jest wiadome tu czym te wybory się od siebie różnią”): two lines renamed.
+      values: {parliamentary_socialism: 'Parliamentary socialism', class_independence: 'No coalition with bourgeois parties',
+        workers_gains: 'Together with the trade unions', democratic_movement: 'A broad democratic movement'}},
     main_opponent: {field: 'main_opponent', action: 'party.main_opponent', cooldown: 6, name: 'Main opponent',
       values: {nationalist_right: 'The national right', communists: 'The communists', capital_land: 'The defenders of capital and landed estates',
         unconstitutional_force: 'Violence against the constitution, from any side'}},
@@ -1389,8 +1413,8 @@
         critical: 'Condemn Soviet authoritarianism and the subordination of the labour movement'}},
   });
   const STANCES_PL = Object.freeze({
-    direction: {name: 'Kierunek polityczny', values: {parliamentary_socialism: 'Socjalizm parlamentarny', class_independence: 'Niezależna polityka klasowa',
-      workers_gains: 'Obrona zdobyczy robotniczych', democratic_movement: 'Szeroki ruch demokratyczny'}},
+    direction: {name: 'Kierunek polityczny', values: {parliamentary_socialism: 'Socjalizm parlamentarny', class_independence: 'Bez koalicji z partiami burżuazyjnymi',
+      workers_gains: 'Razem ze związkami zawodowymi', democratic_movement: 'Szeroki ruch demokratyczny'}},
     main_opponent: {name: 'Główny przeciwnik', values: {nationalist_right: 'Prawica narodowa', communists: 'Komuniści',
       capital_land: 'Obrońcy kapitału i wielkiej własności ziemskiej', unconstitutional_force: 'Przemoc wymierzona w konstytucję, z każdej strony'}},
     pils_influence: {name: 'Piłsudski i wojsko', values: {support: 'Oddajmy wojsko Piłsudskiemu',
@@ -1416,8 +1440,8 @@
   const STANCE_CLAUSES = Object.freeze({
     direction: {
       parliamentary_socialism: ['it will reach socialism by the parliamentary way: by elections, laws and reforms', 'do socjalizmu chce dojść drogą parlamentarną: przez wybory, ustawy i reformy'],
-      class_independence: ['it follows an independent class policy and puts the interests of the workers first', 'prowadzi niezależną politykę klasową i stawia na pierwszym miejscu interes robotników'],
-      workers_gains: ['its first task is to defend what the workers have won: the eight-hour day, benefits and labour inspection', 'jej pierwszym zadaniem jest obrona zdobyczy robotniczych: ośmiogodzinnego dnia pracy, zasiłków i inspekcji pracy'],
+      class_independence: ['it seeks no coalition with the bourgeois parties and relies on the strength of the workers themselves', 'nie szuka koalicji z partiami burżuazyjnymi i opiera się na sile samych robotników'],
+      workers_gains: ['together with the trade unions it defends what the workers have won: the eight-hour day, benefits and labour inspection', 'razem ze związkami zawodowymi broni zdobyczy robotniczych: ośmiogodzinnego dnia pracy, zasiłków i inspekcji pracy'],
       democratic_movement: ['it wants to build a broad democratic movement with all the defenders of the Republic', 'chce budować szeroki ruch demokratyczny ze wszystkimi obrońcami Republiki']},
     main_opponent: {
       nationalist_right: ['its main opponent is the nationalist right', 'jej głównym przeciwnikiem jest prawica narodowa'],
@@ -1530,6 +1554,16 @@
     syncMirrors(Q);
     const status = stanceStatus(Q, cardId, value);
     if (!status.available) throw new Error('stanceChoose: ' + status.reason);
+    return applyStance(Q, cardId, value);
+  }
+  // Z — 1.90 (decision 4A of 13 XII 2026): a line adopted outside its card — the postulate „Arbitraż prezydencki” of the constitutional
+  // debate adopts the line „Silniejsza prezydentura” with the ordinary effects of a change of line, without the month and the card.
+  function adoptLine(Q, cardId, value) {
+    syncMirrors(Q);
+    if (!STANCES[cardId] || !STANCES[cardId].values[value]) throw new Error('adoptLine: unknown line ' + cardId + '/' + value);
+    return applyStance(Q, cardId, value);
+  }
+  function applyStance(Q, cardId, value) {
     const S = Q.S, t = Q.time, card = STANCES[cardId], strategy = strategyOf(S);
     const previous = strategy[card.field];
     // Z — 1.41 (decision C4A): an announced line feeds its characteristics every month; the opening line feeds nothing until announced.
@@ -2375,7 +2409,9 @@
   }
 
   // Z — 1.32 (decision D6A): a campaign on a matter where a reform of PPS is in force reaches the voters more strongly.
+  // Z — 1.90: „Praca i płace” draws on the reforms of both campaigns it joins.
   const RECORD_TOPICS = Object.freeze({eight_hours: ['labor_inspection', 'works_councils'],
+    work_wages: ['labor_inspection', 'works_councils', 'tenant_protection', 'public_works:housing', 'law:tenants'],
     unemployed: ['worker_protection', 'public_works:employment', 'law:unemployment'],
     land: ['land_program', 'agriculture_development', 'law:land_reform'],
     republic: ['press_law', 'jury_courts', 'amnesty', 'army_control', 'law:army_oversight'],
@@ -2469,13 +2505,39 @@
     return L('Available thanks to ' + list.map(id => PROFILE_THANKS[id][0]).join(' and ') + '.',
       'Opcja dostępna dzięki ' + list.map(id => PROFILE_THANKS[id][1]).join(' i ') + '.');
   };
+  // Z — 1.90 (decision 6A of 13 XII 2026, the user's note „Tu mamy zbyt wiele opcji, najlepiej powinny być 4 max. 5”): the card has five campaigns —
+  // „Praca i płace” (the eight-hour day and the high prices in one), „Praca i zasiłek dla bezrobotnych”, „Ziemia dla chłopów”, „W obronie
+  // Republiki” and, with multinationality, „Równe prawa narodowości” — and two ticks: with radicalism „Praca i płace” is held together with
+  // the KPP, with the worker-peasant alliance „Ziemia dla chłopów” together with the peasant parties. „Ziemia bez wykupu” and „Robotnik i chłop
+  // razem” left the card on the user's word („wykup możemy sobie darować”, „Robotnik i chłop razem też możemy usunąć”); the retired campaigns
+  // stay defined for the records of older games and for the answer to the stabilisation crisis (prices).
   const ISSUES = Object.freeze({
-    eight_hours: Object.freeze({name: ['In defence of the eight-hour day', 'W obronie ośmiogodzinnego dnia pracy'],
+    work_wages: Object.freeze({name: ['Work and wages', 'Praca i płace'], key: 'work_wages', record: 'work_wages',
+      lead_text: ['We defend the eight-hour day and demand that wages keep up with prices.', 'Bronimy ośmiogodzinnego dnia pracy i żądamy, by płace nadążały za cenami.'],
+      groups: Object.freeze({employed_workers: 1, new_middle: 0.5, unemployed: 0.4, bourgeois_landowners: -0.2}),
+      directions: Object.freeze(['workers_gains', 'class_independence']),
+      situation: S => gainUnderThreat(S) || economy.currencyCrisis(S.economy) || (S.economy.inflation_m || 0) >= HIGH_INFLATION,
+      situation_text: ['stronger while the cabinet or the employers threaten the workers’ gains, in a currency crisis and at high inflation',
+        'silniejsza, gdy rząd albo pracodawcy zagrażają zdobyczom robotniczym, w czasie kryzysu walutowego i przy wysokiej inflacji']}),
+    work_wages_kpp: Object.freeze({name: ['Work and wages, together with the KPP', 'Praca i płace, wspólnie z KPP'], requires: 'radicalism', key: 'work_wages',
+      record: 'work_wages', factor: () => KPP_RALLY_FACTOR, toggle: true,
+      relations: Object.freeze({kpp: KPP_RALLY.relation}), dissent: Object.freeze({centrum: KPP_RALLY.centrum}), right: KPP_RALLY.right,
+      lead_text: ['Joint rallies with the KPP reach more workers than our own campaign.', 'Wspólne wiece z KPP docierają do większej liczby robotników niż nasza własna kampania.'],
+      effect_text: ['Our relations with the KPP will improve, but the Centre of PPS will protest and the right will grow restless.',
+        'Stosunki z KPP się poprawią, ale Centrum PPS zaprotestuje, a prawica się zaniepokoi.'],
+      after_text: ['Our relations with the KPP improve, but the Centre of PPS protests and the right grows restless.',
+        'Stosunki z KPP się poprawiają, ale Centrum PPS protestuje, a prawica się niepokoi.'],
+      groups: Object.freeze({employed_workers: 1, new_middle: 0.5, unemployed: 0.4, bourgeois_landowners: -0.2}),
+      directions: Object.freeze(['workers_gains', 'class_independence']),
+      situation: S => ISSUES.work_wages.situation(S),
+      situation_text: ['stronger while the cabinet or the employers threaten the workers’ gains, in a currency crisis and at high inflation',
+        'silniejsza, gdy rząd albo pracodawcy zagrażają zdobyczom robotniczym, w czasie kryzysu walutowego i przy wysokiej inflacji']}),
+    eight_hours: Object.freeze({name: ['In defence of the eight-hour day', 'W obronie ośmiogodzinnego dnia pracy'], retired: true,
       groups: Object.freeze({employed_workers: 1, unemployed: 0.3, bourgeois_landowners: -0.2}),
       directions: Object.freeze(['workers_gains', 'class_independence']),
       situation: S => gainUnderThreat(S),
       situation_text: ['stronger while the cabinet or the employers threaten the workers’ gains', 'silniejsza, gdy rząd albo pracodawcy zagrażają zdobyczom robotniczym']}),
-    prices: Object.freeze({name: ['Against high prices: wages must keep up with prices', 'Przeciw drożyźnie: płace muszą nadążać za cenami'],
+    prices: Object.freeze({name: ['Against high prices: wages must keep up with prices', 'Przeciw drożyźnie: płace muszą nadążać za cenami'], retired: true,
       groups: Object.freeze({workers: 0.6, new_middle: 0.5, unemployed: 0.4}),
       directions: Object.freeze(['class_independence']),
       situation: S => economy.currencyCrisis(S.economy) || (S.economy.inflation_m || 0) >= HIGH_INFLATION,
@@ -2518,7 +2580,7 @@
       situation: S => ISSUES.land.situation(S),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
     land_peasants: Object.freeze({name: ['Land for the peasants, together with the peasant parties', 'Ziemia dla chłopów, razem z partiami chłopskimi'],
-      requires: 'worker_peasant', key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
+      requires: 'worker_peasant', toggle: true, key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
       relations: Object.freeze({psl_wyzwolenie: JOINT_PEASANTS_RELATION, psl_piast: JOINT_PEASANTS_RELATION}),
       lead_text: ['Joint rallies with both PSL reach more peasants than our own campaign.', 'Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania.'],
       effect_text: ['Our relations with PSL “Wyzwolenie” and PSL “Piast” will improve.', 'Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią.'],
@@ -2527,7 +2589,7 @@
       directions: Object.freeze(['parliamentary_socialism']),
       situation: S => ISSUES.land.situation(S),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
-    land_radical: Object.freeze({name: ['Land without compensation', 'Ziemia bez wykupu'], key: 'land', record: 'land',
+    land_radical: Object.freeze({name: ['Land without compensation', 'Ziemia bez wykupu'], retired: true, key: 'land', record: 'land',
       dissent: Object.freeze({centrum: LAND_RADICAL.centrum}), right: LAND_RADICAL.right,
       lead_text: ['We demand the expropriation of the large estates without compensation.', 'Żądamy wywłaszczenia wielkich majątków bez odszkodowania.'],
       effect_text: ['The Centre of PPS will protest, and the right will grow restless.', 'Centrum PPS zaprotestuje, a prawica się zaniepokoi.'],
@@ -2546,7 +2608,7 @@
       directions: Object.freeze(['democratic_movement']),
       situation: S => democraticThreat(S),
       situation_text: ['stronger while democracy is threatened (a coup threat, violence, a breach of the law)', 'silniejsza, gdy demokracji coś zagraża (zamach, przemoc, łamanie prawa)']}),
-    kpp_rallies: Object.freeze({name: ['Joint rallies with the KPP', 'Wspólne wiece z KPP'], requires: 'radicalism', factor: () => KPP_RALLY_FACTOR,
+    kpp_rallies: Object.freeze({name: ['Joint rallies with the KPP', 'Wspólne wiece z KPP'], requires: 'radicalism', retired: true, factor: () => KPP_RALLY_FACTOR,
       relations: Object.freeze({kpp: KPP_RALLY.relation}), dissent: Object.freeze({centrum: KPP_RALLY.centrum}), right: KPP_RALLY.right,
       effect_text: ['Our relations with the KPP will improve, but the Centre of PPS will protest and the right will grow restless.',
         'Stosunki z KPP się poprawią, ale Centrum PPS zaprotestuje, a prawica się zaniepokoi.'],
@@ -2558,13 +2620,16 @@
       situation_text: ['stronger at high unemployment (' + HIGH_UNEMPLOYMENT + '% or more)', 'silniejsza przy wysokim bezrobociu (' + HIGH_UNEMPLOYMENT + '% i więcej)']}),
     // Z — 1.34 (the pair of the worker-peasant alliance and radicalism): one campaign to the workers and the peasants at once; at full
     // strength it gave 4.7 points over a chapter against the monthly land campaign, so on the user's word it was toned down to about 3.
-    worker_peasant_together: Object.freeze({name: ['Worker and peasant together', 'Robotnik i chłop razem'], requires: ['worker_peasant', 'radicalism'],
+    worker_peasant_together: Object.freeze({name: ['Worker and peasant together', 'Robotnik i chłop razem'], requires: ['worker_peasant', 'radicalism'], retired: true,
       groups: Object.freeze({workers: 0.83, rural: 0.83, bourgeois_landowners: -0.3}),
       directions: Object.freeze(['class_independence', 'democratic_movement']),
       situation: S => (S.economy.unemployment || 0) >= HIGH_UNEMPLOYMENT || ISSUES.land.situation(S),
       situation_text: ['stronger at high unemployment or while a land reform is prepared or carried out', 'silniejsza przy wysokim bezrobociu albo gdy reforma rolna jest w toku']}),
   });
-  const ISSUE_ORDER = Object.freeze(['eight_hours', 'prices', 'land', 'land_radical', 'republic', 'unemployed', 'land_peasants', 'equal_rights', 'kpp_rallies', 'worker_peasant_together']);
+  const ISSUE_ORDER = Object.freeze(['work_wages', 'unemployed', 'land', 'republic', 'equal_rights', 'work_wages_kpp', 'land_peasants']);
+  // Z — 1.90 (decision 6A): the ticks of the card and the campaign each of them turns into its joint form.
+  const ISSUE_TOGGLES = Object.freeze({kpp: Object.freeze({base: 'work_wages', joint: 'work_wages_kpp'}),
+    peasants: Object.freeze({base: 'land', joint: 'land_peasants'})});
   const issueUnlocked = (S, id) => !!ISSUES[id] && !ISSUES[id].retired && [].concat(ISSUES[id].requires || []).every(p => rules.profileActive(S, p));
   const issueName = id => L(ISSUES[id].name[0], ISSUES[id].name[1]);
   // Z — 1.33: the name in quotes; a name with a party in quotes gets the inner quotes (»…« in Polish, ‘…’ in English).
@@ -2903,7 +2968,7 @@
       text: ['The party chooses reform step by step through the state: our ministries do more for less, and the partners accept it more easily. The Centre grows stronger; the Left protests loudly.',
         'Partia wybiera reformę krok po kroku przez państwo: nasze resorty robią więcej za mniej, a partnerzy łatwiej to przyjmują. Centrum się wzmacnia, a Lewica głośno protestuje.']},
     radicalism: {name: ['Radicalism', 'Radykalizm'], acc: ['radicalism', 'radykalizm'], patron: 'lewica', rivals: {centrum: 8}, relations: {kpp: 10}, business: 5,
-      builds: ['the line of independent class politics or of workers’ councils, the cooperation with the KPP, a strike for the cabinet’s resignation and works councils', 'linia niezależnej polityki klasowej albo rad robotniczych, współpraca z KPP, strajk o dymisję rządu i rady zakładowe'],
+      builds: ['the line “No coalition with bourgeois parties” or of workers’ councils, the cooperation with the KPP, a strike for the cabinet’s resignation and works councils', 'linia „Bez koalicji z partiami burżuazyjnymi” albo rad robotniczych, współpraca z KPP, strajk o dymisję rządu i rady zakładowe'],
       gives: ['stronger campaigns among the workers and the unemployed, closer relations with the KPP and a cheaper socialisation; joint rallies with the KPP', 'mocniejsze kampanie wśród robotników i bezrobotnych, bliższe stosunki z KPP i tańsze uspołecznienie; wspólne wiece z KPP'],
       resolution: ['Resolution on the class struggle', 'Uchwała o walce klasowej'],
       text: ['The party breaks with reformism and bets on the class struggle and the councils: the workers and the unemployed listen more readily, and the communists come closer. The Left grows stronger; the Centre and the employers are alarmed.',
@@ -3230,6 +3295,18 @@
       Q['pl_issue_' + id + '_why'] = issueCampaignStatus(Q, id).reason;
       Q['pl_issue_' + id + '_effect'] = issuePreview(Q, id);
     }
+    // Z — 1.90 (decision 6A): the ticks, what each adds, and the campaign the option carries out with the tick.
+    for (const tick of Object.keys(ISSUE_TOGGLES)) {
+      const pair = ISSUE_TOGGLES[tick], on = Q['pl_camp_' + tick] === 1 && issueUnlocked(Q.S, pair.joint);
+      Q['pl_camp_' + tick + '_mark'] = on ? '■' : '□';
+      Q['pl_camp_' + tick + '_shown'] = issueUnlocked(Q.S, pair.joint) ? 1 : 0;
+      Q['pl_camp_' + pair.base + '_id'] = on ? pair.joint : pair.base;
+      Q['pl_issue_' + pair.base + '_shown_effect'] = Q['pl_issue_' + (on ? pair.joint : pair.base) + '_effect'];
+      const joint = ISSUES[pair.joint];
+      // The tick costs nothing in itself; its line says so, as every decision of a card does (the user's rule of 1.17).
+      Q['pl_camp_' + tick + '_line'] = L('Cost: ' + rules.units(0) + '. ', 'Koszt: ' + rules.units(0, 'resources', 'nom') + '. ') +
+        L(joint.lead_text[0], joint.lead_text[1]) + ' ' + L(joint.effect_text[0], joint.effect_text[1]) + ' ' + thanksText(joint.requires);
+    }
     Q.pl_rally_open = rallyWindow(Q) ? 1 : 0;
     Q.pl_rally_why = rallyStatus(Q).reason;
     Q.pl_rally_groups = rallyGroupsText(Q.S);
@@ -3540,7 +3617,9 @@
     // Z — 1.54: on the path L too, where the club stands outside the cabinet, with the arrested Piłsudski.
     const dfr = factionId === 'pilsudczycy' && ((Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0) ||
       (rules.chapterNumber(S) === 2 && !!S.chapter_two && S.chapter_two.path === 'L'));
-    const id = dfr ? 'pps_dfr' : 'pps_split_' + factionId;
+    // Z — 1.90 (the user's note of 13 XII 2026): the second splitters join the party of the first, so the club of the faction is used again.
+    const existing = S.parliament.clubs.find(c => c.splinter_of === 'pps' && c.faction === factionId);
+    const id = existing ? existing.id : dfr ? 'pps_dfr' : 'pps_split_' + factionId;
     let splinter = S.parliament.clubs.find(c => c.id === id);
     if (!splinter) {
       splinter = {id: id, electoral_party_id: 'pps', seats: 0, members_profile: 'splinter_v1', discipline: 1, issue_positions: {},
@@ -3590,6 +3669,153 @@
     electorate.writeClassMirrors(Q);
     writeMirrors(Q);
     return manifest;
+  }
+
+  // ---- Z — 1.90: the parties of the splitters and their return (the user's note of 13 XII 2026) -------------------------------
+  // „Piłsudczycy opuszczali moją partię 5 razy”: a faction splits at most twice. The first split founds a party of its own, named after the
+  // plans of the project (MECHANICS_MAP 10.2 and the Library: PPS-L, PPS – dawna Frakcja Rewolucyjna, Socjaldemokratyczna Partia Pracy); a
+  // second split joins it. After the first split the discontent of the faction falls by 20, as before; after the second the faction is very
+  // weak (70% of it leaves) and its discontent no longer counts. Three years after the first split, with good relations (60 or more), the party can return
+  // to PPS on the card „Zjednoczenie”. The relation starts at 25 and moves every month: +1.5 while the cause of the split is gone, −1 while it
+  // lasts (a split in a coup has no cause). Game values (P); the names before their historical dates are alternate history (PL-CARDS-1.90).
+  const MAX_SPLITS = 2;
+  const SPLIT_SHARES = Object.freeze([0.40, 0.70]);
+  const SPLIT_DISSENT_DROP = 20, REUNION_DISSENT = 30;
+  const SPLINTER_RELATION = Object.freeze({start: 25, gain: 1.5, loss: 1, reunion: 60, months: 36});
+  const SPLINTER_PARTY = Object.freeze({
+    lewica: Object.freeze({en: 'PPS-Left', pl: 'PPS-Lewica', gen: 'PPS-Lewicy', ins: 'PPS-Lewicą'}),
+    centrum: Object.freeze({en: 'the Social Democratic Labour Party', pl: 'Socjaldemokratyczna Partia Pracy', gen: 'Socjaldemokratycznej Partii Pracy',
+      ins: 'Socjaldemokratyczną Partią Pracy'}),
+    pilsudczycy: Object.freeze({en: 'PPS – the former Revolutionary Faction', pl: 'PPS – dawna Frakcja Rewolucyjna', gen: 'PPS – dawnej Frakcji Rewolucyjnej',
+      ins: 'PPS – dawną Frakcją Rewolucyjną'})});
+  // Who in PPS dislikes the return of the splitters (+5) and who is glad when they stay apart (−3).
+  const REUNION_RIVAL = Object.freeze({lewica: 'pilsudczycy', centrum: 'lewica', pilsudczycy: 'lewica'});
+  const REUNION_RIVAL_DISSENT = 5, APART_RIVAL_CALM = 3;
+  const REUNION_CONTENT_PL = Object.freeze({lewica: 'Lewica PPS jest z tego zadowolona.', centrum: 'Centrum PPS jest z tego zadowolone.',
+    pilsudczycy: 'Piłsudczycy są z tego zadowoleni.'});
+  const splintersOf = S => (S.faction_cases.splinters = S.faction_cases.splinters || {});
+  const splitCount = (S, factionId) => ((splintersOf(S)[factionId] || {}).splits || 0);
+  function splinterPartyName(factionId, form) {
+    const name = SPLINTER_PARTY[factionId];
+    if (!name) return '';
+    return L(name.en, name[form || 'pl']);
+  }
+  // The name of a club of the splitters in the Sejm (the hemicycle, the list of the clubs).
+  function splinterClubName(S, clubId) {
+    const club = S && S.parliament && S.parliament.clubs.find(c => c.id === clubId);
+    const faction = club && club.faction ? club.faction : clubId === 'pps_dfr' ? 'pilsudczycy' : String(clubId).replace(/^pps_split_/, '');
+    return SPLINTER_PARTY[faction] ? splinterPartyName(faction) : L('The splinter of PPS', 'Rozłamowcy z PPS');
+  }
+
+  // A split of a faction (the card of the faction, or the coup): 40% leaves the first time, 70% the second; null after two.
+  function factionSplit(Q, factionId, kind, caseId, cause) {
+    const S = Q.S, f = factionsOf(S)[factionId], records = splintersOf(S);
+    const before = records[factionId] ? records[factionId].splits : 0;
+    if (before >= MAX_SPLITS) return null;
+    const share = SPLIT_SHARES[before], lost = f.strength * share;
+    const drop = before === 0 ? SPLIT_DISSENT_DROP : f.dissent;
+    const manifest = applyDeparture(Q, factionId, share, drop, kind, caseId);
+    const record = records[factionId] || (records[factionId] = {faction: factionId, founded_at: Q.time, splits: 0, lost_strength: 0,
+      relation: SPLINTER_RELATION.start, cause: cause ? copy(cause) : null, reunited_at: null, apart_at: null});
+    record.splits += 1;
+    record.lost_strength = round(record.lost_strength + lost, 4);
+    if (before === 0 && cause) record.cause = copy(cause);
+    if (record.splits >= MAX_SPLITS) {
+      f.spent = true;
+      f.dissent = 0;
+      for (const r of f.reactions) r.closed = true;
+    }
+    manifest.splinter_party = factionId;
+    manifest.splinter_split = record.splits;
+    writeMirrors(Q);
+    return manifest;
+  }
+  // The sentence of a split: the first founds the party, the second joins it.
+  function splitText(Q, factionId, manifest, dissolved) {
+    const second = manifest.splinter_split >= 2, party = splinterPartyName(factionId);
+    if (second) {
+      return L('More of ' + FACTION_NAMES[factionId] + ' leave PPS and join ' + party + (dissolved ? '.' : ', with ' + manifest.mps + (manifest.mps === 1 ? ' MP.' : ' MPs.')) +
+        ' What is left of the faction in PPS is weak, and its discontent no longer counts.',
+        'Kolejni ' + FACTION_PEOPLE_PL[factionId] + ' odchodzą z PPS i przechodzą do ' + splinterPartyName(factionId, 'gen') +
+        (dissolved ? '.' : '; z nimi ' + mpsText(manifest.mps) + '.') + ' To, co zostało z frakcji w PPS, jest słabe, a jej niezadowolenie już się nie liczy.');
+    }
+    return L('Part of ' + FACTION_NAMES[factionId] + ' leaves PPS and founds a new party, ' + party + (dissolved ? '; its candidates will stand on its lists.' :
+      '; ' + manifest.mps + (manifest.mps === 1 ? ' MP forms' : ' MPs form') + ' its club.'),
+      'Część ' + FACTION_GEN_PL[factionId] + ' odchodzi z PPS i zakłada nową partię: ' + party + (dissolved ? '; jej kandydaci wystartują z jej list.' :
+      '; do jej klubu przechodzi ' + mpsText(manifest.mps) + '.'));
+  }
+
+  // Once a month: the relation with each party of the splitters.
+  function settleSplinters(Q, t) {
+    const S = Q.S, records = splintersOf(S);
+    for (const id of Object.keys(records).sort()) {
+      const r = records[id];
+      if (r.reunited_at !== null) continue;
+      const live = !!r.cause && reverseLive(Q, r.cause);
+      r.relation = round(clip(r.relation + (live ? -SPLINTER_RELATION.loss : SPLINTER_RELATION.gain), 0, 100), 2);
+    }
+  }
+  // The card „Zjednoczenie”: a party of the splitters three years old, with relations of 60 or more, not yet back.
+  function reunionCandidate(Q) {
+    const S = Q.S;
+    if (!S || !partyReady(Q) || S.chapter.status === 'ended') return null;
+    const records = splintersOf(S);
+    return Object.keys(records).sort().map(id => records[id]).find(r => r.reunited_at === null &&
+      Q.time - r.founded_at >= SPLINTER_RELATION.months && r.relation >= SPLINTER_RELATION.reunion &&
+      (r.apart_at === null || r.apart_at === undefined || Q.time - r.apart_at >= 12)) || null;
+  }
+  function reunionAvailable(Q) {
+    return !!reunionCandidate(Q);
+  }
+  function reunionView(Q) {
+    const S = Q.S, r = reunionCandidate(Q);
+    if (!r) return;
+    const club = S.parliament.clubs.find(c => c.splinter_of === 'pps' && c.faction === r.faction);
+    const seats = club ? club.seats : 0;
+    Q.pl_reu_party = splinterPartyName(r.faction);
+    Q.pl_reu_party_ins = splinterPartyName(r.faction, 'ins');
+    Q.pl_reu_when = rules.monthYear(r.founded_at, 'gen');
+    Q.pl_reu_rival = L(FACTION_NAMES[REUNION_RIVAL[r.faction]], FACTION_GEN_PL[REUNION_RIVAL[r.faction]]);
+    Q.pl_reu_back = seats > 0 ? L(seats + (seats === 1 ? ' MP returns' : ' MPs return') + ' to our club, and ' + FACTION_NAMES[r.faction] + ' grow stronger in PPS.',
+      'Do naszego klubu wraca ' + mpsText(seats) + ', a ' + FACTION_PEOPLE_PL[r.faction] + ' znów są silniejsi w PPS.') :
+      L(FACTION_NAMES[r.faction] + ' grow stronger in PPS again.', FACTION_PEOPLE_PL_CAP[r.faction] + ' znów są silniejsi w PPS.');
+  }
+  function reunionChoose(Q, option) {
+    syncMirrors(Q);
+    const S = Q.S, r = reunionCandidate(Q), t = Q.time;
+    if (!r) throw new Error('reunionChoose: no party of splitters can return now');
+    const rival = REUNION_RIVAL[r.faction];
+    S.history.actions.push({t: t, action_id: 'party.reunion.' + option, faction: r.faction, cost_t: 0});
+    rules.startCardRest(Q);
+    if (option === 'apart') {
+      r.apart_at = t;
+      government.factionReaction(Q, rival, {dissent: -Math.min(APART_RIVAL_CALM, factionsOf(S)[rival].dissent)}, {id: 'reunion_apart:' + r.faction + ':t' + t, kind: 'reunion', reverse: null});
+      writeMirrors(Q);
+      return result(Q, L('We stay apart from ' + splinterPartyName(r.faction) + '. ' + FACTION_NAMES[rival] + ' are content.',
+        'Zostajemy osobno: ' + splinterPartyName(r.faction) + ' działa dalej na własną rękę. ' + REUNION_CONTENT_PL[rival]));
+    }
+    if (option !== 'unite') throw new Error('reunionChoose: unknown option ' + option);
+    const f = factionsOf(S)[r.faction];
+    const club = S.parliament.clubs.find(c => c.splinter_of === 'pps' && c.faction === r.faction), pps = ensureFactionSeats(Q);
+    const seats = club ? club.seats : 0;
+    if (club && seats > 0 && pps) {
+      club.seats = 0;
+      pps.seats += seats;
+      pps.faction_seats[r.faction] = (pps.faction_seats[r.faction] || 0) + seats;
+      S.parliament.transfers.push({t: t, from: club.id, to: 'pps', seats: seats, reason: 'reunion', case_id: null});
+    }
+    f.strength += r.lost_strength / 2;
+    f.spent = false;
+    f.dissent = Math.max(f.dissent, REUNION_DISSENT);
+    normalizeFactions(factionsOf(S));
+    r.reunited_at = t;
+    government.factionReaction(Q, rival, {dissent: REUNION_RIVAL_DISSENT}, {id: 'reunion:' + r.faction + ':t' + t, kind: 'reunion', reverse: null});
+    S.history.reasons.push({t: t, kind: 'reunion', faction: r.faction, seats: seats});
+    writeMirrors(Q);
+    return result(Q, L(capitalise(splinterPartyName(r.faction)) + ' returns to PPS.' + (seats > 0 ? ' ' + seats + (seats === 1 ? ' MP returns' : ' MPs return') + ' to our club.' : '') +
+      ' ' + FACTION_NAMES[r.faction] + ' grow stronger again, but ' + FACTION_NAMES[rival] + ' are displeased.',
+      splinterPartyName(r.faction) + ' wraca do PPS.' + (seats > 0 ? ' Do naszego klubu wraca ' + mpsText(seats) + '.' : '') + ' ' + FACTION_PEOPLE_PL_CAP[r.faction] +
+      ' znów są silniejsi, ale niezadowolenie ' + FACTION_GEN_PL[rival] + ' rośnie.'));
   }
 
   // ---- Faction cases and the E3 card (10.2, decision 3A; card 9.10) ------------------------------------
@@ -3662,8 +3888,8 @@
   // sentence "they want PPS to …" / „chcą, żeby PPS …”, without the names of the lines and of the cards.
   const DEMAND_WISH = Object.freeze({
     direction: {parliamentary_socialism: ['put its trust in the work of the Sejm and in reforms again', 'znów stawiała na pracę w Sejmie i reformy'],
-      class_independence: ['return to an independent class politics', 'wróciła do niezależnej polityki klasowej'],
-      workers_gains: ['put the defence of the workers’ gains first again', 'znów stawiała na pierwszym miejscu obronę zdobyczy robotniczych'],
+      class_independence: ['again seek no coalition with the bourgeois parties', 'znów nie szukała koalicji z partiami burżuazyjnymi'],
+      workers_gains: ['defend the workers’ gains together with the trade unions again', 'znów broniła zdobyczy robotniczych razem ze związkami zawodowymi'],
       democratic_movement: ['build a broad democratic movement again', 'znów budowała szeroki ruch demokratyczny']},
     main_opponent: {nationalist_right: ['treat the national right as its main opponent again', 'znów uważała prawicę narodową za głównego przeciwnika'],
       communists: ['treat the communists as its main opponent again', 'znów uważała komunistów za głównego przeciwnika'],
@@ -3726,7 +3952,7 @@
         if (current.status === 'postponed' && t >= current.postponed_until) current.status = 'open';
         continue;
       }
-      if (f.dissent < 60) continue;
+      if (f.dissent < 60 || f.spent || splitCount(S, id) >= MAX_SPLITS) continue;
       const demand = factionDemand(Q, id);
       if (!demand) continue;
       S.faction_cases.seq = (S.faction_cases.seq || 0) + 1;
@@ -3814,21 +4040,17 @@
     if (!c) throw new Error('factionSplitRefuse: no case');
     S.history.actions.push({t: Q.time, action_id: 'party.faction_split.refuse', case_id: c.id, cost_t: 0});
     closeReactions(S, c.faction, c.demand.reverse);
-    const manifest = applyDeparture(Q, c.faction, 0.40, 20, 'split', c.id);
+    // Z — 1.90 (the user's note of 13 XII 2026): the first split founds a party of the faction, the second joins it (factionSplit).
+    const manifest = factionSplit(Q, c.faction, 'split', c.id, c.demand.reverse);
     c.status = 'split'; c.resolution = 'split'; c.resolved_at = Q.time; c.manifest_id = manifest.id;
     // Z — 1.60 (audit of chapter II): in a dissolved Sejm there is no club to go to; the people who leave stand on other lists.
-    if (sejmDissolved(S)) return result(Q, L('Part of ' + FACTION_NAMES[c.faction] + ' leaves PPS with its voters, and its candidates will stand on other lists. PPS keeps its line.',
-      'Część ' + FACTION_GEN_PL[c.faction] + ' odchodzi z PPS razem ze swoimi wyborcami, a jej kandydaci wystartują z innych list. PPS utrzymuje swoją linię.'));
-    return result(Q, L('Part of ' + FACTION_NAMES[c.faction] + ' leaves PPS: ' + fmt(100 * manifest.removed_share) + '% of the party’s base, ' +
-      manifest.mps + (manifest.mps === 1 ? ' MP' : ' MPs') + ' to a separate club. PPS keeps its line.',
-      'Część ' + FACTION_GEN_PL[c.faction] + ' odchodzi z PPS razem ze swoimi wyborcami; do osobnego klubu przechodzi ' +
-      mpsText(manifest.mps) + '. PPS utrzymuje swoją linię.'));
+    return result(Q, splitText(Q, c.faction, manifest, sejmDissolved(S)) + ' ' + L('PPS keeps its line.', 'PPS utrzymuje swoją linię.'));
   }
 
   function factionSplitView(Q) {
     const S = Q.S, c = dueCase(S);
     if (!c) return;
-    const preview = departurePreview(Q, c.faction, 0.40);
+    const preview = departurePreview(Q, c.faction, SPLIT_SHARES[Math.min(splitCount(S, c.faction), MAX_SPLITS - 1)]);
     Q.pl_e3_faction = FACTION_NAMES[c.faction];
     // Z — 1.60 (audit of chapter II): the Polish text declines the name of the faction („Część piłsudczyków”, „W Lewicy PPS grozi rozłam”).
     Q.pl_e3_faction_gen = L(FACTION_NAMES[c.faction], FACTION_GEN_PL[c.faction]);
@@ -3836,13 +4058,18 @@
     Q.pl_e3_dissent = fmt(factionsOf(S)[c.faction].dissent);
     Q.pl_e3_demand = describeDemand(Q, c.demand);
     // Z — 1.04 (decision 3A of the event audit): what the split means, in words; one number, the deputies.
-    Q.pl_e3_preview = sejmDissolved(S) ?
-      L('part of the party leaves with the faction: its candidates stand on other lists, and its voters go to ' + (preview.recipient === 'kpp' ? 'the KPP' : 'other lists') + '.',
-        'część partii odejdzie razem z frakcją: jej kandydaci wystartują z innych list, a wyborcy przejdą do ' + (preview.recipient === 'kpp' ? 'KPP' : 'innych list') + '.') :
-      L('part of the party leaves with the faction: ' + preview.mps + (preview.mps === 1 ? ' deputy forms' : ' deputies form') +
-      ' a separate club, and its voters go to ' + (preview.recipient === 'kpp' ? 'the KPP' : 'other lists') + '.',
-      'część partii odejdzie razem z frakcją: ' + mpsText(preview.mps) + ' utworzy osobny klub, a jej wyborcy przejdą do ' +
-      (preview.recipient === 'kpp' ? 'KPP' : 'innych list') + '.');
+    // Z — 1.90 (the user's note of 13 XII 2026): the first split founds the party of the faction, the second joins it.
+    const second = splitCount(S, c.faction) >= 1, party = splinterPartyName(c.faction), partyGen = splinterPartyName(c.faction, 'gen');
+    const voters = L(preview.recipient === 'kpp' ? 'the KPP' : preview.recipient === 'bbwr' ? 'the camp of Piłsudski' : 'other lists',
+      preview.recipient === 'kpp' ? 'KPP' : preview.recipient === 'bbwr' ? 'obozu Piłsudskiego' : 'innych list');
+    const where = second ? L('more of the faction leave for ' + party, 'kolejni ' + FACTION_PEOPLE_PL[c.faction] + ' odejdą do ' + partyGen) :
+      L('part of the faction leaves and founds a new party, ' + party, 'część frakcji odejdzie i założy nową partię: ' + party);
+    Q.pl_e3_preview = (sejmDissolved(S) ?
+      where + L('; its candidates stand on its lists, and its voters go to ', '; jej kandydaci wystartują z jej list, a wyborcy przejdą do ') + voters + '.' :
+      where + L('; ' + preview.mps + (preview.mps === 1 ? ' deputy goes' : ' deputies go') + ' to its club, and its voters go to ',
+        '; do jej klubu przejdzie ' + mpsText(preview.mps) + ', a wyborcy do ') + voters + '.') +
+      (second ? L(' After this second split the faction will be weak in PPS and its discontent will no longer count.',
+        ' Po tym drugim rozłamie frakcja będzie w PPS słaba, a jej niezadowolenie przestanie się liczyć.') : '');
   }
 
   // ---- The unity card (10.5, 10.9; cards 6.3–6.4) ---------------------------------------------------------
@@ -4842,7 +5069,8 @@
     selectionSummary: selectionSummary,
     canFormAS: canFormAS,
     militiaStatus: militiaStatus,
-    militiaAvailable: militiaAvailable,
+    militiaAvailable: militiaAvailable, militiaOpen: militiaOpen, militiaView: militiaView, militiaExpandShown: militiaExpandShown,
+    militiaAsShown: militiaAsShown, pressDistributionShown: pressDistributionShown,
     militiaChoose: militiaChoose,
     compliance: compliance,
     militiaForce: militiaForce,
@@ -4895,7 +5123,10 @@
     ensureFactionSeats: ensureFactionSeats,
     transferMPs: transferMPs,
     departurePreview: departurePreview,
-    applyDeparture: applyDeparture,
+    applyDeparture: applyDeparture, factionSplit: factionSplit, splitText: splitText, splinterPartyName: splinterPartyName,
+    splinterClubName: splinterClubName, splitCount: splitCount, settleSplinters: settleSplinters,
+    reunionAvailable: reunionAvailable, reunionView: reunionView, reunionChoose: reunionChoose,
+    MAX_SPLITS: MAX_SPLITS, SPLIT_SHARES: SPLIT_SHARES, SPLINTER_RELATION: SPLINTER_RELATION,
     factionDemand: factionDemand,
     describeDemand: describeDemand,
     updateFactionCases: updateFactionCases,
@@ -4929,7 +5160,7 @@
     PRIORITIES: PRIORITIES,
     stanceAvailable: stanceAvailable,
     stanceStatus: stanceStatus,
-    stanceChoose: stanceChoose,
+    stanceChoose: stanceChoose, adoptLine: adoptLine,
     stanceView: stanceView,
     writeProgramme: writeProgramme,
     programmeAvailable: programmeAvailable,
@@ -4980,7 +5211,7 @@
     pressInvestigation: pressInvestigation,
     mediaView: mediaView,
     ISSUES: ISSUES,
-    ISSUE_ORDER: ISSUE_ORDER,
+    ISSUE_ORDER: ISSUE_ORDER, ISSUE_TOGGLES: ISSUE_TOGGLES,
     issueUnlocked: (Q, id) => issueUnlocked(Q.S, id),
     thanksText: thanksText,
     PRESS_GROUPS: PRESS_GROUPS,

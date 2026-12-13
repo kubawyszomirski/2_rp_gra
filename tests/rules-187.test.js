@@ -179,8 +179,9 @@ test('1.87 (3B): „W obronie Republiki” is an event; declined, it comes back 
   assert.match(page(engine), /PPS still backs the cabinet from outside: to join the agreement it must withdraw its support and go into opposition\./);
   choose(engine, 'polish_event_centrolew.withdraw_left');
   assert.equal(S.cabinet.pps_mode, 'opposition');
-  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie']);
-  assert.match(page(engine), /^In defence of the Republic\nPPS withdraws its support from the cabinet and goes into opposition\. PPS and PSL Wyzwolenie form a commission/);
+  // Z — 1.90 (11B): NPR joins the agreement of the left, called „Lewica w obronie Republiki”.
+  assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr']);
+  assert.match(page(engine), /^In defence of the Republic\nPPS withdraws its support from the cabinet and goes into opposition\. PPS, PSL Wyzwolenie and NPR form the agreement “The Left in Defence of the Republic”\./);
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'once');
   assert.ok(!fs.existsSync(path.join(__dirname, '..', 'source', 'scenes', 'party_affairs', 'polish_party_centrolew.scene.dry')), 'no card in the party deck');
 });
@@ -189,6 +190,8 @@ test('1.87 (4A): „Organizacje PPS” leaves the hand while none of its investm
   const engine = dendry.startGame(1922, 'en'), Q = engine.state.qualities, S = Q.S;
   S.party_orgs.cash = 0;
   assert.equal(PolishParty.organizationsAvailable(Q), true, 'a lack of resources does not hide it');
+  // Z — 1.90 (decision 3A): the options of the Milicja are on the card too; a banned Milicja offers none.
+  S.militia.banned = true;
   S.party_orgs.press.reach = 60;
   S.party_orgs.tur.level = 3;
   S.party_orgs.cooperatives = { founded_at: T(1921, 1) };

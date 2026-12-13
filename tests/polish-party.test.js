@@ -33,7 +33,9 @@ function deck(engine) {
 test('the Party deck offers the Polish cards of stage 5 and no longer the replaced inherited ones', () => {
   const engine = dendry.startGame();
   const cards = deck(engine);
-  for (const id of ['polish_party_organizations', 'polish_party_union_investments', 'polish_party_militia', 'polish_party_dues']) assert.ok(cards.includes(id), id);
+  for (const id of ['polish_party_organizations', 'polish_party_union_investments', 'polish_party_dues']) assert.ok(cards.includes(id), id);
+  // Z — 1.90 (decision 3A of 13 XII 2026): the Milicja is on the card „Organizacje PPS”, not on a card of its own.
+  assert.ok(!cards.includes('polish_party_militia'), 'the Milicja is on the card of the organisations');
   for (const id of ['fundraising', 'party_organizations', 'reichsbanner']) assert.ok(!cards.includes(id), id + ' is replaced');
   // Z — 0.57 (item 11 of the play notes): the party agenda is an ordinary card of the Party deck, no longer pinned; the
   // unions join the deck only during a dispute or with its cause, and January 1922 has neither.
@@ -59,8 +61,10 @@ test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, n
   Q.S.party_orgs.cash = 3;
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_organizations');
+  // Z — 1.90 (decision 3A): the options of the Milicja are on this card; the veterans and the pairs only with their characteristics.
   assert.deepEqual(ids(engine), ['polish_party_organizations.press_distribution', 'polish_party_organizations.tur',
-    'polish_party_organizations.cooperative_workers', 'polish_party_organizations.nothing', 'easy_discard']); // Z — 1.08: do nothing
+    'polish_party_organizations.cooperative_workers', 'polish_party_militia.expand', 'polish_party_militia.form_as',
+    'polish_party_organizations.nothing', 'easy_discard']); // Z — 1.08: do nothing
   choose(engine, 'polish_party_organizations.press_distribution');
   assert.equal(engine.state.sceneId, 'polish_party_organizations.result', 'carried out at once');
   assert.match(content(engine), /the press gains 10 reach/);
@@ -435,7 +439,7 @@ test('Kampania bez odnowienia karty: the same matter twice in consecutive months
   for (let month = 0; month < 2; month++) {
     const before = workers();
     playFromHand(engine, 'polish_party_campaign');
-    choose(engine, 'polish_party_campaign.eight_hours');
+    choose(engine, 'polish_party_campaign.work_wages');
     choose(engine, 'root');
     gains.push(workers() - before);
   }
@@ -448,7 +452,7 @@ test('Konfiskata in the game: a restricted press weakens the press campaign; the
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const free = PolishParty.pressCampaignPreview(Q);
-  const campaign = PolishParty.issuePreview(Q, 'eight_hours');
+  const campaign = PolishParty.issuePreview(Q, 'work_wages');
   PolishParty.addPressRestriction(Q, {id: 'test-confiscation', event_id: 'fixture', reach_penalty: 30, expires_at: Q.time + 2});
   const cell = Q.S.society.cells.find(c => c.class_id === 'workers');
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the branches only');
@@ -458,11 +462,11 @@ test('Konfiskata in the game: a restricted press weakens the press campaign; the
   assert.ok(number(PolishParty.pressCampaignPreview(Q)) < number(free), 'the press campaign is weaker');
   // Z — 0.90 (decision 6(ii) of 24 X 2026): the press supports the campaigns of the Campaign card among its readers; a confiscation
   // lowers that support too.
-  assert.notEqual(PolishParty.issuePreview(Q, 'eight_hours'), campaign, 'the press support of the campaign falls');
+  assert.notEqual(PolishParty.issuePreview(Q, 'work_wages'), campaign, 'the press support of the campaign falls');
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the campaign itself still goes through the unions');
   playFromHand(engine, 'polish_party_campaign');
-  choose(engine, 'polish_party_campaign.eight_hours');
-  assert.match(content(engine), /The campaign “In defence of the eight-hour day”: PPS gains among employed workers \(\+/);
+  choose(engine, 'polish_party_campaign.work_wages');
+  assert.match(content(engine), /The campaign “Work and wages”: PPS gains among employed workers \(\+/);
   choose(engine, 'root');
   assert.equal(Q.time, 2);
 });
@@ -476,12 +480,12 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   const Q = engine.state.qualities;
   assert.ok(deck(engine).includes('polish_party_campaign'));
   playFromHand(engine, 'polish_party_campaign');
-  // Z — 1.77 (1A): the radical campaign on land „Ziemia bez wykupu” is open to every PPS.
-  assert.deepEqual(ids(engine), ['polish_party_campaign.eight_hours', 'polish_party_campaign.prices', 'polish_party_campaign.land',
-    'polish_party_campaign.land_radical', 'polish_party_campaign.republic', 'polish_party_campaign.unemployed', 'easy_discard'], 'no rallies');
-  assert.match(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle),
-    /^Cost: 0 resources\. Very popular among employed workers \(\+[\d.]+\), popular among the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
-  assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.eight_hours').subtitle), /points|in the whole country/);
+  // Z — 1.90 (6A): four campaigns without the characteristics — the eight-hour day and the high prices are one, „Praca i płace”.
+  assert.deepEqual(ids(engine), ['polish_party_campaign.work_wages', 'polish_party_campaign.unemployed', 'polish_party_campaign.land',
+    'polish_party_campaign.republic', 'easy_discard'], 'no rallies');
+  assert.match(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle),
+    /^Cost: 0 resources\. We defend the eight-hour day and demand that wages keep up with prices\. Very popular among employed workers \(\+[\d.]+\), popular among the intelligentsia \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
+  assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle), /points|in the whole country/);
   // The opening direction, parliamentary socialism, strengthens the land and the unemployed; a threat to democracy the Republic.
   assert.match(plain(choice(engine, 'polish_party_campaign.land').subtitle), /now it is strengthened by the direction of the party\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.republic').subtitle), /now it is strengthened/);
@@ -495,7 +499,7 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   const share = f => PolishElectorate.aggregate(Q.S, f, 'pps');
   const employed = c => c.class_id === 'workers' && c.employment === 'employed', rich = c => c.class_id === 'bourgeois_landowners';
   const [cash, w0, b0] = [Q.S.party_orgs.cash, share(employed), share(rich)];
-  choose(engine, 'polish_party_campaign.eight_hours');
+  choose(engine, 'polish_party_campaign.work_wages');
   assert.equal(Q.S.party_orgs.cash, cash, 'Z — 0.79: a campaign costs no money');
   assert.ok(share(employed) > w0 && share(rich) < b0);
   choose(engine, 'root');
@@ -563,7 +567,8 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
   assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_party_direction']);
   engine.playCard('polish_party_direction');
   choose(engine, 'polish_party_direction.class_independence');
-  assert.match(content(engine), /PPS declares that it follows an independent class policy and puts the interests of the workers first\./);
+  // Z — 1.90 (5A): the line „Bez koalicji z partiami burżuazyjnymi”.
+  assert.match(content(engine), /PPS declares that it seeks no coalition with the bourgeois parties and relies on the strength of the workers themselves\./);
   choose(engine, 'root');
   assert.deepEqual([Q.time, Q.month_actions || 0], [1, 0], 'Z — 1.30: a change of the line costs no month');
   assert.ok(!deck(engine).includes('polish_party_direction'), 'the card waits six months');

@@ -10,7 +10,7 @@
   "title: Call a general strike": "title: Ogłaszamy strajk generalny",
   "subtitle: Cost: 0 resources. With ready unions the camp may give way and free the prisoners; a failed strike costs the unions members and trust.": "subtitle: Koszt: 0 jednostek środków. Gdy związki są gotowe, obóz może ustąpić i zwolnić więźniów; nieudany strajk kosztuje związki członków i zaufanie.",
   "title: Resist with arms": "title: Stawiamy opór zbrojny",
-  "subtitle: Cost: 0 resources. Only with a strong Milicja and the partners of the Centrolew, and success is rare. A defeat breaks the Milicja, suspends \"Robotnik\" and costs members.": "subtitle: Koszt: 0 jednostek środków. Tylko z silną Milicją i partnerami z Centrolewu, a sukces zdarza się rzadko. Klęska rozbija Milicję, zawiesza „Robotnika” i kosztuje członków.",
+  "subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja and the number of our partners; now it is [+ pl_c2_br_armed_chance +]. A defeat breaks the Milicja, suspends \"Robotnik\" and costs members.": "subtitle: Koszt: 0 jednostek środków. Szanse rosną z siłą naszej Milicji i liczbą partnerów; teraz są [+ pl_c2_br_armed_chance +]. Klęska rozbija Milicję, zawiesza „Robotnika” i kosztuje członków.",
   "unavailable-subtitle: [+ pl_c2_br_armed_why +]": "unavailable-subtitle: [+ pl_c2_br_armed_why +]",
   "[+ pl_c2_br_result +]": "[+ pl_c2_br_result +]",
   "- @root: Continue.": "- @root: Dalej.",

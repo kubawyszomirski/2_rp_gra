@@ -424,12 +424,43 @@
     return out;
   };
 
+  // Z — 1.90 (the user's note 1, decision 1A of 13 XII 2026): an option that cannot be chosen now keeps its description, as when it
+  // can, and gets one more line under it with the reason (its unavailable subtitle). The engine alone shows the reason in place of the
+  // description, so a greyed option did not say what it gives. An option without a description shows the reason alone, as before.
+  var describeUnavailable = function(proto) {
+    if (proto.polishReasonLine) {
+      return;
+    }
+    var original = proto.__getChoiceDisplayData;
+    proto.__getChoiceDisplayData = function(choicesSelected) {
+      var output = original.call(this, choicesSelected);
+      var engine = this;
+      // The engine returns {choices, numChoosable}; the options are in the same order as choicesSelected.
+      var shownChoices = output && Array.isArray(output.choices) ? output.choices : null;
+      if (!shownChoices) return output;
+      shownChoices.forEach(function(shown, i) {
+        var choice = choicesSelected && choicesSelected[i];
+        var scene = shown && engine.game.scenes[shown.id];
+        if (!shown || shown.canChoose || !choice || choice.id !== shown.id || !scene) return;
+        var reason = choice.unavailableSubtitle || scene.unavailableSubtitle;
+        var description = choice.subtitle || scene.subtitle;
+        if (!reason || !description) return;
+        shown.subtitle = engine._makeDisplayContent(description, false).concat(
+          [{type: 'magic', content: '<span class="pl-reason">'}], engine._makeDisplayContent(reason, false),
+          [{type: 'magic', content: '</span>'}]);
+      });
+      return output;
+    };
+    proto.polishReasonLine = true;
+  };
+
   var main = function(dendryUI) {
     ui = dendryUI;
     game = ui.game;
 
     // Add your custom code here.
     guardLoadedSaves(dendryUI);
+    describeUnavailable(Object.getPrototypeOf(dendryUI.dendryEngine));
     // Card draws, deck checks and card opening follow the Polish rules (implementation plan, stage 1).
     window.PolishEngineHooks.install(Object.getPrototypeOf(dendryUI.dendryEngine), window.PolishRules);
     trackPages(Object.getPrototypeOf(dendryUI.dendryEngine));
@@ -919,7 +950,8 @@
   // The State tab shows only the first block of status.politics, the indicators: the Sejm is the hemicycle of the
   // Overview (the user's note: "górna część polityki ze wskaźnikami"). Z — 1.61 (decision 6 of 5 XII 2026): the government
   // follows the indicators; it was a panel of the Party tab.
-  var TOPBAR_TABS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.government', 'status.economy', 'status.paramilitaries'],
+  // Z — 1.90 (decision 7B of 13 XII 2026): the clubs of the Sejm with their seats follow the government.
+  var TOPBAR_TABS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.government', 'status.sejm_clubs', 'status.economy', 'status.paramilitaries'],
     polls: ['status.polls']};
   var TAB_IDS = {overview: 'overview_tab', party: 'main_tab', state: 'state_tab', polls: 'poll_tab'};
   // A heading and what follows it, up to the next heading, become one block; a block with nothing visible is left out.

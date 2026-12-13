@@ -42,7 +42,7 @@ go-to: polish_strike_steps
 
 @cabinet_resignation
 title: Join the strike to a demand that the cabinet resign
-subtitle: Cost: 0 resources. A political goal (threshold 80): under the class line Lewica dissent falls (−3), without it Centrum dissent rises (+8). A resignation needs a real departure or a vote.
+subtitle: Cost: 0 resources. A political goal (threshold 80): under the line “No coalition with bourgeois parties” Lewica dissent falls (−3), without it Centrum dissent rises (+8). A resignation needs a real departure or a vote.
 choose-if: {! return PolishUnions.caseStatus(Q, 'cabinet_resignation').available !}
 unavailable-subtitle: [+ pl_case_cabinet_resignation_why +]
 on-arrival: {!

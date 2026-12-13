@@ -113,7 +113,7 @@ Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 
 go-to: result
 
 @centrolew_list
-title: The joint list of the Centrolew: [+ pl_list_centrolew_members +]
+title: The joint list of [+ pl_list_centrolew_label +]: [+ pl_list_centrolew_members +]
 subtitle: Cost: 0 resources. With the partners of the agreement in defence of the Republic: the opposition stands together, and BBWR wins fewer of its voters.[? if pl_list_centrolew_gone : [+ pl_list_centrolew_gone +] ?]
 view-if: {! return PolishSecurity.sanacjaRule(Q) && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'centrolew_list').available !}
@@ -124,7 +124,7 @@ PolishSecurity.campListChoose(Q, 'centrolew_list');
 go-to: camp_result
 
 @centrolew_left
-title: A joint list of the democratic left: [+ pl_list_centrolew_left_members +]
+title: The joint list “The Left in Defence of the Republic”: [+ pl_list_centrolew_left_members +]
 subtitle: Cost: 0 resources. Only the left of the agreement: a clearer programme, but [+ pl_list_centrolew_left_cut +]
 view-if: {! return PolishSecurity.sanacjaRule(Q) && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew && Q.pl_list_centrolew_left_cut !== '' !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'centrolew_left').available !}

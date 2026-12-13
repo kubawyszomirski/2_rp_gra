@@ -212,7 +212,7 @@ test('campaign choice, consequences, event processing and August preserve govern
   const initialPoll = Q.pps_normalized;
   // Stage 5: the Media card replaces the inherited campaigning card (card catalogue 5.3). Z — 0.77: the Campaign card.
   playEligibleFixture(engine, 'polish_party_campaign');
-  choose(engine, 'polish_party_campaign.eight_hours');
+  choose(engine, 'polish_party_campaign.work_wages');
   assert.ok(Q.workers_pps > initialSupport);
   choose(engine, 'root');
   assert.equal(engine.state.sceneId, 'main');
@@ -270,7 +270,8 @@ test('PPS outside the opening cabinet keeps the portraits of the Committee and p
   assert.equal(Q.pps_external_toleration, 0);
   const month = Q.month;
   // Stage 5: the Polish card Milicja PPS (card catalogue 5.2) replaces the inherited self-defence card.
-  playEligibleFixture(engine, 'polish_party_militia');
+  // Z — 1.90 (decision 3A): its options are on the card „Organizacje PPS”.
+  playEligibleFixture(engine, 'polish_party_organizations');
   // Z — 1.89 (decision 12A): one expansion brings the 150 members of a recruitment and one level of training.
   choose(engine, 'polish_party_militia.expand');
   assert.equal(Q.pps_militia_strength, 350, 'Z — 0.89: a recruitment brings 150 members');
@@ -413,7 +414,7 @@ test('same-version save/restore preserves the opening and remains playable', () 
   assert.match(content(restored), /Józef Piłsudski/);
   restored.goToScene('backSpecialScene');
   playEligibleFixture(restored, 'polish_party_campaign');
-  choose(restored, 'polish_party_campaign.eight_hours');
+  choose(restored, 'polish_party_campaign.work_wages');
   choose(restored, 'root');
   assert.equal(restored.state.qualities.month, 8);
 });

@@ -24,8 +24,8 @@ PolishSecurity.centrolewView(Q);
 - @without_agreement
 
 @left
-title: Propose an agreement of the left
-subtitle: Cost: 0 resources. With PSL Wyzwolenie: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
+title: Propose the agreement “The Left in Defence of the Republic”
+subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
 view-if: pl_c2_cl_support = 0
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_c2_cl_left_why +]
@@ -35,8 +35,8 @@ PolishSecurity.centrolewChoose(Q, 'left');
 go-to: result
 
 @broad
-title: Propose a broad agreement with the centre
-subtitle: Cost: 0 resources. Also with PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
+title: Propose the Centrolew, a broad agreement with the centre
+subtitle: Cost: 0 resources. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
 view-if: pl_c2_cl_support = 0
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
 unavailable-subtitle: [+ pl_c2_cl_broad_why +]
@@ -46,8 +46,8 @@ PolishSecurity.centrolewChoose(Q, 'broad');
 go-to: result
 
 @withdraw_left
-title: Withdraw the support and propose an agreement of the left
-subtitle: Cost: 0 resources. PPS goes into opposition and agrees with PSL Wyzwolenie on a clear programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
+title: Withdraw the support and propose the agreement “The Left in Defence of the Republic”
+subtitle: Cost: 0 resources. PPS goes into opposition and agrees with PSL Wyzwolenie and NPR on a clear programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
 view-if: pl_c2_cl_support = 1
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_c2_cl_left_why +]
@@ -57,7 +57,7 @@ PolishSecurity.centrolewChoose(Q, 'left');
 go-to: result
 
 @withdraw_broad
-title: Withdraw the support and propose a broad agreement with the centre
+title: Withdraw the support and propose the Centrolew, a broad agreement with the centre
 subtitle: Cost: 0 resources. PPS goes into opposition together with PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
 view-if: pl_c2_cl_support = 1
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}

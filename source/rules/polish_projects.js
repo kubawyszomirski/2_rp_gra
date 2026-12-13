@@ -2456,6 +2456,15 @@
     const head = open.kind === 'review' ?
       L('For three months we have tolerated the cabinet of ' + cabinet.pm_name + '.', 'Od trzech miesięcy tolerujemy rząd ' + gen + '.') :
       L('Our six-month agreement to tolerate the cabinet of ' + cabinet.pm_name + ' is ending.', 'Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu ' + gen + '.');
+    // Z — 1.90 (decision 2A of 13 XII 2026): the end of the term comes once; kept support goes on without a term.
+    const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on without a term; we can end it at any time with the card Support for the Government in the Parliament deck.',
+      ' Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu; zakończyć je możemy w każdej chwili kartą „Poparcie dla rządu” w talii Parlament.') : '';
+    return head + tolerationBudgetText(Q) + tail;
+  }
+  // What the cabinet relies on in the budget, whether we agree and whether it needs our votes; also on the card „Poparcie dla rządu” (1.90).
+  function tolerationBudgetText(Q) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (!cabinet) return '';
     const revenue = cabinetProfile(cabinet).revenue.slice().sort((a, b) => (b === 'admin_cuts') - (a === 'admin_cuts'));
     const words = revenue.filter((k, i) => BUDGET_WORDS[k] && revenue.indexOf(k) === i).map(k => L(BUDGET_WORDS[k][0], BUDGET_WORDS[k][1]));
     const list = words.length > 1 ? words.slice(0, -1).join(', ') + L(' and ', ' i ') + words[words.length - 1] : words.join('');
@@ -2465,8 +2474,7 @@
     const stance = harsh ? (need ? L(' We do not agree with this, and the cabinet needs our votes.', ' Nie zgadzamy się z tym, a rząd potrzebuje naszych głosów.') :
       L(' We do not agree with this, but the cabinet has a majority without our votes as well.', ' Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów.')) :
       (need ? L(' The cabinet needs our votes.', ' Rząd potrzebuje naszych głosów.') : L(' The cabinet has a majority without our votes as well.', ' Rząd ma większość także bez naszych głosów.'));
-    const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on for another six months.', ' Jeśli pozostaniemy przy poparciu, tolerowanie potrwa kolejne sześć miesięcy.') : '';
-    return head + course + stance + tail;
+    return course + stance;
   }
 
   function financialCrisis(S) {
@@ -2875,7 +2883,9 @@
     {id: 'referendum', name: ['Popular referendum', 'Referendum ludowe'],
       text: ['The citizens could decide the most important matters themselves, in a popular vote.', 'Najważniejsze sprawy mogliby rozstrzygać sami obywatele w głosowaniu ludowym.'],
       support: []},
-    {id: 'presidential_arbitration', lines: ['strong_presidency'], name: ['Presidential arbitration', 'Arbitraż prezydencki'],
+    // Z — 1.90 (decision 4A of 13 XII 2026, the user's note „nie miałem tej karty jakiej władzy chcemy”): open under every line; announcing it
+    // adopts the line „Silniejsza prezydentura” (adopts), and it excludes the two postulates of the chambers, which belong to the other lines.
+    {id: 'presidential_arbitration', adopts: 'strong_presidency', name: ['Presidential arbitration', 'Arbitraż prezydencki'],
       text: ['After two failed attempts to form a cabinet within three months the President could dissolve the Sejm, and the Left of PPS would protest.',
         'Po dwóch nieudanych próbach utworzenia rządu w ciągu trzech miesięcy Prezydent mógłby rozwiązać Sejm, na co Lewica PPS by protestowała.'],
       support: []},
@@ -2951,9 +2961,12 @@
     if (reformsRecord(Q)[id]) return no(L('This change is already in force.', 'Ta zmiana już obowiązuje.'));
     const line = S.actors.pps && S.actors.pps.strategy ? S.actors.pps.strategy.form_of_power : 'parliamentarism';
     if (motion.lines && motion.lines.indexOf(line) < 0) return no(lineReason(motion));
-    if (motion.excludes && debate.draft.indexOf(motion.excludes) >= 0) {
-      return no(L('It excludes the motion “' + motionName(motion.excludes) + '”: take that one off the list first.',
-        'Wyklucza się z wnioskiem „' + motionName(motion.excludes) + '”: najpierw go odznacz.'));
+    // Z — 1.90: the arbitration and the postulates of the chambers exclude each other.
+    const excluded = (motion.excludes ? [motion.excludes] : []).concat(motion.adopts ? MOTIONS.filter(m => m.lines === CHAMBER_LINES).map(m => m.id) : [],
+      motion.lines === CHAMBER_LINES ? MOTIONS.filter(m => m.adopts).map(m => m.id) : []).filter(other => debate.draft.indexOf(other) >= 0)[0];
+    if (excluded) {
+      return no(L('It excludes the motion “' + motionName(excluded) + '”: take that one off the list first.',
+        'Wyklucza się z wnioskiem „' + motionName(excluded) + '”: najpierw go odznacz.'));
     }
     return OK;
   }
@@ -3044,9 +3057,17 @@
       // Z — 1.38 (decision D1A of 25 XI 2026): two sentences at most. Z — 1.44 (N3B): the postulate and the effects of our support,
       // without a forecast — the government decides in June 1926.
       Q['pl_con_' + id + '_line'] = L(motion.text[0], motion.text[1]) + (support.length ? ' ' + L('Our support alone: ', 'Samo poparcie: ') + support.join(', ') + '.' : '') +
-        (id === 'church_separation' ? government.truceWarning(S) : '');
+        (id === 'church_separation' ? government.truceWarning(S) : '') + adoptsText(S, motion);
     }
     Q.pl_con_draft_text = list.length ? list.map(id => motionName(id)).join(', ') : L('none yet', 'na razie żaden');
+  }
+
+  // Z — 1.90 (decision 4A): a postulate that adopts a line says so while PPS has another one.
+  function adoptsText(S, motion) {
+    const line = S.actors.pps && S.actors.pps.strategy ? S.actors.pps.strategy.form_of_power : 'parliamentarism';
+    if (!motion.adopts || line === motion.adopts) return '';
+    return L(' Announcing it means adopting the line “A stronger presidency” of the card What Power Do We Want.',
+      ' Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.');
   }
 
   // "We announce our position": the list of PPS is fixed, the effects of the support follow at once. Costs no month.
@@ -3071,6 +3092,14 @@
     S.history.reasons.push({t: t, kind: 'constitution_position', ranking: ranking.slice()});
     // Z — 1.83: our support for the separation of the Church and the state breaks the truce with the Church.
     const truce = ranking.indexOf('church_separation') >= 0 ? government.breakChurchTruce(Q, 'constitution_debate:church_separation') : '';
+    // Z — 1.90 (decision 4A): the arbitration adopts the line „Silniejsza prezydentura”, with the ordinary effects of a change of line.
+    const party = globalThis.PolishParty;
+    const adopted = ranking.map(id => MOTION_BY_ID[id].adopts).filter(Boolean)[0];
+    let lineText = '';
+    if (adopted && party && party.adoptLine && S.actors.pps.strategy.form_of_power !== adopted) {
+      party.adoptLine(Q, 'form_of_power', adopted);
+      lineText = L(' PPS thereby adopts the line “A stronger presidency”.', ' Tym samym PPS przyjmuje linię „Silniejsza prezydentura”.');
+    }
     debateView(Q);
     if (!ranking.length) {
       return L('PPS announces no postulate. The amendment the government prepares in the middle of 1926 will do without us.',
@@ -3079,7 +3108,7 @@
     return L('PPS announces its postulates: ', 'PPS ogłasza swoje postulaty: ') + ranking.map(id => motionName(id)).join(', ') + '. ' +
       L('In the middle of 1926 the government prepares an amendment of the constitution and decides on each of them separately.',
         'W połowie 1926 roku rząd przygotuje nowelę konstytucji i o każdym z nich zdecyduje osobno.') +
-      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '') + truce;
+      (effects.length ? ' ' + L('At once: ', 'Od razu: ') + effects.join(', ') + '.' : '') + truce + lineText;
   }
 
   // The monthly roll of the Constitutional Committee (settleMonth, period t): at most one motion a month, none while a vote
@@ -7763,7 +7792,7 @@
     ministryBadge: ministryBadge,
     ministryLine: ministryLine,
     responseRemedy: responseRemedy,
-    tolerationReviewText: tolerationReviewText,
+    tolerationReviewText: tolerationReviewText, tolerationBudgetText: tolerationBudgetText,
     landAccessStatus: landAccessStatus,
     optionStatus: optionStatus,
     pairOptionShown: pairOptionShown,

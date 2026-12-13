@@ -213,17 +213,18 @@ test('Oś autonomii: an offer with cultural rights (0) and one with the autonomy
 });
 
 // Z — 0.82: the line counts at the constitutional debate; a later change of the line does not change the list of PPS.
-test('Arbitraż i linia: blocked with its reason under parliamentarism, supported in the debate under a stronger presidency; a later change keeps the motion', () => {
+// Z — 1.90 (decision 4A of 13 XII 2026): the arbitration is open under every line, and announcing it adopts „A stronger presidency”.
+test('Arbitraż i linia: open under parliamentarism, excluding the chambers; announced, it adopts a stronger presidency; a later change keeps the motion', () => {
   const Q = game();
   PolishProjects.openConstitutionDebate(Q);
-  assert.match(PolishProjects.motionStatus(Q, 'presidential_arbitration').reason, /stronger presidency/);
-  assert.equal(PolishProjects.motionStatus(Q, 'labour_chamber').available, true);
-  PolishParty.stanceChoose(Q, 'form_of_power', 'strong_presidency');
-  free(Q);
+  assert.equal(Q.S.actors.pps.strategy.form_of_power, 'parliamentarism');
   assert.equal(PolishProjects.motionStatus(Q, 'presidential_arbitration').available, true);
-  assert.match(PolishProjects.motionStatus(Q, 'labour_chamber').reason, /Parliamentarism/);
+  assert.equal(PolishProjects.motionStatus(Q, 'labour_chamber').available, true);
   PolishProjects.debateToggle(Q, 'presidential_arbitration');
-  PolishProjects.debateDeclare(Q);
+  assert.match(PolishProjects.motionStatus(Q, 'labour_chamber').reason, /excludes the motion/);
+  const text = PolishProjects.debateDeclare(Q);
+  assert.match(text, /PPS thereby adopts the line “A stronger presidency”\./);
+  assert.equal(Q.S.actors.pps.strategy.form_of_power, 'strong_presidency');
   delete Q.S.cooldowns['party.form_of_power'];
   PolishParty.stanceChoose(Q, 'form_of_power', 'parliamentarism');
   free(Q);

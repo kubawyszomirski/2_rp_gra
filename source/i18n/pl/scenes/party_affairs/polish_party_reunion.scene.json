@@ -1,0 +1,14 @@
+{
+ "source": "scenes/party_affairs/polish_party_reunion.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Reunion": "title: Zjednoczenie",
+  "subtitle: The party founded by our splitters wants to return to PPS.": "subtitle: Partia założona przez naszych rozłamowców chce wrócić do PPS.",
+  "= Reunion": "= Zjednoczenie",
+  "[+ pl_reu_party +] has been on its own since [+ pl_reu_when +], and our relations with it are good now. Its leaders propose to return to PPS.": "[+ pl_reu_party +] działa osobno od [+ pl_reu_when +], a nasze stosunki z tą partią są dziś dobre. Jej przywódcy proponują powrót do PPS.",
+  "title: Unite again": "title: Zjednoczyć się",
+  "subtitle: Cost: 0 resources. [+ pl_reu_back +] The discontent of [+ pl_reu_rival +] grows.": "subtitle: Koszt: 0 jednostek środków. [+ pl_reu_back +] Niezadowolenie [+ pl_reu_rival +] wzrasta.",
+  "title: Stay apart": "title: Pozostać osobno",
+  "subtitle: Cost: 0 resources. The discontent of [+ pl_reu_rival +] falls a little. The offer may come back in a year.": "subtitle: Koszt: 0 jednostek środków. Niezadowolenie [+ pl_reu_rival +] trochę maleje. Propozycja może wrócić za rok."
+ }
+}
