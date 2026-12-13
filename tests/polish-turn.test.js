@@ -292,7 +292,7 @@ test('Odstęp kart partii 0.76 (1.67: 4 months, the agenda 2): a used card rests
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   dendry.playCard(engine, 'polish_party_organizations');
-  dendry.choose(engine, 'polish_party_organizations.press_distribution');
+  dendry.choose(engine, 'polish_party_organizations.cooperative_workers'); // Z — 1.91 (1C): the press distribution is gone
   assert.equal(Q.month_actions, 1);
   assert.equal(PolishRules.cardRest(Q, 'polish_party_organizations'), 4);
   assert.ok(!PolishEngineHooks.legalDeckCards(engine, 'main.party').some(c => c.id === 'polish_party_organizations'), 'not drawn while it rests');

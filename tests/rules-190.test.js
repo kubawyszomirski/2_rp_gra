@@ -67,7 +67,7 @@ test('1.90 (1A, 7): a greyed option shows its description and the reason on a li
   assert.equal(Q.polish_party_rules, 1);
 });
 
-test('1.90 (2A): the toleration ends its six months on one card; kept, it has no term and „Poparcie dla rządu” stays in the Parliament deck', () => pl(() => {
+test('1.90 (2A): the toleration ends its six months on one card; kept, it has no term (since 1.91 the support card comes only after an act against us)', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
   Q.time = PolishRules.timeOf(1924, 1); Q.year = 1924; Q.month = 1;
   PolishGovernment.beginFormation(Q, {reason: 'crisis', mandatory: true});
@@ -83,17 +83,14 @@ test('1.90 (2A): the toleration ends its six months on one card; kept, it has no
   }
   assert.equal(PolishGovernment.responseCase(Q).kind, 'renewal');
   engine.goToScene('polish_government_response');
-  assert.match(page(engine), /Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu; zakończyć je możemy w każdej chwili kartą „Poparcie dla rządu” w talii Parlament\./);
+  // Z — 1.91 (decision 5A of 13 XII 2026): the card says that we decide on the toleration again only when the cabinet acts against us.
+  assert.match(page(engine), /Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu, a zdecydujemy o nim ponownie dopiero wtedy, gdy rząd wystąpi przeciw nam\./);
   choose(engine, 'polish_government_support.maintain');
+  assert.match(page(engine), /Nasze tolerowanie trwa teraz bez terminu\. Zdecydujemy o nim ponownie, gdy rząd wystąpi przeciw nam\./);
   assert.equal(PolishGovernment.tolerationOpenEnded(S), true);
   Q.time += 1; Q.month += 1;
   PolishGovernment.settleAgreements(Q);
-  assert.equal(PolishGovernment.supportCardAvailable(Q), true, 'the card stays in the deck');
-  engine.goToScene('polish_government_support');
-  assert.match(page(engine), /Tolerujemy ten rząd bez terminu i możemy w każdej chwili wycofać poparcie\. W budżecie stawia on/);
-  assert.deepEqual(choices(engine).map(c => c.id), ['polish_government_support.withdraw', 'polish_government_support.convince',
-    'polish_government_support.bargain', 'easy_discard']);
-  assert.match(find(engine, 'polish_government_support.convince').subtitle, /^Koszt: 2 jednostki środków\. Prosimy o zasiłki dla bezrobotnych/);
+  assert.equal(PolishGovernment.supportCardAvailable(Q), false, 'Z — 1.91: no card in the deck without an act of the cabinet against us');
   Q.time += 12; Q.month += 12;
   PolishGovernment.settleAgreements(Q);
   assert.equal(PolishGovernment.responseCase(Q), null, 'no end of a term any more');

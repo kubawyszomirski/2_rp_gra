@@ -2457,8 +2457,9 @@
       L('For three months we have tolerated the cabinet of ' + cabinet.pm_name + '.', 'Od trzech miesięcy tolerujemy rząd ' + gen + '.') :
       L('Our six-month agreement to tolerate the cabinet of ' + cabinet.pm_name + ' is ending.', 'Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu ' + gen + '.');
     // Z — 1.90 (decision 2A of 13 XII 2026): the end of the term comes once; kept support goes on without a term.
-    const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on without a term; we can end it at any time with the card Support for the Government in the Parliament deck.',
-      ' Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu; zakończyć je możemy w każdej chwili kartą „Poparcie dla rządu” w talii Parlament.') : '';
+    // Z — 1.91 (decision 5A of 13 XII 2026): the card „Poparcie dla rządu” comes back only when the cabinet acts against us.
+    const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on without a term, and we will decide on it again only when the cabinet acts against us.',
+      ' Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu, a zdecydujemy o nim ponownie dopiero wtedy, gdy rząd wystąpi przeciw nam.') : '';
     return head + tolerationBudgetText(Q) + tail;
   }
   // What the cabinet relies on in the budget, whether we agree and whether it needs our votes; also on the card „Poparcie dla rządu” (1.90).
@@ -4011,6 +4012,8 @@
   ]);
   const INITIATIVE_BY_ID = Object.freeze(INITIATIVES.reduce((map, law) => Object.assign(map, {[law.id]: law}), {}));
   const lawName = law => L(law.name[0], law.name[1]);
+  // Z — 1.91: the name of a bill of our initiative, for the card „Poparcie dla rządu” (PolishGovernment.supportReason).
+  const initiativeTitle = id => (INITIATIVE_BY_ID[id] ? lawName(INITIATIVE_BY_ID[id]) : '');
   // The clubs of a vote in words; a split part of a club (`<club>:church`) is "part of the deputies of …".
   function clubsText(ids) {
     const whole = ids.filter(id => id.indexOf(CHURCH_SPLIT_SUFFIX) < 0);
@@ -4676,12 +4679,7 @@
             'O tyle, ile zapłacą najbogatsi, spadną podatki ukryte w cenach, więc oba PSL zagłosują za, ale budżet nic nie zyska.'],
           effects: [BE.seed('worker_peasant', 1)], enact: [BE.trust(['workers', 'rural'], 2)]}],
       outside: [
-        {key: 'o0', when: 'both', cost: 0, tags: {}, gov_needs: true, title: ['The unions hand the premier a memorandum', 'Związki składają premierowi memoriał'],
-          lead: ['A delegation of the union centre demands that wages rise together with prices.', 'Delegacja centrali związków żąda, by płace rosły razem z cenami.'],
-          success: {lead: ['The government needs our votes, so it gives way: wages in industry and on the railways rise for two months.', 'Rząd potrzebuje naszych głosów, więc ustępuje: płace w przemyśle i na kolei rosną na dwa miesiące.'],
-            effects: [BE.wages(), BE.unions({trust: 2})]},
-          failure: {lead: ['The government has a majority without us and puts the memorandum away.', 'Rząd ma większość bez nas i odkłada memoriał.'], effects: [BE.unions({trust: 1})]},
-          effects: [BE.seed('reformism', 1)]},
+        // Z — 1.91 (decision 4A of 13 XII 2026): the memorandum of the unions left the page; the one-day strike stays (its key is still o1).
         {key: 'o1', when: 'both', cost: 1, tags: {street: true}, roll: 'strike', title: ['The unions call a one-day general strike against high prices', 'Związki ogłaszają jednodniowy strajk powszechny przeciw drożyźnie'],
           lead: ['Factories, trams and power stations stop for a day.', 'Na jeden dzień stają fabryki, tramwaje i elektrownie.'],
           success: {lead: ['The government gives way: wages rise for two months.', 'Rząd ustępuje: płace rosną na dwa miesiące.'], effects: [BE.wages(), BE.trust(['workers'], 3), BE.unions({trust: 3})]},
@@ -7792,7 +7790,7 @@
     ministryBadge: ministryBadge,
     ministryLine: ministryLine,
     responseRemedy: responseRemedy,
-    tolerationReviewText: tolerationReviewText, tolerationBudgetText: tolerationBudgetText,
+    tolerationReviewText: tolerationReviewText, tolerationBudgetText: tolerationBudgetText, initiativeTitle: initiativeTitle,
     landAccessStatus: landAccessStatus,
     optionStatus: optionStatus,
     pairOptionShown: pairOptionShown,

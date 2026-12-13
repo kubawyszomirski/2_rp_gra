@@ -442,7 +442,9 @@
     union_organize_industry: {org: 'unions', cost: 1, branch: 'industry', kind: 'organize'},
     union_organize_rail: {org: 'unions', cost: 1, branch: 'rail', kind: 'organize'},
     union_organize_farm_labour: {org: 'unions', cost: 1, branch: 'farm_labour', kind: 'organize'},
-    press_distribution: {org: 'press', cost: 1, kind: 'distribution'},
+    // Z — 1.91 (decision 1C of 13 XII 2026, the user's note „Co nam to realnie daje?” and „nie widzę tradeoffu w rozwijaniu prasy i
+    // założeniu TURu”): the distribution of the press left the card „Organizacje PPS”; the reach of the press changes only with the
+    // format of „Robotnik” and with confiscations.
     tur: {org: 'tur', cost: 2, kind: 'build'},
     militia_recruit: {org: 'militia', cost: 1, kind: 'recruit'},
     militia_militarize: {org: 'militia', cost: 1, kind: 'militarize'},
@@ -460,12 +462,11 @@
   const ORG_NAMES = Object.freeze({unions: 'trade unions', press: 'the press', tur: 'TUR', militia: 'Milicja', cooperatives: 'a cooperative'});
   const ORG_NAMES_PL_ACCUSATIVE = Object.freeze({unions: 'związki zawodowe', press: 'prasę', tur: 'Towarzystwo Uniwersytetu Robotniczego', militia: 'Milicję', cooperatives: 'spółdzielnię'});
   const ORGANIZATIONS_COOLDOWN = 2;
-  const SUBACTION_COOLDOWNS = Object.freeze({organize: 2, distribution: 2, recruit: 2, militarize: 2});
+  const SUBACTION_COOLDOWNS = Object.freeze({organize: 2, recruit: 2, militarize: 2});
 
   function packageCooldownKey(id) {
     const p = PACKAGES[id];
     if (p.kind === 'organize') return 'union.organize.' + p.branch;
-    if (p.kind === 'distribution') return 'party.press_distribution';
     if (p.kind === 'recruit') return 'militia.recruit';
     if (p.kind === 'militarize') return 'militia.militarize';
     return null;
@@ -499,22 +500,15 @@
       if (p.kind === 'militarize' && militiaLevel(m) >= MILITIA_LEVELS.length) return no(L('Its training is at the highest level, 5.', 'Jej wyszkolenie jest na najwyższym poziomie, 5.'));
       if (p.kind === 'recruit' && m.strength >= MILITIA_MAX) return no(L('Milicja has ' + MILITIA_MAX + ' members; the party cannot organise more.', 'Milicja ma ' + MILITIA_MAX + ' członków; więcej partia nie zorganizuje.'));
     }
-    if (p.org === 'press' && p.kind === 'distribution') {
-      const popular = S.party_orgs.press.format === 'popular';
-      if (S.party_orgs.press.reach >= distributionCap(S)) {
-        return no(popular ? L('The popular paper already has its highest reach, 100.', 'Gazeta popularna ma już najwyższy zasięg, 100.') :
-          L('The party journal already has its highest reach, 60; only a popular paper reaches more.', 'Pismo partyjne ma już najwyższy zasięg, 60; więcej osiągnie tylko gazeta popularna.'));
-      }
-    }
     if (p.org === 'cooperatives' && cooperativeWorks(S)) return no(L('The cooperative already works.', 'Spółdzielnia już działa.'));
     return OK;
   }
 
-  // Z — 1.87 (the user's note and decision 4A of 13 XII 2026): the card leaves the hand while none of its three investments can be made at all —
-  // the press at its highest reach, TUR full or building its next stage, the cooperative working; a lack of resources does not hide it.
+  // Z — 1.87 (the user's note and decision 4A of 13 XII 2026): the card leaves the hand while none of its investments can be made at all —
+  // TUR founded or building, the cooperative working; a lack of resources does not hide it. Z — 1.91 (decision 1C): the press is gone.
   function organizationsOpen(S) {
     const tur = S.party_orgs.tur;
-    return S.party_orgs.press.reach < distributionCap(S) || (tur.level < 1 && !tur.active_build) || !cooperativeWorks(S);
+    return (tur.level < 1 && !tur.active_build) || !cooperativeWorks(S);
   }
   // Z — 1.90 (decision 3A of 13 XII 2026): the Milicja is on this card too; the card stays while the Milicja can still grow or change.
   function organizationsAvailable(Q) {
@@ -574,10 +568,6 @@
           'razem z ludowcami siła organizacji branży robotników rolnych ' + change + ', a stosunki z oboma PSL się poprawiają');
       }
       return L('the organisation of the ' + BRANCH_NAMES[p.branch].toLowerCase() + ' branch ' + change, 'siła organizacji branży ' + BRANCH_PL_GENITIVE[p.branch] + ' ' + change);
-    }
-    if (p.kind === 'distribution') {
-      S.party_orgs.press.reach = Math.min(distributionCap(S), S.party_orgs.press.reach + 10);
-      return L('the press gains 10 reach', 'zasięg prasy rośnie o 10');
     }
     if (p.kind === 'build') {
       // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded, and each next level reached, at once — no two months of building.
@@ -757,7 +747,6 @@
   // Z — 1.90 (decision 3A of 13 XII 2026): the options of the Milicja on the card „Organizacje PPS”. An option already carried out leaves the
   // card: the expansion at 800 members with the highest training, Akcja Socjalistyczna once formed, and the one-off options once taken.
   const militiaExpandShown = Q => !!(Q.S && !Q.S.militia.banned && (Q.S.militia.strength < MILITIA_MAX || militiaLevel(Q.S.militia) < MILITIA_LEVELS.length));
-  const pressDistributionShown = Q => !!(Q.S && Q.S.party_orgs.press.reach < distributionCap(Q.S));
   const militiaAsShown = Q => !!(Q.S && !Q.S.militia.banned && Q.S.militia.stage !== 2);
   function militiaOpen(Q) {
     if (!militiaAvailable(Q)) return false;
@@ -2644,7 +2633,9 @@
   const REPORTAGE_TRUST = 3;
   // Z — 0.90 (decisions 1B, 2A, 5A, a and 6(ii) of 24 X 2026; P): the sales of the popular paper, the press support of the
   // campaigns, the confiscations under a government of the right and the moves of the credibility.
-  const PRESS_SALES = 0.10, PRESS_SALES_REACH = 50;
+  // Z — 1.91 (decision 1C of 13 XII 2026): without the distribution the base reach stays at 30, so the popular paper (30 + 10) sells from
+  // reach 40; a confiscated issue (−10) stops its sales for two months.
+  const PRESS_SALES = 0.10, PRESS_SALES_REACH = 40;
   const PRESS_BOOST = 0.25;
   const CONFISCATION_CHANCE = 0.25, CONFISCATION_REACH = 10, CONFISCATION_MONTHS = 2;
   const PRESS_CREDIBILITY = Object.freeze({investigation: 4, reportage: 2, violence: -5, unrevealed_confiscation: -2});
@@ -2664,8 +2655,6 @@
     press.credibility = clip(press.credibility + delta, 0, 100);
     return press.credibility;
   }
-  // The highest base reach the distribution can bring: 60 for the party journal, 90 (100 with its +10) for the popular paper.
-  const distributionCap = S => (S.party_orgs.press.format === 'popular' ? PRESS_CAP.popular - 10 : PRESS_CAP.party_journal);
 
   // A government of the right: Chjeno-Piast (the repressive profile of 14.4) or a cabinet whose Interior ZLN or PSChD holds.
   function rightGovernment(S) {
@@ -3444,9 +3433,9 @@
     Q.pl_media_format_line = popular ?
       L('Cost: 1 resource. Fewer readers (at most 60 of 100) and no sales, but more trust (+5).',
         'Koszt: 1 jednostka środków. Mniej czytelników i brak dochodu ze sprzedaży, ale więcej zaufania (+5).') :
-      L('Cost: 1 resource. More readers (+10), also among the intelligentsia and the petty bourgeoisie, and sales from reach ' + PRESS_SALES_REACH +
-        ', but less trust (−5).' + (press.popular_adopted ? '' : ' The first time the Centre of PPS objects (+3).'),
-        'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, a przy szerokim zasięgu dochód ze sprzedaży, ale mniej zaufania (−5).' +
+      L('Cost: 1 resource. More readers (+10), also among the intelligentsia and the petty bourgeoisie, and an income from the sales, but less trust (−5).' +
+        (press.popular_adopted ? '' : ' The first time the Centre of PPS objects (+3).'),
+        'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i dochód ze sprzedaży, ale mniej zaufania (−5).' +
         (press.popular_adopted ? '' : ' Za pierwszym razem protestuje Centrum PPS (+3).'));
   }
 
@@ -4865,7 +4854,6 @@
     const p = PACKAGES[id];
     const names = rules.getLanguage() === 'pl' ? {
       organize: 'Zorganizuj branżę ' + (p.branch ? BRANCH_PL_ACCUSATIVE[p.branch] : '') + ' (związek obejmuje więcej robotników)',
-      distribution: 'Poszerz kolportaż prasy (więcej czytelników)',
       // Z — 0.57: at level 0 the first build founds TUR, a decision of the party.
       build: 'Załóż Towarzystwo Uniwersytetu Robotniczego',
       recruit: 'Werbunek do Milicji (nowi członkowie)',
@@ -4873,7 +4861,6 @@
       found: 'Załóż robotniczą spółdzielnię spożywców',
     } : {
       organize: 'Organise the ' + (p.branch ? BRANCH_NAMES[p.branch].toLowerCase() : '') + ' branch (+6 reach, more under the workers’ line and with TUR)',
-      distribution: 'Extend the distribution of the press (+10 reach)',
       build: 'Found TUR',
       recruit: 'Recruit into Milicja (+100 members)',
       militarize: 'Militarise Milicja (efficiency +0.10, up to 0.70)',
@@ -5070,7 +5057,7 @@
     canFormAS: canFormAS,
     militiaStatus: militiaStatus,
     militiaAvailable: militiaAvailable, militiaOpen: militiaOpen, militiaView: militiaView, militiaExpandShown: militiaExpandShown,
-    militiaAsShown: militiaAsShown, pressDistributionShown: pressDistributionShown,
+    militiaAsShown: militiaAsShown,
     militiaChoose: militiaChoose,
     compliance: compliance,
     militiaForce: militiaForce,

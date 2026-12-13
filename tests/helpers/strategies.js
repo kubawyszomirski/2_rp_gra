@@ -41,8 +41,6 @@ const P = {
   // Z — 0.77: a campaign on a matter is on the Campaign card; the Press card has the rest. Z — 0.80: the rallies before an election left the card.
   campaign: issue => ['polish_party_campaign', 'polish_party_campaign.' + issue],
   press: option => ['polish_party_media', 'polish_party_media.' + option],
-  // The press distribution is offered only on the card of the organisations (the media card no longer has it).
-  distribution: () => P.orgs('press_distribution'),
   // Z — 1.64 (decision 2A): one talk with the clubs of the minorities instead of the two separate talks.
   // Z — 1.64/1.65: the talks are by groups — the minorities, the parliamentary left (PSL Wyzwolenie and NPR), the right (the Christian
   // Democrats and the National Democrats); PSL Piast alone.
@@ -282,7 +280,7 @@ const plan = {
     const month = ctx.t % 6;
     if (month === 0) list.push(P.orgs('union_organize_industry', 'union_organize_rail'));
     if (month === 1) list.push(P.orgs('union_organize_rail'));
-    if (month === 2) list.push(P.distribution());
+    // Z — 1.91 (decision 1C): the press distribution left the game; in the third month of six the bots organise a branch instead.
     if (month === 3) list.push(P.talk(['psl_wyzwolenie', 'psl_piast', 'npr', 'other_minorities_rep', 'jewish_rep'][Math.floor(ctx.t / 6) % 5]));
     if (month === 4) list.push(P.orgs('tur', 'union_organize_farm_labour'));
     list.push(P.organize(lowest(ctx, ['industry', 'rail', 'farm_labour'])));
@@ -300,8 +298,9 @@ const plan = {
     // Persuasion first; after a refused persuasion of this cabinet, the demand with a threat.
     const refused = ctx.S.history.negotiations.some(n => n.postulate_id === 'military_compromise' && n.action === 'persuade' &&
       !n.accepted && ctx.S.cabinet && n.cabinet_id === ctx.S.cabinet.id);
-    const card = ctx.stance === 'member' ? P.coalition : P.support;
-    return refused ? [card('bargain_military'), card('persuade_military')] : [card('persuade_military'), card('bargain_military')];
+    // Z — 1.91 (decision 5A): the card of a toleration has one condition about the army, a threat when the cabinet needs our votes.
+    if (ctx.stance !== 'member') return [P.support('condition_military')];
+    return refused ? [P.coalition('bargain_military'), P.coalition('persuade_military')] : [P.coalition('persuade_military'), P.coalition('bargain_military')];
   },
   government(ctx) {
     const list = [];
@@ -313,8 +312,11 @@ const plan = {
     }
     return list;
   },
+  // Z — 1.91 (decision 5A): the demand with a threat is the condition of the card while the cabinet needs our votes; the bots do not pay
+  // for the request without a threat, as before.
   support(ctx) {
-    return ctx.stance === 'supporter' && !ctx.projects('worker_protection', ['operating', 'enacted', 'launched']).length ? [P.support('bargain')] : [];
+    return ctx.stance === 'supporter' && globalThis.PolishGovernment.conditionThreat(ctx.Q) &&
+      !ctx.projects('worker_protection', ['operating', 'enacted', 'launched']).length ? [P.support('condition')] : [];
   },
 };
 

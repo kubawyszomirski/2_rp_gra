@@ -227,6 +227,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
   - Gdy PPS jest w rządzie: łagodzić albo iść z Piłsudskim.
   - Historycznie 31 X 1929 i V–VI 1930 **[F]**.
 - **Wotum nieufności** (obecna karta parlamentu) — okazjonalnie, gdy opozycja się konsoliduje. PPS może też poprzeć łagodniejszy gabinet Sanacji przeciw twardszemu.
+  - **Z — 1.91 (decyzje 5A, 5a, 5b, a i b z 13 XII 2026):** gdy PPS toleruje z zewnątrz rząd, który nie jest gabinetem obozu, karta „Poparcie dla rządu” przychodzi tylko wtedy, gdy rząd wystąpił przeciw nam: pakiet z cięciami, niedotrzymana obietnica, policja albo militaryzacja kolei przeciw naszemu strajkowi, odrzucenie naszej ustawy głosami partii rządu, a co pół roku także otwarty spór o wojsko. Wniosek opozycji o wotum nieufności przynosi ją jak dotąd.
   - **Z — 1.89 (uwagi użytkownika i decyzja 10A z 13 XII 2026):** gdy nasze głosy nie mogą zmienić wyniku wniosku o odwołanie (także konkurencyjnej oferty PSL „Piast” i prawicy na ścieżce L), karty z wnioskiem nie ma; Sejm głosuje przy następnym rozliczeniu. Po upadku rządu, gdy PPS może tylko zostać w opozycji, tworzenie gabinetu to jedna strona z jedną odpowiedzią, a po koalicji PSL „Piast”, chadecji i endecji jest nią „O cześć wam, panowie sarmaci…!”.
 - **Centrolew, krok 2.**
 - **Rozwiązanie Sejmu i aresztowania** — jedno wydarzenie: protest i wspólna lista (historycznie) / strajk generalny / opór zbrojny.

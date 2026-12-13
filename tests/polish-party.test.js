@@ -62,13 +62,14 @@ test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, n
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_organizations');
   // Z — 1.90 (decision 3A): the options of the Milicja are on this card; the veterans and the pairs only with their characteristics.
-  assert.deepEqual(ids(engine), ['polish_party_organizations.press_distribution', 'polish_party_organizations.tur',
+  // Z — 1.91 (decision 1C): the distribution of the press left the card.
+  assert.deepEqual(ids(engine), ['polish_party_organizations.tur',
     'polish_party_organizations.cooperative_workers', 'polish_party_militia.expand', 'polish_party_militia.form_as',
     'polish_party_organizations.nothing', 'easy_discard']); // Z — 1.08: do nothing
-  choose(engine, 'polish_party_organizations.press_distribution');
+  choose(engine, 'polish_party_organizations.cooperative_workers');
   assert.equal(engine.state.sceneId, 'polish_party_organizations.result', 'carried out at once');
-  assert.match(content(engine), /the press gains 10 reach/);
-  assert.deepEqual([Q.S.party_orgs.press.reach, Q.S.party_orgs.cash], [40, 2]);
+  assert.match(content(engine), /the workers’ consumer cooperative starts work/);
+  assert.deepEqual([PolishParty.cooperativeWorks(Q.S), Q.S.party_orgs.cash], [true, 2]);
   choose(engine, 'root');
   assert.equal(Q.time, 2, 'one month');
   // A collection of 0.9972 R was shown as "1 R" but could not pay 1 R; now the cash is kept to the grosz.
@@ -78,23 +79,23 @@ test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, n
   PolishParty.writeMirrors(O);
   assert.equal(O.S.party_orgs.cash, 1);
   playFromHand(other, 'polish_party_organizations');
-  assert.equal(choice(other, 'polish_party_organizations.press_distribution').canChoose, true);
+  assert.equal(choice(other, 'polish_party_organizations.cooperative_workers').canChoose, true);
   assert.equal(PolishParty.collectionGain(O.S), Math.round(PolishParty.collectionGain(O.S) * 100) / 100, 'the collection to the grosz');
 });
 
-// Z — 0.68 (the user's note of 7 X 2026): the press distribution is offered only on the card of the organisations.
-test('Kolportaż w Organizacjach 0.68: the Media card has no press distribution; the card of the organisations keeps it', () => {
+// Z — 0.68 (the user's note of 7 X 2026): the press distribution is offered only on the card of the organisations. Z — 1.91 (decision 1C of
+// 13 XII 2026): it left that card too, so the reach of the press changes only with the format of „Robotnik” and with confiscations.
+test('Kolportaż 0.68, 1.91: neither the Press card nor the card of the organisations has a press distribution', () => {
   const media = dendry.startGame();
   playFromHand(media, 'polish_party_media');
   // Z — 0.77: the Press card (the campaigns among voters moved to the Campaign card).
-  // Z — 1.85 (5A): the campaign and the reportage are one option.
+  // Z — 1.85 (5A): the campaign and the reportage are one option. Z — 1.91 (3A): the press investigation left the card.
   assert.deepEqual(ids(media), ['polish_party_media.press_campaign', 'polish_party_media.debate',
-    'polish_party_media.investigation', 'polish_party_media.format', 'easy_discard']);
+    'polish_party_media.format', 'easy_discard']);
   const engine = dendry.startGame();
-  const Q = engine.state.qualities;
   playFromHand(engine, 'polish_party_organizations');
-  choose(engine, 'polish_party_organizations.press_distribution');
-  assert.equal(Q.S.party_orgs.press.reach, 40, 'the press gains 10 reach through the card of the organisations');
+  assert.ok(!ids(engine).some(id => /press_distribution/.test(id)));
+  assert.match(PolishParty.selectionStatus(engine.state.qualities, ['press_distribution']).reason, /Unknown package/);
 });
 
 // Z — 0.75 (the user's note of 8 X 2026): on "The new Committee" each candidate opens with the bold faction, says who the
@@ -614,5 +615,5 @@ test('Karta Prasy 0.90: full sentences about the press, its readers, their trust
   assert.equal([].concat(choice(engine, 'polish_party_media.press_campaign').title).join(''), 'Reportaże o warunkach pracy i życia');
   assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Trafiają do robotników .*; połowę nowych głosów odbierają naszemu głównemu przeciwnikowi: endecja\. Prasa zyskuje na wiarygodności \(\+2\)\.$/);
   assert.equal([].concat(choice(engine, 'polish_party_media.format').title).join(''), 'Przekształć „Robotnika” w gazetę popularną');
-  assert.equal(sub('format'), 'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, a przy szerokim zasięgu dochód ze sprzedaży, ale mniej zaufania (−5). Za pierwszym razem protestuje Centrum PPS (+3).');
+  assert.equal(sub('format'), 'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i dochód ze sprzedaży, ale mniej zaufania (−5). Za pierwszym razem protestuje Centrum PPS (+3).');
 });

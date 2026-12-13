@@ -1,4 +1,4 @@
-title: Contact with the KPP
+title: Contact with the Communist Party of Poland
 subtitle: A channel to the communists for joint strikes and votes in the Sejm.
 new-page: true
 is-card: true
@@ -13,7 +13,7 @@ Q.pl_out_kpp_contact_reason = PolishGovernment.kppContactStatus(Q).reason;
 Q.pl_kpp_last_decline = PolishGovernment.kppContactLastDecline(Q) ? 1 : 0;
 !}
 
-= Contact with the KPP
+= Contact with the Communist Party of Poland
 
 The communists in the trade unions look for fields of cooperation. A contact with the KPP will let us cooperate in strike actions and in the Sejm.
 

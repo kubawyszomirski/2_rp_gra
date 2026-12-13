@@ -416,6 +416,8 @@ if (typeof PolishSecurity !== 'undefined' && PolishSecurity.writeCampMirrors) Po
 Q.pl_later_chapter = S && typeof PolishRules !== 'undefined' && PolishRules.chapterNumber(S) > 1 ? 1 : 0;
 // Z — 1.58: the card „Poparcie dla rządu” for a PPS in opposition answering the opposition's motion (its subtitle in the hand).
 Q.pl_opp_motion = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.outsiderMotionOpen && PolishGovernment.outsiderMotionOpen(Q) ? 1 : 0;
+// Z — 1.91 (decision 5A): the same card for the dispute over the army, not for an act of the cabinet against us (its subtitle in the hand).
+Q.pl_sup_army_card = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.supportCardCause && PolishGovernment.supportCardCause(Q) === 'army' ? 1 : 0;
 Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
 if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
 Q.pl_route = typeof PolishInstitutions === 'undefined' ? 'incompatible' : PolishInstitutions.route(Q);

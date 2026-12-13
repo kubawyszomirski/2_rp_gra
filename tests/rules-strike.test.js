@@ -164,11 +164,8 @@ test('Zasięg i charakter partii: the rail branch under the workers’ line and 
   S.party_orgs.tur.level = 3;
   close(PolishParty.expansionMultiplier(S, { kind: 'class', class_id: 'new_middle' }), 1.10);
   close(PolishParty.expansionMultiplier(S, { kind: 'branch', id: 'rail' }), 1);
-  // The press distribution is not an organisation of a class: +10 reach whatever the line.
-  const press = S.party_orgs.press.reach;
-  S.party_orgs.cash = 5;
-  PolishParty.organizationsChoose(Q, ['press_distribution']);
-  assert.equal(S.party_orgs.press.reach, press + 10);
+  // Z — 1.91 (decision 1C): the press distribution, which was not an organisation of a class, left the game.
+  assert.match(PolishParty.selectionStatus(Q, ['press_distribution']).reason, /Unknown package/);
 });
 
 // Z — 0.92 (the user's decision of 24 X 2026): with the workers' consumer cooperative the party pays a quarter of a unit.
@@ -920,7 +917,8 @@ test('Tolerowanie B14: reach 39/40 and relation 39/40 only open the talks (the a
   A.time = t + 12;
   PolishGovernment.settleAgreements(A);
   assert.equal(PolishGovernment.responseCase(A), null, 'no new end of the term');
-  assert.equal(PolishGovernment.supportCardAvailable(A), true, 'the card of the support stays in the Parliament deck');
+  // Z — 1.91 (decision 5A): the card of the support comes only when the cabinet acts against us.
+  assert.equal(PolishGovernment.supportCardAvailable(A), false, 'no card without an act of the cabinet against us');
   assert.deepEqual(PolishRules.validateState(A.S), []);
 });
 

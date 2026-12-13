@@ -4406,21 +4406,36 @@
     if (!m || m.status !== 'open' || m.answer || m.no_card || !(m.outsider || (laterChapter(S) && m.competing_offer))) return false;
     return ppsStance(S) === 'opposition' && S.chapter.status !== 'ended' && !formationPending(Q) && !sanacjaCabinet(S);
   }
-  // Z — 1.90 (decision 2A of 13 XII 2026): once PPS keeps its toleration at the end of its term, the toleration has no term and the card is
-  // always in the Parliament deck, so that PPS can end it; only an open answer of 9.8 (a warning) takes its place. Other support from
-  // outside keeps the rhythm of half a year.
+  // Z — 1.90 (decision 2A of 13 XII 2026): once PPS keeps its toleration at the end of its term, the toleration has no term.
   function tolerationOpenEnded(S) {
     return !!S && !!S.cabinet && ppsAgreements(S).some(id => {
       const a = S.agreements[id];
       return a && a.status === 'active' && a.term && a.term.open_ended;
     });
   }
-  function supportCardAvailable(Q) {
+  // Z — 1.91 (decision 5A of 13 XII 2026, the user's note that the card „niewiadomo skąd się bierze i do czego prowadzi”): while PPS
+  // tolerates the cabinet the card „Poparcie dla rządu” comes only when the cabinet has acted against us (supportProvocation) and says
+  // what it did; there is no review after half a year, and a toleration without a term no longer keeps the card in the deck. As on the
+  // card „Spory w koalicji”, the open dispute over the army brings the card too, because it is the only way for a tolerating PPS to ask
+  // for a compromise with Piłsudski (P): for two months, half a year after the formation of the cabinet or after our last decision about
+  // it, and again every half year while the dispute stays open (armyOccasion), so that an unused card does not lie in the deck.
+  function supportCardCause(Q) {
     const S = Q.S;
-    if (outsiderMotionOpen(Q)) return true;
-    if (!S || !S.cabinet || S.chapter.status === 'ended' || formationPending(Q) || sanacjaCabinet(S)) return false;
-    if (ppsStance(S) === 'supporter' && tolerationOpenEnded(S)) return !responseCase(Q);
-    return relationCardDue(Q, 'supporter');
+    if (outsiderMotionOpen(Q)) return 'motion';
+    if (!S || !S.cabinet || S.chapter.status === 'ended' || formationPending(Q) || sanacjaCabinet(S)) return '';
+    if (ppsStance(S) !== 'supporter') return '';
+    if (supportProvocation(Q)) return 'provocation';
+    return armyOccasion(Q) ? 'army' : '';
+  }
+  function armyOccasion(Q) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (!cabinet || !militaryCaseOpen(Q)) return false;
+    const base = typeof cabinet.support_reviewed_at === 'number' ? cabinet.support_reviewed_at : (cabinet.formed_at || 0);
+    const since = Q.time - base;
+    return since >= SUPPORT_COOLDOWN_MONTHS && since % SUPPORT_COOLDOWN_MONTHS < PROVOCATION_MONTHS;
+  }
+  function supportCardAvailable(Q) {
+    return !!supportCardCause(Q);
   }
 
   // Z — Koalicja (the card „Spory w koalicji”, approved on 7 XI 2026; like „Coalition Affairs” of the original): it comes only when a
@@ -4570,45 +4585,85 @@
         if (o.status === 'breached' && fresh(o.breached_at) && !ppsResponsible(S, agreement, o)) return {kind: 'breach', t: o.breached_at, id: o.id};
       }
     }
+    // Z — 1.91 (decisions 5a and 5b of 13 XII 2026, the user's „możemy też coś wymyślić”): the police of this cabinet repress a strike of
+    // our unions or the cabinet militarises the railways against it (polish_unions.authoritiesAfterRefusal), or the clubs of the cabinet
+    // vote down a bill of our initiative.
+    const records = S.strikes && S.strikes.records ? Object.keys(S.strikes.records).sort().map(id => S.strikes.records[id]) : [];
+    const since = at => typeof at === 'number' && at >= (cabinet.formed_at || 0) && fresh(at);
+    for (const rec of records.slice().reverse()) {
+      if (rec.rail_militarized && since(rec.rail_militarized.since)) return {kind: 'railways', t: rec.rail_militarized.since, id: rec.id};
+      if (rec.repression && since(rec.repression.since)) return {kind: 'police', t: rec.repression.since, id: rec.id};
+    }
+    const ownClubs = unique(cabinet.partner_ids.concat(cabinet.supporter_ids)).filter(id => id !== 'pps');
+    for (const bill of ((S.parliament && S.parliament.laws) || []).slice().reverse()) {
+      if (bill.sponsor !== 'pps' || !bill.initiative || bill.status !== 'rejected' || bill.cabinet_id !== cabinet.id || !fresh(bill.closed_at)) continue;
+      const ballotId = bill.ballot_ids[bill.ballot_ids.length - 1];
+      const ballot = (S.ballots || []).filter(b => b.id === ballotId)[0];
+      const votes = ballot ? ballot.club_votes || {} : {};
+      const against = ownClubs.filter(id => votes[id] && votes[id].vote === 'no');
+      if (against.length) return {kind: 'bill', t: bill.closed_at, id: bill.id, law_id: bill.initiative.id, clubs: against};
+    }
     return null;
   }
 
-  // Why the card is in the deck now, for its first page.
+  // Why the card is in the deck now, for its first page. Z — 1.91 (decision 5A of 13 XII 2026): for a toleration the card says in two
+  // sentences what the cabinet did against us and whether it needs our votes (supportLeverageText).
+  const joinAnd = names => names.length < 2 ? (names[0] || '') : names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1];
   function supportReason(Q) {
     const p = supportProvocation(Q);
     if (p && p.kind === 'package') {
-      return L('The cabinet has proposed a package with ' + p.instruments.map(k => PROVOKING_INSTRUMENTS[k][0]).join(', ') + '.',
-        'Rząd zgłosił pakiet, w którym są: ' + p.instruments.map(k => PROVOKING_INSTRUMENTS[k][1]).join(', ') + '.');
+      return L('The cabinet has proposed a package with ' + joinAnd(p.instruments.map(k => PROVOKING_INSTRUMENTS[k][0])) + ', which hits our voters.',
+        'Rząd zgłosił pakiet, który przewiduje ' + joinAnd(p.instruments.map(k => PROVOKING_INSTRUMENTS[k][1])) + ', a to uderza w naszych wyborców.');
     }
-    if (p) return L('The cabinet has broken an obligation of our agreement.', 'Rząd nie dotrzymał zobowiązania z naszej umowy.');
-    // Z — 1.68 (decision 9A of 5 XII 2026, the user's note „nie rozumiem, czemu mam tę kartę nagle”): the card says when we last decided
-    // on our support for this cabinet — the last use of this card, or the month PPS began to back it.
-    const cabinet = Q.S.cabinet;
-    // The card of a coalition with PPS keeps the general sentence.
-    if (ppsStance(Q.S) === 'member') {
-      return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
-        'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
+    if (p && p.kind === 'police') {
+      return L('The cabinet has sent the police against the strike of our unions.', 'Rząd wysłał policję przeciw strajkowi naszych związków.');
     }
-    // Z — 1.90 (decision 2A of 13 XII 2026): a toleration without a term keeps the card in the deck; it says so and, as the review of a
-    // toleration did, what the cabinet does in the budget.
-    if (tolerationOpenEnded(Q.S)) {
-      const proj = globalThis.PolishProjects, budget = proj && proj.tolerationBudgetText ? proj.tolerationBudgetText(Q) : '';
-      return L('We tolerate this cabinet without a term and can end our support at any time.', 'Tolerujemy ten rząd bez terminu i możemy w każdej chwili wycofać poparcie.') + budget;
+    if (p && p.kind === 'railways') {
+      return L('The cabinet has militarised the railways to break the strike of the railwaymen.', 'Rząd zmilitaryzował kolej, żeby złamać strajk kolejarzy.');
     }
-    if (cabinet && typeof cabinet.support_reviewed_at === 'number') {
-      const when = rules.monthYear(cabinet.support_reviewed_at, 'loc');
-      return L('In ' + when + ' we last decided on our support for this cabinet. Half a year has passed, so we can keep it unchanged, set a condition, or end it.',
-        'W ' + when + ' ostatni raz zdecydowaliśmy o poparciu tego rządu. Minęło pół roku, więc możemy je utrzymać bez zmian, postawić warunek albo je wycofać.');
+    if (p && p.kind === 'bill') {
+      const proj = globalThis.PolishProjects, law = proj && proj.initiativeTitle ? proj.initiativeTitle(p.law_id) : '';
+      return L('The Sejm rejected our bill' + (law ? ' “' + law + '”' : '') + ' because the deputies of the parties of the cabinet voted against it: ' + plainParties(p.clubs) + '.',
+        'Sejm odrzucił naszą ustawę' + (law ? ' „' + law + '”' : '') + ', bo przeciw niej głosowali posłowie partii rządu: ' + plainParties(p.clubs) + '.');
     }
-    const since = cabinet ? supportSince(Q.S, cabinet) : Q.time;
-    const when = rules.monthYear(since, 'loc');
-    return L('In ' + when + ' we began to support this cabinet from outside. Half a year has passed, so we can keep our support unchanged, set a condition, or end it.',
-      'W ' + when + ' poparliśmy ten rząd z zewnątrz. Minęło pół roku, więc możemy utrzymać poparcie bez zmian, postawić warunek albo je wycofać.');
+    if (p) {
+      const o = brokenObligation(Q.S, p.id);
+      return o && PROMISE_NAMES[o.topic] ? L('The cabinet has not kept its promise from our agreement: ' + promiseName(o) + '.',
+        'Rząd nie dotrzymał obietnicy z naszej umowy: ' + promiseName(o) + '.') :
+        L('The cabinet has broken an obligation of our agreement.', 'Rząd nie dotrzymał zobowiązania z naszej umowy.');
+    }
+    // Z — 1.91: a toleration has the card for an act of the cabinet against us or for the dispute over the army, and the motion of the
+    // opposition explains itself. The card of a coalition with PPS keeps the general sentence.
+    if (ppsStance(Q.S) === 'supporter' && militaryCaseOpen(Q)) {
+      const cases = Q.S.politics.cases, breach = Object.keys(cases).some(id => cases[id].kind === 'military' && cases[id].status === 'open' && /^military_breach:/.test(id));
+      return breach ? L('The agreement with Piłsudski has been broken, and the dispute over the command of the army is open again.',
+        'Porozumienie z Piłsudskim zostało zerwane, więc spór o kierownictwo wojska znów jest otwarty.') :
+        L('The dispute over the organisation of the supreme military authorities, over which Piłsudski left the army, is still unresolved.',
+          'Spór o organizację naczelnych władz wojskowych, przez który Piłsudski odszedł z wojska, wciąż nie jest rozstrzygnięty.');
+    }
+    if (ppsStance(Q.S) !== 'member') return '';
+    return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
+      'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
   }
-  // The month PPS began to back the cabinet: its choice after a coup (chapter II), or the formation of the cabinet.
-  function supportSince(S, cabinet) {
-    const choice = (S.history.reasons || []).filter(r => r.kind === 'chapter_two_government' && r.cabinet_id === cabinet.id).slice(-1)[0];
-    return choice ? choice.t : (cabinet.formed_at || 0);
+  // The obligation of an agreement with PPS that the cabinet has broken (supportProvocation names its id).
+  function brokenObligation(S, obligationId) {
+    for (const id of ppsAgreements(S)) {
+      const o = (S.agreements[id].obligations || []).filter(x => x.id === obligationId)[0];
+      if (o) return o;
+    }
+    return null;
+  }
+  // Z — 1.91 (decision 5A): the second sentence of the card of a toleration — whether the cabinet needs our votes, which decides whether
+  // our condition is a threat or a request.
+  function supportLeverageText(Q) {
+    const S = Q.S;
+    if (!S || !S.cabinet || ppsStance(S) !== 'supporter') return '';
+    if (conditionThreat(Q)) return L('We tolerate this cabinet from outside, and without our votes it has no majority in the Sejm.',
+      'Tolerujemy ten rząd z zewnątrz, a bez naszych głosów nie ma on większości w Sejmie.');
+    if (majorityWithoutPPS(S)) return L('We tolerate this cabinet from outside, but it has a majority without our votes as well.',
+      'Tolerujemy ten rząd z zewnątrz, ale ma on większość także bez naszych głosów.');
+    return L('We tolerate this cabinet from outside, but after we backed down once it no longer takes our threats seriously.',
+      'Tolerujemy ten rząd z zewnątrz, ale odkąd raz się wycofaliśmy, nie traktuje on poważnie naszych gróźb.');
   }
 
   // Who answers a PPS demand: the parties of the cabinet and its supporters other than PPS, and a
@@ -4846,6 +4901,62 @@
     else commitSupport(Q, 'ordinary', 'convince');
     writeGovernmentMirrors(Q);
     return {accepted: accepted, chance: chance};
+  }
+
+  // Z — 1.91 (decision 5A of 13 XII 2026): the card of a toleration has one option for each condition. When the cabinet has no majority
+  // without our votes (and we have not backed down before it), the condition is a demand under the threat of ending our support
+  // (supportDemand 'bargain'); otherwise it is a request — for financed benefits for the unemployed the request for 2 resources with a
+  // chance by our relation (convinceCabinet), for a reform or the compromise with Piłsudski the request without a threat.
+  function conditionThreat(Q) {
+    const S = Q.S;
+    return !!S && !!S.cabinet && !majorityWithoutPPS(S) && !S.cabinet.pps_threat_discounted;
+  }
+  function supportConditionStatus(Q, postulateId) {
+    const id = postulateId || 'worker_protection';
+    if (conditionThreat(Q)) return supportOptionStatus(Q, 'bargain', 'ordinary', id);
+    if (id === 'worker_protection') return convinceStatus(Q, 'ordinary');
+    return supportOptionStatus(Q, 'persuade', 'ordinary', id);
+  }
+  function supportCondition(Q, postulateId) {
+    const id = postulateId || 'worker_protection';
+    if (conditionThreat(Q)) {
+      const record = supportDemand(Q, 'bargain', id, 'ordinary');
+      return {kind: 'threat', accepted: record.accepted, record: record};
+    }
+    if (id === 'worker_protection') {
+      const out = convinceCabinet(Q, 'ordinary');
+      return {kind: 'convince', accepted: out.accepted, chance: out.chance, record: null};
+    }
+    const record = supportDemand(Q, 'persuade', id, 'ordinary');
+    return {kind: 'request', accepted: record.accepted, record: record};
+  }
+
+  // Z — 1.91 (decision 5A): „Zapewniamy premiera, że może na nas liczyć” — PPS lets the act pass, keeps its support, and the parties
+  // that form or back the cabinet think better of us (+2); a non-party premier counts when no party does. The month's decision (P).
+  const REASSURE_RELATION = 2;
+  function reassureTargets(S) {
+    const cabinet = S.cabinet;
+    if (!cabinet) return [];
+    const known = id => Object.prototype.hasOwnProperty.call(S.actors.relations, id);
+    const ids = unique(cabinet.partner_ids.concat(cabinet.supporter_ids)).filter(id => id !== 'pps' && known(id));
+    if (!ids.length && !cabinet.party && cabinet.pm && known(cabinet.pm)) ids.push(cabinet.pm);
+    return ids;
+  }
+  function reassureStatus(Q) {
+    const S = Q.S;
+    if (!S || !S.cabinet || ppsStance(S) !== 'supporter') return {available: false, reason: L('Only while we support the cabinet from outside.', 'Tylko gdy popieramy rząd z zewnątrz.')};
+    if ((Q.month_actions || 0) >= 1) return {available: false, reason: L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.')};
+    return {available: true, reason: ''};
+  }
+  function reassureCabinet(Q) {
+    const status = reassureStatus(Q);
+    if (!status.available) throw new Error('reassureCabinet: ' + status.reason);
+    const S = Q.S, cabinet = S.cabinet, targets = reassureTargets(S);
+    commitSupport(Q, 'ordinary', 'reassure');
+    for (const id of targets) changeRelation(Q, id, REASSURE_RELATION, 'reassure:' + cabinet.id + ':t' + Q.time);
+    S.history.reasons.push({t: Q.time, kind: 'support_reassured', cabinet_id: cabinet.id, parties: targets.slice()});
+    writeGovernmentMirrors(Q);
+    return {targets: targets};
   }
 
   // After a refused threat, in the same transaction and for 0 T: carry it out (withdraw) or back down
@@ -5600,7 +5711,10 @@
     againstNaczelnik: againstNaczelnik,
     AGAINST_NACZELNIK: AGAINST_NACZELNIK,
     headCandidate: headCandidate,
-    supportCardAvailable: supportCardAvailable, tolerationOpenEnded: tolerationOpenEnded, outsiderMotionOpen: outsiderMotionOpen,
+    supportCardAvailable: supportCardAvailable, supportCardCause: supportCardCause, tolerationOpenEnded: tolerationOpenEnded, outsiderMotionOpen: outsiderMotionOpen,
+    conditionThreat: conditionThreat, supportConditionStatus: supportConditionStatus, supportCondition: supportCondition,
+    supportLeverageText: supportLeverageText, reassureTargets: reassureTargets, reassureStatus: reassureStatus, reassureCabinet: reassureCabinet,
+    REASSURE_RELATION: REASSURE_RELATION,
     legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
     sanacjaCabinet: sanacjaCabinet,
     campName: campName,

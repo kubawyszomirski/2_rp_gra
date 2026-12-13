@@ -132,12 +132,10 @@ test('1.68 (9A): poparcie rządu powołanego bez głosowania to suma posłów, a
   const seats = S.parliament.clubs.reduce((sum, c) => sum + c.seats, 0);
   assert.equal(PolishGovernment.governmentDisplay(Q).support, seats + ' posłów popiera gabinet (większość)');
   assert.doesNotMatch(PolishGovernment.governmentDisplay(Q).support, /null/);
+  // Z — 1.91 (decision 5A of 13 XII 2026): the card of a toleration has no half-year review; it comes only after an act of the cabinet
+  // against us, so without one it has no reason to give (tests/rules-191.test.js).
   cabinet.formed_at = PolishRules.timeOf(1922, 7);
-  assert.equal(PolishGovernment.supportReason(Q), 'W lipcu 1922 poparliśmy ten rząd z zewnątrz. Minęło pół roku, więc możemy utrzymać poparcie bez zmian, postawić warunek albo je wycofać.');
-  S.history.reasons.push({ t: PolishRules.timeOf(1922, 9), kind: 'chapter_two_government', choice: 'crisis_support', cabinet_id: cabinet.id });
-  assert.match(PolishGovernment.supportReason(Q), /^W wrześniu 1922 poparliśmy ten rząd z zewnątrz\./);
-  cabinet.support_reviewed_at = PolishRules.timeOf(1923, 3);
-  assert.equal(PolishGovernment.supportReason(Q), 'W marcu 1923 ostatni raz zdecydowaliśmy o poparciu tego rządu. Minęło pół roku, więc możemy je utrzymać bez zmian, postawić warunek albo je wycofać.');
+  assert.equal(PolishGovernment.supportReason(Q), '');
 }));
 
 test('1.68 (10): poziom składek zmienia zbiórkę o pół kroku', () => {

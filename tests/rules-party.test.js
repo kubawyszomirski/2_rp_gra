@@ -175,19 +175,20 @@ test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS 
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).reason, 'TUR already works.');
 });
 
-test('Dwie organizacje: press and TUR cost 3 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
+// Z — 1.91 (decision 1C): the press distribution is gone, so the two organisations are the cooperative and TUR.
+test('Dwie organizacje: the cooperative and TUR cost 3 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
   const Q = game();
   at(Q, 1923, 1);
   Q.S.party_orgs.cash = 2;
-  assert.match(PolishParty.selectionStatus(Q, ['press_distribution', 'tur']).reason, /costs 3 resources/);
-  assert.throws(() => PolishParty.organizationsChoose(Q, ['press_distribution', 'tur']), /costs 3 resources/);
+  assert.match(PolishParty.selectionStatus(Q, ['cooperative_workers', 'tur']).reason, /costs 3 resources/);
+  assert.throws(() => PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']), /costs 3 resources/);
   assert.equal(Q.S.party_orgs.cash, 2, 'no half of the package');
   Q.S.party_orgs.cash = 3;
-  PolishParty.organizationsChoose(Q, ['press_distribution', 'tur']);
-  assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions, Q.S.party_orgs.press.reach], [0, 1, 40]);
+  PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']);
+  assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions, PolishParty.cooperativeWorks(Q.S)], [0, 1, true]);
   assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [3, null], 'TUR at once (1.69), with every course (1.89)');
   assert.equal(Q.S.cooldowns['party.organizations'], Q.time + 2, 'the card waits 2 months');
-  assert.deepEqual(Q.S.turn.pending.selected_options, ['press_distribution', 'tur']);
+  assert.deepEqual(Q.S.turn.pending.selected_options, ['cooperative_workers', 'tur']);
   free(Q);
   Q.S.party_orgs.cash = 5;
   assert.match(PolishParty.selectionStatus(Q, ['militia_recruit', 'militia_militarize']).reason, /different organisations/);
@@ -441,37 +442,34 @@ test('Stary zapis 0.89: the fields the Milicja no longer has are removed at the 
 
 // ---- Z — 0.90: the party press (decisions 1B, 2A, 5A, a, 4A and 6(ii) of 24 X 2026) ----
 
-test('Sufit prasy 0.90: the distribution brings the party journal up to 60 and the popular paper up to 100; a journal above 60 reaches only 60', () => {
+// Z — 1.91 (decision 1C of 13 XII 2026): there is no distribution any more; the ceilings still hold for an older save.
+test('Sufit prasy 0.90, 1.91: no distribution; the party journal reaches at most 60 and the popular paper 100', () => {
   const Q = game();
   const S = Q.S, press = S.party_orgs.press;
-  S.party_orgs.cash = 20;
-  press.reach = 50;
-  assert.equal(PolishParty.packageStatus(Q, 'militia_recruit', 0).available, true);
-  PolishParty.organizationsChoose(Q, ['press_distribution']);
-  free(Q);
-  delete S.cooldowns['party.press_distribution'];
-  assert.equal(press.reach, 60);
-  assert.match(PolishParty.packageStatus(Q, 'press_distribution', 0).reason, /The party journal already has its highest reach, 60; only a popular paper reaches more\./);
+  assert.equal(press.reach, 30, 'the reach of a new game');
+  assert.match(PolishParty.packageStatus(Q, 'press_distribution', 0).reason, /Unknown package/);
+  press.reach = 60;
   press.format = 'popular';
-  assert.deepEqual([PolishParty.packageStatus(Q, 'press_distribution', 0).available, PolishParty.pressEffective(S).reach], [true, 70]);
+  assert.equal(PolishParty.pressEffective(S).reach, 70);
   press.reach = 90;
-  assert.deepEqual([PolishParty.pressEffective(S).reach, PolishParty.packageStatus(Q, 'press_distribution', 0).available], [100, false]);
+  assert.equal(PolishParty.pressEffective(S).reach, 100);
   press.format = 'party_journal';
   assert.equal(PolishParty.pressEffective(S).reach, 60, 'an older save above the ceiling reaches only 60 as a journal');
 });
 
-test('Sprzedaż prasy 0.90: the popular paper earns a tenth of a unit a month from reach 50; the journal and a smaller paper earn nothing', () => {
+// Z — 1.91 (decision 1C): without the distribution the popular paper sells from reach 40, the base 30 with its +10.
+test('Sprzedaż prasy 0.90, 1.91: the popular paper earns a tenth of a unit a month from reach 40; the journal and a confiscated paper earn nothing', () => {
   const Q = game();
   const S = Q.S, press = S.party_orgs.press;
   // Z — 1.19: without the monthly dues.
   const month = () => { const cash = S.party_orgs.cash; PolishParty.settleParty(Q, Q.time); return Math.round(10 * (S.party_orgs.cash - cash - S.party_orgs.last_ledger.dues)) / 10 || 0; };
-  press.reach = 40;
+  press.reach = 30;
   assert.equal(month(), 0, 'the journal sells nothing');
   press.format = 'popular';
-  assert.equal(month(), 0.1, 'reach 50 with the popular +10');
+  assert.equal(month(), 0.1, 'reach 40 with the popular +10');
   assert.equal(S.party_orgs.last_ledger.press_sales, 0.1);
-  press.reach = 30;
-  assert.equal(month(), 0, 'reach 40 is too small');
+  press.reach = 20;
+  assert.equal(month(), 0, 'reach 30 is too small, as after a confiscation');
   assert.deepEqual(['unpaid_months', 'paid_last', 'cases'].filter(k => k in press), [], 'the dead fields are gone');
 });
 

@@ -516,8 +516,12 @@ test('C7, C8 and the legal calendar: toppling the opening cabinet opens a new fo
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   const next = clone(Q.S.parliament.next_election);
+  // Z — 1.91 (decision 5A): the support card comes when the cabinet acts against PPS, here a package with indirect taxes.
+  Q.S.economy.pending_package = { id: 'pkg-test', cabinet_id: Q.S.cabinet.id, proposed_at: Q.time, vote_at: Q.time + 1,
+    instruments: ['indirect'], status: 'pending' };
   playFromHand(engine, 'polish_government_support');
-  assert.match(content(engine), /PPS position: ","External toleration of Ponikowski/);
+  assert.match(content(engine), /The cabinet acts against us/);
+  assert.match(content(engine), /The cabinet has proposed a package with indirect taxes, which hits our voters\./);
   // Z — 1.75: nobody else is bound to Ponikowski, so without PPS he has no majority and falls at once, without a motion.
   choose(engine, 'polish_government_support.withdraw');
   assert.equal(engine.state.sceneId, 'polish_government_support.fallen');
@@ -722,6 +726,10 @@ test('Sprawy koalicji 0.64: a member gets the coalition card with the concession
   const tolerated = engine.state.qualities;
   assert.equal(PolishGovernment.ppsStance(tolerated.S), 'supporter');
   tolerated.S.cabinet.formed_at = tolerated.time - 6;
+  // Z — 1.91 (decision 5A): the support card of a toleration comes only after an act of the cabinet against PPS.
+  assert.deepEqual([PolishGovernment.supportCardAvailable(tolerated), PolishGovernment.coalitionCardAvailable(tolerated)], [false, false]);
+  tolerated.S.economy.pending_package = { id: 'pkg-test', cabinet_id: tolerated.S.cabinet.id, proposed_at: tolerated.time, vote_at: tolerated.time + 1,
+    instruments: ['indirect'], status: 'pending' };
   assert.deepEqual([PolishGovernment.supportCardAvailable(tolerated), PolishGovernment.coalitionCardAvailable(tolerated)], [true, false]);
   assert.ok(engine.game.scenes.polish_government_support.tags.includes('parliament_affairs'));
   assert.ok(engine.game.scenes.polish_coalition_affairs.tags.includes('govt_affairs'), 'the coalition card lies in the Government deck');
@@ -757,12 +765,12 @@ test('Nasz stosunek do rządu: every six months, and at once after an act of the
   Q.S.economy.pending_package = { id: 'pkg-test', cabinet_id: Q.S.cabinet.id, proposed_at: Q.time, vote_at: Q.time + 1,
     instruments: ['progressive', 'benefit_cut'], status: 'pending' };
   assert.equal(PolishGovernment.coalitionCardAvailable(Q), true, 'a package with a cut of the benefit');
-  assert.equal(PolishGovernment.supportReason(Q), 'The cabinet has proposed a package with a cut of the unemployment benefit.');
+  assert.equal(PolishGovernment.supportReason(Q), 'The cabinet has proposed a package with a cut of the unemployment benefit, which hits our voters.');
   // Z — Koalicja: the ordinary use answers the act; talks need a partner that feels tension and 2 resources.
   agreementOf(Q, 'npr').tension = 10;
   Q.S.party_orgs.cash = 5;
   playFromHand(engine, 'polish_coalition_affairs');
-  assert.match(content(engine), /The cabinet has proposed a package with a cut of the unemployment benefit\./);
+  assert.match(content(engine), /The cabinet has proposed a package with a cut of the unemployment benefit, which hits our voters\./);
   choose(engine, 'polish_coalition_affairs.talks');
   assert.equal(Q.month_actions, 1, 'an ordinary use costs the month');
   assert.equal(Q.S.turn.pending.action_id, 'government.coalition_affairs', 'an action of the Government deck');
