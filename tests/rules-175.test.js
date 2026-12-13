@@ -105,6 +105,7 @@ test('1.75 (4): wynik zamachu słowami użytkownika, a potem jedno zdanie o nasz
     PolishSecurity.coupView(Q);
     return Q.pl_coup_story;
   })();
-  assert.match(settled, /Obie strony zawarły w końcu ugodę: rząd ustępuje, a jego miejsce zajmie premier akceptowany przez obóz Piłsudskiego\./);
+  // Z — 1.93 (decision 2B of 13 XII 2026): a compromise cabinet with a general of Piłsudski at Military Affairs; the President stays.
+  assert.match(settled, /Obie strony zawarły w końcu ugodę: rząd ustępuje, a jego miejsce zajmie rząd kompromisowy z premierem, którego akceptują obie strony\. Ministerstwo Spraw Wojskowych obejmie w nim jeden z generałów Piłsudskiego, pod nadzorem Sejmu, a sam Marszałek pozostanie bez urzędu\. Prezydent zachował stanowisko\./);
   assert.doesNotMatch(settled, /dwóch dniach/);
 }));

@@ -56,6 +56,7 @@ go-to: submit
 @variants
 new-page: true
 on-arrival: {!
+// Z — 1.93 (decision 1A of 13 XII 2026): the page lists only the cabinets that can be formed now; the others are not shown.
 for (var id of PolishGovernment.PPS_CONFIGURATIONS) {
     Q['pl_cfg_' + id + '_line'] = PolishGovernment.coalitionLine(Q, id).line;
 }
@@ -84,8 +85,7 @@ Choose what kind of cabinet we want and what PPS does in it. A majority in the S
 @var_left_minority
 title: We enter a cabinet with PSL Wyzwolenie
 subtitle: [+ pl_cfg_left_minority_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'left_minority').available !}
-unavailable-subtitle: [+ pl_cfg_left_minority_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'left_minority').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'left_minority');
 var st = PolishGovernment.formationSteps(Q);
@@ -97,8 +97,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_centre_left
 title: We enter a centre-left cabinet
 subtitle: [+ pl_cfg_centre_left_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'centre_left').available !}
-unavailable-subtitle: [+ pl_cfg_centre_left_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'centre_left').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'centre_left');
 var st = PolishGovernment.formationSteps(Q);
@@ -110,9 +109,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_centre
 title: We enter a cabinet of the centre
 subtitle: [+ pl_cfg_centre_line +]
-view-if: {! return PolishRules.chapterNumber(Q.S) > 1 !}
-choose-if: {! return PolishGovernment.variantStatus(Q, 'centre').available !}
-unavailable-subtitle: [+ pl_cfg_centre_line +]
+view-if: {! return PolishRules.chapterNumber(Q.S) > 1 && PolishGovernment.variantStatus(Q, 'centre').available !}
 on-arrival: {!
 // Z — 1.54 (decision 8A): the cabinet of the centre, from chapter II.
 PolishGovernment.chooseVariant(Q, 'centre');
@@ -125,8 +122,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_left_labour
 title: We enter a cabinet with PSL Wyzwolenie and the National Workers’ Party
 subtitle: [+ pl_cfg_left_labour_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'left_labour').available !}
-unavailable-subtitle: [+ pl_cfg_left_labour_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'left_labour').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'left_labour');
 var st = PolishGovernment.formationSteps(Q);
@@ -138,8 +134,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_pps_majority
 title: We form a cabinet of PPS alone
 subtitle: [+ pl_cfg_pps_majority_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'pps_majority').available !}
-unavailable-subtitle: [+ pl_cfg_pps_majority_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'pps_majority').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'pps_majority');
 var st = PolishGovernment.formationSteps(Q);
@@ -151,8 +146,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_broad_centre
 title: We enter a cabinet of the broad centre
 subtitle: [+ pl_cfg_broad_centre_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'broad_centre').available !}
-unavailable-subtitle: [+ pl_cfg_broad_centre_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'broad_centre').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'broad_centre');
 var st = PolishGovernment.formationSteps(Q);
@@ -164,8 +158,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_skrzynski_broad
 title: We enter the broad cabinet of Skrzyński
 subtitle: [+ pl_cfg_skrzynski_broad_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'skrzynski_broad').available !}
-unavailable-subtitle: [+ pl_cfg_skrzynski_broad_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'skrzynski_broad').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'skrzynski_broad');
 var st = PolishGovernment.formationSteps(Q);
@@ -177,8 +170,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_national_unity
 title: We enter a cabinet of national unity
 subtitle: [+ pl_cfg_national_unity_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'national_unity').available !}
-unavailable-subtitle: [+ pl_cfg_national_unity_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'national_unity').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'national_unity');
 var st = PolishGovernment.formationSteps(Q);
@@ -190,8 +182,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_united_left
 title: We enter a cabinet of the united left with the communists
 subtitle: [+ pl_cfg_united_left_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'united_left').available !}
-unavailable-subtitle: [+ pl_cfg_united_left_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'united_left').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'united_left');
 var st = PolishGovernment.formationSteps(Q);
@@ -203,8 +194,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_workers_front
 title: We form a workers’ front with the communists
 subtitle: [+ pl_cfg_workers_front_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'workers_front').available !}
-unavailable-subtitle: [+ pl_cfg_workers_front_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'workers_front').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'workers_front');
 var st = PolishGovernment.formationSteps(Q);
@@ -216,8 +206,7 @@ go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and
 @var_expert
 title: We support a cabinet of experts
 subtitle: [+ pl_cfg_expert_line +]
-choose-if: {! return PolishGovernment.variantStatus(Q, 'expert').available !}
-unavailable-subtitle: [+ pl_cfg_expert_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'expert').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'expert');
 var st = PolishGovernment.formationSteps(Q);

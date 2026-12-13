@@ -48,27 +48,25 @@ function inCabinet(Q, big = false) {
 
 // Z — 1.90 (decision 6A of 13 XII 2026): „Ziemia bez wykupu” left the card („wykup możemy sobie darować”); the joint campaign with both PSL is a
 // tick „razem z partiami chłopskimi” under „Ziemia dla chłopów”, with the worker-peasant alliance. The two tests of 1.77 test that now.
-test('1.77 (1A), since 1.90 (6A): jedna wspólna kampania z oboma PSL jako przełącznik pod „Ziemia dla chłopów”, bez „Ziemi bez wykupu”', () => pl(() => {
+// Z — 1.93 (the user's note of 13 XII 2026, „Usuńmy te opcje”): the tick „razem z partiami chłopskimi” left the card as well; „Ziemia dla
+// chłopów” is held by PPS alone, also with the worker-peasant alliance.
+test('1.77 (1A), since 1.90 (6A) and 1.93: „Ziemia dla chłopów” bez przełącznika z partiami chłopskimi i bez „Ziemi bez wykupu”', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   engine.goToScene('polish_party_campaign');
   const titles = choicesOf(engine).map(c => c.title);
   assert.ok(!titles.includes('Ziemia bez wykupu'), 'no radical campaign on land');
   assert.equal(PolishParty.issueCampaignStatus(Q, 'land_radical').reason, 'Tej kampanii już nie ma na karcie.');
-  assert.ok(!titles.some(t => /razem z/.test(t)), 'the joint campaign needs the worker-peasant alliance');
+  assert.ok(!titles.some(t => /razem z/.test(t)), 'no joint campaign on land');
   adopt(Q, 'worker_peasant');
   engine.goToScene('polish_party_campaign');
-  const tick = find(engine, 'polish_party_campaign.peasants');
-  assert.equal(tick.title, '□ Ziemia dla chłopów razem z partiami chłopskimi');
-  assert.match(tick.subtitle, /^Koszt: 0 jednostek środków\. Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania\./);
-  assert.match(tick.subtitle, /Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią\. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu\.$/);
-  chooseId(engine, 'polish_party_campaign.peasants');
-  assert.equal(find(engine, 'polish_party_campaign.land').title, 'Ziemia dla chłopów, razem z partiami chłopskimi');
+  assert.equal(find(engine, 'polish_party_campaign.peasants'), undefined, 'no tick with the worker-peasant alliance either');
+  assert.equal(find(engine, 'polish_party_campaign.land').title, 'Ziemia dla chłopów');
   const [wyz, piast] = [Q.S.actors.relations.psl_wyzwolenie, Q.S.actors.relations.psl_piast];
   chooseId(engine, 'polish_party_campaign.land');
-  assert.match(page(engine), /Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawiają\./);
-  assert.ok(Q.S.actors.relations.psl_wyzwolenie > wyz && Q.S.actors.relations.psl_piast > piast);
+  assert.doesNotMatch(page(engine), /PSL „Wyzwolenie” i PSL „Piast” się poprawiają/);
+  assert.deepEqual([Q.S.actors.relations.psl_wyzwolenie, Q.S.actors.relations.psl_piast], [wyz, piast]);
   // The retired campaigns stay defined for older records but are never offered.
-  for (const id of ['land_wyzwolenie', 'land_piast', 'land_radical', 'worker_peasant_together']) {
+  for (const id of ['land_wyzwolenie', 'land_piast', 'land_peasants', 'land_radical', 'worker_peasant_together']) {
     assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
     assert.equal(PolishParty.issueCampaignStatus(Q, id).reason, 'Tej kampanii już nie ma na karcie.');
   }

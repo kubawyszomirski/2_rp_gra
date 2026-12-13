@@ -41,7 +41,7 @@ go-to: result
 
 @military_function
 title: Give Piłsudski a military function under civilian control
-subtitle: Cost: 0 budget units. Needs relations of at least 40. He gets a post, but the minister and the Sejm keep their oversight. The pressure towards a coup falls (−12), but the army leans a little more towards him (+3 percentage points).
+subtitle: Cost: 0 budget units. He gets a post under the oversight of the minister and the Sejm, but he may refuse it, because he does not want to answer to them; the better our relations, the more readily he agrees. If he accepts, the pressure towards a coup falls (−12), and the army leans a little more towards him (+3 percentage points).
 choose-if: {! return PolishSecurity.pilsOptionStatus(Q, 'military_function').available !}
 unavailable-subtitle: [+ pl_pils_military_function_why +]
 on-arrival: {!
@@ -51,7 +51,7 @@ go-to: result
 
 @inspectorate
 title: Give Piłsudski an independent inspectorate of the army
-subtitle: Cost: 0 budget units. Needs relations of at least 60. Piłsudski commands the army and appoints its officers without the oversight of the minister and the Sejm. The pressure towards a coup falls sharply (−25), but the Centrum of PPS protests (+8), and the army leans more towards him (+5 percentage points). [? if pl_pils_inspectorate_coalition : [+ pl_pils_inspectorate_coalition +] ?]
+subtitle: Cost: 0 budget units. Piłsudski commands the army and appoints its officers without the oversight of the minister and the Sejm. The pressure towards a coup falls sharply (−25), but the Centrum of PPS protests (+8), and the army leans more towards him (+5 percentage points). [? if pl_pils_inspectorate_coalition : [+ pl_pils_inspectorate_coalition +] ?]
 choose-if: {! return PolishSecurity.pilsOptionStatus(Q, 'inspectorate').available !}
 unavailable-subtitle: [+ pl_pils_inspectorate_why +]
 on-arrival: {!

@@ -173,7 +173,7 @@ test('Śledztwo i adresat polemiki (Z — 0.99, the pursuit of violence): 1 B on
   assert.deepEqual(PolishParty.polemicAddressees(Q), ['kpp']);
 });
 
-test('Ustępstwo Piłsudskiemu: the military function, then the inspectorate renegotiated in the same crisis: one relief of pressure, only nominations really executed and never repeated', () => {
+test('Ustępstwo Piłsudskiemu: the military function: one relief of pressure, only nominations really executed and never repeated; since 1.93 the card is gone afterwards', () => {
   const Q = withPortfolios(ppsMajority(quiet()), 'reichswehr');
   const S = Q.S;
   PolishPolitics.openCase(Q, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
@@ -191,18 +191,16 @@ test('Ustępstwo Piłsudskiemu: the military function, then the inspectorate ren
   assert.equal(S.politics.cases.military_case.status, 'closed', 'the executed agreement resolves the military case');
   assert.equal(Q.month_actions, 1, 'an own initiative costs 1 T');
   free(Q);
-  assert.match(PolishSecurity.concessionStatus(Q, 'military_function').reason, /already agreed/);
-  const p1 = S.coup.pressure, dC = dissent(S, 'centrum'), laws = S.parliament.laws.length;
-  PolishSecurity.concessionChoose(Q, 'inspectorate');
-  assert.equal(S.parliament.laws.length, laws, 'Z — 1.02: in force at once, without a law or a vote');
-  assert.equal(PolishSecurity.pilsAgreement(S).id, agreement.id, 'the same agreement, renegotiated');
-  assert.equal(agreement.variant, 'inspectorate');
-  close(S.coup.pressure, p1, 1e-9, 'no second relief: −12 and −25 are not added');
-  assert.equal(S.actors.relations.pilsudski, 64, 'no second +4');
-  assert.equal(dissent(S, 'centrum'), dC + 8, 'the Centrum objects to the inspectorate itself');
-  close(near.loyalty_pils, pils0 + 0.05, 1e-12, 'the limit of the inspectorate, 0.05, counted over the whole agreement');
+  // Z — 1.93 (decision 2B of 13 XII 2026): with Piłsudski in the army under civilian control the card is gone, so the inspectorate is
+  // no longer offered after the function; a repeated execution still moves nothing.
+  assert.equal(PolishSecurity.pilsCardAvailable(Q), false, 'the card is gone');
+  for (const variant of ['military_function', 'inspectorate']) {
+    assert.equal(PolishSecurity.concessionStatus(Q, variant).reason, 'The camp of Piłsudski already holds a post in the army.', variant);
+  }
+  const p1 = S.coup.pressure;
   PolishSecurity.executeAgreement(Q, agreement, Q.time);
-  close(near.loyalty_pils, pils0 + 0.05, 1e-12, 'a repeated execution moves nothing');
+  close(near.loyalty_pils, pils0 + 0.03, 1e-12, 'a repeated execution moves nothing');
+  close(S.coup.pressure, p1, 1e-9, 'and gives no second relief');
   assert.deepEqual(impulses(S, 'pils_agreement').map(i => i.value), [-12]);
 });
 
@@ -291,24 +289,26 @@ test('Wydatki na wojsko 1.02: more money costs 2 B, the pressure towards a coup 
   assert.equal(PolishProjects.optionStatus(Q, 'military_policy', 'cut_spending').available, true);
 });
 
-test('Piłsudski i wojsko 1.02: subordination moves the army 0.05 to the legal authorities and closes the military case (Z — 1.03), Piłsudski −15, the Piłsudczycy +10 and breaks an agreement; the cult of the Legions 1 B and +10; the status quo Centrum −3 and Piłsudski −3', () => {
+test('Piłsudski i wojsko 1.02: subordination moves the army 0.05 to the legal authorities and closes the military case (Z — 1.03), Piłsudski −15, the Piłsudczycy +10 (since 1.93 no agreement to break); the cult of the Legions 1 B and +10; the status quo Centrum −3 and Piłsudski −3', () => {
   const Q = withPortfolios(ppsMajority(quiet()), 'reichswehr');
   const S = Q.S;
   assert.deepEqual(PolishSecurity.PILS_OPTIONS, ['subordinate', 'military_function', 'inspectorate']); // Z — 1.23: no cult of the Legions, no status quo
   S.coup.pressure = 30;
-  PolishSecurity.pilsChoose(Q, 'military_function');
-  free(Q);
   const near = army(S), n0 = near.loyalty_pils;
-  const rel = S.actors.relations.pilsudski, dP = dissent(S, 'pilsudczycy'), p0 = S.coup.pressure;
+  const rel = S.actors.relations.pilsudski, dP = dissent(S, 'pilsudczycy');
   PolishPolitics.openCase(Q, { id: 'military_case_2', kind: 'military', subject: 'a fixture military case' });
   PolishSecurity.pilsChoose(Q, 'subordinate');
   close(near.loyalty_pils, n0 - 0.05, 1e-12); close(sum(near), 1, 1e-12);
   assert.equal(S.politics.cases.military_case_2.status, 'closed', 'Z — 1.03: the subordination closes the military case');
-  assert.match(PolishPolitics.openMilitaryCase(S).id, /^military_breach:/, 'the broken agreement opens a new one');
   assert.deepEqual([S.actors.relations.pilsudski, dissent(S, 'pilsudczycy')], [Math.max(0, rel - 15), Math.min(100, dP + 10)]);
-  assert.equal(PolishSecurity.pilsAgreement(S).status, 'breached', 'the agreement with him is broken');
-  assert.equal(S.coup.pressure, p0 + 8, 'a culpable break: +8');
-  assert.match(Q.pl_pils_result, /The agreement with him is broken/);
+  // Z — 1.93 (decision 2B of 13 XII 2026): with the function in force the card is gone, so the subordination no longer breaks an agreement.
+  free(Q);
+  S.actors.relations.pilsudski = 100;
+  PolishSecurity.pilsChoose(Q, 'military_function');
+  assert.equal(PolishSecurity.pilsAgreement(S).variant, 'military_function');
+  free(Q);
+  assert.equal(PolishSecurity.pilsOptionStatus(Q, 'subordinate').reason, 'The camp of Piłsudski already holds a post in the army.');
+  S.agreements[PolishSecurity.pilsAgreement(S).id].status = 'expired';
   free(Q);
   for (const id of ['legion_cult', 'status_quo']) assert.match(PolishSecurity.pilsOptionStatus(Q, id).reason, /Unknown option/, id + ' left the card');
   for (const f of S.security.forces) f.loyalty_pils = 0;

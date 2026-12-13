@@ -787,7 +787,8 @@
       programme: {land: 0, fiscal: 0, church: 0}, crisis: 'major', minority_support: true,
       gates: [{actor: 'psl_wyzwolenie', min: 50}, {actor: 'psl_piast', min: 55}, {actor: 'npr', min: 55}, {actor: 'pschd', min: 55}]},
     skrzynski_broad: {name: 'Broad cabinet of Skrzyński', members: ['pps', 'psl_piast', 'npr', 'pschd', 'zln'], programme: {fiscal: 0},
-      gates: [], crisis: 'major', candidate: 'skrzynski', minority_support: false,
+      // Z — 1.93 (decision 1A): its crisis gate is the reason of skrzynskiStatus (no majority of Chjeno-Piast, or the major crisis of 8.6).
+      gates: [], candidate: 'skrzynski', minority_support: false,
       portfolio_map: {labor: 'pps', economic: 'npr', agriculture: 'psl_piast', justice: 'pschd', finance: 'zln'}},
     national_unity: {name: 'National unity', members: ['pps', 'psl_wyzwolenie', 'psl_piast', 'npr', 'pschd', 'zln'], programme: {fiscal: 0},
       crisis: 'severe', minority_support: false,
@@ -1299,6 +1300,9 @@
     return draft.pps_mode === 'member' && !config.expert && !config.majority_alone && !config.portfolio_map;
   }
 
+  // Z — 1.93 (decision 2B): one of the generals of Piłsudski holds Military Affairs since the settlement of a coup (polish_security.js).
+  const campGeneral = S => !!(S.actors && S.actors.pilsudski && S.actors.pilsudski.camp_post);
+
   // Whether PPS can take one more portfolio: enough points left, and no partner that loses its preferred portfolio by
   // it would fall below 60. `note` names the partners that lose their portfolio and still agree.
   function portfolioStatusFor(Q, draft, key, context) {
@@ -1307,6 +1311,8 @@
     if (claim.indexOf(key) >= 0) return {available: true, held: true, reason: '', note: ''};
     // Z — 0.93 (decision 5A of 24 X 2026): PPS does not take Foreign Affairs; the ministry has no card of PPS (P).
     if (key === 'foreign') return {available: false, held: false, note: '', reason: L('PPS does not take Foreign Affairs.', 'PPS nie bierze Spraw Zagranicznych.')};
+    // Z — 1.93 (decision 2B of 13 XII 2026): after the settlement of a coup a general of Piłsudski holds Military Affairs.
+    if (key === 'reichswehr' && campGeneral(S)) return {available: false, held: false, note: '', reason: L('Military Affairs are held by a general of Piłsudski.', 'Sprawy Wojskowe objął generał Piłsudskiego.')};
     const left = influencePoints(Q, draft).points - claimCost(claim);
     const cost = PORTFOLIO_COSTS[key];
     if (cost > left) {
@@ -1478,7 +1484,7 @@
   function chapterOneMemberStatus(Q, configId) {
     const S = Q.S, config = CONFIGURATIONS[configId], open = {available: true, reason: ''};
     if (!config || config.expert || config.members.indexOf('pps') < 0 || (S.chapter && (S.chapter.number > 1 || S.chapter.cabinet_rule === 'open'))) return open;
-    if (configId === 'skrzynski_broad') return open;
+    if (configId === 'skrzynski_broad') return skrzynskiStatus(Q);
     const rule = L('In chapter I PPS enters a cabinet only in the broad cabinet of Skrzyński (autumn 1925) or, with friendly relations with PSL Wyzwolenie, PSL Piast and NPR, in a centre-left cabinet in 1923–1925.',
       'W rozdziale I PPS wchodzi do rządu tylko w szerokim gabinecie Skrzyńskiego (jesień 1925) albo, przy przyjaznych stosunkach z PSL „Wyzwolenie”, PSL „Piast” i NPR, do centrolewicy w latach 1923–1925.');
     // Z — 1.69 (decision 9A of 9 XII 2026): the general rule is not shown on step 1 (general: variantReasonText gives no reason).
@@ -1489,6 +1495,30 @@
     return {available: false, reason: L('A centre-left cabinet needs friendly relations with ' + cold.map(p => ACTOR_PROFILES[p].name).join(', ') + '.',
       'Do centrolewicy potrzebne są przyjazne stosunki z ' + (names.length > 1 ? names.slice(0, -1).join(', ') + ' i ' + names[names.length - 1] : names[0]) + '.')};
   }
+
+  // Z — 1.93 (decision 1A of 13 XII 2026, the user's note „W jaki sposób rząd Skrzyńskiego ma większość z nami i zapobiega Chjeno-Piastowi,
+  // skoro alternatywna większość jest ugadana?”): the broad cabinet of Skrzyński needs a reason for the right to take us in — the parties of
+  // Chjeno-Piast have no majority of their own, or the country is in a crisis of the currency, of credit or of the budget, whose cuts they do
+  // not want to answer for alone — the major crisis of 8.6, which gated this cabinet until 1.92 (a gameplay simplification of the crisis of
+  // the autumn of 1925). Otherwise the President appoints their cabinet.
+  const CHJENO_PIAST = Object.freeze(['zln', 'pschd', 'psl_piast']);
+  function skrzynskiReason(Q) {
+    const S = Q.S;
+    if (seatsOfList(S, CHJENO_PIAST) < majorityRequired(S)) return 'no_majority';
+    if (crisisState(Q, S.negotiation ? S.negotiation.context : {}).allowed) return 'crisis';
+    return null;
+  }
+  function skrzynskiStatus(Q) {
+    if (skrzynskiReason(Q)) return {available: true, reason: ''};
+    return {available: false, reason: L('The National Democrats, the Christian Democrats and PSL “Piast” have a majority of their own, and the country is in no crisis, so they do not need us in the cabinet.',
+      'Endecja, chadecja i PSL „Piast” mają razem większość, a kraj nie jest w kryzysie, więc nie potrzebują nas w rządzie.')};
+  }
+  const SKRZYNSKI_WHY = Object.freeze({
+    no_majority: ['The National Democrats, the Christian Democrats and PSL “Piast” have no majority of their own, so they offer us a broad coalition under Skrzyński.',
+      'Endecja, chadecja i PSL „Piast” nie mają razem większości, więc proponują nam szeroką koalicję pod Skrzyńskim.'],
+    crisis: ['The National Democrats, the Christian Democrats and PSL “Piast” have a majority without us, but in the crisis they do not want to answer for it alone, so they offer us a broad coalition under Skrzyński.',
+      'Endecja, chadecja i PSL „Piast” mają większość bez nas, ale w kryzysie nie chcą same za niego odpowiadać, więc proponują nam szeroką koalicję pod Skrzyńskim.'],
+  });
 
   function configurationStatus(Q, configId, context) {
     const S = Q.S, config = CONFIGURATIONS[configId];
@@ -1858,6 +1888,10 @@
       return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name + '. ' + ours[0],
         capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu, a Sejm odwołał ' + fallen + '. ' + ours[1]);
     }
+    // Z — 1.93 (decision 1A): in the time of Skrzyński, when the parties of Chjeno-Piast have their own majority and no crisis, the card says so.
+    const skrzynski = CONFIGURATIONS.skrzynski_broad && CONFIGURATIONS.skrzynski_broad.candidate && inWindow(CONFIGURATIONS.skrzynski_broad.candidate, Q.time, S) &&
+      !skrzynskiReason(Q) && fallbackCabinet(Q);
+    if (skrzynski) return why + ' ' + skrzynskiStatus(Q).reason + ' ' + oppositionLine(Q);
     return why + ' ' + L('PPS can neither enter nor support any cabinet that could be formed now, so it stays in opposition.',
       'PPS nie może teraz wejść do żadnego rządu ani poprzeć żadnego, więc zostaje w opozycji.');
   }
@@ -2371,6 +2405,9 @@
     const no = partners.filter(e => !e.accept).map(e => e.actor);
     const lines = [variantStatusLine(Q, configId, sample.candidate_id, chosen), variantLine(configId), variantPremierLine(Q, sample)]
       .concat(variantVoteLines(Q, assessed.lines, record.forecast));
+    // Z — 1.93 (decision 1A): why the right takes us into the broad cabinet, first.
+    const why = configId === 'skrzynski_broad' ? skrzynskiReason(Q) : null;
+    if (why) lines.unshift(L(SKRZYNSKI_WHY[why][0], SKRZYNSKI_WHY[why][1]));
     if (no.length) lines.push(L((pluralParties(no) ? 'Refuse: ' : 'Refuses: ') + plainParties(no), (pluralParties(no) ? 'Odmawiają: ' : 'Odmawia: ') + plainParties(no)));
     // Z — 0.88 (decision 2A): a cabinet that would not carry its first budget alone says so on the list of variants.
     if (record.budget && !record.budget.passes) lines.push(L('First budget: passes only with the votes of PSL Piast or of the minorities',
@@ -2685,7 +2722,8 @@
     const status = portfolioStatus(Q, key);
     const owner = offer.portfolios[key];
     // Z — 1.22: the cost in influence points and who takes the portfolio without us, in words.
-    const who = owner === 'expert' ? (key === 'reichswehr' ? L('a non-party general', 'bezpartyjny generał') : L('a non-party expert', 'bezpartyjny fachowiec')) :
+    const who = owner === 'expert' ? (key === 'reichswehr' ? (campGeneral(Q.S) ? L('a general of Piłsudski', 'generał Piłsudskiego') : L('a non-party general', 'bezpartyjny generał')) :
+      L('a non-party expert', 'bezpartyjny fachowiec')) :
       plainParties([owner]);
     const cost = PORTFOLIO_COSTS[key];
     return (owner === 'pps' ? L('Costs ' + cost + ' influence points; PPS takes it.', 'Kosztuje ' + cost + ' punktów wpływu; obejmuje go PPS.') :
@@ -5776,7 +5814,7 @@
     describeAnswers: describeAnswers,
     recordSpeakerOutcome: recordSpeakerOutcome,
     describeParty: describeParty,
-    chapterOneMemberStatus: chapterOneMemberStatus,
+    chapterOneMemberStatus: chapterOneMemberStatus, skrzynskiReason: skrzynskiReason, portfolioStatusFor: portfolioStatusFor,
     historicalCabinet: historicalCabinet,
     NAME_GEN_PL: NAME_GEN_PL,
     reasonText: reasonText,

@@ -310,7 +310,26 @@
     if (government.formationPending(Q)) return false;
     // 16.7: during a started attempt the only decision about an offer is F9.
     if (S.coup.attempt_id !== null && ['attempt_declared', 'pps_stance', 'organization_commitment', 'execution_and_transport'].indexOf(S.coup.phase) >= 0) return false;
+    // Z — 1.93 (decisions 2B and 3B of 13 XII 2026): not while Piłsudski is under house arrest and awaits the trial of his officers, and
+    // not once his camp holds a post in the army (pilsPostHeld); pilsClosedReason says which.
+    if (pilsClosedReason(S)) return false;
     return S.cabinet.partner_ids.indexOf('pps') >= 0 && S.cabinet.portfolios.reichswehr === 'pps';
+  }
+
+  // Z — 1.93 (decision 2B of 13 XII 2026, the user's note „jak już ktoś z piłsudczyków ma tam stanowisko, tj. w wojsku, to ta karta też
+  // powinna zniknąć”): the camp of Piłsudski holds a post in the army — he himself with a military function or the inspectorate in force,
+  // or, after the settlement of a coup that changed the cabinet, one of his generals at Military Affairs (S.actors.pilsudski.camp_post,
+  // kept for the rest of the game).
+  function pilsClosedReason(S) {
+    if (pilsudskiArrested(S)) return L('Piłsudski is under house arrest.', 'Piłsudski przebywa w areszcie domowym.');
+    if (pilsPostHeld(S)) return L('The camp of Piłsudski already holds a post in the army.', 'Obóz Piłsudskiego ma już stanowisko w wojsku.');
+    return '';
+  }
+  function pilsPostHeld(S) {
+    const P = S.actors && S.actors.pilsudski;
+    if (P && P.camp_post) return true;
+    const a = pilsAgreement(S);
+    return !!a && a.status === 'active' && (a.variant === 'military_function' || a.variant === 'inspectorate') && a.execution_started_at !== null;
   }
 
   // Z — 1.58 (decision 7 of 4 XII 2026): „Piłsudski premierem” is a card of the whole cabinet, not of Military Affairs. It comes to a PPS
@@ -333,20 +352,25 @@
   function concessionStatus(Q, variant) {
     const S = Q.S, spec = CONCESSIONS[variant], line = S.actors.pps.strategy.pils_influence;
     if (variant === 'pils_premier' && !premierCardAvailable(Q)) return no(L('Needs PPS in the cabinet while Piłsudski is not prime minister.', 'Wymaga PPS w rządzie, gdy Piłsudski nie jest premierem.'));
+    if (variant !== 'pils_premier' && pilsClosedReason(S)) return no(pilsClosedReason(S));
     if (variant !== 'pils_premier' && !pilsCardAvailable(Q)) return no(L('Needs PPS in the cabinet with Military Affairs; toleration or a party line are not enough.', 'Wymaga PPS w gabinecie z resortem Spraw Wojskowych; tolerowanie ani linia partii nie wystarczą.'));
     if (variant === 'refuse') return OK;
     if (!spec) return no(L('Unknown concession.', 'Nieznane ustępstwo.'));
     if (!inCrisis(S) && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
     const current = pilsAgreement(S);
     if (current && current.status === 'active' && current.variant === variant) return no(L('This concession is already agreed.', 'To ustępstwo jest już uzgodnione.'));
-    if ((S.actors.relations.pilsudski || 0) < spec.relation) return no(L('Needs a relation of ' + spec.relation + ' with Piłsudski.',
+    // Z — 1.93 (decision 3B of 13 XII 2026, the user's note „Czemu tu potrzebujemy dobrych kontaktów z Piłsudskim?”): the military function
+    // and the inspectorate need no relation; he takes the inspectorate always and may refuse the function (concessionChoose). The
+    // premiership keeps its relation and his score.
+    if (variant === 'pils_premier' && (S.actors.relations.pilsudski || 0) < spec.relation) return no(L('Needs a relation of ' + spec.relation + ' with Piłsudski.',
       'Nasze stosunki z Piłsudskim są zbyt chłodne.'));
     // 10.7 (Z — 0.33): the line limits the concessions, it does not gate the card.
     if (variant === 'inspectorate' && line === 'oppose_military_interference') return no(L('Our line opposes military interference: no autonomous military power.', 'Nasza linia sprzeciwia się ingerencji wojska: bez autonomicznej władzy wojskowej.'));
     if (variant === 'pils_premier' && current && current.status === 'active' && current.execution_started_at !== null) {
       return no(L('An agreement with Piłsudski is being executed; the premiership would be a second relief of the same crisis.', 'Porozumienie z Piłsudskim już obowiązuje.'));
     }
-    // The premiership too needs his score ≥60: a compromise despite a different constitutional ideal (16.7).
+    if (variant !== 'pils_premier') return OK;
+    // The premiership needs his score ≥60: a compromise despite a different constitutional ideal (16.7).
     const score = pilsScore(S, offerProgramme(S, variant), true);
     return score >= 60 ? OK : no(L('Piłsudski does not accept this concession (score ' + fmt(score) + ').', 'Piłsudski nie przyjmuje tego ustępstwa.'));
   }
@@ -376,6 +400,18 @@
       return null;
     }
     const spec = CONCESSIONS[variant];
+    // Z — 1.93 (decision 3B): Piłsudski does not want to answer to a minister responsible to the Sejm, so he may refuse the function under
+    // civilian control; the chance that he takes it is our relation with him (one recorded roll). A refusal changes nothing but the month.
+    if (variant === 'military_function') {
+      const chance = clip((S.actors.relations.pilsudski || 0) / 100, 0, 1);
+      if (rules.roll(S, 'pils_function:t' + t) >= chance) {
+        S.actors.pilsudski.history.push({t: t, kind: 'declined', variant: variant, chance: round(chance, 2)});
+        Q.pl_pils_result = L('Piłsudski refuses a post under the oversight of the minister and the Sejm: he does not want to answer to a civilian power. Nothing changes.',
+          'Piłsudski odrzuca stanowisko pod nadzorem ministra i Sejmu: nie chce podlegać władzy cywilnej. Nic się nie zmienia.');
+        party.writeMirrors(Q);
+        return null;
+      }
+    }
     let agreement = pilsAgreement(S);
     if (!agreement || agreement.status !== 'active') {
       const id = 'agr-pilsudski-' + (S.actors.pilsudski.history.length + 1) + '-t' + t;
@@ -1032,8 +1068,8 @@
         coup + ' się nie powiódł: legalny rząd utrzymał władzę, Józef Piłsudski trafił do aresztu domowego w Sulejówku, a wielu jego oficerów czeka na sąd.');
     } else {
       const offer = C.settlement && OFFER_NAMES[C.settlement] ? L(OFFER_NAMES[C.settlement], OFFER_NAMES_PL[C.settlement]) : L('a settlement of the sides', 'ugoda stron');
-      Q.pl_c2_b_course = L(coup + ' ended in a settlement brought about by the Marshal of the Sejm, ' + speaker + ': ' + offer + '. Both sides accepted an amnesty and no repression, and the Sejm and the calendar of elections stay.',
-        coup + ' zakończył się ugodą, do której doprowadził marszałek Sejmu ' + speaker + ': ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, a Sejm i kalendarz wyborów zostają.');
+      Q.pl_c2_b_course = L(coup + ' ended in a settlement brought about by the Marshal of the Sejm, ' + speaker + ': ' + offer + '. Both sides accepted an amnesty and no repression, the President kept his office, and the Sejm and the calendar of elections stay.',
+        coup + ' zakończył się ugodą, do której doprowadził marszałek Sejmu ' + speaker + ': ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, prezydent zachował stanowisko, a Sejm i kalendarz wyborów zostają.');
     }
     const lost = use.militia_lost;
     const militia = lost > 0 ? L('; the Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people',
@@ -1046,7 +1082,9 @@
     if (use.side === 'pils' || use.side === 'legal') {
       const did = use.side === 'pils' ? L('PPS backed Piłsudski', 'PPS poparła Piłsudskiego') : L('PPS defended the legal government', 'PPS stanęła w obronie legalnego rządu');
       const counted = (use.rail && res.strike >= 0.10) || res.militia_F > 0;
-      part = did + (C.pps_contribution === 'decisive' ? L(', and its organisations tipped the balance.', ', a jej organizacje przechyliły szalę.') :
+      // Z — 1.93: after a settlement (the path C) the organisations made sure that neither side won.
+      part = did + (C.pps_contribution === 'decisive' ? (record.path === 'C' ? L(', and its organisations made sure neither side won.', ', a jej organizacje sprawiły, że żadna strona nie zwyciężyła.') :
+        L(', and its organisations tipped the balance.', ', a jej organizacje przechyliły szalę.')) :
         C.pps_contribution === 'adverse' ? L(', but its part harmed that side.', ', ale jej udział zaszkodził tej stronie.') :
         !use.rail && !use.militia ? L(' only in words.', ' tylko słowami.') :
         counted ? L(' and called out its organisations, but the army decided the outcome.', ' i wezwała swoje organizacje, ale o wyniku przesądziło wojsko.') :
@@ -4714,6 +4752,11 @@
         dateOf(t + REVIEW_MONTHS) + ' (P)');
     } else if (offerId === 'coup.offer.cabinet_change') {
       if (S.cabinet && S.cabinet.status === 'active') government.cabinetFalls(Q, 'coup_settlement');
+      // Z — 1.93 (decision 2B of 13 XII 2026; alternate history): one of the generals of Piłsudski takes Military Affairs in the compromise
+      // cabinet, under the oversight of the Sejm, and the Marshal himself holds no office; the army leans towards him as after the military
+      // function (+0.03), and PPS no longer takes Military Affairs.
+      S.actors.pilsudski.camp_post = {t: t, via: 'coup_settlement', portfolio: 'reichswehr'};
+      A.camp_loyalty_moved = shiftLoyalty(forceOf(S, OVERSIGHT_FORCE), 'loyalty_pils', CONCESSIONS.military_function.loyalty_limit);
       A.continuation_requirements.push('cabinet_formation: a prime minister accepted by the camp of Piłsudski, appointed by the procedure of 8.8');
     }
     A.continuation_requirements.push('settlement_clauses: the troops return to their garrisons; amnesty and no repression of the participants; ' +
@@ -4726,7 +4769,7 @@
     constitutional_compromise: 'A constitutional compromise', prolonged_conflict: 'A prolonged conflict without a winner'});
   const OFFER_NAMES = Object.freeze({'coup.offer.military_function': 'a military function for Piłsudski under civilian control; the cabinet stays',
     'coup.offer.inspectorate_law': 'an independent inspectorate by a law; the cabinet stays',
-    'coup.offer.cabinet_change': 'the dismissal of the attacked cabinet and a premier accepted by Piłsudski’s camp'});
+    'coup.offer.cabinet_change': 'the dismissal of the attacked cabinet and a compromise cabinet with a general of Piłsudski at Military Affairs'});
   const FORCE_NAMES = Object.freeze({army: 'the army', capital_legal: 'the capital garrison loyal to the government', capital_pils: 'the capital units close to Piłsudski',
     near_reserve: 'the near reserve', remote_reserve: 'the remote reserve (by rail)'});
   const FORCE_NAMES_PL = Object.freeze({army: 'wojsko', capital_legal: 'stołeczny garnizon wierny rządowi', capital_pils: 'oddziały stołeczne bliskie Piłsudskiemu',
@@ -4736,7 +4779,7 @@
     constitutional_compromise: 'Kompromis konstytucyjny', prolonged_conflict: 'Przewlekły konflikt bez zwycięzcy'});
   const OFFER_NAMES_PL = Object.freeze({'coup.offer.military_function': 'funkcja wojskowa dla Piłsudskiego pod kontrolą cywilną; gabinet zostaje',
     'coup.offer.inspectorate_law': 'niezależny inspektorat na mocy ustawy; gabinet zostaje',
-    'coup.offer.cabinet_change': 'dymisja zaatakowanego gabinetu i premier akceptowany przez obóz Piłsudskiego'});
+    'coup.offer.cabinet_change': 'dymisja zaatakowanego gabinetu i rząd kompromisowy z generałem Piłsudskiego w Ministerstwie Spraw Wojskowych'});
   const CONTRIBUTION_PL = Object.freeze({decisive: 'rozstrzygający', adverse: 'niekorzystny', accelerating: 'przyspieszający', none: 'żaden'});
   const FACTION_SHORT_PL = Object.freeze({centrum: 'Centrum', lewica: 'Lewica', pilsudczycy: 'Piłsudczycy'});
   // The faction reactions of a coup stance for its description: the change in words, its size in parentheses (Z — 0.53).
@@ -4806,12 +4849,16 @@
     pils_victory: ['The units loyal to the Marshal won, and the government and the President resigned.',
       'Oddziały wierne Marszałkowi okazały się zwycięskie, a rząd wraz z prezydentem podał się do dymisji.'],
     legal_victory: ['The units loyal to the government proved stronger, and the coup collapsed.', 'Oddziały wierne rządowi okazały się silniejsze, a zamach się załamał.'],
-    'coup.offer.cabinet_change': ['In the end the two sides reached a settlement: the government steps down, and a prime minister accepted by the camp of Piłsudski takes its place.',
-      'Obie strony zawarły w końcu ugodę: rząd ustępuje, a jego miejsce zajmie premier akceptowany przez obóz Piłsudskiego.'],
-    'coup.offer.inspectorate_law': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets an independent inspectorate of the army.',
-      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje niezależny inspektorat armii.'],
-    'coup.offer.military_function': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets a military function under civilian control.',
-      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje funkcję wojskową pod kontrolą cywilną.'],
+    // Z — 1.93 (decision 2B of 13 XII 2026, the user's note on the page „Kompromis konstytucyjny”): the President keeps his office, and after
+    // a change of cabinet a compromise cabinet comes with a general of Piłsudski at Military Affairs (alternate history).
+    'coup.offer.cabinet_change': ['In the end the two sides reached a settlement: the government steps down, and a compromise cabinet takes its place, with a prime minister both sides accept. ' +
+      'One of the generals of Piłsudski takes Military Affairs in it, under the oversight of the Sejm, and the Marshal himself holds no office. The President keeps his office.',
+      'Obie strony zawarły w końcu ugodę: rząd ustępuje, a jego miejsce zajmie rząd kompromisowy z premierem, którego akceptują obie strony. ' +
+      'Ministerstwo Spraw Wojskowych obejmie w nim jeden z generałów Piłsudskiego, pod nadzorem Sejmu, a sam Marszałek pozostanie bez urzędu. Prezydent zachował stanowisko.'],
+    'coup.offer.inspectorate_law': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets an independent inspectorate of the army. The President keeps his office.',
+      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje niezależny inspektorat armii. Prezydent zachował stanowisko.'],
+    'coup.offer.military_function': ['In the end the two sides reached a settlement: the government stays, and Piłsudski gets a military function under civilian control. The President keeps his office.',
+      'Obie strony zawarły w końcu ugodę: rząd zostaje, a Piłsudski dostaje funkcję wojskową pod kontrolą cywilną. Prezydent zachował stanowisko.'],
     prolonged_conflict: ['The fighting goes on, and neither side can prevail.', 'Walki trwają, a żadna strona nie może przeważyć.'],
     // Z — 1.35 (decision D4A): no settlement could be made, and the stronger side won after weeks of fighting.
     'pils_victory:long': ['No settlement could be made: in the end the units loyal to the Marshal won, and the government and the President resigned.',
@@ -4852,6 +4899,10 @@
     if (!side) {
       return o.militia && o.militia.executing > 0 ? L('PPS backed neither side, and the Milicja protected our own people.', 'PPS nie poparła żadnej ze stron, a Milicja chroniła naszych ludzi.') :
         L('PPS backed neither side.', 'PPS nie poparła żadnej ze stron.');
+    }
+    // Z — 1.93 (the user's note „No to chyba nie przechyliły szali rządu, skoro jest remis?”): in a settlement nobody won.
+    if (C.pps_contribution === 'decisive' && C.outcome === 'constitutional_compromise') {
+      return L('It was our organisations that made sure neither side won, so the two had to settle.', 'To nasze organizacje sprawiły, że żadna strona nie zwyciężyła i doszło do ugody.');
     }
     if (C.pps_contribution === 'decisive') return L('It was our organisations that tipped the balance in favour of ' + whom + '.', 'To nasze organizacje przechyliły szalę na korzyść ' + whom + '.');
     if (C.pps_contribution === 'adverse') return L('Our engagement harmed the side we supported.', 'Nasze zaangażowanie zaszkodziło stronie, którą poparliśmy.');
@@ -5095,8 +5146,8 @@
     legal_victory: ['The coup failed: the legal government stayed in power.', 'Zamach się nie powiódł: legalny rząd utrzymał się u władzy.'],
     'legal_victory:long': ['After weeks of fighting the coup collapsed, and the legal government held on; the destruction and the victims were great.',
       'Po kilku tygodniach walk zamach się załamał, a legalny rząd się utrzymał; zniszczenia były duże, a ofiar wiele.'],
-    'coup.offer.cabinet_change': ['The coup ended in a settlement: the government stepped down, and a premier accepted by Piłsudski’s camp took its place.',
-      'Zamach zakończył się ugodą: rząd ustąpił, a premierem został człowiek akceptowany przez obóz Piłsudskiego.'],
+    'coup.offer.cabinet_change': ['The coup ended in a settlement: the government stepped down, a compromise cabinet took its place, and a general of Piłsudski took Military Affairs.',
+      'Zamach zakończył się ugodą: rząd ustąpił, jego miejsce zajął rząd kompromisowy, a Ministerstwo Spraw Wojskowych objął generał Piłsudskiego.'],
     'coup.offer.inspectorate_law': ['The coup ended in a settlement: the government stayed, and Piłsudski got an independent inspectorate of the army.',
       'Zamach zakończył się ugodą: rząd został, a Piłsudski dostał niezależny inspektorat armii.'],
     'coup.offer.military_function': ['The coup ended in a settlement: the government stayed, and Piłsudski got a military function under civilian control.',
@@ -5141,10 +5192,14 @@
       parts.push(ENDING_RESULT[resultKey] ? pair(resultKey) : '');
       const called = (C.commitments || []).length > 0;
       const decisive = C.pps_contribution === 'decisive', adverse = C.pps_contribution === 'adverse';
-      parts.push(stance === 'pils' ? (decisive ? L('We backed Piłsudski, and it was our organisations that tipped the balance.', 'Poparliśmy Piłsudskiego, a to nasze organizacje przechyliły szalę.') :
+      // Z — 1.93: in a settlement our organisations made sure that neither side won.
+      const tipped = C.outcome === 'constitutional_compromise' ? L(', and it was our organisations that made sure neither side won.', ', a to nasze organizacje sprawiły, że żadna strona nie zwyciężyła.') : null;
+      parts.push(stance === 'pils' ? (decisive ? (tipped ? L('We backed Piłsudski', 'Poparliśmy Piłsudskiego') + tipped :
+        L('We backed Piłsudski, and it was our organisations that tipped the balance.', 'Poparliśmy Piłsudskiego, a to nasze organizacje przechyliły szalę.')) :
         called ? L('We backed Piłsudski and called out our organisations.', 'Poparliśmy Piłsudskiego i wezwaliśmy nasze organizacje.') :
           L('We backed Piłsudski, but only in words.', 'Poparliśmy Piłsudskiego, ale tylko słowem.')) :
-        stance === 'legal' ? (decisive ? L('We stood up for the government, and it was our organisations that tipped the balance.', 'Stanęliśmy w obronie rządu i to nasze organizacje przechyliły szalę.') :
+        stance === 'legal' ? (decisive ? (tipped ? L('We stood up for the government', 'Stanęliśmy w obronie rządu') + tipped :
+          L('We stood up for the government, and it was our organisations that tipped the balance.', 'Stanęliśmy w obronie rządu i to nasze organizacje przechyliły szalę.')) :
           called ? L('We stood up for the government and called out our organisations.', 'Stanęliśmy w obronie rządu i wezwaliśmy nasze organizacje.') :
             L('We stood up for the government, but only in words.', 'Stanęliśmy w obronie rządu, ale tylko słowem.')) :
           L('We stayed neutral.', 'Zachowaliśmy neutralność.'));
@@ -5354,6 +5409,7 @@
   function pilsOptionStatus(Q, option) {
     const S = Q.S;
     if (option === 'military_function' || option === 'inspectorate') return concessionStatus(Q, option);
+    if (pilsClosedReason(S)) return no(pilsClosedReason(S));
     if (!pilsCardAvailable(Q)) return no(L('Needs PPS in the cabinet with Military Affairs; toleration or a party line are not enough.', 'Wymaga PPS w gabinecie z resortem Spraw Wojskowych; tolerowanie ani linia partii nie wystarczą.'));
     if (!inCrisis(S) && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
     if (option === 'subordinate') {
@@ -5715,7 +5771,7 @@
     armyControlled: armyControlled,
     pilsScore: pilsScore,
     pilsAgreement: pilsAgreement,
-    pilsCardAvailable: pilsCardAvailable,
+    pilsCardAvailable: pilsCardAvailable, pilsPostHeld: pilsPostHeld,
     concessionStatus: concessionStatus,
     concessionChoose: concessionChoose,
     cabinetConcession: cabinetConcession,

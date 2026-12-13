@@ -128,14 +128,15 @@ test('1.90 (4A, 5A): the arbitration adopts a stronger presidency; the two renam
   assert.ok(Object.values(map).filter(v => /PPS ogłasza, że/.test(v)).length >= 4, 'each line says what PPS declares');
 }));
 
-test('1.90 (6A): the campaign card has at most five campaigns and two ticks; „Ziemia bez wykupu” and „Robotnik i chłop razem” are gone', () => pl(() => {
+test('1.90 (6A), 1.93: the campaign card has at most five campaigns and one tick; „Ziemia bez wykupu” and „Robotnik i chłop razem” are gone', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   for (const id of ['worker_peasant', 'radicalism', 'federalism']) adopt(Q, id);
   engine.goToScene('polish_party_campaign');
   const list = choices(engine);
   const campaigns = list.filter(c => c.id !== 'easy_discard' && !/^[□■]/.test(c.title));
   assert.deepEqual(campaigns.map(c => c.title), ['Praca i płace', 'Praca i zasiłek dla bezrobotnych', 'Ziemia dla chłopów', 'W obronie Republiki', 'Równe prawa narodowości']);
-  assert.deepEqual(list.filter(c => /^□/.test(c.title)).map(c => c.title), ['□ Praca i płace wspólnie z KPP', '□ Ziemia dla chłopów razem z partiami chłopskimi']);
+  // Z — 1.93 (the user's note of 13 XII 2026): the tick with the peasant parties is gone; one tick remains.
+  assert.deepEqual(list.filter(c => /^□/.test(c.title)).map(c => c.title), ['□ Praca i płace wspólnie z KPP']);
   for (const c of list.filter(c => c.id !== 'easy_discard')) assert.match(c.subtitle, /^Koszt: /, c.id);
   choose(engine, 'polish_party_campaign.kpp');
   assert.equal(find(engine, 'polish_party_campaign.work_wages').title, 'Praca i płace, wspólnie z KPP');

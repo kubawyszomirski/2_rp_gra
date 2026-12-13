@@ -41,7 +41,7 @@ test('Uzwiązkowienie 1.33: strikes cost the party half as much; with the cooper
   assert.equal(PolishParty.strikePayShare(S), coop ? 0.25 : 0.5);
 });
 
-test('Kampanie 1.33: the joint campaign on land, the campaign of the nationalities and the rallies with the KPP need their characteristic', () => {
+test('Kampanie 1.33, 1.93: the campaign of the nationalities and the rallies with the KPP need their characteristic', () => {
   const Q = game();
   const S = Q.S;
   // Z — 1.77: one joint campaign with both PSL (land_peasants) instead of two.
@@ -51,27 +51,21 @@ test('Kampanie 1.33: the joint campaign on land, the campaign of the nationaliti
     assert.equal(PolishParty.issueCampaignStatus(Q, id).available, false, id);
   }
   assert.equal(PolishParty.issueCampaignStatus(Q, 'equal_rights').reason, 'Only with the characteristic Multinationality.');
-  // The joint campaign with both PSL reaches the peasants more strongly than the plain one and improves both relations by 2 (1.77).
-  const plain = game();
-  adopt(plain, 'worker_peasant'); adopt(Q, 'worker_peasant');
-  const before = [ruralPps(plain.S), ruralPps(S)];
-  PolishParty.issueCampaign(plain, 'land');
-  const rel = [S.actors.relations.psl_wyzwolenie, S.actors.relations.psl_piast];
-  const text = PolishParty.issueCampaign(Q, 'land_peasants');
-  assert.ok(ruralPps(S) - before[1] > (ruralPps(plain.S) - before[0]) * 1.2, 'the joint campaign reaches the peasants more strongly');
-  assert.deepEqual([S.actors.relations.psl_wyzwolenie, S.actors.relations.psl_piast], rel.map(v => Math.min(75, v + 2)));
-  // The relations these campaigns win stop at 75.
-  S.actors.relations.psl_wyzwolenie = 74;
-  free(Q);
-  PolishParty.issueCampaign(Q, 'land_peasants');
-  assert.equal(S.actors.relations.psl_wyzwolenie, 75);
-  assert.match(JSON.stringify(Q.pl_party_result || text), /Our relations with PSL “Wyzwolenie” and PSL “Piast” improve\./);
+  // Z — 1.93 (the user's note of 13 XII 2026): the joint campaign with both PSL left the card; with the alliance it stays closed.
+  adopt(Q, 'worker_peasant');
+  assert.equal(PolishParty.issueUnlocked(Q, 'land_peasants'), false);
+  assert.equal(PolishParty.issueCampaignStatus(Q, 'land_peasants').reason, 'This campaign is no longer offered.');
   // The campaign of the nationalities: both clubs of the minorities +2.
   const F = game();
   adopt(F, 'federalism');
   const minorities = [F.S.actors.relations.jewish_rep, F.S.actors.relations.other_minorities_rep];
   PolishParty.issueCampaign(F, 'equal_rights');
   assert.deepEqual([F.S.actors.relations.jewish_rep, F.S.actors.relations.other_minorities_rep], minorities.map(v => v + 2));
+  // The relations these campaigns win stop at 75.
+  F.S.actors.relations.jewish_rep = 74;
+  free(F);
+  PolishParty.issueCampaign(F, 'equal_rights');
+  assert.equal(F.S.actors.relations.jewish_rep, 75);
   // The rallies with the KPP: the KPP +3, the Centre of PPS +3 dissent, the right restless.
   const K = game();
   adopt(K, 'radicalism');

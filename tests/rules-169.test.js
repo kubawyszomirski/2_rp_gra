@@ -110,9 +110,12 @@ test('1.69 (6, 7A, 9A): wstęp i warianty rządu w nowych linijkach, bez ogólne
   for (const c of list) assert.doesNotMatch(c.subtitle, /W rozdziale I PPS wchodzi do rządu tylko/, c.id);
   const expert = list.find(c => c.id === 'polish_cabinet_formation.var_expert');
   assert.match(expert.subtitle, /^Status: urzędujący, nasz obecny wybór<br>Linia: bezpartyjny rząd fachowców, bezpartyjni ministrowie<br>Premier: bezpartyjny konserwatysta Julian Nowak<br>Popierają go: .+ — \d+ głos(y|ów) w Sejmie \(większość to \d+\)/);
-  const closed = list.filter(c => !c.ok && c.id !== 'polish_cabinet_formation.var_expert');
-  assert.ok(closed.length > 0);
-  for (const c of closed) assert.match(c.subtitle, /^Linia: rząd .+<br>Partie rządu: \d+ z \d+ posłów/, c.id);
+  // Z — 1.93 (decision 1A of 13 XII 2026): the variants that cannot be formed now are not shown; their lines stay in the rules.
+  assert.deepEqual(list.filter(c => !c.ok).map(c => c.id), [], 'no greyed variant');
+  for (const id of ['left_minority', 'centre_left', 'pps_majority']) {
+    assert.ok(!list.some(c => c.id === 'polish_cabinet_formation.var_' + id), id);
+    assert.match(PolishGovernment.coalitionLine(Q, id).line, /^Linia: rząd .+<br>Partie rządu: \d+ z \d+ posłów/, id);
+  }
 }));
 
 // Z — 1.92 (decision 11A of 13 XII 2026): the folding of 1.69 (8A) is gone; the options that cannot be chosen stand greyed in their places.

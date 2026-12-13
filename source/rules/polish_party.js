@@ -2574,8 +2574,10 @@
       directions: Object.freeze(['parliamentary_socialism']),
       situation: S => ISSUES.land.situation(S),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
+    // Z — 1.93 (the user's note of 13 XII 2026, „Usuńmy te opcje”): the tick „razem z partiami chłopskimi” left the card; the campaign stays
+    // defined for the records of older games, and „Ziemia dla chłopów” is held by PPS alone.
     land_peasants: Object.freeze({name: ['Land for the peasants, together with the peasant parties', 'Ziemia dla chłopów, razem z partiami chłopskimi'],
-      requires: 'worker_peasant', toggle: true, key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
+      requires: 'worker_peasant', retired: true, toggle: true, key: 'land', record: 'land', factor: cell => (cell.class_id === 'rural' ? JOINT_RURAL_FACTOR : 1),
       relations: Object.freeze({psl_wyzwolenie: JOINT_PEASANTS_RELATION, psl_piast: JOINT_PEASANTS_RELATION}),
       lead_text: ['Joint rallies with both PSL reach more peasants than our own campaign.', 'Wspólne wiece z oboma PSL docierają do większej liczby chłopów niż nasza własna kampania.'],
       effect_text: ['Our relations with PSL “Wyzwolenie” and PSL “Piast” will improve.', 'Nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się poprawią.'],

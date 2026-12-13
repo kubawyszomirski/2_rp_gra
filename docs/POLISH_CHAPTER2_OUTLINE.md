@@ -275,6 +275,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
 ## 8. Ścieżka C — Piłsudski w cieniu
 
 - **Start:** przy kompromisie bilans i warunki ugody, bez zamachu bilans rozdziału I.
+  - **Z — 1.93 (decyzja użytkownika 2B z rozszerzeniem z 13 XII 2026):** ugoda przez zmianę rządu oznacza rząd kompromisowy z premierem akceptowanym przez obie strony, w którym Ministerstwo Spraw Wojskowych obejmuje jeden z generałów Piłsudskiego pod nadzorem Sejmu; sam Marszałek pozostaje bez urzędu, a prezydent zachowuje stanowisko. Bilans mówi „prezydent zachował stanowisko”, a gdy zdecydowały nasze organizacje, „sprawiły, że żadna strona nie zwyciężyła”. Sprawy Wojskowe są wtedy zamknięte dla PPS przy tworzeniu gabinetu, a karta „Piłsudski i wojsko” znika na stałe, bo obóz Piłsudskiego ma już stanowisko w wojsku (wynik alternatywny, `PL-CARDS-1.93`).
 - **Ultimatum Piłsudskiego** (wraca z presji zamachowej): ustąpić / odrzucić / pośredniczyć. PPS może balansować między Piłsudskim a rządem. Uległość wobec Piłsudskiego może pomóc w wejściu do rządu.
 - **Szybkie wybory** (tylko przy kompromisie): Piłsudski tworzy listę. Jeśli PPS do niej nie dołączy, piłsudczycy odchodzą.
 - **Zdecydowany wynik wyborów prowadzi do innej ścieżki:**

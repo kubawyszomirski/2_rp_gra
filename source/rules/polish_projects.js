@@ -690,6 +690,10 @@
 
   const liveProject = p => p.status === 'executing' || p.status === 'operating' || p.status === 'paused';
   const preparedProject = p => p.status === 'prepared' || p.status === 'idea';
+  // Z — 1.93 (the user's note of 13 XII 2026): the cheaper credit is a programme of one year; after it ends a new one can be decided.
+  // An older game keeps its credit without an end (ends_at null), as before.
+  const CREDIT_MONTHS = 12;
+  const currentCredit = S => projectsOf(S, 'credit_instrument', p => p.status !== 'completed')[0] || null;
 
   function operatingProtection(S) {
     return projectsOf(S, 'worker_protection', p => p.status === 'operating' && p.authorized)[0] || null;
@@ -890,6 +894,8 @@
     // currency reform comes at the start of the next period (startOfPeriod).
     project.first_effect_time = project.type === 'currency_reform' ? t + 1 : t;
     project.status = type.ongoing ? 'operating' : 'completed';
+    // Z — 1.93 (the user's note of 13 XII 2026, „raz decydujemy i to działa przez kolejny rok”): the cheaper credit works for a year.
+    if (project.type === 'credit_instrument') project.ends_at = project.first_effect_time + CREDIT_MONTHS;
     project.history.push({t: t, kind: 'completed', first_effect_time: project.first_effect_time});
   }
 
@@ -1569,6 +1575,11 @@
         works.push({units: variant.units * (project.scope || 1) * coverage, pp: variant.output_pp});
       } else if (project.type === 'credit_instrument') {
         inputs.credit_support += variant.credit_support * coverage;
+        // Z — 1.93: after its year the programme ends, and the card „Kapitał na inwestycje” comes back.
+        if (project.ends_at !== null && project.ends_at !== undefined && t >= project.ends_at - 1) {
+          project.status = 'completed';
+          project.history.push({t: t, kind: 'programme_ended'});
+        }
       } else if (project.type === 'orders') {
         inputs.orders_output_pp += variant.output_pp * coverage;
         if (project.ends_at !== null && t >= project.ends_at - 1) {
@@ -2621,7 +2632,7 @@
     }
     // 3b. A credit crisis puts the credit response before voluntary investments.
     if ((npcHolds(S, 'finance') || npcHolds(S, 'economic')) && economy.creditCrisis(E, t)) {
-      const instrument = projectsOf(S, 'credit_instrument')[0] || null;
+      const instrument = currentCredit(S);
       if (!instrument) {
         const project = prepareProject(Q, 'credit_instrument', 'public', {sponsor: 'cabinet', cabinet_id: cabinet.id});
         cabinetTxn(Q, t, 'prepare', {project_id: project.id});
@@ -4538,7 +4549,7 @@
     }
     // Z — 1.78: the roads outside the Sejm and not taking the matter up.
     for (const key of ['o0', 'o1', 'o2']) {
-      const opt = outsideOf(id, key), shown = !!opt && opt.when === 'both';
+      const opt = outsideOf(id, key), shown = !!opt && opt.when === 'both' && !againstOwnCabinet(S, opt);
       Q['pl_bill_' + key + '_show'] = shown ? 1 : 0;
       Q['pl_bill_' + key + '_title'] = shown ? T2(opt.title) : '';
       Q['pl_bill_' + key + '_line'] = shown ? outsideLine(Q, id, opt, 'card') : '';
@@ -4705,7 +4716,8 @@
           effects: [BE.seed('worker_peasant', 1)], enact: [BE.trust(['workers', 'rural'], 2)]}],
       outside: [
         // Z — 1.91 (decision 4A of 13 XII 2026): the memorandum of the unions left the page; the one-day strike stays (its key is still o1).
-        {key: 'o1', when: 'both', cost: 1, tags: {street: true}, roll: 'strike', title: ['The unions call a one-day general strike against high prices', 'Związki ogłaszają jednodniowy strajk powszechny przeciw drożyźnie'],
+        // Z — 1.93 (the user's note of 13 XII 2026): not while PPS sits in the cabinet, since the strike would be against our own government.
+        {key: 'o1', when: 'both', cost: 1, tags: {street: true}, roll: 'strike', against_government: true, title: ['The unions call a one-day general strike against high prices', 'Związki ogłaszają jednodniowy strajk powszechny przeciw drożyźnie'],
           lead: ['Factories, trams and power stations stop for a day.', 'Na jeden dzień stają fabryki, tramwaje i elektrownie.'],
           success: {lead: ['The government gives way: wages rise for two months.', 'Rząd ustępuje: płace rosną na dwa miesiące.'], effects: [BE.wages(), BE.trust(['workers'], 3), BE.unions({trust: 3})]},
           failure: {lead: ['The strike breaks up, and the government does not give way.', 'Strajk się rwie, a rząd nie ustępuje.'], effects: [BE.unions({trust: -3})]},
@@ -5078,9 +5090,12 @@
     if (opt.tags && opt.tags.institution && rules.profileActive(S, 'unionism')) cost = Math.max(0, cost - 1);
     return cost;
   }
+  // Z — 1.93 (the user's note of 13 XII 2026, „To nie jest dziwne, że możemy to zwołać i mieć dobre rezultaty, jak sami rządzimy?”): a road
+  // that presses the government (the one-day general strike) is not offered while PPS sits in the cabinet.
+  const againstOwnCabinet = (S, opt) => !!opt.against_government && government.ppsStance(S) === 'member';
   function outsideShown(Q, id, key, where) {
     const opt = outsideOf(id, key);
-    if (!opt || !Q.S) return false;
+    if (!opt || !Q.S || againstOwnCabinet(Q.S, opt)) return false;
     if (where === 'card') return opt.when === 'both' && billCardAvailable(Q, id);
     const after = initiativeState(Q.S).after;
     return !!after && after.id === id && after.t === Q.time;
@@ -5493,6 +5508,12 @@
       return financialCrisis(S) && stabilizationAnswered(S) && !(reform && !preparedProject(reform));
     }
     if (cardId === 'customs_war') return customsWarOpen(S, Q.time);
+    // Z — 1.93 (the user's note of 13 XII 2026, „To po cholerę ta karta?”): the card of the cheaper credit is not dealt while its programme
+    // runs (all its options would be closed); it comes back when the year is over. A programme prepared but not launched keeps the card.
+    if (cardId === 'investment_fund') {
+      const credit = currentCredit(S);
+      return !(credit && !preparedProject(credit));
+    }
     return true;
   }
 
@@ -5693,7 +5714,7 @@
           if (projectsOf(S, 'orders', p => liveProject(p)).length) return no(L('One package of orders is already running in the country.', 'W kraju realizowany jest już jeden pakiet zamówień.'));
           return affordStatus(Q, 1);
         }
-        const instrument = projectsOf(S, 'credit_instrument')[0];
+        const instrument = currentCredit(S);
         if (instrument && !preparedProject(instrument)) return no(L('The credit instrument is already running: one financing, one cost, one effect.', 'Program tańszego kredytu już działa.'));
         const financing = option === 'credit' ? 'public' : option;
         // Stage 8 (fix 3): an instrument prepared by the cabinet is not on the agenda of PPS; the cabinet launches it itself.
@@ -6710,7 +6731,7 @@
       }
       if (option === 'credit') {
         if (!ppsHoldsAny(S, ['finance', 'economic'])) return no(L('Needs the Treasury or Industry and Trade.', 'Wymaga resortu Skarbu albo Przemysłu i Handlu.'));
-        const instrument = projectsOf(S, 'credit_instrument')[0];
+        const instrument = currentCredit(S);
         if (instrument) return no(L('The credit for the firms already exists; the ministry card takes care of it.', 'Kredyt dla zakładów już istnieje; zajmuje się nim karta resortu.'));
         return OK;
       }

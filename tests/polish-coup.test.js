@@ -169,7 +169,7 @@ test('Zamach: identical forces with different last commitments of PPS — the ou
   assert.deepEqual([none.A.organisations.militia, militia.A.organisations.militia.executing > 0], [null, true]);
   assert.deepEqual([none.S.coup.pps_contribution, militia.S.coup.pps_contribution], ['none', 'decisive']);
   // Z — 1.75 (the user's text of 10 XII 2026): the fighting and its victims, the outcome, then one sentence on our organisations.
-  assert.match(JSON.stringify(militia.engine.ui.paragraphs), /The demonstration of the followers of Piłsudski ended in several days of fighting in and around Warsaw and hundreds of victims, soldiers and civilians alike\. In the end the two sides reached a settlement: .* It was our organisations that tipped the balance in favour of the government\./);
+  assert.match(JSON.stringify(militia.engine.ui.paragraphs), /The demonstration of the followers of Piłsudski ended in several days of fighting in and around Warsaw and hundreds of victims, soldiers and civilians alike\. In the end the two sides reached a settlement: .* The President keeps his office\. It was our organisations that made sure neither side won, so the two had to settle\./);
   assert.match(JSON.stringify(none.engine.ui.paragraphs), /The units loyal to the Marshal won, and the government and the President resigned\. PPS backed the government only in words, without the railway workers and the Milicja\./);
   assert.doesNotMatch(JSON.stringify(militia.engine.ui.paragraphs), /\bF\b|\brounds?\b|\bdraws?\b/i, 'no numbers of forces, rounds or draws on the page (1.75: „around Warsaw” is no round)');
   for (const r of [none, militia]) {
