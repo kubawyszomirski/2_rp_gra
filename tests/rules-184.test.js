@@ -35,10 +35,10 @@ test('1.84: the card offers „Wiara i sprawiedliwość społeczna idą razem”
     const choices = (engine.getCurrentChoices() || []).map(c => ({ title: flat(c.title), subtitle: flat(c.subtitle) }));
     assert.equal(choices[0].title, 'Wiara i sprawiedliwość społeczna idą razem');
     const sub = choices[0].subtitle;
-    assert.match(sub, /^Koszt: 0 jednostek środków\. PPS zabiega o poparcie Kościoła: głosi, że wiara i sprawiedliwość społeczna idą razem, i dlatego łagodzi niektóre swoje postulaty/);
-    assert.match(sub, /Stosunki z Kościołem \(\+15\) i chadecją \(\+8\) się poprawiają, a sprzeciw Lewicy PPS rośnie \(\+10\)\. Chłopi bardziej nam ufają \(\+2\), a inteligencja mniej \(−2\)\./);
-    assert.match(sub, /Dopóki trwa porozumienie, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie je projekt świeckiej szkoły/);
-    assert.match(sub, /a wtedy stosunki z Kościołem się pogorszą \(−20\)\.$/);
+    // Z — 1.89 (decision 15 of 13 XII 2026): two sentences, the user's example; what breaks the agreement is said on the result page.
+    assert.equal(sub, 'Koszt: 0 jednostek środków. PPS odkłada rozdział Kościoła od państwa i świecką szkołę, a nasza prasa przestaje atakować Kościół: ' +
+      'stosunki z Kościołem (+15) i chadecją (+8) się poprawiają, chłopi bardziej nam ufają (+2), a inteligencja (−2) i Lewica PPS (+10) są niezadowolone. ' +
+      'Dopóki nie poprzemy świeckiej ustawy, ambona nie wzywa do głosowania przeciw nam.');
   } finally { PolishRules.setLanguage('en'); }
 });
 
@@ -100,8 +100,8 @@ test('1.84: breaking the agreement costs the Church −20, and the cards warn of
 test('1.84: the truce in English says that the relations do not change', () => {
   const { Q, S } = january1923('en');
   PolishPolitics.churchLineView(Q);
-  assert.match(Q.pl_cl_truce_line, /The relations with the Church and the Christian Democrats do not change, but the dissent of the Left of PPS rises \(\+4\)\./);
-  assert.match(Q.pl_cl_faith_line, /^Cost: 0 resources\. PPS seeks the support of the Church/);
+  assert.match(Q.pl_cl_truce_line, /the relations with the Church do not change, and the Left of PPS is displeased \(\+4\)\./);
+  assert.match(Q.pl_cl_faith_line, /^Cost: 0 resources\. PPS sets aside the separation of the Church and the state/);
   PolishPolitics.churchLineChoose(Q, 'truce');
   assert.deepEqual([S.actors.relations.church, Q.pl_church_truce, PolishGovernment.churchFaith(S)], [30, 1, false]);
   assert.match(PolishGovernment.truceWarning(S), /^ It breaks our truce with the Church: relations with the Church \(−10\)/);

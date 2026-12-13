@@ -149,6 +149,7 @@ test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues
 });
 
 // Z — 1.42: the municipal socialism of Ziemięcki is gone with the actions of the Committee; the multiplier of the class stays.
+// Z — 1.89 (decision 13B of 13 XII 2026): TUR adds nothing to the work of the organisers any more (+5% a level since 0.91).
 test('Zasięg i charakter partii: the rail branch under the workers’ line and the intelligentsia under the broad democratic line ×1.10, +5% per level of TUR (Z — 0.91); the press has no multiplier', () => {
   const Q = game();
   const S = Q.S;
@@ -161,8 +162,8 @@ test('Zasięg i charakter partii: the rail branch under the workers’ line and 
   close(PolishParty.expansionMultiplier(S, { kind: 'class', class_id: 'new_middle' }), 1.10);
   close(PolishParty.expansionMultiplier(S, { kind: 'branch', id: 'rail' }), 1);
   S.party_orgs.tur.level = 3;
-  close(PolishParty.expansionMultiplier(S, { kind: 'class', class_id: 'new_middle' }), 1.25);
-  close(PolishParty.expansionMultiplier(S, { kind: 'branch', id: 'rail' }), 1.15);
+  close(PolishParty.expansionMultiplier(S, { kind: 'class', class_id: 'new_middle' }), 1.10);
+  close(PolishParty.expansionMultiplier(S, { kind: 'branch', id: 'rail' }), 1);
   // The press distribution is not an organisation of a class: +10 reach whatever the line.
   const press = S.party_orgs.press.reach;
   S.party_orgs.cash = 5;

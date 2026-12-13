@@ -190,7 +190,8 @@ test('B1/B2: the dispute of June 1922 leads into one free formation where PPS an
     PolishRules.setLanguage('en');
   }
   choose(engine, 'polish_cabinet_formation.cand_sliwinski');
-  choose(engine, 'polish_cabinet_formation.submit');
+  // Z — 1.89 (decision 18A): nothing to set on the summary, so the offer goes at once.
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   const result = S.history.negotiations.at(-1).result;
   assert.equal(result.pps_offer.candidate_id, 'sliwinski');
   choose(engine, 'polish_cabinet_formation.done');
@@ -230,12 +231,13 @@ test('Wbrew Naczelnikowi 0.76: Nowak instead of Śliwiński costs relation with 
   choose(engine, 'polish_cabinet_formation.var_expert');
   const cash = S.party_orgs.cash, relation = S.actors.relations.pilsudski;
   assert.ok(cash >= 1);
+  // Z — 0.80: the price in words, not in abbreviations; Z — 1.89 (decision 18A): with nothing to set on the summary the offer goes
+  // at once after the choice of the prime minister, so the price stands on his option.
+  assert.match(JSON.stringify((engine.getCurrentChoices() || []).find(c => c.id === 'polish_cabinet_formation.cand_nowak').subtitle),
+    /Cost of choosing him:<\/strong> 1 resource for the talks, and the relation with Piłsudski worsens \(−5\)/);
+  assert.deepEqual([S.party_orgs.cash, S.actors.relations.pilsudski], [cash, relation], 'nothing is paid before the choice');
   choose(engine, 'polish_cabinet_formation.cand_nowak');
-  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
-  // Z — 0.80: the price in words, not in abbreviations; Z — 1.70: on a line of its own in the summary.
-  assert.match(JSON.stringify(engine.ui.paragraphs), /<br>Against the Naczelnik’s candidate: relations with Piłsudski worsen \(−5\) and the talks cost 1 unit of party money/);
-  assert.deepEqual([S.party_orgs.cash, S.actors.relations.pilsudski], [cash, relation], 'nothing is paid before the commit');
-  choose(engine, 'polish_cabinet_formation.submit');
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   assert.ok(Math.abs(S.party_orgs.cash - (cash - 1)) < 1e-9, '1 R for the talks');
   assert.equal(S.actors.relations.pilsudski, relation - 5);
   // Z — 1.70 (decision 3A): the result page no longer repeats the price shown on the summary.
@@ -251,10 +253,10 @@ test('Wbrew Naczelnikowi 0.76: Nowak instead of Śliwiński costs relation with 
   assert.match(nowak.reason, /The talks against the Naczelnik’s own candidate \(Artur Śliwiński\) cost 1 R; PPS has 0.5 R/);
   // With one possible prime minister the page of the prime minister is skipped (0.71).
   choose(poor, 'polish_cabinet_formation.variants');
-  choose(poor, 'polish_cabinet_formation.var_expert');
-  assert.equal(poor.state.sceneId, 'polish_cabinet_formation.summary');
   const before = P.S.actors.relations.pilsudski;
-  choose(poor, 'polish_cabinet_formation.submit');
+  choose(poor, 'polish_cabinet_formation.var_expert');
+  // Z — 1.89 (decision 18A): nothing to set on the summary, so the offer goes at once.
+  assert.equal(poor.state.sceneId, 'polish_cabinet_formation.result');
   assert.deepEqual([P.S.party_orgs.cash, P.S.actors.relations.pilsudski], [0.5, before], 'his own candidate costs nothing');
 });
 

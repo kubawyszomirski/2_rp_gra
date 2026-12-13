@@ -21,8 +21,9 @@ test('1.66 (1A): strona otwarcia mówi, kto rządzi, że PPS jest w opozycji i c
   choose(engine, 'root.start');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Jest połowa 1922 roku\. Premierem jest bezpartyjny krakowski konserwatysta Julian Nowak, na czele rządu fachowców; jego gabinet to kompromis Naczelnika Państwa Józefa Piłsudskiego z Sejmem\./);
-  assert.match(text, /PPS jest w opozycji: nie wchodzimy do rządu Nowaka i nie wiążemy się z nim żadnym porozumieniem\./);
-  assert.match(text, /Od 1921 roku Polska ma konstytucję marcową, która daje dużą władzę Sejmowi: to on uchwala ustawy i może odwołać rząd\. W pełni zacznie działać po wyborach do Sejmu 5 listopada 1922 roku\. Nowy parlament wybierze wtedy prezydenta, który zastąpi Naczelnika Państwa\./);
+  // Z — 1.89 (the user's note of 13 XII 2026): only „PPS jest w opozycji.”, and the constitution „obowiązuje” since 1921.
+  assert.match(text, /PPS jest w opozycji\.\n/);
+  assert.match(text, /Od 1921 roku obowiązuje w Polsce konstytucja marcowa, która daje dużą władzę Sejmowi: to on uchwala ustawy i może odwołać rząd\. W pełni zacznie działać po wyborach do Sejmu 5 listopada 1922 roku\. Nowy parlament wybierze wtedy prezydenta, który zastąpi Naczelnika Państwa\./);
   assert.doesNotMatch(text, /Senat|Korfant|Ceny rosną/);
 }));
 

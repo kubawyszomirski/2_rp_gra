@@ -3,7 +3,7 @@
  "status": "complete",
  "lines": {
   "title: The Line towards the Church": "title: Linia wobec Kościoła",
-  "subtitle: Seeking the support of the Church, a truce with it, the secular state on our banners, or the present line.": "subtitle: Zabieganie o poparcie Kościoła, rozejm z nim, państwo świeckie na naszych sztandarach albo dotychczasowa linia.",
+  "subtitle: Seeking the support of the Church, a truce with it, or the secular state on our banners, our present line.": "subtitle: Zabieganie o poparcie Kościoła, rozejm z nim albo państwo świeckie na naszych sztandarach, nasza obecna linia.",
   "= The line towards the Church": "= Linia wobec Kościoła",
   "The right presents PPS as a party that fights the faith, and priests in the villages and small towns repeat it from the pulpits. The Central Executive Committee must decide what line the party takes towards the Church.": "Prawica przedstawia PPS jako partię walczącą z wiarą, a księża na wsi i w miasteczkach powtarzają to z ambon. Centralny Komitet Wykonawczy musi zdecydować, jaką linię wobec Kościoła przyjmuje partia.",
   "title: Faith and social justice go together": "title: Wiara i sprawiedliwość społeczna idą razem",
@@ -15,9 +15,6 @@
   "title: The secular state on our banners": "title: Państwo świeckie na naszych sztandarach",
   "subtitle: [+ pl_cl_secular_line +]": "subtitle: [+ pl_cl_secular_line +]",
   "unavailable-subtitle: [+ pl_cl_secular_why +]": "unavailable-subtitle: [+ pl_cl_secular_why +]",
-  "title: We keep our line": "title: Nie zmieniamy linii",
-  "subtitle: [+ pl_cl_keep_line +]": "subtitle: [+ pl_cl_keep_line +]",
-  "unavailable-subtitle: [+ pl_cl_keep_why +]": "unavailable-subtitle: [+ pl_cl_keep_why +]",
   "[+ pl_cl_result +]": "[+ pl_cl_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

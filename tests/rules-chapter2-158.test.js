@@ -89,18 +89,25 @@ test('1.58 (1A, 2A): po wyborach 1928 endecja i ZNR są w opozycji; konkurencyjn
   }
   // One chance in five each time: with a roll that comes, the clubs of the offer move the dismissal of Skrzyński.
   S.rng.rolls['chapter_two:competing:' + cabinet.id + ':t' + (formed + 6)] = 0;
-  play(engine, q => PG.outsiderMotionOpen(q) || q.time > formed + 8);
-  assert.equal(PG.outsiderMotionOpen(Q), true, 'PPS in opposition decides whether to vote with the motion');
+  play(engine, q => (q.S.cabinet.dismissal_motion && q.S.cabinet.dismissal_motion.competing_offer) || q.time > formed + 8);
   const asked = Q.time;
   assert.equal(S.cabinet.dismissal_motion.competing_offer, 'chjeno_piast');
-  quiet(() => engine.goToScene('polish_government_support'));
-  assert.deepEqual(choices(engine).filter(c => c.ok).map(c => c.id.split('.').pop()).filter(id => /^outsider_/.test(id)), ['outsider_support', 'outsider_refuse']);
-  assert.ok(!choices(engine).some(c => /\.(bargain|persuade|withdraw)$/.test(c.id)), 'no options of a partner of the cabinet');
-  quiet(() => dendry.choose(engine, 'polish_government_support.outsider_refuse'));
-  quiet(() => engine.goToScene('main'));
+  // Z — 1.89 (decision 10A of 13 XII 2026): the clubs of the offer have a majority without PPS, so our votes change nothing and there is
+  // no card of the motion: the Sejm votes it at the start of the next settlement, and the formation says that the coalition was formed.
+  assert.equal(PG.ppsVoteDecides(Q), false, 'our votes change nothing here');
+  assert.equal(S.cabinet.dismissal_motion.no_card, true);
+  assert.equal(PG.outsiderMotionOpen(Q), false, 'no card of the motion');
+  // The card of the formation says that the coalition has formed and has the one answer „O cześć wam, panowie sarmaci…!”.
+  play(engine, () => engine.state.sceneId === 'polish_cabinet_formation');
+  assert.deepEqual([Q.pl_form_only, Q.pl_form_coalition], [1, 1]);
+  assert.match(page(engine), /PSL Piast, the Christian Democrats and the National Democrats have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of Aleksander Skrzyński\. Our votes would have changed nothing\./);
+  assert.deepEqual(choices(engine).filter(c => c.ok).map(c => c.id), ['polish_cabinet_formation.stay_out']);
+  assert.equal(plain((engine.getCurrentChoices() || [])[0].title).trim(), 'Hail to you, gentlemen Sarmatians…!');
+  quiet(() => dendry.choose(engine, 'polish_cabinet_formation.stay_out'));
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   play(engine, q => q.time > formed + 8);
   const fallen = S.history.cabinets.filter(c => c.end_reason === 'fall' && c.ended_at > T(1928, 2));
-  assert.deepEqual(fallen.map(c => [c.pm_name, c.ended_at]), [['Aleksander Skrzyński', asked]], 'the vote follows our answer at once');
+  assert.deepEqual(fallen.map(c => [c.pm_name, c.ended_at]), [['Aleksander Skrzyński', asked + 1]], 'the vote at the start of the next settlement');
   assert.deepEqual([S.cabinet.pm_name, S.cabinet.configuration_id], ['Wincenty Witos', 'chjeno_piast'], 'Piast and the right govern after the fall');
   assert.equal(PG.legalCompetingDue(Q, Q.time + 12), false, 'no offer against Chjeno-Piast');
   assert.deepEqual(PolishRules.validateState(S), []);

@@ -197,7 +197,7 @@ test('1.59: majątki niemieckie — przy naszym Rolnictwie opcja resortu, bez ni
     PolishProjects.billCardView(Q, 'land_reform');
     assert.equal(Q.pl_bill_pair_show, 1);
     assert.equal(Q.pl_bill_pair_title, 'Wnosimy projekt: najpierw majątki niemieckie');
-    assert.match(Q.pl_bill_pair_line, /^Koszt: 1 jednostka środków\. Parcelacja z odszkodowaniem zaczyna się od majątków niemieckich .* Opcja dostępna dzięki radykalizmowi i nacjonalizmowi\.$/);
+    assert.match(Q.pl_bill_pair_line, /^Koszt: 0 jednostek środków\. Parcelacja z odszkodowaniem zaczyna się od majątków niemieckich .* Opcja dostępna dzięki radykalizmowi i nacjonalizmowi\.$/);
     // With our ministry of agriculture the bill card waits and the option is on the card of the ministry.
     withPortfolios(Q, 'agriculture');
     assert.equal(PolishProjects.billMode(Q, 'land_reform'), 'ministry');

@@ -26,21 +26,17 @@ test('1.69 (1A): Towarzystwo Uniwersytetu Robotniczego powstaje od razu, a opis 
   engine.goToScene('polish_party_organizations');
   const tur = choices(engine).find(c => c.id === 'polish_party_organizations.tur');
   assert.equal(tur.title.trim(), 'Załóż Towarzystwo Uniwersytetu Robotniczego');
-  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków. Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Dzięki niemu nasza praca ' +
-    'organizacyjna przynosi więcej, a karta Towarzystwa pozwala prowadzić kurs obywatelski: wykłady dla jednej grupy wyborców, po których ta ' +
-    'grupa trwale bardziej ufa PPS.');
+  // Z — 1.89 (decision 13B of 13 XII 2026): founded once, it opens every course at once; no levels and no bonus to the organisers.
+  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków. Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Odtąd karta Kursy TUR ' +
+    'prowadzi kursy obywatelskie, kursy dla związkowców i ogólnokrajową kampanię oświatową, po których wyborcy i związki trwale bardziej ufają PPS.');
   assert.doesNotMatch(tur.subtitle, /czytelnie|dwóch miesiącach/);
   dendry.choose(engine, 'polish_party_organizations.tur');
-  assert.deepEqual([S.party_orgs.tur.level, S.party_orgs.tur.active_build], [1, null], 'founded at once');
-  assert.match(flat(engine.ui.paragraphs), /PPS inwestuje w Towarzystwo Uniwersytetu Robotniczego: Towarzystwo zaczyna działać\./);
-  assert.ok(S.history.reasons.some(r => r.kind === 'tur_level' && r.level === 1 && r.t === Q.time));
-  // The next level: the course for trade unionists in a few words.
-  PolishParty.organizationsView(Q);
-  assert.equal(Q.pl_tur_gain, 'Towarzystwo wchodzi o poziom wyżej: nasza praca organizacyjna przynosi więcej, a karta Towarzystwa pozwala prowadzić ' +
-    'kurs dla związkowców: szkolenie działaczy jednej branży, po którym jej związek bardziej ufa PPS i rzadziej się jej sprzeciwia.');
-  S.party_orgs.tur.level = 2;
-  PolishParty.organizationsView(Q);
-  assert.match(Q.pl_tur_gain, /ogólnokrajową kampanię oświatową: wykłady dla trzech grup wyborców naraz, po których wszystkie trwale bardziej ufają PPS\.$/);
+  assert.deepEqual([S.party_orgs.tur.level, S.party_orgs.tur.active_build], [3, null], 'founded at once, with every course (1.89)');
+  assert.match(flat(engine.ui.paragraphs), /PPS inwestuje w Towarzystwo Uniwersytetu Robotniczego: Towarzystwo zaczyna działać, a karta Kursy TUR oferuje wszystkie swoje kursy\./);
+  assert.ok(S.history.reasons.some(r => r.kind === 'tur_level' && r.level === 3 && r.t === Q.time));
+  // Z — 1.89: nothing to expand afterwards.
+  engine.goToScene('polish_party_organizations');
+  assert.equal(choices(engine).find(c => c.id === 'polish_party_organizations.tur'), undefined, 'no option „Rozbuduj”');
   assert.ok(!read('out/html/game_pl.json').includes('Po dwóch miesiącach Towarzystwo'), 'no two months on the card');
 }));
 
@@ -55,16 +51,18 @@ test('1.69 (2A): „Kontakt z KPP” ma słowa gracza i opcję „Nie podejmuj k
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_kpp_contact');
-  assert.match(flat(engine.ui.paragraphs), /Komuniści ze związków zawodowych szukają pól do współpracy z nami\. Stały kontakt z KPP pozwoli im w pełni współpracować przy naszych strajkach\./);
+  // Z — 1.89 (decision 3B of 13 XII 2026): the user's sentence names the strikes and the Sejm.
+  assert.match(flat(engine.ui.paragraphs), /Komuniści w związkach zawodowych szukają pól do współpracy\. Nawiązanie kontaktu z KPP pozwoli nam na współpracę przy akcjach strajkowych oraz w Sejmie\./);
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.title), ['Nawiąż kontakt z KPP', 'Nie podejmuj kontaktu', 'Odłóż na rękę']);
   // Z — 1.71 (decision 4A): the sentence on the return is conditional now, so the subtitle ends with a space.
-  assert.equal(list[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.');
+  // Z — 1.89 (decision 4A): without „a decyzja miesiąca zostaje wolna”, and the card comes back after two years.
+  assert.equal(list[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Karta wróci za dwa lata.');
   const kpp = S.actors.relations.kpp, t = Q.time;
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.match(flat(engine.ui.paragraphs), /Kierownictwo na razie nie odpowiada komunistom\./);
   assert.deepEqual([Q.month_actions || 0, S.actors.relations.kpp, S.actors.kpp_channel.contact_open], [0, kpp, false]);
-  assert.equal(PolishRules.cardRest(Q, 'polish_party_kpp_contact'), 6, 'the card rests six months');
+  assert.equal(PolishRules.cardRest(Q, 'polish_party_kpp_contact'), 24, 'the card rests two years (1.89)');
   assert.ok(S.history.actions.some(a => a.action_id === 'kpp.contact.declined' && a.t === t && a.cost_t === 0));
   S.actors.relations.kpp = 5;
   assert.equal(PolishGovernment.kppContactStatus(Q).reason, 'Nasze stosunki z KPP są zbyt chłodne.');

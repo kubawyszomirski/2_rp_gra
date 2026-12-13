@@ -129,6 +129,16 @@ function formCabinet(engine, { configuration, mode, candidate, minorities, claim
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation');
   const F = 'polish_cabinet_formation.';
   const draft = () => engine.state.qualities.S.negotiation.draft;
+  // Z — 1.89 (decision 10A): with opposition as the only possibility the card has one answer and then the result.
+  const stayOut = (engine.getCurrentChoices() || []).find(c => c.id === `${F}stay_out`);
+  if (stayOut) {
+    assert.ok(!configuration || mode === 'opposition', 'only opposition is possible, not ' + configuration);
+    choose(engine, `${F}stay_out`);
+    assert.equal(engine.state.sceneId, `${F}result`);
+    const only = engine.state.qualities.S.history.negotiations.at(-1).result;
+    choose(engine, `${F}done`);
+    return only;
+  }
   choose(engine, `${F}variants`);
   const configId = configuration || draft().configuration_id;
   // Without a role or a cabinet the preset of the draft holds (e.g. the opposition answer of B1).
@@ -151,6 +161,8 @@ function formCabinet(engine, { configuration, mode, candidate, minorities, claim
   } else {
     assert.ok(!claim, 'the portfolios of this variant cannot be chosen');
   }
+  // Z — 1.89 (decision 18A): the summary is a page only when something is set on it; otherwise the offer went at once.
+  if (engine.state.sceneId !== `${F}result`) {
   assert.equal(engine.state.sceneId, `${F}summary`);
   // Z — 0.88 (decision 2A): one switch for each minority club; `true` asks both, `false` asks neither.
   if (minorities === true || minorities === false) {
@@ -161,6 +173,7 @@ function formCabinet(engine, { configuration, mode, candidate, minorities, claim
     }
   }
   choose(engine, `${F}submit`);
+  }
   assert.equal(engine.state.sceneId, `${F}result`);
   const result = engine.state.qualities.S.history.negotiations.at(-1).result;
   choose(engine, `${F}done`);

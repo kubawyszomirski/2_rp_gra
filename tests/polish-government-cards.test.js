@@ -159,11 +159,12 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy projekt do Sejmu');
     assert.match(plain(choice(engine, 'polish_bill_unemployment.skip').subtitle), /^Koszt: 0 jednostek środków\. Rząd nie musi szukać pieniędzy na zasiłki\./);
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
-    assert.match(line, /^Koszt: 1 jednostka środków\. Zasiłek z budżetu państwa .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
+    // Z — 1.89 (decision 8A of 13 XII 2026): filing a bill costs no resources, only the month's decision.
+    assert.match(line, /^Koszt: 0 jednostek środków\. Zasiłek z budżetu państwa .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
-    assert.ok(Math.abs(Q.S.party_orgs.cash - (cash - 1)) < 1e-9, 'filing costs 1 unit of resources');
+    assert.ok(Math.abs(Q.S.party_orgs.cash - cash) < 1e-9, 'filing costs no resources (1.89)');
     assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”; Sejm zajmie się nim w przyszłym miesiącu/);
     choose(engine, 'root');
     assert.equal(Q.time, t + 1, 'taking a law up costs one month');

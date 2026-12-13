@@ -94,15 +94,16 @@ test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from Ja
     Q.time = PolishRules.timeOf(1923, 1);
     engine.goToScene('polish_party_church_line');
     const choices = (engine.getCurrentChoices() || []).map(c => ({ title: flat(c.title), subtitle: flat(c.subtitle) }));
-    assert.deepEqual(choices.map(c => c.title), ['Wiara i sprawiedliwość społeczna idą razem', 'Walczymy z klerykalizmem, nie z religią', 'Państwo świeckie na naszych sztandarach', 'Nie zmieniamy linii', 'Odłóż na rękę']);
+    // Z — 1.89 (decisions 14A and 15 of 13 XII 2026): no „Nie zmieniamy linii”; the secular state is the present line; each option is one
+    // or two sentences, and what breaks the truce is said on the result page.
+    assert.deepEqual(choices.map(c => c.title), ['Wiara i sprawiedliwość społeczna idą razem', 'Walczymy z klerykalizmem, nie z religią', 'Państwo świeckie na naszych sztandarach', 'Odłóż na rękę']);
     choices.shift();
-    for (const c of choices.slice(0, 3)) assert.match(c.subtitle, /^Koszt: 0 jednostek środków\. /, c.title);
+    for (const c of choices.slice(0, 2)) assert.match(c.subtitle, /^Koszt: 0 jednostek środków\. /, c.title);
     // Z — 1.84 (decision 1A): the truce changes no relation.
-    assert.match(choices[0].subtitle, /Stosunki z Kościołem i chadecją się nie zmieniają, ale sprzeciw Lewicy PPS rośnie \(\+4\)\./);
-    assert.match(choices[0].subtitle, /a wtedy stosunki z Kościołem się pogorszą \(−10\)\.$/);
-    assert.match(choices[0].subtitle, /Dopóki trwa rozejm, ambona nie wzywa przed wyborami, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich; zerwie go projekt świeckiej szkoły albo przerywania ciąży/);
-    assert.match(choices[1].subtitle, /Robotnicy i inteligencja bardziej nam ufają \(\+2\), a sprzeciw Lewicy PPS spada \(−5\), ale stosunki z Kościołem \(−10\) i chadecją \(−5\) się pogarszają\./);
-    assert.match(choices[2].subtitle, /karta nie wróci\./);
+    assert.equal(choices[0].subtitle, 'Koszt: 0 jednostek środków. PPS ogłasza, że walczy z klerykalizmem, nie z wiarą, i odkłada rozdział Kościoła od państwa ' +
+      'i świecką szkołę: stosunki z Kościołem się nie zmieniają, a Lewica PPS jest niezadowolona (+4). Dopóki nie poprzemy świeckiej ustawy, ambona nie wzywa do głosowania przeciw nam.');
+    assert.equal(choices[1].subtitle, 'Koszt: 0 jednostek środków. <strong>To nasza obecna linia:</strong> rozdział Kościoła od państwa i świecka szkoła zostają naszymi hasłami. ' +
+      'Potwierdzenie niczego nie zmienia, a karta nie wróci.');
     assert.equal(S.actors.church_line, undefined);
   } finally { PolishRules.setLanguage('en'); }
 });
@@ -175,20 +176,20 @@ test('1.83: the secular options of the ministry cards warn of the truce while it
   } finally { PolishRules.setLanguage('en'); }
 });
 
+// Z — 1.89 (decision 14A of 13 XII 2026): the secular banner is the present line — confirming it changes nothing, uses no decision and
+// closes the card; the option „Nie zmieniamy linii” is gone.
 test('1.83: the secular banner and keeping the line', () => {
   let { Q, S } = january1923('en');
   const pschd = S.actors.relations.pschd, left = lew(S), workers = S.society.cells.filter(c => c.class_id === 'workers')[0].trust_pps;
   PolishPolitics.churchLineChoose(Q, 'secular');
-  assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [20, pschd - 5, left - 5]);
-  assert.ok(S.society.cells.filter(c => c.class_id === 'workers')[0].trust_pps > workers, 'workers trust us more');
+  assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S), Q.month_actions || 0, S.actors.church_line.choice], [30, pschd, left, 0, 'secular']);
+  assert.equal(S.society.cells.filter(c => c.class_id === 'workers')[0].trust_pps, workers, 'nothing changes');
   assert.equal(PolishGovernment.churchTruce(S), false);
   assert.equal(PolishGovernment.truceWarning(S), '');
-  ({ Q, S } = january1923('en'));
-  PolishPolitics.churchLineChoose(Q, 'keep');
-  assert.deepEqual([S.actors.relations.church, Q.month_actions || 0, S.actors.church_line.choice], [30, 0, 'keep']);
   assert.equal(PolishPolitics.churchLineAvailable(Q), false, 'the card does not come back');
-  // A month already used: the truce and the banner wait, keeping the line does not.
+  assert.equal(PolishPolitics.churchLineStatus(Q, 'keep').available, false, 'no option „keep”');
+  // A month already used: the truce and the agreement wait, the present line does not.
   ({ Q, S } = january1923('en'));
   Q.month_actions = 1;
-  assert.deepEqual(['faith', 'truce', 'secular', 'keep'].map(o => PolishPolitics.churchLineStatus(Q, o).available), [false, false, false, true]);
+  assert.deepEqual(['faith', 'truce', 'secular'].map(o => PolishPolitics.churchLineStatus(Q, o).available), [false, false, true]);
 });

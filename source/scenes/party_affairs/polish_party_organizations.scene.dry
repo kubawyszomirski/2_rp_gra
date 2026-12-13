@@ -33,9 +33,11 @@ PolishParty.organizationsChoose(Q, ['press_distribution']);
 !}
 go-to: result
 
+# Z — 1.89 (decision 13B of 13 XII 2026): TUR is founded once and opens every course; there is nothing to expand.
 @tur
-title: [? if pl_tur_level = 0 : Found TUR ?][? if pl_tur_level > 0 : Expand TUR ?]
+title: Found TUR
 subtitle: Cost: 2 resources. [+ pl_tur_gain +]
+view-if: pl_tur_level = 0
 choose-if: {! return PolishParty.selectionStatus(Q, ['tur']).available !}
 unavailable-subtitle: [+ pl_org_tur_why +]
 on-arrival: {!

@@ -1623,7 +1623,10 @@
     if (clubId === 'pps') return bill.pps_vote;
     const cabinet = S.cabinet;
     const bound = cabinet && (cabinet.status === 'active' || cabinet.status === 'caretaker') ? cabinet.partner_ids.concat(cabinet.supporter_ids) : [];
-    if (clubId === 'kpp' || !government.ACTOR_PROFILES[clubId]) return 'abstain';
+    // Z — 1.89 (decision 3B of 13 XII 2026; P): while our contact with the KPP is open, the communist deputies vote for the bills of PPS;
+    // otherwise they abstain, as before.
+    if (clubId === 'kpp') return bill.sponsor === 'pps' && S.actors && S.actors.kpp_channel && S.actors.kpp_channel.contact_open ? 'yes' : 'abstain';
+    if (!government.ACTOR_PROFILES[clubId]) return 'abstain';
     if (government.redLineViolations(clubId, offer).length) return 'no';
     // Z — 1.78: a compromise of the debate names the clubs that vote for it or against it.
     const deal = dealVote(S, clubId, bill);
@@ -3498,7 +3501,9 @@
   const groupOf = id => (STATE_LAWS.indexOf(id) >= 0 ? 'state' : 'economy');
   const INITIATIVE_SHOWN = 4;
   // Z — 1.09 (decision 6b): filing a bill always costs 1 unit of the party's resources.
-  const INITIATIVE_COST = 1;
+  // Z — 1.89 (decision 8A of 13 XII 2026): filing a bill in the Sejm or proposing it to our partners costs no resources; it still takes
+  // the month's decision.
+  const INITIATIVE_COST = 0;
   const INITIATIVE_RETURN_MONTHS = 9;
   // Z — 1.34 (the pairs of the characteristics; the user's decisions of 25 XI 2026). Parliamentarism and reformism: a bill of ours
   // rejected, withdrawn or passed only in its limited version returns after three months, not nine (Z — 1.45: a rejected or withdrawn
@@ -3567,6 +3572,8 @@
 
   // The clubs friendly to Piłsudski (0.71, decision 5A): until V 1923 Wyzwolenie, Piast and NPR, then Wyzwolenie and NPR.
   const pilsFriendly = t => (t < T(1923, 5) ? ['psl_wyzwolenie', 'psl_piast', 'npr'] : ['psl_wyzwolenie', 'npr']);
+  // Z — 1.89 (decision 17A): the clubs of the minister answerable to the Sejm, who vote for full civilian oversight of the army.
+  const ARMY_OVERSIGHT_FOR = Object.freeze(['zln', 'pschd', 'psl_piast']);
 
   // The special votes of the initiative (P): the friends of Piłsudski vote against full civilian oversight and abstain on the
   // compromise; PSL Piast and the Christian Democrats vote against an autonomy bill while they sit in a cabinet with ZLN (the
@@ -3578,6 +3585,11 @@
     if (flags.indexOf('pps_land_reform') >= 0 && clubId === 'psl_piast' && !inCabinetWithPps(S, clubId) && !churchLand(S)) return 'no';
     const t = bill.submitted_t !== undefined ? bill.submitted_t : bill.t;
     if (flags.indexOf('army_against_pilsudski') >= 0 && pilsFriendly(t).indexOf(clubId) >= 0) return 'no';
+    // Z — 1.89 (decision 17A of 13 XII 2026, „cautiously”): the endecja, the Christian Democrats and PSL Piast vote for full civilian
+    // oversight. The bill of Szeptycki, minister in the cabinet of Witos (27 VI 1923), had the minister answerable to the Sejm command the
+    // army in peacetime with the General Inspector as his deputy (Cutter 2007, PL-MILITARY-CASE-1923-1926); how the clubs voted on a bill of
+    // PPS is a gameplay simplification. The friends of Piłsudski still vote against (Piast too before V 1923).
+    if (flags.indexOf('army_against_pilsudski') >= 0 && ARMY_OVERSIGHT_FOR.indexOf(clubId) >= 0) return 'yes';
     if (flags.indexOf('army_compromise') >= 0 && pilsFriendly(t).indexOf(clubId) >= 0) return 'abstain';
     // Z — 0.82: the clubs that made the Senate in 1920 vote against its abolition.
     if (flags.indexOf('senate_abolition') >= 0 && SENATE_MAKERS.indexOf(clubId) >= 0) return 'no';
@@ -4535,7 +4547,8 @@
     rural: 'chłopów', other_minorities: 'wyborców innych mniejszości', jewish: 'wyborców żydowskich'});
   const BILL_CLASS_EN = Object.freeze({workers: 'the workers', unemployed: 'the unemployed', new_middle: 'the intelligentsia', old_middle: 'the petty bourgeoisie',
     rural: 'the peasants', other_minorities: 'the voters of the other minorities', jewish: 'Jewish voters'});
-  const COMPROMISE_COST = 1;
+  // Z — 1.89 (decision 8A of 13 XII 2026): a compromise of the debate costs no resources either.
+  const COMPROMISE_COST = 0;
   const BILL_MILITIA = Object.freeze({militancy: 0.25, recruits: 100, max: 800, levels: Object.freeze([0.10, 0.25, 0.40, 0.55, 0.70])});
   // The party of the premier, or of the camp of Piłsudski, or the largest club of a cabinet of experts: whose relation is „the relation
   // with the government”.

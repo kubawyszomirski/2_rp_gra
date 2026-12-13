@@ -271,9 +271,10 @@ test('PPS outside the opening cabinet keeps the portraits of the Committee and p
   const month = Q.month;
   // Stage 5: the Polish card Milicja PPS (card catalogue 5.2) replaces the inherited self-defence card.
   playEligibleFixture(engine, 'polish_party_militia');
-  choose(engine, 'polish_party_militia.recruit');
+  // Z — 1.89 (decision 12A): one expansion brings the 150 members of a recruitment and one level of training.
+  choose(engine, 'polish_party_militia.expand');
   assert.equal(Q.pps_militia_strength, 350, 'Z — 0.89: a recruitment brings 150 members');
-  assert.ok(Math.abs(Q.pps_militia_militancy - 0.10) < 1e-9, 'recruiting gives no training');
+  assert.ok(Math.abs(Q.pps_militia_militancy - 0.25) < 1e-9, 'and one level of training (1.89)');
   choose(engine, 'root');
   assert.equal(Q.month, month + 1);
   assert.equal(Q.polish_cabinet_id, 'nowak_1922');

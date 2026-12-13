@@ -41,7 +41,7 @@ test('Sprawy 1.78: every card of a matter offers the bill, the roads outside the
       if (!PolishProjects.billCardAvailable(Q, id)) continue;
       shown.push(id);
       PolishProjects.billCardView(Q, id);
-      assert.match(Q.pl_bill_file_line, /^Koszt: 1 jednostka środków\. /, id);
+      assert.match(Q.pl_bill_file_line, /^Koszt: 0 jednostek środków\. /, id + ' (1.89, decision 8A: filing costs no resources)');
       assert.match(Q.pl_bill_skip_line, /^Koszt: 0 jednostek środków\. .+\./, id + ': not taking the matter up has its gains');
       assert.equal(Q.pl_bill_limited_show, 0, id + ': no limited version');
       const texts = [Q.pl_bill_intro, Q.pl_bill_file_line, Q.pl_bill_skip_line];
@@ -112,7 +112,7 @@ test('Debata 1.78: a bill with a majority is put to the vote; one without may be
   // The workers' housing has a majority.
   open(Q, 'workers_housing');
   PolishProjects.billFile(Q, 'workers_housing', 'file');
-  assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions], [5, 1]);
+  assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions], [6, 1], 'the month, no resources (1.89, decision 8A)');
   nextMonth(Q);
   let view = PolishProjects.initiativeVoteView(Q);
   if (view.majority) {
@@ -140,16 +140,17 @@ test('Debata 1.78: a bill with a majority is put to the vote; one without may be
   assert.equal(PolishProjects.initiativeCounts(Q, 'unemployment', 1, 'pps', 'c0').club_votes.psl_piast.vote, 'yes', 'but for the compromise');
   const cash = Q.S.party_orgs.cash;
   PolishProjects.initiativeResolve(Q, 'c0');
-  assert.equal(Q.S.party_orgs.cash, cash - 1, 'a compromise costs 1 resource');
+  assert.equal(Q.S.party_orgs.cash, cash, 'a compromise costs no resources (1.89, decision 8A)');
   assert.deepEqual(history(Q, 'unemployment').slice(0, 3), ['filed', 'compromise:c0', 'enacted']);
   assert.equal(PolishProjects.lawCardRecord(Q.S, 'unemployment').history[2].deal, 'c0', 'the law keeps the compromise it passed with');
-  // Without a resource no compromise.
+  // Z — 1.89 (decision 8A): a compromise needs no resources any more, so the party without money may still offer one.
   PolishProjects.billNothing(Q);
   open(Q, 'tenants');
   PolishProjects.billFile(Q, 'tenants', 'file');
   nextMonth(Q);
-  Q.S.party_orgs.cash = 0.5;
-  if (!PolishProjects.initiativeVoteView(Q).majority) assert.equal(PolishProjects.initiativeChoiceStatus(Q, 'c0').available, false);
+  Q.S.party_orgs.cash = 0;
+  const tenants = PolishProjects.initiativeVoteView(Q);
+  if (!tenants.majority && tenants.deals.length) assert.equal(PolishProjects.initiativeChoiceStatus(Q, 'c0').available, true);
   PolishProjects.initiativeResolve(Q, 'withdraw');
   assert.ok(history(Q, 'tenants').includes('withdrawn'));
   assert.deepEqual(PolishProjects.initiativeState(Q.S).after, { id: 'tenants', t: Q.time, passed: false }, 'the page „Poza Sejmem” after a withdrawal too');

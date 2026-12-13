@@ -77,7 +77,9 @@
   const LINE_REST_MONTHS = 6;
   // Z — 1.69 (decision 2A of 9 XII 2026): the contact with the KPP, when PPS does not take it up, comes back in six months.
   // Z — 1.71 (decision 4A of 10 XII 2026): the card „Współpraca z KPP” comes back every six months while the contact lasts.
-  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2, polish_party_kpp_contact: 6, polish_party_kpp_cooperation: 6});
+  // Z — 1.89 (decision 4A of 13 XII 2026): the two cards of the KPP come back in two years instead of six months.
+  // Z — 1.89: the talks with other parties moved to the Parliament deck keep the rest of a party card after a talk (four months).
+  const CARD_REST_MONTHS = Object.freeze({polish_party_agenda: 2, polish_party_kpp_contact: 24, polish_party_kpp_cooperation: 24, inter_party_relationships: 4});
   // Z — 0.77 (decision 3A of 8 X 2026): an ordinary card of the Government deck rests 3 months as well. Coalition Affairs keeps
   // its own rhythm (half a year, or at once after an act of the cabinet against PPS); urgent cards never rest.
   const GOVT_REST_MONTHS = 3;
@@ -765,7 +767,7 @@
 
   function startCardRest(Q) {
     const view = Q.S.turn.card_view;
-    if (!view || !REST_DECKS[view.deck] || NO_REST_CARDS.indexOf(view.card_id) >= 0 || urgentCards[view.card_id]) return;
+    if (!view || !(REST_DECKS[view.deck] || CARD_REST_MONTHS[view.card_id]) || NO_REST_CARDS.indexOf(view.card_id) >= 0 || urgentCards[view.card_id]) return;
     const months = CARD_REST_MONTHS[view.card_id] || (VISION_CARDS.indexOf(view.card_id) >= 0 ? LINE_REST_MONTHS : REST_DECKS[view.deck]);
     const key = restKey(view.card_id);
     Q.S.cooldowns[key] = Math.max(Q.S.cooldowns[key] || 0, Q.time + months);

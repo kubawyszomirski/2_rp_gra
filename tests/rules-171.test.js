@@ -98,11 +98,12 @@ test('1.71 (4A): „Kontakt z KPP” przychodzi najwyżej dwa razy w rozdziale; 
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities, S = Q.S;
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_kpp_contact');
-  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. Karta wróci za sześć miesięcy.');
+  // Z — 1.89 (decision 4A): without „a decyzja miesiąca zostaje wolna”, and the card comes back after two years.
+  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Karta wróci za dwa lata.');
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.equal(PolishGovernment.kppContactStatus(Q).available, true);
   engine.goToScene('polish_party_kpp_contact');
-  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia, a decyzja miesiąca zostaje wolna. W tym rozdziale karta już nie wróci.');
+  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. W tym rozdziale karta już nie wróci.');
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.match(flat(engine.ui.paragraphs), /Kierownictwo na razie nie odpowiada komunistom\. W tym rozdziale sprawa już nie wróci\./);
   assert.deepEqual(PolishGovernment.kppContactStatus(Q), {available: false, reason: 'W tym rozdziale dwa razy odmówiliśmy już kontaktu.'});
@@ -125,10 +126,11 @@ test('1.71 (4A): „Współpraca z KPP” przychodzi pół roku po nawiązaniu k
   const opened = S.actors.kpp_channel.opened_at;
   S.party_orgs.cash = 5;
   dendry.playCard(engine, 'polish_party_kpp_cooperation');
-  assert.equal(flat(engine.ui.paragraphs), 'Współpraca z KPP\nOd ' + PolishRules.monthYear(opened, 'gen') + ' utrzymujemy kontakt z KPP w sprawie strajków. ' +
+  // Z — 1.89 (decision 3B): the contact covers the strikes and the votes in the Sejm.
+  assert.equal(flat(engine.ui.paragraphs), 'Współpraca z KPP\nOd ' + PolishRules.monthYear(opened, 'gen') + ' utrzymujemy kontakt z KPP w sprawie strajków i głosowań w Sejmie. ' +
     'Teraz komuniści proponują wspólną akcję przeciw drożyźnie i bezrobociu: Lewica partii tego chce, a Centrum jest przeciw wszelkim wspólnym wiecom z komunistami.\n');
   const list = choices(engine);
-  assert.deepEqual(list.map(c => c.title), ['Zorganizujmy wspólny wiec przeciw drożyźnie i bezrobociu', 'Utrzymajmy kontakt tylko w sprawie strajków',
+  assert.deepEqual(list.map(c => c.title), ['Zorganizujmy wspólny wiec przeciw drożyźnie i bezrobociu', 'Utrzymajmy kontakt tylko w sprawie strajków i Sejmu',
     'Zerwijmy kontakt z KPP', 'Odłóż na rękę']);
   for (const c of list.slice(0, 3)) assert.match(c.subtitle, /^Koszt: /);
   const kpp = S.actors.relations.kpp, centrum = S.actors.pps.factions.centrum.dissent;
@@ -136,12 +138,12 @@ test('1.71 (4A): „Współpraca z KPP” przychodzi pół roku po nawiązaniu k
   assert.equal(Q.pl_party_result, 'PPS i KPP organizują wspólny wiec przeciw drożyźnie i bezrobociu. Robotnicy i komuniści zbliżają się do nas, ' +
     'a Lewica partii jest zadowolona, ale Centrum protestuje, a prawica się burzy.');
   assert.deepEqual([S.party_orgs.cash, Q.month_actions, S.actors.relations.kpp, S.actors.pps.factions.centrum.dissent], [4, 1, kpp + 5, centrum + 4]);
-  assert.equal(PolishRules.cardRest(Q, 'polish_party_kpp_cooperation'), 6, 'the card comes back in six months');
+  assert.equal(PolishRules.cardRest(Q, 'polish_party_kpp_cooperation'), 24, 'the card comes back in two years (1.89)');
   // The contact on strikes only: nothing changes, the month stays free.
   free();
   dendry.playCard(engine, 'polish_party_kpp_cooperation');
   dendry.choose(engine, 'polish_party_kpp_cooperation.strikes_only');
-  assert.deepEqual([Q.pl_party_result, Q.month_actions || 0, S.actors.kpp_channel.contact_open], ['Kontakt z KPP zostaje, ale tylko w sprawie strajków.', 0, true]);
+  assert.deepEqual([Q.pl_party_result, Q.month_actions || 0, S.actors.kpp_channel.contact_open], ['Kontakt z KPP zostaje, ale tylko w sprawie strajków i głosowań w Sejmie.', 0, true]);
   // The break: the contact closes for the chapter.
   dendry.playCard(engine, 'polish_party_kpp_cooperation');
   const lewica = S.actors.pps.factions.lewica.dissent, kpp2 = S.actors.relations.kpp;
@@ -173,13 +175,12 @@ test('1.71 (7): w opozycji strona to „Podsumowanie”, a przycisk to „Zostaj
   PolishGovernment.beginPostElectionFormation(Q);
   engine.goToScene('polish_cabinet_formation');
   dendry.choose(engine, 'polish_cabinet_formation.variants');
+  // Z — 1.89 (decision 18A): in opposition nothing is set on the summary, so the choice goes at once; the page and its button
+  // „Zostajemy w opozycji” stay for the case when something is set there.
   dendry.choose(engine, 'polish_cabinet_formation.var_opposition');
-  assert.match(flat(engine.ui.paragraphs), /^Podsumowanie\n/);
-  assert.ok(choices(engine).some(c => c.id === 'polish_cabinet_formation.submit' && c.title === 'Zostajemy w opozycji'));
-  dendry.choose(engine, 'polish_cabinet_formation.back_summary');
-  dendry.choose(engine, 'polish_cabinet_formation.var_expert');
-  assert.match(flat(engine.ui.paragraphs), /^Podsumowanie naszej oferty\n/);
-  assert.ok(choices(engine).some(c => c.id === 'polish_cabinet_formation.submit' && c.title === 'Złóż ofertę'));
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
+  assert.match(read('source/i18n/pl/scenes/polish_cabinet_formation.scene.json'), /Zostajemy w opozycji \?\]\[\? if pl_form_is_opposition = 0 : Złóż ofertę/);
+  assert.match(flat(engine.ui.paragraphs).replace(/\n+/g, '\n'), /^Wynik\nPPS zostaje w opozycji\./);
 }));
 
 test('1.71 (8, 9A, 10B): spór o płace — tytuł z miejscownikiem, bez „i patrzą na PPS”, a każda branża w osobnej linii', () => pl(() => {
@@ -190,9 +191,9 @@ test('1.71 (8, 9A, 10B): spór o płace — tytuł z miejscownikiem, bez „i pa
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_union_agenda');
   assert.equal(Q.pl_dsp_title, 'Spór o płace w przemyśle i na kolei');
-  // Z — 1.73 (decision 1A): the sentence on real wages explains them and their cause (tests/rules-173.test.js).
-  assert.match(Q.pl_dsp_text, /spadły do 75, ponieważ ceny rosną szybciej niż zarobki\. Robotnicy w przemyśle i na kolei żądają podwyżek\.$/);
-  assert.equal(Q.pl_dsp_numbers, 'Przemysł — siła organizacji: słaba; gotowość do walki: duża; zaufanie do PPS: średnie<br>' +
-    'Kolej — siła organizacji: słaba; gotowość do walki: duża; zaufanie do PPS: średnie');
+  // Z — 1.89 (the user's note of 13 XII 2026): the cause in one plain sentence and each branch in a plain sentence (tests/rules-189.test.js).
+  assert.match(Q.pl_dsp_text, /^Ceny rosną szybciej niż zarobki, więc robotnicy w przemyśle i na kolei żądają podwyżek\./);
+  assert.equal(Q.pl_dsp_numbers, 'Przemysł: organizacja słaba, gotowość do walki duża, zaufanie do PPS średnie.<br>' +
+    'Kolej: organizacja słaba, gotowość do walki duża, zaufanie do PPS średnie.');
   assert.doesNotMatch(read('source/rules/polish_unions.js'), /i patrzą na PPS/);
 }));

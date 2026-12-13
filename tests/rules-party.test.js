@@ -168,10 +168,11 @@ test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS 
   Q.S.party_orgs.cash = 2;
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).available, true);
   PolishParty.organizationsChoose(Q, ['tur']);
-  // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded at once.
-  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null]);
+  // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded at once. Z — 1.89 (decision 13B): with every course open.
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [3, null]);
   PolishParty.partyDisplay(Q);
-  assert.match(Q.pl_party_tur, /^level 1/);
+  assert.match(Q.pl_party_tur, /^works/);
+  assert.equal(PolishParty.packageStatus(Q, 'tur', 0).reason, 'TUR already works.');
 });
 
 test('Dwie organizacje: press and TUR cost 3 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
@@ -184,7 +185,7 @@ test('Dwie organizacje: press and TUR cost 3 R and one month; with 2 R nothing i
   Q.S.party_orgs.cash = 3;
   PolishParty.organizationsChoose(Q, ['press_distribution', 'tur']);
   assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions, Q.S.party_orgs.press.reach], [0, 1, 40]);
-  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null], 'TUR at once (1.69)');
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [3, null], 'TUR at once (1.69), with every course (1.89)');
   assert.equal(Q.S.cooldowns['party.organizations'], Q.time + 2, 'the card waits 2 months');
   assert.deepEqual(Q.S.turn.pending.selected_options, ['press_distribution', 'tur']);
   free(Q);
@@ -241,7 +242,7 @@ test('TUR 0.91: an older save loses the cadres, the date and the prepared campai
   Object.assign(Q.S.party_orgs.tur, {level: 2, cadres: 20, available_from: 13, prepared_campaigns: [],
     active_course: {course: 'social_reform', target: 'prj-1', started_at: Q.time - 1, paid_months: 1, effect_id: 'tur:social_reform:t12'}});
   PolishParty.partyDisplay(Q);
-  assert.match(Q.pl_party_tur, /^level 2; course: Preparation of a social reform \(1\/2 months\)$/);
+  assert.match(Q.pl_party_tur, /^works; course: Preparation of a social reform \(1\/2 months\)$/);
   PolishParty.settleParty(Q, Q.time);
   assert.deepEqual(Object.keys(Q.S.party_orgs.tur).sort(), ['active_build', 'active_course', 'completed_courses', 'level']);
   assert.equal(Q.S.party_orgs.tur.active_course, null);

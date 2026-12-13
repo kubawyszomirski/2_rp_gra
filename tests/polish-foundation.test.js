@@ -102,7 +102,9 @@ test('walks from January 1922 keep S valid through saves and raise no new engine
         const Q = current.state.qualities;
         assert.deepEqual(PolishRules.validateState(Q.S), [], `valid S at step ${step} of walk ${variant}`);
         assert.equal(Q.polish_save_incompatible, undefined);
-        if (step > 0 && step % 150 === 0) {
+        // Z — 1.89: the formation has fewer pages (decisions 10A and 18A), so the walks reach 1929 in fewer steps; a save every 120 steps
+        // keeps more than twenty saves and loads.
+        if (step > 0 && step % 120 === 0) {
           restores++;
           const restored = dendry.saveAndRestore(current);
           assert.deepEqual(restored.state.qualities.S, Q.S);

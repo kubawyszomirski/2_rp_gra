@@ -23,19 +23,35 @@ Q.pl_form_intro_plan = intro.plan;
 // Stage 8 (A1): the cause of a crisis opened by a dated input of the scenario.
 Q.pl_form_cause = typeof PolishPolitics !== 'undefined' && PolishPolitics.crisisNote ? PolishPolitics.crisisNote(Q) : '';
 Q.pl_form_cause_on = Q.pl_form_cause ? 1 : 0;
+Q.pl_form_show_votes = 0;
+// Z — 1.89 (decision 10A of 13 XII 2026): when PPS can only stay in opposition, the card says what happened and has one answer, and the
+// result follows; after a coalition brought the cabinet down without our votes the answer is „O cześć wam, panowie sarmaci…!”.
+Q.pl_form_lead = PolishGovernment.onlyOppositionView(Q, intro.why);
+if (!Q.pl_form_only) Q.pl_form_lead = intro.why + (Q.pl_form_cause ? ' ' + Q.pl_form_cause : '');
 !}
 
 = Forming a cabinet
 
-[+ pl_form_intro_why +] [? if pl_form_cause_on : [+ pl_form_cause +] ?]
+[+ pl_form_lead +]
 
-[+ pl_form_intro_appoints +]
+[? if pl_form_only = 0 : [+ pl_form_intro_appoints +] ?]
 
-[+ pl_form_intro_plan +]
+[? if pl_form_only = 0 : [+ pl_form_intro_plan +] ?]
 
 - @variants: Begin: choose the variant of the cabinet
+- view-if: pl_form_only = 0
+- @stay_out
 - @easy_discard
 - view-if: not pl_form_mandatory
+
+@stay_out
+title: [? if pl_form_coalition = 1 : Hail to you, gentlemen Sarmatians…! ?][? if pl_form_coalition = 0 : We stay in opposition ?]
+subtitle: [+ pl_form_stay_out_line +]
+view-if: pl_form_only = 1
+on-arrival: {!
+PolishGovernment.chooseVariant(Q, 'opposition');
+!}
+go-to: submit
 
 @variants
 new-page: true
@@ -441,6 +457,8 @@ for (var key of PolishGovernment.PORTFOLIOS) {
     Q['pl_port_' + key + '_line'] = PolishGovernment.portfolioLine(Q, key);
     Q['pl_port_' + key + '_why'] = status.reason;
 }
+// Z — 1.89 (decision 18A): when nothing is set on the summary, the next step submits the offer.
+Q.pl_form_next_submits = PolishGovernment.summarySkipped(Q) ? 1 : 0;
 !}
 
 = The PPS portfolios
@@ -632,7 +650,7 @@ go-to: portfolio_menu
 
 
 @ports_next
-title: Next: the summary
+title: [? if pl_form_next_submits = 0 : Next: the summary ?][? if pl_form_next_submits = 1 : Submit the offer ?]
 go-to: summary
 
 @back_ports
@@ -641,6 +659,7 @@ go-to: premier if pl_form_need_premier; variants if not pl_form_need_premier
 
 @summary
 new-page: true
+go-to: submit if pl_form_skip_summary = 1
 on-arrival: {!
 // The summary keeps apart what we chose and what follows from it (the user's note of 7 X 2026): the offer, the answers of
 // the clubs — each with its overall score and the parts in a block that opens on a click — the votes and the result.
@@ -673,6 +692,9 @@ Q.pl_form_terms_protections_why = PolishGovernment.stabilisationTermsStatus('pro
 Q.pl_form_partners = view.partners_text;
 // Z — Koalicja: only the minority concessions are promises.
 Q.pl_form_promises = view.promises;
+// Z — 1.89 (decision 18A of 13 XII 2026): without anything to set the offer goes at once, and the result says who supported it and the votes.
+Q.pl_form_skip_summary = PolishGovernment.summarySkipped(Q) ? 1 : 0;
+Q.pl_form_show_votes = Q.pl_form_skip_summary && !Q.pl_form_is_opposition ? 1 : 0;
 !}
 
 = [+ pl_form_summary_heading +]
@@ -787,6 +809,10 @@ go-to: result
 new-page: true
 
 = The result
+
+[? if pl_form_show_votes : **Partners:** [+ pl_form_partners +] ?]
+
+[? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]
 
 [? if pl_fres_lead : [+ pl_fres_lead +] ?]
 

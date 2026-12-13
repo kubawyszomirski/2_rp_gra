@@ -64,8 +64,9 @@
   // H — the TUR's own 1929 publication confirms its foundation in January 1923 (PL-CONTENT-1922-1926-2026-09);
   // the pace of its levels is P (13.2). Z — 0.58 (the user's decision of 5 X 2026): the date does not block the founding;
   // PPS may found TUR from the start. Z — 0.91 (decision 1A of 24 X 2026): the unused date and the cadres left the state;
-  // each level of TUR adds 5% to the work of the organisers (P).
-  const TUR_ORGANISING = 0.05;
+  // each level of TUR adds 5% to the work of the organisers (P). Z — 1.89 (decision 13B of 13 XII 2026): TUR is founded once and opens
+  // every course at once; it has no levels to build and adds nothing to the work of the organisers.
+  const TUR_ORGANISING = 0;
   // Z — 0.91 (decision 2A): a civic course raises the trust in PPS of its classes by 4, never above 70 from the courses (P).
   const TUR_TRUST = 4;
   const TUR_TRUST_CAP = 70;
@@ -478,12 +479,11 @@
     const cash = S.party_orgs.cash - (spent || 0);
     const wait = waitReason(Q, packageCooldownKey(id));
     if (wait) return no(wait);
-    if (cash + 1e-9 < p.cost) return no(L('Needs ' + rules.units(p.cost) + '.', 'Wymaga ' + rules.units(p.cost, 'resources', 'gen') + '.'));
-    if (p.org === 'tur') {
-      const tur = S.party_orgs.tur;
-      if (tur.level >= TUR_MAX) return no(L('TUR has its full national coordination.', 'Towarzystwo Uniwersytetu Robotniczego ma już pełną koordynację ogólnokrajową.'));
-      if (tur.active_build) return no(L('A stage of TUR is already being built.', 'Kolejny etap rozbudowy Towarzystwa Uniwersytetu Robotniczego już trwa.'));
+    // Z — 1.89 (decision 13B): TUR is founded once, without stages to build.
+    if (p.org === 'tur' && (S.party_orgs.tur.level >= 1 || S.party_orgs.tur.active_build)) {
+      return no(L('TUR already works.', 'Towarzystwo Uniwersytetu Robotniczego już działa.'));
     }
+    if (cash + 1e-9 < p.cost) return no(L('Needs ' + rules.units(p.cost) + '.', 'Wymaga ' + rules.units(p.cost, 'resources', 'gen') + '.'));
     if (p.joint && !rules.pairActive(S, 'unionism', 'worker_peasant')) {
       return no(L('Only with the characteristics Unionism and the worker-peasant alliance.', 'Tylko przy charakterystykach „Uzwiązkowienie” i „Sojusz robotniczo-włościański”.'));
     }
@@ -508,7 +508,7 @@
   // the press at its highest reach, TUR full or building its next stage, the cooperative working; a lack of resources does not hide it.
   function organizationsOpen(S) {
     const tur = S.party_orgs.tur;
-    return S.party_orgs.press.reach < distributionCap(S) || (tur.level < TUR_MAX && !tur.active_build) || !cooperativeWorks(S);
+    return S.party_orgs.press.reach < distributionCap(S) || (tur.level < 1 && !tur.active_build) || !cooperativeWorks(S);
   }
   function organizationsAvailable(Q) {
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
@@ -575,11 +575,11 @@
     if (p.kind === 'build') {
       // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded, and each next level reached, at once — no two months of building.
       // An unfinished build of an older save still ends in the settlement of the month.
+      // Z — 1.89 (decision 13B of 13 XII 2026): founded once, with every course open at once (the level is the full one).
       const tur = S.party_orgs.tur;
-      tur.level += 1;
+      tur.level = TUR_MAX;
       S.history.reasons.push({t: t, kind: 'tur_level', level: tur.level});
-      return tur.level === 1 ? L('it starts its work', 'Towarzystwo zaczyna działać') :
-        L('it rises to level ' + tur.level, 'Towarzystwo wchodzi na poziom ' + tur.level);
+      return L('it starts its work, and the card TUR Courses offers all its courses', 'Towarzystwo zaczyna działać, a karta Kursy TUR oferuje wszystkie swoje kursy');
     }
     if (p.kind === 'recruit') return recruit(Q);
     if (p.kind === 'militarize') return militarize(Q);
@@ -615,6 +615,9 @@
   // risk of a clash is fixed — 0.80 for the Milicja, 0.95 for AS (the hidden compliance of 10.3 left the Milicja).
   const MILITIA_LEVELS = Object.freeze([0.10, 0.25, 0.40, 0.55, 0.70]);
   const MILITIA_RECRUITS = 150, MILITIA_MAX = 800;
+  // Z — 1.89 (decision 12A of 13 XII 2026): one expansion of the Milicja does what a recruitment and a training did together — 150 members
+  // and one level of training — for 2 resources, the cost of both; the next one in two months (one month after the guard in the districts).
+  const MILITIA_EXPAND = Object.freeze({cost: 2, cooldown: 2});
   const AS_LEVEL = 3, AS_MEMBERS = 500, AS_FACTOR = 1.2;
   // Z — 1.33 (militarism; the user's decision of 25 XI 2026): a one-off recruitment of former soldiers — 300 members at once, even
   // beyond the 800 of the ordinary recruitment (up to 1000), already trained (one level of training more); the Centre is uneasy
@@ -697,6 +700,15 @@
     if (m.banned) return no(L('Milicja is banned.', 'Milicja jest zakazana.'));
     if (option === 'recruit') return packageStatus(Q, 'militia_recruit', 0);
     if (option === 'militarize') return packageStatus(Q, 'militia_militarize', 0);
+    if (option === 'expand') {
+      const wait = waitReason(Q, 'militia.expand');
+      if (wait) return no(wait);
+      if (m.strength >= MILITIA_MAX && militiaLevel(m) >= MILITIA_LEVELS.length) {
+        return no(L('Milicja has ' + MILITIA_MAX + ' members and the highest training.', 'Milicja ma ' + MILITIA_MAX + ' członków i najwyższe wyszkolenie.'));
+      }
+      if (S.party_orgs.cash + 1e-9 < MILITIA_EXPAND.cost) return no(L('Needs ' + rules.units(MILITIA_EXPAND.cost) + '.', 'Wymaga ' + rules.units(MILITIA_EXPAND.cost, 'resources', 'gen') + '.'));
+      return OK;
+    }
     if (option === 'strzelec') {
       if (!rules.pairActive(S, 'nationalism', 'militarism')) return no(L('Only with the characteristics Nationalism and Militarism.', 'Tylko przy charakterystykach „Nacjonalizm” i „Militaryzm”.'));
       if (m.strzelec_at >= 0) return no(L('Done already.', 'To już się stało.'));
@@ -742,7 +754,22 @@
     if (!status.available) throw new Error('militiaChoose: ' + status.reason);
     const S = Q.S, t = Q.time;
     let text;
-    if (option === 'communists') {
+    if (option === 'expand') {
+      rules.commitMainAction(Q, 'militia.expand', {resource_cost: {R: MILITIA_EXPAND.cost}});
+      S.party_orgs.cash = Math.max(0, S.party_orgs.cash - MILITIA_EXPAND.cost);
+      S.cooldowns['militia.expand'] = t + (S.militia.districts_at >= 0 ? 1 : MILITIA_EXPAND.cooldown);
+      // The characteristic grows as after a recruitment and a training (0.5 + 1.5).
+      rules.seedProfile(Q, 'militarism', 2, 'militia_expand');
+      const m = S.militia, gain = Math.max(0, Math.min(MILITIA_RECRUITS, MILITIA_MAX - m.strength));
+      m.strength += gain;
+      const trained = militiaLevel(m) < MILITIA_LEVELS.length;
+      if (trained) militarize(Q);
+      const level = militiaLevel(m);
+      const members = gain > 0 ? L('Milicja gains ' + gain + ' members', 'Milicja zyskuje ' + gain + ' ' + rules.plural(gain, 'członka', 'członków', 'członków')) :
+        L('Milicja has its ' + MILITIA_MAX + ' members', 'Milicja ma już ' + MILITIA_MAX + ' członków');
+      text = members + (trained ? L(' and trains them: training level ' + level + ' of 5.', ' i szkoli ich: wyszkolenie na poziomie ' + level + ' z 5.') :
+        L('; its training stays at the highest level, 5.', '; jej wyszkolenie zostaje na najwyższym poziomie, 5.'));
+    } else if (option === 'communists') {
       rules.commitMainAction(Q, 'militia.communists', {resource_cost: {R: RED_GUARD.cost}});
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - RED_GUARD.cost);
       const m = S.militia, gain = Math.max(0, Math.min(RED_GUARD.members, VETERANS.max - m.strength));
@@ -774,8 +801,8 @@
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - DISTRICTS.cost);
       S.militia.districts_at = t;
       for (const b of BRANCHES) S.unions[b].readiness = clip(S.unions[b].readiness + DISTRICTS.readiness, 0, 100);
-      text = L('The Milicja keeps guard in the workers’ districts: the workers are readier to fight, and from now on its training waits one month, not two.',
-        'Milicja trzyma straż w dzielnicach robotniczych: robotnicy są bardziej gotowi do walki, a jej szkolenie czeka odtąd miesiąc, nie dwa.');
+      text = L('The Milicja keeps guard in the workers’ districts: the workers are readier to fight, and from now on its expansion waits one month, not two.',
+        'Milicja trzyma straż w dzielnicach robotniczych: robotnicy są bardziej gotowi do walki, a jej rozbudowa czeka odtąd miesiąc, nie dwa.');
     } else if (option === 'veterans') {
       rules.commitMainAction(Q, 'militia.veterans', {resource_cost: {R: VETERANS.cost}});
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - VETERANS.cost);
@@ -1100,16 +1127,6 @@
   const COURSE_NAMES_PL = Object.freeze({civil_rights: 'Kurs obywatelski', union_cadres: 'Kurs dla związkowców',
     national_education: 'Ogólnokrajowa kampania oświatowa', white_collar: 'Kurs dla pracowników umysłowych'});
   const WHITE_COLLAR = Object.freeze({impulse: 2, trust: 6});
-  // Z — 1.69 (the user's question of 9 XII 2026 what a civic course means): the course a new level of TUR opens, in a few words, for
-  // the option of the card Organisations of PPS.
-  const COURSE_GAIN = Object.freeze({
-    civil_rights: ['a civic course: lectures for one group of voters, after which that group trusts PPS more for good',
-      'kurs obywatelski: wykłady dla jednej grupy wyborców, po których ta grupa trwale bardziej ufa PPS'],
-    union_cadres: ['a course for trade unionists: a training of the activists of one branch, after which its union trusts PPS more and objects less',
-      'kurs dla związkowców: szkolenie działaczy jednej branży, po którym jej związek bardziej ufa PPS i rzadziej się jej sprzeciwia'],
-    national_education: ['a national education campaign: lectures for three groups of voters at once, after which all of them trust PPS more for good',
-      'ogólnokrajową kampanię oświatową: wykłady dla trzech grup wyborców naraz, po których wszystkie trwale bardziej ufają PPS'],
-  });
   // A running preparation of a reform of an older save keeps its name until it ends without an effect.
   const courseName = id => COURSES[id] ? L(COURSES[id].name, COURSE_NAMES_PL[id]) : L('Preparation of a social reform', 'Przygotowanie reformy społecznej');
 
@@ -1129,7 +1146,8 @@
     if (course.pair && !rules.pairActive(S, course.pair[0], course.pair[1])) {
       return no(L('Only with the characteristics The party of the towns and Reformism.', 'Tylko przy charakterystykach „Partia miast” i „Reformizm”.'));
     }
-    if (tur.level < course.level) return no(L('Needs TUR level ' + course.level + '.', 'Wymaga Towarzystwa Uniwersytetu Robotniczego na poziomie ' + course.level + '.'));
+    // Z — 1.89 (decision 13B): a working TUR opens every course; the levels of the courses are no longer used.
+    if (tur.level < 1) return no(L('Needs a working TUR.', 'Wymaga działającego Towarzystwa Uniwersytetu Robotniczego.'));
     if (tur.active_course) return no(L('A course is already running.', 'Kurs już trwa.'));
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
     const wait = waitReason(Q, 'party.tur_course');
@@ -1874,7 +1892,7 @@
   function kppKeepContact(Q) {
     Q.S.history.actions.push({t: Q.time, action_id: 'kpp.contact.kept', cost_t: 0});
     rules.skipCard(Q);
-    return result(Q, L('The contact with the KPP stays, but only on strikes.', 'Kontakt z KPP zostaje, ale tylko w sprawie strajków.'));
+    return result(Q, L('The contact with the KPP stays, but only on strikes and in the Sejm.', 'Kontakt z KPP zostaje, ale tylko w sprawie strajków i głosowań w Sejmie.'));
   }
   function kppBreakContact(Q) {
     syncMirrors(Q);
@@ -4622,14 +4640,14 @@
       organize: 'Zorganizuj branżę ' + (p.branch ? BRANCH_PL_ACCUSATIVE[p.branch] : '') + ' (związek obejmuje więcej robotników)',
       distribution: 'Poszerz kolportaż prasy (więcej czytelników)',
       // Z — 0.57: at level 0 the first build founds TUR, a decision of the party.
-      build: Q.S.party_orgs.tur.level === 0 ? 'Załóż Towarzystwo Uniwersytetu Robotniczego' : 'Rozbuduj Towarzystwo Uniwersytetu Robotniczego',
+      build: 'Załóż Towarzystwo Uniwersytetu Robotniczego',
       recruit: 'Werbunek do Milicji (nowi członkowie)',
       militarize: 'Militaryzacja Milicji (lepsze wyszkolenie)',
       found: 'Załóż robotniczą spółdzielnię spożywców',
     } : {
       organize: 'Organise the ' + (p.branch ? BRANCH_NAMES[p.branch].toLowerCase() : '') + ' branch (+6 reach, more under the workers’ line and with TUR)',
       distribution: 'Extend the distribution of the press (+10 reach)',
-      build: Q.S.party_orgs.tur.level === 0 ? 'Found TUR' : 'Expand TUR',
+      build: 'Found TUR',
       recruit: 'Recruit into Milicja (+100 members)',
       militarize: 'Militarise Milicja (efficiency +0.10, up to 0.70)',
       found: 'Found a workers’ consumer cooperative',
@@ -4652,13 +4670,11 @@
     // Z — 1.21 (the user's question „I co to daje?” of 22 XI 2026): what the next level gives, in words — more from the organisational
     // work and the course that the TUR card offers from that level. Z — 1.69 (decision 1A of 9 XII 2026): founding says what kind of
     // organisation TUR is, and each course says in a few words what it is.
-    const level = Q.S.party_orgs.tur.level, next = Math.min(TUR_MAX, level + 1);
-    const course = Object.keys(COURSES).find(id => COURSES[id].level === next && !COURSES[id].pair);
-    const head = level === 0 ? L('TUR is the educational organisation of PPS. Thanks to it our organisational work brings more',
-      'Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Dzięki niemu nasza praca organizacyjna przynosi więcej') :
-      L('TUR rises one level: our organisational work brings more', 'Towarzystwo wchodzi o poziom wyżej: nasza praca organizacyjna przynosi więcej');
-    Q.pl_tur_gain = head + (course ? L(', and the TUR card lets us run ' + COURSE_GAIN[course][0] + '.', ', a karta Towarzystwa pozwala prowadzić ' +
-      COURSE_GAIN[course][1] + '.') : '.');
+    // Z — 1.89 (decision 13B of 13 XII 2026): founded once, it opens every course at once; no levels and no bonus to the organisers.
+    Q.pl_tur_gain = L('TUR is the educational organisation of PPS. From then on the card TUR Courses runs civic courses, courses for trade unionists ' +
+      'and a national education campaign, after which voters and unions trust PPS more for good.',
+      'Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Odtąd karta Kursy TUR prowadzi kursy obywatelskie, kursy dla ' +
+      'związkowców i ogólnokrajową kampanię oświatową, po których wyborcy i związki trwale bardziej ufają PPS.');
   }
 
   // The union card: why each of its packages cannot be taken now (Z — 0.56).
@@ -4730,8 +4746,7 @@
     Q.pl_party_tur = tur.level === 0 && !tur.active_build ? L('not founded; it can be founded with the card Organisations of PPS',
       'nie założone; można je założyć kartą Organizacje PPS') :
       tur.level === 0 ? L('being founded (', 'w trakcie zakładania (') + tur.active_build.paid_months + L('/2 months)', '/2 mies.)') :
-      L('level ', 'poziom ') + tur.level + (tur.active_build ? L('; building level ', '; budowa poziomu ') +
-        tur.active_build.target_level + ' (' + tur.active_build.paid_months + L('/2 months)', '/2 mies.)') : '') +
+      L('works', 'działa') +
       (tur.active_course ? L('; course: ', '; kurs: ') + courseName(tur.active_course.course) + ' (' + tur.active_course.paid_months +
         L('/2 months)', '/2 mies.)') : '');
     Q.pl_party_coops = cooperativeWorks(S) ? L('works', 'działa') : L('not founded', 'nie założona');

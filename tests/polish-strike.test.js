@@ -78,11 +78,14 @@ test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it descr
   assert.deepEqual([dendry.urgentCards(engine), dendry.urgentDeck(engine, 'polish_union_agenda')], [['polish_union_agenda'], 'main.party']);
   playDispute(engine);
   assert.deepEqual(ids(engine), ['polish_union_agenda.start', 'polish_union_agenda.threaten', 'polish_union_agenda.drop', 'easy_discard']);
-  assert.match(JSON.stringify(engine.ui.paragraphs), /A wage dispute in industry and on the railways.*Real wages, that is what a worker can buy with his pay, have fallen to 75, because prices rise faster than earnings\. The workers in industry and on the railways demand a rise\..*In the class unions in industry and on the railways the activists of PPS lead the way.*We can call a strike, threaten a strike.*A won strike raises wages for two months/);
+  // Z — 1.89 (the user's note of 13 XII 2026): the cause and who decides in two plain sentences.
+  assert.match(JSON.stringify(engine.ui.paragraphs), /A wage dispute in industry and on the railways.*Prices rise faster than earnings, so the workers in industry and on the railways demand a rise\. The activists of PPS lead their unions, so it is for us to decide/);
+  assert.doesNotMatch(JSON.stringify(engine.ui.paragraphs), /We can call a strike|Real wages/);
   // Z — 1.10 (the user's note of 8 XI 2026): the state of the branches in words, without numbers.
   // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch.
-  assert.equal(Q.pl_dsp_numbers, 'Industry — strength of the organisation: medium; readiness to fight: medium; trust in PPS: medium<br>' +
-    'Railways — strength of the organisation: medium; readiness to fight: medium; trust in PPS: medium');
+  // Z — 1.89: a plain sentence for each branch.
+  assert.equal(Q.pl_dsp_numbers, 'Industry: organisation medium, readiness to fight medium, trust in PPS medium.<br>' +
+    'Railways: organisation medium, readiness to fight medium, trust in PPS medium.');
   choose(engine, 'polish_union_agenda.start');
   // Z — 1.86 (decision 1A): the Milicja is one option to tick.
   assert.deepEqual(ids(engine), ['polish_union_agenda.g_small', 'polish_union_agenda.g_big', 'polish_union_agenda.g_political',

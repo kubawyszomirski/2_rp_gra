@@ -226,6 +226,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
   - Gdy PPS jest w rządzie: łagodzić albo iść z Piłsudskim.
   - Historycznie 31 X 1929 i V–VI 1930 **[F]**.
 - **Wotum nieufności** (obecna karta parlamentu) — okazjonalnie, gdy opozycja się konsoliduje. PPS może też poprzeć łagodniejszy gabinet Sanacji przeciw twardszemu.
+  - **Z — 1.89 (uwagi użytkownika i decyzja 10A z 13 XII 2026):** gdy nasze głosy nie mogą zmienić wyniku wniosku o odwołanie (także konkurencyjnej oferty PSL „Piast” i prawicy na ścieżce L), karty z wnioskiem nie ma; Sejm głosuje przy następnym rozliczeniu. Po upadku rządu, gdy PPS może tylko zostać w opozycji, tworzenie gabinetu to jedna strona z jedną odpowiedzią, a po koalicji PSL „Piast”, chadecji i endecji jest nią „O cześć wam, panowie sarmaci…!”.
 - **Centrolew, krok 2.**
 - **Rozwiązanie Sejmu i aresztowania** — jedno wydarzenie: protest i wspólna lista (historycznie) / strajk generalny / opór zbrojny.
   - Opór zbrojny (K6 A) jest rzadki i wymaga silnej AS i partnerów.

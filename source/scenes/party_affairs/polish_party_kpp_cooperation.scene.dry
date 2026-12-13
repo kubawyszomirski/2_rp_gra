@@ -7,12 +7,13 @@ view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.kppCooperation
 on-arrival: {!
 // Z — 1.71 (decision 4A of 10 XII 2026): the card polish_party_kpp_cooperation — while the contact with the KPP lasts, six months after
 // it was opened and then every six months (CARD_REST_MONTHS): a joint meeting, the contact on strikes only, or a break (PL-CARDS-1.71).
+// Z — 1.89 (decisions 3B and 4A of 13 XII 2026): the contact is on strikes and the Sejm, and the card comes back in two years.
 PolishParty.kppCooperationView(Q);
 !}
 
 = Cooperation with the KPP
 
-Since [+ pl_kppc_since +] we have kept a contact with the KPP on strikes. The communists now propose a joint action against high prices and unemployment: the Left of the party wants it, and the Centre is against any joint meetings with the communists.
+Since [+ pl_kppc_since +] we have kept a contact with the KPP on strikes and in the Sejm. The communists now propose a joint action against high prices and unemployment: the Left of the party wants it, and the Centre is against any joint meetings with the communists.
 
 - @joint
 - @strikes_only
@@ -30,8 +31,8 @@ PolishParty.kppJointAction(Q);
 go-to: result
 
 @strikes_only
-title: Keep the contact on strikes only
-subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. The card comes back in six months.
+title: Keep the contact on strikes and the Sejm only
+subtitle: Cost: 0 resources. Nothing changes. The card comes back in two years.
 on-arrival: {!
 PolishParty.kppKeepContact(Q);
 !}
@@ -39,7 +40,7 @@ go-to: result
 
 @break
 title: Break off the contact with the KPP
-subtitle: Cost: 0 resources. The Centre of the party is relieved and the Left is displeased, our relations with the KPP worsen, and the communists will no longer cooperate fully in our strikes. In this chapter the contact cannot be opened again.
+subtitle: Cost: 0 resources. The Centre of the party is relieved and the Left is displeased, our relations with the KPP worsen, the communists will no longer cooperate fully in our strikes, and their deputies stop voting for our bills. In this chapter the contact cannot be opened again.
 on-arrival: {!
 PolishParty.kppBreakContact(Q);
 !}

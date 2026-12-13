@@ -33,27 +33,24 @@ function formation1922() {
 
 test('1.70 (1, 2B, 3A): podsumowanie oferty w linijkach bez „Nasza oferta” i programu, bez wyniku dla oferty, która przechodzi, i wynik słowami gracza', () => pl(() => {
   const engine = formation1922(), Q = engine.state.qualities;
+  // Z — 1.89 (decision 18A of 13 XII 2026): nothing is set on the summary here, so the offer goes at once and the result page says who
+  // supported it and how the Sejm votes, before the sentence on the new cabinet.
   dendry.choose(engine, 'polish_cabinet_formation.var_expert');
-  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
-  const summary = flat(engine.ui.paragraphs);
-  assert.match(summary, /^Podsumowanie naszej oferty\nRząd fachowców<br>PPS popiera z zewnątrz<br>Premier: Julian Nowak\n/);
-  assert.doesNotMatch(summary, /Nasza oferta|W programie|kandydat Naczelnika|Wynik:|Wystarczająco wiele klubów/);
-  assert.match(summary, /Partnerzy: Popierają: /, 'the partners stay');
-  assert.match(summary, /Głosy w Sejmie: /, 'the votes stay');
-  dendry.choose(engine, 'polish_cabinet_formation.submit');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   const result = flat(engine.ui.paragraphs).replace(/\n+/g, '\n');
-  assert.equal(result.trim(), 'Wynik\nSejm wyraża poparcie rządowi Juliana Nowaka, nowa rada ministrów zostaje powołana.');
+  assert.match(result.trim(), /^Wynik\nPartnerzy: Popierają: .*\nGłosy w Sejmie: .*\nSejm wyraża poparcie rządowi Juliana Nowaka, nowa rada ministrów zostaje powołana\.$/);
+  assert.doesNotMatch(result, /Nasza oferta|W programie|kandydat Naczelnika|Wystarczająco wiele klubów/);
   assert.equal(Q.S.cabinet.pm, 'nowak');
 }));
 
+// Z — 1.89 (decision 18A): in opposition nothing is set on the summary, so the choice goes at once and the result says it once.
 test('1.70 (2B): w opozycji wynik na podsumowaniu nie powtarza „PPS zostaje w opozycji”', () => pl(() => {
   const engine = formation1922(), Q = engine.state.qualities;
   dendry.choose(engine, 'polish_cabinet_formation.var_opposition');
-  const summary = flat(engine.ui.paragraphs);
-  assert.match(summary, /\nPPS zostaje w opozycji\.\n/);
-  assert.equal((summary.match(/PPS zostaje w opozycji/g) || []).length, 1, 'said once');
-  assert.match(PolishGovernment.formationView(Q).verdict, /^(Naczelnik Państwa powoła wtedy bez nas |Nie powstanie wtedy żaden rząd)/);
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
+  const result = flat(engine.ui.paragraphs);
+  assert.match(result, /\nPPS zostaje w opozycji\. ?\n/);
+  assert.equal((result.match(/PPS zostaje w opozycji/g) || []).length, 1, 'said once');
 }));
 
 test('1.70 (3A): nieprzyjęta oferta, opozycja, rząd mniejszościowy i brak rządu — jedno krótkie zdanie przed zdaniem o nowym rządzie', () => pl(() => {

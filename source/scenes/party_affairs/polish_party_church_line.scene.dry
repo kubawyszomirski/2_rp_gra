@@ -1,5 +1,5 @@
 title: The Line towards the Church
-subtitle: Seeking the support of the Church, a truce with it, the secular state on our banners, or the present line.
+subtitle: Seeking the support of the Church, a truce with it, or the secular state on our banners, our present line.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -9,6 +9,8 @@ on-arrival: {!
 // idea, not a documented decision of PPS (HISTORICAL_SOURCES.md, PL-CARDS-1.83).
 // Z — 1.84 (the user's decisions 1A and 2A of 12 XII 2026): the truce changes no relation, and the new line „Wiara i sprawiedliwość
 // społeczna idą razem” seeks the support of the Church (PL-CARDS-1.84).
+// Z — 1.89 (decisions 14A and 15 of 13 XII 2026): no „Nie zmieniamy linii”; the secular state is marked as the present line, and each
+// option is one or two sentences (PL-CARDS-1.89).
 PolishPolitics.churchLineView(Q);
 !}
 
@@ -19,7 +21,6 @@ The right presents PPS as a party that fights the faith, and priests in the vill
 - @faith
 - @truce
 - @secular
-- @keep
 - @easy_discard
 
 @faith
@@ -49,16 +50,6 @@ choose-if: {! return PolishPolitics.churchLineStatus(Q, 'secular').available !}
 unavailable-subtitle: [+ pl_cl_secular_why +]
 on-arrival: {!
 PolishPolitics.churchLineChoose(Q, 'secular');
-!}
-go-to: result
-
-@keep
-title: We keep our line
-subtitle: [+ pl_cl_keep_line +]
-choose-if: {! return PolishPolitics.churchLineStatus(Q, 'keep').available !}
-unavailable-subtitle: [+ pl_cl_keep_why +]
-on-arrival: {!
-PolishPolitics.churchLineChoose(Q, 'keep');
 !}
 go-to: result
 

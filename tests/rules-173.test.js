@@ -53,23 +53,26 @@ function grabskiSummary(decides) {
   engine.goToScene('polish_cabinet_formation');
   engine.choose((engine.getCurrentChoices() || []).findIndex(c => c.id === 'polish_cabinet_formation.variants'));
   engine.choose((engine.getCurrentChoices() || []).findIndex(c => c.id === 'polish_cabinet_formation.var_expert'));
-  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
+  // Z — 1.89 (decision 18A): with nothing to set, the offer goes at once and the result follows.
+  assert.equal(engine.state.sceneId, decides ? 'polish_cabinet_formation.summary' : 'polish_cabinet_formation.result');
   return engine;
 }
 
 test('1.73 (1A, 2): karta sporu mówi o sytuacji i jej przyczynie, o działaczach PPS w związkach, o nastawieniu stron i o tym, co możemy zrobić', () => pl(() => {
   const engine = dispute(), Q = engine.state.qualities;
   playDispute(engine);
-  assert.equal(Q.pl_dsp_text, 'Płace realne, czyli to, ile robotnik może kupić za swoją pensję, spadły do 75, ponieważ ceny rosną szybciej niż zarobki. ' +
-    'Robotnicy w przemyśle i na kolei żądają podwyżek.');
-  assert.equal(Q.pl_dsp_unions, 'W związkach klasowych w przemyśle i na kolei prym wiodą działacze PPS, więc to my decydujemy, czy podjąć walkę.');
-  assert.match(Q.pl_dsp_sides, /^Komuniści mają wśród robotników \S+( \S+)? wpływy\. Rząd [A-ZŁŚŻ]\S+ \S+ (łatwo ustąpi przed groźbą strajku|może ustąpić przed groźbą strajku|raczej nie ustąpi bez strajku|nie ustąpi bez strajku)\.$/);
-  assert.match(Q.pl_dsp_note, /^Możemy wezwać do strajku, zagrozić strajkiem w nadziei, że rząd ustąpi od razu, albo nie podejmować walki\. Wygrany strajk podnosi płace/);
+  // Z — 1.89 (the user's note of 13 XII 2026): two sentences, the cause and who decides; the government and the communists in one
+  // sentence; what a strike gives stands on its option (tests/rules-189.test.js).
+  assert.equal(Q.pl_dsp_text, 'Ceny rosną szybciej niż zarobki, więc robotnicy w przemyśle i na kolei żądają podwyżek. ' +
+    'W ich związkach przewodzą działacze PPS, więc to my decydujemy, czy podjąć walkę.');
+  assert.equal(Q.pl_dsp_unions, undefined);
+  assert.equal(Q.pl_dsp_note, undefined);
+  assert.match(Q.pl_dsp_sides, /^Rząd [A-ZŁŚŻ]\S+ \S+ (łatwo ustąpi przed groźbą strajku|może ustąpić przed groźbą strajku|raczej nie ustąpi bez strajku|nie ustąpi bez strajku), a komuniści mają wśród robotników \S+( \S+)? wpływy\.$/);
   const text = page(engine);
-  const order = [Q.pl_dsp_text, Q.pl_dsp_unions, 'Przemysł — siła organizacji', Q.pl_dsp_sides, Q.pl_dsp_note].map(s => text.indexOf(s));
+  const order = [Q.pl_dsp_text, 'Przemysł: organizacja', Q.pl_dsp_sides].map(s => text.indexOf(s));
   assert.ok(order.every(i => i >= 0) && order.every((i, k) => k === 0 || i > order[k - 1]), JSON.stringify(order));
   // Z — 1.85 (the user's note of 13 XII 2026): a shorter cost line; the dispute of industry and the railways is in two branches.
-  assert.match(find(engine, 'polish_union_agenda.start').subtitle, /^Koszt: \S+ jednostki środków na miesiąc strajku w każdej branży\. Cel strajku oraz udział komunistów i Milicji wybierzemy na następnej stronie\.$/);
+  assert.match(find(engine, 'polish_union_agenda.start').subtitle, /^Koszt: \S+ jednostki środków na miesiąc strajku w każdej branży(; [^.]+)?\. Wygrany strajk podnosi płace na dwa miesiące i zjednuje PPS związki i wyborców\. Cel strajku oraz udział komunistów i Milicji wybierzemy na następnej stronie\.$/);
   assert.doesNotMatch(find(engine, 'polish_union_agenda.start').subtitle, /współpracę z komunistami/);
 }));
 
@@ -81,9 +84,9 @@ test('1.73 (1A): po odrzuconej groźbie karta mówi, że rząd ją odrzucił, i 
   engine.choose((engine.getCurrentChoices() || []).findIndex(c => c.id === 'polish_union_agenda.threaten'));
   toMain(engine);
   playDispute(engine);
-  assert.match(Q.pl_dsp_sides, /Rząd \S+ \S+ odrzucił już naszą groźbę strajku\.$/);
+  assert.match(Q.pl_dsp_sides, /^Rząd \S+ \S+ odrzucił już naszą groźbę strajku, a komuniści mają wśród robotników \S+( \S+)? wpływy\.$/);
   assert.doesNotMatch(Q.pl_dsp_text, /odrzucił/, 'the refusal is said once, among the sides');
-  assert.match(Q.pl_dsp_note, /^Możemy wezwać do strajku albo nie podejmować walki\. Wygrany strajk/);
+  assert.equal(find(engine, 'polish_union_agenda.threaten').ok, false, 'no threat any more');
 }));
 
 test('1.73 (3): rząd, który ustępuje przed groźbą, przyjmuje nasze żądania w pełnym zdaniu', () => pl(() => {
@@ -101,9 +104,10 @@ test('1.73 (3): rząd, który ustępuje przed groźbą, przyjmuje nasze żądani
 
 test('1.73 (4B): żądania w sprawie naprawy waluty tylko wtedy, gdy Grabski bez nas nie ma większości, i prostymi słowami', () => pl(() => {
   // The opening Sejm: Grabski has a working support without PPS, so there is nothing to ask for.
+  // Z — 1.89 (decision 18A): nothing to set, so the offer went at once without the summary and without demands.
   const alone = grabskiSummary(false), A = alone.state.qualities;
   assert.equal(PolishGovernment.grabskiNeedsPps(A), false);
-  assert.equal(A.S.negotiation.draft.stabilisation_terms, undefined, 'the toleration offer presets no demands');
+  assert.equal(alone.state.sceneId, 'polish_cabinet_formation.result');
   assert.equal(find(alone, 'polish_cabinet_formation.terms_menu'), undefined);
   // PPS decides: the demands open, in plain words.
   const engine = grabskiSummary(true), Q = engine.state.qualities;

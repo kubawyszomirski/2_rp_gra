@@ -29,8 +29,9 @@ Q.pl_army_notice = typeof PolishSecurity !== 'undefined' && PolishSecurity.armyN
 // Z — 1.50: the news of the country on the path of Sanacja.
 Q.pl_country_notice = typeof PolishSecurity !== 'undefined' && PolishSecurity.countryNotice ? PolishSecurity.countryNotice(Q) : '';
 // The Parliament deck (stage 3) opens only when one of its cards can be played.
+// Z — 1.89: a card that rests (the talks with other parties after a talk) does not open the deck.
 Q.polish_parliament_actions_available = this._compileChoices(this.game.scenes['main.parliament'])
-    .some(function(choice) { return choice.canChoose && this.game.scenes[choice.id].isCard; }, this);
+    .some(function(choice) { return choice.canChoose && this.game.scenes[choice.id].isCard && !(PolishRules.cardRest(Q, choice.id) > 0); }, this);
 // Z — 0.60 (the user's notes of 7 X 2026): the three decks are always shown; a closed deck says why.
 PolishGovernment.deckReasons(Q);
 !}

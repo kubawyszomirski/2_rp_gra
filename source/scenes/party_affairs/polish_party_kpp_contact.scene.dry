@@ -1,5 +1,5 @@
 title: Contact with the KPP
-subtitle: A channel to the communists for joint strikes.
+subtitle: A channel to the communists for joint strikes and votes in the Sejm.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -15,7 +15,7 @@ Q.pl_kpp_last_decline = PolishGovernment.kppContactLastDecline(Q) ? 1 : 0;
 
 = Contact with the KPP
 
-The communists in the trade unions look for fields of cooperation with us. A steady contact with the KPP would let them cooperate fully in our strikes.
+The communists in the trade unions look for fields of cooperation. A contact with the KPP will let us cooperate in strike actions and in the Sejm.
 
 - @open
 - @decline
@@ -23,7 +23,7 @@ The communists in the trade unions look for fields of cooperation with us. A ste
 
 @open
 title: Open a contact with the KPP
-subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, and our relations with the KPP improve a little.
+subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, their deputies will vote for our bills, and our relations with the KPP improve a little.
 choose-if: {! return PolishGovernment.kppContactStatus(Q).available !}
 unavailable-subtitle: [+ pl_out_kpp_contact_reason +]
 on-arrival: {!
@@ -33,11 +33,12 @@ PolishGovernment.kppContact(Q);
 A first, careful contact with the communists is made.
 
 # Z — 1.69 (decision 2A of 9 XII 2026): PPS may refuse the contact for now; the card comes back in six months.
+# Z — 1.89 (decision 4A of 13 XII 2026): it comes back in two years, and the option no longer speaks of the month's decision.
 @decline
 title: Do not take up the contact
-subtitle: Cost: 0 resources. Nothing changes, and this does not use the month's decision. [? if pl_kpp_last_decline = 0 : The card comes back in six months. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]
+subtitle: Cost: 0 resources. Nothing changes. [? if pl_kpp_last_decline = 0 : The card comes back in two years. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]
 on-arrival: {!
 PolishGovernment.kppContactDecline(Q);
 !}
 
-For now the leadership does not answer the communists. [? if pl_kpp_last_decline = 0 : The question may come back in half a year. ?][? if pl_kpp_last_decline = 1 : In this chapter the question will not come back. ?]
+For now the leadership does not answer the communists. [? if pl_kpp_last_decline = 0 : The question may come back in two years. ?][? if pl_kpp_last_decline = 1 : In this chapter the question will not come back. ?]

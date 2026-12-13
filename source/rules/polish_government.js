@@ -210,6 +210,8 @@
   // broken by the same steps and then costs the Church −20. P: game values, an alternate-history line (PL-CARDS-1.84).
   const CHURCH_LINE = Object.freeze({truce: 0, truce_lewica: 4, broken: -10, faith: 15, faith_lewica: 10, faith_rural: 2, faith_intelligentsia: -2,
     faith_broken: -20, secular: -10, secular_lewica: -5, secular_trust: 2});
+  // Z — 1.89 (decision 14A of 13 XII 2026): the secular state is the present line, confirmed without effects; its three values are kept
+  // for the records of older saves only.
   const CHURCH_PEACE_LINES = Object.freeze(['truce', 'faith']);
   const churchLine = S => (S && S.actors && S.actors.church_line) || null;
   // True while the truce or the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” lasts.
@@ -1816,6 +1818,41 @@
     return {available: true, reason: ''};
   }
 
+  // Z — 1.89 (decision 10A of 13 XII 2026): a mandatory formation in which PPS can only stay in opposition has no steps — the card says
+  // what happened, PPS answers once and the result follows. After a coalition brought the cabinet down without our votes, the card says
+  // so and the one answer is the user's „O cześć wam, panowie sarmaci…!”.
+  function onlyOppositionLeft(Q) {
+    const neg = Q.S.negotiation;
+    if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft' || !neg.mandatory) return false;
+    return VARIANTS.every(id => id === 'opposition' || !variantStatus(Q, id).available);
+  }
+  // Z — 1.89 (decision 10A): after a coalition brought the cabinet down without our votes, its majority forms the new cabinet, so the card
+  // of the formation has the one answer „O cześć wam, panowie sarmaci…!” whatever other variants PPS might have had.
+  function coalitionCard(Q) {
+    const S = Q.S, neg = S.negotiation;
+    if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft' || !neg.mandatory) return null;
+    return S.cabinet_crisis && S.cabinet_crisis.status !== 'closed' && S.cabinet_crisis.coalition || null;
+  }
+  function onlyOppositionView(Q, why) {
+    const S = Q.S, c = coalitionCard(Q), only = !!c || onlyOppositionLeft(Q);
+    Q.pl_form_only = only ? 1 : 0;
+    Q.pl_form_coalition = c ? 1 : 0;
+    Q.pl_form_stay_out_line = L('Cost: 0 resources. PPS stays in opposition to the new cabinet.',
+      'Koszt: 0 jednostek środków. PPS zostaje w opozycji wobec nowego rządu.');
+    if (!only) return '';
+    if (c) {
+      const fallen = c.fallen_pm && NAME_GEN_PL[c.fallen_pm] ? 'rząd ' + NAME_GEN_PL[c.fallen_pm] : 'dotychczasowy rząd';
+      // The user's order: „PSL „Piast”, chadecja i endecja”.
+      const ORDER = ['psl_piast', 'pschd', 'zln'], rank = id => (ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id));
+      const movers = (c.movers || []).slice().sort((a, b) => rank(a) - rank(b));
+      return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name +
+        '. Our votes would have changed nothing.', capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu, a Sejm odwołał ' + fallen +
+        '. Nasze głosy niczego by nie zmieniły.');
+    }
+    return why + ' ' + L('PPS can neither enter nor support any cabinet that could be formed now, so it stays in opposition.',
+      'PPS nie może teraz wejść do żadnego rządu ani poprzeć żadnego, więc zostaje w opozycji.');
+  }
+
   function currentVariant(draft) {
     return draft.pps_mode === 'opposition' ? 'opposition' : draft.configuration_id;
   }
@@ -3063,6 +3100,17 @@
     return true;
   }
 
+  // Z — 1.89 (decision 18A of 13 XII 2026): the summary is a page only when something is set on it — the support of the minority clubs
+  // or our demands on the repair of the currency — or when the offer cannot be submitted as it is; otherwise the offer goes at once
+  // after the last choice, and the result page says who supported it and how the Sejm votes.
+  function summarySkipped(Q) {
+    const neg = Q.S && Q.S.negotiation;
+    if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft') return false;
+    const view = formationView(Q);
+    const minority = !!view.minority_allowed && neg.draft.pps_mode !== 'opposition';
+    return !minority && !view.stabilisation_open && submitStatus(Q).available;
+  }
+
   // A refused offer is not submitted again unchanged: the next attempt needs a changed offer or a
   // changed situation (8.3, C2).
   function submitStatus(Q) {
@@ -4153,6 +4201,10 @@
     record.status = 'motion';
     record.motion_id = cabinet.dismissal_motion.id;
     if (ppsBound(S)) decideDismissal(Q, 'bound');
+    // Z — 1.89 (decision 10A of 13 XII 2026): when our vote cannot change the result, there is no card of the motion. The Sejm votes it at
+    // the start of the next settlement, as a motion PPS left without an answer (1.82), so the course of the game stays the same; the
+    // formation that follows says that the coalition has formed without us.
+    else if (!ppsVoteDecides(Q)) cabinet.dismissal_motion.no_card = true;
     writeGovernmentMirrors(Q);
     return record;
   }
@@ -4271,6 +4323,11 @@
     return ballot;
   }
 
+  // Z — 1.89 (10A): whether the vote of PPS (for the motion or abstaining) changes the result of an open dismissal motion.
+  function ppsVoteDecides(Q) {
+    return dismissalBallot(Q, 'yes').result !== dismissalBallot(Q, 'abstain').result;
+  }
+
   function decideDismissal(Q, choice) {
     const S = Q.S, cabinet = S.cabinet, motion = cabinet && cabinet.dismissal_motion;
     if (!motion || motion.status !== 'open') throw new Error('decideDismissal: no open motion');
@@ -4289,6 +4346,11 @@
     if (motion.by_opposition && choice !== 'unanswered') cabinet.opposition_vote = {t: Q.time, result: ballot.result, yes: ballot.yes, no: ballot.no};
     if (ballot.result === 'passed') {
       cabinetFalls(Q, 'dismissal');
+      // Z — 1.89 (10A): the coalition that brought the cabinet down without our votes, for the formation card that follows.
+      if (motion.competing_offer && motion.no_card && cabinet.status === 'caretaker' && S.cabinet_crisis) {
+        S.cabinet_crisis.coalition = {configuration_id: motion.competing_offer, movers: (motion.movers || []).slice(), fallen_pm: cabinet.pm || null,
+          fallen_name: cabinet.pm_name || ''};
+      }
       // Z — 1.58: in a later chapter the clubs of a competing compromise that brought the cabinet down are asked first in the formation.
       if (motion.competing_offer && laterChapter(S) && S.cabinet_crisis) S.cabinet_crisis.competing = motion.competing_offer;
     }
@@ -4323,7 +4385,7 @@
       if (response && !response.used) return {kind: response.kind, agreement_id: id, by: response.by, case_id: response.case_id};
     }
     const motion = S.cabinet.dismissal_motion;
-    if (motion && motion.status === 'open' && !ppsBound(S) && motion.after_withdrawal_of !== 'pps') {
+    if (motion && motion.status === 'open' && !ppsBound(S) && motion.after_withdrawal_of !== 'pps' && !motion.no_card) {
       return {kind: 'motion', motion_id: motion.id, by: motion.after_withdrawal_of || (motion.movers || [])[0] || null, case_id: motion.id,
         competing: motion.competing_offer || null};
     }
@@ -4345,7 +4407,7 @@
   // card, with the two options of chapter I after a withdrawal: to support the motion, or to stay out of bringing the cabinet down.
   function outsiderMotionOpen(Q) {
     const S = Q.S, m = S && S.cabinet && S.cabinet.dismissal_motion;
-    if (!m || m.status !== 'open' || m.answer || !(m.outsider || (laterChapter(S) && m.competing_offer))) return false;
+    if (!m || m.status !== 'open' || m.answer || m.no_card || !(m.outsider || (laterChapter(S) && m.competing_offer))) return false;
     return ppsStance(S) === 'opposition' && S.chapter.status !== 'ended' && !formationPending(Q) && !sanacjaCabinet(S);
   }
   function supportCardAvailable(Q) {
@@ -5645,6 +5707,10 @@
     chooseCoalition: chooseCoalition,
     VARIANTS: VARIANTS,
     chooseVariant: chooseVariant,
+    onlyOppositionLeft: onlyOppositionLeft,
+    onlyOppositionView: onlyOppositionView,
+    summarySkipped: summarySkipped,
+    ppsVoteDecides: ppsVoteDecides,
     variantStatus: variantStatus,
     currentVariant: currentVariant,
     formationSteps: formationSteps,

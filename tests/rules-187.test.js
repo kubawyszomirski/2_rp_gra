@@ -193,9 +193,12 @@ test('1.87 (4A): „Organizacje PPS” leaves the hand while none of its investm
   S.party_orgs.tur.level = 3;
   S.party_orgs.cooperatives = { founded_at: T(1921, 1) };
   assert.equal(PolishParty.organizationsAvailable(Q), false);
+  // Z — 1.89 (decision 13B): a working TUR at any level of an older save has nothing to expand; only an unfounded one opens the card.
   S.party_orgs.tur.level = 2;
-  S.party_orgs.tur.active_build = { level: 3, started_at: Q.time };
-  assert.equal(PolishParty.organizationsAvailable(Q), false, 'TUR builds its next stage');
+  assert.equal(PolishParty.organizationsAvailable(Q), false, 'TUR works');
+  S.party_orgs.tur.level = 0;
+  S.party_orgs.tur.active_build = { level: 1, started_at: Q.time };
+  assert.equal(PolishParty.organizationsAvailable(Q), false, 'TUR being founded in an older save');
   S.party_orgs.tur.active_build = null;
   assert.equal(PolishParty.organizationsAvailable(Q), true);
   const scene = JSON.parse(read('source/i18n/pl/scenes/party_affairs/polish_party_organizations.scene.json')).lines;

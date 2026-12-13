@@ -93,6 +93,8 @@ function form(engine, params) {
   // Z — 0.71: the wizard. The variant carries the role of PPS (a party cabinet with PPS in it, a cabinet of experts
   // supported from outside, opposition); the prime minister and the portfolios have pages only when there is a choice.
   const draft = () => engine.state.qualities.S.negotiation.draft;
+  // Z — 1.89 (decision 10A): with opposition as the only possibility the card has one answer, then the result.
+  if (pick(engine, F + 'stay_out')) { pick(engine, F + 'done'); return true; }
   if (!pick(engine, F + 'variants')) return false;
   // A variant that cannot be chosen keeps the default offer of the screen, as the one-screen formation did; then opposition.
   const preset = draft().pps_mode === 'opposition' ? 'opposition' : draft().configuration_id;
@@ -113,6 +115,8 @@ function form(engine, params) {
     }
     pick(engine, F + 'ports_next');
   }
+  // Z — 1.89 (decision 18A): with nothing to set on the summary the offer goes at once and the result follows.
+  if (at('result')) { pick(engine, F + 'done'); return true; }
   if (!at('summary')) return false;
   // Z — 0.88 (decision 2A): one switch for each minority club; `true` asks both, `false` asks neither.
   if (params.minorities === true || params.minorities === false) {
@@ -124,7 +128,8 @@ function form(engine, params) {
   if (!pick(engine, F + 'submit')) {
     // The offer cannot be submitted as set: PPS stays out of the cabinet instead.
     engine.goToScene(F + 'variants');
-    if (!pick(engine, F + 'var_opposition') || !pick(engine, F + 'submit')) return false;
+    if (!pick(engine, F + 'var_opposition')) return false;
+    if (!at('result') && !pick(engine, F + 'submit')) return false;
   }
   pick(engine, F + 'done');
   return true;
@@ -382,8 +387,8 @@ const STRATEGIES = {
         // it still needs, then money saved for it — not a fixed rotation that misses the affordable month.
         const M = ctx.S.militia;
         if (globalThis.PolishParty.militiaStatus(ctx.Q, 'as').available) extra.push(P.militia('form_as'));
-        else if (globalThis.PolishParty.militiaLevel(M) < 3) extra.push(P.militia('militarize'));
-        else if (M.strength < 500) extra.push(P.militia('recruit'));
+        // Z — 1.89 (decision 12A): one expansion gives the members and the training together.
+        else if (globalThis.PolishParty.militiaLevel(M) < 3 || M.strength < 500) extra.push(P.militia('expand'));
         // Z — 1.19: the money for the AS comes from the monthly dues, without a collection.
       }
       // Z — 0.92: the cooperative is founded on the card of the organisations at once; the agenda no longer launches one.
@@ -393,12 +398,12 @@ const STRATEGIES = {
   }),
   prepared_mediation: strategy('prepared_mediation', '21.2: prepared mediation', {
     events: Object.assign({}, ACTIVE_EVENTS, { coup_stance: 'mediate', coup_commit: 'militia', coup_f9: 'accept' }),
-    month: ctx => plan.organised(ctx, [ctx.t % 4 === 0 ? P.militia('recruit') : P.militia('militarize'), ...plan.wage(ctx)]),
+    month: ctx => plan.organised(ctx, [P.militia('expand'), ...plan.wage(ctx)]),
   }),
   constitutional_defense: strategy('constitutional_defense', '21.2: constitutional defence', {
     free: () => [], defence: true,
     events: Object.assign({}, ACTIVE_EVENTS, { constitution_debate: ['democratic_guarantees', 'constructive_vonc', 'referendum'] }),
-    month: ctx => plan.organised(ctx, [P.initiative('army_oversight'), P.militia(ctx.t % 2 ? 'militarize' : 'form_as'),
+    month: ctx => plan.organised(ctx, [P.initiative('army_oversight'), P.militia(ctx.t % 2 ? 'expand' : 'form_as'),
       P.campaign('republic'), ...plan.military(ctx)]),
   }),
 };

@@ -36,11 +36,12 @@
     "title: Give up Education": "title: Oddaj Oświatę",
     "subtitle: What is happening, then four steps: the variant of the cabinet with the role of PPS, the prime minister, the portfolios and the summary.": "subtitle: Najpierw sytuacja w Sejmie, potem: jaki rząd i jaka rola PPS, premier, resorty i podsumowanie.",
     "- @variants: Begin: choose the variant of the cabinet": "- @variants: Zacznij: jaki rząd?",
+    "- view-if: pl_form_only = 0": "- view-if: pl_form_only = 0",
+    "title: [? if pl_form_coalition = 1 : Hail to you, gentlemen Sarmatians…! ?][? if pl_form_coalition = 0 : We stay in opposition ?]": "title: [? if pl_form_coalition = 1 : O cześć wam, panowie sarmaci…! ?][? if pl_form_coalition = 0 : Zostajemy w opozycji ?]",
     "title: Back": "title: Wstecz",
     "= The prime minister": "= Premier",
     "The prime minister of [+ pl_form_variant_name +]. Only those who can lead this cabinet in this period stand; a leader of one of its parties who cannot is greyed with the reason.": "Premier wariantu: [+ pl_form_variant_name +]. Na liście są tylko politycy, którzy mogą teraz stanąć na czele takiego rządu; przy pozostałych podajemy, dlaczego nie mogą.",
     "= The PPS portfolios": "= Resorty PPS",
-    "title: Next: the summary": "title: Dalej: podsumowanie",
     "[? if not pl_form_is_opposition : **Votes in the Sejm:** [+ pl_form_votes +] ?]": "[? if not pl_form_is_opposition : **Głosy w Sejmie:** [+ pl_form_votes +] ?]",
     "- @terms_menu: Our demands on the repair of the currency": "- @terms_menu: Nasze żądania w sprawie naprawy waluty",
     "title: Back to the summary": "title: Wróć do podsumowania",
@@ -65,6 +66,10 @@
     "Each portfolio costs influence points. A partner keeps the portfolio without which it would refuse; the portfolios nobody takes go to the partners, and Military Affairs to a non-party general. Public works are part of Labour. PPS does not take Foreign Affairs.": "Każdy resort kosztuje punkty wpływu. Partner zachowuje resort, bez którego by odmówił; resorty, których nikt nie bierze, obejmują partnerzy, a Sprawy Wojskowe bezpartyjny generał. Roboty publiczne należą do resortu Pracy. PPS nie bierze Spraw Zagranicznych.",
     "[? if pl_form_promises : **What we promise.** [+ pl_form_promises +] ?]": "[? if pl_form_promises : **Co obiecujemy.** [+ pl_form_promises +] ?]",
     "subtitle: Full benefits for the unemployed from the fourth month, paid for by a wealth tax. Grabski may agree if our unions are strong and our relations with him are fair; he may still refuse.": "subtitle: Pełne zasiłki dla bezrobotnych od czwartego miesiąca, opłacone podatkiem majątkowym. Grabski może się zgodzić, jeśli mamy silne związki i poprawne z nim stosunki; może jednak odmówić.",
-    "title: We enter a cabinet of the centre": "title: Wchodzimy do rządu centrum"
+    "title: We enter a cabinet of the centre": "title: Wchodzimy do rządu centrum",
+    "subtitle: [+ pl_form_stay_out_line +]": "subtitle: [+ pl_form_stay_out_line +]",
+    "title: [? if pl_form_next_submits = 0 : Next: the summary ?][? if pl_form_next_submits = 1 : Submit the offer ?]": "title: [? if pl_form_next_submits = 0 : Dalej: podsumowanie ?][? if pl_form_next_submits = 1 : Złóż ofertę ?]",
+    "[? if pl_form_show_votes : **Partners:** [+ pl_form_partners +] ?]": "[? if pl_form_show_votes : **Partnerzy:** [+ pl_form_partners +] ?]",
+    "[? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]": "[? if pl_form_show_votes : **Głosy w Sejmie:** [+ pl_form_votes +] ?]"
   }
 }

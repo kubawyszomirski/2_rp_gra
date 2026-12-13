@@ -163,7 +163,8 @@ test('Kursy TUR 0.78: a card of its own once TUR works; one click per course wit
   assert.deepEqual(ids(engine), ['polish_party_tur.civil_rights', 'polish_party_tur.union_cadres', 'polish_party_tur.national_education',
     'polish_party_tur.nothing', 'easy_discard']);
   assert.match(plain(choice(engine, 'polish_party_tur.civil_rights').subtitle), /^Cost: 1 resource\. For the workers\. Trust in PPS in this group rises for good/);
-  assert.equal(choice(engine, 'polish_party_tur.union_cadres').canChoose, false, 'level 2');
+  // Z — 1.89 (decision 13B): a working TUR opens every course; there are no levels.
+  assert.equal(choice(engine, 'polish_party_tur.union_cadres').canChoose, true, 'every course is open');
   assert.equal(PolishParty.courseTarget(Q, 'union_cadres'), ['industry', 'rail', 'farm_labour'].sort((a, b) => Q.S.unions[a].trust - Q.S.unions[b].trust)[0]);
   choose(engine, 'polish_party_tur.civil_rights');
   assert.deepEqual([Q.S.party_orgs.tur.active_course.course, Q.S.party_orgs.tur.active_course.target], ['civil_rights', 'workers']);
@@ -388,24 +389,27 @@ test('Brak gotówki in the game: with an empty cash box the party agenda still o
   assert.ok(Q.S.society.cells.filter(c => c.class_id === 'workers').every(c => Math.abs(c.base_reach_pps - 21.1) < 1e-9));
 });
 
+// Z — 1.89 (decision 12A of 13 XII 2026): one expansion for 2 R in place of the recruitment and the training.
 test('the Milicja card recruits for 1 R and settles the month; the larger Milicja needs no upkeep (Z — 0.56)', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
+  Q.S.party_orgs.cash = Math.max(Q.S.party_orgs.cash, 2);
+  PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_militia');
   assert.equal(choice(engine, 'polish_party_militia.form_as').canChoose, false);
   const cash = Q.S.party_orgs.cash;
-  choose(engine, 'polish_party_militia.recruit');
+  choose(engine, 'polish_party_militia.expand');
   choose(engine, 'root');
   assert.deepEqual([Q.time, Q.S.militia.strength, Q.pps_militia_strength], [2, 350, 350], 'Z — 0.89: +150 members');
   const ledger = Q.S.party_orgs.last_ledger;
   assert.equal(ledger.t, 1);
   // Z — 1.19 (decision 2B): the dues of the settled month come in.
-  assert.ok(Math.abs(Q.S.party_orgs.cash - (cash - 1 + ledger.dues)) < 1e-9, 'only the 1 R of the recruitment');
+  assert.ok(Math.abs(Q.S.party_orgs.cash - (cash - 2 + ledger.dues)) < 1e-9, 'only the 2 R of the expansion');
   assert.equal(ledger.dues, 0.2); // Z — 1.64 (decision 5C): a ninth of a collection
   engine.goToScene('status');
   // The top bar (7 XI 2026): the Party tab shows the Milicja PPS under its own heading.
   assert.match(content(engine), /Organised members:[^0-9]{0,20}350/);
-  assert.match(content(engine), /Training:[^0-9]{0,20}level 1\u00a0of\u00a05/);
+  assert.match(content(engine), /Training:[^0-9]{0,20}level 2\u00a0of\u00a05/);
 });
 
 test('a year of play keeps the party consistent: cash never negative, one ledger a month, valid S through saves', () => {
@@ -587,7 +591,8 @@ test('Karta Milicji 0.89: plain words, members and training; no forces and no fo
   assert.match(text, /Samoobrona partii chroni strajki, wiece i lokale naszych organizacji, a gdy konflikt w kraju się zaostrzy, może stanąć po stronie, którą wybierze partia\. ","Milicja ma 200 członków; wyszkolenie na poziomie 1 z 5\./);
   assert.doesNotMatch(text, /zamach|\d F\b|sprawnoś|zmęczeni/);
   const title = id => [].concat(choice(engine, 'polish_party_militia.' + id).title).join('');
-  assert.deepEqual(['recruit', 'militarize', 'form_as'].map(title), ['Przeprowadź werbunek', 'Przeprowadź szkolenie', 'Przekształć w Akcję Socjalistyczną']);
+  // Z — 1.89 (decision 12A): one option „Rozbuduj Milicję” in place of the recruitment and the training.
+  assert.deepEqual(['expand', 'form_as'].map(title), ['Rozbuduj Milicję', 'Przekształć w Akcję Socjalistyczną']);
 });
 
 // Z — 0.90 (decision 4A of 24 X 2026 with the user's note that the descriptions were too terse): the press card in full sentences.

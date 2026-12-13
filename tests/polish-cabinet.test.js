@@ -314,7 +314,8 @@ test('the own initiative in a crisis: the Parliament deck, the same refused offe
   // Z — 0.71: Nowak is the only non-party candidate of November 1922, so the other offer is PPS in opposition.
   choose(engine, 'polish_cabinet_formation.variants');
   choose(engine, 'polish_cabinet_formation.var_opposition');
-  choose(engine, 'polish_cabinet_formation.submit');
+  // Z — 1.89 (decision 18A): nothing to set on the summary, so the offer goes at once.
+  assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   assert.equal(Q.month_actions, 1, 'the initiative spends the month when the offer is submitted');
   assert.equal(Q.S.turn.pending.action_id, 'parliament.cabinet_formation');
   assert.equal(Q.S.cabinet_crisis.failed_proposals, 2);

@@ -47,7 +47,7 @@ Q.pl_resp_convince_why = PolishGovernment.convinceStatus(Q).reason;
 
 [? if pl_resp_kind = "motion" and not pl_resp_competing : [+ pl_resp_by +] has withdrawn its support from the cabinet, and a motion to dismiss it is before the Sejm. Without our answer PPS abstains when it is voted at the next settlement. ?]
 
-[? if pl_resp_kind = "motion" and pl_resp_competing : PSL Piast, PSChD and ZLN present their own land and cabinet compromise and move to dismiss the government; the motion is before the Sejm. Without our answer PPS abstains when it is voted at the next settlement. If the government falls, PPS makes its own offer in the formation. ?]
+[? if pl_resp_kind = "motion" and pl_resp_competing : PSL Piast, PSChD and ZLN form a coalition over the cabinet and move to dismiss the government; the motion is before the Sejm. Without our answer PPS abstains when it is voted at the next settlement. If the government falls, PPS makes its own offer in the formation. ?]
 
 [? if pl_resp_review : [+ pl_resp_review_text +] ?]
 

@@ -168,7 +168,14 @@ test('Sprzeczność odpowiedzi B2: parliamentarism and support give a warning an
     return { warning, centrum: dissent(S, 'centrum') - before.centrum, pilsudczycy: dissent(S, 'pilsudczycy') - before.pilsudczycy,
       relation: S.actors.relations.pilsudski - before.relation };
   };
-  const first = answer(s => { s.form_of_power = 'parliamentarism'; }, 'support');
+  // Z — 1.89 (decision 5B of 13 XII 2026): the warning and the Centre +3 only when PPS chose parliamentarism on „Jakiej władzy chcemy”
+  // or has the characteristic Parliamentarism; the line of the opening alone gives only the effects of the answer.
+  const opening = answer(s => { s.form_of_power = 'parliamentarism'; }, 'support');
+  assert.deepEqual([opening.warning, opening.centrum], ['', 5]);
+  const first = answer((s, S) => {
+    s.form_of_power = 'parliamentarism';
+    S.history.actions.push({t: 0, action_id: 'party.form_of_power', cost_t: 0, from: 'parliamentarism', to: 'parliamentarism', kept: true});
+  }, 'support');
   assert.match(first.warning, /contradicts our line of parliamentarism/);
   assert.deepEqual([first.centrum, first.pilsudczycy, first.relation], [8, -3, 4]);
   const second = answer((s, S) => { s.pils_influence = 'support'; S.actors.pps.factions.centrum.dissent = 10; }, 'defend');

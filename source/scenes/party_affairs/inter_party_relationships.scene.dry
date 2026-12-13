@@ -1,9 +1,11 @@
 title: Talks with Other Parties
 new-page: true
 view-if: {! return !!Q.S && (PolishGovernment.outreachAvailable(Q) || (!!Q.polish_party_rules && PolishParty.agendaAvailable(Q) && PolishParty.agendaWorkStatus(Q, 'kpp').available)) !}
-tags: party_affairs
+tags: parliament_affairs
 is-card: true
 on-arrival: {!
+// Z — 1.89 (the user's note of 13 XII 2026 on the balance of the decks): the talks with the clubs of the Sejm are a card of the
+// Parliament deck, not of the Party deck.
 // Card party.outreach (technical reference 8.1, 17.2; card catalogue 6.1). One talk with one
 // partner costs the month's action and no resources; opening and closing the card are free.
 PolishGovernment.syncRelations(Q);
@@ -181,7 +183,7 @@ PolishParty.agendaWork(Q, 'kpp');
 
 @kpp_contact
 title: Open a contact with the KPP
-subtitle: Cost: 0 resources. With an open contact the communists can cooperate fully in our strikes, and our relations with the KPP improve a little.
+subtitle: Cost: 0 resources. With an open contact the communists can cooperate fully in our strikes, their deputies vote for our bills, and our relations with the KPP improve a little.
 view-if: {! return !!Q.S && !Q.S.actors.kpp_channel.contact_open !}
 choose-if: {! return PolishGovernment.kppContactStatus(Q).available !}
 unavailable-subtitle: [+ pl_out_kpp_contact_reason +]

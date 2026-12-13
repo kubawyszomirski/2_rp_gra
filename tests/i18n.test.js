@@ -98,8 +98,9 @@ test('Otwarcie 0.83 (1.63): dwie strony otwarcia bez uwag o Bibliotece, przybli�
   const at = lines.findIndex(v => /^Jest połowa 1922 roku\. Premierem jest bezpartyjny krakowski konserwatysta Julian Nowak, na czele rządu fachowców; jego gabinet to kompromis Naczelnika Państwa Józefa Piłsudskiego z Sejmem\.$/.test(v));
   assert.ok(at >= 0, 'the opening page');
   const page = lines.slice(at, at + 3).join(' ');
-  assert.match(page, /\*\*PPS jest w opozycji: nie wchodzimy do rządu Nowaka i nie wiążemy się z nim żadnym porozumieniem\.\*\*/);
-  assert.match(page, /Od 1921 roku Polska ma konstytucję marcową, która daje dużą władzę Sejmowi: to on uchwala ustawy i może odwołać rząd\. W pełni zacznie działać po wyborach do Sejmu 5 listopada 1922 roku\. Nowy parlament wybierze wtedy prezydenta, który zastąpi Naczelnika Państwa\./);
+  // Z — 1.89 (the user's note of 13 XII 2026): only „PPS jest w opozycji.”, and the constitution „obowiązuje” since 1921.
+  assert.match(page, /\*\*PPS jest w opozycji\.\*\*/);
+  assert.match(page, /Od 1921 roku obowiązuje w Polsce konstytucja marcowa, która daje dużą władzę Sejmowi: to on uchwala ustawy i może odwołać rząd\. W pełni zacznie działać po wyborach do Sejmu 5 listopada 1922 roku\. Nowy parlament wybierze wtedy prezydenta, który zastąpi Naczelnika Państwa\./);
   assert.doesNotMatch(page, /Senat|Korfant|Śliwińsk|[Cc]eny/);
   assert.doesNotMatch(page, /Bibliote|przybliżen|zwykłych zasad|a nie prezydentem|akcji|nadal|Ponikowsk|stycz/);
   // The second page ("July 1922") opens the play without repeating the offices and the rules.

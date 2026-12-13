@@ -1754,10 +1754,11 @@
       'Trwają żniwa. Robotnicy rolni żądają od majątków wyższej płacy i lepszych warunków.');
     const low = S.economy.real_wage < WAGE_CASE_LIMIT;
     // Z — 1.73 (decision 1A of 10 XII 2026, with the user's „ponieważ”): what real wages are and why they fall.
-    return (low ? L('Real wages, that is what a worker can buy with his pay, have fallen to ' + fmt(S.economy.real_wage) + ', because prices rise faster than earnings. ',
-      'Płace realne, czyli to, ile robotnik może kupić za swoją pensję, spadły do ' + fmt(S.economy.real_wage) + ', ponieważ ceny rosną szybciej niż zarobki. ') :
-      L('The grievance of the employed workers is high (' + fmt(workersGrievance(S)) + '). ', 'Rozgoryczenie zatrudnionych robotników jest wysokie (' + fmt(workersGrievance(S)) + '). ')) +
-      L('The workers ' + branchesIn(rec.branches) + ' demand a rise.', 'Robotnicy ' + branchesIn(rec.branches) + ' żądają podwyżek.');
+    // Z — 1.89 (the user's note of 13 XII 2026 „Poprawmy ten opis”): one plain sentence, without the index of real wages.
+    return low ? L('Prices rise faster than earnings, so the workers ' + branchesIn(rec.branches) + ' demand a rise.',
+      'Ceny rosną szybciej niż zarobki, więc robotnicy ' + branchesIn(rec.branches) + ' żądają podwyżek.') :
+      L('The employed workers ' + branchesIn(rec.branches) + ' are embittered and demand a rise.',
+        'Zatrudnieni robotnicy ' + branchesIn(rec.branches) + ' są rozgoryczeni i żądają podwyżek.');
   }
   // Z — 1.10 (the user's note of 8 XI 2026): the state of a branch on the dispute card in words, without numbers.
   const fifth = (v, words) => words[v < 20 ? 0 : v < 40 ? 1 : v < 60 ? 2 : v < 80 ? 3 : 4];
@@ -1767,14 +1768,14 @@
     v < 40 ? L('large', 'duży') : L('very large', 'bardzo duży'));
   const influenceWord = share => (share < 5 ? L('weak', 'słabe') : share < 15 ? L('noticeable', 'zauważalne') : L('strong', 'silne'));
   const relationWord = v => fifth(v, [L('hostile', 'wrogie'), L('cool', 'chłodne'), L('neutral', 'neutralne'), L('good', 'dobre'), L('close', 'bliskie')]);
-  // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch, „Przemysł — siła organizacji: słaba; gotowość do walki: duża;
-  // zaufanie do PPS: średnie”, the strength in the words of the union cards (1.69).
+  // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch, the strength in the words of the union cards (1.69).
+  // Z — 1.89 (the user's note of 13 XII 2026): a plain sentence, „Przemysł: organizacja słaba, gotowość do walki duża, zaufanie do PPS średnie.”
   const unionNumbers = (S, id) => {
     const u = S.unions[id], strength = party.strengthWords(u.reach);
-    return branchName(id) + ' — ' + L('strength of the organisation: ' + strength[0] + '; readiness to fight: ' +
-      fifth(u.readiness, ['very low', 'low', 'medium', 'high', 'very high']) + '; trust in PPS: ' + fifth(u.trust, ['very low', 'low', 'medium', 'high', 'very high']),
-      'siła organizacji: ' + strength[1] + '; gotowość do walki: ' + fifth(u.readiness, ['bardzo mała', 'mała', 'średnia', 'duża', 'bardzo duża']) +
-      '; zaufanie do PPS: ' + fifth(u.trust, ['bardzo małe', 'małe', 'średnie', 'duże', 'bardzo duże']));
+    return branchName(id) + ': ' + L('organisation ' + strength[0] + ', readiness to fight ' +
+      fifth(u.readiness, ['very low', 'low', 'medium', 'high', 'very high']) + ', trust in PPS ' + fifth(u.trust, ['very low', 'low', 'medium', 'high', 'very high']) + '.',
+      'organizacja ' + strength[1] + ', gotowość do walki ' + fifth(u.readiness, ['bardzo mała', 'mała', 'średnia', 'duża', 'bardzo duża']) +
+      ', zaufanie do PPS ' + fifth(u.trust, ['bardzo małe', 'małe', 'średnie', 'duże', 'bardzo duże']) + '.');
   };
   const chanceWord = chance => (chance >= 0.6 ? L('high', 'wysoka') : chance >= 0.35 ? L('medium', 'średnia') : chance >= 0.15 ? L('low', 'niska') : L('very low', 'bardzo niska'));
 
@@ -1815,22 +1816,15 @@
       Q.pl_dsp_title = disputeTitle(rec);
       // Z — 1.73 (decision 1A of 10 XII 2026): the card says what the situation is and what caused it, who leads the unions and so decides,
       // how the workers, the communists and the government stand, and what we can do.
-      Q.pl_dsp_text = disputeCause(S, rec);
-      Q.pl_dsp_unions = rec.kind === 'harvest' ?
-        L('In the union of the agricultural labourers the activists of PPS lead the way, so it is for us to decide whether to take up the fight.',
-          'W związku robotników rolnych prym wiodą działacze PPS, więc to my decydujemy, czy podjąć walkę.') :
-        L('In the class unions ' + branchesIn(rec.branches) + ' the activists of PPS lead the way, so it is for us to decide whether to take up the fight.',
-          'W związkach klasowych ' + branchesIn(rec.branches) + ' prym wiodą działacze PPS, więc to my decydujemy, czy podjąć walkę.');
+      // Z — 1.89 (the user's note of 13 XII 2026): the cause and who decides in one paragraph of two sentences.
+      Q.pl_dsp_text = disputeCause(S, rec) + ' ' + (rec.kind === 'harvest' ?
+        L('The activists of PPS lead the union of the agricultural labourers, so it is for us to decide whether to take up the fight.',
+          'W związku robotników rolnych przewodzą działacze PPS, więc to my decydujemy, czy podjąć walkę.') :
+        L('The activists of PPS lead their unions, so it is for us to decide whether to take up the fight.',
+          'W ich związkach przewodzą działacze PPS, więc to my decydujemy, czy podjąć walkę.'));
       Q.pl_dsp_numbers = rec.branches.map(b => unionNumbers(S, b)).join('<br>');
       Q.pl_dsp_sides = disputeSides(Q, rec);
-      // Z — 1.38 (decision D1A of 25 XI 2026): one sentence on what a strike gives and what it costs.
-      const can = threatStatus(Q).available ?
-        L('We can call a strike, threaten a strike in the hope that the government gives way at once, or not take up the fight. ',
-          'Możemy wezwać do strajku, zagrozić strajkiem w nadziei, że rząd ustąpi od razu, albo nie podejmować walki. ') :
-        L('We can call a strike or not take up the fight. ', 'Możemy wezwać do strajku albo nie podejmować walki. ');
-      Q.pl_dsp_note = can + L('A won strike raises wages for two months and wins PPS the trust of the unions and of the voters, and each month of a strike costs the party ' +
-          strikePayWords(S).en + ' for each branch', 'Wygrany strajk podnosi płace na dwa miesiące i zjednuje PPS związki i wyborców, a każdy miesiąc strajku kosztuje partię ' +
-          strikePayWords(S).acc + ' za każdą branżę') + (strikePayRest(S) ? '; ' + strikePayRest(S) : '') + '.';
+      // Z — 1.89 (the user's note of 13 XII 2026): what a strike gives is said by its option, so the card has no closing paragraph.
     } else {
       // Z — 1.65 (decision 2B of 5 XII 2026): the card says which union holds a grudge, why, and what the grudge does.
       Q.pl_dsp_title = L('A trade union holds a grudge against PPS', 'Związek zawodowy ma żal do PPS');
@@ -1841,8 +1835,9 @@
     // Z — 1.17 (the user's note of 22 XI 2026): every decision names its cost, also a cost of nothing; a strike its monthly cost.
     // Z — 1.85 (the user's note of 13 XII 2026): a shorter cost line; „in each branch” only when the dispute has more than one.
     const several = !!rec && rec.branches.length > 1;
+    const rest = strikePayRest(S);
     Q.pl_dsp_strike_cost = L(strikePayWords(S).en + ' a month of the strike' + (several ? ' in each branch' : ''),
-      strikePayWords(S).nom + ' na miesiąc strajku' + (several ? ' w każdej branży' : ''));
+      strikePayWords(S).nom + ' na miesiąc strajku' + (several ? ' w każdej branży' : '')) + (rest ? '; ' + rest : '');
     Q.pl_dsp_threat_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + L('The workers get ready to fight (readiness +' + THREAT_READINESS + '), and the government may give way at once (chance: ' +
       chanceWord(threatChance(S, rec)) + '). If it refuses, you can start a strike next month.',
       'Robotnicy szykują się do walki (gotowość +' + THREAT_READINESS + '), a rząd może ustąpić od razu (szansa: ' + chanceWord(threatChance(S, rec)) +
@@ -1858,10 +1853,6 @@
   // gives way to a threat, or that it has already rejected one), in words.
   function disputeSides(Q, rec) {
     const S = Q.S, cab = S.cabinet, parts = [];
-    if (rec.kind !== 'harvest') {
-      parts.push(L('The communists have ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) + ' influence among the workers.',
-        'Komuniści mają wśród robotników ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) + ' wpływy.'));
-    }
     const gen = cab && government.NAME_GEN_PL && government.NAME_GEN_PL[cab.pm] ? 'Rząd ' + government.NAME_GEN_PL[cab.pm] : 'Rząd';
     const en = cab && cab.pm_name ? 'The cabinet of ' + cab.pm_name : 'The cabinet';
     if (rec.pps_answered) {
@@ -1872,6 +1863,11 @@
         chance >= 0.35 ? L(en + ' may give way to a threat of a strike.', gen + ' może ustąpić przed groźbą strajku.') :
         chance >= 0.15 ? L(en + ' will hardly give way without a strike.', gen + ' raczej nie ustąpi bez strajku.') :
         L(en + ' will not give way without a strike.', gen + ' nie ustąpi bez strajku.'));
+    }
+    // Z — 1.89 (the user's note of 13 XII 2026): the government first, then the communists, in one sentence.
+    if (rec.kind !== 'harvest') {
+      const word = influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp'));
+      parts[0] = parts[0].replace(/\.$/, '') + L(', and the communists have ' + word + ' influence among the workers.', ', a komuniści mają wśród robotników ' + word + ' wpływy.');
     }
     return parts.join(' ');
   }

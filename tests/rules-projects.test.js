@@ -138,18 +138,18 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   proj.billFile(Q, 'unemployment', 'file');
   fix(Q, 0.99, 0);
   assert.equal(Q.month_actions, 1, 'taking a law up costs this month’s action');
-  assert.equal(Q.S.party_orgs.cash, 4, 'and 1 unit of resources (1.09, decision 6b)');
+  assert.equal(Q.S.party_orgs.cash, 5, 'and no resources (1.89, decision 8A; 1 unit since 1.09)');
   assert.equal(proj.initiativeState(Q.S).records.unemployment.plus_used, true, 'the gain of filing is used up');
   assert.equal(open(Q, 'unemployment'), false, 'the card leaves with the filing');
   assert.equal(proj.initiativeVoteActive(Q), false, 'the vote only next month');
   month(Q);
-  // Z — 1.78: the full benefit has no majority; the compromise with PSL Piast (1 resource) wins it.
+  // Z — 1.78: the full benefit has no majority; the compromise with PSL Piast wins it (free since 1.89, decision 8A).
   const debate = proj.initiativeVoteView(Q);
   assert.deepEqual([debate.majority, debate.forced, debate.deals.map(d => d.key)], [false, false, ['c0', 'c1']]);
   assert.throws(() => proj.initiativeResolve(Q, 'vote'), /not open/);
   assert.match(proj.initiativeResolve(Q, 'c0'), /Its full version can come in a later chapter\./);
   assert.equal(Q.month_actions, 0, 'the vote costs no month');
-  assert.equal(Q.S.party_orgs.cash, 3, 'the compromise costs 1 unit');
+  assert.equal(Q.S.party_orgs.cash, 5, 'the compromise costs no resources (1.89)');
   assert.deepEqual(proj.initiativeState(Q.S).after, { id: 'unemployment', t: Q.time, passed: true }, 'the page „Poza Sejmem” follows the vote');
   assert.equal(proj.billOutsideStatus(Q, 'unemployment', 'o0', 'after').available, true);
   proj.billNothing(Q);
@@ -195,11 +195,11 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   fix(R, 0.99, 0.99);
   month(R);
   assert.match(vote(R), /does not come back in this chapter/, 'only once');
-  // Without a unit of resources no bill can be filed.
+  // Z — 1.89 (decision 8A of 13 XII 2026): filing costs no resources, so a party without money may still file a bill.
   at(Q, 1925, 10);
   windows(Q);
-  Q.S.party_orgs.cash = 0.5;
-  assert.deepEqual([proj.billFileStatus(Q, 'workers_housing', 'file').available, proj.billFileStatus(Q, 'workers_housing', 'file').reason], [false, 'Needs 1 resource.']);
+  Q.S.party_orgs.cash = 0;
+  assert.deepEqual([proj.billFileStatus(Q, 'workers_housing', 'file').available, proj.billFileStatus(Q, 'workers_housing', 'file').reason], [true, '']);
 });
 
 // Z — 0.81 (P): the special votes of the initiative — the friends of Piłsudski against full civilian oversight, the Lanckorona
