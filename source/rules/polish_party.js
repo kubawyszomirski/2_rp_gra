@@ -504,10 +504,16 @@
     return OK;
   }
 
+  // Z — 1.87 (the user's note and decision 4A of 13 XII 2026): the card leaves the hand while none of its three investments can be made at all —
+  // the press at its highest reach, TUR full or building its next stage, the cooperative working; a lack of resources does not hide it.
+  function organizationsOpen(S) {
+    const tur = S.party_orgs.tur;
+    return S.party_orgs.press.reach < distributionCap(S) || (tur.level < TUR_MAX && !tur.active_build) || !cooperativeWorks(S);
+  }
   function organizationsAvailable(Q) {
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
     if (rules.cooldownRemaining(Q, ORGANIZATIONS_CARD) > 0) return false;
-    return true;
+    return organizationsOpen(Q.S);
   }
 
   function unionInvestmentsAvailable(Q) {

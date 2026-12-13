@@ -60,7 +60,7 @@ function enterS(prefer) {
   return engine;
 }
 const PRO = ['support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour', 'alone', 'daszynski_c2',
-  'own', 'dictatorship', 'committee', 'accept'];
+  'own', 'dictatorship', 'committee', 'accept', 'without_agreement'];
 const OPPOSITION = ['opposition', 'own', 'right', 'reject', 'condemn', 'counter', 'expel', 'hromada', 'refuse', 'alone', 'daszynski_c2', 'fascism', 'tribunal', 'left'];
 const STANCE_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs'];
 
@@ -82,7 +82,7 @@ test('Etap 2 (1.52): May Day once in April 1928, the International in August, th
 test('Rozłam (E1A): angering the Piłsudczycy in opposition opens their demand to back the cabinet of the camp; those who leave form the club of PPS – dawna Frakcja Rewolucyjna behind the cabinet', () => {
   const engine = enterS(OPPOSITION);
   const Q = engine.state.qualities, S = Q.S;
-  const met = play(engine, OPPOSITION, ['polish_party_centrolew'].concat(STANCE_CARDS), q => q.time >= T(1929, 10));
+  const met = play(engine, OPPOSITION, STANCE_CARDS, q => q.time >= T(1929, 10));
   assert.ok(met.some(m => m[1] === 'polish_event_faction_split'), 'the split comes from the mechanics');
   const dfr = S.parliament.clubs.find(c => c.id === 'pps_dfr');
   assert.ok(dfr && dfr.seats > 0, 'the club of the former Revolutionary Faction');
@@ -141,15 +141,13 @@ test('Rząd pułkowników (E5A) and the Centrolew (E6A): joining the colonels ne
   S.cabinet.pps_mode = 'opposition';
   S.cabinet.partner_ids = [];
   assert.equal(PolishSecurity.centrolewAvailable(Q), true);
-  // Z — 1.77 (3A): only the two PSL decide; PSL Wyzwolenie refuses when it is cool, NPR is not asked.
+  // Z — 1.77 (3A): only the two PSL decide; NPR is not asked. Z — 1.87 (3B): while neither PSL is ready, the event does not come.
   S.actors.relations.psl_wyzwolenie = 40;
+  S.actors.relations.psl_piast = 40;
   S.actors.relations.npr = 10;
-  PolishSecurity.centrolewChoose(Q, 'left');
-  assert.equal(S.chapter_two.centrolew, undefined, 'PSL Wyzwolenie refuses');
-  assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'three months to wait');
-  Q.time += 3;
-  S.turn.pending = null; Q.month_actions = 0; // Z — 1.54 (10A): the card is the month's action; a new month frees it
+  assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'no partner is ready');
   S.actors.relations.psl_wyzwolenie = 60;
+  assert.equal(PolishSecurity.centrolewAvailable(Q), true);
   PolishSecurity.centrolewChoose(Q, 'left');
   assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie']);
   assert.equal(PolishSecurity.centrolewAvailable(Q), false, 'once');

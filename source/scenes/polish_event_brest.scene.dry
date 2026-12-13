@@ -6,12 +6,15 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.brestDue
 on-arrival: {!
 // Z — 1.53 (decisions G5A and G6A of 3 XII 2026): after the dissolution the camp arrests the leaders of the opposition, and PPS answers
 // (PolishSecurity.brestChoose; PL-BREST-1930).
+// Z — 1.87 (decision 6A of 13 XII 2026): they always come against a PPS in opposition; a weaker camp arrests fewer people.
 PolishSecurity.brestView(Q);
 !}
 
 = The arrests
 
-In one night the police have arrested the leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. Hundreds of party workers are in prison, the issues of "Robotnik" are seized and the party funds run low.
+[? if pl_c2_br_light = 0 : In one night the police have arrested the leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. Hundreds of party workers are in prison, the issues of "Robotnik" are seized and the party funds run low. ?]
+
+[? if pl_c2_br_light = 1 : In one night the police have arrested several leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. The camp is not strong enough for more: dozens of party workers are in prison, and some issues of "Robotnik" are seized. ?]
 
 - @protest
 - @strike

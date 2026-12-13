@@ -33,6 +33,7 @@ PolishUnions.disputeView(Q);
 - @mediate
 - @firm
 - @arbitrate
+- @peasant_settle
 - @easy_discard
 
 @start
@@ -96,6 +97,16 @@ Q.pl_union_result = PolishUnions.arbitrate(Q);
 !}
 go-to: result
 
+# Z — 1.87 (decision 1A of 13 XII 2026): a harvest dispute settled with the help of PSL Wyzwolenie, with the worker-peasant alliance.
+@peasant_settle
+title: Settle with the help of the peasant party
+subtitle: Cost: 0 resources. PSL Wyzwolenie helps us to come to terms with the estates: for two months wages rise by half of what a won strike would bring, without a strike. Our relations with PSL Wyzwolenie improve. Available thanks to the worker-peasant alliance.
+view-if: {! return PolishUnions.peasantSettleStatus(Q).available !}
+on-arrival: {!
+Q.pl_union_result = PolishUnions.peasantSettle(Q);
+!}
+go-to: result
+
 @setup
 new-page: true
 on-arrival: {!
@@ -125,9 +136,12 @@ PolishUnions.setupChoose(Q, 'goal', 'small');
 !}
 go-to: setup
 
+# Z — 1.87 (decision 1A of 13 XII 2026): the works councils once won stay, so the goal closes where every branch has them.
 @g_big
 title: [+ pl_su_g_big_mark +] Wages, working conditions and works councils
 subtitle: Harder (threshold 60). A win: wages in the branch rise for two months, and the crews elect works councils with a say in the affairs of the plant: the grievance falls more (−8), the trust grows more (+10), the employers press harder (+3). The government may offer only wages and working conditions, without the councils.
+choose-if: {! return PolishUnions.goalStatus(Q, 'big').available !}
+unavailable-subtitle: [+ pl_su_g_big_why +]
 on-arrival: {!
 PolishUnions.setupChoose(Q, 'goal', 'big');
 !}
@@ -135,7 +149,7 @@ go-to: setup
 
 @g_political
 title: [+ pl_su_g_political_mark +] The resignation of the cabinet
-subtitle: A demonstrative strike: no cabinet resigns under the pressure of a strike, and the talks turn back to wages and working conditions. Under the line of independent class politics the dissent of the Left of PPS falls (−3); without it the Centre protests (+8).
+subtitle: A demonstrative strike: no cabinet resigns under the pressure of a strike, and the talks turn back to wages and working conditions. The government is furious, and our relations with it worsen (−5). Under the line of independent class politics the dissent of the Left of PPS falls (−3); without it the Centre protests (+8).
 on-arrival: {!
 PolishUnions.setupChoose(Q, 'goal', 'political');
 !}

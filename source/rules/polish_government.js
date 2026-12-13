@@ -4960,6 +4960,10 @@
       programme: {land: 1, fiscal: 1}, profile: 'Land reform with equal access and protection of labour; seats shared in proportion to votes.'},
     labour: {name: 'PPS and NPR', members: ['pps', 'npr'], gates: [{actor: 'npr', min: LIST_GATE}], programme: {fiscal: 1, church: 0},
       profile: 'The eight-hour day, protection of the unemployed and religious freedom.'},
+    // Z — 1.87 (the user's note and decision 5B of 13 XII 2026): the democratic left, PPS with PSL Wyzwolenie and NPR, at every election.
+    dem_left: {name: 'The democratic left (PPS, PSL Wyzwolenie and NPR)', members: ['pps', 'psl_wyzwolenie', 'npr'],
+      gates: [{actor: 'psl_wyzwolenie', min: LIST_GATE}, {actor: 'npr', min: LIST_GATE}], programme: {land: 1, fiscal: 1, church: 0},
+      profile: 'Land reform with equal access, the eight-hour day and protection of labour; seats shared in proportion to votes.'},
     centrolew_early: {name: 'An early Centre-Left', members: ['pps', 'psl_wyzwolenie', 'psl_piast', 'npr'],
       gates: [{actor: 'psl_wyzwolenie', min: LIST_GATE}, {actor: 'psl_piast', min: LIST_GATE}, {actor: 'npr', min: LIST_GATE}], fulfilled_needed: 2,
       programme: {land: 0, fiscal: 0, institution: 1, church: 0}, lewica_dissent: 3,
@@ -4967,11 +4971,13 @@
     peasant: {name: 'Peasant bloc (PSL Wyzwolenie and PSL Piast)', members: ['psl_wyzwolenie', 'psl_piast'], without_pps: true, gates: [],
       programme: {land: 0}, profile: 'Agriculture and credit; two separate clubs after the election. PPS supports the rapprochement but is not on the list.'},
   });
-  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'centrolew_early']);
+  // Z — 1.87: the democratic left is offered, but it is no alternative in the partners' evaluation of the other lists (LIST_ALTERNATIVES).
+  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'dem_left', 'centrolew_early']);
   const LIST_ALTERNATIVES = Object.freeze(['left_peasant', 'labour', 'centrolew_early', 'peasant']);
   // The names of joint lists are stored in English in the records of S (decision 5A of the Polish version); the
   // displays translate them here.
   const LIST_NAMES_PL = Object.freeze({left_peasant: 'PPS i PSL Wyzwolenie', labour: 'PPS i NPR', centrolew_early: 'Wczesny Centrolew',
+    dem_left: 'Lewica demokratyczna (PPS, PSL Wyzwolenie i NPR)',
     peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)'});
   const LIST_NAME_BY_ENGLISH = Object.freeze(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])));
   const listNameText = name => L(name, LIST_NAME_BY_ENGLISH[name] || name);
@@ -4997,7 +5003,7 @@
       L('in ' + left + ' months', 'za ' + left + ' ' + rules.plural(left, 'miesiąc', 'miesiące', 'miesięcy'));
     const list = alliancesFor(S, next.id).filter(a => a.members.indexOf('pps') >= 0)[0];
     return L('The Sejm election is held on ' + date + ' (' + when + '). ', 'Wybory do Sejmu odbędą się ' + date + ' (' + when + '). ') +
-      (list ? L('PPS stands on the joint list ' + list.name + '.', 'PPS startuje ze wspólnej listy ' + listNameText(list.name) + '.') :
+      (list ? L('PPS stands on the joint list ' + list.name + '.', 'PPS startuje ze wspólnej listy ' + (list.name_pl || listNameText(list.name)) + '.') :
         L('PPS stands on its own list', 'PPS startuje z własnej listy') + (left >= 3 ? L('; two months before the vote it decides on a joint list.',
           '; dwa miesiące przed głosowaniem zdecyduje o wspólnej liście.') : '.'));
   }

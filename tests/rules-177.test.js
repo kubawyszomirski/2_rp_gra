@@ -186,7 +186,8 @@ test('1.77 (3A): „W obronie Republiki” — NPR i chadecja nie blokują poroz
   engine.goToScene('polish_chapter_two');
   for (let n = 0; n < 12 && engine.state.sceneId !== 'main'; n++) pick(engine, OPPOSITION);
   const Q = engine.state.qualities, S = Q.S;
-  playUntil(engine, OPPOSITION, q => PolishSecurity.centrolewAvailable(q) && engine.state.sceneId === 'main');
+  // Z — 1.87 (3B): the agreement comes on the screen as an event.
+  playUntil(engine, OPPOSITION, q => engine.state.sceneId === 'polish_event_centrolew');
   Object.assign(S.actors.relations, { npr: 10, pschd: 10, psl_wyzwolenie: 60, psl_piast: 60 });
   Q.month_actions = 0;
   assert.equal(PolishSecurity.centrolewStatus(Q, 'left').available, true);
@@ -194,14 +195,15 @@ test('1.77 (3A): „W obronie Republiki” — NPR i chadecja nie blokują poroz
   S.actors.relations.psl_piast = 40;
   assert.equal(PolishSecurity.centrolewStatus(Q, 'broad').reason, 'Relation with PSL Piast is below 55.');
   S.actors.relations.psl_piast = 60;
-  engine.goToScene('polish_party_centrolew');
-  assert.deepEqual(choicesOf(engine).filter(c => c.ok).map(c => c.id), ['polish_party_centrolew.left', 'polish_party_centrolew.broad', 'easy_discard']);
-  assert.match(find(engine, 'polish_party_centrolew.left').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie: a clear programme\./);
-  assert.match(find(engine, 'polish_party_centrolew.broad').subtitle, /^Cost: 0 resources\. Also with PSL Piast, NPR and the Christian Democrats: more votes/);
+  // Z — 1.87 (3B): the agreement is an event on the screen.
+  engine.goToScene('polish_event_centrolew');
+  assert.deepEqual(choicesOf(engine).filter(c => c.ok).map(c => c.id), ['polish_event_centrolew.left', 'polish_event_centrolew.broad', 'polish_event_centrolew.without_agreement']);
+  assert.match(find(engine, 'polish_event_centrolew.left').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie: a clear programme\./);
+  assert.match(find(engine, 'polish_event_centrolew.broad').subtitle, /^Cost: 0 resources\. Also with PSL Piast, NPR and the Christian Democrats: more votes/);
   PolishSecurity.centrolewChoose(Q, 'broad');
   assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd']);
   assert.match(Q.pl_c2_cl_result, /^PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats agree to defend the Republic and democracy together\.$/);
-  const map = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'party_affairs', 'polish_party_centrolew.scene.json'), 'utf8')).lines);
+  const map = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'polish_event_centrolew.scene.json'), 'utf8')).lines);
   assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie”: wyraźny program.')));
   assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Także z PSL „Piast”, NPR i chadecją: więcej głosów')));
 });

@@ -298,6 +298,40 @@
       'Związki trochę bardziej ufają PPS, a niezadowolenie przemysłowców trochę wzrasta.'));
   }
 
+  // Z — 1.87 (decision 1A of 13 XII 2026): with the worker-peasant alliance a harvest dispute can be settled with the help of PSL Wyzwolenie:
+  // half the rise of a won strike for two months, without a strike; the union trusts PPS a little more (+2), and the relations with PSL
+  // Wyzwolenie improve (+3). The game has no measure of the landowners (P).
+  const PEASANT_SETTLE = Object.freeze({wage_factor: 0.5, trust: 2, relation: 3});
+  function peasantSettleStatus(Q) {
+    const S = Q.S, rec = disputeRecord(S);
+    if (!rec || rec.kind !== 'harvest') return no(L('Only in a dispute of the agricultural labourers.', 'Tylko w sporze robotników rolnych.'));
+    if (!rules.profileActive(S, 'worker_peasant')) return no(L('Only with the worker-peasant alliance.', 'Tylko przy sojuszu robotniczo-włościańskim.'));
+    if (typeof S.actors.relations.psl_wyzwolenie !== 'number') return no('');
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return OK;
+  }
+  function peasantSettle(Q) {
+    const status = peasantSettleStatus(Q);
+    if (!status.available) throw new Error('peasantSettle: ' + status.reason);
+    const S = Q.S, t = Q.time, rec = disputeRecord(S), id = 'peasant_settlement:' + rec.id + ':t' + t;
+    rules.commitMainAction(Q, 'union.peasant_settlement', {strike_id: rec.id, resource_cost: {R: 0}});
+    rec.pps_answered = true;
+    const offer = offerOf(rec, ['wages'], t);
+    offer.status = 'accepted';
+    const settlement = signSettlement(Q, rec, offer, true);
+    settlement.wage_factor = PEASANT_SETTLE.wage_factor;
+    for (const b of rec.branches) S.unions[b].trust = clip(S.unions[b].trust + PEASANT_SETTLE.trust, 0, 100);
+    government.changeRelation(Q, 'psl_wyzwolenie', PEASANT_SETTLE.relation, id);
+    rec.agreed_end = true;
+    endRecord(S, rec, 'peasant_settlement', t, Q);
+    S.history.reasons.push({t: t, kind: 'peasant_settlement', strike_id: rec.id});
+    party.writeMirrors(Q);
+    return result(Q, L('PSL Wyzwolenie helps us to come to terms with the estates: for two months the wages of the agricultural labourers rise by half of what a won strike would bring, without a strike. ' +
+      'The union trusts PPS a little more, and our relations with PSL Wyzwolenie improve (+' + PEASANT_SETTLE.relation + ').',
+      'PSL „Wyzwolenie” pomaga nam dogadać się z majątkami: przez dwa miesiące płace robotników rolnych rosną o połowę tego, co dałby wygrany strajk, i to bez strajku. ' +
+      'Związek trochę bardziej ufa PPS, a nasze stosunki z PSL „Wyzwolenie” się poprawiają (+' + PEASANT_SETTLE.relation + ').'));
+  }
+
   function updateThreshold(rec) {
     const political = rec.demands.some(d => d.kind === 'cabinet_resignation') && !rec.political_refused;
     rec.level = political ? 'structural' : economicDemands(rec).length >= 2 ? 'broad' : 'limited';
@@ -1464,6 +1498,8 @@
       const branch = S.unions[row.branch];
       if (row.accept) branch.trust = clip(branch.trust + (councils ? COUNCILS_TRUST : 5), 0, 100);
       else refusing.push(row.branch);
+      // Z — 1.87 (decision 1A): the crews of a branch that won the works councils keep them; a later strike does not ask for them again.
+      if (row.accept && councils && !branch.councils_won) branch.councils_won = {t: t, strike_id: rec.id};
     }
     settlement.refusing = refusing.reduce((m, b) => Object.assign(m, {[b]: rec.participants[b] || 0}), {});
     settlement.partner_refusing = 0;
@@ -1684,16 +1720,20 @@
 
   // The harvest case: from the settlement of June or July, while the agricultural union reaches 40, once a year; a case left
   // without an answer lapses after August.
+  // Z — 1.87 (the user's note and decision 1A of 13 XII 2026): once a chapter, at the first harvest at which the union reaches 40, not every
+  // year. A record of an older save without its chapter counts by the month it opened (chapter II from May 1926).
+  const CHAPTER_TWO_FROM = rules.timeOf(1926, 5);
+  const harvestChapter = r => r.chapter || (r.case_opened_at >= CHAPTER_TWO_FROM ? 2 : 1);
   function watchHarvest(Q, t) {
     const S = Q.S, next = t + 1;
     for (const rec of records(S, ['negotiating', 'prepared']).filter(r => r.kind === 'harvest')) {
       if (!harvestMonth(next)) endRecord(S, rec, 'lapsed', t, Q);
     }
     if (!harvestMonth(next) || S.unions.farm_labour.reach + 1e-9 < HARVEST_REACH || branchRecord(S, 'farm_labour')) return null;
-    const year = rules.yearOf(next);
-    if (records(S).some(r => r.kind === 'harvest' && r.case_year === year)) return null;
+    const year = rules.yearOf(next), chapter = rules.chapterNumber(S);
+    if (records(S).some(r => r.kind === 'harvest' && (r.case_year === year || harvestChapter(r) === chapter))) return null;
     const rec = newRecord(Q, {kind: 'harvest', branches: ['farm_labour'], demands: [{kind: 'wages'}], level: 'limited', threshold: THRESHOLDS.limited,
-      status: 'negotiating', rejected: true, pps_answered: false, case_opened_at: t, case_year: year});
+      status: 'negotiating', rejected: true, pps_answered: false, case_opened_at: t, case_year: year, chapter: chapter});
     rec.history.push({t: t, kind: 'harvest_demand_presented'});
     S.history.reasons.push({t: t, kind: 'harvest_case', strike_id: rec.id});
     return rec;
@@ -1937,9 +1977,20 @@
   }
   const communistsShown = S => { const rec = disputeRecord(S); return !!rec && communistsActive(S, rec); };
 
+  // Z — 1.87 (decision 1A of 13 XII 2026): the works councils once won stay; a dispute whose every branch has them offers no goal with them.
+  function goalStatus(Q, goal) {
+    const S = Q.S, rec = disputeRecord(S);
+    if (!rec || !GOALS[goal]) return no('');
+    if (goal === 'big' && rec.branches.every(b => S.unions[b] && S.unions[b].councils_won)) {
+      return no(L('The crews already elected works councils after an earlier strike.', 'Załogi już wybrały rady zakładowe po jednym z wcześniejszych strajków.'));
+    }
+    return OK;
+  }
+
   function setupChoose(Q, group, value) {
     const st = setupState(Q.S);
     if (!st) throw new Error('setupChoose: no dispute waits');
+    if (group === 'goal' && GOALS[value] && !goalStatus(Q, value).available) throw new Error('setupChoose: goal ' + value + ': ' + goalStatus(Q, value).reason);
     if (group === 'goal' && GOALS[value]) st.goal = value;
     else if (group === 'communists') st.communists = !!value;
     else if (group === 'protection') st.protection = !!value;
@@ -2013,6 +2064,7 @@
       L('Coordination with the communists: some more pressure. If they keep the agreement, relations with them improve (+2); while the acceptance in PPS is low, the Centre protests a little (+2).',
         'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki akceptacja w PPS jest niska, Centrum trochę protestuje (+2).'));
     Q.pl_su_c_yes_why = setupToggleStatus(Q, 'communists').reason;
+    Q.pl_su_g_big_why = goalStatus(Q, 'big').reason;
     Q.pl_su_p_yes_why = setupToggleStatus(Q, 'protection').reason;
     Q.pl_su_title = L('A strike: ', 'Strajk: ') + (rec.kind === 'harvest' ? L('the agricultural labourers', 'robotnicy rolni') : branchList(rec.branches));
     // Z — 1.14 (the user's request of 8 XI 2026): the expected participation in words.
@@ -2025,6 +2077,17 @@
       L('; the chance of a government offer in a month: ', '; szansa na ofertę rządu w miesiącu: ') + chanceWord(chance) + '.' +
       (st.goal === 'political' ? ' ' + L('The cabinet will refuse to resign; the talks then turn to wages and working conditions.', 'Rząd odmówi dymisji; potem rokowania wrócą do płac i warunków pracy.') : '');
     Q.pl_su_launch_why = launchStatus(Q).reason;
+  }
+
+  // Z — 1.87 (the user's note of 13 XII 2026): a strike for the resignation of the cabinet angers the government: the relations with the party
+  // of the premier fall by 5, and when the camp of Piłsudski governs through BBWR, with Piłsudski too.
+  const POLITICAL_ANGER = 5;
+  function politicalAnger(Q, rec) {
+    const S = Q.S, proj = globalThis.PolishProjects, actor = proj && proj.governmentActor ? proj.governmentActor(S) : null;
+    if (!actor) return [];
+    const actors = [actor].concat(actor === 'bbwr' && typeof S.actors.relations.pilsudski === 'number' ? ['pilsudski'] : []);
+    for (const a of actors) government.changeRelation(Q, a, -POLITICAL_ANGER, 'strike.political:' + rec.id);
+    return actors;
   }
 
   function launchStrike(Q) {
@@ -2045,6 +2108,7 @@
     if (rec.solidarity) economy.changeBusinessPressure(S, SOLIDARITY.business, rec.id + ':solidarity', t, 'solidarity_strike');
     rec.general = false;
     updateThreshold(rec);
+    let angered = [];
     if (st.goal === 'political') {
       // 17.5: the Left −3 dissent under the class line; the Centre +8 without it.
       if (S.actors.pps.strategy.direction === 'class_independence') {
@@ -2052,6 +2116,7 @@
       } else {
         government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'strike.political:' + rec.id + ':centrum', kind: 'strike_goal', reverse: null});
       }
+      angered = politicalAnger(Q, rec);
     }
     rec.status = 'active';
     rec.started_at = t;
@@ -2074,7 +2139,9 @@
       'W każdym miesiącu strajku partia płaci ' + strikePayWords(S).acc + ' zasiłku strajkowego za każdą branżę') +
       (strikePayRest(S) ? L(', and ', ', a ') + strikePayRest(S) : '') + '. ';
     return result(Q, L('The strike begins (' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ') for ' + goalText + '. ',
-      'Strajk się zaczyna (' + branchList(rec.branches) + '): o ' + goalText + '. ') + pay +
+      'Strajk się zaczyna (' + branchList(rec.branches) + '): o ' + goalText + '. ') +
+      (angered.length ? L('The government is furious, and our relations with it worsen (−' + POLITICAL_ANGER + '). ',
+        'Rząd jest wściekły, a nasze stosunki z nim się pogarszają (−' + POLITICAL_ANGER + '). ') : '') + pay +
       (withCommunists ? parts[0] + ' ' : '') + (st.protection ? parts[parts.length - 1] : '') +
       (rec.solidarity ? ' ' + L(capitalFirst(SOLIDARITY_WORDS[rec.solidarity][0]) + ' strike in solidarity with them.',
         capitalFirst(SOLIDARITY_WORDS[rec.solidarity][1]) + ' strajkują solidarnie razem z nimi.') : ''));
@@ -2399,6 +2466,10 @@
     setupChoose: setupChoose,
     arbitrationStatus: arbitrationStatus,
     arbitrate: arbitrate,
+    peasantSettleStatus: peasantSettleStatus,
+    peasantSettle: peasantSettle,
+    goalStatus: goalStatus,
+    politicalAnger: politicalAnger,
     protectionCost: protectionCost,
     setupWhy: setupWhy,
     setupToggle: setupToggle,

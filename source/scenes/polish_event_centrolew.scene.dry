@@ -1,0 +1,85 @@
+title: In Defence of the Republic
+subtitle: An agreement of the opposition against the rule of Piłsudski.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.centrolewAvailable(Q) !}
+on-arrival: {!
+// Z — 1.87 (the user's note and decision 3B of 13 XII 2026): the first step of the Centrolew is an event on the screen from XI 1928, no longer
+// a card of the party deck (1.52–1.86: polish_party_centrolew), while PPS is in opposition or backs the cabinet from outside; a PPS that backs
+// it withdraws its support with the agreement (PolishSecurity.centrolewChoose; PL-CENTROLEW-1928-29). An option whose partner has a relation
+// below 55 is greyed with the reason (Z — 1.60, D2A); only the two PSL need it (Z — 1.77, 3A).
+PolishSecurity.centrolewView(Q);
+!}
+
+= In defence of the Republic
+
+[? if pl_c2_cl_support = 0 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre talk of defending the Republic together. PPS can propose an agreement of the left only, or a broad one with the centre. ?]
+
+[? if pl_c2_cl_support = 1 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre talk of defending the Republic together. PPS still backs the cabinet from outside: to join the agreement it must withdraw its support and go into opposition. ?]
+
+- @left
+- @broad
+- @withdraw_left
+- @withdraw_broad
+- @without_agreement
+
+@left
+title: Propose an agreement of the left
+subtitle: Cost: 0 resources. With PSL Wyzwolenie: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
+view-if: pl_c2_cl_support = 0
+choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
+unavailable-subtitle: [+ pl_c2_cl_left_why +]
+on-arrival: {!
+PolishSecurity.centrolewChoose(Q, 'left');
+!}
+go-to: result
+
+@broad
+title: Propose a broad agreement with the centre
+subtitle: Cost: 0 resources. Also with PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
+view-if: pl_c2_cl_support = 0
+choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
+unavailable-subtitle: [+ pl_c2_cl_broad_why +]
+on-arrival: {!
+PolishSecurity.centrolewChoose(Q, 'broad');
+!}
+go-to: result
+
+@withdraw_left
+title: Withdraw the support and propose an agreement of the left
+subtitle: Cost: 0 resources. PPS goes into opposition and agrees with PSL Wyzwolenie on a clear programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
+view-if: pl_c2_cl_support = 1
+choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
+unavailable-subtitle: [+ pl_c2_cl_left_why +]
+on-arrival: {!
+PolishSecurity.centrolewChoose(Q, 'left');
+!}
+go-to: result
+
+@withdraw_broad
+title: Withdraw the support and propose a broad agreement with the centre
+subtitle: Cost: 0 resources. PPS goes into opposition together with PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
+view-if: pl_c2_cl_support = 1
+choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
+unavailable-subtitle: [+ pl_c2_cl_broad_why +]
+on-arrival: {!
+PolishSecurity.centrolewChoose(Q, 'broad');
+!}
+go-to: result
+
+@without_agreement
+title: [? if pl_c2_cl_support = 0 : Stay in opposition without an agreement ?][? if pl_c2_cl_support = 1 : Go on backing the cabinet ?]
+subtitle: Cost: 0 resources. [? if pl_c2_cl_support = 0 : PPS keeps a free hand, and the Piłsudczycy in the party stay calm, but the opposition goes to the election divided. ?][? if pl_c2_cl_support = 1 : PPS keeps its place beside the cabinet and its relations with Piłsudski. ?]
+on-arrival: {!
+PolishSecurity.centrolewDecline(Q);
+!}
+go-to: result
+
+@result
+new-page: true
+
+= In defence of the Republic
+
+[+ pl_c2_cl_result +]
+
+- @root: Continue.

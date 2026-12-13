@@ -63,9 +63,10 @@ function enterS(prefer) {
 }
 const OPPOSITION = ['opposition', 'own', 'right', 'reject', 'condemn', 'counter', 'expel', 'hromada', 'refuse', 'daszynski_c2', 'fascism', 'tribunal', 'left',
   'defend', 'motion', 'democracy', 'centrolew_list', 'protest', 'blank', 'alone'];
-const OPPOSITION_CARDS = ['polish_party_centrolew', 'polish_party_sanacja_stance', 'polish_party_sanacja_orgs', 'polish_parl_sanacja_no_confidence'];
+// Z — 1.87 (3B): the agreement is an event, answered by OPPOSITION's 'left'.
+const OPPOSITION_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs', 'polish_parl_sanacja_no_confidence'];
 const SUPPORT = ['labour', 'support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'camp_joint', 'bbwr_list',
-  'alone', 'daszynski_c2', 'own', 'committee', 'with_pils', 'soften', 'yield', 'refuse', 'commission'];
+  'alone', 'daszynski_c2', 'own', 'committee', 'with_pils', 'soften', 'yield', 'refuse', 'commission', 'without_agreement'];
 const STANCE_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs'];
 const lastElection = Q => Q.sejm_results[Q.sejm_results.length - 1];
 
@@ -208,7 +209,7 @@ test('Rozwiązanie (G3A, G7A): four steps of the conflict hasten the dissolution
 test('Wotum nieufności (G3A): the card is the month’s action, only in opposition, at most twice; the successor is milder when the camp is weak', () => {
   const engine = enterS(OPPOSITION);
   const Q = engine.state.qualities, S = Q.S;
-  play(engine, OPPOSITION, STANCE_CARDS.concat(['polish_party_centrolew']), q => q.time >= T(1929, 11) && q.S.cabinet.pps_mode === 'opposition');
+  play(engine, OPPOSITION, STANCE_CARDS, q => q.time >= T(1929, 11) && q.S.cabinet.pps_mode === 'opposition');
   assert.equal(PolishSecurity.noConfidenceAvailable(Q), true);
   const tally = PolishSecurity.noConfidenceTally(S);
   assert.ok(tally.yes > tally.no, 'the opposition has a majority in the Sejm of 1928');

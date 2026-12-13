@@ -555,8 +555,9 @@ test('C2/C3 and Skład porozumienia: one evaluation of a list, a refusal keeps t
   // Z — 0.57: the joint list is an event in the list window, not a card; it offers no peasant bloc and costs no action.
   assert.equal(PolishGovernment.listEventDue(Q), true, 'the list window of October 1922');
   engine.goToScene('polish_list_agreement');
-  assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.centrolew_early',
-    'polish_list_agreement.alone']);
+  // Z — 1.87 (5B): the democratic left at every election.
+  assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.dem_left',
+    'polish_list_agreement.centrolew_early', 'polish_list_agreement.alone']);
   assert.equal(choice(engine, 'polish_list_agreement.centrolew_early').canChoose, false);
   choose(engine, 'polish_list_agreement.labour');
   assert.equal(engine.state.sceneId, 'polish_list_agreement.result');
@@ -601,8 +602,8 @@ test('Wspólna lista jako wydarzenie (Z — 0.57, 0.58): asked two months before
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   const G = PolishGovernment;
-  assert.deepEqual(G.LIST_ORDER, ['left_peasant', 'labour', 'centrolew_early'], 'no peasant bloc without PPS');
-  assert.deepEqual(G.LIST_ORDER.map(id => G.LIST_OPTIONS[id].gates.map(g => g.min)), [[75], [75], [75, 75, 75]]);
+  assert.deepEqual(G.LIST_ORDER, ['left_peasant', 'labour', 'dem_left', 'centrolew_early'], 'no peasant bloc without PPS');
+  assert.deepEqual(G.LIST_ORDER.map(id => G.LIST_OPTIONS[id].gates.map(g => g.min)), [[75], [75], [75, 75], [75, 75, 75]]);
   assert.equal(G.listEventDue(Q), false, 'not in January 1922');
   assert.match(G.electionReminder(Object.assign(Object.create(Q), { time: 8 })), /two months before the vote it decides on a joint list/);
   Q.year = 1922; Q.month = 9; Q.time = 9;
@@ -613,8 +614,9 @@ test('Wspólna lista jako wydarzenie (Z — 0.57, 0.58): asked two months before
   assert.equal(Q.S.events.active.instance_key, 'polish_list_agreement:' + Q.S.parliament.next_election.id + ':9', 'one instance per election and month');
   engine.goToScene('polish_list_agreement');
   assert.match(content(engine).replace(/","/g, ''), /The Sejm election is held on 5 November 1922/);
-  assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.centrolew_early',
-    'polish_list_agreement.alone']);
+  // Z — 1.87 (5B): the democratic left at every election.
+  assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.dem_left',
+    'polish_list_agreement.centrolew_early', 'polish_list_agreement.alone']);
   assert.equal(choice(engine, 'polish_list_agreement.labour').canChoose, false, 'NPR needs 75');
   assert.match(JSON.stringify(choice(engine, 'polish_list_agreement.labour').subtitle), /Relation with NPR is below 75/);
   // PSL Wyzwolenie refuses: PPS broke six promises to it before (the breach penalty of 8.3).

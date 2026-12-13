@@ -1226,6 +1226,8 @@
   function setPpsMode(Q, mode, options) {
     const cabinet = Q.S.cabinet;
     if (!cabinet) return;
+    // Z — 1.87 (decision 3B): a change of stance lets the agreement in defence of the Republic come again after PPS declined it.
+    if (cabinet.pps_mode !== mode && Q.S.chapter_two && Q.S.chapter_two.centrolew_declined) delete Q.S.chapter_two.centrolew_declined;
     cabinet.pps_mode = mode;
     cabinet.supporter_ids = mode === 'external_support' ? ['pps'] : cabinet.supporter_ids.filter(id => id !== 'pps');
     cabinet.partner_ids = mode === 'member' ? ['pps'] : cabinet.partner_ids.filter(id => id !== 'pps');
@@ -1918,6 +1920,15 @@
       if (needs && !S.chapter_two.subordinated) return no(L('PPS is strong enough to stand as a partner, not on the list of ' + campName(S) + '.', 'PPS jest dość silna, by iść jako partner, a nie z listy ' + campName(S) + '.'));
       return OK;
     }
+    // Z — 1.87 (decision 5B of 13 XII 2026): the democratic left of the agreement, without its centre — only while PSL Piast or the
+    // Christian Democrats are still in it, so it is a real choice.
+    if (id === 'centrolew_left') {
+      if (!dissolved(S) || !S.chapter_two.centrolew) return no('');
+      if (mode !== 'opposition') return no(L('Only for a PPS in opposition.', 'Tylko dla PPS w opozycji.'));
+      const partners = centrolewListPartners(Q, w.election_id);
+      if (!partners.some(p => AGREEMENT_CENTRE.indexOf(p) >= 0) || !partners.some(p => AGREEMENT_LEFT.indexOf(p) >= 0)) return no('');
+      return OK;
+    }
     // Z — 1.53 (G4A): the list of the Centrolew at the election after the dissolution, for a PPS in opposition with the agreement.
     if (id === 'centrolew_list') {
       if (!dissolved(S) || !S.chapter_two.centrolew) return no('');
@@ -1944,10 +1955,11 @@
   function campListChoose(Q, id) {
     const status = campListStatus(Q, id);
     if (!status.available) throw new Error('campListChoose: ' + id + ': ' + status.reason);
-    const S = Q.S, w = campListWindow(Q), list = id === 'centrolew_list' ? centrolewList(Q, w.election_id) : CAMP_LISTS[id];
+    const S = Q.S, w = campListWindow(Q), list = id === 'centrolew_list' ? centrolewList(Q, w.election_id) :
+      id === 'centrolew_left' ? centrolewLeftList(Q, w.election_id) : CAMP_LISTS[id];
     react(Q, list.effects, 'chapter_two:list:' + id);
     if (id === 'bbwr_list') renounceLeftPolicy(Q);
-    S.parliament.alliances.push({id: id + '_' + w.election_id, election_id: w.election_id, name: list.name, members: list.members.slice(),
+    S.parliament.alliances.push({id: id + '_' + w.election_id, election_id: w.election_id, name: list.name, name_pl: list.name_pl || list.name, members: list.members.slice(),
       accepted_by: list.members.filter(m => m !== 'pps'), nomination_terms: 'proportional_to_votes', valid_until: w.vote_time, withdrawal_rules: 'closed_when_lists_close',
       status: 'accepted', option_id: id, signed_at: Q.time, profile: '', programme: {}});
     S.history.negotiations.push({id: 'neg-' + (S.history.negotiations.length + 1) + '-t' + Q.time, kind: 'electoral_list', option_id: id,
@@ -1955,6 +1967,12 @@
     Q.pl_list_camp_result = id === 'znr_joint' ?
       L('PPS stands on a joint list with the Union for the Repair of the Republic; the seats are shared in proportion to the votes, and each keeps its own club.',
         'PPS idzie do wyborów na wspólnej liście ze Związkiem Naprawy Rzeczypospolitej; mandaty dzielą się według głosów, a każdy zachowuje własny klub.') :
+      id === 'centrolew_left' ?
+      L('PPS stands on the joint list of the democratic left with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
+        '. ' + andList(list.left_out.map(m => government.ACTOR_PROFILES[m].name), ' and ') + ' take it badly, and our relations with them worsen.',
+        'PPS idzie do wyborów na wspólnej liście lewicy demokratycznej razem z ' + andList(list.members.filter(m => m !== 'pps').map(m => PARTY_WITH[m] || m), ' i ') +
+        '. ' + capitalFirst(andList(list.left_out.map(m => PARTY_NOM[m] || m), ' i ')) + (list.left_out.length > 1 ? ' przyjmują' : ' przyjmuje') +
+        ' to źle, a nasze stosunki z ' + (list.left_out.length > 1 ? 'nimi' : list.left_out[0] === 'pschd' ? 'nią' : 'nim') + ' się pogarszają.') :
       id === 'centrolew_list' ?
       // Z — 1.60 (audit of chapter II): „i” before the last partner.
       L('PPS stands on the joint list of the Centrolew with ' + andList(list.members.filter(m => m !== 'pps').map(m => government.ACTOR_PROFILES[m].name), ' and ') +
@@ -2256,16 +2274,23 @@
     left: {partners: ['psl_wyzwolenie'], required: ['psl_wyzwolenie'], factions: {lewica: -2, pilsudczycy: 5}},
     broad: {partners: ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd'], required: ['psl_wyzwolenie', 'psl_piast'], factions: {lewica: 2, centrum: -2, pilsudczycy: 5}},
   });
+  // Z — 1.87 (the user's note and decision 3B of 13 XII 2026): the agreement is an event on the screen, not a card of the party deck, and it
+  // comes also while PPS backs the cabinet from outside, with the options of withdrawing the support and proposing the agreement. It does not
+  // use the decision of the month. It comes only when a partner is ready (a relation of 55), so that it is never a card with one option.
+  // Declined, it comes back only after PPS has changed its stance towards the cabinet (setPpsMode).
+  const CENTROLEW_MODES = Object.freeze(['opposition', 'external_support']);
+  const centrolewLow = (S, kind) => CENTROLEW[kind].required.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+  const centrolewReady = S => Object.keys(CENTROLEW).some(kind => !centrolewLow(S, kind).length);
   function centrolewAvailable(Q) {
-    const S = Q.S;
-    return stage2(Q) && ppsMode(S) === 'opposition' && Q.time >= rules.timeOf(1928, 11) && !S.chapter_two.centrolew &&
-      rules.cooldownRemaining(Q, CENTROLEW_KEY) === 0;
+    const S = Q.S, mode = ppsMode(S), declined = S.chapter_two && S.chapter_two.centrolew_declined;
+    if (!stage2(Q) || CENTROLEW_MODES.indexOf(mode) < 0 || Q.time < rules.timeOf(1928, 11) || S.chapter_two.centrolew ||
+      rules.cooldownRemaining(Q, CENTROLEW_KEY) > 0) return false;
+    return centrolewReady(S) && !(declined && declined.mode === mode);
   }
   // Z — 1.60 (decision D2A of 5 XII 2026): an option whose partner has a relation below 55 is greyed with the reason, as on the list card.
   function centrolewStatus(Q, kind) {
     if (!centrolewAvailable(Q) || !CENTROLEW[kind]) return no('');
-    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
-    const S = Q.S, low = CENTROLEW[kind].required.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
+    const S = Q.S, low = centrolewLow(S, kind);
     if (!low.length) return OK;
     const en = low.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p), pl = low.map(p => PARTY_WITH[p] || p);
     const and = (items, word) => (items.length > 1 ? items.slice(0, -1).join(', ') + word + items[items.length - 1] : items[0]);
@@ -2274,14 +2299,30 @@
   }
   function centrolewView(Q) {
     for (const kind of Object.keys(CENTROLEW)) Q['pl_c2_cl_' + kind + '_why'] = centrolewStatus(Q, kind).reason || '';
+    Q.pl_c2_cl_support = ppsMode(Q.S) === 'external_support' ? 1 : 0;
+  }
+  // Declining: PPS stays where it is; the event comes back after a change of stance.
+  function centrolewDecline(Q) {
+    if (!centrolewAvailable(Q)) throw new Error('centrolewDecline: not due');
+    const S = Q.S, mode = ppsMode(S);
+    S.chapter_two.centrolew_declined = {mode: mode, t: Q.time};
+    if (S.politics.due) S.politics.due.polish_event_centrolew = 'declined:t' + Q.time;
+    S.history.actions.push({t: Q.time, action_id: 'event.centrolew.decline', cost_t: 0});
+    Q.pl_c2_cl_result = mode === 'external_support' ?
+      L('PPS goes on backing the cabinet from outside and joins no agreement against it.', 'PPS nadal popiera rząd z zewnątrz i nie wchodzi w porozumienie przeciw niemu.') :
+      L('PPS stays in opposition on its own, without an agreement with the other parties.', 'PPS zostaje w opozycji sama, bez porozumienia z innymi stronnictwami.');
+    return null;
   }
   function centrolewChoose(Q, kind) {
     if (!centrolewAvailable(Q) || !CENTROLEW[kind]) throw new Error('centrolewChoose: ' + kind);
-    rules.commitMainAction(Q, 'party.centrolew', {option: kind}); // Z — 1.54 (10A)
+    // Z — 1.87 (decision 3B): an event, not the decision of the month (Z — 1.54–1.86: the card used it).
+    Q.S.history.actions.push({t: Q.time, action_id: 'event.centrolew.' + kind, cost_t: 0});
     const S = Q.S, spec = CENTROLEW[kind], cause = 'chapter_two:centrolew:' + kind + ':t' + Q.time;
+    const withdrawn = ppsMode(S) === 'external_support';
     const refusing = spec.required.filter(p => (S.actors.relations[p] || 0) < CENTROLEW_RELATION);
     if (refusing.length) {
       S.cooldowns[CENTROLEW_KEY] = Q.time + CENTROLEW_RETRY;
+      if (S.politics.due) S.politics.due.polish_event_centrolew = 'refused:t' + Q.time;
       const names = refusing.map(p => government.ACTOR_PROFILES[p] ? government.ACTOR_PROFILES[p].name : p);
       Q.pl_c2_cl_result = L('The talks fail: ' + names.join(', ') + ' do not trust PPS enough yet. We can try again in three months.',
         'Rozmowy się nie udają: ' + names.join(', ') + ' jeszcze nie ufają PPS dość. Możemy spróbować za trzy miesiące.');
@@ -2290,12 +2331,19 @@
     const relations = {};
     for (const p of spec.partners) relations[p] = 5;
     relations.bbwr = -4;
+    // Z — 1.87 (decision 3B): a PPS that backs the cabinet withdraws its support first, as on the card of its stance towards the camp.
+    if (withdrawn) {
+      setPpsMode(Q, 'opposition');
+      react(Q, STANCE_EFFECTS.opposition, cause + ':withdraw');
+      stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: 'opposition', effect: 'opposition', t: Q.time, via: 'centrolew'}]);
+      government.writeGovernmentMirrors(Q);
+    }
     react(Q, {relation: -4, relations: relations, factions: spec.factions}, cause);
     S.chapter_two.centrolew = {kind: kind, partners: spec.partners.slice(), t: Q.time};
-    Q.pl_c2_cl_result = kind === 'left' ?
+    Q.pl_c2_cl_result = (withdrawn ? L('PPS withdraws its support from the cabinet and goes into opposition. ', 'PPS wycofuje poparcie dla rządu i przechodzi do opozycji. ') : '') + (kind === 'left' ?
       L('PPS and PSL Wyzwolenie form a commission for the defence of the Republic and democracy.', 'PPS i PSL „Wyzwolenie” tworzą komisję porozumiewawczą w obronie Republiki i demokracji.') :
       L('PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats agree to defend the Republic and democracy together.',
-        'PPS, PSL „Wyzwolenie”, PSL „Piast”, NPR i chadecja porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.');
+        'PPS, PSL „Wyzwolenie”, PSL „Piast”, NPR i chadecja porozumiewają się w sprawie wspólnej obrony Republiki i demokracji.'));
     party.writeMirrors(Q);
     return S.chapter_two.centrolew;
   }
@@ -2575,6 +2623,38 @@
     const taken = (S.parliament.alliances || []).filter(a => a.election_id === electionId && a.status === 'accepted');
     return (c.list_partners || c.partners).filter(p => !taken.some(a => a.members.indexOf(p) >= 0) && S.actors.relations[p] !== undefined);
   }
+  // Z — 1.87 (decision 5B of 13 XII 2026): the list of the democratic left within the agreement — PPS with its left partners; the centre
+  // partners left out take it badly (−5 each, P).
+  const AGREEMENT_LEFT = Object.freeze(['psl_wyzwolenie', 'npr']), AGREEMENT_CENTRE = Object.freeze(['psl_piast', 'pschd']);
+  const LEFT_OUT_RELATION = -5;
+  const PARTY_NOM = Object.freeze({pps: 'PPS', psl_wyzwolenie: 'PSL „Wyzwolenie”', npr: 'NPR', psl_piast: 'PSL „Piast”', pschd: 'chadecja'});
+  const capitalFirst = text => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
+  function centrolewLeftList(Q, electionId) {
+    const all = centrolewListPartners(Q, electionId), partners = all.filter(p => AGREEMENT_LEFT.indexOf(p) >= 0);
+    const leftOut = all.filter(p => AGREEMENT_CENTRE.indexOf(p) >= 0), relations = {bbwr: -3};
+    for (const p of partners) relations[p] = 3;
+    for (const p of leftOut) relations[p] = LEFT_OUT_RELATION;
+    return {members: ['pps'].concat(partners), left_out: leftOut, name: 'The democratic left', name_pl: 'lewicy demokratycznej',
+      effects: {relation: -2, relations: relations, factions: {pilsudczycy: 2}}};
+  }
+  // The list card after the dissolution with the agreement: the lists of chapter I give way to those of the agreement, named by their parties.
+  const agreementListsShown = Q => sanacjaRule(Q) && !!Q.S.chapter_two && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew;
+  function agreementListView(Q) {
+    const S = Q.S, c = S.chapter_two && S.chapter_two.centrolew, w = campListWindow(Q);
+    Q.pl_list_agreement_lists = agreementListsShown(Q) ? 1 : 0;
+    if (!c || !w.election_id) return;
+    const names = ids => andList(ids.map(p => L(government.ACTOR_PROFILES[p].name, PARTY_NOM[p] || p)), L(' and ', ' i '));
+    Q.pl_list_centrolew_members = names(['pps'].concat(centrolewListPartners(Q, w.election_id)));
+    const gone = (c.partners || []).filter(p => (c.list_partners || c.partners).indexOf(p) < 0);
+    Q.pl_list_centrolew_gone = gone.length ? ' ' + L(names(gone) + ' left the agreement after the congress.',
+      capitalFirst(names(gone)) + (gone.length > 1 ? ' odeszły' : gone[0] === 'pschd' ? ' odeszła' : ' odeszło') + ' z porozumienia po kongresie.') : '';
+    const left = centrolewLeftList(Q, w.election_id);
+    Q.pl_list_centrolew_left_members = names(left.members);
+    const many = left.left_out.length > 1;
+    Q.pl_list_centrolew_left_cut = left.left_out.length ? L(names(left.left_out) + ' will take it badly, and our relations with ' + (many ? 'them' : 'it') + ' worsen.',
+      names(left.left_out) + (many ? ' przyjmą' : ' przyjmie') + ' to źle, a nasze stosunki z ' + (many ? 'nimi' : left.left_out[0] === 'pschd' ? 'nią' : 'nim') + ' się pogorszą.') : '';
+    Q.pl_list_centrolew_left_reason = campListStatus(Q, 'centrolew_left').reason;
+  }
   function centrolewList(Q, electionId) {
     const partners = centrolewListPartners(Q, electionId), relations = {bbwr: -3};
     for (const p of partners) relations[p] = 3;
@@ -2633,7 +2713,11 @@
   // ---- The arrests (G5A; PL-BREST-1930): after the dissolution, only against a PPS in opposition and only when the camp is strong — more
   // likely after the call to remove the dictatorship and after a fight in the streets. They hit the press, the money and the members of the
   // party and its Milicja; PPS stays legal. Historically on the night of 9/10 IX 1930 (Barlicki, Dubois, Lieberman, Pragier, Ciołkosz, Mastek).
-  const ARRESTS_STRENGTH = 55;
+  // Z — 1.87 (the user's note and decision 6A of 13 XII 2026): the arrests always come against a PPS in opposition after the dissolution, as
+  // in IX 1930; the strength of the camp decides only how heavy they are. A camp below 55, unless roused by the call to remove the dictatorship
+  // or a fight in the streets, arrests fewer people: half the losses of the press, the money, the members and the Milicja (P). Z — 1.53–1.86:
+  // they came only from a strength of 55 and then by a roll.
+  const ARRESTS_STRENGTH = 55, ARRESTS_LIGHT = 0.5;
   function arrestsRoll(Q, now) {
     const S = Q.S, ev = stageEvents(S), next = S.parliament.next_election;
     if (!dissolved(S) || ev.arrests || ppsMode(S) !== 'opposition' || !next || now >= next.time) return null;
@@ -2641,25 +2725,21 @@
     // September), so that its resolution weighs on them.
     if (S.chapter_two.centrolew && !ev.congress && now <= next.time - 2) return null;
     const strength = sanacjaStrength(Q);
-    if (strength < ARRESTS_STRENGTH) return (ev.arrests = {t: now, happened: false, chance: 0});
     const radical = ev.congress && ev.congress.choice === 'dictatorship', street = ev.sabres && ev.sabres.choice === 'street';
-    const chance = round(clip(0.4 + (strength - 60) / 40 + (radical ? 0.25 : 0) + (street ? 0.15 : 0), 0.05, 0.95), 4);
-    const happened = rules.roll(S, 'chapter_two:arrests') < chance;
-    ev.arrests = {t: now, happened: happened, chance: chance};
-    if (happened) {
-      party.addPressRestriction(Q, {id: 'brest:t' + now, event_id: 'chapter_two:arrests', reach_penalty: 10, expires_at: now + 3});
-      S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25)), 2);
-      S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * 0.95, 4);
-      if (S.militia) S.militia.strength = Math.round(S.militia.strength * 0.85);
-      S.chapter_two.precedents = S.chapter_two.precedents || [];
-      if (!S.chapter_two.precedents.some(p => p.id === 'arrests')) {
-        politics.addLogEntry(S, 'precedent', 'sanacja:arrests', now);
-        S.politics.democracy = clip(S.politics.democracy - 3, 0, 100);
-        S.chapter_two.precedents.push({id: 'arrests', t: now, democracy: -3});
-      }
-      S.politics.due.polish_event_brest = 'arrests';
-      S.history.reasons.push({t: now, kind: 'sanacja_arrests'});
+    const heavy = !!(strength >= ARRESTS_STRENGTH || radical || street), share = heavy ? 1 : ARRESTS_LIGHT;
+    ev.arrests = {t: now, happened: true, chance: 1, heavy: heavy};
+    party.addPressRestriction(Q, {id: 'brest:t' + now, event_id: 'chapter_two:arrests', reach_penalty: Math.round(10 * share), expires_at: now + 3});
+    S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25) * share), 2);
+    S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * (1 - 0.05 * share), 4);
+    if (S.militia) S.militia.strength = Math.round(S.militia.strength * (1 - 0.15 * share));
+    S.chapter_two.precedents = S.chapter_two.precedents || [];
+    if (!S.chapter_two.precedents.some(p => p.id === 'arrests')) {
+      politics.addLogEntry(S, 'precedent', 'sanacja:arrests', now);
+      S.politics.democracy = clip(S.politics.democracy - 3, 0, 100);
+      S.chapter_two.precedents.push({id: 'arrests', t: now, democracy: -3});
     }
+    S.politics.due.polish_event_brest = 'arrests';
+    S.history.reasons.push({t: now, kind: 'sanacja_arrests', heavy: heavy});
     return ev.arrests;
   }
 
@@ -2702,6 +2782,8 @@
     return OK;
   }
   function brestView(Q) {
+    const arrests = stageEvents(Q.S).arrests;
+    Q.pl_c2_br_light = arrests && arrests.heavy === false ? 1 : 0;
     const S = Q.S;
     Q.pl_c2_br_armed_why = brestStatus(Q, 'armed').reason;
   }
@@ -5459,6 +5541,7 @@
     centrolewChoose: centrolewChoose,
     centrolewStatus: centrolewStatus,
     centrolewView: centrolewView,
+    centrolewDecline: centrolewDecline,
     stage3: stage3,
     sejmConflict: sejmConflict,
     sabresDue: sabresDue,
@@ -5478,6 +5561,8 @@
     congressView: congressView,
     congressChoose: congressChoose,
     centrolewListPartners: centrolewListPartners,
+    agreementListsShown: agreementListsShown,
+    agreementListView: agreementListView,
     dissolutionDue: dissolutionDue,
     dissolveSejm: dissolveSejm,
     bbwrWave: bbwrWave,

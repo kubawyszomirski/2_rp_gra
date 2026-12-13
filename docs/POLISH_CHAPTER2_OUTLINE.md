@@ -211,6 +211,7 @@ Karty nie muszą ściśle trzymać się historii ani dat, byle przebieg mniej wi
 - **Sprawa nadużyć rządu:** obecna komisja śledcza, z parlamentaryzmem, plus nowy krok — Trybunał Stanu. Zeznanie Piłsudskiego uderza w autorytet Sejmu. Historycznie sprawa Czechowicza, 1929 **[F]**.
 - **Rząd twardej ręki** (pułkownicy): gdy siła Sanacji rośnie. Przy militaryzmie i dobrej relacji z Piłsudskim pojawia się oferta resortu.
 - **Centrolew, krok 1.**
+  - **Z — 1.87 (uwaga użytkownika i decyzja 3B z 13 XII 2026):** to już nie karta talii partii, tylko wydarzenie na ekranie od XI 1928, gdy PPS jest w opozycji albo popiera rząd z zewnątrz i jeden z dwóch PSL ma stosunki co najmniej 55. Nie zużywa decyzji miesiąca. PPS popierająca rząd wycofuje poparcie i przechodzi do opozycji razem z porozumieniem. Odrzucone wraca dopiero po zmianie stanowiska PPS wobec rządu.
   - **Z — 1.77 (uwaga użytkownika i decyzja 3A z 11 XII 2026):** NPR nie decyduje już o porozumieniu. Porozumienie lewicy to PPS i PSL „Wyzwolenie”, jak komisja z 14 XI 1928; szerokie dodaje PSL „Piast”, a NPR i chadecja przystępują do niego bez warunku, jak do Centrolewu z 14 IX 1929. Stosunków co najmniej 55 potrzeba tylko z oboma PSL.
 - **Rozłam piłsudczyków** — z mechaniki, nie z kalendarza.
 
@@ -230,6 +231,8 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
   - Opór zbrojny (K6 A) jest rzadki i wymaga silnej AS i partnerów.
   - Porażka oznacza rozbitą AS, uwięzionych przywódców, zawieszoną prasę i spadek członkostwa, ale PPS zostaje legalna.
   - Aresztowania uderzają w organizacje, prasę, środki partii i frakcje (doradców nie ma).
+  - **Z — 1.87 (uwaga użytkownika i decyzja 6A z 13 XII 2026):** aresztowania przychodzą zawsze, gdy po rozwiązaniu Sejmu PPS jest w opozycji; siła obozu decyduje tylko o tym, jak są ciężkie. Obóz o sile poniżej 55, bez wezwania do obalenia dyktatury i walki na ulicach, aresztuje kilku przywódców i kilkudziesięciu działaczy, z połową strat (historia alternatywna).
+  - **Z — 1.87 (decyzja 5B):** karta listy po rozwiązaniu z porozumieniem pokazuje tylko listy porozumienia: Centrolewu, nazwaną jego partiami, i — gdy w porozumieniu są jeszcze PSL „Piast” albo chadecja — samej lewicy porozumienia, za cenę stosunków z nimi.
   - Historycznie IX 1930 **[F]**.
 - **Wybory kończące rozdział** — z represjami i nadużyciami, na które PPS odpowiada:
   - PPS z wpływem na rząd i silna może je odsunąć;

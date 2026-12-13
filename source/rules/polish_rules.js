@@ -158,6 +158,9 @@
     polish_event_sanacja_demand: Object.freeze({definition_id: 'sanacja.demand', category: 5, keyed_by: 'politics'}),
     polish_event_brest: Object.freeze({definition_id: 'sanacja.arrests', category: 4, keyed_by: 'politics'}),
     polish_event_centrolew_congress: Object.freeze({definition_id: 'chapter_two.centrolew_congress', category: 4}),
+    // Z — 1.87 (decision 3B of 13 XII 2026): the agreement in defence of the Republic is an event before the lists of the same month; a declined
+    // one may come again (PolishSecurity.centrolewDecline gives it a new key).
+    polish_event_centrolew: Object.freeze({definition_id: 'chapter_two.centrolew', category: 4, keyed_by: 'politics'}),
     polish_event_robotnik: Object.freeze({definition_id: 'sanacja.robotnik_confiscations', category: 6}),
     polish_event_pacification: Object.freeze({definition_id: 'chapter_two.pacification', category: 6}),
     // Z — 1.54: the events of the first stage of the path L.

@@ -56,7 +56,7 @@ function enterS(prefer) {
   assert.equal(engine.state.sceneId, 'main');
   return engine;
 }
-const PRO = ['support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour', 'alone', 'daszynski_c2'];
+const PRO = ['support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour', 'alone', 'daszynski_c2', 'without_agreement'];
 
 test('BBWR 1.51 (D1B, D2A): founded when the lists open, a party of its own with a valid electorate; chapter I has no BBWR', () => {
   const run = (() => { const log = console.log; console.log = () => {}; try { return H.runCampaign('N_C', 1922); } finally { console.log = log; } })();
