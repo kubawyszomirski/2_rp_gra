@@ -379,8 +379,10 @@ try {
         // Z — 1.41: the characteristics that started or stopped working. Z — 1.74 (the user's note of 10 XII 2026): no longer on the month
         // page; the characteristics stay on the Party tab.
         Q.pl_profile_notices = '';
-        // Z — 1.36 (decision D2A): the achievements earned in this month.
-        Q.pl_achievement_notices = typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsMonth ? PolishTopbar.achievementsMonth(Q) : '';
+        // Z — 1.36 (decision D2A): the achievements earned in this month. Z — 1.85 (decision 3B of 13 XII 2026): no longer on the month
+        // page; they are still earned here and stay in the Library and in the balance of the chapter.
+        if (typeof PolishTopbar !== 'undefined' && PolishTopbar.checkAchievements) PolishTopbar.checkAchievements(Q);
+        Q.pl_achievement_notices = '';
     }
 } catch (error) {
     displayFailed('the economy', error);

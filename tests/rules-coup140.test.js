@@ -74,6 +74,8 @@ test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its 
   dendry.choose(engine, 'polish_chapter_two');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_president');
   dendry.choose(engine, 'polish_chapter_two_president.own');
+  // Z — 1.85: our own candidate drops out, and PPS decides in the last vote.
+  dendry.choose(engine, 'polish_chapter_two_president.first_last_pilsudski');
   dendry.choose(engine, 'polish_chapter_two_president.second');
   dendry.choose(engine, 'polish_chapter_two_president.sanacja');
   dendry.choose(engine, 'polish_chapter_two');

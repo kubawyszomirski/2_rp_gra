@@ -850,16 +850,31 @@
 
   // The count of one presidential election from the recorded Assembly, once per run. Z — 1.67: pick is the vote of PPS in the last vote (a
   // finalist's ID, or '' for blank ballots); without it PPS follows its list to the end, as before.
+  // Z — 1.85 (the user's note of 13 XII 2026): nominate is true for our own candidate, or the ID of the candidate PPS backs from the start,
+  // who then heads the list of PPS (the other candidates follow in their old order).
   function presidentialProfile(Q, kind, nominate) {
     const S = Q.S;
-    return officeProfile(kind, nominate ? 'nominate' : 'none', {quorum: assemblyQuorum(S), speaker: S.parliament.speaker});
+    const profile = officeProfile(kind, nominate === true ? 'nominate' : 'none', {quorum: assemblyQuorum(S), speaker: S.parliament.speaker});
+    if (typeof nominate === 'string' && nominate && profile.preferences && profile.preferences.pps) {
+      profile.preferences.pps = [nominate].concat(profile.preferences.pps.filter(id => id !== nominate));
+    }
+    return profile;
   }
   function resolvePresidentialElection(Q, runId, kind, nominate, pick) {
     const S = Q.S;
     const options = pick === undefined || pick === null ? undefined : {final_pick: {club: 'pps', pick: pick}};
     const run = resolveOfficeElection(S, runId, presidentialProfile(Q, kind, nominate), electorate(S, 'national_assembly'), options);
-    run.pps_nomination = nominate ? 'ignacy_daszynski' : '';
+    run.pps_nomination = nominate === true ? 'ignacy_daszynski' : '';
+    if (typeof nominate === 'string' && nominate) run.pps_backed = nominate;
     return run;
+  }
+  // Z — 1.85: backing a candidate from the start improves the relations with his party (+2), once per election, as a vote for him in the
+  // last vote did before.
+  function backCandidate(Q, runId, party) {
+    const S = Q.S;
+    if (S.history.reasons.some(r => r.kind === 'presidential_back' && r.run_id === runId)) return;
+    S.history.reasons.push({t: Q.time, kind: 'presidential_back', run_id: runId, party: party});
+    if (party && party !== 'pps' && relationExists(S, party)) globalThis.PolishGovernment.changeRelation(Q, party, LAST_VOTE_RELATION, 'back:' + runId);
   }
 
   // ---- The last vote of a presidential election (Z — 1.67, decision 3 of 5 XII 2026) -----------------------------------------
@@ -902,6 +917,10 @@
     if (!(voters.pps > 0)) return null;
     const run = resolveOfficeElection(S, runId, profile, voters, {stop_at_final: true});
     if (run.status !== 'final_pending') return null;
+    // Z — 1.85 (the user's note of 13 XII 2026): when the candidate PPS put forward or backed from the start is one of the last two, PPS
+    // votes for him without the page of the last vote.
+    const ours = profile.preferences && profile.preferences.pps ? profile.preferences.pps[0] : null;
+    if (ours && run.finalists.some(c => c.id === ours)) return null;
     return {finalists: run.finalists, rounds_before: run.rounds.length, default_pick: defaultFinalPick(profile, run.finalists)};
   }
 
@@ -1329,6 +1348,7 @@
     lastVotePreview: lastVotePreview,
     lastVoteView: lastVoteView,
     applyLastVote: applyLastVote,
+    backCandidate: backCandidate,
     electionEndpoint: electionEndpoint,
     chapterEnds: chapterEnds,
     endChapterIfDue: endChapterIfDue,

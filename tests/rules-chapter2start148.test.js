@@ -50,7 +50,9 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
   const page = () => plain(engine.ui.paragraphs.map(p => [p.content, ' ']));
   try {
     engine.goToScene('polish_chapter_two_start');
-    assert.match(page(), /Rozdział II: maj 1926.*Bartlowi.*Pierwsza decyzja to stosunek PPS do rządu Bartla\./);
+    // Z — 1.85 (the user's note of 13 XII 2026): a general opening — the years before, the coup, its results and the situation now.
+    assert.match(page(), /Rozdział II: maj 1926 Od 1922 roku rządy w Polsce zmieniały się często.*Po trzech dniach walk, w których zginęło kilkaset osób, prezydent i rząd ustąpili\. Nowy rząd utworzył Kazimierz Bartel.*Pierwsza decyzja to stosunek PPS do rządu Bartla\./);
+    assert.doesNotMatch(page(), /władzę przejął/);
     dendry.choose(engine, 'polish_chapter_two');
     assert.equal(engine.state.sceneId, 'polish_chapter_two_government');
     assert.match(page(), /Rząd obozu Piłsudskiego.*Maciej Rataj, pełniący obowiązki prezydenta, powierzył rząd Kazimierzowi Bartlowi.*Obóz Piłsudskiego może się obejść bez naszych głosów\./);
@@ -61,7 +63,7 @@ test('Start z rozdziału II 1.48 (1.49): the first page, the card of the cabinet
     assert.match(page(), /PPS popiera rząd Bartla z zewnątrz, bez własnych ministrów\./);
     // Z — 1.50: the election of the President, then the game of chapter II.
     dendry.choose(engine, 'polish_chapter_two');
-    assert.match(page(), /Wybór prezydenta.*PPS może zgłosić samego Piłsudskiego albo własnego kandydata\./);
+    assert.match(page(), /Wybór prezydenta.*PPS może zgłosić własnego kandydata albo od początku poprzeć Piłsudskiego\./);
     // Z — 1.75 (the user's note of 10 XII 2026): two separate elections, the first with its own result page.
     dendry.choose(engine, 'polish_chapter_two_president.pilsudski');
     assert.match(page(), /Wynik wyborów.*Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski nie przyjął urzędu\. Następnego dnia Zgromadzenie zbierze się do nowych wyborów\./);

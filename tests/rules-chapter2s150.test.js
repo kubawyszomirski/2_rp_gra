@@ -114,18 +114,35 @@ test('Rozdział II 1.50: the mechanisms of chapter I are closed — the cuts, th
 });
 
 test('Rozdział II 1.50 (Q2B): the candidate of Piłsudski has the best chance; with PPS behind the right the right may win', () => {
-  for (const [rollValue, choice, winner] of [[0.8, 'right', 'Adolf Bniński'], [0.8, 'sanacja', 'Ignacy Mościcki'], [0.5, 'right', 'Ignacy Mościcki'], [0.95, 'sanacja', 'Adolf Bniński']]) {
+  // Z — 1.85 (the user's note of 13 XII 2026): the last vote comes after our own candidate, Marek, has dropped out; blank ballots give the
+  // candidate of Piłsudski a chance between the two votes.
+  for (const [rollValue, choice, winner] of [[0.8, 'right', 'Adolf Bniński'], [0.8, 'sanacja', 'Ignacy Mościcki'], [0.5, 'right', 'Ignacy Mościcki'],
+    [0.95, 'sanacja', 'Adolf Bniński'], [0.75, 'blank', 'Ignacy Mościcki'], [0.85, 'blank', 'Adolf Bniński']]) {
     const engine = dendry.restoreState(snapshot());
     const Q = engine.state.qualities, S = Q.S;
     PolishSecurity.chapterTwoGovernmentChoose(Q, 'support');
     S.rng.rolls['chapter_two:president_1926'] = rollValue;
     PolishSecurity.presidentNominate(Q, 'pilsudski');
+    assert.equal(PolishSecurity.presidentStatus(Q, 'final', choice).available, false, 'no last vote without our own candidate');
+    PolishSecurity.presidentSecond(Q, 'own');
     const relation = S.actors.relations.pilsudski;
     PolishSecurity.presidentFinal(Q, choice);
     assert.equal(Q.polish_presidency.current.holder_name, winner, rollValue + ' ' + choice);
-    assert.equal(S.actors.relations.pilsudski, Math.max(0, Math.min(100, relation + (choice === 'right' ? -6 : 2))));
+    assert.equal(S.actors.relations.pilsudski, Math.max(0, Math.min(100, relation + (choice === 'right' ? -6 : choice === 'blank' ? 0 : 2))));
     if (winner === 'Adolf Bniński') assert.ok(PolishSecurity.sanacjaStrength(Q) < 48.4, 'a President of the right weakens the camp');
   }
+  // Mościcki backed from the start decides the election at once, with the chance of a vote for him.
+  const engine = dendry.restoreState(snapshot());
+  const Q = engine.state.qualities, S = Q.S;
+  PolishSecurity.chapterTwoGovernmentChoose(Q, 'support');
+  S.rng.rolls['chapter_two:president_1926'] = 0.85;
+  PolishSecurity.presidentNominate(Q, 'own');
+  assert.equal(PolishSecurity.presidentStatus(Q, 'second', 'sanacja').available, false, 'the first election waits for its last vote');
+  PolishSecurity.presidentFirstLast(Q, 'blank');
+  assert.match(Q.pl_c2_p_first, /PPS cast blank ballots, and the Assembly elected Piłsudski/);
+  PolishSecurity.presidentSecond(Q, 'sanacja');
+  assert.equal(Q.polish_presidency.current.holder_name, 'Ignacy Mościcki');
+  assert.equal(S.chapter_two.president.final, 'sanacja');
 });
 
 test('Rozdział II 1.50: supporting the press decree is a precedent — the journal of the Sejm, less democracy and a speech of Piłsudski; a strong camp withholds the repeal of the second', () => {

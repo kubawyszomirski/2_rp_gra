@@ -428,7 +428,8 @@ test('Ostatnie głosowanie 1.67: dwaj finaliści bez liczby głosów, trzy opcje
     completeNovemberElection(engine);
     advanceToDecember(engine);
     electSpeaker(engine);
-    choose(engine, 'polish_presidential_sequence.decline_daszynski');
+    // Z — 1.85: the last vote comes only when the candidate of PPS drops out — here Wojciechowski, backed from the start.
+    choose(engine, 'polish_presidential_sequence.back_wojciechowski_first');
     assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_last_vote');
     const lv = Q.polish_presidential_pending.first_last_vote;
     assert.deepEqual(lv.finalists.map(c => c.id), ['gabriel_narutowicz', 'maurycy_zamoyski']);

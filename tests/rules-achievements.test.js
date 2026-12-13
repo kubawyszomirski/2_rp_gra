@@ -205,10 +205,11 @@ test('Osiągnięcia 1.36: the start menu opens the Polish achievements, the Libr
   assert.match(library, /PolishTopbar\.achievementsPage\(Q, 'game'\)/);
   const report = fs.readFileSync(path.join(__dirname, '..', 'source/scenes/polish_chapter_report.scene.dry'), 'utf8');
   assert.match(report, /\*\*Achievements\.\*\* \[\+ pl_report_achievements \+\]/);
-  // The month page of the game names the achievement of its month.
+  // Z — 1.85 (decision 3B of 13 XII 2026): the month page no longer names the achievement of its month, but it is still earned there.
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   Q.S.militia.stage = 2;
   engine.goToScene('main');
-  assert.match(Q.pl_achievement_notices, /Akcja Socjalistyczna/);
+  assert.equal(Q.pl_achievement_notices, '');
+  assert.equal(Q.S.achievements.earned.socialist_action, Q.time, 'earned in this month');
 });

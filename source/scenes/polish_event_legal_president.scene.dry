@@ -6,6 +6,7 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.legalPre
 on-arrival: {!
 // Z — 1.55 (decision 6A of 3 XII 2026): at the end of the seven years of the President on the path L the National Assembly votes
 // by clubs (PolishSecurity.legalPresidentChoose; art. 39 of the Constitution of 1921).
+// Z — 1.85 (the user's note of 13 XII 2026): the last vote comes only when the candidate PPS put forward or backed has dropped out.
 PolishSecurity.legalPresidentView(Q);
 !}
 
@@ -19,7 +20,7 @@ PolishSecurity.legalPresidentView(Q);
 
 @nominate
 title: [? if pl_c2_lp_ours = 1 : Back the re-election of Ignacy Daszyński ?][? if pl_c2_lp_ours = 0 : Put forward Ignacy Daszyński ?]
-subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and the minorities; if he drops out, PPS votes for the candidate of the centre. PSL Piast is a little cooler (−2), and the party is pleased (−1).
+subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and the minorities; if he drops out, we decide in the last vote. PSL Piast is a little cooler (−2), and the party is pleased (−1).
 on-arrival: {!
 PolishSecurity.legalPresidentChoose(Q, 'nominate');
 !}

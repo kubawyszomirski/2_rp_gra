@@ -1,5 +1,5 @@
 title: Press
-subtitle: The party press: a campaign over several groups, reportage, an open debate, an investigation or its format.
+subtitle: The party press: reportage on the conditions of work and life, an open debate, an investigation or the format of Robotnik.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -10,6 +10,7 @@ on-arrival: {!
 // the campaigns among chosen voters moved to the new Campaign card (polish_party_campaign). One option, 1 T; the debate costs no
 // resource. The card rests three months after use (Z — 0.76). Z — 0.90 (decision 4A of 24 X 2026): full sentences about the press,
 // its readers and their trust; the press strengthens the campaigns of the Campaign card, a government of the right may confiscate.
+// Z — 1.85 (decisions 4A and 5A of 13 XII 2026): the card names „Robotnik”; the campaign and the reportage are one option.
 PolishParty.pressView(Q);
 !}
 
@@ -18,29 +19,18 @@ PolishParty.pressView(Q);
 [+ pl_press_intro +]
 
 - @press_campaign
-- @reportage
 - @debate
 - @investigation
 - @format
 - @easy_discard
 
 @press_campaign
-title: The press in the service of the campaign
+title: Reportage on the conditions of work and life
 subtitle: [+ pl_press_campaign_effect +]
 choose-if: {! return PolishParty.pressActionStatus(Q, 'campaign').available !}
 unavailable-subtitle: [+ pl_press_campaign_why +]
 on-arrival: {!
 PolishParty.pressCampaign(Q);
-!}
-go-to: result
-
-@reportage
-title: Reportage on the conditions of work and life
-subtitle: Cost: 1 resource. The workers and the unemployed trust PPS more (+3), so the next campaigns among them are stronger; the press gains credibility (+2).
-choose-if: {! return PolishParty.pressActionStatus(Q, 'reportage').available !}
-unavailable-subtitle: [+ pl_press_reportage_why +]
-on-arrival: {!
-PolishParty.pressReportage(Q);
 !}
 go-to: result
 

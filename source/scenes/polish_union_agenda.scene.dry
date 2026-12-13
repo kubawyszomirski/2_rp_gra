@@ -37,7 +37,7 @@ PolishUnions.disputeView(Q);
 
 @start
 title: Start a strike
-subtitle: Cost: [+ pl_dsp_strike_cost +] for each branch every month of the strike. On the next page we choose the goal of the strike and decide whether we strike together with the communists and whether the Milicja protects the strikers.
+subtitle: Cost: [+ pl_dsp_strike_cost +]. We choose the goal of the strike and the part of the communists and the Milicja on the next page.
 view-if: pl_dsp_has_dispute = 1
 choose-if: {! return PolishUnions.startStatus(Q).available !}
 unavailable-subtitle: [+ pl_dsp_start_why +]

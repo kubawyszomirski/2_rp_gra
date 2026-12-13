@@ -136,7 +136,9 @@ test('Ścieżka L 1.55, PPS w rządzie z PSL „Piast”: ustawy prawicy jako ż
   const president = S.chapter_two.legal.president_1929;
   assert.equal(president.choice, 'centre');
   assert.equal(president.status, 'elected');
-  assert.ok(president.last_vote, 'Z — 1.67: the last vote');
+  // Z — 1.85 (the user's note of 13 XII 2026): the candidate backed from the start reaches the last vote, so PPS votes for him without its page.
+  assert.ok(!president.last_vote, 'no page of the last vote');
+  assert.ok(president.final.some(r => r.id === 'stanislaw_wojciechowski'), 'the centre is in the last vote');
   assert.ok(president.final.every(r => r.id !== 'ignacy_daszynski'));
   // 3A: a PPS in the cabinet that refuses brings no amnesty at all.
   assert.deepEqual([S.chapter_two.events.amnesty.passes, S.chapter_two.events.amnesty.yes, S.chapter_two.pilsudski], [false, null, 'house_arrest']);

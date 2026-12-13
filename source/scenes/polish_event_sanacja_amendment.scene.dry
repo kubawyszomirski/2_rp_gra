@@ -6,35 +6,28 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaA
 on-arrival: {!
 // Z — 1.50: the amendment of the camp of Piłsudski, about VII 1926 (PolishSecurity.sanacjaAmendmentChoose; PL-AUGUST-AMENDMENT-1926).
 // Z — 1.76 (the user's note of 10 XII 2026): the card says what each of the three changes means and what each option votes for.
+// Z — 1.85 (the user's note of 13 XII 2026): the card speaks only of the dissolution of the chambers, and PPS votes for or against; the
+// decrees and the budget of the cabinet stay in the amendment and are named on the page of the result.
 !}
 
 = The Amendment of the Constitution
 
-The cabinet has brought an amendment of the constitution that gives the President three new powers. On a motion of the cabinet he could dissolve the Sejm and the Senate, that is end their term early and call a new election within 90 days; until now he needed the consent of three fifths of the Senate for it. He could also issue decrees with the force of law while the Sejm is dissolved or when a statute authorises him, and the budget of the cabinet would come into force if the chambers did not pass it in time. The majority of the Sejm is for it; PPS must decide how it votes.
+The cabinet has brought an amendment of the constitution that gives the President new powers. On a motion of the cabinet he could dissolve the Sejm and the Senate, that is end their term early and call a new election within 90 days; until now he needed the consent of three fifths of the Senate for it. The majority of the Sejm is for it; PPS must decide how it votes.
 
 - @whole
-- @dissolution
 - @reject
 
 @whole
-title: Vote for the whole amendment
-subtitle: Cost: 0 resources. PPS votes for all three changes. The Piłsudczycy are pleased (−3), but the dissent of the Centre and the Left rises (+4, +5).
+title: Vote for the amendment
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the dissent of the Centre (+4) and the Left (+5) rises.
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'whole');
 !}
 go-to: result
 
-@dissolution
-title: Vote only for the power to dissolve the Sejm
-subtitle: Cost: 0 resources. PPS agrees that the President may dissolve the Sejm and call an election, but votes against the decrees with the force of law and the budget of the cabinet. The Piłsudczycy are a little displeased (+2).
-on-arrival: {!
-PolishSecurity.sanacjaAmendmentChoose(Q, 'dissolution');
-!}
-go-to: result
-
 @reject
 title: Vote against the amendment
-subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises (+6).
+subtitle: Cost: 0 resources. Our relations with Piłsudski worsen (−4) and the dissent of the Piłsudczycy rises (+6), but the Centre and the Left are pleased (−2, −3).
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'reject');
 !}

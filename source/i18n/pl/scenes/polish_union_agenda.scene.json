@@ -44,7 +44,7 @@
     "unavailable-subtitle: [+ pl_dsp_threat_why +]": "unavailable-subtitle: [+ pl_dsp_threat_why +]",
     "unavailable-subtitle: [+ pl_dsp_mediate_why +]": "unavailable-subtitle: [+ pl_dsp_mediate_why +]",
     "subtitle: Cost: 0 resources. The leadership explains its decision, and the union calms down and heeds the calls of the party more readily.": "subtitle: Koszt: 0 jednostek środków. Kierownictwo tłumaczy swoją decyzję, a związek się uspokaja i chętniej idzie za wezwaniami partii.",
-    "subtitle: Cost: [+ pl_dsp_strike_cost +] for each branch every month of the strike. On the next page we choose the goal of the strike and decide whether we strike together with the communists and whether the Milicja protects the strikers.": "subtitle: Koszt: [+ pl_dsp_strike_cost +] za każdą branżę co miesiąc strajku. Na następnej stronie wybierzemy cel strajku i zdecydujemy, czy strajkujemy razem z komunistami i czy Milicja ma chronić strajkujących.",
+    "subtitle: Cost: [+ pl_dsp_strike_cost +]. We choose the goal of the strike and the part of the communists and the Milicja on the next page.": "subtitle: Koszt: [+ pl_dsp_strike_cost +]. Cel strajku oraz udział komunistów i Milicji wybierzemy na następnej stronie.",
     "title: [+ pl_su_s_no_mark +] Without a solidarity strike": "title: [+ pl_su_s_no_mark +] Bez strajku solidarnościowego",
     "subtitle: Only the branches of the dispute strike.": "subtitle: Strajkują tylko gałęzie objęte sporem.",
     "title: [+ pl_su_s_yes_mark +] With a solidarity strike": "title: [+ pl_su_s_yes_mark +] Ze strajkiem solidarnościowym",

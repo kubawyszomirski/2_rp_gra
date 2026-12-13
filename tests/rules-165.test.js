@@ -20,7 +20,8 @@ test('1.65 (1B, 3A, 8): „Zgłoś własnego kandydata”, ponowne powołanie rz
   const engine = dendry.startGame(1922, 'pl');
   const own = engine.game.scenes['polish_chapter_two_president.own'];
   assert.equal(flat(own.title), 'Zgłoś własnego kandydata');
-  assert.match(flat(own.subtitle), /^Koszt: 0 jednostek środków\. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; Centrum jest zadowolone \(−1\), a nasze stosunki z Piłsudskim trochę się psują \(−1\)\.$/);
+  // Z — 1.85: if he drops out, we decide in the last vote.
+  assert.match(flat(own.subtitle), /^Koszt: 0 jednostek środków\. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; jeśli odpadnie, zdecydujemy w ostatnim głosowaniu\. Centrum jest zadowolone \(−1\), a nasze stosunki z Piłsudskim trochę się psują \(−1\)\.$/);
   engine.goToScene('polish_event_sanacja_confidence');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Po zamachu majowym rządzi gabinet obozu Piłsudskiego, który nie ma większości w Sejmie\./);

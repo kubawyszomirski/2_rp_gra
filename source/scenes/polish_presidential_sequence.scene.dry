@@ -68,7 +68,10 @@ function describe(prefix, id) {
     // outright; the screen explains it.
     Q[prefix + '_outright'] = run.final_ballot.length > 2 ? 1 : 0;
     Q[prefix + '_nominee'] = run.pps_nomination ? 'Ignacy Daszyński' : 'no PPS candidate';
-    Q[prefix + '_nominee_line'] = run.pps_nomination ? PolishRules.L('PPS candidate: Ignacy Daszyński.', 'Kandydat PPS: Ignacy Daszyński.') : PolishRules.L('PPS put up no candidate.', 'PPS nie zgłosiła kandydata.');
+    var backed = {gabriel_narutowicz: ['Gabriel Narutowicz', 'Gabriela Narutowicza'], stanislaw_wojciechowski: ['Stanisław Wojciechowski', 'Stanisława Wojciechowskiego']}[run.pps_backed || ''];
+    Q[prefix + '_nominee_line'] = run.pps_nomination ? PolishRules.L('PPS candidate: Ignacy Daszyński.', 'Kandydat PPS: Ignacy Daszyński.') :
+        backed ? PolishRules.L('PPS backed ' + backed[0] + ' from the start.', 'PPS od początku popierała ' + backed[1] + '.') :
+        PolishRules.L('PPS put up no candidate.', 'PPS nie zgłosiła kandydata.');
     Q[prefix + '_rounds_text'] = run.rounds.length + PolishRules.L(run.rounds.length === 1 ? ' round' : ' rounds', ' ' + PolishRules.plural(run.rounds.length, 'turę', 'tury', 'tur'));
 }
 describe('pl_pres_first', 'president_1922_12_09');
@@ -84,18 +87,20 @@ new-page: true
 
 The first President of the Republic is elected by the **National Assembly**, the 444 members of the Sejm together with the 111 senators. The vote goes in rounds: after each round the candidate with the fewest votes drops out, until someone has more than half of the votes.
 
-The candidates of the other groups are **Maurycy Zamoyski** for the right, **Stanisław Wojciechowski** for PSL Piast, **Jan Baudouin de Courtenay** for the national minorities and **Gabriel Narutowicz** for PSL Wyzwolenie. PPS decides whether to nominate **Ignacy Daszyński**.
+The candidates of the other groups are **Maurycy Zamoyski** for the right, **Stanisław Wojciechowski** for PSL Piast, **Jan Baudouin de Courtenay** for the national minorities and **Gabriel Narutowicz** for PSL Wyzwolenie. PPS can put forward **Ignacy Daszyński** or back from the start one of the two candidates with a real chance.
 
 - @confirm_daszynski: Nominate Ignacy Daszyński as the PPS candidate.
-- @decline_daszynski: Do not nominate a PPS candidate.
+- @decline_daszynski: Back Gabriel Narutowicz from the start.
+- @back_wojciechowski_first: Back Stanisław Wojciechowski from the start.
 
 @confirm_daszynski
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. If he drops out before the last vote, we decide then for whom we vote.
 choose-if: pl_daszynski_available
 unavailable-subtitle: Ignacy Daszyński has left PPS through the Centrum crisis, so the party cannot nominate him.
 on-arrival: {!
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'first_nomination') {
     Q.polish_presidential_pending.first_pps_candidate = 'ignacy_daszynski';
+    Q.polish_presidential_pending.first_pps_backed = '';
     Q.polish_presidency.pps_decisions.push({
         id: 'first_presidential_nomination_1922', date: '1922-12-09',
         decision: 'nominate_ignacy_daszynski', active_adviser_slot_required: false
@@ -105,14 +110,33 @@ if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'fi
 go-to: first_preview
 
 @decline_daszynski
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. The candidate of PSL Wyzwolenie: the relations with PSL Wyzwolenie improve (+2). If he drops out before the last vote, we decide then for whom we vote.
 on-arrival: {!
+// Z — 1.85 (the user's note of 13 XII 2026): without a candidate of its own PPS backs one of the likely candidates from the start.
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'first_nomination') {
     Q.polish_presidential_pending.first_pps_candidate = '';
+    Q.polish_presidential_pending.first_pps_backed = 'gabriel_narutowicz';
+    PolishInstitutions.backCandidate(Q, 'president_1922_12_09', 'psl_wyzwolenie');
     Q.polish_presidency.pps_decisions.push({
         id: 'first_presidential_nomination_1922', date: '1922-12-09',
         decision: Q.daszynski_left_adviser_pool ? 'no_pps_candidate_after_daszynski_departure' : 'no_pps_candidate',
-        active_adviser_slot_required: false
+        backed: 'gabriel_narutowicz', active_adviser_slot_required: false
+    });
+}
+!}
+go-to: first_preview
+
+@back_wojciechowski_first
+subtitle: Cost: 0 resources. The candidate of PSL Piast: the relations with PSL Piast improve (+2). If he drops out before the last vote, we decide then for whom we vote.
+on-arrival: {!
+if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'first_nomination') {
+    Q.polish_presidential_pending.first_pps_candidate = '';
+    Q.polish_presidential_pending.first_pps_backed = 'stanislaw_wojciechowski';
+    PolishInstitutions.backCandidate(Q, 'president_1922_12_09', 'psl_piast');
+    Q.polish_presidency.pps_decisions.push({
+        id: 'first_presidential_nomination_1922', date: '1922-12-09',
+        decision: Q.daszynski_left_adviser_pool ? 'no_pps_candidate_after_daszynski_departure' : 'no_pps_candidate',
+        backed: 'stanislaw_wojciechowski', active_adviser_slot_required: false
     });
 }
 !}
@@ -124,7 +148,7 @@ on-arrival: {!
 // in an earlier round decides at once, as before.
 var pending = Q.polish_presidential_pending;
 if (pending && pending.phase === 'first_nomination') {
-    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_09', 'president_first', pending.first_pps_candidate === 'ignacy_daszynski');
+    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_09', 'president_first', pending.first_pps_candidate === 'ignacy_daszynski' ? true : (pending.first_pps_backed || false));
     if (preview) {
         pending.first_last_vote = preview;
         pending.first_pick = null;
@@ -191,12 +215,12 @@ if (pending && (pending.phase === 'first_nomination' || pending.phase === 'first
     var id = 'president_1922_12_09';
     var lastVote = pending.phase === 'first_last_vote' ? pending.first_last_vote : null;
     var pick = lastVote ? (pending.first_pick || '') : undefined;
-    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_first', pending.first_pps_candidate === 'ignacy_daszynski', pick);
+    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_first', pending.first_pps_candidate === 'ignacy_daszynski' ? true : (pending.first_pps_backed || false), pick);
     if (lastVote) PolishInstitutions.applyLastVote(Q, id, lastVote.finalists, pick);
     var record = {
         id: id, date: '1922-12-09', body: 'national_assembly', method: 'presidential_final_result_v1',
         assembly_id: pending.assembly.id, assembly_snapshot: run.electorate,
-        pps_candidate: pending.first_pps_candidate, pps_nomination: run.pps_nomination,
+        pps_candidate: pending.first_pps_candidate, pps_nomination: run.pps_nomination, pps_backed: pending.first_pps_backed || '',
         preference_snapshot: run.preference_snapshot, profile_id: run.profile_id, rounds: run.rounds,
         final_ballot: run.final_ballot ? run.final_ballot.candidates : [],
         blank_ballots: run.final_ballot ? run.final_ballot.abstain : 0, invalid_ballots: 0,
@@ -213,6 +237,7 @@ if (pending && (pending.phase === 'first_nomination' || pending.phase === 'first
         Q.polish_presidency.failed_elections = (Q.polish_presidency.failed_elections || []).concat([record]);
         pending.waiting_until = Q.time + 1;
         pending.first_pps_candidate = null;
+        pending.first_pps_backed = null;
         pending.first_last_vote = null;
         pending.phase = 'first_nomination';
     }
@@ -337,31 +362,35 @@ new-page: true
 
 = The second election — 20 December 1922
 
-The National Assembly reconvenes. **Stanisław Wojciechowski**, supported by PSL Piast, faces **Kazimierz Morawski**, the candidate of the right. PPS decides whether to nominate Ignacy Daszyński. As before, the clubs' votes decide.
+The National Assembly reconvenes. **Stanisław Wojciechowski**, supported by PSL Piast, faces **Kazimierz Morawski**, the candidate of the right. PPS can put forward Ignacy Daszyński or back Stanisław Wojciechowski from the start. As before, the clubs' votes decide.
 
-- @do_not_run_daszynski_second: Do not nominate a PPS candidate.
 - @run_daszynski_second: Nominate Ignacy Daszyński as the PPS candidate.
+- @do_not_run_daszynski_second: Back Stanisław Wojciechowski from the start.
 
 @do_not_run_daszynski_second
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. The candidate of PSL Piast: the relations with PSL Piast improve (+2).
 on-arrival: {!
+// Z — 1.85: the right's candidate is not among those PPS may back from the start; in the last vote PPS may still vote for him.
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'second_nomination') {
     Q.polish_presidential_pending.second_pps_candidate = '';
+    Q.polish_presidential_pending.second_pps_backed = 'stanislaw_wojciechowski';
+    PolishInstitutions.backCandidate(Q, 'president_1922_12_20', 'psl_piast');
     Q.polish_presidency.pps_decisions.push({
         id: 'second_presidential_nomination_1922', date: '1922-12-20',
-        decision: 'no_pps_candidate', active_adviser_slot_required: false
+        decision: 'no_pps_candidate', backed: 'stanislaw_wojciechowski', active_adviser_slot_required: false
     });
 }
 !}
 go-to: second_preview
 
 @run_daszynski_second
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. If he drops out, we decide in the last vote between the other two.
 choose-if: pl_daszynski_available
 unavailable-subtitle: Ignacy Daszyński has left PPS through the Centrum crisis, so the party cannot nominate him.
 on-arrival: {!
 if (Q.polish_presidential_pending && Q.polish_presidential_pending.phase === 'second_nomination') {
     Q.polish_presidential_pending.second_pps_candidate = 'ignacy_daszynski';
+    Q.polish_presidential_pending.second_pps_backed = '';
     Q.polish_presidency.pps_decisions.push({
         id: 'second_presidential_nomination_1922', date: '1922-12-20',
         decision: 'nominate_ignacy_daszynski', active_adviser_slot_required: false
@@ -375,7 +404,7 @@ on-arrival: {!
 // Z — 1.67 (decision 3 of 5 XII 2026): the last vote of the second election, as in the first.
 var pending = Q.polish_presidential_pending;
 if (pending && pending.phase === 'second_nomination') {
-    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_20', 'president_second', pending.second_pps_candidate === 'ignacy_daszynski');
+    var preview = PolishInstitutions.presidentialPreview(Q, 'president_1922_12_20', 'president_second', pending.second_pps_candidate === 'ignacy_daszynski' ? true : (pending.second_pps_backed || false));
     if (preview) {
         pending.second_last_vote = preview;
         pending.second_pick = null;
@@ -440,12 +469,12 @@ if (pending && (pending.phase === 'second_nomination' || pending.phase === 'seco
     var id = 'president_1922_12_20';
     var lastVote = pending.phase === 'second_last_vote' ? pending.second_last_vote : null;
     var pick = lastVote ? (pending.second_pick || '') : undefined;
-    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_second', pending.second_pps_candidate === 'ignacy_daszynski', pick);
+    var run = PolishInstitutions.resolvePresidentialElection(Q, id, 'president_second', pending.second_pps_candidate === 'ignacy_daszynski' ? true : (pending.second_pps_backed || false), pick);
     if (lastVote) PolishInstitutions.applyLastVote(Q, id, lastVote.finalists, pick);
     var record = {
         id: id, date: '1922-12-20', body: 'national_assembly', method: 'presidential_final_result_v1',
         assembly_id: pending.assembly.id, assembly_snapshot: run.electorate,
-        pps_candidate: pending.second_pps_candidate, pps_nomination: run.pps_nomination,
+        pps_candidate: pending.second_pps_candidate, pps_nomination: run.pps_nomination, pps_backed: pending.second_pps_backed || '',
         preference_snapshot: run.preference_snapshot, profile_id: run.profile_id, rounds: run.rounds,
         final_ballot: run.final_ballot ? run.final_ballot.candidates : [],
         blank_ballots: run.final_ballot ? run.final_ballot.abstain : 0, invalid_ballots: 0,
@@ -479,6 +508,7 @@ if (pending && (pending.phase === 'second_nomination' || pending.phase === 'seco
         Q.polish_presidency.failed_elections = (Q.polish_presidency.failed_elections || []).concat([record]);
         pending.waiting_until = Q.time + 1;
         pending.second_pps_candidate = null;
+        pending.second_pps_backed = null;
         pending.second_last_vote = null;
         pending.phase = 'second_nomination';
     }

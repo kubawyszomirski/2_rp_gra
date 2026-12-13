@@ -68,7 +68,8 @@ test('1.73 (1A, 2): karta sporu mówi o sytuacji i jej przyczynie, o działaczac
   const text = page(engine);
   const order = [Q.pl_dsp_text, Q.pl_dsp_unions, 'Przemysł — siła organizacji', Q.pl_dsp_sides, Q.pl_dsp_note].map(s => text.indexOf(s));
   assert.ok(order.every(i => i >= 0) && order.every((i, k) => k === 0 || i > order[k - 1]), JSON.stringify(order));
-  assert.match(find(engine, 'polish_union_agenda.start').subtitle, /za każdą branżę co miesiąc strajku\. Na następnej stronie wybierzemy cel strajku i zdecydujemy, czy strajkujemy razem z komunistami i czy Milicja ma chronić strajkujących\.$/);
+  // Z — 1.85 (the user's note of 13 XII 2026): a shorter cost line; the dispute of industry and the railways is in two branches.
+  assert.match(find(engine, 'polish_union_agenda.start').subtitle, /^Koszt: \S+ jednostki środków na miesiąc strajku w każdej branży\. Cel strajku oraz udział komunistów i Milicji wybierzemy na następnej stronie\.$/);
   assert.doesNotMatch(find(engine, 'polish_union_agenda.start').subtitle, /współpracę z komunistami/);
 }));
 

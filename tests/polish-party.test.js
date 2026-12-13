@@ -83,7 +83,8 @@ test('Kolportaż w Organizacjach 0.68: the Media card has no press distribution;
   const media = dendry.startGame();
   playFromHand(media, 'polish_party_media');
   // Z — 0.77: the Press card (the campaigns among voters moved to the Campaign card).
-  assert.deepEqual(ids(media), ['polish_party_media.press_campaign', 'polish_party_media.reportage', 'polish_party_media.debate',
+  // Z — 1.85 (5A): the campaign and the reportage are one option.
+  assert.deepEqual(ids(media), ['polish_party_media.press_campaign', 'polish_party_media.debate',
     'polish_party_media.investigation', 'polish_party_media.format', 'easy_discard']);
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
@@ -449,7 +450,7 @@ test('Konfiskata in the game: a restricted press weakens the press campaign; the
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the branches only');
   assert.ok(PolishParty.cellReach(Q.S, cell, 'press') < 0.5 * 20 + 0.3 * 30 + 0.2 * 20, 'the press part is restricted');
   // Z — 0.80: the preview in words, the change in parentheses ("It reaches workers (+0.5) …").
-  const number = text => Number(text.match(/reaches workers \(\+([\d.]+)\)/)[1]);
+  const number = text => Number(text.match(/reach workers \(\+([\d.]+)\)/)[1]);
   assert.ok(number(PolishParty.pressCampaignPreview(Q)) < number(free), 'the press campaign is weaker');
   // Z — 0.90 (decision 6(ii) of 24 X 2026): the press supports the campaigns of the Campaign card among its readers; a confiscation
   // lowers that support too.
@@ -512,26 +513,23 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_media');
   assert.match(plain(choice(engine, 'polish_party_media.press_campaign').subtitle),
-    /^Cost: 1 resource\. It reaches workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\); half of the new votes it takes from our main opponent: the National Democrats\./);
+    /^Cost: 1 resource\. They reach workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\); half of the new votes they take from our main opponent: the National Democrats\. The press gains credibility \(\+2\)\./);
   const zln = () => PolishElectorate.aggregate(Q.S, c => c.class_id === 'workers', 'zln');
   const z0 = zln();
+  // Z — 1.85 (5A): the campaign and the reportage are one option — the votes at once and the credibility (+2), no trust (+3).
+  const credibility = Q.S.party_orgs.press.credibility;
+  const worker = Q.S.society.cells.find(c => c.class_id === 'workers');
+  const trust = worker.trust_pps;
   choose(engine, 'polish_party_media.press_campaign');
   assert.ok(zln() < z0, 'the main opponent loses voters');
-  assert.match(content(engine), /The press campaign: PPS gains among workers \(\+/);
+  assert.equal(Q.S.party_orgs.press.credibility, credibility + 2, 'honest reportage, credibility +2');
+  assert.equal(worker.trust_pps, trust, 'no extra trust of the workers');
+  assert.match(content(engine), /Reportage on the conditions of work and life: PPS gains among workers \(\+/);
   choose(engine, 'root');
   // A popular format reaches the intelligentsia and the petty bourgeoisie too.
   Q.S.party_orgs.press.format = 'popular';
   assert.match(PolishParty.pressCampaignPreview(Q), /the intelligentsia \(\+[\d.]+\).*the petty bourgeoisie \(\+/);
   Q.S.party_orgs.press.format = 'party_journal';
-  // Reportage: the trust of workers and the unemployed +3.
-  const worker = Q.S.society.cells.find(c => c.class_id === 'workers');
-  const trust = worker.trust_pps;
-  playFromHand(engine, 'polish_party_media');
-  const credibility = Q.S.party_orgs.press.credibility;
-  choose(engine, 'polish_party_media.reportage');
-  assert.equal(worker.trust_pps, Math.min(100, trust + 3));
-  assert.equal(Q.S.party_orgs.press.credibility, credibility + 2, 'Z — 0.90 (decision 5A): honest reportage, credibility +2');
-  choose(engine, 'root');
   // An open debate: no money, every faction's dissent −3.
   const dissent = Q.lewica_dissent, cash = Q.S.party_orgs.cash;
   playFromHand(engine, 'polish_party_media');
@@ -539,7 +537,7 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
   assert.equal(Q.lewica_dissent, dissent - 3);
   assert.equal(Q.S.party_orgs.cash, cash, 'the debate costs no money');
   choose(engine, 'root');
-  assert.equal(Q.time, 4);
+  assert.equal(Q.time, 3);
 });
 
 test('Obecna linia in the game: the present line can be confirmed for the month; returning the card costs nothing and keeps it in the hand', () => {
@@ -600,10 +598,11 @@ test('Karta Prasy 0.90: full sentences about the press, its readers, their trust
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_media');
   // Z — 0.90 (the user's note: the full version was too long again): two sentences at the top, one or two for each option.
-  assert.match(content(engine), /Pismo partyjne dociera do niewielkiej części czytelników spośród robotników i bezrobotnych, a czytelnicy umiarkowanie mu ufają\. Wzmacnia każdą naszą kampanię wśród nich\./);
+  // Z — 1.85 (4A): the card names „Robotnik”; (5A) the reportage win votes at once and credibility.
+  assert.match(content(engine), /„Robotnik”, nasze pismo partyjne, dociera do niewielkiej części czytelników spośród robotników i bezrobotnych, a czytelnicy umiarkowanie mu ufają\. Wzmacnia każdą naszą kampanię wśród nich\./);
   const sub = id => plain(choice(engine, 'polish_party_media.' + id).subtitle);
-  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Trafia do robotników/);
-  assert.equal(sub('reportage'), 'Koszt: 1 jednostka środków. Robotnicy i bezrobotni bardziej ufają PPS (+3), więc następne kampanie wśród nich będą mocniejsze; prasa zyskuje na wiarygodności (+2).');
-  assert.equal([].concat(choice(engine, 'polish_party_media.format').title).join(''), 'Przekształć pismo w gazetę popularną');
+  assert.equal([].concat(choice(engine, 'polish_party_media.press_campaign').title).join(''), 'Reportaże o warunkach pracy i życia');
+  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Trafiają do robotników .*; połowę nowych głosów odbierają naszemu głównemu przeciwnikowi: endecja\. Prasa zyskuje na wiarygodności \(\+2\)\.$/);
+  assert.equal([].concat(choice(engine, 'polish_party_media.format').title).join(''), 'Przekształć „Robotnika” w gazetę popularną');
   assert.equal(sub('format'), 'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, a przy szerokim zasięgu dochód ze sprzedaży, ale mniej zaufania (−5). Za pierwszym razem protestuje Centrum PPS (+3).');
 });

@@ -98,11 +98,14 @@ test('Prezydentura bez interaktywnych tur (1.67: only the last vote): the two fi
     choose(engine, 'polish_speaker_election.finish');
     const assembly = clone(engine.state.qualities.polish_presidency.assembly);
     choose(engine, `polish_presidential_sequence.${option}`);
-    assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_last_vote', 'the last vote comes first');
-    assert.deepEqual(ids(engine), ['polish_presidential_sequence.first_pick_a', 'polish_presidential_sequence.first_pick_b', 'polish_presidential_sequence.first_blank']);
-    assert.equal(engine.state.qualities.polish_presidency.elections.length, 0, 'nothing is counted before the last vote');
-    assert.doesNotMatch(String(engine.state.qualities.pl_pres_last_intro), /\d/, 'the finalists are named without their votes');
-    dendry.lastVote(engine);
+    if (option === 'confirm_daszynski') {
+      assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_last_vote', 'the last vote comes first');
+      assert.deepEqual(ids(engine), ['polish_presidential_sequence.first_pick_a', 'polish_presidential_sequence.first_pick_b', 'polish_presidential_sequence.first_blank']);
+      assert.equal(engine.state.qualities.polish_presidency.elections.length, 0, 'nothing is counted before the last vote');
+      assert.doesNotMatch(String(engine.state.qualities.pl_pres_last_intro), /\d/, 'the finalists are named without their votes');
+      dendry.lastVote(engine);
+    }
+    // Z — 1.85: Narutowicz, backed from the start, reaches the last vote, so PPS votes for him without its page.
     assert.equal(engine.state.sceneId, 'polish_presidential_sequence.first_final', 'then the final result');
     assert.deepEqual(ids(engine), ['polish_presidential_sequence.first_transfer'], 'no intermediate ballot or transfer question');
     const restored = dendry.saveAndRestore(engine);
@@ -115,6 +118,7 @@ test('Prezydentura bez interaktywnych tur (1.67: only the last vote): the two fi
     assert.equal(Q.polish_presidency.pps_decisions.length, 1);
     assert.deepEqual(Q.polish_presidency.assembly, assembly, 'the clubs vote with the same seats');
     assert.equal(Q.polish_presidency.elections[0].pps_nomination, option === 'confirm_daszynski' ? 'ignacy_daszynski' : '');
+    assert.equal(Q.polish_presidency.elections[0].pps_backed, option === 'confirm_daszynski' ? '' : 'gabriel_narutowicz');
   }
 });
 

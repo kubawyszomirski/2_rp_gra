@@ -1237,58 +1237,110 @@
   // ---- The election of the President (Q2B): the National Assembly elects Piłsudski, he declines and names Ignacy Mościcki; in the new election
   // PPS backs Mościcki or Adolf Bniński of the right, and the candidate of Piłsudski has the best chance (PL-POST-COUP-1926-PPS; since 1.75
   // two separate elections, PL-PRESIDENT-ELECTIONS-1926).
+  // Z — 1.85 (the user's note of 13 XII 2026): each election has the same two steps as every election of the President — PPS puts forward its own
+  // candidate, Zygmunt Marek, or backs the likely candidate from the start (Piłsudski on 31 V, Mościcki on 1 VI; not the candidate of the right),
+  // and only after Marek, who drops out with the votes of the left alone, does PPS choose in the last vote between the two others or cast blank
+  // ballots. Piłsudski is elected on 31 V in every case and declines.
   const PRESIDENT_CANDIDATES = Object.freeze({sanacja: Object.freeze({id: 'ignacy_moscicki', name: 'Ignacy Mościcki'}),
     right: Object.freeze({id: 'adolf_bninski', name: 'Adolf Bniński'})});
-  const PRESIDENT_CHANCE = Object.freeze({sanacja: 0.90, right: 0.65});
+  const PRESIDENT_CHANCE = Object.freeze({sanacja: 0.90, right: 0.65, blank: 0.80});
   const PRESIDENT_EFFECTS = Object.freeze({
     pilsudski: {relation: 3, factions: {pilsudczycy: -2, lewica: 1}},
     own: {relation: -1, factions: {centrum: -1}},
     sanacja: {relation: 2, factions: {pilsudczycy: -1, lewica: 1}},
     right: {relation: -6, relations: {zln: 3}, factions: {pilsudczycy: 6, lewica: 4, centrum: 2}},
   });
+  // The last vote of the first election: Piłsudski weighs as his candidate does in the second.
+  const FIRST_LAST_EFFECTS = Object.freeze({pilsudski: PRESIDENT_EFFECTS.sanacja, right: PRESIDENT_EFFECTS.right});
+  const PRESIDENT_STEPS = Object.freeze({nominate: ['own', 'pilsudski'], first_last: ['pilsudski', 'right', 'blank'], second: ['own', 'sanacja'],
+    final: ['sanacja', 'right', 'blank']});
 
   function presidentStatus(Q, step, choice) {
     const record = Q.S.chapter_two;
     if (!record || record.path !== 'S' || !record.government_choice) return no('');
+    if (!PRESIDENT_STEPS[step] || PRESIDENT_STEPS[step].indexOf(choice) < 0) return no('');
     const p = record.president || {};
-    if (step === 'nominate') return !p.nominee && (choice === 'pilsudski' || choice === 'own') ? OK : no('');
-    if (step === 'final') return !!p.nominee && !p.winner && (choice === 'sanacja' || choice === 'right') ? OK : no('');
+    if (step === 'nominate') return !p.nominee ? OK : no('');
+    if (step === 'first_last') return p.nominee === 'own' && !p.first_last ? OK : no('');
+    const firstDone = !!p.nominee && (p.nominee !== 'own' || !!p.first_last);
+    if (step === 'second') return firstDone && !p.second && !p.winner ? OK : no('');
+    if (step === 'final') return p.second === 'own' && !p.winner ? OK : no('');
     return no('');
   }
 
   function presidentView(Q) {
-    Q.pl_c2_p_intro = L('The National Assembly, the Sejm and the Senate together, elects the new President. PPS can put forward Piłsudski himself or a candidate of its own.',
-      'Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera nowego prezydenta. PPS może zgłosić samego Piłsudskiego albo własnego kandydata.');
+    Q.pl_c2_p_intro = L('The National Assembly, the Sejm and the Senate together, elects the new President. The candidate of the majority is Józef Piłsudski, and the right puts forward Adolf Bniński. PPS can put forward a candidate of its own or back Piłsudski from the start.',
+      'Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera nowego prezydenta. Kandydatem większości jest Józef Piłsudski, a prawica wystawia Adolfa Bnińskiego. PPS może zgłosić własnego kandydata albo od początku poprzeć Piłsudskiego.');
     return Q.S.chapter_two.president || null;
   }
+  const lastIntro = (rival, rivalPl) => L('Our candidate, Zygmunt Marek, won only the votes of the left and drops out. In the last vote ' + rival +
+    ' and Adolf Bniński, the candidate of the right, remain. PPS decides for whom its MPs and senators vote.',
+    'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy i odpada. W ostatnim głosowaniu zostali ' + rivalPl +
+    ' i Adolf Bniński, kandydat prawicy. PPS decyduje, na kogo głosują jej posłowie i senatorowie.');
+  function firstResult(Q, vote) {
+    Q.pl_c2_p_first = (vote === 'pilsudski' ?
+      L('The Assembly elected Piłsudski, with the votes of PPS too, but Piłsudski did not accept the office. ',
+        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski nie przyjął urzędu. ') :
+      vote === 'right' ?
+      L('PPS voted for Adolf Bniński, but the Assembly elected Piłsudski with the votes of other clubs. Piłsudski did not accept the office, however. ',
+        'PPS głosowała na Adolfa Bnińskiego, ale Zgromadzenie wybrało Piłsudskiego głosami innych klubów. Piłsudski nie przyjął jednak urzędu. ') :
+      L('PPS cast blank ballots, and the Assembly elected Piłsudski with the votes of other clubs. Piłsudski did not accept the office, however. ',
+        'PPS oddała puste kartki, a Zgromadzenie wybrało Piłsudskiego głosami innych klubów. Piłsudski nie przyjął jednak urzędu. ')) +
+      L('The next day the Assembly meets for a new election.', 'Następnego dnia Zgromadzenie zbierze się do nowych wyborów.');
+  }
 
+  // The first election (31 V): our own candidate leads to the last vote; backing Piłsudski ends it at once.
   function presidentNominate(Q, choice) {
     if (!presidentStatus(Q, 'nominate', choice).available) throw new Error('presidentNominate: ' + choice);
     const record = Q.S.chapter_two;
-    record.president = {nominee: choice, final: null, winner: null, side: null, roll: null, t: null};
+    record.president = {nominee: choice, first_last: null, second: null, final: null, winner: null, side: null, roll: null, t: null};
     react(Q, PRESIDENT_EFFECTS[choice], 'chapter_two:president:' + choice);
-    // Z — 1.75 (the user's note of 10 XII 2026): the first election ends here; the new election comes the next day (PL-PRESIDENT-ELECTIONS-1926).
-    Q.pl_c2_p_first = (choice === 'pilsudski' ?
-      L('The Assembly elected Piłsudski, with the votes of PPS too, but Piłsudski did not accept the office. ',
-        'Zgromadzenie wybrało Piłsudskiego, także głosami PPS, ale Piłsudski nie przyjął urzędu. ') :
-      L('Our candidate, Zygmunt Marek, won only the votes of the left, and the Assembly elected Piłsudski with the votes of other clubs. Piłsudski did not accept the office, however. ',
-        'Nasz kandydat Zygmunt Marek zdobył tylko głosy lewicy, a Zgromadzenie wybrało Piłsudskiego głosami innych klubów. Piłsudski nie przyjął jednak urzędu. ')) +
-      L('The next day the Assembly meets for a new election.', 'Następnego dnia Zgromadzenie zbierze się do nowych wyborów.');
+    Q.pl_c2_p_first_last = choice === 'own' ? 1 : 0;
+    if (choice === 'own') Q.pl_c2_p_last_intro = lastIntro('Józef Piłsudski', 'Józef Piłsudski');
+    else firstResult(Q, 'pilsudski');
     return record.president;
   }
+  function presidentFirstLast(Q, choice) {
+    if (!presidentStatus(Q, 'first_last', choice).available) throw new Error('presidentFirstLast: ' + choice);
+    const p = Q.S.chapter_two.president;
+    p.first_last = choice;
+    if (FIRST_LAST_EFFECTS[choice]) react(Q, FIRST_LAST_EFFECTS[choice], 'chapter_two:president:first_last:' + choice);
+    Q.pl_c2_p_first_last = 0;
+    firstResult(Q, choice);
+    return p;
+  }
 
+  // The new election (1 VI): our own candidate leads to the last vote between Mościcki and Bniński; backing Mościcki decides at once.
+  function presidentSecond(Q, choice) {
+    if (!presidentStatus(Q, 'second', choice).available) throw new Error('presidentSecond: ' + choice);
+    const p = Q.S.chapter_two.president;
+    p.second = choice;
+    react(Q, PRESIDENT_EFFECTS[choice], choice === 'own' ? 'chapter_two:president:second:own' : 'chapter_two:president:' + choice);
+    Q.pl_c2_p_final_last = choice === 'own' ? 1 : 0;
+    if (choice === 'own') {
+      Q.pl_c2_p_last_intro = lastIntro('Ignacy Mościcki, the candidate of Piłsudski,', 'Ignacy Mościcki, kandydat Piłsudskiego,');
+      return p;
+    }
+    return presidentResolve(Q, 'sanacja');
+  }
   function presidentFinal(Q, choice) {
     if (!presidentStatus(Q, 'final', choice).available) throw new Error('presidentFinal: ' + choice);
+    if (PRESIDENT_EFFECTS[choice]) react(Q, PRESIDENT_EFFECTS[choice], 'chapter_two:president:' + choice);
+    Q.pl_c2_p_final_last = 0;
+    return presidentResolve(Q, choice);
+  }
+  function presidentResolve(Q, choice) {
     const S = Q.S, p = S.chapter_two.president;
-    react(Q, PRESIDENT_EFFECTS[choice], 'chapter_two:president:' + choice);
     const r = rules.roll(S, 'chapter_two:president_1926');
     const side = r < PRESIDENT_CHANCE[choice] ? 'sanacja' : 'right', winner = PRESIDENT_CANDIDATES[side];
     Object.assign(p, {final: choice, winner: winner.id, side: side, roll: r, t: Q.time});
     Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: winner.id, holder_name: winner.name, status: 'elected', since: isoMonth(Q.time)};
     S.history.reasons.push({t: Q.time, kind: 'president_1926', winner: winner.id, pps: choice});
     Q.pl_c2_p_result = side === 'sanacja' ?
-      L('Ignacy Mościcki has been elected President' + (choice === 'sanacja' ? ', with the votes of PPS too.' : ', although PPS voted for his rival.'),
-        'Prezydentem został Ignacy Mościcki' + (choice === 'sanacja' ? ', także głosami PPS.' : ', choć PPS głosowała na jego rywala.')) :
+      L('Ignacy Mościcki has been elected President' + (choice === 'sanacja' ? ', with the votes of PPS too.' : choice === 'blank' ? ', while PPS cast blank ballots.' :
+        ', although PPS voted for his rival.'),
+        'Prezydentem został Ignacy Mościcki' + (choice === 'sanacja' ? ', także głosami PPS.' : choice === 'blank' ? ', a PPS oddała puste kartki.' :
+          ', choć PPS głosowała na jego rywala.')) :
       L('Adolf Bniński, the candidate of the right, has been elected President' + (choice === 'right' ? ', with the votes of PPS too' : '') +
         ': the camp of Piłsudski must reckon with a President who is not its own.',
         'Prezydentem został Adolf Bniński, kandydat prawicy' + (choice === 'right' ? ', także głosami PPS' : '') +
@@ -5348,6 +5400,8 @@
     presidentStatus: presidentStatus,
     presidentView: presidentView,
     presidentNominate: presidentNominate,
+    presidentFirstLast: presidentFirstLast,
+    presidentSecond: presidentSecond,
     presidentFinal: presidentFinal,
     sanacjaAmendmentDue: sanacjaAmendmentDue,
     sanacjaAmendmentChoose: sanacjaAmendmentChoose,

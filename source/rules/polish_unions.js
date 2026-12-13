@@ -1794,12 +1794,15 @@
     Q.pl_dsp_start_why = startStatus(Q).reason;
     Q.pl_dsp_threat_why = threatStatus(Q).reason;
     // Z — 1.17 (the user's note of 22 XI 2026): every decision names its cost, also a cost of nothing; a strike its monthly cost.
-    Q.pl_dsp_strike_cost = L(strikePayWords(S).en, strikePayWords(S).nom);
+    // Z — 1.85 (the user's note of 13 XII 2026): a shorter cost line; „in each branch” only when the dispute has more than one.
+    const several = !!rec && rec.branches.length > 1;
+    Q.pl_dsp_strike_cost = L(strikePayWords(S).en + ' a month of the strike' + (several ? ' in each branch' : ''),
+      strikePayWords(S).nom + ' na miesiąc strajku' + (several ? ' w każdej branży' : ''));
     Q.pl_dsp_threat_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + L('The workers get ready to fight (readiness +' + THREAT_READINESS + '), and the government may give way at once (chance: ' +
       chanceWord(threatChance(S, rec)) + '). If it refuses, you can start a strike next month.',
       'Robotnicy szykują się do walki (gotowość +' + THREAT_READINESS + '), a rząd może ustąpić od razu (szansa: ' + chanceWord(threatChance(S, rec)) +
       '). Jeśli odmówi, w przyszłym miesiącu możesz zacząć strajk.') : '';
-    Q.pl_dsp_drop_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + (rec.kind === 'wage_case' ? L('The unions’ trust falls (−' + DROP_TRUST + '); the dispute can come back in three months if it lasts.',
+    Q.pl_dsp_drop_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + dropGainsText(dropGains(S, rec)) + (rec.kind === 'wage_case' ? L('The unions’ trust falls (−' + DROP_TRUST + '); the dispute can come back in three months if it lasts.',
       'Zaufanie związków spada (−' + DROP_TRUST + '); spór może wrócić za trzy miesiące, jeśli będzie trwał.') :
       L('The union’s trust falls (−' + DROP_TRUST + ').', 'Zaufanie związku spada (−' + DROP_TRUST + ').')) : '';
     Q.pl_dsp_mediate_why = lead ? mediateStatus(Q, lead).reason : '';
@@ -1881,18 +1884,41 @@
       'Rząd odrzuca groźbę. Robotnicy są gotowi do walki (gotowość +' + THREAT_READINESS + '); w przyszłym miesiącu możesz zacząć strajk.'));
   }
 
+  // Z — 1.85 (decision 8A of 13 XII 2026): not taking up a dispute has its gains, as not taking up a matter on a bill card: the relations with
+  // the government improve (the party of the premier, or the camp of Piłsudski), and in industry and on the railways the industrialists are
+  // satisfied; a dispute of the agricultural labourers brings the relations alone, as the game has no measure of the landowners (P).
+  const DROP_GOVERNMENT = 3;
+  const DROP_BUSINESS = -3;
+  function dropGains(S, rec) {
+    const proj = globalThis.PolishProjects;
+    return {actor: proj && proj.governmentActor ? proj.governmentActor(S) : null,
+      business: rec.branches.some(b => b !== 'farm_labour') ? DROP_BUSINESS : 0};
+  }
+  function dropGainsText(gains) {
+    const parts = [];
+    if (gains.actor) parts.push(L('the relations with the government improve (+' + DROP_GOVERNMENT + ')', 'stosunki z rządem się poprawiają (+' + DROP_GOVERNMENT + ')'));
+    const business = String(gains.business).replace('-', '−');
+    if (gains.business) parts.push(L('the industrialists are satisfied (' + business + ')', 'przemysłowcy są zadowoleni (' + business + ')'));
+    if (!parts.length) return '';
+    const text = parts.join(L(', and ', ', a '));
+    return text.charAt(0).toUpperCase() + text.slice(1) + '. ';
+  }
+
   function dropDispute(Q) {
     party.syncMirrors(Q);
     const S = Q.S, t = Q.time, rec = disputeRecord(S);
     if (!rec) throw new Error('dropDispute: no dispute waits');
     S.history.actions.push({t: t, action_id: 'union.drop', strike_id: rec.id, cost_t: 0});
     for (const b of rec.branches) S.unions[b].trust = clip(S.unions[b].trust - trustLoss(S, DROP_TRUST), 0, 100);
+    const gains = dropGains(S, rec);
+    if (gains.actor) government.changeRelation(Q, gains.actor, DROP_GOVERNMENT, 'union.drop:' + rec.id);
+    if (gains.business) economy.changeBusinessPressure(S, gains.business, 'union.drop:' + rec.id, t, 'union_drop');
     endRecord(S, rec, 'dropped', t, Q);
     // A wage case can come back three months later if the cause lasts (CASE_COOLDOWN of watchWages).
     if (rec.kind === 'wage_case') S.strikes.wage_watch.latched = false;
     party.writeMirrors(Q);
-    return result(Q, L('PPS does not take up the fight. The unions are disappointed (trust −' + DROP_TRUST + ').',
-      'PPS nie podejmuje walki. Związki są rozczarowane (zaufanie −' + DROP_TRUST + ').'));
+    return result(Q, L('PPS does not take up the fight. The unions are disappointed (trust −' + DROP_TRUST + '). ',
+      'PPS nie podejmuje walki. Związki są rozczarowane (zaufanie −' + DROP_TRUST + '). ') + dropGainsText(gains).trim());
   }
 
   // ---- The strike page: the goal, the communists and the Milicja (Z — 0.87) ----

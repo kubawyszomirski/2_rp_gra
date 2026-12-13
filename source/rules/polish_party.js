@@ -2695,7 +2695,7 @@
       if (plus.length) parts.push(L('PPS gains among ', 'PPS zyskuje wśród ') + andJoin(plus.map(item)));
       if (minus.length) parts.push(L('loses among ', 'traci wśród ') + andJoin(minus.map(item)));
     } else if (mode === 'press') {
-      if (plus.length) parts.push(L('It reaches ', 'Trafia do ') + andJoin(plus.map(item)));
+      if (plus.length) parts.push(L('They reach ', 'Trafiają do ') + andJoin(plus.map(item)));
     } else {
       const very = plus.filter(g => g.change >= 0.8), more = plus.filter(g => g.change < 0.8);
       if (very.length) parts.push(L('Very popular among ', 'Bardzo popularna wśród ') + andJoin(very.map(item)));
@@ -3240,11 +3240,12 @@
       factor: () => credibility * multiplier, sources: polemicAddressees(Q), source_share: OPPONENT_SHARE};
   }
 
-  function opponentText(Q) {
+  // Z — 1.85: the reportage on the card speak in the plural (plural), the result keeps PPS as the subject.
+  function opponentText(Q, plural) {
     const ids = polemicAddressees(Q);
-    return ids.length ? L('half of the new votes it takes from our main opponent: ' + government.plainParties(ids),
-      'połowę nowych głosów odbiera naszemu głównemu przeciwnikowi: ' + government.plainParties(ids)) :
-      L('it takes its votes from all other parties alike', 'głosy odbiera wszystkim innym partiom po równo');
+    return ids.length ? L('half of the new votes ' + (plural ? 'they take' : 'it takes') + ' from our main opponent: ' + government.plainParties(ids),
+      'połowę nowych głosów ' + (plural ? 'odbierają' : 'odbiera') + ' naszemu głównemu przeciwnikowi: ' + government.plainParties(ids)) :
+      L((plural ? 'they take their' : 'it takes its') + ' votes from all other parties alike', 'głosy ' + (plural ? 'odbierają' : 'odbiera') + ' wszystkim innym partiom po równo');
   }
   const describe = id => government.describeParty(id);
 
@@ -3252,7 +3253,7 @@
     const S = Q.S;
     if (!electorate.hasCells(S)) return '';
     const spec = pressSpec(Q);
-    return changesWords(bundleChanges(S, spec.bundle, bundleCampaign(Q, spec, false)), 'press') + L('; ', '; ') + opponentText(Q) + '.';
+    return changesWords(bundleChanges(S, spec.bundle, bundleCampaign(Q, spec, false)), 'press') + L('; ', '; ') + opponentText(Q, true) + '.';
   }
 
   function pressCampaign(Q) {
@@ -3267,11 +3268,14 @@
     const total = Object.keys(moved).reduce((n, cellId) => n + (S.society.cells.find(c => c.id === cellId).mass * moved[cellId]), 0);
     S.party_orgs.press.campaigns.push({t: t, kind: 'press', topic: 'press', audience: 'press_groups'});
     S.history.reasons.push({t: t, kind: 'campaign', campaign: 'press', topic: 'press', audience: 'press_groups', moved: total});
+    // Z — 1.85 (decision 5A of 13 XII 2026): the campaign and the reportage are one option, „Reportage on the conditions of work and life”:
+    // the votes of the campaign at once and the credibility of the reportage; the trust of the workers and the unemployed (+3) is gone.
+    changePressCredibility(S, PRESS_CREDIBILITY.reportage);
     const confiscated = maybeConfiscate(Q, 'press_campaign');
     electorate.writeClassMirrors(Q);
     writeMirrors(Q);
-    return result(Q, L('The press campaign: ', 'Kampania prasowa: ') + changesWords(bundleChanges(S, spec.bundle, moved), 'result') + L('; ', '; ') +
-      opponentText(Q) + '.' + confiscated);
+    return result(Q, L('Reportage on the conditions of work and life: ', 'Reportaże o warunkach pracy i życia: ') + changesWords(bundleChanges(S, spec.bundle, moved), 'result') + L('; ', '; ') +
+      opponentText(Q) + L('. The press gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', '. Prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + confiscated);
   }
 
   // Reportage on the conditions of work and life: the trust of the workers and the unemployed in PPS +3 (P), so the next
@@ -3310,20 +3314,22 @@
     syncMirrors(Q);
     partyDisplay(Q);
     const S = Q.S, press = S.party_orgs.press, effective = pressEffective(S), popular = press.format === 'popular';
-    const it = popular ? 'jej' : 'mu';
+    // Z — 1.85 (decision 4A of 13 XII 2026): the card names the paper, „Robotnik”, the central organ of PPS.
+    const it = 'mu';
     const trust = effective.credibility >= 70 ? L('trust it well', 'dobrze ' + it + ' ufają') : effective.credibility >= 50 ? L('trust it moderately', 'umiarkowanie ' + it + ' ufają') :
       L('trust it little', 'mało ' + it + ' ufają');
     const boost = Math.round(100 * pressBoost(S).value);
     const active = press.restrictions.filter(r => r.status === 'active' && r.confiscation && S.turn.last_settled_time + 1 < r.expires_at);
-    Q.pl_press_intro = L((popular ? 'The popular paper' : 'The party journal') + ' reaches ' + fmt(effective.reach) + ' of every 100 ' + readerWords(S) +
+    Q.pl_press_intro = L((popular ? 'Robotnik, our popular paper,' : 'Robotnik, our party journal,') + ' reaches ' + fmt(effective.reach) + ' of every 100 ' + readerWords(S) +
       ', and its readers ' + trust + '. It makes every campaign of ours among them stronger by ' + boost + '%.',
-      (popular ? 'Gazeta popularna' : 'Pismo partyjne') + ' dociera do ' + (effective.reach >= 60 ? 'większości' : effective.reach >= 35 ? 'sporej części' : 'niewielkiej części') + ' czytelników spośród ' + readerWords(S) +
+      (popular ? '„Robotnik”, nasza gazeta popularna,' : '„Robotnik”, nasze pismo partyjne,') + ' dociera do ' + (effective.reach >= 60 ? 'większości' : effective.reach >= 35 ? 'sporej części' : 'niewielkiej części') + ' czytelników spośród ' + readerWords(S) +
       ', a czytelnicy ' + trust + '. Wzmacnia każdą naszą kampanię wśród nich.') +
       (popular && effective.reach >= PRESS_SALES_REACH ? L(' Its sales bring a tenth of a unit of money a month.', ' Sprzedaż przynosi jedną dziesiątą jednostki środków miesięcznie.') : '') +
       (active.length ? L(' An issue is confiscated until ' + rules.monthOf(active[0].expires_at) + '/' + rules.yearOf(active[0].expires_at) + '.',
         ' Numer jest skonfiskowany do ' + rules.monthYear(active[0].expires_at, 'gen') + '.') : '');
     const risk = rightGovernment(S) && !noConfiscation(S, Q.time) ? L(' The government of the right may confiscate the issue.', ' Rząd prawicy może skonfiskować numer.') : '';
-    Q.pl_press_campaign_effect = L('Cost: 1 resource. ', 'Koszt: 1 jednostka środków. ') + pressCampaignPreview(Q) + risk;
+    Q.pl_press_campaign_effect = L('Cost: 1 resource. ', 'Koszt: 1 jednostka środków. ') + pressCampaignPreview(Q) +
+      L(' The press gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', ' Prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + risk;
     Q.pl_press_campaign_why = pressActionStatus(Q, 'campaign').reason;
     Q.pl_press_reportage_why = pressActionStatus(Q, 'reportage').reason;
     Q.pl_press_debate_why = pressActionStatus(Q, 'debate').reason;
@@ -3332,7 +3338,8 @@
       'Koszt: 1 jednostka środków. Ujawniamy sprawę: ' + rules.storedText(target.subject) + '; prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.investigation + ').') + risk : '';
     Q.pl_media_investigation_why = pressInvestigationStatus(Q).reason;
     Q.pl_media_format_why = pressFormatStatus(Q).reason;
-    Q.pl_media_format_title = popular ? L('Return to the party journal', 'Wróć do pisma partyjnego') : L('Change to a popular paper', 'Przekształć pismo w gazetę popularną');
+    Q.pl_media_format_title = popular ? L('Turn Robotnik back into a party journal', 'Przywróć „Robotnikowi” charakter pisma partyjnego') :
+      L('Turn Robotnik into a popular paper', 'Przekształć „Robotnika” w gazetę popularną');
     Q.pl_media_format_line = popular ?
       L('Cost: 1 resource. Fewer readers (at most 60 of 100) and no sales, but more trust (+5).',
         'Koszt: 1 jednostka środków. Mniej czytelników i brak dochodu ze sprzedaży, ale więcej zaufania (+5).') :
