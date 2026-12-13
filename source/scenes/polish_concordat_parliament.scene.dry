@@ -16,7 +16,6 @@ The cabinet has signed a concordat with the Holy See: Catholic instruction will 
 - @against
 - @abstain
 - @support_land
-- @later
 
 @against
 title: Vote against and demand the separation of the Church and the state
@@ -44,11 +43,6 @@ on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'support_land');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand until the vote at the end of March.
-go-to: root
 
 @result
 new-page: true

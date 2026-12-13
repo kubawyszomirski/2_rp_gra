@@ -8,6 +8,8 @@ on-arrival: {!
 // for its vote and PPS is in the cabinet or supports it (decision 5 of stage 4); an urgent card of the Parliament deck until the
 // vote (Z — 0.74, decision 3A of 8 X 2026). Z — 1.11 (decision 6A of 8 XI 2026): “Budget in Crisis” — the cabinet's solution and
 // its effects in plain words, and four answers for 0 T: support, vote against, abstain, not now; the conditions of PPS left the card.
+// Z — 1.92 (the user's decision 13A of 13 XII 2026): „Not now” left this card and the other urgent cards; an unopened card still lies
+// in the hand, and unanswered it takes its course as before.
 PolishProjects.budgetCrisisView(Q);
 !}
 
@@ -20,7 +22,6 @@ PolishProjects.budgetCrisisView(Q);
 - @support
 - @refuse
 - @abstain
-- @later
 
 @support
 title: Support
@@ -45,11 +46,6 @@ on-arrival: {!
 Q.pl_bud_result = PolishProjects.budgetAnswerText(Q, 'abstain');
 !}
 go-to: threat if pl_bud_threat = 1; result if pl_bud_threat = 0
-
-@later
-title: Not now
-subtitle: Without an answer PPS votes as its role binds it; the card stays in the hand until the vote.
-go-to: root
 
 # Z — 1.77 (the user's note and decision 2A of 11 XII 2026): a PPS in the cabinet that votes against the package or abstains hears the
 # threat of the premier (PolishProjects.budgetThreatChoose).

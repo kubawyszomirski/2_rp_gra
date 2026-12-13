@@ -15,8 +15,6 @@
     "title: [+ pl_fu_c_title +]": "title: [+ pl_fu_c_title +]",
     "subtitle: [+ pl_fu_c_line +]": "subtitle: [+ pl_fu_c_line +]",
     "unavailable-subtitle: [+ pl_fu_c_why +]": "unavailable-subtitle: [+ pl_fu_c_why +]",
-    "title: Not now": "title: Nie teraz",
-    "subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.": "subtitle: Karta zostaje na chwilę w ręce; jeśli nie odpowiemy, sprawa potoczy się bez nas.",
     "[+ pl_fu_result +]": "[+ pl_fu_result +]",
     "- @root: Continue.": "- @root: Dalej."
   }

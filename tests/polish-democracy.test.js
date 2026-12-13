@@ -455,7 +455,7 @@ test('Rozbicie nabożeństwa B5 (Z — 0.59): a free Milicja and 0.5 R; the Cent
   S.militia.banned = true;
   PolishPolitics.cultView(Q);
   assert.equal(PolishPolitics.cultStatus(Q, 'disrupt').available, false);
-  assert.match(Q.pl_b5_disrupt_why, /banned, empty or busy/);
+  assert.match(Q.pl_b5_disrupt_why, /banned or has no members/); // Z — 1.92: no limit of the matters protected at once
   S.militia.banned = false;
   engine.goToScene('polish_event_niewiadomski_cult');
   assert.equal(option().canChoose, true);

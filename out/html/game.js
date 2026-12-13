@@ -394,6 +394,7 @@
     return order.every(function(v, i) { return v === i; }) ? null : order;
   };
 
+  // Z — 1.92 (decision 11A of 13 XII 2026): no longer called; the options that cannot be chosen stand greyed in their places.
   // Z — 1.69 (the user's note 8, decision 8A of 9 XII 2026): on every page the options that cannot be chosen now are folded under one
   // row, „Pokaż niedostępne opcje (N)”, placed where the first of them stands; a click shows them with their reasons and a second
   // click folds them again. The row holds no link, so the engine never takes it for a choice; each new page starts folded.
@@ -493,7 +494,8 @@
           });
         }
         addChoicePortraits(this, shown);
-        foldUnavailable(this.$content.find('ul.choices').last());
+        // Z — 1.92 (the user's note 11, decision 11A of 13 XII 2026): the options that cannot be chosen now stand greyed in their places, with
+        // their description and reason; they are no longer folded under „Pokaż niedostępne opcje (N)” (foldUnavailable stays unused).
         return result;
       };
     }

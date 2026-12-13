@@ -64,7 +64,6 @@ Q.pl_resp_convince_why = PolishGovernment.convinceStatus(Q).reason;
 - view-if: pl_resp_kind != "motion"
 - @motion_support
 - @motion_refuse
-- @later
 
 @motion_support
 title: Support the motion to dismiss the cabinet
@@ -111,8 +110,3 @@ new-page: true
 
 - @root: Continue.
 
-@later
-view-if: not pl_resp_review
-title: Not now
-subtitle: The case stays open; the card stays in the hand.
-go-to: root

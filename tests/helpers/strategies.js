@@ -442,6 +442,13 @@ function answer(engine, strat) {
     // Z — 1.67 (decision 3): in the last vote the bots vote as PPS did before 1.67, for the first finalist on its list.
     const which = sid.endsWith('first_last_vote') ? 'first' : 'second', lv = Q.polish_presidential_pending[which + '_last_vote'];
     prefs = ['polish_presidential_sequence.' + which + '_' + lastVoteSlot(lv, 'pick_a', 'pick_b', 'blank')];
+  } else if (sid === 'polish_union_agenda.refused' || sid === 'polish_union_agenda.setup') {
+    // Z — 1.92 (decision 10A of 13 XII 2026): right after a refused threat a strategy with a goal starts its strike at once (before: the
+    // month after), and one without a goal does not take up the fight; on the strike page it picks its goal and announces the strike.
+    const goal = (ev.polish_union_agenda || []).find(o => ['small', 'big', 'political'].includes(o));
+    const st = globalThis.PolishUnions.setupState(Q.S);
+    prefs = sid.endsWith('.refused') ? [goal ? 'polish_union_agenda.start_now' : 'polish_union_agenda.drop_now', 'polish_union_agenda.drop_now'] :
+      (st && goal && st.goal !== goal ? ['polish_union_agenda.g_' + goal] : []).concat(['polish_union_agenda.launch']);
   } else if (sid === 'polish_event_legal_president.last_vote') {
     prefs = ['polish_event_legal_president.last_' + lastVoteSlot(Q.S.chapter_two.legal.president_1929_last.preview, 'a', 'b', 'blank')];
   } else if (sid === 'polish_event_austerity_1926.threat') {

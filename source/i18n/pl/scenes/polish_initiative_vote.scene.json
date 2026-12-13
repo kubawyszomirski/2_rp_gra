@@ -33,6 +33,7 @@
   "title: We do nothing more": "title: Nie robimy nic więcej",
   "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
   "[+ pl_iv_done +]": "[+ pl_iv_done +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Continue.": "title: Dalej."
  }
 }

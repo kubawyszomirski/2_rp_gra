@@ -5,6 +5,8 @@ is-card: true
 tags: parliament_affairs
 view-if: {! return !!Q.S && PolishProjects.initiativeVoteActive(Q) !}
 on-arrival: {!
+// Z — 1.92 (the user's note 8, decision 8A of 13 XII 2026): the debate follows the filing at once, as the next page of the bill card, and
+// the Sejm votes in the same month; as an urgent card it comes only for a bill left undebated.
 // The debate on a bill of the legislative initiative (Z — 0.81; Z — 1.78, the bill cards of 12 XII 2026): the month after the filing; it
 // costs no month. With a majority PPS puts the bill to the vote; without one it votes it unchanged, makes one of the compromises of the card
 // (1 resource each) or withdraws it. After the vote, passed or not, the page „Poza Sejmem” offers the roads outside the Sejm of the card
@@ -16,6 +18,8 @@ if (Q.pl_iv_forced === 1) Q.pl_iv_result = PolishProjects.initiativeResolve(Q, '
 go-to: result if pl_iv_forced = 1
 
 = The debate on our bill
+
+[? if pl_iv_filed = 1 : [+ pl_iv_filed_text +] ?]
 
 **[+ pl_iv_name +]**
 
@@ -85,16 +89,20 @@ PolishProjects.billAfterView(Q);
 
 = The debate on our bill
 
+[? if pl_iv_filed_top = 1 : [+ pl_iv_filed_text +] ?]
+
 **[+ pl_iv_name +]**
 
 [+ pl_iv_result +]
 
 [+ pl_iv_after +]
 
+# Z — 1.92 (the user's note 9, decision 9A of 13 XII 2026): a passed bill ends the card on its result; „Poza Sejmem” follows a rejected one.
 - @o0
 - @o1
 - @o2
 - @nothing
+- @finish
 
 @o0
 title: [+ pl_iv_o0_title +]
@@ -132,10 +140,16 @@ go-to: done
 @nothing
 title: We do nothing more
 subtitle: Cost: 0 resources.
+view-if: pl_iv_open = 1
 on-arrival: {!
 Q.pl_iv_done = PolishProjects.billNothing(Q);
 !}
 go-to: done
+
+@finish
+title: Continue.
+view-if: pl_iv_open = 0
+go-to: root
 
 @done
 new-page: true

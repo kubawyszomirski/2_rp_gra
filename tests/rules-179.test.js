@@ -172,7 +172,7 @@ test('Kościół 1.79: the pastoral letter below 20 — an urgent card for two m
     assert.ok(PolishRules.urgentCardActive(Q, 'polish_pastoral_letter'));
     engine.goToScene('polish_pastoral_letter');
     assert.deepEqual((engine.getCurrentChoices() || []).map(c => flat(c.title)),
-      ['Odpowiadamy w prasie i na wiecach', 'Zapewniamy biskupów, że PPS nie walczy z wiarą', 'Nie odpowiadamy', 'Nie teraz']);
+      ['Odpowiadamy w prasie i na wiecach', 'Zapewniamy biskupów, że PPS nie walczy z wiarą', 'Nie odpowiadamy']); // Z — 1.92 (13A): no „Nie teraz”
     const before = ppsAmong(S, catholic), lewica = lew(S), pschd = S.actors.relations.pschd;
     const text = PolishPolitics.letterChoose(Q, 'assure');
     assert.match(text, /^Nasi posłowie zapewniają biskupów, że PPS nie walczy z wiarą\. .*Stosunki z Kościołem \(\+5\) i chadecją \(\+3\) się poprawiają\.$/);

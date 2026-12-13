@@ -1484,12 +1484,11 @@
     return party.militiaDiscipline(S);
   }
 
-  // The Milicja takes one matter at a time before AS (13.4): it is free when it protects no active strike.
+  // The Milicja can protect a matter when it is not banned and has members. Z — 1.92 (the user's decision 4A of 13 XII 2026): it protects
+  // any number of matters at once (before: one, and three as Akcja Socjalistyczna, 13.4).
   function militiaFree(S) {
     const m = S.militia;
-    if (m.banned || !(m.strength > 0)) return false;
-    const busy = unions.records(S, ['active', 'settlement_pending']).filter(r => r.protection).length;
-    return busy < (m.stage === 2 ? 3 : 1);
+    return !(m.banned || !(m.strength > 0));
   }
 
   // The clash test of 17.5 for one phase of a gathering: clashRisk = clip(0.10 + 0.004·uncontrolled + 0.25·repressive
@@ -1553,11 +1552,11 @@
       if (!unionLineAgreed(S) && !pressWorks(S)) return no(L('Needs unions or a press that can call people out.', 'Wymaga związków albo prasy, które mogą wezwać ludzi.'));
       const cost = 1 + (protect ? 0.5 : 0);
       if (S.party_orgs.cash + 1e-9 < cost) return no(L('Needs ' + rules.units(cost) + '.', 'Wymaga ' + rules.units(cost, 'resources', 'gen') + '.'));
-      if (protect && !militiaFree(S)) return no(L('The Milicja is banned, has no members or already protects another matter.', 'Milicja jest objęta zakazem, nie ma członków albo już chroni inną sprawę.'));
+      if (protect && !militiaFree(S)) return no(L('The Milicja is banned or has no members.', 'Milicja jest objęta zakazem albo nie ma członków.'));
       return OK;
     }
     if (choice === 'retaliation') {
-      if (!militiaFree(S)) return no(L('Needs able members of the Milicja assigned to it: it is banned, empty or busy elsewhere.', 'Wymaga zdolnych do działania członków Milicji przydzielonych do tego zadania: Milicja jest objęta zakazem, pusta albo zajęta gdzie indziej.'));
+      if (!militiaFree(S)) return no(L('The Milicja is banned or has no members.', 'Milicja jest objęta zakazem albo nie ma członków.'));
       if (S.party_orgs.cash + 1e-9 < 0.5) return no(L('Needs 0.5 resources.', 'Wymaga pół jednostki środków.'));
     }
     return OK;
@@ -1712,7 +1711,7 @@
       if (S.party_orgs.cash + 1e-9 < 1) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
     }
     if (choice === 'disrupt') {
-      if (!militiaFree(S)) return no(L('Needs able members of the Milicja assigned to it: it is banned, empty or busy elsewhere.', 'Wymaga zdolnych do działania członków Milicji przydzielonych do tego zadania: Milicja jest objęta zakazem, pusta albo zajęta gdzie indziej.'));
+      if (!militiaFree(S)) return no(L('The Milicja is banned or has no members.', 'Milicja jest objęta zakazem albo nie ma członków.'));
       if (S.party_orgs.cash + 1e-9 < DISRUPT_COST) return no(L('Needs 0.5 resources.', 'Wymaga pół jednostki środków.'));
     }
     return OK;

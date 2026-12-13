@@ -8,8 +8,6 @@
     "title: A domestic loan": "title: Pożyczka wewnętrzna",
     "title: Cuts in the administration": "title: Cięcia w administracji",
     "title: Print money": "title: Dodruk pieniędzy",
-    "title: Not now": "title: Nie teraz",
-    "subtitle: The card comes back next month while the budget is below zero.": "subtitle: Karta wróci w przyszłym miesiącu, jeśli budżet będzie poniżej zera.",
     "= Budget in crisis: our plan": "= Budżet w kryzysie: nasz plan",
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: Cost: 0 budget units. [+ pl_plan_progressive_line +]": "subtitle: Koszt: 0 jednostek budżetu. [+ pl_plan_progressive_line +]",

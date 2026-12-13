@@ -1827,7 +1827,8 @@
     return VARIANTS.every(id => id === 'opposition' || !variantStatus(Q, id).available);
   }
   // Z — 1.89 (decision 10A): after a coalition brought the cabinet down without our votes, its majority forms the new cabinet, so the card
-  // of the formation has the one answer „O cześć wam, panowie sarmaci…!” whatever other variants PPS might have had.
+  // of the formation has the one answer „O cześć wam, panowie sarmaci…!” whatever other variants PPS might have had. Z — 1.92 (decision 6A
+  // of 13 XII 2026): also after it brought the cabinet down against our votes, with our votes, or by leaving it.
   function coalitionCard(Q) {
     const S = Q.S, neg = S.negotiation;
     if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft' || !neg.mandatory) return null;
@@ -1845,9 +1846,17 @@
       // The user's order: „PSL „Piast”, chadecja i endecja”.
       const ORDER = ['psl_piast', 'pschd', 'zln'], rank = id => (ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id));
       const movers = (c.movers || []).slice().sort((a, b) => rank(a) - rank(b));
-      return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name +
-        '. Our votes would have changed nothing.', capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu, a Sejm odwołał ' + fallen +
-        '. Nasze głosy niczego by nie zmieniły.');
+      // Z — 1.92 (the user's note 6, decision 6A of 13 XII 2026): the card comes whenever this coalition brings the cabinet down, and says
+      // how: we voted against in vain, our votes would have changed nothing, or the cabinet resigned when the coalition left it.
+      if (c.resigned) {
+        return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet and withdrawn their support from the cabinet of ' + c.fallen_name +
+          ', which has resigned.', capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu i wycofały poparcie, więc ' + fallen + ' podał się do dymisji.');
+      }
+      const ours = {no: ['We voted against, but it was not enough.', 'Głosowaliśmy przeciw, ale to nie wystarczyło.'],
+        yes: ['We voted with them for the dismissal.', 'Głosowaliśmy razem z nimi za odwołaniem rządu.'],
+        abstain: ['We abstained.', 'Wstrzymaliśmy się od głosu.']}[c.pps_vote] || ['Our votes would have changed nothing.', 'Nasze głosy niczego by nie zmieniły.'];
+      return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name + '. ' + ours[0],
+        capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu, a Sejm odwołał ' + fallen + '. ' + ours[1]);
     }
     return why + ' ' + L('PPS can neither enter nor support any cabinet that could be formed now, so it stays in opposition.',
       'PPS nie może teraz wejść do żadnego rządu ani poprzeć żadnego, więc zostaje w opozycji.');
@@ -4186,7 +4195,15 @@
         leaveCabinet(Q, member, 'competing_offer:' + configId);
       }
     }
-    if (cabinet.status !== 'active') { record.status = 'cabinet_resigned'; return record; }
+    if (cabinet.status !== 'active') {
+      record.status = 'cabinet_resigned';
+      // Z — 1.92 (decision 6A): the cabinet fell when the coalition left it, so the formation is the card of the coalition too.
+      if (S.cabinet_crisis && S.cabinet_crisis.status !== 'closed') {
+        S.cabinet_crisis.coalition = {configuration_id: configId, movers: offer.members.slice(), fallen_pm: cabinet.pm || null, fallen_name: cabinet.pm_name || '',
+          pps_vote: null, resigned: true};
+      }
+      return record;
+    }
     if (!cabinet.dismissal_motion || cabinet.dismissal_motion.status !== 'open') {
       cabinet.dismissal_motion = {id: 'motion-' + cabinet.id + '-t' + t + '-' + configId, opened_at: t, after_withdrawal_of: null,
         status: 'open', pps_vote: null, ballot_id: null, successor: null};
@@ -4342,10 +4359,12 @@
     if (motion.by_opposition && choice !== 'unanswered') cabinet.opposition_vote = {t: Q.time, result: ballot.result, yes: ballot.yes, no: ballot.no};
     if (ballot.result === 'passed') {
       cabinetFalls(Q, 'dismissal');
-      // Z — 1.89 (10A): the coalition that brought the cabinet down without our votes, for the formation card that follows.
-      if (motion.competing_offer && motion.no_card && cabinet.status === 'caretaker' && S.cabinet_crisis) {
+      // Z — 1.89 (10A): the coalition that brought the cabinet down without our votes, for the formation card that follows. Z — 1.92 (the
+      // user's decision 6A of 13 XII 2026): whenever it brings the cabinet down, also when PPS voted against (in the cabinet or tolerating
+      // it) or its votes decided the result.
+      if (motion.competing_offer && cabinet.status === 'caretaker' && S.cabinet_crisis) {
         S.cabinet_crisis.coalition = {configuration_id: motion.competing_offer, movers: (motion.movers || []).slice(), fallen_pm: cabinet.pm || null,
-          fallen_name: cabinet.pm_name || ''};
+          fallen_name: cabinet.pm_name || '', pps_vote: motion.no_card ? null : vote};
       }
       // Z — 1.58: in a later chapter the clubs of a competing compromise that brought the cabinet down are asked first in the formation.
       if (motion.competing_offer && laterChapter(S) && S.cabinet_crisis) S.cabinet_crisis.competing = motion.competing_offer;

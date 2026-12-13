@@ -160,27 +160,33 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     assert.match(plain(choice(engine, 'polish_bill_unemployment.skip').subtitle), /^Koszt: 0 jednostek środków\. Rząd nie musi szukać pieniędzy na zasiłki\./);
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
     // Z — 1.89 (decision 8A of 13 XII 2026): filing a bill costs no resources, only the month's decision.
-    assert.match(line, /^Koszt: 0 jednostek środków\. Zasiłek z budżetu państwa .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
+    // Z — 1.92 (7B): the line says in whole sentences what the law changes and what it costs.
+    assert.match(line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu\. .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
     assert.ok(Math.abs(Q.S.party_orgs.cash - cash) < 1e-9, 'filing costs no resources (1.89)');
-    assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”; Sejm zajmie się nim w przyszłym miesiącu/);
-    choose(engine, 'root');
-    assert.equal(Q.time, t + 1, 'taking a law up costs one month');
-    settle();
-    dendry.playCard(engine, 'polish_initiative_vote');
+    // Z — 1.92 (8A): the debate follows the filing at once, under its sentence, and the Sejm votes in the same month.
+    assert.equal(engine.state.sceneId.split('.')[0], 'polish_initiative_vote');
+    assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”\. Sejm od razu nad nim debatuje\./);
+    assert.match(content(engine), /Debata nad naszym projektem/);
     const outcome = Q.pl_iv_outcome;
     assert.ok(['full', 'rejected'].includes(outcome));
-    assert.match(content(engine), /Debata nad naszym projektem.*Ochrona bezrobotnych/);
     // Z — 1.86 (5A): a bill with a majority goes to the result at once; one without is voted unchanged here.
     if (!Q.pl_iv_forced) choose(engine, 'polish_initiative_vote.plain');
-    // Z — 1.78: after the vote the page „Poza Sejmem” — the roads of the card and „Nie robimy nic więcej”.
-    assert.ok(ids(engine).includes('polish_initiative_vote.nothing'));
-    assert.equal(plain(choice(engine, 'polish_initiative_vote.nothing').title), 'Nie robimy nic więcej');
-    choose(engine, 'polish_initiative_vote.nothing');
-    choose(engine, 'root');
-    assert.equal(Q.time, t + 1, 'the vote costs no month');
+    assert.equal(Q.time, t, 'the vote comes in the month of the filing');
+    // Z — 1.78: after the vote the page „Poza Sejmem” — the roads of the card and „Nie robimy nic więcej”; Z — 1.92 (9A): only after a
+    // rejected bill, a passed one ends the card.
+    if (Q.S.parliament.laws.at(-1).status === 'enacted') {
+      assert.deepEqual(ids(engine), ['polish_initiative_vote.finish']);
+      choose(engine, 'polish_initiative_vote.finish');
+    } else {
+      assert.ok(ids(engine).includes('polish_initiative_vote.nothing'));
+      assert.equal(plain(choice(engine, 'polish_initiative_vote.nothing').title), 'Nie robimy nic więcej');
+      choose(engine, 'polish_initiative_vote.nothing');
+      choose(engine, 'root');
+    }
+    assert.equal(Q.time, t + 1, 'taking a law up costs one month');
     if (Q.S.parliament.laws.at(-1).status === 'enacted') assert.ok(PolishProjects.operatingProtection(Q.S), 'the protection works');
     assert.ok(!Q.S.parliament.laws.some(l => l.status === 'in_procedure'), 'no Senate stage');
     assert.ok(!parliament().includes('polish_bill_unemployment'), 'once a chapter');
@@ -202,8 +208,9 @@ test('the Budget card: a package of the cabinet before the Sejm; PPS as its supp
   const t = Q.time;
   engine.playCard('polish_budget_package');
   // Z — 1.11 (decision 6A of 8 XI 2026): “Budget in Crisis” in plain words with four answers; the conditions of PPS left the card.
-  assert.deepEqual(ids(engine), ['polish_budget_package.support', 'polish_budget_package.refuse', 'polish_budget_package.abstain', 'polish_budget_package.later']);
-  assert.match(content(engine), /The state lacks money because the budget has fallen below zero, and the cabinet wants to solve it so: a broader tax base — the budget gains, the industrialists are more displeased, and the middle class is discontented\./);
+  // Z — 1.92 (13A): three answers, without „Not now”; (12) the cause and the measures in plain sentences.
+  assert.deepEqual(ids(engine), ['polish_budget_package.support', 'polish_budget_package.refuse', 'polish_budget_package.abstain']);
+  assert.match(content(engine), /The state lacks money because its spending exceeds its revenue\. The cabinet wants to bring more incomes and fortunes, the middle ones too, under the taxes: the budget will gain, but the discontent of the industrialists and the middle class will grow\./);
   const plain = x => (x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x.map(plain).join('') : plain(x.content));
   assert.match(plain(choice(engine, 'polish_budget_package.refuse').subtitle), /^Cost: 0 resources\. PPS votes against\. (The package will probably pass all the same|Without our votes the package will probably fail)/);
   choose(engine, 'polish_budget_package.support');

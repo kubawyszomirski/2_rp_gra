@@ -250,7 +250,7 @@ test('Odrzucanie bez limitu 0.79: discarding on the card itself without a monthl
 // Z — 0.74 (decisions 1A–3A of 8 X 2026): the cards that must not wait for a lucky draw — the prepared reforms, the answer to
 // the cabinet's budget package, the answer to a partner, the filing of a constitutional motion — are urgent cards in the hand
 // of their deck; the column of the Central Executive Committee holds only the advisers.
-test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra place, cannot be discarded, stays after Not now and leaves with its condition', () => {
+test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra place, cannot be discarded and leaves with its condition (1.92: no Not now)', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
   engine.goToScene('main');
@@ -270,15 +270,12 @@ test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra p
   assert.equal(view.cards[2].until, Q.S.economy.pending_package.vote_at, 'the badge of its last month');
   assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_budget_package').reason, /urgent card cannot be discarded/);
   assert.equal(PolishRules.ordinaryHandOfDeck(engine.state, engine.game, 'main.parliament').length, 2);
-  // "Not now" keeps it in the hand; the answer removes it.
+  // The answer removes it. Z — 1.92 (decision 13A of 13 XII 2026): the card has no „Not now” any more.
   engine.state.currentHands.main = [];
   engine.goToScene('main');
   assert.deepEqual(dendry.urgentCards(engine), ['polish_budget_package']);
   engine.playCard('polish_budget_package');
-  dendry.choose(engine, 'polish_budget_package.later');
-  assert.equal(engine.state.sceneId, 'main');
-  assert.deepEqual(dendry.urgentCards(engine), ['polish_budget_package'], 'back in its place after Not now');
-  engine.playCard('polish_budget_package');
+  assert.ok(!(engine.getCurrentChoices() || []).some(c => c.id === 'polish_budget_package.later'), 'no Not now');
   dendry.choose(engine, 'polish_budget_package.support');
   dendry.choose(engine, 'root');
   assert.deepEqual(dendry.urgentCards(engine), [], 'answered: the condition has ended');

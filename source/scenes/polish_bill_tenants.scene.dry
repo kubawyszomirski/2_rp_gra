@@ -9,6 +9,8 @@ on-arrival: {!
 // and lies three months, once a chapter. PPS files the bill (1 resource and this month's action; the Sejm debates it the next month on the
 // urgent card polish_initiative_vote), takes one of the roads outside the Sejm (this month's action), or does not take the matter up (no
 // month's action; the gains of the card). In a cabinet without the ministry it concerns PPS proposes the bill to its partners (U4).
+// Z — 1.92 (decision 8A of 13 XII 2026): filing the bill leads at once to the debate (polish_initiative_vote), where the Sejm votes
+// in the same month.
 PolishProjects.billCardView(Q, 'tenants');
 !}
 
@@ -33,7 +35,7 @@ unavailable-subtitle: [+ pl_bill_file_why +]
 on-arrival: {!
 Q.pl_ini_result = PolishProjects.billFile(Q, 'tenants', 'file');
 !}
-go-to: result
+go-to: polish_initiative_vote
 
 # Z — 1.78: in a cabinet, a compromise of the card proposed to the partners.
 @c0
@@ -45,7 +47,7 @@ unavailable-subtitle: [+ pl_bill_c0_why +]
 on-arrival: {!
 Q.pl_ini_result = PolishProjects.billFile(Q, 'tenants', 'c0');
 !}
-go-to: result
+go-to: polish_initiative_vote
 
 # Z — 1.78: in a cabinet, a compromise of the card proposed to the partners.
 @c1
@@ -57,7 +59,7 @@ unavailable-subtitle: [+ pl_bill_c1_why +]
 on-arrival: {!
 Q.pl_ini_result = PolishProjects.billFile(Q, 'tenants', 'c1');
 !}
-go-to: result
+go-to: polish_initiative_vote
 
 @o0
 title: [+ pl_bill_o0_title +]

@@ -141,7 +141,8 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   assert.equal(Q.S.party_orgs.cash, 5, 'and no resources (1.89, decision 8A; 1 unit since 1.09)');
   assert.equal(proj.initiativeState(Q.S).records.unemployment.plus_used, true, 'the gain of filing is used up');
   assert.equal(open(Q, 'unemployment'), false, 'the card leaves with the filing');
-  assert.equal(proj.initiativeVoteActive(Q), false, 'the vote only next month');
+  // Z — 1.92 (decision 8A of 13 XII 2026): the debate follows the filing at once; a bill left undebated waits for the urgent card.
+  assert.equal(proj.initiativeVoteActive(Q), true, 'the vote in the month of the filing');
   month(Q);
   // Z — 1.78: the full benefit has no majority; the compromise with PSL Piast wins it (free since 1.89, decision 8A).
   const debate = proj.initiativeVoteView(Q);
@@ -150,10 +151,10 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   assert.match(proj.initiativeResolve(Q, 'c0'), /Its full version can come in a later chapter\./);
   assert.equal(Q.month_actions, 0, 'the vote costs no month');
   assert.equal(Q.S.party_orgs.cash, 5, 'the compromise costs no resources (1.89)');
-  assert.deepEqual(proj.initiativeState(Q.S).after, { id: 'unemployment', t: Q.time, passed: true }, 'the page „Poza Sejmem” follows the vote');
-  assert.equal(proj.billOutsideStatus(Q, 'unemployment', 'o0', 'after').available, true);
-  proj.billNothing(Q);
-  assert.equal(proj.initiativeState(Q.S).after, null);
+  // Z — 1.92 (decision 9A): a passed bill ends the card on its result, without the page „Poza Sejmem”.
+  assert.equal(proj.initiativeState(Q.S).after, null, 'no page „Poza Sejmem” after a passed bill');
+  proj.billAfterView(Q);
+  assert.deepEqual([Q.pl_iv_open, Q.pl_iv_o0_show], [0, 0]);
   assert.deepEqual(proj.lawCardRecord(Q.S, 'unemployment').history.filter(h => h.kind === 'compromise').map(h => h.key), ['c0'], 'the record keeps the choice');
   const protection = proj.operatingProtection(Q.S);
   assert.deepEqual([protection.variant, protection.price_B, protection.sponsor, protection.responsibility.pps], ['limited', 1, 'pps', 0.40]);
@@ -178,6 +179,10 @@ test('Inicjatywa 0.81/1.09 (Z — 1.45): each bill its own card at its moment fo
   month(Q);
   assert.equal(proj.initiativeVoteView(Q).outcome, 'rejected');
   assert.match(vote(Q), /^The Sejm rejects our bill: .* This bill does not come back in this chapter\./);
+  // Z — 1.92 (9A): a rejected bill keeps the page „Poza Sejmem”.
+  assert.equal(proj.initiativeState(Q.S).after.passed, false);
+  proj.billAfterView(Q);
+  assert.equal(Q.pl_iv_open, 1);
   // With parliamentarism and reformism a rejected bill comes back once, three months later.
   const R = world({ seats: OPENING, time: rules.timeOf(1925, 10), senate: true });
   R.sejm_first_election_completed = 1;
@@ -1052,7 +1057,8 @@ test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can ab
   Q.S.cabinet.supporter_ids = ['pps'];
   proj.newPackage(Q, { instruments: ['indirect'], necessary: true, reason: 'deficit' });
   proj.budgetCrisisView(Q);
-  assert.match(Q.pl_bud_intro, /^The state lacks money because the budget has fallen below zero, and the cabinet wants to solve it so: indirect taxes — the budget gains, but prices for the poorest rise and the Left of PPS protests\. The Sejm votes at the settlement of /);
+  // Z — 1.92 (12): the cause and the measures in plain sentences.
+  assert.match(Q.pl_bud_intro, /^The state lacks money because its spending exceeds its revenue\. The cabinet wants to raise the indirect taxes hidden in the prices of everyday goods: the budget will gain, but the poorest will pay more for everyday goods, and the Left of PPS will protest\. The Sejm votes at the settlement of /);
   assert.match(Q.pl_bud_necessary_text, /^The premier treats the package as necessary/);
   assert.match(Q.pl_bud_support_line, /The Left of PPS will protest\./);
   assert.doesNotMatch((Q.pl_bud_intro + Q.pl_bud_refuse_line + Q.pl_bud_abstain_line).replace(/\d+\/\d{4}/, ''), /\d/, 'no numbers but the month');

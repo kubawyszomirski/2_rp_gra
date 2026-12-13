@@ -729,8 +729,12 @@
     }
     if (option === 'as') {
       if (m.stage === 2) return no(L('Akcja Socjalistyczna is already formed.', 'Akcja Socjalistyczna już istnieje.'));
-      if (militiaLevel(m) < AS_LEVEL) return no(L('Needs training at level ' + AS_LEVEL + '; it is at ' + militiaLevel(m) + '.', 'Wymaga wyszkolenia na poziomie ' + AS_LEVEL + '; teraz ' + militiaLevel(m) + '.'));
-      if (m.strength < AS_MEMBERS) return no(L('Needs at least ' + AS_MEMBERS + ' members; Milicja has ' + m.strength + '.', 'Wymaga co najmniej ' + AS_MEMBERS + ' członków; Milicja ma ' + m.strength + '.'));
+      // Z — 1.92 (the user's note 4 of 13 XII 2026): both requirements and the present state in one line.
+      if (militiaLevel(m) < AS_LEVEL || m.strength < AS_MEMBERS) {
+        return no(L('Needs at least ' + AS_MEMBERS + ' members and training at level ' + AS_LEVEL + '; now ' + m.strength + ' members and level ' + militiaLevel(m) + '.',
+          'Wymaga co najmniej ' + AS_MEMBERS + ' członków i wyszkolenia na poziomie ' + AS_LEVEL + '; teraz ' + m.strength + ' ' +
+          rules.plural(m.strength, 'członek', 'członków', 'członków') + ' i poziom ' + militiaLevel(m) + '.'));
+      }
       // Z — 0.56: 2 for the change, with no reserve for upkeep.
       if (S.party_orgs.cash + 1e-9 < 2) return no(L('Needs 2 resources.', 'Wymaga 2 jednostek środków.'));
       return OK;
@@ -757,6 +761,8 @@
   function militiaView(Q) {
     Q.pl_mil_state = militiaCardLine(Q);
     Q.pl_mil_shown = militiaAvailable(Q) ? 1 : 0;
+    // Z — 1.92 (the user's note 3 of 13 XII 2026): the Centre objects only to the first training, so the sentence is shown until then.
+    Q.pl_mil_first_training = Q.S.militia.militarized_once ? 0 : 1;
     for (const option of ['expand', 'as', 'veterans', 'communists', 'districts', 'strzelec']) Q['pl_mil_' + option + '_why'] = militiaStatus(Q, option).reason;
   }
 
@@ -834,8 +840,9 @@
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - 2);
       S.militia.stage = 2;
       rules.seedProfile(Q, 'militarism', 3, 'militia_as');
-      text = L('Milicja becomes Akcja Socjalistyczna: stronger and more disciplined, it can protect three matters at once.',
-        'Milicja staje się Akcją Socjalistyczną: jest silniejsza i bardziej zdyscyplinowana, może chronić trzy sprawy naraz.');
+      // Z — 1.92 (the user's decision 4A of 13 XII 2026): no limit of the matters protected at once; the result says what Akcja gives.
+      text = L('Milicja becomes Akcja Socjalistyczna: it is stronger and more disciplined, and in a coup it can join the fighting on the side the party chooses.',
+        'Milicja staje się Akcją Socjalistyczną: jest silniejsza i bardziej zdyscyplinowana, a w razie zamachu stanu może stanąć do walki po stronie, którą wybierze partia.');
     } else {
       const id = option === 'recruit' ? 'militia_recruit' : 'militia_militarize';
       rules.commitMainAction(Q, 'militia.' + option, {resource_cost: {R: PACKAGES[id].cost}});
@@ -860,15 +867,14 @@
       force: (people / 100) * m.militancy * (m.stage === 2 ? AS_FACTOR : 1)};
   }
 
-  // 13.4 (M15): Milicja covers one case at a time; AS up to three before a coup. Each case receives force up
-  // to the full protection of 16.5 (40% at 4 F), the rest goes on, the third takes all that is left.
+  // 13.4 (M15): each case receives force up to the full protection of 16.5 (40% at 4 F), the rest goes on, and the last case takes all
+  // that is left. Z — 1.92 (the user's decision 4A of 13 XII 2026): the Milicja and Akcja Socjalistyczna protect any number of matters at
+  // once (before: one, and three as Akcja); `stage` is kept for the callers.
   function allocateProtection(stage, force, cases) {
-    const limit = stage === 2 ? 3 : 1;
     const out = [];
     let left = force;
     for (let i = 0; i < cases; i++) {
-      let assigned = 0;
-      if (i < limit) assigned = i === limit - 1 ? left : Math.min(4, left);
+      const assigned = i === cases - 1 ? left : Math.min(4, left);
       left -= assigned;
       out.push({force: assigned, protection: Math.min(0.40, 0.10 * assigned)});
     }
@@ -2773,7 +2779,8 @@
       if (plus.length) parts.push(L('PPS gains among ', 'PPS zyskuje wśród ') + andJoin(plus.map(item)));
       if (minus.length) parts.push(L('loses among ', 'traci wśród ') + andJoin(minus.map(item)));
     } else if (mode === 'press') {
-      if (plus.length) parts.push(L('They reach ', 'Trafiają do ') + andJoin(plus.map(item)));
+      // Z — 1.92 (note 2): „Zyskujemy wyborców wśród robotników i bezrobotnych”.
+      if (plus.length) parts.push(L('We win voters among ', 'Zyskujemy wyborców wśród ') + andJoin(plus.map(item)));
     } else {
       const very = plus.filter(g => g.change >= 0.8), more = plus.filter(g => g.change < 0.8);
       if (very.length) parts.push(L('Very popular among ', 'Bardzo popularna wśród ') + andJoin(very.map(item)));
@@ -3330,12 +3337,19 @@
       factor: () => credibility * multiplier, sources: polemicAddressees(Q), source_share: OPPONENT_SHARE};
   }
 
-  // Z — 1.85: the reportage on the card speak in the plural (plural), the result keeps PPS as the subject.
-  function opponentText(Q, plural) {
-    const ids = polemicAddressees(Q);
-    return ids.length ? L('half of the new votes ' + (plural ? 'they take' : 'it takes') + ' from our main opponent: ' + government.plainParties(ids),
-      'połowę nowych głosów ' + (plural ? 'odbierają' : 'odbiera') + ' naszemu głównemu przeciwnikowi: ' + government.plainParties(ids)) :
-      L((plural ? 'they take their' : 'it takes its') + ' votes from all other parties alike', 'głosy ' + (plural ? 'odbierają' : 'odbiera') + ' wszystkim innym partiom po równo');
+  // Z — 1.85: the reportage on the card and its result. Z — 1.92 (the user's note 2 of 13 XII 2026): whole sentences, and the main
+  // opponent in the nominative („traci nasz główny przeciwnik, endecja”).
+  function opponentText(Q) {
+    const ids = polemicAddressees(Q), several = ids.length > 1;
+    return ids.length ? L(', and half of them ' + (several ? 'come from our main opponents, ' : 'comes from our main opponent, ') + government.plainParties(ids),
+      ', a połowę z nich ' + (several ? 'tracą nasi główni przeciwnicy, ' : 'traci nasz główny przeciwnik, ') + government.plainParties(ids)) :
+      L(', taken from all other parties alike', ', po równo kosztem wszystkich innych partii');
+  }
+  function opponentResult(Q, lang) {
+    const ids = polemicAddressees(Q), several = ids.length > 1;
+    if (!ids.length) return lang === 'en' ? 'come from all other parties alike' : 'tracą po równo wszystkie inne partie';
+    return lang === 'en' ? 'come from ' + (several ? 'our main opponents, ' : 'our main opponent, ') + government.plainParties(ids) :
+      (several ? 'tracą nasi główni przeciwnicy, ' : 'traci nasz główny przeciwnik, ') + government.plainParties(ids);
   }
   const describe = id => government.describeParty(id);
 
@@ -3343,7 +3357,7 @@
     const S = Q.S;
     if (!electorate.hasCells(S)) return '';
     const spec = pressSpec(Q);
-    return changesWords(bundleChanges(S, spec.bundle, bundleCampaign(Q, spec, false)), 'press') + L('; ', '; ') + opponentText(Q, true) + '.';
+    return changesWords(bundleChanges(S, spec.bundle, bundleCampaign(Q, spec, false)), 'press') + opponentText(Q) + '.';
   }
 
   function pressCampaign(Q) {
@@ -3365,7 +3379,8 @@
     electorate.writeClassMirrors(Q);
     writeMirrors(Q);
     return result(Q, L('Reportage on the conditions of work and life: ', 'Reportaże o warunkach pracy i życia: ') + changesWords(bundleChanges(S, spec.bundle, moved), 'result') + L('; ', '; ') +
-      opponentText(Q) + L('. The press gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', '. Prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + confiscated);
+      L('half of the new votes ' + opponentResult(Q, 'en'), 'połowę nowych głosów ' + opponentResult(Q, 'pl')) +
+      L('. The press gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', '. Prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + confiscated);
   }
 
   // Reportage on the conditions of work and life: the trust of the workers and the unemployed in PPS +3 (P), so the next
@@ -3419,7 +3434,7 @@
         ' Numer jest skonfiskowany do ' + rules.monthYear(active[0].expires_at, 'gen') + '.') : '');
     const risk = rightGovernment(S) && !noConfiscation(S, Q.time) ? L(' The government of the right may confiscate the issue.', ' Rząd prawicy może skonfiskować numer.') : '';
     Q.pl_press_campaign_effect = L('Cost: 1 resource. ', 'Koszt: 1 jednostka środków. ') + pressCampaignPreview(Q) +
-      L(' The press gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', ' Prasa zyskuje na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + risk;
+      L(' The press also gains credibility (+' + PRESS_CREDIBILITY.reportage + ').', ' Prasa zyskuje też na wiarygodności (+' + PRESS_CREDIBILITY.reportage + ').') + risk;
     Q.pl_press_campaign_why = pressActionStatus(Q, 'campaign').reason;
     Q.pl_press_reportage_why = pressActionStatus(Q, 'reportage').reason;
     Q.pl_press_debate_why = pressActionStatus(Q, 'debate').reason;
@@ -3431,12 +3446,13 @@
     Q.pl_media_format_title = popular ? L('Turn Robotnik back into a party journal', 'Przywróć „Robotnikowi” charakter pisma partyjnego') :
       L('Turn Robotnik into a popular paper', 'Przekształć „Robotnika” w gazetę popularną');
     Q.pl_media_format_line = popular ?
-      L('Cost: 1 resource. Fewer readers (at most 60 of 100) and no sales, but more trust (+5).',
-        'Koszt: 1 jednostka środków. Mniej czytelników i brak dochodu ze sprzedaży, ale więcej zaufania (+5).') :
-      L('Cost: 1 resource. More readers (+10), also among the intelligentsia and the petty bourgeoisie, and an income from the sales, but less trust (−5).' +
-        (press.popular_adopted ? '' : ' The first time the Centre of PPS objects (+3).'),
-        'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i dochód ze sprzedaży, ale mniej zaufania (−5).' +
-        (press.popular_adopted ? '' : ' Za pierwszym razem protestuje Centrum PPS (+3).'));
+      // Z — 1.92 (the user's note 1 of 13 XII 2026): whole sentences about Robotnik and its readers.
+      L('Cost: 1 resource. Robotnik will lose some of its readers (at most 60 of 100) and its income from the sales, but its readers will trust it more (+5).',
+        'Koszt: 1 jednostka środków. „Robotnik” straci część czytelników i dochód ze sprzedaży, ale czytelnicy będą mu bardziej ufać (+5).') :
+      L('Cost: 1 resource. Robotnik will win more readers (+10), also among the intelligentsia and the petty bourgeoisie, and will earn from its sales, but its readers will trust it less (−5).' +
+        (press.popular_adopted ? '' : ' The Centre of PPS will not like this decision (+3).'),
+        'Koszt: 1 jednostka środków. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5).' +
+        (press.popular_adopted ? '' : ' Ta decyzja nie spodoba się Centrum PPS (+3).'));
   }
 
   // A press investigation needs a real case and evidence (13.2). P (stage 7): the evidence is the record of the case

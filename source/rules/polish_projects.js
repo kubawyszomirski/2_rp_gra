@@ -2182,30 +2182,49 @@
   }
 
   // ---- Z — 1.11 (decision 6A of 8 XI 2026): the card “Budżet w kryzysie” in plain words ---------------------------------------
-  // What the cabinet wants and what each instrument does, without numbers; four answers: support, against, abstain, not now.
+  // What the cabinet wants and what each instrument does, without numbers; three answers: support, against, abstain (Z — 1.92: no „Not now”).
+  // Z — 1.92 (the user's note 12 of 13 XII 2026): what the cabinet wants to do, as a verb, and what follows, in the future tense.
+  const INSTRUMENT_ACTIONS = Object.freeze({
+    progressive: ['introduce a progressive tax on high incomes and wealth', 'wprowadzić progresywny podatek od wysokich dochodów i majątku'],
+    progressive_top: ['tax only the highest incomes, without wealth', 'opodatkować tylko najwyższe dochody, bez majątku'],
+    progressive_raise: ['extend the progressive tax to incomes and wealth', 'rozszerzyć podatek progresywny na dochody i majątek'],
+    wealth_tax: ['levy an extraordinary tax on wealth', 'nałożyć nadzwyczajny podatek majątkowy'],
+    indirect: ['raise the indirect taxes hidden in the prices of everyday goods', 'podnieść podatki pośrednie, ukryte w cenach codziennych towarów'],
+    broad: ['bring more incomes and fortunes, the middle ones too, under the taxes', 'objąć podatkami więcej dochodów i majątków, także średnich'],
+    customs: ['raise the fiscal customs duties', 'podnieść cła fiskalne'],
+    loan: ['raise a domestic investment loan', 'zaciągnąć wewnętrzną pożyczkę inwestycyjną'],
+    admin_cuts: ['cut the spending of the administration', 'obciąć wydatki administracji'],
+    benefit_cut: ['cut the unemployment benefit', 'obciąć zasiłek dla bezrobotnych'],
+    emission: ['print money', 'dodrukować pieniądze'],
+    coinage: ['mint a transitional coinage', 'wybić przejściowy bilon'],
+  });
   const INSTRUMENT_EFFECTS = Object.freeze({
-    progressive: ['the budget gains, the industrialists are more displeased, and the Left of PPS is pleased', 'budżet zyskuje, niezadowolenie przemysłowców wzrasta, a Lewica PPS jest zadowolona'],
-    progressive_top: ['the budget gains a little, and the industrialists are more displeased', 'budżet trochę zyskuje, a niezadowolenie przemysłowców wzrasta'],
-    progressive_raise: ['the budget gains, and the industrialists are more displeased', 'budżet zyskuje, a niezadowolenie przemysłowców wzrasta'],
-    wealth_tax: ['the budget gains quickly, but the industrialists are outraged', 'budżet szybko zyskuje, ale przemysłowcy są oburzeni'],
-    indirect: ['the budget gains, but prices for the poorest rise and the Left of PPS protests', 'budżet zyskuje, ale ceny dla najbiedniejszych rosną, a Lewica PPS protestuje'],
-    broad: ['the budget gains, the industrialists are more displeased, and the middle class is discontented', 'budżet zyskuje, niezadowolenie przemysłowców wzrasta, a klasa średnia jest niezadowolona'],
-    customs: ['the budget gains a little, but prices rise', 'budżet trochę zyskuje, ale ceny rosną'],
-    loan: ['the budget gains now, but in a year part of the loan must be repaid', 'budżet zyskuje teraz, ale za rok trzeba spłacić część pożyczki'],
-    admin_cuts: ['the budget gains a little, but the public employees are discontented', 'budżet trochę zyskuje, ale urzędnicy są niezadowoleni'],
-    benefit_cut: ['the budget gains a little, but the unemployed and the Left of PPS are furious', 'budżet trochę zyskuje, ale bezrobotni i Lewica PPS są wściekli'],
-    emission: ['the budget gains, but inflation rises', 'budżet zyskuje, ale rośnie inflacja'],
-    coinage: ['the budget gains a little', 'budżet trochę zyskuje'],
+    progressive: ['the budget will gain, the displeasure of the industrialists will grow, and the Left of PPS will be pleased', 'budżet zyska, niezadowolenie przemysłowców wzrośnie, a Lewica PPS będzie zadowolona'],
+    progressive_top: ['the budget will gain a little, and the displeasure of the industrialists will grow', 'budżet trochę zyska, a niezadowolenie przemysłowców wzrośnie'],
+    progressive_raise: ['the budget will gain, and the displeasure of the industrialists will grow', 'budżet zyska, a niezadowolenie przemysłowców wzrośnie'],
+    wealth_tax: ['the budget will gain quickly, but the industrialists will be outraged', 'budżet szybko zyska, ale przemysłowcy będą oburzeni'],
+    indirect: ['the budget will gain, but the poorest will pay more for everyday goods, and the Left of PPS will protest', 'budżet zyska, ale najbiedniejsi zapłacą więcej za codzienne towary, a Lewica PPS zaprotestuje'],
+    broad: ['the budget will gain, but the discontent of the industrialists and the middle class will grow', 'budżet zyska, ale niezadowolenie przemysłowców i klasy średniej wzrośnie'],
+    customs: ['the budget will gain a little, but prices will rise', 'budżet trochę zyska, ale ceny wzrosną'],
+    loan: ['the budget will gain now, but in a year part of the loan must be repaid', 'budżet zyska teraz, ale za rok trzeba będzie spłacić część pożyczki'],
+    admin_cuts: ['the budget will gain a little, but the discontent of the public employees will grow', 'budżet trochę zyska, ale niezadowolenie urzędników wzrośnie'],
+    benefit_cut: ['the budget will gain a little, but the unemployed and the Left of PPS will be furious', 'budżet trochę zyska, ale bezrobotni i Lewica PPS będą wściekli'],
+    emission: ['the budget will gain, but inflation will rise', 'budżet zyska, ale wzrośnie inflacja'],
+    coinage: ['the budget will gain a little', 'budżet trochę zyska'],
   });
   const CRISIS_REASONS = Object.freeze({
     payments: ['the payments the laws require are not fully covered', 'nie starcza na płatności, których wymagają ustawy'],
-    deficit: ['the budget has fallen below zero', 'budżet spadł poniżej zera'],
+    deficit: ['its spending exceeds its revenue', 'wydatki przewyższają dochody'],
     stabilisation: ['the currency reform must be paid for', 'trzeba sfinansować reformę walutową'],
     credit: ['the credit crisis needs the help of the state', 'kryzys kredytowy wymaga pomocy państwa'],
     revision: ['the Sejm has refused the previous package', 'Sejm odrzucił poprzedni pakiet'],
-    obligation: ['the cabinet keeps a promise', 'rząd dotrzymuje obietnicy'],
+    obligation: ['the cabinet must keep a promise it made', 'rząd musi dotrzymać złożonej obietnicy'],
   });
-  const instrumentPhrase = kind => L(INSTRUMENTS[kind].name + ' — ' + INSTRUMENT_EFFECTS[kind][0], instrumentName(kind) + ' — ' + INSTRUMENT_EFFECTS[kind][1]);
+  // One sentence for each measure: „Rząd chce …: …”, the next ones „Chce też …: …”.
+  const instrumentSentence = (kind, first) => INSTRUMENT_ACTIONS[kind] ?
+    L((first ? 'The cabinet wants to ' : 'It also wants to ') + INSTRUMENT_ACTIONS[kind][0] + ': ' + INSTRUMENT_EFFECTS[kind][0] + '.',
+      (first ? 'Rząd chce ' : 'Chce też ') + INSTRUMENT_ACTIONS[kind][1] + ': ' + INSTRUMENT_EFFECTS[kind][1] + '.') :
+    L((first ? 'The cabinet wants: ' : 'It also wants: ') + INSTRUMENTS[kind].name + '.', (first ? 'Rząd chce: ' : 'Chce też: ') + instrumentName(kind) + '.');
   // Would the package pass if PPS voted so (the vote of a package is deterministic)?
   function packagePassesWith(Q, pkg, vote) {
     const counts = sejmCounts(Q, {sponsor: 'cabinet', programme: {fiscal: pkg.position}, flags: [], pps_vote: vote, t: Q.time});
@@ -2216,13 +2235,14 @@
     if (!pkg) return;
     const reason = CRISIS_REASONS[pkg.reason] ? L(CRISIS_REASONS[pkg.reason][0], CRISIS_REASONS[pkg.reason][1]) : pkg.reason;
     const project = pkg.project_id && S.projects[pkg.project_id] ? S.projects[pkg.project_id] : null;
-    const list = pkg.instruments.map(instrumentPhrase).join('; ');
+    // Z — 1.92 (the user's note 12 of 13 XII 2026): why the money is lacking, then what the cabinet wants to do and what follows, in
+    // whole sentences, then the date of the vote.
+    const measures = pkg.instruments.map((kind, i) => instrumentSentence(kind, i === 0 && !project)).join(' ');
     const what = project ? L('The cabinet carries out the ' + projectName(project.type).toLowerCase() + ' (' + variantName(project.variant) + ')' +
-        (list ? ' and wants to pay for it so: ' + list : ' without new taxes'), 'Rząd przeprowadza: ' + projectName(project.type).toLowerCase() + ' (' + variantName(project.variant) + ')' +
-        (list ? ' i chce to sfinansować tak: ' + list : ' bez nowych podatków')) :
-      L('The cabinet wants to solve it so: ' + list, 'Rząd chce to rozwiązać tak: ' + list);
-    // Z — 1.60 (audit of chapter II): the reason and the plan of the cabinet in one sentence, so that the card keeps two sentences on top.
-    Q.pl_bud_intro = L('The state lacks money because ' + reason + ', and ', 'Państwu brakuje pieniędzy, bo ' + reason + ', a ') + what.charAt(0).toLowerCase() + what.slice(1) + '. ' +
+        (measures ? ' and must pay for it. ' + measures.replace(/^It also wants to/, 'It wants to').replace(/^It also wants:/, 'It wants:') : ' without new taxes.'),
+      'Rząd przeprowadza: ' + projectName(project.type).toLowerCase() + ' (' + variantName(project.variant) + ')' +
+        (measures ? ' i musi to sfinansować. ' + measures.replace(/^Chce też/, 'Chce') : ' bez nowych podatków.')) : measures;
+    Q.pl_bud_intro = L('The state lacks money because ' + reason + '. ', 'Państwu brakuje pieniędzy, bo ' + reason + '. ') + what + ' ' +
       L('The Sejm votes at the settlement of ' + monthText(pkg.vote_at, 'gen') + '.', 'Sejm głosuje na początku ' + monthText(pkg.vote_at, 'gen') + '.');
     Q.pl_bud_necessary = pkg.necessary ? 1 : 0;
     Q.pl_bud_necessary_text = pkg.revision_of ? L('This is already the revised version: if the Sejm refuses it too, the premier resigns.',
@@ -4252,10 +4272,12 @@
     return L('PPS files no bill now; the card comes back in three months.', 'PPS nie wnosi teraz żadnej ustawy; karta wróci za trzy miesiące.');
   }
 
-  // The urgent card of the vote: from the month after the filing.
+  // The urgent card of the vote: from the month after the filing. Z — 1.92 (the user's note 8, decision 8A of 13 XII 2026): the debate
+  // follows the filing at once on the bill card, and the Sejm votes in the same month; the urgent card stays for a bill left undebated (a
+  // save made between the two pages) and for a bill filed before 1.92.
   function initiativeVoteActive(Q) {
     const S = Q.S, pending = S && S.chapter && S.chapter.initiatives && S.chapter.initiatives.pending;
-    return !!pending && S.chapter.status !== 'ended' && Q.time > pending.filed_at && !government.formationPending(Q);
+    return !!pending && S.chapter.status !== 'ended' && Q.time >= pending.filed_at && !government.formationPending(Q);
   }
   // The effects of an enacted law of the initiative (lawEnactedHooks). The sentence for the result page is kept outside the
   // state, so the state stays the same in both languages.
@@ -4554,9 +4576,10 @@
     }
     const name = lawName(law) + (pair ? L(' (' + law.variants[index].name[0] + ')', ' (' + law.variants[index].name[1] + ')') :
       deal ? L(' (' + deal.short[0] + ')', ' (' + deal.short[1] + ')') : '');
-    return (partners ? L('Our partners agree, and the cabinet files the bill “' + name + '”; the Sejm debates it next month.',
-      'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + name + '”; Sejm zajmie się nim w przyszłym miesiącu.') :
-      L('PPS files its bill “' + name + '”; the Sejm debates it next month.', 'PPS wnosi projekt ustawy „' + name + '”; Sejm zajmie się nim w przyszłym miesiącu.')) +
+    // Z — 1.92 (decision 8A): the Sejm debates the bill at once, on the next page of the card, which repeats this sentence above the debate.
+    return Q.pl_iv_filed_text = (partners ? L('Our partners agree, and the cabinet files the bill “' + name + '”. The Sejm debates it at once.',
+      'Partnerzy się zgadzają i rząd wnosi projekt ustawy „' + name + '”. Sejm od razu nad nim debatuje.') :
+      L('PPS files its bill “' + name + '”. The Sejm debates it at once.', 'PPS wnosi projekt ustawy „' + name + '”. Sejm od razu nad nim debatuje.')) +
       filingDone(effects) + dealText + truce;
   }
   // After a vote: a law passed in full is done for the game, a limited one, a rejected or a withdrawn one for the chapter; with
@@ -4618,11 +4641,13 @@
     // Z — 1.80 (the follow-ups): the budget pool, dearer prices for some months, the communists among the workers and the unrest in the army.
     budget: v => ({t: 'budget', v: v}), price: (v, m) => ({t: 'price', v: v, m: m}), kpp: v => ({t: 'kpp', v: v}), pressure: v => ({t: 'pressure', v: v})});
   const BILL_PATHS = Object.freeze({
+    // Z — 1.92 (the user's note 7, decision 7B of 13 XII 2026): the line of „Wnosimy projekt do Sejmu” says in whole sentences what the law
+    // changes, what it costs and what follows, on all twelve cards.
     unemployment: {
       card: ['Unemployment is rising, and people out of work have no lasting right to a benefit. We can demand a benefit for everyone who has lost work: in a factory, in a small workshop and on a farm.',
         'Bezrobocie rośnie, a ludzie bez pracy nie mają stałego prawa do zasiłku. Możemy zażądać zasiłku dla każdego, kto stracił pracę: w fabryce, w małym warsztacie i na folwarku.'],
-      file: ['A benefit from the state budget for everyone out of work costs 3 budget units; the unemployed radicalise less and trust PPS more.',
-        'Zasiłek z budżetu państwa dla każdego bezrobotnego kosztuje 3 jednostki budżetu; bezrobotni mniej się radykalizują i bardziej ufają PPS.'],
+      file: ['Everyone out of work will get a benefit from the state budget, which costs 3 budget units. The unemployed will radicalise less and trust PPS more.',
+        'Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu. Bezrobotni będą się mniej radykalizować i bardziej ufać PPS.'],
       skip: {lead: ['The government need not look for money for the benefits.', 'Rząd nie musi szukać pieniędzy na zasiłki.'], effects: [BE.gov(3)]},
       compromises: [
         {key: 'c0', variant: 'limited', yes: ['psl_piast'], short: ['a benefit without the farm labourers and the small workshops', 'zasiłek bez robotników rolnych i małych warsztatów'],
@@ -4645,8 +4670,8 @@
     labor_inspection: {
       card: ['The factory owners lengthen the working day beyond the statutory eight hours, and one inspector has several hundred workplaces. We can demand a strong labour inspection, independent of the voivodes.',
         'Fabrykanci wydłużają dzień pracy ponad ustawowe osiem godzin, a jeden inspektor przypada na kilkaset zakładów. Możemy zażądać silnej inspekcji pracy, niezależnej od wojewodów.'],
-      file: ['Inspectors enforce the statutory working time in every workplace; it costs 1 budget unit, the discontent of the workers falls and the displeasure of the industrialists grows (+4).',
-        'Inspektorzy pilnują ustawowego czasu pracy we wszystkich zakładach; kosztuje to 1 jednostkę budżetu, niezadowolenie robotników spada, a niezadowolenie przemysłowców rośnie (+4).'],
+      file: ['Inspectors will enforce the statutory working time in every workplace, which costs 1 budget unit. The discontent of the workers will fall, and the displeasure of the industrialists will grow (+4).',
+        'Inspektorzy będą pilnować ustawowego czasu pracy we wszystkich zakładach, co kosztuje 1 jednostkę budżetu. Niezadowolenie robotników spadnie, a niezadowolenie przemysłowców wzrośnie (+4).'],
       skip: {lead: ['The factory owners may go on lengthening the working day.', 'Fabrykanci mogą dalej wydłużać dzień pracy.'], effects: [BE.biz(-3)]},
       compromises: [
         {key: 'c0', variant: 'inspection', yes: ['government'], needs_government: true,
@@ -4664,8 +4689,8 @@
     progressive_tax: {
       card: ['The treasury is empty, and it is kept mostly by the poor, because the taxes sit in the prices of sugar, tobacco and other everyday goods, while great fortunes pay little. We can demand a lasting tax on high incomes and wealth.',
         'Skarb jest pusty i utrzymują go głównie biedni, bo podatki siedzą w cenach cukru, tytoniu i innych towarów codziennego użytku, a wielkie fortuny płacą niewiele. Możemy zażądać stałego podatku od wysokich dochodów i majątków.'],
-      file: ['The budget gains 2 units at once, the displeasure of the industrialists grows (+4), and the Left of PPS is satisfied.',
-        'Budżet od razu zyskuje 2 jednostki, niezadowolenie przemysłowców rośnie (+4), a Lewica PPS jest zadowolona.'],
+      file: ['The richest will pay a lasting tax on high incomes and wealth, and the budget gains 2 units at once. The displeasure of the industrialists will grow (+4), and the Left of PPS will be satisfied.',
+        'Najbogatsi zapłacą stały podatek od wysokich dochodów i majątków, a budżet od razu zyska 2 jednostki. Niezadowolenie przemysłowców wzrośnie (+4), a Lewica PPS będzie zadowolona.'],
       skip: {lead: ['The industrialists and the government need not fear new taxes.', 'Przemysłowcy i rząd nie muszą się obawiać nowych podatków.'], effects: [BE.biz(-3), BE.gov(3)]},
       compromises: [
         {key: 'c0', variant: 'levy', short: ['a one-off levy instead of a lasting tax', 'jednorazowa danina zamiast stałego podatku'], stance: {npr: 15, psl_piast: 15, pschd: 15, psl_wyzwolenie: 15},
@@ -4688,7 +4713,8 @@
     public_works: {
       card: ['Unemployment is high, and in the industrial towns thousands of people have been looking for work for months. The state can employ them building roads, railways and waterworks.',
         'Bezrobocie jest wysokie i w miastach przemysłowych tysiące ludzi od miesięcy szukają pracy. Państwo może ich zatrudnić przy budowie dróg, kolei i wodociągów.'],
-      file: ['The works cost 2 budget units and from the end of the month give two units of employment.', 'Roboty kosztują 2 jednostki budżetu i od końca miesiąca dają dwie jednostki zatrudnienia.'],
+      file: ['The state will employ the jobless building roads, railways and waterworks, which costs 2 budget units. From the end of the month the works give two units of employment.',
+        'Państwo zatrudni bezrobotnych przy budowie dróg, kolei i wodociągów, co kosztuje 2 jednostki budżetu. Od końca miesiąca roboty dadzą dwie jednostki zatrudnienia.'],
       skip: {lead: ['The government need not look for money for the works.', 'Rząd nie musi szukać pieniędzy na roboty.'], effects: [BE.gov(3)]},
       compromises: [
         {key: 'c0', variant: 'employment_small', yes: ['government'], needs_government: true,
@@ -4711,7 +4737,8 @@
     workers_housing: {
       card: ['Workers’ families crowd into one room, and the cheap credit of the state goes mostly to tenement houses built for profit. We can demand that the towns and the cooperatives that build for workers come first.',
         'Rodziny robotnicze gnieżdżą się w jednej izbie, a tani kredyt państwa idzie głównie na kamienice budowane dla zysku. Możemy zażądać pierwszeństwa dla miast i spółdzielni, które budują dla robotników.'],
-      file: ['The programme costs 2 budget units, and from the end of the month the discontent of the workers grows more slowly.', 'Program kosztuje 2 jednostki budżetu, a od końca miesiąca niezadowolenie robotników rośnie wolniej.'],
+      file: ['The cheap credit of the state will go first to the towns and cooperatives that build for the workers, which costs 2 budget units. From the end of the month the discontent of the workers grows more slowly.',
+        'Tani kredyt państwa pójdzie najpierw do miast i spółdzielni, które budują dla robotników, co kosztuje 2 jednostki budżetu. Od końca miesiąca niezadowolenie robotników będzie rosło wolniej.'],
       skip: {lead: ['The owners of tenement houses may go on building with the credit of the state.', 'Kamienicznicy mogą dalej budować z państwowego kredytu.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2)]},
       compromises: [
         {key: 'c0', variant: 'housing_coop', short: ['the credit in equal parts for the towns, the cooperatives and the owners', 'kredyt po równo dla miast, spółdzielni i właścicieli'], stance: {npr: 15, pschd: 15, psl_piast: 15, zln: 15},
@@ -4733,8 +4760,8 @@
     tenants: {
       card: ['Rents rise every quarter, and an owner may throw out a family that cannot keep up with the payments. We can demand that rents stop rising and that people without means may not be evicted.',
         'Czynsze rosną co kwartał, a właściciel może wyrzucić na bruk rodzinę, która nie nadąża z opłatami. Możemy zażądać, by czynsze przestały rosnąć, a ludzi bez środków do życia nie wolno było eksmitować.'],
-      file: ['The courts apply the new rules at once, the discontent of the workers and the intelligentsia grows more slowly, and the displeasure of the industrialists grows (+3).',
-        'Sądy stosują nowe przepisy od razu, niezadowolenie robotników i inteligencji rośnie wolniej, a niezadowolenie przemysłowców rośnie (+3).'],
+      file: ['Rents will stop rising and people without means will not be evicted, and the courts apply the new rules at once. The discontent of the workers and the intelligentsia will grow more slowly, and the displeasure of the industrialists will grow (+3).',
+        'Czynsze przestaną rosnąć, ludzi bez środków do życia nie będzie wolno eksmitować, a sądy od razu zaczną stosować nowe przepisy. Niezadowolenie robotników i inteligencji będzie rosło wolniej, a przemysłowców wzrośnie (+3).'],
       skip: {lead: ['The owners of houses are at ease.', 'Właściciele domów są spokojni.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2)]},
       compromises: [
         {key: 'c0', variant: 'rent_small', short: ['protection only for flats of up to four rooms', 'ochrona tylko dla mieszkań do czterech izb'], stance: {npr: 15, psl_piast: 15, pschd: 15, psl_wyzwolenie: 10},
@@ -4760,7 +4787,8 @@
     old_age: {
       card: ['A worker who can no longer work is left without means, and so are the widows and orphans of workers. We can demand an old-age insurance from the contributions of employers and workers, with a subsidy of the state.',
         'Robotnik, który nie może już pracować, zostaje bez środków do życia, tak samo wdowy i sieroty po robotnikach. Możemy zażądać ubezpieczenia na starość ze składek pracodawców i robotników, z dopłatą państwa.'],
-      file: ['The insurance costs 2 budget units, and the displeasure of the industrialists grows (+6).', 'Ubezpieczenie kosztuje 2 jednostki budżetu, a niezadowolenie przemysłowców rośnie (+6).'],
+      file: ['Workers who can no longer work, and the widows and orphans of workers, will get an insurance for old age, which costs 2 budget units. The displeasure of the industrialists will grow (+6).',
+        'Robotnicy, którzy nie mogą już pracować, oraz wdowy i sieroty po robotnikach dostaną ubezpieczenie na starość, co kosztuje 2 jednostki budżetu. Niezadowolenie przemysłowców wzrośnie (+6).'],
       skip: {lead: ['The employers need not pay new contributions.', 'Pracodawcy nie muszą płacić nowych składek.'], effects: [BE.biz(-3)]},
       compromises: [
         {key: 'c0', variant: 'pension_65', short: ['the pension from 65, not from 60', 'emerytura od 65, a nie od 60 lat'], stance: {npr: 15, psl_piast: 15, pschd: 15},
@@ -4783,8 +4811,8 @@
     army_oversight: {
       card: ['Since 1921 the army has been led under a provisional decree, and Piłsudski wants the general meant to be commander-in-chief not to answer to a minister whom the Sejm can dismiss. We can file a law under which the highest commander answers to the minister of military affairs.',
         'Od 1921 roku wojskiem kieruje się według tymczasowego dekretu, a Piłsudski chce, by generał przewidziany na wodza naczelnego nie podlegał ministrowi, którego może odwołać Sejm. Możemy wnieść ustawę, w której najwyższy dowódca podlega ministrowi spraw wojskowych.'],
-      file: ['The army under the control of the government and the Sejm costs 1 budget unit; one group of the army grows more loyal to the legal authorities.',
-        'Wojsko pod kontrolą rządu i Sejmu kosztuje 1 jednostkę budżetu; jedno zgrupowanie wojska staje się bardziej lojalne wobec legalnej władzy.'],
+      file: ['The highest commander will answer to the minister of military affairs, who answers to the Sejm. It costs 1 budget unit, and part of the army will grow more loyal to the legal authorities.',
+        'Najwyższy dowódca będzie podlegał ministrowi spraw wojskowych, który odpowiada przed Sejmem. Kosztuje to 1 jednostkę budżetu, a część wojska stanie się bardziej lojalna wobec legalnej władzy.'],
       note: ['The bill has outraged the Piłsudczycy in the party: the Warsaw organisation threatens a split.', 'Projekt oburzył piłsudczyków w partii: warszawska organizacja grozi rozłamem.'],
       plain: {title: ['We put the bill to the vote despite the threats', 'Głosujemy projekt mimo gróźb'], lead: ['The threat of a split grows.', 'Groźba rozłamu rośnie.'],
         effects: [BE.fac('pilsudczycy', 5), BE.seed('parliamentarism', 1)]},
@@ -4808,7 +4836,8 @@
     secular_school: {
       card: ['In a public school religion is compulsory for every pupil, and the Church supervises the lessons. We can demand that the parents decide on the religion of their child.',
         'W szkole publicznej religia jest obowiązkowa dla każdego ucznia, a lekcje nadzoruje Kościół. Możemy zażądać, by o religii dziecka decydowali rodzice.'],
-      file: ['The programme of the secular school costs 2 budget units, and the trust of workers and the intelligentsia in PPS grows.', 'Program szkoły świeckiej kosztuje 2 jednostki budżetu, a zaufanie robotników i inteligencji do PPS rośnie.'],
+      file: ['The parents will decide on the religion of their child in a public school, and the programme of the secular school costs 2 budget units. The workers and the intelligentsia will trust PPS more.',
+        'O religii dziecka w szkole publicznej zdecydują rodzice, a program szkoły świeckiej kosztuje 2 jednostki budżetu. Robotnicy i inteligencja będą bardziej ufać PPS.'],
       skip: {lead: ['The bishops and the Catholic countryside have no reason to turn against us.', 'Biskupi i katolicka wieś nie mają powodu, by występować przeciw nam.'], effects: [BE.rel('church', 5), BE.rel('psl_piast', 3)]},
       compromises: [
         {key: 'c0', variant: 'religion_exemption', short: ['the commune council decides on the school', 'o szkole decyduje rada gminy'], stance: {psl_wyzwolenie: 10, npr: 10, psl_piast: 10},
@@ -4827,8 +4856,8 @@
     autonomy: {
       card: ['The act of 1922 promised the three voivodeships of Eastern Galicia diets with a Ruthenian chamber and a Ruthenian university within two years, but the government does not carry it out. We can demand more: an autonomy like that of Silesia, with its own diet and treasury.',
         'Ustawa z 1922 roku obiecała trzem województwom Galicji Wschodniej sejmiki z izbą ruską i uniwersytet ruski w ciągu dwóch lat, ale rząd jej nie wykonuje. Możemy zażądać więcej: autonomii takiej, jaką ma Śląsk, z własnym sejmem i skarbem.'],
-      file: ['Eastern Galicia gets a regional diet: relations with the clubs of the minorities improve, and with the National Democrats worsen.',
-        'Galicja Wschodnia dostaje sejm krajowy: stosunki z klubami mniejszości się poprawiają, a z endecją pogarszają.'],
+      file: ['Eastern Galicia will get a regional diet of its own. Our relations with the clubs of the minorities will improve, and with the National Democrats worsen.',
+        'Galicja Wschodnia dostanie własny sejm krajowy. Nasze stosunki z klubami mniejszości się poprawią, a z endecją pogorszą.'],
       skip: {lead: ['The right has no reason for rallies, and the clubs of the minorities are disappointed.', 'Prawica nie ma powodu do wieców, a kluby mniejszości są zawiedzione.'],
         effects: [BE.rel('pschd', 3), BE.rel('psl_piast', 3), BE.rel('other_minorities_rep', -3)]},
       compromises: [
@@ -4848,8 +4877,8 @@
     land_reform: {
       card: ['The great estates hold millions of hectares, and the farm servants and smallholders have nothing to live on. We can demand the parcellation of the estates above 180 hectares, with the land first for those who work it.',
         'Wielkie majątki mają miliony hektarów, a służba folwarczna i małorolni nie mają z czego żyć. Możemy zażądać parcelacji majątków ponad 180 hektarów, z ziemią najpierw dla tych, którzy na niej pracują.'],
-      file: ['An accelerated parcellation with compensation covers the first of three parts of the countryside; it costs 2 budget units, and the displeasure of the industrialists and landowners grows (+12).',
-        'Przyspieszona parcelacja z odszkodowaniem obejmuje pierwszą z trzech części wsi; kosztuje 2 jednostki budżetu, a niezadowolenie przemysłowców i ziemian rośnie (+12).'],
+      file: ['An accelerated parcellation with compensation will cover the first of three parts of the countryside, which costs 2 budget units. The displeasure of the industrialists and the landowners will grow (+12).',
+        'Przyspieszona parcelacja z odszkodowaniem obejmie pierwszą z trzech części wsi, co kosztuje 2 jednostki budżetu. Niezadowolenie przemysłowców i ziemian wzrośnie (+12).'],
       skip: {lead: ['The landowners and the industrialists are at ease.', 'Ziemianie i przemysłowcy są spokojni.'], effects: [BE.biz(-3)]},
       compromises: [
         {key: 'c0', variant: 'compensated', short: ['parcellation in yearly instalments, with exemptions', 'parcelacja w rocznych ratach, z wyłączeniami'], yes: ['psl_piast'],
@@ -4868,7 +4897,7 @@
       card: ['The Codification Commission, the lawyers whom the Sejm charged in 1919 with writing one law for the whole of Poland, is finishing the penal code. Its draft lets a doctor terminate a pregnancy also because of the woman’s hard material situation, and the bishops demand that this clause be struck out.',
         'Komisja Kodyfikacyjna, czyli prawnicy, którym Sejm w 1919 roku zlecił napisanie jednego prawa dla całej Polski, kończy kodeks karny. Jej projekt pozwala lekarzowi przerwać ciążę także z powodu ciężkiego położenia materialnego kobiety, a biskupi żądają wykreślenia tego przepisu.'],
       file_title: ['We file our own bill in the Sejm: no penalty', 'Wnosimy w Sejmie własny projekt: zniesienie kary'],
-      file: ['A termination of pregnancy by a doctor stops being a crime.', 'Przerwanie ciąży przez lekarza przestaje być przestępstwem.'],
+      file: ['A termination of pregnancy by a doctor will stop being a crime.', 'Przerwanie ciąży przez lekarza przestanie być przestępstwem.'],
       skip: {lead: ['The party does not enter a dispute with the bishops.', 'Partia nie wchodzi w spór z biskupami.'], effects: [BE.fac('centrum', -3), BE.rel('church', 5)]},
       compromises: [],
       outside: [
@@ -5072,8 +5101,22 @@
       cabinetSits(Q.S) ? L('The government has a majority without us today.', 'Rząd ma dziś większość bez nas.') : L('There is no government today that could give way.', 'Nie ma dziś rządu, który mógłby ustąpić.');
     if (!opt.roll) return '';
     const c = outsideChance(Q, opt);
+    // Z — 1.92 (the user's note 5 of 13 XII 2026, „Co się raczej uda?”): the sentence names what may succeed.
+    const words = OUTSIDE_CHANCE_WORDS[opt.roll];
+    if (words) return T2(c >= 0.6 ? words.likely : c <= 0.4 ? words.unlikely : words.uncertain);
     return c >= 0.6 ? L('It will probably succeed.', 'Raczej się uda.') : c <= 0.4 ? L('It will probably fail.', 'Raczej się nie uda.') : L('Its outcome is uncertain.', 'Wynik jest niepewny.');
   }
+  const OUTSIDE_CHANCE_WORDS = Object.freeze({
+    strike: {likely: ['The government will probably give way and raise wages for two months.', 'Rząd raczej ustąpi i na dwa miesiące podniesie płace.'],
+      unlikely: ['The government will probably not give way.', 'Rząd raczej nie ustąpi.'],
+      uncertain: ['It is uncertain whether the government will give way and raise wages.', 'Nie wiadomo, czy rząd ustąpi i podniesie płace.']},
+    rent: {likely: ['The owners will probably give way and withdraw the rises.', 'Właściciele raczej ustąpią i cofną podwyżki.'],
+      unlikely: ['The owners will probably not withdraw the rises.', 'Właściciele raczej nie cofną podwyżek.'],
+      uncertain: ['It is uncertain whether the owners will withdraw the rises.', 'Nie wiadomo, czy właściciele cofną podwyżki.']},
+    code: {likely: ['The minister will probably keep the clause in the code.', 'Minister raczej zostawi przepis w kodeksie.'],
+      unlikely: ['The minister will probably strike the clause out.', 'Minister raczej usunie przepis.'],
+      uncertain: ['It is uncertain whether the minister will keep the clause.', 'Nie wiadomo, czy minister zostawi przepis.']},
+  });
   function billOutsideStatus(Q, id, key, where) {
     const S = Q.S, opt = outsideOf(id, key);
     if (!outsideShown(Q, id, key, where)) return no('');
@@ -5184,6 +5227,9 @@
   // The scene of the debate: the view in the qualities of the page.
   function initiativeDebateView(Q) {
     const view = initiativeVoteView(Q);
+    const pending = Q.S && initiativeState(Q.S).pending;
+    // Z — 1.92 (decision 8A): in the month of the filing the debate page is the next page of the bill card, under the sentence of the filing.
+    Q.pl_iv_filed = pending && pending.filed_at === Q.time && Q.pl_iv_filed_text ? 1 : 0;
     Q.pl_iv_name = view ? view.name : '';
     Q.pl_iv_line = view ? view.line : '';
     Q.pl_iv_outcome = view ? view.outcome : '';
@@ -5257,7 +5303,8 @@
     rules.seedProfile(Q, 'parliamentarism', 2, 'enacted:' + law.id); // Z — 1.30 (decision 6A): 2 instead of 4
     const effect = lastInitiativeText;
     lastInitiativeText = '';
-    state.after = {id: law.id, t: t, passed: true};
+    // Z — 1.92 (the user's note 9, decision 9A of 13 XII 2026): after a passed bill the card ends on its result, without „Poza Sejmem”.
+    state.after = null;
     return (cabinetBill ? L('The Sejm passes the bill of the cabinet: ', 'Sejm przyjął projekt rządu: ') : L('The Sejm passes our bill: ', 'Sejm przyjął nasz projekt: ')) +
       votes(counts) + '.' + absent(counts) + preText + ' ' + L('The law is in force from this month. ', 'Ustawa obowiązuje od tego miesiąca. ') + effect +
       (level === 'limited' ? ' ' + L('Its full version can come in a later chapter.', 'Jej pełna wersja może przyjść w następnym rozdziale.') : '') +
@@ -5267,8 +5314,13 @@
   // ---- The page „Poza Sejmem” after the vote (decision 1A): the roads of the card and „Nie robimy nic więcej”. ------------------------
   function billAfterView(Q) {
     const S = Q.S, after = S ? initiativeState(S).after : null;
-    const id = after && after.t === Q.time ? after.id : '';
+    const id = after && after.t === Q.time && !after.passed ? after.id : '';
     Q.pl_iv_id = id;
+    // Z — 1.92 (decision 9A): the page „Poza Sejmem” follows a rejected or withdrawn bill only; a passed one ends the card.
+    Q.pl_iv_open = id ? 1 : 0;
+    // Z — 1.92 (decision 8A): a bill with a majority goes from the filing straight to its result, so the result page carries the sentence of
+    // the filing; after a debate page it stood there already.
+    Q.pl_iv_filed_top = Q.pl_iv_filed === 1 && Q.pl_iv_forced === 1 ? 1 : 0;
     for (const key of ['o0', 'o1', 'o2']) {
       const opt = id ? outsideOf(id, key) : null, shown = !!opt && outsideShown(Q, id, key, 'after');
       Q['pl_iv_' + key + '_show'] = shown ? 1 : 0;
@@ -6980,7 +7032,7 @@
   }
 
   // ---- Z — 1.80: the follow-ups of the matters (the user's decisions D1–D4 and notes of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80) ------
-  // A road of a bill card, or a law it passed, brings an urgent card some months later. A card lies two months („Nie teraz”) and, unanswered,
+  // A road of a bill card, or a law it passed, brings an urgent card some months later. A card lies two months (Z — 1.92: without „Nie teraz”) and, unanswered,
   // takes its weakest answer; it costs no decision of the month. The state lives in the initiatives of the chapter and passes to chapter II.
   // Every number here is P (a gameplay simplification); the historical anchors and the TBD of each card are in PL-CARDS-1.80.
   const FOLLOW = Object.freeze({

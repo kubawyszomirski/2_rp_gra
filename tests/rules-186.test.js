@@ -135,24 +135,22 @@ test('1.86 (4, 5A): one housing cooperative for 3 resources; a bill with a major
   adopt(Q, 'unionism');
   PolishProjects.billCardView(Q, 'workers_housing');
   assert.match(Q.pl_bill_o0_line, /^Koszt: 2 jednostki środków\./, 'unionism: one less');
-  choose(engine, 'polish_bill_workers_housing.file');
-  choose(engine, 'root');
-  S.turn.pending = null; Q.month_actions = 0; Q.time += 1;
+  // Z — 1.92 (8A, 9A): the filing leads at once to the vote, in the same month; a passed bill ends the card on its result.
   const forecast = PolishProjects.initiativeVoteView(Q);
-  assert.equal(forecast.forced, true, 'the housing has a majority');
-  dendry.playCard(engine, 'polish_initiative_vote');
+  assert.equal(forecast, null, 'nothing filed yet');
+  choose(engine, 'polish_bill_workers_housing.file');
   assert.equal(engine.state.sceneId, 'polish_initiative_vote.result', 'no page with a single option');
+  assert.match(page(engine), /PPS wnosi projekt ustawy „[^”]+”\. Sejm od razu nad nim debatuje\./);
   assert.match(page(engine), /Sejm (przyjął|odrzucił) nasz projekt: za \d+ posłów, przeciw \d+/);
-  if (S.parliament.laws.at(-1).status === 'enacted') {
-    assert.match(Q.pl_iv_o0_line, /^Koszt: 1 jednostka środków\./, 'after the law: one less again');
-  }
-  assert.ok(choices(engine).some(c => c.id.endsWith('.nothing')));
+  if (S.parliament.laws.at(-1).status === 'enacted') assert.deepEqual(choices(engine).map(c => c.id), ['polish_initiative_vote.finish']);
+  else assert.ok(choices(engine).some(c => c.id.endsWith('.nothing')));
 }));
 
 test('1.86 (6B): the discontent of a group grows or falls; no „są bardziej/mniej niezadowoleni” is left in the Polish texts', () => {
   const files = ['out/html/game_pl.json', ...fs.readdirSync(path.join(__dirname, '..', 'source/rules')).map(f => 'source/rules/' + f)];
   for (const file of files) assert.doesNotMatch(read(file), /(bardziej|mniej) niezadowolen/, file);
-  assert.match(read('source/rules/polish_projects.js'), /budżet zyskuje, niezadowolenie przemysłowców wzrasta, a Lewica PPS jest zadowolona/);
+  // Z — 1.92 (12): the measures of the cabinet in the future tense.
+  assert.match(read('source/rules/polish_projects.js'), /budżet zyska, niezadowolenie przemysłowców wzrośnie, a Lewica PPS będzie zadowolona/);
   const land = JSON.parse(read('source/i18n/pl/scenes/government_affairs/polish_gov_land.scene.json')).lines;
   assert.ok(Object.values(land).some(v => v.includes('więc niezadowolenie przemysłowców wzrasta mniej (+5)')));
 });

@@ -115,13 +115,11 @@ test('1.69 (6, 7A, 9A): wstęp i warianty rządu w nowych linijkach, bez ogólne
   for (const c of closed) assert.match(c.subtitle, /^Linia: rząd .+<br>Partie rządu: \d+ z \d+ posłów/, c.id);
 }));
 
-test('1.69 (8A): niedostępne opcje zwinięte pod jednym wierszem „Pokaż niedostępne opcje (N)” na każdej stronie', () => {
-  const js = read('out/html/game.js'), css = read('out/html/game.css');
-  assert.match(js, /show_unavailable: \{en: 'Show unavailable options', pl: 'Pokaż niedostępne opcje'\}/);
-  assert.match(js, /hide_unavailable: \{en: 'Hide unavailable options', pl: 'Ukryj niedostępne opcje'\}/);
-  assert.match(js, /addChoicePortraits\(this, shown\);\n\s+foldUnavailable\(this\.\$content\.find\('ul\.choices'\)\.last\(\)\);/, 'every list of choices is folded');
-  assert.match(js, /\$closed\.first\(\)\.before\(\$row\)/, 'the row stands where the first unavailable option stood');
-  assert.match(css, /ul\.choices li\.unavailable\.pl-folded \{\n\s+display: none;/);
+// Z — 1.92 (decision 11A of 13 XII 2026): the folding of 1.69 (8A) is gone; the options that cannot be chosen stand greyed in their places.
+test('1.69 (8A), 1.92 (11A): niedostępne opcje stoją wyszarzone na swoich miejscach, bez wiersza „Pokaż niedostępne opcje (N)”', () => {
+  const js = read('out/html/game.js');
+  assert.doesNotMatch(js, /^\s+foldUnavailable\(/m, 'no list of choices is folded');
+  assert.match(js, /addChoicePortraits\(this, shown\);\n\s+\/\/ Z — 1\.92/);
 });
 
 // ---- 3O: the card „Komitety bezrobotnych” -------------------------------------------------------------------------------------------

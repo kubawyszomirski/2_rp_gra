@@ -8,8 +8,6 @@
     "Delegates from the whole country gather in Warsaw. The congress can adopt a characteristic of the party that is ready for a resolution; it will define for years what the party is. [? if pl_cg_intro : [+ pl_cg_intro +] ?]": "Do Warszawy zjeżdżają delegaci z całego kraju. Kongres może przyjąć charakterystykę partii, która dojrzała do uchwały; określi ona na lata, czym jest partia. [? if pl_cg_intro : [+ pl_cg_intro +] ?]",
     "title: No new resolutions": "title: Bez nowych uchwał",
     "subtitle: The congress ends, and the next one meets in a year at the earliest.": "subtitle: Kongres się kończy, a następny zbierze się najwcześniej za rok.",
-    "title: Not now": "title: Nie teraz",
-    "subtitle: The card stays in the hand until the congress is held.": "subtitle: Karta zostaje w ręce, dopóki kongres się nie odbędzie.",
     "- @root: Continue.": "- @root: Dalej.",
     "[? if pl_cg_note : **[+ pl_cg_note +]** ?]": "[? if pl_cg_note : **[+ pl_cg_note +]** ?]"
   }

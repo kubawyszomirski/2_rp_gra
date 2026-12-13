@@ -19,7 +19,6 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_budget_plan');
 - @loan
 - @admin_cuts
 - @emission
-- @later
 
 @progressive
 title: A higher tax on high incomes and wealth
@@ -60,14 +59,6 @@ on-arrival: {!
 Q.pl_plan_result = PolishProjects.budgetPlanChoose(Q, 'emission');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card comes back next month while the budget is below zero.
-on-arrival: {!
-PolishProjects.budgetPlanSkip(Q);
-!}
-go-to: root
 
 @result
 new-page: true

@@ -35,7 +35,6 @@ Delegates from the whole country gather in Warsaw. The congress can adopt a char
 - @drop_reformism
 - @drop_radicalism
 - @none
-- @later
 
 @adopt_unionism
 title: [+ pl_cg_unionism_title +]
@@ -212,11 +211,6 @@ on-arrival: {!
 Q.pl_cg_result = PolishParty.congressChoose(Q, 'none');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand until the congress is held.
-go-to: root
 
 @result
 new-page: true

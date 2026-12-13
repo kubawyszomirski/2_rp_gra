@@ -12,8 +12,6 @@
     "subtitle: Cost: 0 resources. The countryside turns away less and our relations with the Church improve, but the Left of PPS protests.": "subtitle: Koszt: 0 jednostek środków. Wieś odwraca się od nas mniej, a nasze stosunki z Kościołem się poprawiają, ale Lewica PPS protestuje.",
     "title: Do not answer": "title: Nie odpowiadamy",
     "subtitle: Cost: 0 resources. The letter does its work: the Polish peasants and petty bourgeoisie turn away from us.": "subtitle: Koszt: 0 jednostek środków. List robi swoje: polscy chłopi i drobnomieszczaństwo odwracają się od nas.",
-    "title: Not now": "title: Nie teraz",
-    "subtitle: The card stays in the hand for a short while; if we do not answer, the letter is read without our answer.": "subtitle: Koszt: 0 jednostek środków. Karta zostaje w ręce jeszcze przez krótki czas; jeśli nie odpowiemy, list zostanie odczytany bez naszej odpowiedzi.",
     "[+ pl_letter_result +]": "[+ pl_letter_result +]",
     "- @root: Continue.": "- @root: Dalej.",
     "unavailable-subtitle: [+ pl_letter_answer_why +]": "unavailable-subtitle: [+ pl_letter_answer_why +]"

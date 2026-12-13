@@ -31,7 +31,7 @@ The self-defence of the party protects strikes, meetings and the offices of our 
 @expand
 view-if: {! return PolishParty.militiaExpandShown(Q) !}
 title: Expand the Milicja
-subtitle: Cost: 2 resources. The Milicja gains 150 members, up to 800, and its training rises by one level; the first training worries the Centre of PPS (+3). The next expansion in two months.
+subtitle: Cost: 2 resources. New members join the Milicja, and the drills raise its training by one level, so it protects the strikers better and has better chances in an armed resistance. [? if pl_mil_first_training = 1 : The Centre of PPS is suspicious of the militarisation of the party (+3). ?]
 choose-if: {! return PolishParty.militiaStatus(Q, 'expand').available !}
 unavailable-subtitle: [+ pl_mil_expand_why +]
 on-arrival: {!
@@ -88,7 +88,7 @@ go-to: result
 @form_as
 view-if: {! return PolishParty.militiaAsShown(Q) !}
 title: Reorganise as Akcja Socjalistyczna
-subtitle: Cost: 2 resources, once. A stronger and more disciplined organisation that can protect three matters at once; needs 500 members and training at level 3.
+subtitle: Cost: 2 resources, once. The Milicja becomes a disciplined Akcja Socjalistyczna, which in a coup can join the fighting on the side the party chooses.
 choose-if: {! return PolishParty.militiaStatus(Q, 'as').available !}
 unavailable-subtitle: [+ pl_mil_as_why +]
 on-arrival: {!

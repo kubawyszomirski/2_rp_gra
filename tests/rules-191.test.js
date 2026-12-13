@@ -137,7 +137,8 @@ test('1.91 (1C): no press distribution anywhere; the popular „Robotnik” prom
   assert.doesNotMatch(engine.game.scenes.polish_party_organizations.subtitle, /prasa/);
   assert.match(PolishParty.selectionStatus(Q, ['press_distribution']).reason, /Nieznany pakiet/);
   PolishParty.pressView(Q);
-  assert.match(Q.pl_media_format_line, /i dochód ze sprzedaży, ale mniej zaufania \(−5\)/);
+  // Z — 1.92 (1): whole sentences, with the user's sentence on the Centre.
+  assert.match(Q.pl_media_format_line, /i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać \(−5\)\. Ta decyzja nie spodoba się Centrum PPS \(\+3\)\.$/);
 }));
 
 test('1.91 (5a): the police against our strike or the militarised railways bring the card and say so', () => pl(() => {

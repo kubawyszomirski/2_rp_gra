@@ -17,7 +17,6 @@ The bishops issue a pastoral letter, and on Sunday the priests read it from the 
 - @answer
 - @assure
 - @silent
-- @later
 
 @answer
 title: Answer in our press and at rallies
@@ -44,11 +43,6 @@ on-arrival: {!
 Q.pl_letter_result = PolishPolitics.letterChoose(Q, 'silent');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand for a short while; if we do not answer, the letter is read without our answer.
-go-to: root
 
 @result
 new-page: true

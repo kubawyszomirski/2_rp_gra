@@ -16,7 +16,6 @@ The talks with the Holy See are over. The concordat would make Catholic instruct
 - @accept
 - @accept_land
 - @reject
-- @later
 
 @accept
 title: Accept the concordat
@@ -44,11 +43,6 @@ on-arrival: {!
 Q.pl_conc_result = PolishPolitics.concordatChoose(Q, 'reject');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand until the end of March.
-go-to: root
 
 @result
 new-page: true

@@ -23,9 +23,6 @@
   "[? if pl_resp_convinced : We have won the cabinet over: financed benefits for the unemployed enter its plan, and its minister of Labour is to start them within four months. ?]": "[? if pl_resp_convinced : Udało się przekonać rząd: zasiłki dla bezrobotnych z zapewnionym finansowaniem wchodzą do jego planu, a minister Pracy ma je wprowadzić w ciągu czterech miesięcy. ?]",
   "[? if not pl_resp_convinced : We have not convinced the cabinet: it does not change its budget. ?]": "[? if not pl_resp_convinced : Nie przekonaliśmy rządu: nie zmienia swojego budżetu. ?]",
   "[? if pl_resp_kind = \"renewal\" : Our support goes on, now without a term. ?][? if pl_resp_kind = \"review\" : Our support goes on to the end of the six months. ?][? if pl_resp_kind != \"renewal\" and pl_resp_kind != \"review\" : Our support goes on. ?]": "[? if pl_resp_kind = \"renewal\" : Nasze poparcie trwa dalej, teraz bez terminu. ?][? if pl_resp_kind = \"review\" : Nasze poparcie trwa dalej do końca sześciu miesięcy. ?][? if pl_resp_kind != \"renewal\" and pl_resp_kind != \"review\" : Nasze poparcie trwa dalej. ?]",
-  "- @root: Continue.": "- @root: Dalej.",
-  "view-if: not pl_resp_review": "view-if: not pl_resp_review",
-  "title: Not now": "title: Nie teraz",
-  "subtitle: The case stays open; the card stays in the hand.": "subtitle: Sprawa pozostaje otwarta; karta zostaje w ręce."
+  "- @root: Continue.": "- @root: Dalej."
  }
 }

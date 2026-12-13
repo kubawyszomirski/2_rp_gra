@@ -94,7 +94,8 @@ test('1.89 (12A): one expansion of the Milicja — 150 members and one level of 
   assert.ok(!list.some(c => /\.(recruit|militarize)$/.test(c.id)));
   const expand = list.find(c => c.id === 'polish_party_militia.expand');
   assert.equal(expand.title, 'Rozbuduj Milicję');
-  assert.match(expand.subtitle, /^Koszt: 2 jednostki środków\. Milicja zyskuje nowych członków, a jej wyszkolenie rośnie o jeden poziom; .* Kolejna rozbudowa za dwa miesiące\.$/);
+  // Z — 1.92 (3): plain sentences, without the two months; the Centre is suspicious only before the first training (it was done above).
+  assert.equal(expand.subtitle, 'Koszt: 2 jednostki środków. Do Milicji wstępują nowi członkowie, a ćwiczenia podnoszą jej wyszkolenie, więc lepiej chroni strajkujących i ma większe szanse w oporze zbrojnym.');
 }));
 
 test('1.89 (13B): TUR is founded once for 2 resources and opens every course; no levels to build and no bonus to the organisers', () => pl(() => {

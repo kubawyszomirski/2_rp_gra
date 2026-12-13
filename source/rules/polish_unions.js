@@ -1810,6 +1810,10 @@
     const S = Q.S, rec = disputeRecord(S), lead = leadershipBranch(S);
     Q.pl_dsp_has_dispute = rec ? 1 : 0;
     Q.pl_dsp_has_leadership = lead ? 1 : 0;
+    // Z — 1.92 (the user's note 10, decision 10A of 13 XII 2026): the threat once refused is gone from the card (11A), and in the month of
+    // the refusal the card asks at once whether to start the strike.
+    Q.pl_dsp_threat_shown = rec && !rec.pps_answered ? 1 : 0;
+    Q.pl_dsp_refused = threatRefusedNow(Q) ? 1 : 0;
     // Z — 1.65: with a wage dispute on the card as well, the grudge of a union has its own paragraph.
     Q.pl_dsp_grudge = rec && lead ? grudgeText(S, lead) : '';
     if (rec) {
@@ -1839,9 +1843,9 @@
     Q.pl_dsp_strike_cost = L(strikePayWords(S).en + ' a month of the strike' + (several ? ' in each branch' : ''),
       strikePayWords(S).nom + ' na miesiąc strajku' + (several ? ' w każdej branży' : '')) + (rest ? '; ' + rest : '');
     Q.pl_dsp_threat_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + L('The workers get ready to fight (readiness +' + THREAT_READINESS + '), and the government may give way at once (chance: ' +
-      chanceWord(threatChance(S, rec)) + '). If it refuses, you can start a strike next month.',
+      chanceWord(threatChance(S, rec)) + '). If it refuses, we decide at once whether to start a strike.',
       'Robotnicy szykują się do walki (gotowość +' + THREAT_READINESS + '), a rząd może ustąpić od razu (szansa: ' + chanceWord(threatChance(S, rec)) +
-      '). Jeśli odmówi, w przyszłym miesiącu możesz zacząć strajk.') : '';
+      '). Jeśli odmówi, od razu zdecydujemy, czy zaczynamy strajk.') : '';
     Q.pl_dsp_drop_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + dropGainsText(dropGains(S, rec)) + (rec.kind === 'wage_case' ? L('The unions’ trust falls (−' + DROP_TRUST + '); the dispute can come back in three months if it lasts.',
       'Zaufanie związków spada (−' + DROP_TRUST + '); spór może wrócić za trzy miesiące, jeśli będzie trwał.') :
       L('The union’s trust falls (−' + DROP_TRUST + ').', 'Zaufanie związku spada (−' + DROP_TRUST + ').')) : '';
@@ -1887,7 +1891,14 @@
       const harvest = harvestStatus(Q);
       if (!harvest.available) return harvest;
     }
+    // Z — 1.92 (decision 10A): right after the government refused our threat the strike starts in the same decision of the month.
+    if (rec.threat_refused_at === Q.time) return OK;
     return rules.mainActionAvailable(Q) ? OK : no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+  }
+  // Z — 1.92 (decision 10A of 13 XII 2026): the government has refused our threat in this month, so the card asks at once: a strike or not.
+  function threatRefusedNow(Q) {
+    const S = Q.S, rec = ready(Q) ? disputeRecord(S) : null;
+    return !!rec && rec.threat_refused_at === Q.time;
   }
 
   function threatStatus(Q) {
@@ -1921,8 +1932,10 @@
     }
     rec.status = 'negotiating';
     rec.offer = null;
-    return result(Q, L('The government rejects the threat. The workers are ready to fight (readiness +' + THREAT_READINESS + '); you can start a strike next month.',
-      'Rząd odrzuca groźbę. Robotnicy są gotowi do walki (gotowość +' + THREAT_READINESS + '); w przyszłym miesiącu możesz zacząć strajk.'));
+    // Z — 1.92 (the user's note 10, decision 10A of 13 XII 2026): the card says only that the government rejects our demands and asks at once
+    // whether to start the strike; the strike starts in this month, within the decision of the threat.
+    rec.threat_refused_at = t;
+    return result(Q, L('The government rejects our demands.', 'Rząd odrzuca nasze warunki.'));
   }
 
   // Z — 1.85 (decision 8A of 13 XII 2026): not taking up a dispute has its gains, as not taking up a matter on a bill card: the relations with
@@ -2093,7 +2106,9 @@
     const S = Q.S, t = Q.time, rec = disputeRecord(S), st = setupState(S);
     // Read before the record leaves the waiting disputes (communistsShown looks only at those).
     const withCommunists = st.communists && communistsShown(S);
-    rules.commitMainAction(Q, 'union.strike', {strike_id: rec.id, goal: st.goal});
+    // Z — 1.92 (decision 10A): a strike that follows the refused threat belongs to the decision of the threat.
+    if (rec.threat_refused_at === t) S.history.actions.push({t: t, action_id: 'union.strike', strike_id: rec.id, goal: st.goal, cost_t: 0, after_threat: true});
+    else rules.commitMainAction(Q, 'union.strike', {strike_id: rec.id, goal: st.goal});
     rec.pps_answered = true;
     rec.strategy = st.goal;
     rec.state_response = stateResponse(S);
@@ -2457,6 +2472,7 @@
     threatStatus: threatStatus,
     threatChance: threatChance,
     threaten: threaten,
+    threatRefusedNow: threatRefusedNow,
     dropDispute: dropDispute,
     setupState: setupState,
     setupChoose: setupChoose,

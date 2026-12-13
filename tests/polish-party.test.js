@@ -459,7 +459,7 @@ test('Konfiskata in the game: a restricted press weakens the press campaign; the
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the branches only');
   assert.ok(PolishParty.cellReach(Q.S, cell, 'press') < 0.5 * 20 + 0.3 * 30 + 0.2 * 20, 'the press part is restricted');
   // Z — 0.80: the preview in words, the change in parentheses ("It reaches workers (+0.5) …").
-  const number = text => Number(text.match(/reach workers \(\+([\d.]+)\)/)[1]);
+  const number = text => Number(text.match(/among workers \(\+([\d.]+)\)/)[1]); // Z — 1.92 (2): „We win voters among workers (+x)”
   assert.ok(number(PolishParty.pressCampaignPreview(Q)) < number(free), 'the press campaign is weaker');
   // Z — 0.90 (decision 6(ii) of 24 X 2026): the press supports the campaigns of the Campaign card among its readers; a confiscation
   // lowers that support too.
@@ -522,7 +522,7 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_media');
   assert.match(plain(choice(engine, 'polish_party_media.press_campaign').subtitle),
-    /^Cost: 1 resource\. They reach workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\); half of the new votes they take from our main opponent: the National Democrats\. The press gains credibility \(\+2\)\./);
+    /^Cost: 1 resource\. We win voters among workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), and half of them comes from our main opponent, the National Democrats\. The press also gains credibility \(\+2\)\./); // Z — 1.92 (2)
   const zln = () => PolishElectorate.aggregate(Q.S, c => c.class_id === 'workers', 'zln');
   const z0 = zln();
   // Z — 1.85 (5A): the campaign and the reportage are one option — the votes at once and the credibility (+2), no trust (+3).
@@ -613,7 +613,9 @@ test('Karta Prasy 0.90: full sentences about the press, its readers, their trust
   assert.match(content(engine), /„Robotnik”, nasze pismo partyjne, dociera do niewielkiej części czytelników spośród robotników i bezrobotnych, a czytelnicy umiarkowanie mu ufają\. Wzmacnia każdą naszą kampanię wśród nich\./);
   const sub = id => plain(choice(engine, 'polish_party_media.' + id).subtitle);
   assert.equal([].concat(choice(engine, 'polish_party_media.press_campaign').title).join(''), 'Reportaże o warunkach pracy i życia');
-  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Trafiają do robotników .*; połowę nowych głosów odbierają naszemu głównemu przeciwnikowi: endecja\. Prasa zyskuje na wiarygodności \(\+2\)\.$/);
+  // Z — 1.92 (2): „Zyskujemy wyborców wśród …, a połowę z nich traci nasz główny przeciwnik, endecja.”
+  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Zyskujemy wyborców wśród robotników .*, a połowę z nich traci nasz główny przeciwnik, endecja\. Prasa zyskuje też na wiarygodności \(\+2\)\.$/);
   assert.equal([].concat(choice(engine, 'polish_party_media.format').title).join(''), 'Przekształć „Robotnika” w gazetę popularną');
-  assert.equal(sub('format'), 'Koszt: 1 jednostka środków. Więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i dochód ze sprzedaży, ale mniej zaufania (−5). Za pierwszym razem protestuje Centrum PPS (+3).');
+  // Z — 1.92 (1): whole sentences, and the user's sentence on the Centre.
+  assert.equal(sub('format'), 'Koszt: 1 jednostka środków. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
 });

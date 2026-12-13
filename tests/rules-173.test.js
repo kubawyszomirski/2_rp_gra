@@ -76,17 +76,21 @@ test('1.73 (1A, 2): karta sporu mówi o sytuacji i jej przyczynie, o działaczac
   assert.doesNotMatch(find(engine, 'polish_union_agenda.start').subtitle, /współpracę z komunistami/);
 }));
 
-test('1.73 (1A): po odrzuconej groźbie karta mówi, że rząd ją odrzucił, i nie proponuje już groźby', () => pl(() => {
+// Z — 1.92 (decision 10A of 13 XII 2026): after the refusal the card asks at once whether to strike, so the dispute does not come back with
+// the sentence of the refusal; the card opened again in that month opens on the page of the refusal, and the threat is gone (11A).
+test('1.73 (1A), 1.92 (10A): po odrzuconej groźbie karta od razu pyta o strajk, bez opisu związków i bez „Odłóż na rękę”, a groźby już nie ma', () => pl(() => {
   const engine = dispute(), Q = engine.state.qualities, S = Q.S;
   const rec = PolishUnions.disputeRecord(S);
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99; // fixture: the government refuses the threat
   playDispute(engine);
   engine.choose((engine.getCurrentChoices() || []).findIndex(c => c.id === 'polish_union_agenda.threaten'));
-  toMain(engine);
+  assert.deepEqual(choices(engine).map(c => c.id), ['polish_union_agenda.start_now', 'polish_union_agenda.drop_now']);
+  assert.match(page(engine), /Rząd odrzuca nasze warunki\./);
+  assert.doesNotMatch(page(engine), /organizacja|gotowość do walki|komuniści/, 'no description of the unions');
   playDispute(engine);
-  assert.match(Q.pl_dsp_sides, /^Rząd \S+ \S+ odrzucił już naszą groźbę strajku, a komuniści mają wśród robotników \S+( \S+)? wpływy\.$/);
-  assert.doesNotMatch(Q.pl_dsp_text, /odrzucił/, 'the refusal is said once, among the sides');
-  assert.equal(find(engine, 'polish_union_agenda.threaten').ok, false, 'no threat any more');
+  assert.equal(engine.state.sceneId, 'polish_union_agenda.refused', 'the card opens on the page of the refusal');
+  assert.equal(Q.pl_dsp_threat_shown, 0, 'no threat any more');
+  assert.equal(find(engine, 'polish_union_agenda.start_now').ok, true);
 }));
 
 test('1.73 (3): rząd, który ustępuje przed groźbą, przyjmuje nasze żądania w pełnym zdaniu', () => pl(() => {

@@ -8,8 +8,6 @@
   "The talks with the Holy See are over. The concordat would make Catholic instruction compulsory in public schools, and the clergy would swear an oath of loyalty to the state; the decision belongs to the cabinet.": "Rokowania ze Stolicą Apostolską dobiegły końca. Konkordat uczyniłby religię katolicką obowiązkową w szkołach publicznych, a duchowni składaliby przysięgę wierności państwu; decyzja należy do rządu.",
   "title: Accept the concordat": "title: Przyjmij konkordat",
   "title: Reject the concordat": "title: Odrzuć konkordat",
-  "title: Not now": "title: Nie teraz",
-  "subtitle: The card stays in the hand until the end of March.": "subtitle: Koszt: 0 jednostek budżetu. Karta zostaje w ręce do końca marca.",
   "- @root: Continue.": "- @root: Dalej.",
   "subtitle: Cost: 0 resources. [? if pl_conc_catholic : The Catholic partners in the cabinet are pleased, but ?][? if not pl_conc_catholic : No partner in the cabinet objects, but ?] the Left of the party protests (+8). Our relations with the Church (+10) and the Christian Democrats (+5) improve.": "subtitle: Koszt: 0 jednostek środków. [? if pl_conc_catholic : Katoliccy partnerzy w rządzie są zadowoleni, ale ?][? if not pl_conc_catholic : Nikt w rządzie się nie sprzeciwia, ale ?] Lewica PPS protestuje (+8). Nasze stosunki z Kościołem (+10) i chadecją (+5) się poprawiają.",
   "title: Accept the concordat on condition of a quick parcellation of the church land": "title: Przyjmij konkordat pod warunkiem szybkiej parcelacji ziemi kościelnej",

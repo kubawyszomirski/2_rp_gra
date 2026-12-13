@@ -21,7 +21,6 @@ In June 1925 Germany closed its market to Polish coal, and Poland answered with 
 - @retaliation
 - @new_markets
 - @concessions
-- @later
 
 @retaliation
 title: Answer with retaliatory duties
@@ -52,11 +51,6 @@ on-arrival: {!
 PolishProjects.chooseOption(Q, 'customs_war', 'concessions');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand until PPS answers, at the latest until July 1926.
-go-to: root
 
 @result
 new-page: true

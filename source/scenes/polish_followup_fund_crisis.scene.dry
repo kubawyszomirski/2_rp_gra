@@ -16,7 +16,6 @@ PolishProjects.followupView(Q, 'fund_crisis');
 - @a
 - @b
 - @c
-- @later
 
 @a
 title: [+ pl_fu_a_title +]
@@ -50,11 +49,6 @@ on-arrival: {!
 Q.pl_fu_result = PolishProjects.followupChoose(Q, 'fund_crisis', 'c');
 !}
 go-to: result
-
-@later
-title: Not now
-subtitle: The card stays in the hand for a short while; if we do not answer, the matter takes its course without us.
-go-to: root
 
 @result
 new-page: true

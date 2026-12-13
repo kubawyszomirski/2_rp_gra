@@ -12,6 +12,8 @@ on-arrival: {!
 // branch with the leadership of PPS is mediated here too. The offer of the government comes on the card polish_strike_offer.
 PolishUnions.disputeView(Q);
 !}
+# Z — 1.92 (decision 10A of 13 XII 2026): in the month the government refused our threat the card opens on the page of the refusal.
+go-to: refused if pl_dsp_refused = 1
 
 = [+ pl_dsp_title +]
 
@@ -40,14 +42,46 @@ choose-if: {! return PolishUnions.startStatus(Q).available !}
 unavailable-subtitle: [+ pl_dsp_start_why +]
 go-to: setup
 
+# Z — 1.92 (decisions 10A and 11A of 13 XII 2026): a threat once refused is gone from the card; right after a refusal the page of the
+# refusal asks at once whether to start the strike, without the description of the unions and without „Odłóż na rękę”.
 @threaten
 title: Threaten a strike
 subtitle: [+ pl_dsp_threat_line +]
-view-if: pl_dsp_has_dispute = 1
+view-if: pl_dsp_threat_shown = 1
 choose-if: {! return PolishUnions.threatStatus(Q).available !}
 unavailable-subtitle: [+ pl_dsp_threat_why +]
 on-arrival: {!
 Q.pl_union_result = PolishUnions.threaten(Q);
+Q.pl_dsp_refused = PolishUnions.threatRefusedNow(Q) ? 1 : 0;
+!}
+go-to: refused if pl_dsp_refused = 1; result if pl_dsp_refused = 0
+
+@refused
+new-page: true
+on-arrival: {!
+PolishUnions.disputeView(Q);
+!}
+
+= [+ pl_dsp_title +]
+
+[+ pl_union_result +]
+
+- @start_now
+- @drop_now
+
+@start_now
+title: We start the strike
+subtitle: Cost: [+ pl_dsp_strike_cost +]. A won strike raises wages for two months and wins PPS the trust of the unions and of the voters. We choose the goal of the strike and the part of the communists and the Milicja on the next page.
+choose-if: {! return PolishUnions.startStatus(Q).available !}
+unavailable-subtitle: [+ pl_dsp_start_why +]
+go-to: setup
+
+@drop_now
+title: We do not take up the fight
+subtitle: [+ pl_dsp_drop_line +]
+on-arrival: {!
+Q.pl_union_result = PolishUnions.dropDispute(Q);
+Q.pl_dsp_refused = 0;
 !}
 go-to: result
 

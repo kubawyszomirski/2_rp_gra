@@ -290,7 +290,7 @@ test('AS: 499 or 500 members, with and without training: AS only from 500 member
   Q.S.party_orgs.cash = 10;
   Q.S.militia.strength = 500;
   Q.S.militia.militancy = PolishParty.MILITIA_LEVELS[1];
-  assert.match(PolishParty.militiaStatus(Q, 'as').reason, /Needs training at level 3; it is at 2\./);
+  assert.match(PolishParty.militiaStatus(Q, 'as').reason, /^Needs at least 500 members and training at level 3; now 500 members and level 2\.$/); // Z — 1.92 (4A)
   Q.S.militia.militancy = PolishParty.MILITIA_LEVELS[2];
   Q.S.militia.strength = 499;
   assert.match(PolishParty.militiaStatus(Q, 'as').reason, /500 members/);
@@ -321,12 +321,14 @@ test('Posłuch AS (Z — 0.89): the force is members ÷ 100 × training, ×1.2 a
   assert.equal(PolishParty.militiaForce(S, { committed: 100 }).people, 300, 'only the free members');
 });
 
-test('Jedna akcja Milicji and Mała AS i czwarta sprawa: 8 F in two cases 40/0 and 40/40; AS 3 F 30/0; AS 14 F in four cases 4/4/6/0 F', () => {
+// Z — 1.92 (the user's decision on note 4 of 13 XII 2026): the Milicja and AS protect any number of matters at once; each takes up to 4 F
+// in turn and the last one the rest.
+test('Ochrona bez limitu spraw (1.92): 8 F in two cases 40/40 for the Milicja and AS; 3 F 30/0; 14 F in four cases 4/4/4/2 F', () => {
   const protection = (stage, force, cases) => PolishParty.allocateProtection(stage, force, cases);
-  assert.deepEqual(protection(1, 8, 2).map(c => c.protection), [0.40, 0]);
+  assert.deepEqual(protection(1, 8, 2).map(c => c.protection), [0.40, 0.40]);
   assert.deepEqual(protection(2, 8, 2).map(c => c.protection), [0.40, 0.40]);
   assert.deepEqual(protection(2, 3, 2).map(c => Math.round(100 * c.protection)), [30, 0]);
-  assert.deepEqual(protection(2, 14, 4).map(c => c.force), [4, 4, 6, 0]);
+  assert.deepEqual(protection(1, 14, 4).map(c => c.force), [4, 4, 4, 2]);
 });
 
 test('Militaryzacja a frakcje: only the first militarisation gives Centrum +3 dissent; Lewica does not change', () => {
@@ -389,7 +391,7 @@ test('Milicja 0.89: a recruitment brings 150 members for 1 R, a training one lev
   const step = option => { PolishParty.militiaChoose(Q, option); free(Q); delete S.cooldowns['militia.' + option]; };
   step('recruit');
   assert.deepEqual([S.militia.strength, S.party_orgs.cash], [350, 19]);
-  assert.match(PolishParty.militiaStatus(Q, 'as').reason, /Needs training at level 3; it is at 1\./);
+  assert.match(PolishParty.militiaStatus(Q, 'as').reason, /^Needs at least 500 members and training at level 3; now 350 members and level 1\.$/); // Z — 1.92 (4A)
   for (const level of [2, 3, 4, 5]) {
     step('militarize');
     assert.equal(PolishParty.militiaLevel(S.militia), level);

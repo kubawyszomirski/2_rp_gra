@@ -31,7 +31,7 @@ test('Ustawa w rządzie 1.45 (U4): without the ministry PPS proposes the bill to
     // Z — 1.78: no limited version; who files the bill stands in the option.
     assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_show], ['Proponujemy ustawę partnerom', 0]);
     // Z — 1.89 (decision 8A): proposing the bill to the partners costs no resources.
-    assert.match(Q.pl_bill_file_line, /^Koszt: 0 jednostek środków\. Zasiłek z budżetu państwa .* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Gdyby Sejm głosował dziś, ustawa /);
+    assert.match(Q.pl_bill_file_line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa.* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Gdyby Sejm głosował dziś, ustawa /);
     Q.S.actors.relations.npr = 0;
     const refused = PolishProjects.billFileStatus(Q, 'unemployment', 'file');
     assert.deepEqual([refused.available, refused.reason], [false, 'Partnerzy się nie zgodzą: odmawia Narodowa Partia Robotnicza.']);
@@ -50,11 +50,10 @@ test('Ustawa w rządzie 1.45 (U4): with the partners’ consent the cabinet file
   assert.deepEqual(PolishProjects.billRefusals(Q, 'unemployment', 1, 'c0'), []);
   assert.equal(PolishProjects.billFileStatus(Q, 'unemployment', 'c0').available, true);
   const text = PolishProjects.billFile(Q, 'unemployment', 'c0');
-  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed \(a benefit without the farm labourers and the small workshops\)”; the Sejm debates it next month\./);
+  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed \(a benefit without the farm labourers and the small workshops\)”\. The Sejm debates it at once\./); // Z — 1.92 (8A)
   const pending = PolishProjects.initiativeState(Q.S).pending;
   assert.deepEqual([pending.sponsor, pending.index, pending.offer, pending.deal], ['cabinet', 1, 'both', 'c0']);
-  Q.S.turn.pending = null; Q.month_actions = 0;
-  Q.time += 1;
+  // Z — 1.92 (8A): the vote in the same month.
   const view = PolishProjects.initiativeVoteView(Q);
   assert.match(view.line, /^(Besides the clubs of the cabinet, .* for the bill|Only the clubs of the cabinet are for the bill)/);
   assert.match(PolishProjects.initiativeResolve(Q, view.forced ? 'vote' : 'plain'), /^The Sejm (passes|rejects) the bill of the cabinet/);

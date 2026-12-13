@@ -134,18 +134,15 @@ test('Groźba i rezygnacja 0.87: a refused threat readies the workers and leaves
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99; // fixture: the government refuses the threat
   playDispute(engine);
   choose(engine, 'polish_union_agenda.threaten');
-  assert.match(JSON.stringify(engine.ui.paragraphs), /The government rejects the threat/);
-  choose(engine, 'root');
-  toMain(engine);
-  assert.deepEqual([Q.time, S.unions.industry.readiness, rec.status, rec.pps_answered], [2, 40, 'negotiating', true]);
-  playDispute(engine);
-  assert.equal(choice(engine, 'polish_union_agenda.threaten').canChoose, false, 'one threat in a dispute');
-  assert.notEqual(choice(engine, 'polish_union_agenda.start').canChoose, false);
+  // Z — 1.92 (decision 10A of 13 XII 2026): the card says at once that the government rejects our demands and asks: a strike or not.
+  assert.equal(JSON.stringify(engine.ui.paragraphs).includes('The government rejects our demands.'), true);
+  assert.deepEqual(ids(engine), ['polish_union_agenda.start_now', 'polish_union_agenda.drop_now']);
+  assert.deepEqual([Q.time, S.unions.industry.readiness, rec.status, rec.pps_answered], [1, 40, 'negotiating', true]);
   const trust = S.unions.industry.trust;
-  choose(engine, 'polish_union_agenda.drop');
+  choose(engine, 'polish_union_agenda.drop_now');
   choose(engine, 'root');
   toMain(engine);
-  assert.deepEqual([Q.time, rec.status, rec.outcome, S.unions.industry.trust], [2, 'ended', 'dropped', trust - 3], 'not fighting costs no month');
+  assert.deepEqual([Q.time, rec.status, rec.outcome, S.unions.industry.trust], [2, 'ended', 'dropped', trust - 3], 'the threat was the decision of the month');
   assert.equal(S.strikes.wage_watch.latched, false, 'the case can come back');
   // A threat the government gives way to: a settlement at once and more support among the workers.
   const other = dendry.startJanuaryGame();
