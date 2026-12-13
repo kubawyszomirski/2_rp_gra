@@ -211,6 +211,8 @@ const PASSIVE_EVENTS = {
   polish_government_response: ['maintain', 'motion_refuse', 'later'],
   // Z — 1.87 (decision 3B): the agreement in defence of the Republic is an event of chapter II; a passive PPS joins none.
   polish_event_centrolew: ['without_agreement'],
+  // Z — 1.88 (decision 1B): the arrests of the opposition while PPS stands beside the cabinet; a passive PPS says nothing.
+  polish_event_brest_cabinet: ['silent'],
   coup_stance: 'mediate', coup_commit: 'none', coup_f9: 'accept',
 };
 
@@ -218,6 +220,7 @@ const ACTIVE_EVENTS = Object.assign({}, PASSIVE_EVENTS, {
   polish_event_cabinet_1922: ['formation'],
   // Z — 1.87: an active PPS proposes the broad agreement, else the agreement of the left.
   polish_event_centrolew: ['broad', 'withdraw_broad', 'left', 'withdraw_left', 'without_agreement'],
+  polish_event_brest_cabinet: ['protest'],
   polish_event_assassination_response: ['defend', 'restraint'],
   polish_event_niewiadomski_cult: ['condemn', 'stay_out'],
   // Z — 1.04 (decisions 4A and 5A of the event audit): the toleration offer is no longer an answer of the event; without the

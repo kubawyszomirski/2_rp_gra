@@ -108,7 +108,13 @@ test('Cena miejsca przy rządzie (G2A, G8): Piłsudski demands obedience about e
   const at = id => met.filter(m => m[1] === id).map(m => m[0]);
   assert.deepEqual(at('polish_event_sanacja_demand'), ['1929-11', '1930-05']);
   assert.ok(S.chapter_two.subordinated, 'two concessions make PPS a subordinated partner');
-  assert.equal(S.chapter_two.events.arrests, undefined, 'no arrests against a PPS beside the camp');
+  // Z — 1.88 (decision 1B): the camp arrests the rest of the opposition also when PPS stands beside it; PPS loses nothing and, answering
+  // „silent”, keeps its place.
+  assert.equal(S.chapter_two.events.arrests.pps_mode, 'external_support', 'the arrests hit the rest of the opposition');
+  assert.deepEqual(at('polish_event_brest_cabinet').length, 1);
+  assert.deepEqual(at('polish_event_brest'), []);
+  assert.equal(S.chapter_two.events.brest_cabinet.choice, 'silent');
+  assert.ok(!(S.party_orgs.press.restrictions || []).some(r => /^brest:/.test(r.id)), 'no losses of PPS');
   assert.deepEqual(at('polish_event_robotnik'), [], 'no confiscations of a friendly paper');
   const r = lastElection(Q);
   assert.equal(r.ballot_date, '1930-11-16');

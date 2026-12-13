@@ -262,8 +262,10 @@ test('1.87 (6A): the arrests always come against a PPS in opposition after the d
   assert.equal(Q.S.party_orgs.cash, 6);
   engine.goToScene('polish_event_brest');
   assert.match(page(engine), /Setki działaczy partii siedzą w więzieniach/);
-  // Not against a PPS that backs the cabinet.
+  // Z — 1.88 (decision 1B): against a PPS that backs the cabinet they hit only the rest of the opposition (rules-188).
   Q.S = JSON.parse(saved);
   Q.S.cabinet.pps_mode = 'external_support';
-  assert.equal(PolishSecurity.arrestsRoll(Q, T(1930, 9)), null);
+  Q.S.party_orgs.cash = 8;
+  assert.equal(PolishSecurity.arrestsRoll(Q, T(1930, 9)).pps_mode, 'external_support');
+  assert.equal(Q.S.party_orgs.cash, 8);
 }));

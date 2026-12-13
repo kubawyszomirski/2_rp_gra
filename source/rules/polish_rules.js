@@ -157,6 +157,8 @@
     polish_event_sejm_sabres: Object.freeze({definition_id: 'sanacja.sejm_pressure', category: 5}),
     polish_event_sanacja_demand: Object.freeze({definition_id: 'sanacja.demand', category: 5, keyed_by: 'politics'}),
     polish_event_brest: Object.freeze({definition_id: 'sanacja.arrests', category: 4, keyed_by: 'politics'}),
+    // Z — 1.88 (decision 1B of 13 XII 2026): the arrests while PPS sits in the cabinet of the camp or backs it; before the list of the election.
+    polish_event_brest_cabinet: Object.freeze({definition_id: 'sanacja.arrests_cabinet', category: 4, keyed_by: 'politics'}),
     polish_event_centrolew_congress: Object.freeze({definition_id: 'chapter_two.centrolew_congress', category: 4}),
     // Z — 1.87 (decision 3B of 13 XII 2026): the agreement in defence of the Republic is an event before the lists of the same month; a declined
     // one may come again (PolishSecurity.centrolewDecline gives it a new key).

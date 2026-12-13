@@ -232,6 +232,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
   - Porażka oznacza rozbitą AS, uwięzionych przywódców, zawieszoną prasę i spadek członkostwa, ale PPS zostaje legalna.
   - Aresztowania uderzają w organizacje, prasę, środki partii i frakcje (doradców nie ma).
   - **Z — 1.87 (uwaga użytkownika i decyzja 6A z 13 XII 2026):** aresztowania przychodzą zawsze, gdy po rozwiązaniu Sejmu PPS jest w opozycji; siła obozu decyduje tylko o tym, jak są ciężkie. Obóz o sile poniżej 55, bez wezwania do obalenia dyktatury i walki na ulicach, aresztuje kilku przywódców i kilkudziesięciu działaczy, z połową strat (historia alternatywna).
+  - **Z — 1.88 (uwaga użytkownika i decyzje 1B i 2A z 13 XII 2026):** aresztowania przychodzą też wtedy, gdy PPS jest w rządzie obozu albo popiera go z zewnątrz. Policja zabiera wtedy przywódców reszty opozycji, a PPS niczego nie traci. Wydarzenie „Aresztowania” (przed kartą list, bez decyzji miesiąca) daje dwie opcje: „Przemilcz aresztowania” albo „Zaprotestuj i wyjdź z rządu” („Zaprotestuj i wycofaj poparcie”). Po wyjściu PPS idzie do wyborów w opozycji, a obóz nie aresztuje jej ludzi (historia alternatywna, PL-CARDS-1.88).
   - **Z — 1.87 (decyzja 5B):** karta listy po rozwiązaniu z porozumieniem pokazuje tylko listy porozumienia: Centrolewu, nazwaną jego partiami, i — gdy w porozumieniu są jeszcze PSL „Piast” albo chadecja — samej lewicy porozumienia, za cenę stosunków z nimi.
   - Historycznie IX 1930 **[F]**.
 - **Wybory kończące rozdział** — z represjami i nadużyciami, na które PPS odpowiada:

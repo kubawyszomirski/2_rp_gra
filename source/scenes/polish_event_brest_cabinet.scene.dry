@@ -1,0 +1,43 @@
+title: The Arrests
+subtitle: The camp of Piłsudski strikes at the opposition.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.brestCabinetDue(Q) !}
+on-arrival: {!
+// Z — 1.88 (the user's note and decisions 1B and 2A of 13 XII 2026): the arrests after the dissolution while PPS sits in the cabinet of the
+// camp or backs it from outside; PPS stays silent or protests and leaves (PolishSecurity.brestCabinetChoose; an alternate-history course,
+// PL-BREST-1930).
+PolishSecurity.brestCabinetView(Q);
+!}
+
+= The arrests
+
+[? if pl_c2_bc_light = 0 : In one night the police have arrested the leaders of the opposition, among them Wincenty Witos, and taken them to the fortress in Brest. ?][? if pl_c2_bc_light = 1 : In one night the police have arrested several leaders of the opposition, among them Wincenty Witos, and taken them to the fortress in Brest. ?][? if pl_c2_bc_member = 1 : PPS has ministers in this cabinet and must decide whether to pass over it in silence or to protest and leave the cabinet. ?][? if pl_c2_bc_member = 0 : PPS backs this cabinet from outside and must decide whether to pass over it in silence or to protest and withdraw its support. ?]
+
+- @silent
+- @protest
+
+@silent
+title: Pass over the arrests in silence
+subtitle: Cost: 0 resources. [? if pl_c2_bc_member = 1 : PPS keeps its ministries and its relations with Piłsudski, and the discontent of the Piłsudczycy falls a little. The discontent of the Left rises sharply and that of the Centre rises, and our relations with PSL Wyzwolenie and PSL Piast worsen. ?][? if pl_c2_bc_member = 0 : PPS keeps its place beside the cabinet and its relations with Piłsudski, and the discontent of the Piłsudczycy falls a little. The discontent of the Left rises sharply and that of the Centre rises, and our relations with PSL Wyzwolenie and PSL Piast worsen. ?]
+on-arrival: {!
+PolishSecurity.brestCabinetChoose(Q, 'silent');
+!}
+go-to: result
+
+@protest
+title: [? if pl_c2_bc_member = 1 : Protest and leave the cabinet ?][? if pl_c2_bc_member = 0 : Protest and withdraw the support ?]
+subtitle: Cost: 0 resources. PPS goes into opposition, and the camp arrests none of its people. Our relations with Piłsudski worsen and the Piłsudczycy protest, but the Left and the Centre are content, and our relations with PSL Wyzwolenie and PSL Piast improve.
+on-arrival: {!
+PolishSecurity.brestCabinetChoose(Q, 'protest');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The arrests
+
+[+ pl_c2_bc_result +]
+
+- @root: Continue.

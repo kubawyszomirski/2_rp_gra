@@ -2717,30 +2717,81 @@
   // in IX 1930; the strength of the camp decides only how heavy they are. A camp below 55, unless roused by the call to remove the dictatorship
   // or a fight in the streets, arrests fewer people: half the losses of the press, the money, the members and the Milicja (P). Z — 1.53–1.86:
   // they came only from a strength of 55 and then by a roll.
+  // Z — 1.88 (the user's note and decision 1B of 13 XII 2026): they come also when PPS sits in the cabinet of the camp or backs it from outside;
+  // then the police take the leaders of the rest of the opposition, PPS loses nothing, and the event polish_event_brest_cabinet asks it to stay
+  // silent or to protest and leave the cabinet (Z — 1.53–1.87: no arrests at all while PPS was not in opposition).
   const ARRESTS_STRENGTH = 55, ARRESTS_LIGHT = 0.5;
   function arrestsRoll(Q, now) {
-    const S = Q.S, ev = stageEvents(S), next = S.parliament.next_election;
-    if (!dissolved(S) || ev.arrests || ppsMode(S) !== 'opposition' || !next || now >= next.time) return null;
+    const S = Q.S, ev = stageEvents(S), next = S.parliament.next_election, mode = ppsMode(S), ours = mode === 'opposition';
+    if (!dissolved(S) || ev.arrests || !next || now >= next.time) return null;
     // The arrests follow the congress of the Centrolew while it can still be held (PL-BREST-1930: the congress in June, the arrests in
     // September), so that its resolution weighs on them.
-    if (S.chapter_two.centrolew && !ev.congress && now <= next.time - 2) return null;
+    if (ours && S.chapter_two.centrolew && !ev.congress && now <= next.time - 2) return null;
     const strength = sanacjaStrength(Q);
     const radical = ev.congress && ev.congress.choice === 'dictatorship', street = ev.sabres && ev.sabres.choice === 'street';
     const heavy = !!(strength >= ARRESTS_STRENGTH || radical || street), share = heavy ? 1 : ARRESTS_LIGHT;
-    ev.arrests = {t: now, happened: true, chance: 1, heavy: heavy};
-    party.addPressRestriction(Q, {id: 'brest:t' + now, event_id: 'chapter_two:arrests', reach_penalty: Math.round(10 * share), expires_at: now + 3});
-    S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25) * share), 2);
-    S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * (1 - 0.05 * share), 4);
-    if (S.militia) S.militia.strength = Math.round(S.militia.strength * (1 - 0.15 * share));
+    ev.arrests = {t: now, happened: true, chance: 1, heavy: heavy, pps_mode: mode};
+    if (ours) {
+      party.addPressRestriction(Q, {id: 'brest:t' + now, event_id: 'chapter_two:arrests', reach_penalty: Math.round(10 * share), expires_at: now + 3});
+      S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25) * share), 2);
+      S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * (1 - 0.05 * share), 4);
+      if (S.militia) S.militia.strength = Math.round(S.militia.strength * (1 - 0.15 * share));
+    }
     S.chapter_two.precedents = S.chapter_two.precedents || [];
     if (!S.chapter_two.precedents.some(p => p.id === 'arrests')) {
       politics.addLogEntry(S, 'precedent', 'sanacja:arrests', now);
       S.politics.democracy = clip(S.politics.democracy - 3, 0, 100);
       S.chapter_two.precedents.push({id: 'arrests', t: now, democracy: -3});
     }
-    S.politics.due.polish_event_brest = 'arrests';
-    S.history.reasons.push({t: now, kind: 'sanacja_arrests', heavy: heavy});
+    if (ours) S.politics.due.polish_event_brest = 'arrests';
+    else S.politics.due.polish_event_brest_cabinet = 'arrests';
+    S.history.reasons.push({t: now, kind: 'sanacja_arrests', heavy: heavy, pps_mode: mode});
     return ev.arrests;
+  }
+
+  // ---- Z — 1.88 (the user's note and decisions 1B and 2A of 13 XII 2026): the arrests while PPS sits in the cabinet of the camp or backs it
+  // from outside. PPS stays silent and keeps its place, or protests and leaves the cabinet (withdraws its support) for the opposition; the camp
+  // then arrests none of its people (2A). An alternate-history course: in IX 1930 PPS was in opposition (PL-BREST-1930). Game values (P).
+  const BREST_CABINET_EFFECTS = Object.freeze({
+    silent: {relations: {psl_wyzwolenie: -5, psl_piast: -5}, factions: {pilsudczycy: -2, centrum: 3, lewica: 6}},
+    protest: {relations: {psl_wyzwolenie: 5, psl_piast: 3}},
+  });
+  function brestCabinetDue(Q) {
+    const S = Q.S;
+    return sanacjaRule(Q) && S.chapter.status === 'active' && !!S.politics.due && S.politics.due.polish_event_brest_cabinet === 'arrests' &&
+      !stageEvents(S).brest_cabinet && ['member', 'external_support'].indexOf(ppsMode(S)) >= 0;
+  }
+  function brestCabinetView(Q) {
+    const arrests = stageEvents(Q.S).arrests;
+    Q.pl_c2_bc_light = arrests && arrests.heavy === false ? 1 : 0;
+    Q.pl_c2_bc_member = ppsMode(Q.S) === 'member' ? 1 : 0;
+  }
+  function brestCabinetChoose(Q, choice) {
+    if (!brestCabinetDue(Q) || !BREST_CABINET_EFFECTS[choice]) throw new Error('brestCabinetChoose: ' + choice);
+    const S = Q.S, mode = ppsMode(S), member = mode === 'member', cause = 'chapter_two:brest_cabinet:' + choice + ':t' + Q.time;
+    let text;
+    if (choice === 'silent') {
+      react(Q, BREST_CABINET_EFFECTS.silent, cause);
+      text = member ? L('PPS says nothing about the arrests and stays in the cabinet. The Left of PPS is indignant, and our relations with PSL Wyzwolenie and PSL Piast worsen.',
+        'PPS milczy o aresztowaniach i zostaje w rządzie. Lewica PPS jest oburzona, a nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się pogarszają.') :
+        L('PPS says nothing about the arrests and goes on backing the cabinet. The Left of PPS is indignant, and our relations with PSL Wyzwolenie and PSL Piast worsen.',
+          'PPS milczy o aresztowaniach i nadal popiera rząd. Lewica PPS jest oburzona, a nasze stosunki z PSL „Wyzwolenie” i PSL „Piast” się pogarszają.');
+    } else {
+      setPpsMode(Q, 'opposition');
+      react(Q, STANCE_EFFECTS.opposition, cause + ':opposition');
+      react(Q, BREST_CABINET_EFFECTS.protest, cause);
+      stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: 'opposition', effect: 'opposition', t: Q.time, via: 'brest_cabinet'}]);
+      government.writeGovernmentMirrors(Q);
+      text = member ? L('PPS protests against the arrests, and its ministers leave the cabinet; the party goes into opposition.',
+        'PPS protestuje przeciw aresztowaniom, a jej ministrowie odchodzą z rządu; partia przechodzi do opozycji.') :
+        L('PPS protests against the arrests and withdraws its support from the cabinet; the party goes into opposition.',
+          'PPS protestuje przeciw aresztowaniom i wycofuje poparcie dla rządu; partia przechodzi do opozycji.');
+    }
+    stageEvents(S).brest_cabinet = {choice: choice, t: Q.time, pps_mode: mode};
+    S.history.actions.push({t: Q.time, action_id: 'event.brest_cabinet.' + choice, cost_t: 0});
+    Q.pl_c2_bc_result = text;
+    party.writeMirrors(Q);
+    return stageEvents(S).brest_cabinet;
   }
 
   // ---- The answer to the arrests (G6A): a protest and the campaign (historically; PL-BREST-1930: the Supreme Council of PPS kept the party on
@@ -5571,6 +5622,9 @@
     brestStatus: brestStatus,
     brestView: brestView,
     brestChoose: brestChoose,
+    brestCabinetDue: brestCabinetDue,
+    brestCabinetView: brestCabinetView,
+    brestCabinetChoose: brestCabinetChoose,
     strikeChance: strikeChance,
     armedChance: armedChance,
     robotnikDue: robotnikDue,
