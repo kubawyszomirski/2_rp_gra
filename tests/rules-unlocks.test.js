@@ -66,14 +66,11 @@ test('Kampanie 1.33, 1.93: the campaign of the nationalities and the rallies wit
   free(F);
   PolishParty.issueCampaign(F, 'equal_rights');
   assert.equal(F.S.actors.relations.jewish_rep, 75);
-  // The rallies with the KPP: the KPP +3, the Centre of PPS +3 dissent, the right restless.
+  // Z — 1.95 (the user's note of 14 XII 2026): the rallies with the KPP left the card; with radicalism they stay closed.
   const K = game();
   adopt(K, 'radicalism');
-  const [kpp, centre] = [K.S.actors.relations.kpp, K.S.actors.pps.factions.centrum.dissent];
-  PolishParty.issueCampaign(K, 'work_wages_kpp');
-  assert.equal(K.S.actors.relations.kpp, kpp + 3);
-  assert.equal(K.S.actors.pps.factions.centrum.dissent, centre + 3);
-  assert.ok(K.S.politics.right.mobilisation > 0, 'the right is stirred');
+  assert.equal(PolishParty.issueUnlocked(K, 'work_wages_kpp'), false);
+  assert.equal(PolishParty.issueCampaignStatus(K, 'work_wages_kpp').reason, 'This campaign is no longer offered.');
 });
 
 test('Komisja śledcza 1.33: once a year in opposition — the parties of a cabinet lose about a point and −3; the clubs of a cabinet of experts half', () => {

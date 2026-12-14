@@ -19,7 +19,7 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_industry');
 
 Industry and Trade can place orders with home industry and decide the fate of plants in difficulty.
 
-[+ pl_gc_plants +]
+[? if pl_gc_plants : [+ pl_gc_plants +] ?]
 
 [+ pl_gc_budget +]
 
@@ -86,6 +86,6 @@ new-page: true
 
 = Industrial policy
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

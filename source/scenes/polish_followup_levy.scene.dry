@@ -14,7 +14,6 @@ PolishProjects.followupView(Q, 'levy');
 [+ pl_fu_intro +]
 
 - @a
-- @b
 - @c
 
 @a
@@ -25,17 +24,6 @@ choose-if: {! return PolishProjects.followupStatus(Q, 'levy', 'a').available !}
 unavailable-subtitle: [+ pl_fu_a_why +]
 on-arrival: {!
 Q.pl_fu_result = PolishProjects.followupChoose(Q, 'levy', 'a');
-!}
-go-to: result
-
-@b
-title: [+ pl_fu_b_title +]
-subtitle: [+ pl_fu_b_line +]
-view-if: pl_fu_b_show = 1
-choose-if: {! return PolishProjects.followupStatus(Q, 'levy', 'b').available !}
-unavailable-subtitle: [+ pl_fu_b_why +]
-on-arrival: {!
-Q.pl_fu_result = PolishProjects.followupChoose(Q, 'levy', 'b');
 !}
 go-to: result
 

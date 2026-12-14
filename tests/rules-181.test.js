@@ -78,7 +78,7 @@ test('Następstwa 1.81: the commissioners in the sickness funds after a year of 
     assert.equal(P().followupAvailable(Q, 'sickness_funds'), true);
     P().followupView(Q, 'sickness_funds');
     assert.deepEqual([Q.pl_fu_a_title, Q.pl_fu_b_title], ['Bronimy zarządów w Sejmie i w prasie', 'Nasi ludzie zostają jako doradcy komisarzy']);
-    assert.match(Q.pl_fu_b_line, /^Koszt: 0 jednostek środków\. Zachowujemy wpływ na przychodnie.*sprzeciw Lewicy PPS rośnie \(\+4\)/);
+    assert.match(Q.pl_fu_b_line, /^Koszt: 0 jednostek środków\. Zachowujemy wpływ na przychodnie.*niezadowolenie Lewicy PPS wzrasta \(\+4\)/);
     scan(Q, 62);
     scan(Q, 63);
     assert.deepEqual([last(S, 'sickness_funds').status, last(S, 'sickness_funds').answer], ['lapsed', 'b']);

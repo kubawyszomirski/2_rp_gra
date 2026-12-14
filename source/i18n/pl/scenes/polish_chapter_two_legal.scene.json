@@ -6,13 +6,13 @@
   "= The cabinet after the coup": "= Rząd po zamachu",
   "[+ pl_c2_lg_intro +]": "[+ pl_c2_lg_intro +]",
   "title: Stay in the cabinet": "title: Zostań w rządzie",
-  "subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).": "subtitle: Koszt: 0 jednostek środków. PPS rządzi dalej z partnerami, którzy cenią naszą lojalność (+4); sprzeciw piłsudczyków rośnie (+2), a sprzeciw Centrum spada (−2).",
+  "subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).": "subtitle: Koszt: 0 jednostek środków. PPS rządzi dalej z partnerami, którzy cenią naszą lojalność (+4); niezadowolenie piłsudczyków wzrasta (+2), a Centrum PPS spada (−2).",
   "title: Call for a crisis cabinet": "title: Wezwij do powołania rządu kryzysowego",
   "subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).": "subtitle: Koszt: 0 jednostek środków. Ministrowie partyjni ustępują, a do wyborów rządzi ponadpartyjny rząd kryzysowy, który PPS popiera z zewnątrz; partie, które nie poparły Piłsudskiego, to doceniają (+2).",
   "title: Back the crisis cabinet from outside": "title: Poprzyj rząd kryzysowy z zewnątrz",
-  "subtitle: Cost: 0 resources. PPS votes for the crisis cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).": "subtitle: Koszt: 0 jednostek środków. PPS głosuje za rządem kryzysowym bez własnych ministrów; popierające go partie to doceniają (+2), a sprzeciw piłsudczyków rośnie (+3).",
+  "subtitle: Cost: 0 resources. PPS votes for the crisis cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).": "subtitle: Koszt: 0 jednostek środków. PPS głosuje za rządem kryzysowym bez własnych ministrów; popierające go partie to doceniają (+2), a niezadowolenie piłsudczyków wzrasta (+3).",
   "title: Stay in opposition": "title: Pozostań w opozycji",
-  "subtitle: Cost: 0 resources. PPS takes no responsibility for the crisis cabinet, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).": "subtitle: Koszt: 0 jednostek środków. PPS nie bierze odpowiedzialności za rząd kryzysowy, a popierające go partie przyjmują to źle (−3); sprzeciw piłsudczyków spada (−3), a sprzeciw Centrum rośnie (+2).",
+  "subtitle: Cost: 0 resources. PPS takes no responsibility for the crisis cabinet, and the parties that back it take it badly (−3); the dissent of the Piłsudczycy falls (−3) and that of the Centre rises (+2).": "subtitle: Koszt: 0 jednostek środków. PPS nie bierze odpowiedzialności za rząd kryzysowy, a popierające go partie przyjmują to źle (−3); niezadowolenie piłsudczyków spada (−3), a Centrum PPS wzrasta (+2).",
   "[+ pl_c2_lg_result +]": "[+ pl_c2_lg_result +]",
   "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."
  }

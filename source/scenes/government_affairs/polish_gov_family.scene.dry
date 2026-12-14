@@ -60,6 +60,6 @@ new-page: true
 
 = Law and the family
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

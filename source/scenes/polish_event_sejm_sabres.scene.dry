@@ -22,7 +22,7 @@ PolishSecurity.sabresView(Q);
 
 @defend
 title: Defend the Sejm
-subtitle: Cost: 0 resources. Our Marshal refuses to open the sitting under sabres, or our club protests. The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
+subtitle: Cost: 0 resources. [+ pl_c2_sb_defend_lead +] The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'defend').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'defend').available !}
 on-arrival: {!

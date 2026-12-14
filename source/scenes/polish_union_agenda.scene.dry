@@ -17,7 +17,7 @@ go-to: refused if pl_dsp_refused = 1
 
 = [+ pl_dsp_title +]
 
-[+ pl_dsp_text +]
+[? if pl_dsp_text : [+ pl_dsp_text +] ?]
 
 [? if pl_dsp_has_dispute : [+ pl_dsp_numbers +] ?]
 

@@ -130,9 +130,9 @@ PolishSecurity.epilogueView(Q);
 
 **[+ pl_coup_outcome +].**
 
-[+ pl_coup_story +]
+[? if pl_coup_story : [+ pl_coup_story +] ?]
 
-[+ pl_coup_effects +]
+[? if pl_coup_effects : [+ pl_coup_effects +] ?]
 
 - @polish_chapter_report: The balance of the first chapter.
 
@@ -147,9 +147,9 @@ PolishSecurity.epilogueView(Q);
 
 **[+ pl_coup_outcome +].**
 
-[+ pl_coup_story +]
+[? if pl_coup_story : [+ pl_coup_story +] ?]
 
-[+ pl_coup_effects +]
+[? if pl_coup_effects : [+ pl_coup_effects +] ?]
 
 - @polish_chapter_two: Continue.
 
@@ -162,7 +162,7 @@ PolishSecurity.epilogueView(Q);
 
 = What follows
 
-[+ pl_ch2_ending +]
+[? if pl_ch2_ending : [+ pl_ch2_ending +] ?]
 
 [? if pl_ch2_achievements : [+ pl_ch2_achievements +] ?]
 

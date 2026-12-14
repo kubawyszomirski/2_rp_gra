@@ -307,7 +307,8 @@
     if (!f) throw new Error('factionReaction: unknown faction ' + factionId);
     const before = f.dissent;
     f.strength = Math.max(0, f.strength + dStrength);
-    f.dissent = clip(f.dissent + dDissent, 0, 99);
+    // Z — 1.95 (the user's note „To się znowu wydarzyło 3 razy”): after its second split a faction's discontent no longer grows.
+    f.dissent = f.spent ? 0 : clip(f.dissent + dDissent, 0, 99);
     let total = 0;
     for (const id of FACTION_IDS) total += Math.max(0, factions[id].strength);
     if (total > 0) for (const id of FACTION_IDS) factions[id].strength = 100 * Math.max(0, factions[id].strength) / total;
@@ -326,7 +327,7 @@
     for (const c of changes) {
       const f = factions[c.faction], before = f.dissent;
       f.strength = Math.max(0, f.strength + (c.strength || 0));
-      f.dissent = clip(f.dissent + (c.dissent || 0), 0, 99);
+      f.dissent = f.spent ? 0 : clip(f.dissent + (c.dissent || 0), 0, 99);
       const record = {t: Q.time, faction: c.faction, strength: c.strength || 0, dissent: f.dissent - before, cause: cause.id,
         kind: cause.kind || 'reaction', reverse: cause.reverse ? copy(cause.reverse) : null};
       S.actors.pps.reactions.push(record);
@@ -5271,7 +5272,9 @@
   const LIST_NAMES_PL = Object.freeze({left_peasant: 'PPS i PSL Wyzwolenie', labour: 'PPS i NPR', centrolew_early: 'Wczesny Centrolew',
     dem_left: 'Lewica demokratyczna (PPS, PSL Wyzwolenie i NPR)',
     peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)'});
-  const LIST_NAME_BY_ENGLISH = Object.freeze(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])));
+  // Z — 1.95 (the user's screenshot of the election of 1930): the joint lists of chapter II too, also for the results saved before 1.95.
+  const LIST_NAME_BY_ENGLISH = Object.freeze(Object.assign(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])),
+    {'The Left in Defence of the Republic': 'Lewica w obronie Republiki', 'PPS and the camp of Piłsudski': 'PPS i obóz Piłsudskiego', 'PPS and ZNR': 'PPS i ZNR'}));
   const listNameText = name => L(name, LIST_NAME_BY_ENGLISH[name] || name);
 
   // The window: the two full months before the month of the vote (decision 7).

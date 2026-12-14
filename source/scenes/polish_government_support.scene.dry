@@ -212,7 +212,7 @@ new-page: true
 
 = [? if pl_sup_member : Our coalition partners refuse ?][? if not pl_sup_member : The government refuses ?]
 
-[+ pl_sup_answers +]
+[? if pl_sup_answers : [+ pl_sup_answers +] ?]
 
 A threat must be real. We decide now, without spending another month.
 
@@ -262,7 +262,7 @@ new-page: true
 
 [? if not pl_sup_accepted and pl_sup_member : **Our coalition partners reject our proposal.** ?][? if not pl_sup_accepted and not pl_sup_member : **The government rejects our request.** ?]
 
-[+ pl_sup_answers +]
+[? if pl_sup_answers : [+ pl_sup_answers +] ?]
 
 [? if pl_sup_accepted and pl_sup_postulate = "worker_protection" : **The government accepts.** Financed worker protection enters the plan of the cabinet; its minister of Labour is to start it within four months. ?]
 
@@ -281,7 +281,7 @@ new-page: true
 
 = The answer
 
-[+ pl_sup_answers +]
+[? if pl_sup_answers : [+ pl_sup_answers +] ?]
 
 [? if pl_sup_accepted : **The partner accepts three more months.** The promise keeps its content; its new date is recorded, and the ultimatum ends if nothing else is overdue. ?]
 
@@ -318,7 +318,7 @@ call: polish_opening_state
 
 = The vote
 
-[+ pl_last_dismissal_display +]
+[? if pl_last_dismissal_display : [+ pl_last_dismissal_display +] ?]
 
 [? if pl_last_dismissal_passed : **The cabinet is dismissed.** It stays as caretaker until the head of state appoints a new one; the formation of a new cabinet follows. No election is called. ?]
 

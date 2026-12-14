@@ -98,6 +98,6 @@ new-page: true
 
 = A financial crisis
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

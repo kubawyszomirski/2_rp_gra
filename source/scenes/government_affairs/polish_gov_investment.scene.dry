@@ -73,6 +73,6 @@ new-page: true
 
 = Capital for investment
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

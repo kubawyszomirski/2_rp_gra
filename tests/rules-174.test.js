@@ -71,7 +71,7 @@ test('1.74 (2): frakcja z żądaniem — ustępstwo bez dopisku o czterech miesi
     'Możemy zadowolić frakcję ustępstwem, zanim niezadowolenie zamieni się w otwarty bunt.');
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum', 'polish_party_unity.silent', 'easy_discard']);
   assert.equal(find(engine, 'polish_party_unity.concession_centrum').subtitle, 'Koszt: 0 jednostek środków. Frakcja się uspokaja (−8).');
-  assert.equal(find(engine, 'polish_party_unity.silent').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo odrzuca żądanie: niezadowolenie frakcji rośnie (+5), ' +
+  assert.equal(find(engine, 'polish_party_unity.silent').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo odrzuca żądanie: niezadowolenie frakcji wzrasta (+5), ' +
     'ale pozostałe frakcje stają za kierownictwem (−3 każda).');
   assert.doesNotMatch(page(engine), /nie stawia jeszcze konkretnego żądania|cztery miesiące|Idź w zaparte/);
   const before = [f.centrum.dissent, f.lewica.dissent, f.pilsudczycy.dissent];
@@ -92,7 +92,7 @@ test('1.74 (2A): frakcja bez żądania — zamiast ustępstwa „Przekonaj” za
   assert.ok(ids.includes('polish_party_unity.persuade_centrum') && !ids.includes('polish_party_unity.concession_centrum'), JSON.stringify(ids));
   const persuade = find(engine, 'polish_party_unity.persuade_centrum');
   assert.deepEqual([persuade.title, persuade.subtitle], ['Przekonaj Centrum PPS', 'Koszt: 1 jednostka środków. Frakcja się uspokaja (−8).']);
-  assert.match(find(engine, 'polish_party_unity.silent').subtitle, /^Koszt: 0 jednostek środków\. Kierownictwo nie reaguje: niezadowolenie frakcji rośnie \(\+5\)/);
+  assert.match(find(engine, 'polish_party_unity.silent').subtitle, /^Koszt: 0 jednostek środków\. Kierownictwo nie reaguje: niezadowolenie frakcji wzrasta \(\+5\)/);
   const cash = S.party_orgs.cash, dissent = f.centrum.dissent;
   choose(engine, 'polish_party_unity.persuade_centrum');
   assert.deepEqual([S.party_orgs.cash, f.centrum.dissent, Q.month_actions], [cash - 1, dissent - 8, 1]);
@@ -106,7 +106,7 @@ test('1.74 (2A): frakcja bez żądania — zamiast ustępstwa „Przekonaj” za
   // factions stand behind the leadership.
   setDissent(R, 'centrum', 35, null);
   PolishParty.unityView(R);
-  assert.equal(R.pl_unity_silent_line, 'Kierownictwo nie reaguje: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
+  assert.equal(R.pl_unity_silent_line, 'Kierownictwo nie reaguje: niezadowolenie frakcji wzrasta (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
 }));
 
 test('1.74 (3B), since 1.90 (2A) at the end of the term: co rząd robi w budżecie, a opcje: utrzymać, przekonać za 2 środki, wycofać; groźba tylko gdy potrzebuje naszych głosów', () => pl(() => {

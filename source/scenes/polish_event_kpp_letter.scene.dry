@@ -11,7 +11,7 @@ PolishParty.kppLetterView(Q);
 
 = The open letter of the KPP
 
-[+ pl_kl_intro +]
+[? if pl_kl_intro : [+ pl_kl_intro +] ?]
 
 - @joint
 - @own_terms

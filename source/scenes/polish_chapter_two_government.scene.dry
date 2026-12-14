@@ -49,6 +49,6 @@ new-page: true
 
 = The cabinet of the camp of Piłsudski
 
-[+ pl_c2_g_result +]
+[? if pl_c2_g_result : [+ pl_c2_g_result +] ?]
 
 - @polish_chapter_two: Continue.

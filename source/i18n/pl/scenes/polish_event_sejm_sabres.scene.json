@@ -7,7 +7,7 @@
   "= [+ pl_c2_sb_title +]": "= [+ pl_c2_sb_title +]",
   "[+ pl_c2_sb_intro +]": "[+ pl_c2_sb_intro +]",
   "title: Defend the Sejm": "title: Bronimy Sejmu",
-  "subtitle: Cost: 0 resources. Our Marshal refuses to open the sitting under sabres, or our club protests. The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.": "subtitle: Koszt: 0 jednostek środków. Nasz marszałek nie otwiera posiedzenia pod groźbą szabel albo nasz klub protestuje. Rośnie autorytet Sejmu i nasza wiarygodność, ale relacja z Piłsudskim się psuje, a Piłsudczycy są oburzeni.",
+  "subtitle: Cost: 0 resources. [+ pl_c2_sb_defend_lead +] The authority of the Sejm and our credibility grow, but the relation with Piłsudski worsens and the Piłsudczycy are angry.": "subtitle: Koszt: 0 jednostek środków. [+ pl_c2_sb_defend_lead +] Rośnie autorytet Sejmu i nasza wiarygodność, ale relacja z Piłsudskim się psuje, a niezadowolenie piłsudczyków wzrasta.",
   "title: Seek a settlement": "title: Szukamy ugody",
   "subtitle: Cost: 0 resources. The dispute calms down and the relation with Piłsudski improves a little, but the Left is displeased, and the camp sees that the Sejm can be frightened.": "subtitle: Koszt: 0 jednostek środków. Spór przycicha, a relacja z Piłsudskim trochę się poprawia, ale Lewica jest niezadowolona, a obóz widzi, że Sejm da się zastraszyć.",
   "title: Take the fight to the streets": "title: Wychodzimy na ulice",

@@ -56,7 +56,7 @@ test('1.67 (5): odwet Milicji i starcie opisane prostymi zdaniami; zakaz Milicji
     return Q.pl_b4_result;
   };
   const mild = run(false), hard = run(true);
-  assert.match(mild, /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie \(\+8\)\. /);
+  assert.match(mild, /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo, więc jego niezadowolenie wzrasta \(\+8\)\. /);
   assert.match(mild, /Milicja starła się z bojówkami prawicy\. Przemoc uliczna rośnie, a prokuratura wszczyna śledztwo przeciw Milicji\./);
   assert.doesNotMatch(mild, /Rząd zakazuje|nie uzgodniła|organizacjom PPS i reakcja władz|traci zaufanie/);
   assert.match(hard, /prokuratura wszczyna śledztwo przeciw Milicji\. Rząd zakazuje działalności Milicji\./);
@@ -91,7 +91,7 @@ test('1.67 (10a A, 10d A) i 1.74: „Nie reaguj” ze skutkami „Idź w zaparte
     'polish_party_unity.silent', 'easy_discard'], 'no postponement (1.67), no „Idź w zaparte” and no concession without a demand (1.74)');
   const by = id => list.find(c => c.id === 'polish_party_unity.' + id);
   assert.equal(by('silent').title, 'Nie reaguj');
-  assert.equal(by('silent').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo nie reaguje: niezadowolenie frakcji rośnie (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
+  assert.equal(by('silent').subtitle, 'Koszt: 0 jednostek środków. Kierownictwo nie reaguje: niezadowolenie frakcji wzrasta (+5), ale pozostałe frakcje stają za kierownictwem (−3 każda).');
   // Do not react: no month's decision, the faction +5, the others −3, no money, the card rests four months.
   const before = [f.centrum.dissent, f.lewica.dissent, f.pilsudczycy.dissent, S.party_orgs.cash];
   dendry.choose(engine, 'polish_party_unity.silent');

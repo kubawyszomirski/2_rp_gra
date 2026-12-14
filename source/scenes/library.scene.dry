@@ -555,7 +555,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
         history.append('h3').text(election.date + ' — ' + election.total + ' MPs' +
             (election.kind === 'next_legal_election' ? ' (next lawful election)' : ''));
         var table = history.append('table');
-        table.append('caption').text('Recorded votes and seats; Inne aggregates separate small lists');
+        table.append('caption').text('Recorded votes and seats; Others aggregate separate small lists');
         table.append('thead').append('tr').selectAll('th')
             .data(['Electoral list / category', 'Votes %', 'MPs']).enter().append('th').text(function(value) { return value; });
         // Z — 1.76: under a joint list, each of its parties with its votes and MPs.

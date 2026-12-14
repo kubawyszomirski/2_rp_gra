@@ -7,9 +7,9 @@
   "= The Amendment of the Constitution": "= Nowela konstytucji",
   "The cabinet has brought an amendment of the constitution that gives the President new powers. On a motion of the cabinet he could dissolve the Sejm and the Senate, that is end their term early and call a new election within 90 days; until now he needed the consent of three fifths of the Senate for it. The majority of the Sejm is for it; PPS must decide how it votes.": "Rząd wniósł nowelę konstytucji, która daje prezydentowi nowe uprawnienia. Na wniosek rządu mógłby rozwiązać Sejm i Senat, czyli skrócić ich kadencję i zarządzić nowe wybory w ciągu 90 dni; dotąd potrzebował do tego zgody trzech piątych Senatu. Większość Sejmu jest za; PPS musi zdecydować, jak głosuje.",
   "title: Vote for the amendment": "title: Głosuj za nowelą",
-  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the dissent of the Centre (+4) and the Left (+5) rises.": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale rośnie sprzeciw Centrum (+4) i Lewicy (+5).",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the dissent of the Centre (+4) and the Left (+5) rises.": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale wzrasta niezadowolenie Centrum (+4) i Lewicy PPS (+5).",
   "title: Vote against the amendment": "title: Głosuj przeciw noweli",
-  "subtitle: Cost: 0 resources. Our relations with Piłsudski worsen (−4) and the dissent of the Piłsudczycy rises (+6), but the Centre and the Left are pleased (−2, −3).": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się psują (−4), a sprzeciw piłsudczyków rośnie (+6), ale Centrum i Lewica są zadowolone (−2, −3).",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski worsen (−4) and the dissent of the Piłsudczycy rises (+6), but the Centre and the Left are pleased (−2, −3).": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się psują (−4), a niezadowolenie piłsudczyków wzrasta (+6), ale niezadowolenie Centrum i Lewicy PPS spada (−2, −3).",
   "[+ pl_c2_a_result +]": "[+ pl_c2_a_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

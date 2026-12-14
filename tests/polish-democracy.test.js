@@ -375,7 +375,7 @@ test('Po zabójstwie Narutowicza 0.79: the result says what PPS did, what happen
   // Z — 1.70 (decision 7A of 10 XII 2026): what PPS does in plain words.
   assert.match(run('restraint'), /^PPS condemns the assassination and calls for calm, but does not bring people into the streets\. The National Assembly will elect the successor of the President\.$/);
   try {
-    assert.match(run('retaliation', 'pl'), /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie \(\+8\)\. Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS\.$/);
+    assert.match(run('retaliation', 'pl'), /^Pozwalamy Milicji odpowiedzieć siłą \(0,5 jednostki środków\)\. Centrum PPS uważa to za awanturnictwo, więc jego niezadowolenie wzrasta \(\+8\)\. Do starcia nie doszło, więc nie ma ofiar ani sprawy przeciw PPS\.$/);
   } finally {
     PolishRules.setLanguage('en');
   }

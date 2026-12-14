@@ -17,7 +17,7 @@ Q.pl_cv_line = view ? view.line : '';
 
 **[+ pl_cv_name +]**
 
-[+ pl_cv_line +]
+[? if pl_cv_line : [+ pl_cv_line +] ?]
 
 - @resolve
 

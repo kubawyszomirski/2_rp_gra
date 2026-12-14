@@ -16,6 +16,6 @@ PolishProjects.amendmentView(Q);
 
 [+ pl_am_lines +]
 
-[+ pl_am_cost +]
+[? if pl_am_cost : [+ pl_am_cost +] ?]
 
 - @root: Continue.

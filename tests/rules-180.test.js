@@ -72,11 +72,10 @@ test('Następstwa 1.80: an unanswered card takes its weakest answer after two mo
     const other = start();
     record(other.S, 'progressive_tax', [{ t: 15, kind: 'enacted', deal: 'c0', variant: 'levy' }]);
     scan(other.Q, 26);
-    const budget = other.S.economy.budget, lewica = lew(other.S);
-    assert.match(P().followupChoose(other.Q, 'levy', 'b'), /Budżet państwa zyskuje \(\+2\), ceny rosną przez 3 miesiące.*sprzeciw Lewicy PPS rośnie \(\+5\), a przemysłowcy są zadowoleni \(−3\)/);
-    assert.equal(other.S.economy.budget, budget + 2);
-    assert.ok(lew(other.S) > lewica);
-    assert.ok(other.S.economy.shocks.some(s => s.channel === 'price' && s.value === 1 && s.ends_at - s.starts_at === 3));
+    // Z — 1.95 (decision 4A of 14 XII 2026): the match monopoly left the levy card for a card of its own (tests/rules-195.test.js).
+    P().followupView(other.Q, 'levy');
+    assert.deepEqual([other.Q.pl_fu_a_show, other.Q.pl_fu_b_show, other.Q.pl_fu_c_show], [1, 0, 1]);
+    assert.equal(P().followupStatus(other.Q, 'levy', 'b').available, false);
   } finally { done(); }
 });
 

@@ -1280,7 +1280,7 @@
       government.factionReaction(Q, 'pilsudczycy', {dissent: cost.dissent}, {id: 'army_control:' + project.id + ':t' + Q.time, kind: 'cabinet_policy', reverse: null});
       government.changeRelation(Q, 'pilsudski', cost.relation, 'army_control:' + project.id);
       costText = L(' The dissent of the Piłsudczycy in PPS rises (+' + cost.dissent + ') and relations with Piłsudski worsen (−' + Math.abs(cost.relation) + ').',
-        ' Sprzeciw piłsudczyków w PPS rośnie (+' + cost.dissent + '), a stosunki z Piłsudskim się pogarszają (−' + Math.abs(cost.relation) + ').');
+        ' Niezadowolenie piłsudczyków w PPS wzrasta (+' + cost.dissent + '), a stosunki z Piłsudskim się pogarszają (−' + Math.abs(cost.relation) + ').');
     }
     // Z — 1.00: the ministry decides by decree; the old card of the Parliament deck (via 'parliament') still files a law.
     return result(Q, launchPrepared(Q, project, {vote: via === 'parliament'}) + costText);
@@ -3402,7 +3402,7 @@
     }
     if (reform === 'presidential_arbitration') {
       government.factionReaction(Q, 'lewica', {dissent: 8}, {id: cause, kind: 'reform', reverse: null});
-      text = L('The dissent of the Left of PPS rises (+8).', 'Sprzeciw Lewicy PPS rośnie (+8).');
+      text = L('The dissent of the Left of PPS rises (+8).', 'Niezadowolenie Lewicy PPS wzrasta (+8).');
     }
     if (reform === 'church_separation') {
       // Z — 1.79: the separation is the heaviest blow to the Church (−15); the Christian Democrats follow it by half (−8).
@@ -3424,7 +3424,7 @@
       text = (reform === 'labour_chamber' ?
         L('The Senate ends; the Chamber of Labour will be elected at the next elections. ', 'Senat przestaje istnieć; Izba Pracy zostanie wybrana w następnych wyborach. ') :
         L('The Senate ends; from now on the Sejm alone decides. ', 'Senat przestaje istnieć; odtąd rozstrzyga sam Sejm. ')) +
-        L('The dissent of the Left of PPS falls (−3).', 'Sprzeciw Lewicy PPS spada (−3).');
+        L('The dissent of the Left of PPS falls (−3).', 'Niezadowolenie Lewicy PPS spada (−3).');
     }
     S.history.reasons.push({t: t, kind: 'constitution_reform', reform: reform, project_id: project ? project.id : null});
     return text;
@@ -4116,8 +4116,8 @@
     if (e.type === 'relation' && e.actor === 'church' && !e.merged) return government.churchWords(e.value);
     if (e.type === 'relation') return e.value > 0 ? L('relations with ' + en + ' improve (' + n(e.value) + ')', 'stosunki z ' + pl + ' się poprawiają (' + n(e.value) + ')') :
       L('relations with ' + en + ' worsen (' + n(e.value) + ')', 'stosunki z ' + pl + ' się pogarszają (' + n(e.value) + ')');
-    if (e.type === 'faction') return e.dissent < 0 ? L('the dissent of ' + FACTION_OF_EN[e.faction] + ' falls (' + n(e.dissent) + ')', 'sprzeciw ' + FACTION_OF_PL[e.faction] + ' spada (' + n(e.dissent) + ')') :
-      L('the dissent of ' + FACTION_OF_EN[e.faction] + ' rises (' + n(e.dissent) + ')', 'sprzeciw ' + FACTION_OF_PL[e.faction] + ' rośnie (' + n(e.dissent) + ')');
+    if (e.type === 'faction') return e.dissent < 0 ? L('the dissent of ' + FACTION_OF_EN[e.faction] + ' falls (' + n(e.dissent) + ')', 'niezadowolenie ' + FACTION_OF_PL[e.faction] + ' spada (' + n(e.dissent) + ')') :
+      L('the dissent of ' + FACTION_OF_EN[e.faction] + ' rises (' + n(e.dissent) + ')', 'niezadowolenie ' + FACTION_OF_PL[e.faction] + ' wzrasta (' + n(e.dissent) + ')');
     // Z — 1.78 (the user's wording of 12 XII 2026): „niezadowolenie przemysłowców rośnie (+N)” or „przemysłowcy są zadowoleni (−N)”.
     if (e.type === 'business') return e.value > 0 ? L('the discontent of the industrialists grows (' + n(e.value) + ')', 'niezadowolenie przemysłowców rośnie (' + n(e.value) + ')') :
       L('the industrialists are pleased (' + n(e.value) + ')', 'przemysłowcy są zadowoleni (' + n(e.value) + ')');
@@ -4744,17 +4744,15 @@
       file: ['The richest will pay a lasting tax on high incomes and wealth, and the budget gains 2 units at once. The displeasure of the industrialists will grow clearly (+15), the right will be stirred, the National and the Christian Democrats will be more hostile to us, and the Left of PPS will be satisfied.',
         'Najbogatsi zapłacą stały podatek od wysokich dochodów i majątków, a budżet od razu zyska 2 jednostki. Niezadowolenie przemysłowców wyraźnie wzrośnie (+15), prawica się wzburzy, endecja i chadecja będą nam bardziej wrogie, a Lewica PPS będzie zadowolona.'],
       skip: {lead: ['The industrialists and the government need not fear new taxes.', 'Przemysłowcy i rząd nie muszą się obawiać nowych podatków.'], effects: [BE.biz(-3), BE.gov(3)]},
+      // Z — 1.95 (decision 2A of 14 XII 2026, the user's „uprośćmy to do dwóch wyborów, bez zmian albo kompromis”): the vote page offers
+      // only the bill unchanged and the one-off levy; the tax for cheaper sugar, salt and matches and the withdrawal left it.
+      no_withdraw: true,
       compromises: [
         {key: 'c0', variant: 'levy', short: ['a one-off levy instead of a lasting tax', 'jednorazowa danina zamiast stałego podatku'], stance: {npr: 15, psl_piast: 15, pschd: 15, psl_wyzwolenie: 15},
           title: ['We make a compromise: a one-off levy instead of a lasting tax', 'Zawieramy kompromis: jednorazowa danina zamiast stałego podatku'],
           lead: ['A levy on wealth paid once will probably pass; the budget gains 3 units once, and the taxes stay as they are.',
             'Danina od majątku, płacona raz, raczej przejdzie; budżet zyska 3 jednostki jeden raz, a podatki się nie zmienią.'],
-          effects: [BE.fac('lewica', 3), BE.seed('reformism', 1)]},
-        {key: 'c1', variant: 'progressive_relief', short: ['the tax for cheaper sugar, salt and matches', 'podatek na tańszy cukier, sól i zapałki'], yes: ['psl_piast', 'psl_wyzwolenie'],
-          title: ['We give the tax to cheaper sugar, salt and matches', 'Przeznaczamy podatek na tańszy cukier, sól i zapałki'],
-          lead: ['The taxes hidden in the prices fall by as much as the richest pay, so both PSL will vote for it, but the budget gains nothing.',
-            'O tyle, ile zapłacą najbogatsi, spadną podatki ukryte w cenach, więc oba PSL zagłosują za, ale budżet nic nie zyska.'],
-          effects: [BE.seed('worker_peasant', 1)], enact: [BE.trust(['workers', 'rural'], 2)]}],
+          effects: [BE.fac('lewica', 3), BE.seed('reformism', 1)]}],
       outside: [
         // Z — 1.91 (decision 4A of 13 XII 2026): the memorandum of the unions left the page; the one-day strike stays (its key is still o1).
         // Z — 1.93 (the user's note of 13 XII 2026): not while PPS sits in the cabinet, since the strike would be against our own government.
@@ -4882,10 +4880,9 @@
           lead: ['The commander does not depend on changing governments, but the Sejm appoints him; the friends of Piłsudski will vote for it, the National Democrats against, and Piłsudski puts a brave face on it.',
             'Dowódca nie zależy od zmieniających się rządów, ale powołuje go Sejm; przyjaciele Piłsudskiego zagłosują za, endecja przeciw, a Piłsudski robi dobrą minę do złej gry.'],
           effects: [BE.fac('pilsudczycy', -4), BE.rel('pilsudski', -5), BE.seed('parliamentarism', 1)]}],
-      outside: [
-        {key: 'o0', when: 'after', cost: 2, tags: {}, militia: true, title: ['We arm our own Milicja', 'Zbroimy własną Milicję'],
-          lead: ['The Milicja gets weapons and drills in the forests: it has more members and better training.', 'Milicja dostaje broń i ćwiczy w lasach: ma więcej członków i lepsze wyszkolenie.'],
-          effects: [BE.militia(), BE.gov(-3), BE.seed('militarism', 1)]}]},
+      // Z — 1.95 (the user's note of 14 XII 2026: „Usuńmy te opcje z tamtąd”): „Zbroimy własną Milicję” left the page outside the Sejm,
+      // so the bill has no road outside the Sejm.
+      outside: []},
     secular_school: {
       card: ['In a public school religion is compulsory for every pupil, and the Church supervises the lessons. We can demand that the parents decide on the religion of their child.',
         'W szkole publicznej religia jest obowiązkowa dla każdego ucznia, a lekcje nadzoruje Kościół. Możemy zażądać, by o religii dziecka decydowali rodzice.'],
@@ -5077,8 +5074,8 @@
     if (worse.length) parts.push(L('relations with ' + named(worse, true) + ' worsen', 'stosunki z ' + named(worse) + ' się pogarszają'));
     if (better.length) parts.push(L('relations with ' + named(better, true) + ' improve', 'stosunki z ' + named(better) + ' się poprawiają'));
     for (const e of list) {
-      if (e.t === 'fac') parts.push(e.v < 0 ? L('the dissent of ' + FACTION_OF_EN[e.f] + ' falls (' + n(e.v) + ')', 'sprzeciw ' + FACTION_OF_PL[e.f] + ' spada (' + n(e.v) + ')') :
-        L('the dissent of ' + FACTION_OF_EN[e.f] + ' rises (' + n(e.v) + ')', 'sprzeciw ' + FACTION_OF_PL[e.f] + ' rośnie (' + n(e.v) + ')'));
+      if (e.t === 'fac') parts.push(e.v < 0 ? L('the dissent of ' + FACTION_OF_EN[e.f] + ' falls (' + n(e.v) + ')', 'niezadowolenie ' + FACTION_OF_PL[e.f] + ' spada (' + n(e.v) + ')') :
+        L('the dissent of ' + FACTION_OF_EN[e.f] + ' rises (' + n(e.v) + ')', 'niezadowolenie ' + FACTION_OF_PL[e.f] + ' wzrasta (' + n(e.v) + ')'));
       else if (e.t === 'biz') parts.push(e.v > 0 ? L('the displeasure of the industrialists grows (' + n(e.v) + ')', 'niezadowolenie przemysłowców rośnie (' + n(e.v) + ')') :
         L('the industrialists are satisfied (' + n(e.v) + ')', 'przemysłowcy są zadowoleni (' + n(e.v) + ')'));
       else if (e.t === 'trust') {
@@ -5276,6 +5273,7 @@
       vote_title: L('We put the bill to the vote', 'Poddajemy projekt pod głosowanie'), vote_line: costLine(0) + lawChance(plain),
       plain_title: path.plain ? T2(path.plain.title) : L('We put the bill to the vote unchanged', 'Głosujemy projekt bez zmian'),
       plain_line: costLine(0) + (path.plain ? T2(path.plain.lead) + ' ' : '') + lawChance(plain) + effectsSentence(S, plainEffects, ' '),
+      withdraw_show: path.no_withdraw ? 0 : 1,
       withdraw_title: path.withdraw ? T2(path.withdraw.title) : L('We withdraw the bill', 'Wycofujemy projekt'),
       withdraw_line: costLine(0) + (path.withdraw ? T2(path.withdraw.lead) + ' ' : '') + withdrawWords + effectsSentence(S, withdrawEffects, ' '),
       deals: deals};
@@ -5291,6 +5289,7 @@
     Q.pl_iv_outcome = view ? view.outcome : '';
     Q.pl_iv_forced = view && view.forced ? 1 : 0;
     for (const key of ['vote_title', 'vote_line', 'plain_title', 'plain_line', 'withdraw_title', 'withdraw_line']) Q['pl_iv_' + key] = view ? view[key] : '';
+    Q.pl_iv_withdraw_show = view ? view.withdraw_show : 0;
     for (const slot of ['c0', 'c1']) {
       const deal = view ? view.deals.filter(d => d.key === slot)[0] : null;
       Q['pl_iv_' + slot + '_show'] = deal ? 1 : 0;
@@ -5304,7 +5303,9 @@
     const view = initiativeVoteView(Q);
     if (!view) return no(L('No bill waits for its vote.', 'Żaden projekt nie czeka na głosowanie.'));
     if (choice === 'vote') return view.forced ? OK : no('');
-    if (choice === 'plain' || choice === 'withdraw') return view.forced ? no('') : OK;
+    if (choice === 'plain') return view.forced ? no('') : OK;
+    // Z — 1.95 (decision 2A): the bill of the progressive tax cannot be withdrawn on its vote page.
+    if (choice === 'withdraw') return view.forced || !view.withdraw_show ? no('') : OK;
     const deal = view.deals.filter(d => d.key === choice)[0];
     if (!deal) return no('');
     return deal.available ? OK : no(deal.why);
@@ -7114,7 +7115,9 @@
     evict_months: Object.freeze([10, 11]),     // the winter is coming: October and November
     works_new: 6,                              // the premier formed his cabinet in the last six months
     protest_cost: 1, rent_loan_cost: 1, arbitration_cost: 1, arms_found: 1 / 3,
-    partners_more: 3, partners_less: -5});     // follow-up 14: the pacification with our Ukrainian partners
+    partners_more: 3, partners_less: -5,       // follow-up 14: the pacification with our Ukrainian partners
+    // Z — 1.95 (decision 4A): the card of the match monopoly may open from June to September 1925 (the act of 15 VII 1925).
+    monopoly_from: T(1925, 6), monopoly_to: T(1925, 9)});
   const FOLLOW_CARDS = Object.freeze({farm_labourers: 'polish_followup_farm_labourers', levy: 'polish_followup_levy',
     cartel: 'polish_followup_cartel', inspector: 'polish_followup_inspector', lwow_rally: 'polish_followup_lwow_rally',
     passivity: 'polish_followup_passivity', factory_disaster: 'polish_followup_factory_disaster',
@@ -7122,11 +7125,13 @@
     // Z — 1.81: the follow-ups after years.
     fund_crisis: 'polish_followup_fund_crisis', sickness_funds: 'polish_followup_sickness_funds', town_council: 'polish_followup_town_council',
     coop_crisis: 'polish_followup_coop_crisis', winter_evictions: 'polish_followup_winter_evictions', militia_arms: 'polish_followup_militia_arms',
-    women_hell: 'polish_followup_women_hell', works_offer: 'polish_followup_works_offer'});
+    women_hell: 'polish_followup_women_hell', works_offer: 'polish_followup_works_offer',
+    // Z — 1.95 (decision 4A): the match monopoly of the summer of 1925.
+    match_monopoly: 'polish_followup_match_monopoly'});
   const FOLLOW_DECKS = Object.freeze({farm_labourers: 'main.parliament', levy: 'main.govt', cartel: 'main.govt', inspector: 'main.parliament',
     lwow_rally: 'main.party', passivity: 'main.party', factory_disaster: 'main.govt', second_chance: 'main.party', stewards: 'main.party',
     fund_crisis: 'main.govt', sickness_funds: 'main.govt', town_council: 'main.party', coop_crisis: 'main.party', winter_evictions: 'main.parliament',
-    militia_arms: 'main.party', women_hell: 'main.party', works_offer: 'main.govt'});
+    militia_arms: 'main.party', women_hell: 'main.party', works_offer: 'main.govt', match_monopoly: 'main.parliament'});
   const FOLLOW_LABOUR_BILLS = Object.freeze(['unemployment', 'labor_inspection', 'old_age']);
   const FOLLOW_KEYS = Object.freeze(['a', 'b', 'c']);
 
@@ -7284,9 +7289,8 @@
         {key: 'a', title: ['We demand that the levy be collected', 'Żądamy ściągnięcia daniny'], cost: 0,
           line: ['The tax offices press the owners, and the treasury recovers part of the arrears.', 'Urzędy skarbowe przyciskają właścicieli, a skarb odzyskuje część zaległości.'],
           effects: [BE.budget(1), BE.biz(5), BE.gov(-3)]},
-        {key: 'b', title: ['We accept the match monopoly in exchange for a foreign loan', 'Godzimy się na monopol zapałczany w zamian za pożyczkę zagraniczną'], cost: 0,
-          line: ['A Swedish concern gets the monopoly of matches and lends the state money.', 'Szwedzki koncern dostaje monopol na zapałki i pożycza państwu pieniądze.'],
-          effects: [BE.budget(2), BE.price(1, 3), BE.trust(['workers', 'rural'], -1), BE.fac('lewica', 5), BE.biz(-3)]},
+        // Z — 1.95 (decision 4A of 14 XII 2026, the user's „monopol zapałczany zasługuje na swoją własną kartę”): the middle answer left the
+        // card; the match monopoly is a card of its own in the summer of 1925 (polish_followup_match_monopoly).
         {key: 'c', title: ['We let it go', 'Odpuszczamy'], cost: 0,
           line: ['The budget stays short of that money.', 'Budżetowi dalej będzie brakować tych pieniędzy.'],
           effects: [BE.gov(2), BE.biz(-2)]}]};
@@ -7552,6 +7556,30 @@
             effects: [BE.gov(5), BE.trust(['unemployed'], 1)], why: why,
             run: () => { supportFromOutside(Q); return worksStart(Q); }}]};
     }
+    // Z — 1.95 (decision 4A of 14 XII 2026): the match monopoly leased to a Swedish concern for a loan (the act of 15 VII 1925, Dz.U. 1925
+    // poz. 561, with a loan of $6 mln; PL-CARDS-1.80 and PL-CARDS-1.95). How PPS voted is TBD — historical research required. The effects are P.
+    if (kind === 'match_monopoly') {
+      const needed = cabinetSits(S) && !government.majorityWithoutPPS(S);
+      return {
+        intro: L('The treasury is short of money. The government proposes to lease the monopoly of making and selling matches to a Swedish concern, which in exchange lends the state 6 million dollars, and the Sejm votes on the bill. ' +
+          (needed ? 'The cabinet has no majority without us, so our votes decide.' : 'The cabinet has a majority without us, so the bill passes whatever we do.'),
+          'Skarbowi brakuje pieniędzy. Rząd proponuje wydzierżawić monopol na wyrób i sprzedaż zapałek szwedzkiemu koncernowi, który w zamian pożyczy państwu 6 mln dolarów, a Sejm głosuje nad ustawą. ' +
+          (needed ? 'Rząd nie ma większości bez nas, więc nasze głosy rozstrzygają.' : 'Rząd ma większość bez nas, więc ustawa przejdzie bez względu na nasz głos.')),
+        fallback: null, lapse: ['Our club takes no stand, and the Sejm passes the lease.', 'Nasz klub nie zajmuje stanowiska, a Sejm uchwala dzierżawę.'],
+        lapse_effects: [BE.budget(2), BE.price(1, 3)],
+        options: [
+          {key: 'a', title: ['We vote for the lease', 'Głosujemy za dzierżawą'], cost: 0,
+            line: ['The loan helps the budget, but matches become dearer, and workers and peasants hold it against us.',
+              'Pożyczka pomoże budżetowi, ale zapałki zdrożeją, a robotnicy i chłopi będą nam to wypominać.'],
+            result: ['PPS votes for the lease, and the Sejm passes it.', 'PPS głosuje za dzierżawą, a Sejm ją uchwala.'],
+            effects: [BE.budget(2), BE.price(1, 3), BE.trust(['workers', 'rural'], -1), BE.fac('lewica', 5), BE.gov(3)]},
+          {key: 'b', title: ['We vote against the lease', 'Głosujemy przeciw dzierżawie'], cost: 0,
+            line: needed ? ['Without our votes the lease falls, and the budget lacks the money of the loan.', 'Bez naszych głosów dzierżawa upadnie, a budżetowi zabraknie pieniędzy z pożyczki.'] :
+              ['The lease passes without us, and matches become dearer, but the Left of PPS values our stand.', 'Dzierżawa przejdzie bez nas, a zapałki zdrożeją, ale Lewica PPS doceni nasze stanowisko.'],
+            result: needed ? ['PPS votes against, and the lease falls.', 'PPS głosuje przeciw, a dzierżawa upada.'] :
+              ['PPS votes against, but the Sejm passes the lease.', 'PPS głosuje przeciw, ale Sejm uchwala dzierżawę.'],
+            effects: needed ? [BE.budget(-1), BE.gov(-5), BE.fac('lewica', -3)] : [BE.budget(2), BE.price(1, 3), BE.fac('lewica', -3), BE.gov(-2)]}]};
+    }
     throw new Error('followSpec: unknown follow-up ' + kind);
   }
   const followOption = (Q, f, key) => followSpec(Q, f).options.filter(o => o.key === key)[0] || null;
@@ -7589,8 +7617,11 @@
       f.answer = null;
       f.answered_at = t;
       S.history.reasons.push({t: t, kind: 'followup_answered', followup: f.kind, id: f.id, answer: null, unanswered: true});
-      const lapse = followSpec(Q, f).lapse;
-      return lapse ? T2(lapse) : '';
+      const spec = followSpec(Q, f), lapse = spec.lapse;
+      // Z — 1.95: a card may lapse with effects of its own (the match monopoly passes without our stance).
+      const lapseEffects = spec.lapse_effects || [];
+      if (lapseEffects.length) billApply(Q, lapseEffects, 'followup:' + f.id + ':lapse');
+      return ((lapse ? T2(lapse) + ' ' : '') + (lapseEffects.length ? billEffectsText(S, lapseEffects) : '')).trim();
     }
     const opt = followOption(Q, f, key);
     if (!unanswered && opt.cost) S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - opt.cost, 6));
@@ -7636,6 +7667,9 @@
     // 2. The levy comes in only in part (PL-CARDS-1.80: 1924 about 60% of the plan, 1925 about 19%).
     const levy = enactedWith(S, 'progressive_tax', 'c0');
     if (levy) once('levy', () => now >= levy.t + FOLLOW.levy_after && followOpenCard(S, 'levy', t));
+    // Z — 1.95 (decision 4A): the match monopoly in the summer of 1925, whatever the levy, while a cabinet without a premier of PPS governs.
+    once('match_monopoly', () => rules.chapterNumber(S) === 1 && now >= FOLLOW.monopoly_from && now <= FOLLOW.monopoly_to && cabinetSits(S) &&
+      premierParty(S) !== 'pps' && sejmSits(Q) && followOpenCard(S, 'match_monopoly', t));
     // 3. The cement and brick cartel after the works with orders for industry.
     const works = enactedWith(S, 'public_works', 'c1');
     if (works) once('cartel', () => now >= works.t + FOLLOW.cartel_after && followOpenCard(S, 'cartel', t));

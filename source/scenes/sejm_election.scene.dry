@@ -41,7 +41,7 @@ new-page: true
 
 = The election could not be calculated
 
-[+ sejm_election_error +]
+[? if sejm_election_error : [+ sejm_election_error +] ?]
 
 No parliamentary seats, election counter or history were changed. This indicates invalid simulation data, not an election outcome.
 

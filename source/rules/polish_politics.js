@@ -1109,7 +1109,7 @@
       if (n === 'silent') return L('Before the election the pulpit is silent, and the Polish peasants and petty bourgeoisie vote for us a little more readily.',
         'Przed wyborami ambona milczy, a polscy chłopi i drobnomieszczaństwo głosują na nas trochę chętniej.');
       return L('The Left of PPS reproaches the leadership for its closeness to the bishops: its dissent rises (+' + CHURCH_EFFECTS.lewica + ').',
-        'Lewica PPS zarzuca kierownictwu zbliżenie z biskupami: jej sprzeciw rośnie (+' + CHURCH_EFFECTS.lewica + ').');
+        'Lewica PPS zarzuca kierownictwu zbliżenie z biskupami, więc jej niezadowolenie wzrasta (+' + CHURCH_EFFECTS.lewica + ').');
     }).join(' ');
   }
   // The sentence of the Party tab under the relation: what it does now.
@@ -1765,7 +1765,7 @@
       government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'b4_retaliation:' + key, kind: 'retaliation', reverse: null});
       // Z — 1.67 (decision 5 of 5 XII 2026): plain sentences on the retaliation and on what the clash does.
       lines.push(L('We allow our Milicja to answer by force (0.5 resources). Centrum PPS sees it as recklessness: its dissent rises (+8).',
-        'Pozwalamy Milicji odpowiedzieć siłą (0,5 jednostki środków). Centrum PPS uważa to za awanturnictwo: jego sprzeciw rośnie (+8).'));
+        'Pozwalamy Milicji odpowiedzieć siłą (0,5 jednostki środków). Centrum PPS uważa to za awanturnictwo, więc jego niezadowolenie wzrasta (+8).'));
       const bannedBefore = !!(S.militia && S.militia.banned);
       record.clash = gatheringClash(Q, {id: 'b4:' + key, uncontrolled: uncontrolledPressure(S, 0), repressive: repressive, authorised: true,
         compliance: militiaCompliance(S), militia_people: S.militia.strength, audience: 'workers',
@@ -1878,7 +1878,7 @@
     if (choice === 'condemn') {
       if (S.actors.pps.strategy.form_of_power === 'parliamentarism') {
         government.factionReaction(Q, 'centrum', {dissent: -3}, {id: 'b5_condemn:' + key, kind: 'agreed_line', reverse: null});
-        lines.push(L('The line agreed with the Centrum: its dissent −3.', 'Linia uzgodniona z Centrum: jego sprzeciw −3.'));
+        lines.push(L('The line is agreed with the Centre of PPS, so its discontent falls (−3).', 'Linia jest uzgodniona z Centrum PPS, więc jego niezadowolenie spada (−3).'));
       }
       if (hostConsents(S)) {
         government.changeRelation(Q, 'pschd', 2, 'b5_joint_condemnation:' + key);
@@ -1904,7 +1904,7 @@
       record.pps_authorizes_confrontation = true;
       S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - DISRUPT_COST, 6));
       government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'b5_disrupt:' + key, kind: 'retaliation', reverse: null});
-      lines.push(L('The Centrum objects to breaking up a religious service: dissent +8.', 'Centrum protestuje przeciw rozbijaniu nabożeństw: sprzeciw +8.'));
+      lines.push(L('The Centre of PPS protests against breaking up religious services, so its discontent rises (+8).', 'Centrum PPS protestuje przeciw rozbijaniu nabożeństw, więc jego niezadowolenie wzrasta (+8).'));
       government.changeRelation(Q, 'church', CULT_CHURCH.disrupt, 'b5_disrupt:' + key);
       const pschd = DISRUPT_PSCHD - government.churchSpill(CULT_CHURCH.disrupt);
       if (pschd) government.changeRelation(Q, 'pschd', pschd, 'b5_disrupt:' + key);
@@ -1915,20 +1915,20 @@
         }
         electorate.writeClassMirrors(Q);
       }
-      lines.push(L('Catholic opinion turns against PPS: −1 among the peasants and the petty bourgeoisie.',
-        'Opinia katolicka odwraca się od PPS: −1 wśród chłopów i drobnomieszczaństwa.'));
+      lines.push(L('Some Catholic peasants and small traders turn away from PPS.',
+        'Część katolickich chłopów i drobnomieszczan odwraca się od PPS.'));
       const bannedBefore = !!(S.militia && S.militia.banned);
       record.clash = gatheringClash(Q, {id: 'b5:' + key, uncontrolled: uncontrolledPressure(S, 0), repressive: unions.cabinetProfile(S) === 'repress',
         authorised: true, compliance: militiaCompliance(S), militia_people: S.militia.strength, audience: 'workers',
         subject: 'the Milicja of PPS breaking up a service in honour of the assassin'});
       lines.push(record.clash.clash ? L('The Milicja breaks up the service and clashes with its participants. Street violence rises, and the prosecutor opens an investigation against the Milicja.',
         'Milicja rozbija nabożeństwo i ściera się z jego uczestnikami. Przemoc uliczna rośnie, a prokuratura wszczyna śledztwo przeciw Milicji.') + militiaBanText(S, bannedBefore) :
-        L('The Milicja interrupts the service without serious violence: no victims and no case, but the scandal remains.',
-          'Milicja przerywa nabożeństwo bez poważnej przemocy: bez ofiar i bez sprawy, ale skandal zostaje.'));
+        L('The Milicja interrupts the service without serious violence: nobody is hurt and the prosecutor opens no investigation, but the scandal remains.',
+          'Milicja przerywa nabożeństwo bez poważnej przemocy: nikt nie zostaje ranny, a prokuratura nie wszczyna śledztwa, ale skandal zostaje.'));
     } else {
       if (publicPromise(S, t)) {
         government.factionReaction(Q, 'lewica', {dissent: 3}, {id: 'b5_stay_out:' + key, kind: 'broken_promise', reverse: null});
-        lines.push(L('A public answer had been promised: the Left’s dissent +3.', 'Obiecano publiczną odpowiedź: sprzeciw Lewicy +3.'));
+        lines.push(L('We had promised a public answer, so the discontent of the Left of PPS rises (+3).', 'Obiecaliśmy publiczną odpowiedź, więc niezadowolenie Lewicy PPS wzrasta (+3).'));
       }
       lines.push(L('PPS does not engage its organisations.', 'PPS nie angażuje swoich organizacji.'));
     }

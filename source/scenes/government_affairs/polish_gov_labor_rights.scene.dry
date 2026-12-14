@@ -23,7 +23,7 @@ Labour enforces the statutory working time and the conditions in the plants. Eve
 
 [? if pl_gc_projects : [+ pl_gc_projects +] ?]
 
-[+ pl_gc_plants +]
+[? if pl_gc_plants : [+ pl_gc_plants +] ?]
 
 - @inspection
 - @collective
@@ -74,6 +74,6 @@ new-page: true
 
 = Workers’ rights
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

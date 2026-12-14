@@ -42,6 +42,6 @@ new-page: true
 
 = Piłsudski as prime minister
 
-[+ pl_pils_result +]
+[? if pl_pils_result : [+ pl_pils_result +] ?]
 
 - @root: Continue.

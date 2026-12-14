@@ -71,6 +71,6 @@ new-page: true
 
 = Piłsudski and the army
 
-[+ pl_pils_result +]
+[? if pl_pils_result : [+ pl_pils_result +] ?]
 
 - @root: Continue.

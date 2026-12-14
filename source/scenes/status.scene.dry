@@ -173,7 +173,7 @@ if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
 
 **[+ pl_top_direction +]**
 
-[+ pl_top_opponent +]
+[? if pl_top_opponent : [+ pl_top_opponent +] ?]
 
 [? if pl_top_profile : [+ pl_top_profile +] ?]
 

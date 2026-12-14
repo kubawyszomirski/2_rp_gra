@@ -70,7 +70,7 @@ test('Pasek boczny: pogrubione etykiety, rozbite wiersze i liczby bez zbędnych 
   assert.match(mainText, /\nWiarygodność: przeciętna ?\n/, 'Z — 1.31: the credibility of PPS in a word');
   assert.doesNotMatch(mainText, /Styczeń 1922/);
   for (const label of ['Środki partii:', 'Wpływy ze składek co miesiąc:', 'Składki:', 'Członkostwo:',
-    'Sprzeciw w partii:', 'Jedność partii:', 'Wiarygodność:', 'Pozycja PPS:', 'Prasa:', 'Towarzystwo Uniwersytetu Robotniczego:', 'Spółdzielnia spożywców:', 'Przemysł:', 'Kolej:',
+    'Niezadowolenie w partii:', 'Jedność partii:', 'Wiarygodność:', 'Pozycja PPS:', 'Prasa:', 'Towarzystwo Uniwersytetu Robotniczego:', 'Spółdzielnia spożywców:', 'Przemysł:', 'Kolej:',
     'Robotnicy rolni:', 'Zorganizowani członkowie:', 'Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) {
     assert.ok(bold(main).includes(label), label);
   }
@@ -84,11 +84,11 @@ test('Pasek boczny: pogrubione etykiety, rozbite wiersze i liczby bez zbędnych 
   // A union line no longer repeats its branch in the value; cohesion is a whole number.
   assert.match(mainText, /\nPrzemysł: siła organizacji: słaba ?\n/, 'no union funds since Z — 0.86; the reach in a word since Z — 1.15; „siła organizacji” since 1.69');
   assert.match(mainText, /\nJedność partii: (mocna|dość mocna|chwiejna|słaba) ?\n/);
-  assert.match(mainText, /\nSprzeciw w partii: [^;\n]+\n/);
+  assert.match(mainText, /\nNiezadowolenie w partii: [^;\n]+\n/);
   // No space before the colon after the minority deputies; a dash after each faction name. The top bar (7 XI 2026): the
   // Milicja PPS and the factions are in the Party tab, the politics of the state in the State tab.
   assert.match(politicsText, /\nPosłowie mniejszości: +\d+ posłów/);
-  assert.match(mainText, /\nCentrum PPS — siła: [^,]+, sprzeciw: /);
+  assert.match(mainText, /\nCentrum PPS — siła: [^,]+, niezadowolenie: /);
   assert.deepEqual(errors, []);
 });
 

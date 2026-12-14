@@ -223,6 +223,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
 - **Nacisk na Sejm** — jedno wydarzenie w wariantach: zbrojni oficerowie w Sejmie albo sesja zamknięta bez posiedzeń.
   - Z naszym marszałkiem: „nie otworzę obrad pod szablami” albo otworzyć.
   - Bez niego: odpowiada klub.
+  - **Z — 1.95 (uwaga użytkownika „w moim scenariuszu Daszyński nie jest marszałkiem” z 14 XII 2026):** karta pyta marszałka tylko wtedy, gdy obecny marszałek Sejmu jest z PPS, a nie gdy PPS kiedyś wybrała Daszyńskiego; inaczej decyduje klub PPS, a opcja „Bronić Sejmu” mówi o proteście klubu.
   - Opcje: bronić Sejmu / szukać ugody / przenieść walkę na ulicę.
   - Gdy PPS jest w rządzie: łagodzić albo iść z Piłsudskim.
   - Historycznie 31 X 1929 i V–VI 1930 **[F]**.
@@ -276,7 +277,9 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
 ## 8. Ścieżka C — Piłsudski w cieniu
 
 - **Start:** przy kompromisie bilans i warunki ugody, bez zamachu bilans rozdziału I.
+  - **Z — 1.95 (uwaga użytkownika „Fatalny opis” i decyzja 8A z 14 XII 2026):** „Bilans przewrotu” po ugodzie mówi pełnymi zdaniami, kto ją wynegocjował, co ustalono (rząd kompromisowy z generałem Piłsudskiego w Ministerstwie Spraw Wojskowych; rząd zostaje, a Sejm ma w ciągu pół roku uchwalić ustawę o niezależnym inspektoracie; rząd zostaje, a Piłsudski obejmuje funkcję wojskową pod kontrolą cywilną), że obie strony przyjęły amnestię, prezydent zachował stanowisko, a wybory odbędą się w terminie. Rodzaj ugody zależy od tego, która strona miała więcej sił w starciu, i strona wyniku zamachu oraz bilans to mówią: „W wyniku lepszej organizacji siły rządowe dyktowały warunki ugody” (słowa użytkownika) albo „Siły Piłsudskiego miały przewagę, więc to one dyktowały warunki ugody”; gdy ugoda nie mogła pójść za silniejszą stroną (bez Sejmu nie ma ustawy o inspektoracie), żadna strona nie jest nazwana. Bilans drugiego zamachu, w Sejmie, mówi, że obył się bez walk ulicznych, i pisze „ze stycznia”, „ze września”.
   - **Z — 1.93 (decyzja użytkownika 2B z rozszerzeniem z 13 XII 2026):** ugoda przez zmianę rządu oznacza rząd kompromisowy z premierem akceptowanym przez obie strony, w którym Ministerstwo Spraw Wojskowych obejmuje jeden z generałów Piłsudskiego pod nadzorem Sejmu; sam Marszałek pozostaje bez urzędu, a prezydent zachowuje stanowisko. Bilans mówi „prezydent zachował stanowisko”, a gdy zdecydowały nasze organizacje, „sprawiły, że żadna strona nie zwyciężyła”. Sprawy Wojskowe są wtedy zamknięte dla PPS przy tworzeniu gabinetu, a karta „Piłsudski i wojsko” znika na stałe, bo obóz Piłsudskiego ma już stanowisko w wojsku (wynik alternatywny, `PL-CARDS-1.93`).
+- **Z — 1.95 (uwaga użytkownika „Dziwne zdanie” z 14 XII 2026):** karta „Ultimatum Piłsudskiego” mówi osobnym zdaniem: „Jeśli prezydent odmówi, wierni Marszałkowi oficerowie mogą w ciągu kilku miesięcy spróbować przejąć władzę siłą”.
 - **Ultimatum Piłsudskiego** (wraca z presji zamachowej): ustąpić / odrzucić / pośredniczyć. PPS może balansować między Piłsudskim a rządem. Uległość wobec Piłsudskiego może pomóc w wejściu do rządu.
 - **Szybkie wybory** (tylko przy kompromisie): Piłsudski tworzy listę. Jeśli PPS do niej nie dołączy, piłsudczycy odchodzą.
 - **Zdecydowany wynik wyborów prowadzi do innej ścieżki:**

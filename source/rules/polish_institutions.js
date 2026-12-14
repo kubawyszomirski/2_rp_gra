@@ -159,6 +159,8 @@
         const members = alliance ? alliance.members.slice() : [party];
         lists.push({id: alliance ? alliance.id : party, name: alliance ? alliance.name : input.party_names[party],
           members: members, vote_share: members.reduce((n, id) => n + votes[id], 0), eligible: true, anonymous: false});
+        // Z — 1.95 (the user's screenshot of the election of 1930): a joint list keeps its Polish name for the Polish pages.
+        if (alliance && alliance.name_pl) lists[lists.length - 1].name_pl = alliance.name_pl;
       }
     }
     for (const list of lists) {
@@ -314,7 +316,7 @@
     // ChZJN of the first election (6.1), then the joint lists agreed in the list window (6.2, 6.5).
     const alliances = (pending.first && parties.indexOf('zln') >= 0 && parties.indexOf('pschd') >= 0 ? [CHZJN] : [])
       .concat((S.parliament.alliances || []).filter(a => a.election_id === basisId && a.status === 'accepted' &&
-        a.members.every(m => parties.indexOf(m) >= 0)).map(a => ({id: a.id, name: a.name, members: a.members.slice()})));
+        a.members.every(m => parties.indexOf(m) >= 0)).map(a => Object.assign({id: a.id, name: a.name, members: a.members.slice()}, a.name_pl ? {name_pl: a.name_pl} : {})));
     const allocation = allocateSeats({parties: parties, votes: votes, total: total, alliances: alliances, party_names: Q.party_names});
     if (allocation.error) return {ok: false, error: allocation.error};
     const seats = allocation.party_seats;

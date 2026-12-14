@@ -222,7 +222,7 @@ try {
                     votes: row.vote_share, seats: row.seats, share: 100 * row.seats / record.total_seats};
             });
             var small = record.lists.filter(function(row) { return row.anonymous; });
-            rows.push({id: 'other', name: 'Inne (separate small lists)', members: ['other'],
+            rows.push({id: 'other', name: 'Others (separate small lists)', members: ['other'],
                 votes: small.reduce(function(n, row) { return n + row.vote_share; }, 0),
                 seats: record.party_seats.other || 0,
                 share: 100 * (record.party_seats.other || 0) / record.total_seats});

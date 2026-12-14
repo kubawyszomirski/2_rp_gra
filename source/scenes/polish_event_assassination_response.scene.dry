@@ -61,6 +61,6 @@ new-page: true
 
 = After the assassination of President Narutowicz
 
-[+ pl_b4_result +]
+[? if pl_b4_result : [+ pl_b4_result +] ?]
 
 - @root: Continue.

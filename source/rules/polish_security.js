@@ -1056,25 +1056,35 @@
   function chapterTwoBilansView(Q) {
     const S = Q.S, record = chapterTwoEnter(Q), C = S.coup, A = C.attempt || {}, res = A.resolution || {}, use = coupUse(S);
     const when = rules.monthYear(A.declared_at === undefined ? Q.time : A.declared_at, 'gen');
-    const speaker = S.parliament.speaker ? S.parliament.speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu');
+    const speaker = S.parliament.speaker ? S.parliament.speaker.name : null;
     // Z — 1.56: the second coup of the path C was a coup in the Sejm.
     const second = !!record.switch && record.switch.via === 'coup';
-    const coup = second ? L('The coup in the Sejm of ' + when, 'Zamach w Sejmie z ' + when + ' roku') : L('The coup of ' + when, 'Przewrót z ' + when + ' roku');
+    // Z — 1.95 (the user's note of 14 XII 2026): „ze stycznia”, „ze września”, otherwise „z”.
+    const fromWhen = PL() ? fromMonth(when) + ' roku' : when;
+    const coup = second ? L('The coup in the Sejm of ' + when, 'Zamach w Sejmie ' + fromWhen) : L('The coup of ' + when, 'Przewrót ' + fromWhen);
     if (record.path === 'S') {
-      Q.pl_c2_b_course = L(coup + ' ended in the victory of Piłsudski: the premier and the President resigned, and the Marshal of the Sejm, ' + speaker + ', took over the duties of the President.',
-        coup + ' zakończył się zwycięstwem Piłsudskiego: premier i prezydent podali się do dymisji, a obowiązki prezydenta przejął marszałek Sejmu ' + speaker + '.');
+      Q.pl_c2_b_course = L(coup + ' ended in the victory of Piłsudski: the premier and the President resigned, and the Marshal of the Sejm' + (speaker ? ', ' + speaker + ',' : '') + ' took over the duties of the President.',
+        coup + ' zakończył się zwycięstwem Piłsudskiego: premier i prezydent podali się do dymisji, a obowiązki prezydenta przejął marszałek Sejmu' + (speaker ? ' ' + speaker : '') + '.');
     } else if (record.path === 'L') {
       Q.pl_c2_b_course = L(coup + ' failed: the legal government kept power, Józef Piłsudski is under house arrest in Sulejówek, and many of his officers await trial.',
         coup + ' się nie powiódł: legalny rząd utrzymał władzę, Józef Piłsudski trafił do aresztu domowego w Sulejówku, a wielu jego oficerów czeka na sąd.');
     } else {
-      const offer = C.settlement && OFFER_NAMES[C.settlement] ? L(OFFER_NAMES[C.settlement], OFFER_NAMES_PL[C.settlement]) : L('a settlement of the sides', 'ugoda stron');
-      Q.pl_c2_b_course = L(coup + ' ended in a settlement brought about by the Marshal of the Sejm, ' + speaker + ': ' + offer + '. Both sides accepted an amnesty and no repression, the President kept his office, and the Sejm and the calendar of elections stay.',
-        coup + ' zakończył się ugodą, do której doprowadził marszałek Sejmu ' + speaker + ': ' + offer + '. Obie strony przyjęły amnestię i zakaz represji, prezydent zachował stanowisko, a Sejm i kalendarz wyborów zostają.');
+      // Z — 1.95 (the user's note „Fatalny opis” and decision 8A of 14 XII 2026): the settlement in whole sentences, with the side that
+      // dictated its terms.
+      const terms = SETTLEMENT_BILANS[C.settlement];
+      const edge = settlementEdge(C, res);
+      Q.pl_c2_b_course = L(coup + ' ended in a settlement negotiated by the Marshal of the Sejm' + (speaker ? ', ' + speaker : '') + '. ' + (edge ? edge[0] + ' ' : '') +
+        (terms ? terms[0] + ' ' : '') + 'Both sides accepted an amnesty, and nobody will be punished for taking part. The President kept his office, and the elections to the Sejm will be held on time.',
+        coup + ' zakończył się ugodą, którą wynegocjował marszałek Sejmu' + (speaker ? ' ' + speaker : '') + '. ' + (edge ? edge[1] + ' ' : '') +
+        (terms ? terms[1] + ' ' : '') + 'Obie strony przyjęły amnestię i nikt nie poniesie kary za udział w walkach. Prezydent zachował stanowisko, a wybory do Sejmu odbędą się w terminie.');
     }
     const lost = use.militia_lost;
     const militia = lost > 0 ? L('; the Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people',
       '; Milicja PPS straciła ' + (lost < 10 ? 'kilku' : lost < 100 ? 'kilkudziesięciu' : 'ponad stu') + ' ludzi') : '';
-    Q.pl_c2_b_toll = (use.long ? L('The fighting lasted weeks and cost over a thousand victims, many of them civilians, and the capital is badly damaged',
+    // Z — 1.95 (the user's note of 14 XII 2026): the coup in the Sejm had no fighting in the streets.
+    Q.pl_c2_b_toll = second ? L('The coup in the Sejm took place without fighting in the streets' + (lost > 0 ? ', but the Milicja of PPS lost ' + (lost < 10 ? 'a few' : lost < 100 ? 'dozens of' : 'over a hundred') + ' people in the clashes outside the Sejm.' : '.'),
+      'Zamach w Sejmie obył się bez walk ulicznych' + (lost > 0 ? ', ale Milicja PPS straciła ' + (lost < 10 ? 'kilku' : lost < 100 ? 'kilkudziesięciu' : 'ponad stu') + ' ludzi w starciach przed Sejmem.' : '.')) :
+      (use.long ? L('The fighting lasted weeks and cost over a thousand victims, many of them civilians, and the capital is badly damaged',
       'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, wśród nich wielu cywilów, a stolica jest mocno zniszczona') :
       L('In several days of fighting several hundred people were killed, many of them civilians, and nearly a thousand were wounded',
         'W kilkudniowych walkach zginęło kilkaset osób, wśród nich wielu cywilów, a rannych było blisko tysiąc')) + militia + '.';
@@ -2435,8 +2445,14 @@
     if (!member && SABRES_MEMBER.indexOf(choice) >= 0) return no(L('PPS does not sit in the cabinet.', 'PPS nie zasiada w rządzie.'));
     return OK;
   }
+  // Z — 1.95 (the user's note of 14 XII 2026, „w moim scenariuszu Daszyński nie jest marszałkiem”): the card asks the Marshal only while the
+  // present Marshal of the Sejm comes from PPS; otherwise the club of PPS decides.
+  function ppsMarshal(S) {
+    const sp = S.parliament && S.parliament.speaker;
+    return sp && sp.club_id === 'pps' && sp.name ? String(sp.name).split(' ').slice(-1)[0] : null;
+  }
   function sabresView(Q) {
-    const S = Q.S, member = ppsMode(S) === 'member', marshal = !!S.chapter_two.daszynski_marshal;
+    const S = Q.S, member = ppsMode(S) === 'member', marshalName = ppsMarshal(S), marshal = !!marshalName;
     Q.pl_c2_sb_member = member ? 1 : 0;
     Q.pl_c2_sb_title = sabresSession(Q) ? L('A Session without Sittings', 'Sesja bez posiedzeń') : L('Sabres in the Sejm', 'Szable w Sejmie');
     const what = sabresSession(Q) ?
@@ -2444,13 +2460,15 @@
         'Prezydent otworzył sesję Sejmu i tego samego dnia ją odroczył; teraz rząd chce ją zamknąć bez jednego posiedzenia, żeby Sejm nie mógł go rozliczyć.') :
       L('On the day the session opens, armed officers loyal to Piłsudski have filled the lobby of the Sejm.', 'W dniu otwarcia sesji kuluary Sejmu wypełnili uzbrojeni oficerowie wierni Piłsudskiemu.');
     Q.pl_c2_sb_intro = what + ' ' + (member ? L('The ministers of PPS must decide where they stand.', 'Ministrowie PPS muszą zdecydować, po której stronie stoją.') :
-      marshal && !sabresSession(Q) ? L('Marshal Daszyński must decide whether he opens the sitting.', 'Marszałek Daszyński musi zdecydować, czy otworzy posiedzenie.') :
+      marshal && !sabresSession(Q) ? L('Marshal ' + marshalName + ' must decide whether he opens the sitting.', 'Marszałek ' + marshalName + ' musi zdecydować, czy otworzy posiedzenie.') :
         L('The club of PPS must decide how to answer.', 'Klub PPS musi zdecydować, jak odpowiedzieć.'));
+    Q.pl_c2_sb_defend_lead = marshal && !sabresSession(Q) ? L('Our Marshal refuses to open the sitting under sabres.', 'Nasz marszałek nie otwiera posiedzenia pod groźbą szabel.') :
+      L('Our club protests in the Sejm and in the press.', 'Nasz klub protestuje w Sejmie i w prasie.');
   }
   function sabresChoose(Q, choice) {
     const status = sabresStatus(Q, choice);
     if (!status.available) throw new Error('sabresChoose: ' + choice + ': ' + status.reason);
-    const S = Q.S, session = sabresSession(Q), marshal = !!S.chapter_two.daszynski_marshal && !session;
+    const S = Q.S, session = sabresSession(Q), marshalName = ppsMarshal(S), marshal = !!marshalName && !session;
     react(Q, SABRES_EFFECTS[choice], 'chapter_two:sabres:' + choice);
     precedent(Q, session ? 'closed_session' : 'officers', 2);
     if (choice === 'leave') setPpsMode(Q, 'opposition');
@@ -2458,8 +2476,8 @@
     if (choice === 'defend' || choice === 'street' || choice === 'leave') addHeat(S, 1);
     stageEvents(S).sabres = {choice: choice, t: Q.time, variant: session ? 'session' : 'officers'};
     const texts = {
-      defend: marshal ? L('Marshal Daszyński tells the officers that he will not open the sitting under sabres and revolvers, and postpones it. The camp has to step back, but it does not forget.',
-        'Marszałek Daszyński oświadcza oficerom, że pod szablami i rewolwerami nie otworzy posiedzenia, i odracza je. Obóz musi się cofnąć, ale tego nie zapomni.') :
+      defend: marshal ? L('Marshal ' + marshalName + ' tells the officers that he will not open the sitting under sabres and revolvers, and postpones it. The camp has to step back, but it does not forget.',
+        'Marszałek ' + marshalName + ' oświadcza oficerom, że pod szablami i rewolwerami nie otworzy posiedzenia, i odracza je. Obóz musi się cofnąć, ale tego nie zapomni.') :
         session ? L('PPS and the opposition protest against the closing of the Sejm and demand an extraordinary session.', 'PPS i opozycja protestują przeciw zamknięciu Sejmu i żądają sesji nadzwyczajnej.') :
           L('The club of PPS protests in the Sejm and in "Robotnik"; the sitting is postponed until the officers leave.', 'Klub PPS protestuje w Sejmie i w „Robotniku”; posiedzenie zostaje odłożone, aż oficerowie wyjdą.'),
       compromise: marshal ? L('The Marshal opens the sitting in the presence of the officers, and the session goes on.', 'Marszałek otwiera posiedzenie w obecności oficerów i sesja toczy się dalej.') :
@@ -4407,7 +4425,9 @@
     Q.pl_c2_u_intro = (premier ? L('Piłsudski demands that the cabinet of ' + premier + ' step down and that the President entrust power to a premier he names',
       'Piłsudski żąda, żeby rząd, na którego czele stoi ' + premier + ', ustąpił, a prezydent powierzył władzę premierowi, którego on wskaże') :
       L('Piłsudski demands that the President entrust power to a premier he names', 'Piłsudski żąda, żeby prezydent powierzył władzę premierowi, którego on wskaże')) +
-      L('; the officers loyal to him are ready to strike within a few months.', '; wierni mu oficerowie są gotowi uderzyć w ciągu kilku miesięcy.');
+      // Z — 1.95 (the user's note „Dziwne zdanie” of 14 XII 2026): what follows a refusal, in a sentence of its own.
+      L('. If the President refuses, the officers loyal to the Marshal may try to seize power by force within a few months.',
+        '. Jeśli prezydent odmówi, wierni Marszałkowi oficerowie mogą w ciągu kilku miesięcy spróbować przejąć władzę siłą.');
     Q.pl_c2_u_hold = holds ? L('The cabinet depends on our votes, so our answer can decide the matter.', 'Rząd zależy od naszych głosów, więc nasza odpowiedź może przesądzić sprawę.') :
       L('The cabinet does not depend on our votes and will refuse whatever we say.', 'Rząd nie zależy od naszych głosów i odrzuci żądanie bez względu na nasze zdanie.');
     Q.pl_c2_u_yield = holds ? L('The cabinet will step down, and Piłsudski will take power without fighting.', 'Rząd ustąpi, a Piłsudski obejmie władzę bez walk.') :
@@ -4787,7 +4807,7 @@
   const FACTION_GENITIVE_PL = Object.freeze({centrum: 'Centrum', lewica: 'Lewicy', pilsudczycy: 'Piłsudczyków'});
   const reactionText = r => {
     const size = r.dissent > 0 ? ' (+' + r.dissent + ')' : r.dissent < 0 ? ' (−' + Math.abs(r.dissent) + ')' : '';
-    return PL() ? 'sprzeciw ' + (FACTION_GENITIVE_PL[r.faction] || r.faction) + (r.dissent > 0 ? ' rośnie' : r.dissent < 0 ? ' spada' : ' się nie zmienia') + size
+    return PL() ? 'niezadowolenie ' + (FACTION_GENITIVE_PL[r.faction] || r.faction) + (r.dissent > 0 ? ' wzrasta' : r.dissent < 0 ? ' spada' : ' się nie zmienia') + size
       : (FACTION_SHORT_EN[r.faction] || r.faction) + ' dissent ' + (r.dissent > 0 ? 'rises' : r.dissent < 0 ? 'falls' : 'stays') + size;
   };
   const SIDES_PL = Object.freeze({legal: 'po stronie rządu', pils: 'po stronie Piłsudskiego', neutral: 'neutralne'});
@@ -4866,6 +4886,35 @@
     'legal_victory:long': ['No settlement could be made: in the end the units loyal to the government proved stronger, and the coup collapsed.',
       'Ugody nie dało się zawrzeć: w końcu oddziały wierne rządowi okazały się silniejsze, a zamach się załamał.'],
   });
+  // Z — 1.95 (decision 8A of 14 XII 2026, the user's sentence „W wyniku lepszej organizacji siły rządowe dyktowały warunki ugody”): the side
+  // with more force in the comparison chooses the settlement (the attacked cabinet goes when the camp is stronger, otherwise it stays), and the
+  // pages say so; when the settlement could not follow the stronger side (no Sejm for the law), no side is named.
+  function settlementEdge(C, res) {
+    const F = res && res.F;
+    if (!F || !C.settlement) return null;
+    const pils = F.pils >= F.legal, change = C.settlement === 'coup.offer.cabinet_change';
+    if (pils !== change) return null;
+    return pils ? ['The forces of Piłsudski had the upper hand, so they dictated the terms of the settlement.',
+      'Siły Piłsudskiego miały przewagę, więc to one dyktowały warunki ugody.'] :
+      ['Thanks to their better organisation the government forces dictated the terms of the settlement.',
+        'W wyniku lepszej organizacji siły rządowe dyktowały warunki ugody.'];
+  }
+  // The terms on the page of the outcome (after the sentence of the side that dictated them).
+  const SETTLEMENT_TERMS = Object.freeze({
+    'coup.offer.cabinet_change': ['The government steps down, and a compromise cabinet takes its place, with a prime minister both sides accept. One of the generals of Piłsudski takes Military Affairs in it, under the oversight of the Sejm, and the Marshal himself holds no office.',
+      'Rząd ustępuje, a jego miejsce zajmie rząd kompromisowy z premierem, którego akceptują obie strony. Ministerstwo Spraw Wojskowych obejmie w nim jeden z generałów Piłsudskiego, pod nadzorem Sejmu, a sam Marszałek pozostanie bez urzędu.'],
+    'coup.offer.inspectorate_law': ['The government stays, and Piłsudski gets an independent inspectorate of the army.', 'Rząd zostaje, a Piłsudski dostaje niezależny inspektorat armii.'],
+    'coup.offer.military_function': ['The government stays, and Piłsudski gets a military function under civilian control.', 'Rząd zostaje, a Piłsudski dostaje funkcję wojskową pod kontrolą cywilną.']});
+  // Z — 1.95 (the user's note „Fatalny opis”): the terms in the balance at the start of chapter II, in the past tense.
+  const SETTLEMENT_BILANS = Object.freeze({
+    'coup.offer.cabinet_change': ['The attacked government stepped down, and a compromise cabinet with a prime minister both sides accept took its place; one of the generals of Piłsudski took Military Affairs in it, under the oversight of the Sejm.',
+      'Zaatakowany rząd ustąpił, a jego miejsce zajął rząd kompromisowy z premierem, którego akceptują obie strony; Ministerstwo Spraw Wojskowych objął w nim jeden z generałów Piłsudskiego, pod nadzorem Sejmu.'],
+    'coup.offer.inspectorate_law': ['The government stayed, and within half a year the Sejm is to pass a law that gives Piłsudski an independent inspectorate of the army.',
+      'Rząd pozostał, a Sejm ma w ciągu pół roku uchwalić ustawę, która da Piłsudskiemu niezależny inspektorat armii.'],
+    'coup.offer.military_function': ['The government stayed, and Piłsudski took a military function under civilian control.',
+      'Rząd pozostał, a Piłsudski objął funkcję wojskową pod kontrolą cywilną.']});
+  // „z” or „ze” before a month in the genitive (ze stycznia, ze września).
+  const fromMonth = when => (/^(stycznia|września)/.test(when) ? 'ze ' : 'z ') + when;
   // The second coup of the path C (chapter II) is a coup in the Sejm: its victory does not name the President.
   const SECOND_VICTORY = Object.freeze({
     pils_victory: ['The units loyal to the Marshal won, and the government stepped down.', 'Oddziały wierne Marszałkowi okazały się zwycięskie, a rząd ustąpił.'],
@@ -4886,7 +4935,12 @@
         'Demonstracja zwolenników Piłsudskiego zakończyła się kilkudniowymi walkami w Warszawie i okolicach oraz setkami ofiar, zarówno wojskowych, jak i cywilnych.')];
     const key = C.outcome === 'constitutional_compromise' ? C.settlement : res.long ? C.outcome + ':long' : C.outcome;
     const story = (second && SECOND_VICTORY[key]) || OUTCOME_STORY[key];
-    if (story) parts.push(L(story[0], story[1]));
+    // Z — 1.95 (decision 8A of 14 XII 2026): a settlement says which side dictated its terms.
+    const edge = C.outcome === 'constitutional_compromise' ? settlementEdge(C, res) : null;
+    if (story && edge && SETTLEMENT_TERMS[key]) {
+      parts.push(L('In the end the two sides reached a settlement. ' + edge[0] + ' ' + SETTLEMENT_TERMS[key][0] + ' The President keeps his office.',
+        'Obie strony zawarły w końcu ugodę. ' + edge[1] + ' ' + SETTLEMENT_TERMS[key][1] + ' Prezydent zachował stanowisko.'));
+    } else if (story) parts.push(L(story[0], story[1]));
     parts.push(organisationsSentence(S, res, o, second));
     return parts.join(' ');
   }

@@ -68,6 +68,6 @@ new-page: true
 
 = A commemoration of the assassin
 
-[+ pl_b5_result +]
+[? if pl_b5_result : [+ pl_b5_result +] ?]
 
 - @root: Continue.

@@ -131,7 +131,7 @@ test('Rozdział II 1.49, ścieżka C: a compromise keeps the cabinet; without a 
   const cabinet = CQ.S.cabinet.id;
   compromise.engine.goToScene('polish_chapter_two');
   assert.equal(compromise.engine.state.sceneId, 'polish_chapter_two_bilans');
-  assert.match(page(compromise.engine), /ended in a settlement brought about by the Marshal of the Sejm, /);
+  assert.match(page(compromise.engine), /ended in a settlement negotiated by the Marshal of the Sejm, /);
   assert.deepEqual([CQ.S.chapter_two.path, CQ.S.chapter_two.variant, CQ.S.cabinet.id], ['C', 'compromise', cabinet]);
 
   const run = quiet(() => strategies.runCampaign('N_C', 1922));

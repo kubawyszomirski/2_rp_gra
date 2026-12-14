@@ -1,0 +1,49 @@
+title: The Match Monopoly
+subtitle: The government wants to lease the monopoly of matches for a loan.
+new-page: true
+is-card: true
+view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'match_monopoly') !}
+on-arrival: {!
+// Card of Z — 1.95 (decision 4A of 14 XII 2026, the user's „monopol zapałczany zasługuje na swoją własną kartę”; HISTORICAL_SOURCES.md, PL-CARDS-1.95).
+// In the summer of 1925 the government leases the match monopoly to a Swedish concern for a loan (the act of 15 VII 1925). The card lies two
+// months and costs no decision of the month; unanswered, the Sejm passes the lease without our stand.
+PolishProjects.followupView(Q, 'match_monopoly');
+!}
+
+= The Match Monopoly
+
+[+ pl_fu_intro +]
+
+- @a
+- @b
+
+@a
+title: [+ pl_fu_a_title +]
+subtitle: [+ pl_fu_a_line +]
+view-if: pl_fu_a_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'match_monopoly', 'a').available !}
+unavailable-subtitle: [+ pl_fu_a_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'match_monopoly', 'a');
+!}
+go-to: result
+
+@b
+title: [+ pl_fu_b_title +]
+subtitle: [+ pl_fu_b_line +]
+view-if: pl_fu_b_show = 1
+choose-if: {! return PolishProjects.followupStatus(Q, 'match_monopoly', 'b').available !}
+unavailable-subtitle: [+ pl_fu_b_why +]
+on-arrival: {!
+Q.pl_fu_result = PolishProjects.followupChoose(Q, 'match_monopoly', 'b');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Match Monopoly
+
+[+ pl_fu_result +]
+
+- @root: Continue.

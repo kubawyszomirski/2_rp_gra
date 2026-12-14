@@ -135,15 +135,12 @@ test('1.90 (6A), 1.93: the campaign card has at most five campaigns and one tick
   const list = choices(engine);
   const campaigns = list.filter(c => c.id !== 'easy_discard' && !/^[□■]/.test(c.title));
   assert.deepEqual(campaigns.map(c => c.title), ['Praca i płace', 'Praca i zasiłek dla bezrobotnych', 'Ziemia dla chłopów', 'W obronie Republiki', 'Równe prawa narodowości']);
-  // Z — 1.93 (the user's note of 13 XII 2026): the tick with the peasant parties is gone; one tick remains.
-  assert.deepEqual(list.filter(c => /^□/.test(c.title)).map(c => c.title), ['□ Praca i płace wspólnie z KPP']);
+  // Z — 1.93 (the user's note of 13 XII 2026): the tick with the peasant parties is gone. Z — 1.95 (the user's note of 14 XII 2026): the tick
+  // with the KPP is gone too, so the card has no tick.
+  assert.deepEqual(list.filter(c => /^[□■]/.test(c.title)).map(c => c.title), []);
   for (const c of list.filter(c => c.id !== 'easy_discard')) assert.match(c.subtitle, /^Koszt: /, c.id);
-  choose(engine, 'polish_party_campaign.kpp');
-  assert.equal(find(engine, 'polish_party_campaign.work_wages').title, 'Praca i płace, wspólnie z KPP');
-  const kpp = Q.S.actors.relations.kpp;
-  choose(engine, 'polish_party_campaign.work_wages');
-  assert.ok(Q.S.actors.relations.kpp > kpp, 'the joint rallies win the KPP');
-  for (const id of ['land_radical', 'worker_peasant_together', 'eight_hours', 'prices', 'kpp_rallies']) assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
+  assert.equal(find(engine, 'polish_party_campaign.work_wages').title, 'Praca i płace');
+  for (const id of ['land_radical', 'worker_peasant_together', 'eight_hours', 'prices', 'kpp_rallies', 'work_wages_kpp']) assert.equal(PolishParty.issueUnlocked(Q, id), false, id);
 }));
 
 test('1.90 (7B): the clubs of the Sejm with their seats in the State tab, the splinters under the name of their party', () => pl(() => {

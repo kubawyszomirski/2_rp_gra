@@ -214,7 +214,8 @@
     for (const id of FACTIONS) {
       const s = delta(id + '_strength'), d = delta(id + '_dissent');
       if (s) { factionsOf(S)[id].strength += s; factionsChanged = true; changes.push([id + '_strength', s]); }
-      if (d) { factionsOf(S)[id].dissent = clip(factionsOf(S)[id].dissent + d, 0, 99); factionsChanged = true; changes.push([id + '_dissent', d]); }
+      // Z — 1.95: the inherited scenes cannot raise the discontent of a faction that has split twice either.
+      if (d) { factionsOf(S)[id].dissent = factionsOf(S)[id].spent ? 0 : clip(factionsOf(S)[id].dissent + d, 0, 99); factionsChanged = true; changes.push([id + '_dissent', d]); }
     }
     if (factionsChanged) normalizeFactions(factionsOf(S));
     for (const [field, value] of changes) S.history.reasons.push({t: Q.time, kind: 'party_legacy_write', field: field, delta: value});
@@ -1581,7 +1582,7 @@
     for (const rule of REJECTED) {
       if (rule.field === card.field && rule.value === value) {
         factionReaction(Q, rule.faction, {dissent: 3}, {id: card.action + ':' + value + ':t' + t, kind: 'stance', reverse: reverse});
-        lines.push(L(FACTION_NAMES[rule.faction] + ' dissent +3', 'Sprzeciw ' + FACTION_GEN_PL[rule.faction] + ' rośnie (+3)'));
+        lines.push(L('The discontent of ' + FACTION_NAMES[rule.faction] + ' rises (+3)', 'Niezadowolenie ' + FACTION_GEN_PL[rule.faction] + ' wzrasta (+3)'));
       }
     }
     if (cardId === 'pils_influence') {
@@ -1600,7 +1601,7 @@
       S.actors.pps.councils_adopted = true;
       factionReaction(Q, 'lewica', {strength: 4}, {id: 'party.form_of_power:workers_councils:strength', kind: 'stance_strength', reverse: null});
       factionReaction(Q, 'centrum', {dissent: 3}, {id: 'party.form_of_power:workers_councils', kind: 'stance', reverse: reverse});
-      lines.push(L('Lewica +4 strength, Centrum dissent +3', 'Lewica PPS rośnie w siłę (+4), a sprzeciw Centrum PPS rośnie (+3)'));
+      lines.push(L('Lewica +4 strength, Centrum dissent +3', 'Lewica PPS rośnie w siłę (+4), a niezadowolenie Centrum PPS wzrasta (+3)'));
     }
     if (cardId === 'ussr_position') {
       if (value === 'sympathetic') {
@@ -1610,7 +1611,7 @@
           lines.push(L('relation with the KPP +5', 'Stosunki z KPP się poprawiają (+5)'));
         }
         factionReaction(Q, 'centrum', {dissent: 5}, {id: 'party.ussr_position:sympathetic:t' + t, kind: 'stance', reverse: reverse});
-        lines.push(L('Centrum dissent +5', 'Sprzeciw Centrum PPS rośnie (+5)'));
+        lines.push(L('Centrum dissent +5', 'Niezadowolenie Centrum PPS wzrasta (+5)'));
       } else if (value === 'critical') {
         government.changeRelation(Q, 'kpp', -5, 'party.ussr_position:critical:t' + t);
         lines.push(L('relation with the KPP −5', 'Stosunki z KPP się pogarszają (−5)'));
@@ -2514,8 +2515,10 @@
       situation: S => gainUnderThreat(S) || economy.currencyCrisis(S.economy) || (S.economy.inflation_m || 0) >= HIGH_INFLATION,
       situation_text: ['stronger while the cabinet or the employers threaten the workers’ gains, in a currency crisis and at high inflation',
         'silniejsza, gdy rząd albo pracodawcy zagrażają zdobyczom robotniczym, w czasie kryzysu walutowego i przy wysokiej inflacji']}),
+    // Z — 1.95 (the user's note of 14 XII 2026, „Usuńmy te opcje”): the tick „Praca i płace wspólnie z KPP” left the card; the campaign stays
+    // defined for the records of older games, and the card „Kontakt z Komunistyczną Partią Polski” stays.
     work_wages_kpp: Object.freeze({name: ['Work and wages, together with the KPP', 'Praca i płace, wspólnie z KPP'], requires: 'radicalism', key: 'work_wages',
-      record: 'work_wages', factor: () => KPP_RALLY_FACTOR, toggle: true,
+      record: 'work_wages', factor: () => KPP_RALLY_FACTOR, toggle: true, retired: true,
       relations: Object.freeze({kpp: KPP_RALLY.relation}), dissent: Object.freeze({centrum: KPP_RALLY.centrum}), right: KPP_RALLY.right,
       lead_text: ['Joint rallies with the KPP reach more workers than our own campaign.', 'Wspólne wiece z KPP docierają do większej liczby robotników niż nasza własna kampania.'],
       effect_text: ['Our relations with the KPP will improve, but the Centre of PPS will protest and the right will grow restless.',
@@ -3412,7 +3415,7 @@
     rules.commitMainAction(Q, 'party.press_debate', {});
     for (const id of FACTIONS) government.factionReaction(Q, id, {dissent: DEBATE_DISSENT}, {id: 'party.press_debate:' + id + ':t' + t, kind: 'press_debate', reverse: null});
     writeMirrors(Q);
-    return result(Q, L('An open debate in the party press: every faction’s dissent −3.', 'Otwarta dyskusja na łamach prasy partyjnej: sprzeciw każdej frakcji −3.'));
+    return result(Q, L('An open debate in the party press: every faction’s dissent −3.', 'Otwarta dyskusja na łamach prasy partyjnej: niezadowolenie każdej frakcji spada (−3).'));
   }
 
   // Z — 0.90 (decision 4A of 24 X 2026 with the user's note that the descriptions were too terse): the card says in full
@@ -3822,7 +3825,7 @@
     return result(Q, L(capitalise(splinterPartyName(r.faction)) + ' returns to PPS.' + (seats > 0 ? ' ' + seats + (seats === 1 ? ' MP returns' : ' MPs return') + ' to our club.' : '') +
       ' ' + FACTION_NAMES[r.faction] + ' grow stronger again, but ' + FACTION_NAMES[rival] + ' are displeased.',
       splinterPartyName(r.faction) + ' wraca do PPS.' + (seats > 0 ? ' Do naszego klubu wraca ' + mpsText(seats) + '.' : '') + ' ' + FACTION_PEOPLE_PL_CAP[r.faction] +
-      ' znów są silniejsi, ale niezadowolenie ' + FACTION_GEN_PL[rival] + ' rośnie.'));
+      ' znów są silniejsi, ale niezadowolenie ' + FACTION_GEN_PL[rival] + ' wzrasta.'));
   }
 
   // ---- Faction cases and the E3 card (10.2, decision 3A; card 9.10) ------------------------------------
@@ -3955,6 +3958,9 @@
     for (const id of FACTIONS) {
       const f = factionsOf(S)[id], current = activeCase(S, id);
       if (current) {
+        // Z — 1.95 (the user's note „To się znowu wydarzyło 3 razy” of 14 XII 2026): after two splits (also through the coup) the open case
+        // of the faction lapses, so the card of the split does not come again.
+        if (f.spent || splitCount(S, id) >= MAX_SPLITS) { current.status = 'lapsed'; current.resolved_at = t; continue; }
         if (!reverseLive(Q, current.demand.reverse)) { current.status = 'lapsed'; current.resolved_at = t; continue; }
         if (current.status === 'postponed' && t >= current.postponed_until) current.status = 'open';
         continue;
@@ -3973,7 +3979,8 @@
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
     const S = Q.S;
     updateFactionCases(Q, Q.time);
-    const due = casesOf(S).find(c => c.status === 'open' && factionsOf(S)[c.faction].dissent >= 60) || null;
+    const due = casesOf(S).find(c => c.status === 'open' && factionsOf(S)[c.faction].dissent >= 60 && !factionsOf(S)[c.faction].spent &&
+      splitCount(S, c.faction) < MAX_SPLITS) || null;
     S.faction_cases.due_case_id = due ? due.id : null;
     return !!due;
   }
@@ -4049,6 +4056,13 @@
     closeReactions(S, c.faction, c.demand.reverse);
     // Z — 1.90 (the user's note of 13 XII 2026): the first split founds a party of the faction, the second joins it (factionSplit).
     const manifest = factionSplit(Q, c.faction, 'split', c.id, c.demand.reverse);
+    // Z — 1.95: a faction that has split twice cannot split again; the case lapses with a sentence of its own instead of an error.
+    if (!manifest) {
+      c.status = 'lapsed'; c.resolution = 'lapsed'; c.resolved_at = Q.time;
+      writeMirrors(Q);
+      return result(Q, L('Nobody else leaves: what is left of ' + FACTION_NAMES[c.faction] + ' in PPS is too weak. PPS keeps its line.',
+        'Nikt więcej nie odchodzi: to, co zostało z frakcji w PPS, jest zbyt słabe. PPS utrzymuje swoją linię.'));
+    }
     c.status = 'split'; c.resolution = 'split'; c.resolved_at = Q.time; c.manifest_id = manifest.id;
     // Z — 1.60 (audit of chapter II): in a dissolved Sejm there is no club to go to; the people who leave stand on other lists.
     return result(Q, splitText(Q, c.faction, manifest, sejmDissolved(S)) + ' ' + L('PPS keeps its line.', 'PPS utrzymuje swoją linię.'));
@@ -4272,8 +4286,8 @@
     const calm = FACTIONS.length - troubled.length, demand = troubled.some(id => hasDemand(Q, id));
     const lead = demand ? L('The leadership refuses ' + (troubled.length > 1 ? 'the demands' : 'the demand'), 'Kierownictwo odrzuca ' + (troubled.length > 1 ? 'żądania' : 'żądanie')) :
       L('The leadership does not react', 'Kierownictwo nie reaguje');
-    const rise = troubled.length > 1 ? L(': the discontent of these factions rises (+' + UNITY_FIRM_DISSENT + ' each)', ': niezadowolenie tych frakcji rośnie (+' + UNITY_FIRM_DISSENT + ' każda)') :
-      L(': the discontent of the faction rises (+' + UNITY_FIRM_DISSENT + ')', ': niezadowolenie frakcji rośnie (+' + UNITY_FIRM_DISSENT + ')');
+    const rise = troubled.length > 1 ? L(': the discontent of these factions rises (+' + UNITY_FIRM_DISSENT + ' each)', ': niezadowolenie tych frakcji wzrasta (+' + UNITY_FIRM_DISSENT + ' każda)') :
+      L(': the discontent of the faction rises (+' + UNITY_FIRM_DISSENT + ')', ': niezadowolenie frakcji wzrasta (+' + UNITY_FIRM_DISSENT + ')');
     const rally = !calm ? '' : calm > 1 ? L(', but the other factions stand behind the leadership (−' + Math.abs(UNITY_FIRM_OTHERS) + ' each)',
       ', ale pozostałe frakcje stają za kierownictwem (−' + Math.abs(UNITY_FIRM_OTHERS) + ' każda)') :
       L(', but the other faction stands behind the leadership (−' + Math.abs(UNITY_FIRM_OTHERS) + ')', ', ale pozostała frakcja staje za kierownictwem (−' + Math.abs(UNITY_FIRM_OTHERS) + ')');
@@ -4360,7 +4374,7 @@
       Q[id + '_advisor'] = 0;
       government.factionReaction(Q, ADVISERS[id].faction, {dissent: 5}, {id: 'adviser.dismissed:' + id + ':t' + t, kind: 'dismissal', reverse: null});
       lines.push(ADVISERS[id].name + L(' leaves the Committee (' + FACTION_NAMES[ADVISERS[id].faction] + ' dissent +5)',
-        ' odchodzi z CKW (' + FACTION_NAMES[ADVISERS[id].faction] + ': sprzeciw +5)'));
+        ' odchodzi z CKW (' + FACTION_NAMES[ADVISERS[id].faction] + ': niezadowolenie +5)'));
     }
     for (const id of draft) {
       if (current.indexOf(id) >= 0) continue;
@@ -4369,7 +4383,7 @@
         Q[id + '_appointed_once'] = 1;
         government.factionReaction(Q, ADVISERS[id].faction, {strength: 5, dissent: -5}, {id: 'adviser.appointed:' + id, kind: 'appointment', reverse: null});
         lines.push(ADVISERS[id].name + L(' joins the Committee (' + FACTION_NAMES[ADVISERS[id].faction] + ' +5 strength, dissent −5)',
-          ' wchodzi do CKW (' + FACTION_NAMES[ADVISERS[id].faction] + ': siła +5, sprzeciw −5)'));
+          ' wchodzi do CKW (' + FACTION_NAMES[ADVISERS[id].faction] + ': siła +5, niezadowolenie −5)'));
       } else {
         lines.push(ADVISERS[id].name + L(' returns to the Committee', ' wraca do CKW'));
       }

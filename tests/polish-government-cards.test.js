@@ -161,7 +161,7 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
     // Z — 1.89 (decision 8A of 13 XII 2026): filing a bill costs no resources, only the month's decision.
     // Z — 1.92 (7B): the line says in whole sentences what the law changes and what it costs.
-    assert.match(line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu\. .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu sprzeciw Lewicy PPS spada \(−2\)\.$/);
+    assert.match(line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu\. .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu niezadowolenie Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
@@ -266,7 +266,7 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     assert.deepEqual([arbitration.canChoose, plain(arbitration.subtitle)], [true, 'Po dwóch nieudanych próbach utworzenia rządu w ciągu trzech miesięcy Prezydent mógłby rozwiązać Sejm, na co Lewica PPS by protestowała. Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.']);
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_referendum').title), '□ Referendum ludowe');
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_church_separation').subtitle),
-      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z Kościołem (−6) i chadecją (−3) się pogarszają, stosunki z PSL „Piast” się pogarszają (−3), sprzeciw Lewicy PPS spada (−2).');
+      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z Kościołem (−6) i chadecją (−3) się pogarszają, stosunki z PSL „Piast” się pogarszają (−3), niezadowolenie Lewicy PPS spada (−2).');
     choose(engine, 'polish_event_constitution_debate.m_constructive_vonc');
     choose(engine, 'polish_event_constitution_debate.m_labour_chamber');
     assert.equal(engine.state.sceneId, 'polish_event_constitution_debate.menu');

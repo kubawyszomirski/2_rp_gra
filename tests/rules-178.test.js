@@ -169,7 +169,7 @@ test('Debata 1.78: the army card — vote despite the threats or give way to the
     const deal = PolishProjects.initiativeCounts(Q, 'army_oversight', 1, 'pps', 'c1').club_votes;
     assert.equal(deal.zln.vote, 'no', 'the National Democrats against');
     const text = PolishProjects.initiativeResolve(Q, 'withdraw');
-    assert.match(text, /sprzeciw piłsudczyków w PPS spada \(−8\)/i);
+    assert.match(text, /niezadowolenie piłsudczyków w PPS spada \(−8\)/i);
     assert.equal(PolishProjects.billCardAvailable(Q, 'army_oversight'), false, 'the bill does not come back in the chapter');
   } finally {
     PolishRules.setLanguage('en');

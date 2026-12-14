@@ -42,7 +42,7 @@ test('1.71 (1A): „Piłsudski i wojsko” przychodzi od lipca 1923 i mówi, że
   assert.match(choices(engine)[2].subtitle, /Dopóki trwa ta linia, nie zaproponujemy Piłsudskiemu niezależnego inspektoratu\./);
   dendry.choose(engine, 'polish_party_pils_influence.oppose_military_interference');
   assert.equal(Q.pl_party_result, 'PPS ogłasza, że wojsko ma podlegać rządowi i Sejmowi, bez osobnej władzy dla Piłsudskiego. ' +
-    'Sprzeciw piłsudczyków rośnie (+3). Stosunki z Piłsudskim się pogarszają (−4).');
+    'Niezadowolenie piłsudczyków wzrasta (+3). Stosunki z Piłsudskim się pogarszają (−4).');
   // In chapter II the card stays as before: on the path C it may come, whatever the month.
   const Q2 = dendry.startGame(1922, 'pl').state.qualities;
   Q2.S.chapter.number = 2; Q2.S.chapter_two = {path: 'C'};

@@ -14,7 +14,7 @@
   "title: Vote for Józef Piłsudski": "title: Głosuj na Józefa Piłsudskiego",
   "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+2), the Piłsudczycy are pleased (−1), and the Left protests a little (+1).": "subtitle: Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+2), piłsudczycy są zadowoleni (−1), a Lewica trochę protestuje (+1).",
   "title: Vote for Adolf Bniński": "title: Głosuj na Adolfa Bnińskiego",
-  "subtitle: Cost: 0 resources. The candidate of the right: our relations with Piłsudski worsen (−6) and with the National Democrats improve (+3); the dissent of the Piłsudczycy rises (+6), of the Left (+4) and of the Centre (+2).": "subtitle: Koszt: 0 jednostek środków. To kandydat prawicy: nasze stosunki z Piłsudskim się psują (−6), a z endecją poprawiają (+3); rośnie sprzeciw piłsudczyków (+6), Lewicy (+4) i Centrum (+2).",
+  "subtitle: Cost: 0 resources. The candidate of the right: our relations with Piłsudski worsen (−6) and with the National Democrats improve (+3); the dissent of the Piłsudczycy rises (+6), of the Left (+4) and of the Centre (+2).": "subtitle: Koszt: 0 jednostek środków. To kandydat prawicy: nasze stosunki z Piłsudskim się psują (−6), a z endecją poprawiają (+3); wzrasta niezadowolenie piłsudczyków (+6), Lewicy PPS (+4) i Centrum PPS (+2).",
   "title: Cast blank ballots": "title: Oddaj puste kartki",
   "subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.": "subtitle: Koszt: 0 jednostek środków. Nie popieramy żadnego z kandydatów i nic się nie zmienia.",
   "= The result of the election": "= Wynik wyborów",
@@ -27,7 +27,7 @@
   "title: Back Ignacy Mościcki from the start": "title: Poprzyj od początku Ignacego Mościckiego",
   "subtitle: Cost: 0 resources. The candidate of Piłsudski, who has the best chance: our relations with Piłsudski improve (+2), the Piłsudczycy are pleased (−1), and the Left protests a little (+1).": "subtitle: Koszt: 0 jednostek środków. To kandydat Piłsudskiego, który ma największe szanse: nasze stosunki z Piłsudskim się poprawiają (+2), piłsudczycy są zadowoleni (−1), a Lewica trochę protestuje (+1).",
   "title: Vote for Ignacy Mościcki": "title: Głosuj na Ignacego Mościckiego",
-  "subtitle: Cost: 0 resources. The candidate of the right, who may still lose: our relations with Piłsudski worsen (−6) and with the National Democrats improve (+3); the dissent of the Piłsudczycy rises (+6), of the Left (+4) and of the Centre (+2).": "subtitle: Koszt: 0 jednostek środków. To kandydat prawicy, który ma mniejsze szanse: nasze stosunki z Piłsudskim się psują (−6), a z endecją poprawiają (+3); rośnie sprzeciw piłsudczyków (+6), Lewicy (+4) i Centrum (+2).",
+  "subtitle: Cost: 0 resources. The candidate of the right, who may still lose: our relations with Piłsudski worsen (−6) and with the National Democrats improve (+3); the dissent of the Piłsudczycy rises (+6), of the Left (+4) and of the Centre (+2).": "subtitle: Koszt: 0 jednostek środków. To kandydat prawicy, który ma mniejsze szanse: nasze stosunki z Piłsudskim się psują (−6), a z endecją poprawiają (+3); wzrasta niezadowolenie piłsudczyków (+6), Lewicy PPS (+4) i Centrum PPS (+2).",
   "= The new President": "= Nowy prezydent",
   "[+ pl_c2_p_result +]": "[+ pl_c2_p_result +]",
   "- @polish_chapter_two: Continue.": "- @polish_chapter_two: Dalej."

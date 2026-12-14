@@ -44,8 +44,8 @@ test('1.76 (1–3): nowela mówi, co znaczą jej trzy zmiany; ten sam rząd to j
   assert.match(page(engine), /Rząd wniósł nowelę konstytucji, która daje prezydentowi nowe uprawnienia\. Na wniosek rządu mógłby rozwiązać Sejm i Senat, czyli skrócić ich kadencję i zarządzić nowe wybory w ciągu 90 dni; dotąd potrzebował do tego zgody trzech piątych Senatu\. Większość Sejmu jest za; PPS musi zdecydować, jak głosuje\./);
   assert.doesNotMatch(page(engine), /rozporządzenia z mocą ustawy|budżet rządu/);
   assert.deepEqual(choices(engine).map(c => c.title), ['Głosuj za nowelą', 'Głosuj przeciw noweli']);
-  assert.equal(find(engine, 'polish_event_sanacja_amendment.whole').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale rośnie sprzeciw Centrum (+4) i Lewicy (+5).');
-  assert.equal(find(engine, 'polish_event_sanacja_amendment.reject').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się psują (−4), a sprzeciw piłsudczyków rośnie (+6), ale Centrum i Lewica są zadowolone (−2, −3).');
+  assert.equal(find(engine, 'polish_event_sanacja_amendment.whole').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale wzrasta niezadowolenie Centrum (+4) i Lewicy PPS (+5).');
+  assert.equal(find(engine, 'polish_event_sanacja_amendment.reject').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się psują (−4), a niezadowolenie piłsudczyków wzrasta (+6), ale niezadowolenie Centrum i Lewicy PPS spada (−2, −3).');
   engine.goToScene('polish_event_sanacja_confidence');
   assert.match(page(engine), /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.doesNotMatch(page(engine), /marcowa|obchodzi/);

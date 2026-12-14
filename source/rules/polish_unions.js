@@ -1278,8 +1278,8 @@
     }
     return result(Q, L('PPS backs the restoration of order and calls for the end of the strike, without new concessions. The union is let down ' +
       '(dissent +10, trust −8). The call does not end the protest by itself and is no order to the police.',
-      'PPS popiera przywrócenie porządku i wzywa do zakończenia strajku, bez nowych ustępstw. Związek czuje się zawiedziony ' +
-      '(sprzeciw +10, zaufanie −8). Samo wezwanie nie kończy protestu i nie jest poleceniem dla policji.'));
+      'PPS popiera przywrócenie porządku i wzywa do zakończenia strajku, bez nowych ustępstw. Związek czuje się zawiedziony: ' +
+      'jego niezadowolenie wzrasta (+10), a zaufanie spada (−8). Samo wezwanie nie kończy protestu i nie jest poleceniem dla policji.'));
   }
 
   // ---- The steps of a union dispute (14.1; card catalogue 5.10) ------------------------------------------
@@ -1518,7 +1518,7 @@
     const names = offer.clauses.map(c => clauseName(c.kind)).join(', ');
     const won = wonWords(offer.clauses);
     const text = (refusing.length ? L(refusing.map(b => BRANCH_NAMES[b]).join(' and ') + ' did not agree, and the end is imposed on ' + (refusing.length > 1 ? 'them' : 'it') + ' (dissent +10, trust −8). ',
-      'Bez zgody: ' + branchList(refusing) + '; zakończenie zostaje narzucone (sprzeciw +10, zaufanie −8). ') : '') +
+      'Bez zgody: ' + branchList(refusing) + '; zakończenie zostaje narzucone: niezadowolenie wzrasta (+10), a zaufanie spada (−8). ') : '') +
       (gained ? L('The workers the strike covered trust PPS more (support +' + WON_SUPPORT + ').', 'Robotnicy objęci strajkiem bardziej ufają PPS (poparcie +' + WON_SUPPORT + ').') : '') +
       (councils ? ' ' + L('The crews elect works councils; the employers press harder (+' + COUNCILS_BUSINESS + ').',
         'Załogi wybierają rady zakładowe; niezadowolenie przemysłowców wzrasta (+' + COUNCILS_BUSINESS + ').') : '');
@@ -1824,7 +1824,7 @@
       endRecord(S, rec, 'ordered_end', t, Q);
       unionDiscontent(Q, UNION_MOOD.ordered_end, 'ordered_end');
       return L('The government orders the end of the strike without concessions. The unions feel betrayed (dissent +10, trust −8), and the Left of PPS protests (+' +
-        GOV_STRIKE.lewica + ').', 'Rząd nakazuje zakończenie strajku bez ustępstw. Związki czują się zdradzone (sprzeciw +10, zaufanie −8), a Lewica PPS protestuje (+' +
+        GOV_STRIKE.lewica + ').', 'Rząd nakazuje zakończenie strajku bez ustępstw. Związki czują się zdradzone: ich niezadowolenie wzrasta (+10), a zaufanie spada (−8). Niezadowolenie Lewicy PPS wzrasta (+' +
         GOV_STRIKE.lewica + ').');
     }
     rec.gov_waited_at = t;
@@ -2303,7 +2303,7 @@
       if (refusing.length) text += ' ' + L(refusing.map(b => BRANCH_NAMES[b]).join(' and ') + (many ? ' do not want to end on these terms; if you accept, the end is imposed on them' :
         ' does not want to end on these terms; if you accept, the end is imposed on it') + ' (dissent +10, trust −8).',
         (many ? 'Związki (' + branchList(refusing) + ') nie chcą kończyć strajku na tych warunkach; jeśli przyjmiesz, zakończenie zostanie im narzucone' :
-          'Związek (' + branchList(refusing) + ') nie chce kończyć strajku na tych warunkach; jeśli przyjmiesz, zakończenie zostanie mu narzucone') + ' (sprzeciw +10, zaufanie −8).');
+          'Związek (' + branchList(refusing) + ') nie chce kończyć strajku na tych warunkach; jeśli przyjmiesz, zakończenie zostanie mu narzucone') + ': niezadowolenie wzrośnie (+10), a zaufanie spadnie (−8).');
     } else {
       text += L('The government makes no offer, and the police act against the strikers. ', 'Rząd nie składa oferty, a policja działa przeciw strajkującym. ') + responseText(S, rec);
     }
@@ -2341,7 +2341,7 @@
     endRecord(S, rec, 'withdrawn', t, Q);
     party.writeMirrors(Q);
     return result(Q, L('PPS ends the strike without a settlement. The unions feel let down (dissent +10, trust −8).',
-      'PPS kończy strajk bez ugody. Związki czują się zawiedzione (sprzeciw +10, zaufanie −8).'));
+      'PPS kończy strajk bez ugody. Związki czują się zawiedzione: ich niezadowolenie wzrasta (+10), a zaufanie spada (−8).'));
   }
 
   // ---- The railways in a coup (16.5; test „Kolej”) --------------------------------------------------------

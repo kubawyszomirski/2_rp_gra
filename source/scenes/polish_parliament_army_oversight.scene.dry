@@ -49,6 +49,6 @@ new-page: true
 
 = Parliamentary control of the army
 
-[+ pl_gc_result +]
+[? if pl_gc_result : [+ pl_gc_result +] ?]
 
 - @root: Continue.

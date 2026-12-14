@@ -15,6 +15,6 @@
     "title: [+ pl_media_format_title +]": "title: [+ pl_media_format_title +]",
     "subtitle: [+ pl_media_format_line +]": "subtitle: [+ pl_media_format_line +]",
     "unavailable-subtitle: [+ pl_media_format_why +]": "unavailable-subtitle: [+ pl_media_format_why +]",
-    "subtitle: Cost: 0 resources. The factions argue in the columns of the press, and the dissent of each falls (−3).": "subtitle: Koszt: 0 jednostek środków. Frakcje spierają się na łamach prasy, a sprzeciw każdej z nich spada (−3)."
+    "subtitle: Cost: 0 resources. The factions argue in the columns of the press, and the dissent of each falls (−3).": "subtitle: Koszt: 0 jednostek środków. Frakcje spierają się na łamach prasy, a niezadowolenie każdej z nich spada (−3)."
   }
 }
