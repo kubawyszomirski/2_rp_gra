@@ -1,0 +1,518 @@
+# Konspekt rozdziałów III i IV (1931–1939)
+
+**Stan — 17 grudnia 2026, po referencji 1.95.** To zatwierdzony konspekt do dalszego planowania. W grze nic z niego jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+
+Konspekt powstał z notatek autora do rozdziału III, z analizy i sprawdzenia faktów z 16–17 grudnia 2026 oraz z decyzji K1–K9, D1–D6 i E1–E2 (rozdział 10). Kontynuuje [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md). Liczby są punktem wyjścia do pomiarów.
+
+Oznaczenia:
+- **[F]** wydarzenie udokumentowane, ze źródłem w rozdziale 13; wybory gracza i ich skutki są zawsze rozwiązaniem gry;
+- **[U]** uproszczenie gry;
+- **[A]** przebieg alternatywny, wymyślony dla gry;
+- **[TBD]** pytanie badawcze — TBD — historical research required (rozdział 14).
+
+## 1. O czym są te rozdziały
+
+- **Rozdział III (styczeń 1931 – maj 1935): kryzys.** Główne pytanie: czym PPS odpowie na kryzys i z kim. Ludzie tracą pracę, partia traci członków, a skrajna prawica i komuniści rosną.
+- **Rozdział IV (czerwiec 1935 – sierpień 1939): kto przejmie Polskę.** Piłsudski nie żyje, następcy się kłócą, wybuchają wielkie strajki. PPS może wrócić do władzy przez front, zaproszenie, zryw albo rewolucję.
+- **Epilog: wrzesień 1939.** Tekst zależny od tego, jaką Polskę i jaką partię zostawiliśmy.
+
+Rytm gry się nie zmienia: miesiąc, trzy karty na ręce, jedna akcja, te same trzy talie.
+
+## 2. Kto rządzi na początku
+
+O starcie rozdziału III decydują wybory z 1930 roku i to, co zostało po rozdziale II.
+
+| Sytuacja | Co to znaczy dla nas | Następne wybory |
+|---|---|---|
+| **Silny obóz Piłsudskiego** (ma większość; start z menu) | rządzi bez nas, grożą procesy i nowa konstytucja | Sejm 1935, prezydent 1933 |
+| **Słaby obóz Piłsudskiego** (nie ma większości albo rządzi z nami) | potrzebuje naszych głosów, ale narodowcy szykują się do zamachu | jak wyżej albo wcześniej |
+| **Rządzi prawica** | coraz ostrzejszy kurs, radykałowie wchodzą do rządu | Sejm 1933, prezydent w grudniu 1936 |
+| **Rządzimy my** z demokratyczną lewicą i ludowcami | wykonujemy swój plan na kryzys i odpowiadamy za wynik | Sejm 1933, prezydent w grudniu 1936 |
+
+Jeśli rozdział II skończył się wyborami w 1930 roku także bez rządów obozu, następne wybory do Sejmu wypadają w 1935.
+
+Władza może przejść z rąk do rąk przez wybory, upadek rządu, zamach, zryw, rewolucję albo zaproszenie do rządu. Po wygranej rewolucji pojawia się piąta sytuacja: **Polska radziecka** (rozdział 8).
+
+## 3. Zasady wspólne
+
+### 3.1. Jedno wydarzenie, a winny jest ten, kto rządzi
+
+| Wydarzenie | Obóz Piłsudskiego | Prawica | My |
+|---|---|---|---|
+| Polityka w kryzysie | obrona złotego i cięcia, pomoc dopiero od 1933 | to samo, a winę zrzuca na Żydów | nasz plan (rozdział 4) |
+| Zakaz Obozu Wielkiej Polski | rozwiązuje go rząd, my zabieramy głos | to jej zaplecze, zakazu nie ma | decydujemy sami |
+| Sądy doraźne i obóz bez wyroku | dla komunistów, Ukraińców i narodowców | dla komunistów i Ukraińców | możemy je odrzucić albo wprowadzić |
+| Zmiana konstytucji | władza dla prezydenta | poprawka narodowa przeciw mniejszościom | nasza poprawka |
+| Wielki strajk chłopski | strzela policja obozu | strzela policja prawicy | to my decydujemy o policji |
+
+Każde nasze obejście Sejmu i każdy areszt bez sądu to precedens. Gdy stracimy władzę, następny rząd użyje go przeciw nam.
+
+### 3.2. Starcia zbrojne na trzech stronach zamachu majowego
+
+Gracz zna już te strony: co się dzieje, po czyjej stronie stajemy, jakie organizacje wysyłamy. Nowe są tylko strony konfliktu.
+
+| Starcie | Kiedy | Najczęstszy wynik |
+|---|---|---|
+| **Zamach narodowców** [A, TBD] | 1932–1938, gdy obóz Piłsudskiego jest słaby albo rządzi lewica | zależy od wojska i od tego, czy wcześniej zakazaliśmy ich organizacji |
+| **Zryw lewicy i chłopów** [A] | po wielkim strajku, przeciw obozowi albo prawicy | około 70% rozpędzony, 15% kompromis, 15% dymisja rządu |
+| **Rewolucja z komunistami** [A] | od 1934, przy bardzo dobrych stosunkach z KPP, silnej Milicji i związkach | bez pomocy Moskwy zwykle klęska |
+| **Zamach Rydza-Śmigłego** [A] | 1937–1939, tylko jeśli nie ma cywilnej kontroli nad wojskiem | rozstrzyga kolej i strajk, jak w maju 1926 |
+
+W jednym rozdziale mogą przyjść najwyżej dwa starcia, żeby nie straciły wagi. Po każdym przegranym starciu władza rozbija Milicję: jej siła spada i trzeba ją odbudować.
+
+### 3.3. Kryzys zabiera głosy rządzącym i oddaje je skrajnościom
+
+- Partie rządu tracą wyborców tak jak dziś, ale w kryzysie odchodzą oni głównie do narodowców i komunistów.
+- Gdy rządzimy, a koalicjant blokuje nasz plan, odpływ przyspiesza. Wtedy wybieramy: ustąpić, zagrozić wyjściem albo wyjść.
+- KPP szybciej zabiera nam robotników, gdy popieramy cięcia, nie prowadzimy strajków i oddajemy jej bezrobotnych. Wolniej, gdy związki są silne.
+- Po Centrolewie KPP nazywa nas „socjalfaszystami”, więc stosunki z nią zaczynają nisko. Same poprawiają się dopiero w 1935 roku, gdy Moskwa każe komunistom szukać sojuszników.
+- Chadecja słabnie w każdym wariancie, a Stronnictwo Narodowe z roku na rok się radykalizuje, także wtedy, gdy samo rządzi.
+
+### 3.4. Frekwencja
+
+- Pokazuje ją zakładka „Państwo” i każdy wynik wyborów. Wyjściowo wynosi około 70%.
+- Podnoszą ją kampanie, silne organizacje i wybory, w których naprawdę można wygrać. Obniżają ją bojkot, nadużycia, represje i poczucie, że nic się nie zmieni.
+- Poniżej 55% rząd traci autorytet, powyżej 75% zyskuje.
+- Bojkot działa tym mocniej, im silniejsza jest PPS i im więcej partii się przyłączy. Ceną jest rozdział bez posłów w Sejmie.
+
+### 3.5. Frakcje i związkowcy
+
+**Związkowcy [U]** to nowa frakcja. Takiej grupy w PPS formalnie nie było: ci ludzie należeli do kierownictwa partii, a gra łączy ich w jedną frakcję. Powstaje, gdy związki są dobrze rozbudowane: silne w co najmniej dwóch z trzech branż (przemysł, kolej, robotnicy rolni). Gra ma już te trzy branże, a każda miała w rzeczywistości przywódcę z PPS:
+
+| Branża | Przywódcy |
+|---|---|
+| Kolej | Adam Kuryłowicz |
+| Przemysł | Jan Stańczyk (górnicy), Antoni Szczerkowski (włókniarze) |
+| Robotnicy rolni | Jan Kwapiński, zarazem przewodniczący całej centrali związkowej |
+| Centrala związków | Zygmunt Żuławski, sekretarz generalny i główna twarz frakcji |
+
+- **Czego chcą:** pracy i zasiłków od zaraz, pieniędzy na związki, strajków o płace.
+- **Czego nie chcą:** cięć, rewolucji, komunistów we władzach związków.
+- **Co dają:** tańsze organizowanie branż i pewniejsze strajki.
+- **Czym grożą:** gdy są niezadowoleni, strajki słabną, a przy rozłamie zabierają jedną branżę.
+
+Związkowcy mogą działać obok piłsudczyków, więc w partii mogą być cztery frakcje naraz. Nowa frakcja zabiera siłę wszystkim pozostałym, najwięcej Centrum.
+
+| Sprawa | Centrum | Lewica | Związkowcy | Piłsudczycy |
+|---|---|---|---|---|
+| Sojusz z ludowcami | za | za | za, jeśli są pieniądze dla miast | przeciw, gdy sojusz jest wymierzony w obóz |
+| Front z komunistami | zawsze przeciw | za | przeciw | przeciw |
+| Pakt z przemysłowcami | za | przeciw | przeciw | obojętni |
+| Pieniądze z Moskwy | przeciw | za | przeciw | przeciw |
+| Zryw lewicy i chłopów | przeciw | za | za, gdy związki są gotowe | za, ale tylko przeciw prawicy |
+| Rewolucja | przeciw | za | przeciw | przeciw |
+| Wejście do rządu obozu | niechętnie | przeciw | za, gdy dostajemy Pracę | za |
+
+**Spór o związki.** Pod rządami obozu piłsudczycy chcą związków zawodowych blisko rządu, a związkowcy chcą ich niezależnych. Gdy piłsudczycy odchodzą z partii, próbują zabrać część związków do rządowej centrali. Im silniejsi są związkowcy, tym mniej tracimy.
+
+**W kryzysie rośnie Lewica.** Im wyższe bezrobocie, tym więcej zwolenników ostrego kursu. Sojusz z ludowcami też ją wzmacnia.
+
+**Piłsudczycy**, jeśli zostali w partii, po śmierci Marszałka tracą sens istnienia: część przechodzi do Centrum, część odchodzi do obozu.
+
+### 3.6. Nasz kandydat na prezydenta [A]
+
+Kandydata zgłasza frakcja, która jest w partii najsilniejsza. Nie wybieramy go z listy: decydujemy, czy go wystawić, czy poprzeć kogoś innego.
+
+| Najsilniejsza frakcja | Kandydat | Czyje głosy przyciąga | Kogo odstrasza |
+|---|---|---|---|
+| Centrum | Tomasz Arciszewski, przewodniczący władz partii od 1931 | ludowcy, chadecja | komunistów |
+| Lewica | Norbert Barlicki, minister robót publicznych w 1926 | komuniści, mniejszości | chadecję i prawicę |
+| Związkowcy | Zygmunt Żuławski | Narodowa Partia Robotnicza, ludowcy | prawicę |
+| Piłsudczycy | Jędrzej Moraczewski, premier z lat 1918–1919 | obóz Piłsudskiego | ludowców i prawicę |
+
+- Frakcja kandydata rośnie, a pozostałe są trochę niezadowolone, tak jak dziś przy wyborze premiera z PPS.
+- Gdy nasi przywódcy wybrali więzienie albo emigrację po procesie brzeskim, Barlicki może być nieobecny. Lewica wystawia wtedy Zygmunta Zarembę.
+- Przy wyborze premiera Arciszewski zastępuje Daszyńskiego, a Żuławski dochodzi do listy. Moraczewski i Czapiński zostają.
+
+## 4. Nasza odpowiedź na kryzys [U]
+
+Karta partii, wiosna 1931. Wybieramy jeden z czterech planów. **Planu nie można potem zmienić**, można tylko odłożyć wybór: karta wraca po pół roku, a ostatni raz na początku 1933.
+
+| Plan | Co robimy | Najlepszy skutek | Cena | Frakcje |
+|---|---|---|---|---|
+| **Oszczędzać i przeczekać** | bronimy złotego, tniemy wydatki, osłaniamy najbiedniejszych | stabilny pieniądz, łatwa koalicja z „Piastem” i prawicą, droga do paktu z przemysłowcami | bezrobocie rośnie, robotnicy odchodzą do KPP | Centrum za, Lewica i związkowcy przeciw |
+| **Praca dla bezrobotnych** | roboty publiczne na kredyt, a zamknięte fabryki przejmują załogi jako spółdzielnie | najszybszy spadek bezrobocia | ceny rosną, a wyborcy pamiętają 1923 rok; spory z właścicielami | związkowcy za, Centrum się boi |
+| **Układ robotniczo-chłopski** | oddłużenie wsi i ceny minimalne w zamian za zasiłki i roboty w miastach | trwała koalicja, wolniej rosną skrajności | działa wolno i tylko z ludowcami w rządzie | Centrum i Lewica za |
+| **Gospodarka planowa** | państwo przejmuje banki i wielki przemysł | największy skutek, ale po dwóch, trzech latach | ucieczka kapitału, groźba zamachu narodowców | Lewica za, Centrum przeciw |
+
+Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami publicznymi.
+
+**W rządzie** plan dodaje krok do kart ministerstw, które już mamy. Każdy plan ma trzy kroki, a następny otwiera się po wykonaniu poprzedniego.
+
+| Plan | Krok 1 | Krok 2 | Krok 3 |
+|---|---|---|---|
+| Oszczędzać | „Budżet w kryzysie: nasz plan” | „Podatki i pożyczki” | „Zasiłki i ubezpieczenia” |
+| Praca | „Roboty publiczne” | „Demokracja gospodarcza” | „Kapitał na inwestycje” |
+| Układ | „Reforma rolna” | „Zasiłki i ubezpieczenia” | „Modernizacja rolnictwa” |
+| Planowa | „Podatki i pożyczki” | „Polityka przemysłowa” | „Demokracja gospodarcza” |
+
+**W opozycji** plan wzmacnia jedną kampanię: oszczędzanie „W obronie Republiki”, praca „Pracę i zasiłek dla bezrobotnych”, układ „Ziemię dla chłopów”, gospodarka planowa „Pracę i płace”.
+
+**Różnica wobec dawnej karty:** kartę „Program gospodarczy” wycofaliśmy w wersji 1.66 (decyzja 6A z 5 XII 2026). Ta działa inaczej: jest jeden plan zamiast listy priorytetów, przychodzi tylko w kryzysie i naprawdę zmienia opcje w ministerstwach.
+
+## 5. Rozdział III: wydarzenia wspólne
+
+| Kiedy | Karta | Wybór |
+|---|---|---|
+| I 1931 | **Daszyński jedzie do sanatorium** [F] | Wiadomość. Odchodzi z kierownictwa i nie będzie już naszym kandydatem na prezydenta ani premiera. |
+| 1931 | **Ludowcy się jednoczą** [F, A] | Patrz niżej: SL, PPLP albo nic. |
+| wiosna 1931 | **Nasza odpowiedź na kryzys** [U] | Cztery plany. |
+| 1931–1932 | **Śluby cywilne i rozwody** [F] | Poprzeć projekt / poprzeć tylko śluby cywilne / milczeć. Zmienia stosunki z Kościołem, chadecją i Lewicą PPS. |
+| 1931–1933 | **Tracimy członków** [F] | Obniżyć składki / otworzyć kuchnie i pomoc dla bezrobotnych / zaostrzyć kurs / nic nie robimy. |
+| 1931–1933 | **Związki słabną** [F] | Bronić płac strajkiem / przyjąć bezrobotnych bez składek / oszczędzać siły / nic nie robimy. Pod rządami obozu ludzi zabiera nam też rządowa centrala związków. |
+| zima 1932 | **Komitety bezrobotnych** [U] | Zakładamy własne / wspólnie z KPP / zostawiamy komunistom. |
+| IX 1931 | **Sądy doraźne** [F] | Po zamachach ukraińskich nacjonalistów rząd wprowadza szybkie sądy z karą śmierci. Potępić / żądać rozmów z Ukraińcami / milczeć. W rządzie: wprowadzić albo odmówić. |
+| 1932 | **Bojówki na uniwersytetach** [F] | Milicja chroni studentów żydowskich / interpelacja w Sejmie / wspólny wiec z organizacjami żydowskimi / milczeć. |
+| 1932–1933 | **Przemysłowcy proponują pakt** [A] | Tak / nie. Tylko dla umiarkowanej PPS. |
+| od 1932 | **Pieniądze z Moskwy** [A] | Kilka ofert, patrz niżej. |
+| III 1933 | **Zakaz Obozu Wielkiej Polski** [F] | Poprzeć / poprzeć, ale żądać tego samego prawa dla wszystkich / potępić zakazywanie organizacji. W rządzie: zakazać ustawą, dekretem albo wcale. W 1934 to samo pytanie wraca z Obozem Narodowo-Radykalnym. |
+| 1933 | **Ubezpieczenia w jednym urzędzie** [F] | Minister łączy kasy, dodaje emerytury robotnicze, obniża zasiłek chorobowy. Poprzeć / walczyć o robotników rolnych / odrzucić. Gdy Praca jest nasza, sami układamy ustawę. |
+| co rok w IV | **1 Maja** | Jak dotąd; w kryzysie większe ryzyko starć. |
+| VI 1934 | **Zamach na ministra** [F, A] | Patrz niżej. |
+| V 1935 | **Śmierć Piłsudskiego** [F] | Koniec rozdziału. Inna karta, gdy umiera jako przywódca, w odosobnieniu albo w opozycji. |
+
+### Ludowcy: SL albo PPLP
+
+- **Stronnictwo Ludowe [F]** powstaje, gdy „Piast” i „Wyzwolenie” są razem w opozycji: w 1931, jeśli był szeroki Centrolew, a w innym razie od 1933. Gdy choć jedna z partii rządzi, zjednoczenia nie ma.
+- **Polska Partia Ludu Pracującego [A]** to droga dla słabej PPS w opozycji, która szła do wyborów razem z „Wyzwoleniem” i ma z nim znakomite stosunki. Zyskujemy wieś, ale tracimy część robotników na rzecz KPP. SL powstaje wtedy bez „Wyzwolenia” i jest słabsze.
+
+### Pakt z przemysłowcami
+
+- Jedna karta: tak albo nie. Przychodzi do umiarkowanej PPS, która nie prowadzi dużych strajków.
+- **Tak:** stałe pieniądze co pół roku i łatwiejsze koalicje z prawicą i „Piastem”. PPS staje się opozycją, którą władza toleruje, a KPP szybciej zabiera nam robotników.
+- Pakt zrywa się sam, gdy poprzemy duży strajk albo przejęcie fabryk.
+
+### Pieniądze z Moskwy i skandal
+
+Oferty przychodzą, gdy mamy dobre stosunki z KPP. Każda następna jest większa i ma większe żądanie: najpierw wspólne wiece, potem milczenie o tym, co dzieje się w Związku Radzieckim, na końcu wspólna lista. Moskwa często gra na rozbicie PPS, więc część ofert to podstęp: po przyjęciu pieniędzy KPP sama ogłasza, skąd je mamy.
+
+**Czy wybuchnie skandal, zależy od tego, jak wcześniej zbudowaliśmy partię.** Opcja mówi wprost, czy ryzyko jest małe, średnie czy duże, i dlaczego.
+
+| Zmniejsza ryzyko | Zwiększa ryzyko |
+|---|---|
+| mamy spółdzielnię: pieniądze przechodzą przez jej kasę | Milicja rozbudowana w ostatnim półroczu: wszyscy pytają, za co |
+| wysokie składki: tłumaczą, skąd partia ma pieniądze | jawne wspólne wiece z KPP |
+| Policja jest w ręku naszego ministra | każda kolejna przyjęta oferta |
+| | rządzi prawica albo silny obóz |
+
+Gdy skandal wybuchnie:
+- **Zaprzeczamy.** Udaje się, jeśli mamy spółdzielnię albo wysokie składki. Jeśli nie, strata jest podwójna.
+- **Przyznajemy się i zrywamy z Moskwą.** Jednorazowa strata głosów, Centrum się uspokaja, KPP się odwraca.
+
+### Zamach na ministra
+
+- **Ukraińscy nacjonaliści** zabijają ministra spraw wewnętrznych w 1934 roku, gdy polityka wobec Ukraińców była zła: były pacyfikacje, nie ma szkół ani autonomii.
+- **Skrajna prawica** strzela do naszego ministra, gdy rządzimy i daliśmy mniejszościom bardzo dużo. Gdy wcześniej zakazaliśmy jej organizacji, ryzyko jest mniejsze.
+- Przy polityce pośrodku zamachu nie ma.
+- Potem rząd chce obozu, w którym zamyka się ludzi bez wyroku. Potępiamy / godzimy się na obóz dla zamachowców / milczymy. Gdy rządzimy, wybieramy między sądami a obozem.
+
+## 6. Rozdział III: co zależy od tego, kto rządzi
+
+### Silny obóz Piłsudskiego
+
+- **Proces brzeski (1931–1933) [F].** Po wyroku nasi przywódcy idą do więzienia albo wyjeżdżają. Więzienie daje szacunek robotników, ale partia traci ludzi na rok. Emigracja chroni ludzi, ale rząd mówi o ucieczce.
+- **Reforma szkół (1932) [F].** Poprzeć wspólną szkołę / żądać szkoły świeckiej / odrzucić.
+- **Nowa konstytucja (26 I 1934) [F, A].** Wyjść z sali albo zostać i głosować przeciw. Obóz potrzebuje dwóch trzecich głosów, a ma 249 z 444 posłów, więc do odrzucenia wystarczy 125 głosów przeciw. Sami ich nie mamy: muszą zostać też ludowcy i narodowcy. W Sejmie z 1930 roku Centrolew i Lista Narodowa mieli razem 142 posłów. Jeśli konstytucja przepadnie, obóz próbuje jeszcze raz albo łamie Sejm siłą.
+- **Wybory prezydenta (V 1933) [F].** Obóz ma większość i wybierze Mościckiego. Bojkot / nasz kandydat (rozdział 3.6) / wspólny kandydat z ludowcami.
+- **Premierzy się zmieniają [F]**, ale decyduje Piłsudski. Nowy premier to najwyżej zdanie na stronie miesiąca.
+- **Kult Marszałka.** Krótka wiadomość i jedna decyzja: obchody imienin z nami czy bez nas.
+
+### Słaby obóz Piłsudskiego
+
+- Obóz szuka większości i przychodzi do nas: miejsce w rządzie, poparcie z zewnątrz albo odmowa.
+- Za poparcie możemy żądać zakazu Obozu Wielkiej Polski, robót publicznych albo amnestii.
+- **Narodowcy szykują zamach.** Najpierw karta z ostrzeżeniem, po kilku miesiącach same wydarzenia. Zakaz organizacji, cywilna kontrola wojska i silna Milicja zmniejszają ich szanse.
+
+### Rządzi prawica
+
+- **Dmowski w cieniu [A].** Nie ma urzędu, ale rząd słucha jego rad. Kandydatem prawicy na prezydenta jest Adolf Bniński, a przy bardzo silnej prawicy sam Dmowski.
+- **Młodzi chcą więcej [A].** Radykałowie żądają bojkotu żydowskich sklepów i limitów na uczelniach. Rząd wpuszcza ich do ministerstw albo odcina, a wtedy powstaje partia na prawo od Stronnictwa Narodowego.
+- **Poprawka narodowa [A].** Zmiana konstytucji przeciw mniejszościom. Liczymy głosy z ludowcami, chadecją i klubami mniejszości.
+- **Aresztowania komunistów i Ukraińców.** Bronić wszystkich / bronić prawa, ale nie KPP / milczeć.
+- **Wybory 1933 na dnie kryzysu.** Największa szansa lewicy. Prawica może zmienić ordynację albo dopisać głosy; silne związki i obserwatorzy w komisjach to utrudniają.
+
+### Rządzimy my
+
+- **Wykonujemy plan** na kartach ministerstw (rozdział 4).
+- **„Piast” mówi nie.** Koalicjant blokuje krok planu: ustąpić i dać mu coś dla wsi / zagrozić wyjściem / wyjść i iść do wyborów.
+- **Prawica na ulicach** działa jak dziś, ale w kryzysie jest silniejsza. Możemy zakazać jej organizacji, a to przybliża albo oddala zamach.
+- **Nasza poprawka konstytucji [A].** Jedna do wyboru: prawo do pracy i opieki / autonomia dla mniejszości / cywilna kontrola nad wojskiem. Ostatnia zamyka drogę do zamachu Rydza.
+- **Wybory 1933.** Oceniają plan. Jeśli nie zadziałał, zyskują narodowcy i komuniści.
+
+## 7. Rozdział IV: lata 1935–1939
+
+### Wydarzenia wspólne
+
+| Kiedy | Karta | Wybór |
+|---|---|---|
+| lato 1935 | **Komuniści proponują front** [F] | Front ludowy / tylko umowa, że się nie zwalczamy / odmowa. Zbliżenie do KPP zamyka sojusz z SL. |
+| IX 1935 | **Wybory bez prawdziwego wyboru** [F] | Bojkot / start. Tylko pod rządami obozu albo prawicy. |
+| III–IV 1936 | **Strajki wiosny 1936** [F] | Prowadzić i rozszerzać / trzymać się płac / hamować. Policja strzela, gdy rząd nie jest nasz. Możliwy zapalnik zrywu lub rewolucji. |
+| VIII 1936 | **Proces w Moskwie** [F] | Potępić / milczeć / bronić. |
+| X 1936 | **Pogrzeb Daszyńskiego** [F] | Manifestacja / cichy pogrzeb. |
+| XII 1936 | **Wybory prezydenta** [A] | Kandydat najsilniejszej frakcji albo poparcie innego (rozdział 3.6). Tylko bez rządów obozu. |
+| 1936–1937 | **Pogromy i getto ławkowe** [F] | Strajk protestacyjny / Milicja na straży / protest w prasie / milczeć. |
+| 1937 | **Komuniści znikają w Moskwie** [F] | Przyjąć uciekinierów / ogłosić prawdę w „Robotniku” / milczeć. |
+| VIII 1937 | **Wielki strajk chłopski** [F] | Strajk solidarnościowy / pomoc i protest / zostajemy z boku. Tańszy i silniejszy przy dobrych stosunkach z ludowcami. Drugi możliwy zapalnik zrywu. |
+| 1937–1938 | **Wielkie budowy państwa** [F] | Poprzeć i żądać praw dla robotników / poprzeć bez warunków / krytykować. |
+| VIII 1938 | **KPP rozwiązana** [F] | Przyjąć jej ludzi / przyjąć tylko wybranych / zamknąć drzwi. |
+| XI 1938 | **Wybory 1938** [F] | Bojkot / start. Frekwencja rozstrzyga, kto rozmawia z nami przed wojną. |
+| III 1939 | **Rząd Obrony Narodowej** [F] | Wejść / żądać wolności i amnestii / poprzeć wojsko, ale nie rząd. |
+
+### Gdy rządzi obóz: walka o spadek po Marszałku
+
+- **Trzej następcy [F].** Sławek szybko przegrywa, zostają prezydent Mościcki i Rydz-Śmigły. Nasza reakcja przesuwa równowagę.
+- **Prezydent prosi o wsparcie [A].** Gdy Mościcki jest słaby, a nasze stosunki z obozem nie są fatalne, dostajemy propozycję: Praca i jeszcze jedno ministerstwo za poparcie przeciw wojskowym.
+- **Obóz Zjednoczenia Narodowego (1937) [F].** Gdy jesteśmy w rządzie: ostry protest, wyjście albo pozostanie za cenę ustępstw. Gdy nie jesteśmy: wspólny protest z ludowcami i Klubami Demokratycznymi.
+- **Zamach Rydza [A].** Odwrócony maj 1926: wojsko przeciw prezydentowi, a my rozstrzygamy strajkiem i koleją.
+
+### Spadkobiercy Marszałka [A]
+
+Gdy Piłsudski umiera w opozycji, a my byliśmy z nim blisko, jego zwolennicy zostają bez przywódcy. Możemy przyjąć ich hasła i ludzi (zyskujemy głosy, Lewica protestuje) albo pożegnać Marszałka i iść swoją drogą.
+
+### Kto idzie z kim: cztery sojusze
+
+| Sojusz | Z kim | Co daje | Warunek |
+|---|---|---|---|
+| **Front ludowy** | KPP i Lewica | masowe strajki, droga do rewolucji | bardzo dobre stosunki z KPP, zgoda Lewicy |
+| **Sojusz z ludowcami** | SL | najsilniejszy zryw, szansa na wygrane wybory | brak bliskich związków z KPP |
+| **Blok demokratyczny** | SL, Kluby Demokratyczne i ludzie Frontu Morges (Stronnictwo Pracy) | szerokie poparcie, zaproszenie do rządu przed wojną | umiarkowana PPS |
+| **Lewica obozu** | Kluby Demokratyczne i ludzie prezydenta | ministerstwa, ochrona przed wojskowymi | dobre stosunki z obozem |
+
+Do samego Stronnictwa Pracy PPS nie wstępuje, ale może zawrzeć z nim blok. Pod silną prawicą sojusze zawiera się łatwiej, bo wszyscy się jej boją.
+
+### Zryw lewicy i chłopów [A]
+
+Przychodzi po strajkach 1936 albo po strajku chłopskim 1937, jeśli wybraliśmy najmocniejszą opcję i mamy ludowców po swojej stronie.
+
+- **Szanse na start:** 70% władza rozpędza zryw, 15% kompromis, 15% dymisja rządu. Silne związki, Milicja i wieś przesuwają je na naszą korzyść.
+- **Rozpędzony:** aresztowania, słabsza Milicja i związki, ale większy szacunek wśród robotników i chłopów.
+- **Kompromis:** amnestia i uczciwe wybory w ciągu pół roku.
+- **Dymisja rządu:** rząd lewicy i ludowców.
+- **Komuniści** pomagają, gdy nasze związki są silniejsze, a stosunki dobre. Gdy to oni są silniejsi wśród robotników, przejmują zryw: ludowcy odchodzą, Centrum się buntuje, a wygrana prowadzi do rewolucji.
+
+### Gdy rządzi prawica
+
+- Radykałowie przejmują stronnictwo, a Dmowski od 1937 ciężko choruje i przestaje ich hamować. Jeśli jest prezydentem, umiera na początku 1939 i o jego miejsce walczą młodzi.
+- **Wybory prezydenta w grudniu 1936:** Bniński albo Dmowski. Prawica może je sfałszować: wtedy protest, strajk albo zryw.
+- Getto ławkowe i bojkot stają się polityką rządu.
+
+### Gdy rządzimy my
+
+- Kończymy plan na kryzys i zaczynamy wielkie budowy: przemysł zbrojeniowy albo mieszkania, szkoły i wieś. Pierwsze wzmacnia kraj przed wojną, drugie nasze poparcie.
+- Strajk chłopski 1937 jest skierowany przeciw nam, jeśli nie oddłużyliśmy wsi.
+- Zamach narodowców albo Rydza jest możliwy, jeśli wcześniej nie wzięliśmy wojska pod kontrolę.
+
+## 8. Polska radziecka [A]
+
+### Jak do niej dochodzi
+
+- Trzeba bardzo dobrych stosunków z KPP, silnej Milicji i silnych związków. Pomoc Moskwy mocno zwiększa szanse, a bez niej rewolucja zwykle przegrywa. Zapalnikiem jest strajk, najwcześniej w 1934 roku.
+- Gdy rewolucja wygra już w 1934, cały rozdział IV toczy się w Polsce radzieckiej.
+- Im cięższy kryzys i gorsza polityka rządu, tym większe szanse.
+- Wyniki: rewolucja wygrywa, rząd wygrywa (PPS zakazana albo rozbita) albo pokój między stronami (amnestia i nowe wybory).
+
+### Jak się gra
+
+- **Talia Parlament jest wyłączona**, bo Sejmu nie ma. Karty Moskwy przychodzą w taliach **Rząd** i **Partia**.
+- Ministerstwa działają dalej na tych samych kartach.
+- Frekwencja w wyborach z jedną listą zastępuje wynik wyborów: pokazuje, ilu ludzi jeszcze w nas wierzy.
+
+| Talia | Karta | Czego żąda Moskwa |
+|---|---|---|
+| Rząd | **Republika Rad** | nowe godło bez korony i nowa konstytucja |
+| Rząd | **Ukraina i Białoruś** | oddania ziem na wschodzie |
+| Rząd | **Ziemia do kołchozów** | odebrania ziemi chłopom |
+| Rząd | **Wrogowie ludu** | aresztowania dawnych partii |
+| Partia | **Jedna partia** | połączenia PPS z KPP |
+| Partia | **Centrum pod sąd** | usunięcia Centrum PPS |
+| Partia | **Doradcy z Moskwy** | oddania im Milicji |
+
+Na każdą kartę odpowiadamy: **ustąpić**, **grać na zwłokę** (raz na sprawę) albo **odmówić**.
+
+- Ustępstwa odbierają nam robotników, wieś i członków partii.
+- Odmowy budzą podejrzliwość Moskwy. Silne związki, Milicja i działająca gospodarka pozwalają odmówić dwa, trzy razy. Słaba partia odmawia tylko raz.
+- **Strajk chłopski 1937** wybucha przeciw naszym kołchozom i to my decydujemy, czy strzelać.
+
+### Wielka czystka (1937–1938)
+
+| Nasza siła i odmowy | Co się dzieje |
+|---|---|
+| słaba partia i wiele odmów | przywódcy PPS znikają w Moskwie, **koniec gry** |
+| słaba, ale posłuszna | partia przetrwa z nazwy, gramy dalej mocno osłabieni |
+| silna, kilka odmów | tracimy część przywódców, reszta gra dalej |
+| bardzo silna, wieś i robotnicy z nami | **własna droga**: Moskwa się cofa, rzadki wynik |
+
+## 9. Epilog 1939
+
+Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczony, czy armia i przemysł są gotowe i co zostało z PPS. Ostatnie zdanie to 1 września 1939. Politykę zagraniczną dołożymy później, więc w obu rozdziałach zostają na nią miejsca: rok 1933 (Hitler u władzy), 1934, 1938 i wiosna 1939.
+
+## 10. Decyzje (16–17 grudnia 2026)
+
+| Nr | Decyzja |
+|---|---|
+| K1 | Dwa rozdziały: III do maja 1935, IV do sierpnia 1939 |
+| K2, D1 | Jedno wydarzenie ma różnych sprawców, zależnie od tego, kto rządzi; starcia zbrojne działają na trzech stronach zamachu majowego |
+| K3 | Zamach narodowców, zamach Rydza, zryw lewicy i chłopów oraz rewolucja korzystają z jednego silnika zamachu |
+| K4 | Polska radziecka jest grywalna, jeśli partia nie zostanie wyniszczona w czystce |
+| K5 | Plany na kryzys zależą od obranej drogi, jak w niemieckim oryginale; cztery plany, a przejmowanie fabryk przez załogi połączone z robotami publicznymi |
+| K6, D6 | Kandydat prawicy na prezydenta ma nazwisko: Bniński, a przy bardzo silnej prawicy Dmowski |
+| K7 | PPLP jako droga słabej PPS w opozycji |
+| K8 | Frekwencja ze wskaźnikiem w zakładce „Państwo” |
+| K9 | Epilog zależny od stanu państwa i partii |
+| D2 | Planu nie można zmienić, można tylko odłożyć wybór |
+| D3, E1 | Związkowcy są frakcją, gdy związki są dobrze rozbudowane, także obok piłsudczyków |
+| D4 | W Polsce radzieckiej talia Parlament jest wyłączona, a karty Moskwy przychodzą w taliach Rząd i Partia |
+| D5 | Szanse zrywu na start: 70% rozpędzony, 15% kompromis, 15% dymisja rządu |
+| E2 | Kandydata PPS na prezydenta zgłasza najsilniejsza frakcja |
+
+Ustalenia dodatkowe:
+- pakt z przemysłowcami: tak albo nie;
+- pieniądze z Moskwy przychodzą kilka razy, a skandal zależy od tego, jak wcześniej zbudowaliśmy partię;
+- osobne karty „Tracimy członków” i „Związki słabną”;
+- zamach na ministra zależy od polityki wobec Ukraińców i mniejszości;
+- procesy moskiewskie, zniknięcie przywódców KPP i jej rozwiązanie to wydarzenia w każdej ścieżce;
+- gdy rządzimy i plan nie działa, rosną prawica i komuniści;
+- na kartach liczy się, które frakcje są za, a które przeciw, nie nazwiska.
+
+## 11. Odłożone i odrzucone
+
+- **Odłożone:** polityka zagraniczna. W obu rozdziałach zostają na nią miejsca (rozdział 9).
+- **Odrzucone:** wyprawa myślenicka, wybory samorządowe, wspólna gazeta jako pieniądze z Moskwy, trzy odpowiedzi na karcie paktu z przemysłowcami, wejście PPS do Stronnictwa Pracy.
+
+## 12. Kolejność wdrożenia
+
+Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów obozu Piłsudskiego, bo od nich startuje menu.
+
+1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja.
+2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy.
+3. Rządy obozu Piłsudskiego.
+4. Nasze rządy.
+5. Rządy prawicy i zamach narodowców.
+6. Moskwa, skandal i rewolucja.
+7. Szkielet rozdziału IV i wydarzenia wspólne.
+8. Walka o spadek po Marszałku i sojusze.
+9. Zryw lewicy i chłopów.
+10. Polska radziecka i czystka.
+11. Epilog i pomiary całości.
+
+## 13. Fakty historyczne sprawdzone 16–17 grudnia 2026
+
+To robocza lista ze źródłami. Przed użyciem faktu w karcie wpisujemy go do [HISTORICAL_SOURCES.md](../HISTORICAL_SOURCES.md).
+
+Oznaczenia źródeł:
+- [S] praca naukowa;
+- [P] źródło z epoki albo Dziennik Ustaw;
+- [E] instytucja;
+- [J] publicystyka;
+- [W] Wikipedia, tylko jako wskazówka.
+
+### Wybory i konstytucja
+
+- **Wybory 16 XI 1930:** BBWR 249 z 444 mandatów (46,7%), Centrolew 79 (w tym PPS 23), Lista Narodowa 63, frekwencja 74,8%.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Wybory_parlamentarne_w_Polsce_w_1930_roku
+- **Wybór prezydenta 8 V 1933:** Mościcki jedynym kandydatem, 332 głosy; SN, chadecja, NPR i SL nie wzięły udziału. Zachowanie PPS: [TBD].
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Wybory_prezydenckie_w_Polsce_w_1933_roku
+- **Konstytucja:**
+  - 26 I 1934 opozycja opuściła salę, a obóz uznał tezy konstytucyjne za projekt i przyjął je od razu;
+  - 23 III 1935 Sejm przyjął ją 260 głosami do 139; weszła w życie 24 IV 1935.
+  - Źródła: [E] https://ipn.gov.pl/pl/historia-z-ipn/215418,Konstytucja-kwietniowa-czyli-ustroj-prezydencki.pdf ; [W] https://pl.wikipedia.org/wiki/Konstytucja_kwietniowa
+- **Wybory 8 IX 1935:** frekwencja około 46%, bojkot PPS, SL, SN i chadecji.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Wybory_parlamentarne_w_Polsce_w_1935_roku
+- **Wybory 6 XI 1938:** frekwencja 67,1%, OZN około 164 z 208 mandatów.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Wybory_parlamentarne_w_Polsce_w_1938_roku
+
+### Kryzys i polityka społeczna
+
+- **Skala kryzysu:** produkcja przemysłowa spadła do 1932 o około 46%, bezrobocie poza rolnictwem wzrosło z około 70 tys. (1929) do 780 tys. (1933, szacunek).
+  - Źródła: [J] https://www.forbes.pl/gospodarka/odzyskanie-niepodleglosci-to-tez-wielki-kryzys-w-polsce-polska-gospodarka-w-latach-30/rlv0fs5 ; [W] https://pl.wikipedia.org/wiki/Wielki_kryzys_w_Polsce
+- **Interwencja państwa:** Fundusz Pracy 16 III 1933 (Dz.U. nr 22 poz. 163), dekrety o oddłużeniu rolnictwa 24 X 1934 (Dz.U. nr 94 poz. 839 i 841).
+  - Źródła: [P] https://eli.gov.pl/eli/DU/1933/163/ogl ; https://eli.gov.pl/eli/DU/1934/841/ogl
+- **Ustawa scaleniowa 28 III 1933** (Dz.U. nr 51 poz. 396): zasiłek chorobowy z 60% do 50%, robotnicy rolni poza ubezpieczeniem, nowe emerytury robotnicze; „Robotnik” był przeciw. ZUS: dekret z 24 X 1934.
+  - Źródło: [E] https://www.zus.pl/o-zus/o-nas/historia-zus/tworzenie-polskiego-systemu-ubezpieczen-spolecznych
+- **Reforma szkół 11 III 1932:** lewica zarzucała jej, że zamyka dalszą naukę dzieciom ze wsi.
+  - Źródło: https://dzieje.pl/aktualnosci/prof-z-osinski-reforma-edukacji-z-1932-r-miala-dostosowac-szkolnictwo-do-potrzeb
+- **Wielkie budowy:** plan czteroletni od 1 VII 1936, COP ogłoszony 5 II 1937.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Centralny_Okręg_Przemysłowy
+- **Prawo małżeńskie:** projekt Komisji Kodyfikacyjnej z 28 V 1929, zasady ogłoszone w X 1931, protesty Kościoła; do Sejmu nie trafił. Stanowisko PPS: [TBD].
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Projekt_Lutostańskiego
+- **Wzory planów na kryzys:**
+  - Dania, 30 I 1933: umowa socjaldemokratów z partią chłopską, dewaluacja i pomoc wsi; https://lex.dk/Kanslergadeforliget
+  - Szwecja, V 1933: umowa socjaldemokratów z Partią Chłopską; [S] https://www.dare.uva.nl/id/5fdc4b43-92cf-483f-9517-24f10a54d1e7
+  - plan Zaremby: duże i średnie zakłady dla państwa, banki pod kontrolą; [S] K. Piskała, https://ceeol.com/search/article-detail?id=216774
+  - Breit i Lange 1934: gospodarka planowa z zakładami prowadzonymi przez pracowników; [S] https://ideas.repec.org/a/taf/rherxx/v37y2003i1p51-70.html
+
+### Represje i Ukraińcy
+
+- **Sądy doraźne:** rozporządzenie z 2 IX 1931 (Dz.U. nr 79 poz. 622), cztery dni po zabójstwie Hołówki; związek przyczynowy: [TBD].
+  - Źródła: [P] https://eli.gov.pl/eli/DU/1931/622/ogl ; [W] https://pl.wikipedia.org/wiki/Tadeusz_Hołówko
+- **Pieracki i Bereza:** minister zastrzelony 15 VI 1934 przez OUN; dekret o miejscach odosobnienia 17 VI 1934 (Dz.U. nr 50 poz. 473). Trafiali tam komuniści, ukraińscy i polscy nacjonaliści, także ludzie SL i PPS.
+  - Źródła: [P] https://eli.gov.pl/eli/DU/1934/473/ogl ; [W] https://pl.wikipedia.org/wiki/Bronisław_Pieracki
+- **Proces brzeski:** wyrok 13 I 1932, ostatecznie w X 1933. Karę odbyli Barlicki, Ciołkosz, Dubois, Mastek i Putek; wyjechali Lieberman, Witos, Kiernik i Bagiński.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Proces_brzeski
+
+### Prawica
+
+- **Dmowski:** nigdy nie kandydował na prezydenta, w latach 30. bez urzędu, udar w 1937, zmarł 2 I 1939. **Bniński:** kandydat prawicy w 1926.
+  - Źródła: [W] https://pl.wikipedia.org/wiki/Roman_Dmowski ; https://pl.wikipedia.org/wiki/Adolf_Bniński
+- **Obóz Wielkiej Polski:** powstał 4 XII 1926, około 120 tys. członków w V 1932, rozwiązany w całym kraju 28 III 1933. Plany zamachu: [TBD].
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Obóz_Wielkiej_Polski
+- **Obóz Narodowo-Radykalny:** 14 IV – 10 VII 1934. W SN „młodzi” przejęli kierownictwo w 1935.
+  - Źródła: [W] https://pl.wikipedia.org/wiki/Obóz_Narodowo-Radykalny ; https://pl.wikipedia.org/wiki/Stronnictwo_Narodowe_%281928–1947%29
+- **Antysemityzm:**
+  - zajścia w Wilnie w XI 1931; https://pl.wikipedia.org/wiki/Stanisław_Wacławski
+  - Przytyk 9 III 1936, potem strajk protestacyjny żydowskich partii robotniczych z poparciem PPS; [W] https://pl.wikipedia.org/wiki/Pogrom_w_Przytyku
+  - minister pozwolił rektorom wprowadzać getto ławkowe 24 IX 1937; https://dzieje.pl/node/80420
+
+### Obóz po śmierci Piłsudskiego
+
+- **Śmierć Piłsudskiego** 12 V 1935. Sławek ustąpił 12 X 1935, BBWR rozwiązano 30 X 1935.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Walery_Sławek
+- **Obóz Zjednoczenia Narodowego:** deklaracja 21 II 1937. Pogłoski o zamachu z jesieni 1937 nie są potwierdzone.
+  - Źródła: [W] https://pl.wikipedia.org/wiki/Obóz_Zjednoczenia_Narodowego ; https://pl.wikipedia.org/wiki/Adam_Koc
+- **Opozycja demokratyczna:** Front Morges w II 1936, PPS odmówiła przystąpienia; Stronnictwo Pracy 10 X 1937; Kluby Demokratyczne od jesieni 1937.
+  - Źródła: https://dzieje.pl/aktualnosci/front-morges ; [W] https://pl.wikipedia.org/wiki/Stronnictwo_Pracy ; https://pl.wikipedia.org/wiki/Stronnictwo_Demokratyczne
+- **Wiosna 1939:** PPS żądała obrony kraju, swobód i Rządu Obrony Narodowej, rząd odmówił.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Polska_Partia_Socjalistyczna
+
+### PPS, związki, ludowcy i komuniści
+
+- **Stronnictwo Ludowe:** 15 III 1931 z „Piasta”, „Wyzwolenia” i Stronnictwa Chłopskiego.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Stronnictwo_Ludowe
+- **Członkowie PPS:** 19 tys. na początku 1933, z tego 12 tys. płaciło składki.
+  - Źródło: [S] A. Friszke, „Przegląd Historyczny” 2025, https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2025/09/PH_2025_2_Friszke.pdf
+- **Związki klasowe:** 272 tys. członków w 1928, 206 tys. w 1933, 394 tys. w 1938.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Związek_Stowarzyszeń_Zawodowych
+- **Kongres 1934:** tezę o przejściowym „charakterze dyktatury” rządu robotniczo-chłopskiego przyjęto wbrew Pużakowi, Żuławskiemu, Kwapińskiemu i Kuryłowiczowi. To podstawa umiarkowanego kursu związkowców.
+  - Źródło: [S] J. Żarnowski, https://rcin.org.pl/Content/44645/PDF/WA303_59789_A288-3-1960-NDP14-39_Zarnowski.pdf
+- **Przywódcy związków:**
+  - Żuławski, sekretarz generalny centrali do 1939; https://pl.wikipedia.org/wiki/Zygmunt_Żuławski
+  - Kwapiński, przewodniczący centrali 1922–1939 i związku robotników rolnych; https://pl.wikipedia.org/wiki/Jan_Kwapiński
+  - Kuryłowicz, prezes związku kolejarzy do 1937; https://pl.wikipedia.org/wiki/Adam_Kuryłowicz
+  - Stańczyk, sekretarz generalny związku górników 1925–1939; https://pl.wikipedia.org/wiki/Jan_Stańczyk
+  - Szczerkowski, współzałożyciel związku włókniarzy; https://pl.wikipedia.org/wiki/Antoni_Szczerkowski
+- **Kandydaci frakcji** (żaden z nich nie kandydował na prezydenta):
+  - Arciszewski, przewodniczący CKW od 1931, w 1944 wyznaczony na następcę prezydenta na uchodźstwie; https://pl.wikipedia.org/wiki/Tomasz_Arciszewski
+  - Barlicki, minister robót publicznych w 1926, w więzieniu od XI 1933 do V 1934; https://pl.wikipedia.org/wiki/Norbert_Barlicki
+  - Moraczewski, premier 1918–1919, usunięty z PPS w 1927, od XII 1930 na czele centrali związków bliskiej rządowi; https://pl.wikipedia.org/wiki/Jędrzej_Moraczewski
+  - Zaremba, z lewicy partyjnej, przeciwny jednolitemu frontowi z KPP; https://pl.wikipedia.org/wiki/Zygmunt_Zaremba
+- **Daszyński:** w sanatorium od I 1931, honorowy przewodniczący od 1934, zmarł w nocy 30/31 X 1936.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Ignacy_Daszyński
+- **PPS i KPP:** rozmowy latem 1935, umowy o nieagresji nie podpisano; Rada Naczelna PPS zakończyła ją 7–8 XI 1936, po procesie moskiewskim. SL nie chciało bliskich związków z komunistami.
+  - Źródła: [S] J. Żarnowski (wyżej); [W] https://pl.wikipedia.org/wiki/Front_Ludowy
+- **Koniec KPP:** przywódcy w ZSRR aresztowani do IX 1937, partię rozwiązano 16 VIII 1938.
+  - Źródło: [W] https://pl.wikipedia.org/wiki/Komunistyczna_Partia_Polski
+- **Strajki 1936:** Kraków 23 III, 8 zabitych; Lwów 16 IV, od 19 do 49 zabitych według różnych źródeł.
+  - Źródła: [W] https://pl.wikipedia.org/wiki/Strajk_w_Sempericie ; https://pl.wikipedia.org/wiki/Zamieszki_we_Lwowie_%281936%29
+- **Strajk chłopski 16–25 VIII 1937:** 44 zabitych według danych oficjalnych; kierownictwo PPS pozostało z boku, strajki solidarnościowe były lokalne.
+  - Źródła: https://dzieje.pl/aktualnosci/wielki-strajk-chlopski-1937-r ; [S] „Przegląd Historyczny” 1961, https://bazhum.muzhp.pl/media/texts/przeglad-historyczny/1961-tom-52-numer-3/przeglad_historyczny-r1961-t52-n3-s495-520.pdf
+
+## 14. Pytania badawcze — TBD — historical research required
+
+- stanowisko PPS wobec projektu prawa małżeńskiego;
+- zachowanie PPS przy wyborze prezydenta w 1933;
+- reakcja PPS na rozwiązanie Obozu Wielkiej Polski;
+- czy narodowcy naprawdę planowali zamach;
+- radzieckie pieniądze dla PPS: źródeł nie znaleziono, w grze to pomysł;
+- plan połączenia PPS z „Wyzwoleniem”: źródeł nie znaleziono, w grze to pomysł;
+- program komunistów dla Polski radzieckiej jako wzór żądań Moskwy; wzorem pomocniczym jest Tymczasowy Komitet Rewolucyjny Polski z 1920 ([W] https://en.wikipedia.org/wiki/Provisional_Polish_Revolutionary_Committee).

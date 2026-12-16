@@ -301,7 +301,7 @@ W Sejmie, w którym BBWR ma duży, ale niesamodzielny klub, narasta konflikt San
 
 ## 10. Odłożone
 
-- **Zamach Obozu Wielkiej Polski,** gdy BBWR jest słaby i lewicujący **[A]**. Wymaga przerobienia silnika zamachu na innego napastnika, więc wchodzi jako ostatni albo w rozdziale III.
+- **Zamach Obozu Wielkiej Polski,** gdy BBWR jest słaby i lewicujący **[A]**. Wymaga przerobienia silnika zamachu na innego napastnika, więc wchodzi jako ostatni albo w rozdziale III. Od 17 grudnia 2026 należy do [konspektu rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), rozdział 3.2.
 
 ## 11. Decyzje (29 listopada 2026)
 
