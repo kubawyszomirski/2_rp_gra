@@ -1,0 +1,48 @@
+title: The Unions Grow Weaker
+subtitle: The unemployed leave the unions, and those who have work are afraid to strike.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.unionsCardAvailable(Q) !}
+on-arrival: {!
+// Z — 1.98 (stage 2 of chapter III; the user's notes of 17 XII 2026): the card comes after a clear fall of the reach of a branch in the crisis,
+// at most twice until the end of 1933; two options in the user's words (PolishSecurity.unionsCardChoose; PL-CARDS-1.98).
+PolishSecurity.unionsCardView(Q);
+!}
+
+= The unions grow weaker
+
+The unemployed leave the unions, and those who have work are afraid to strike. The reach of the unions [+ pl_c3u_where +] has clearly fallen since 1930.
+
+- @nothing
+- @sharing
+- @easy_discard
+
+@nothing
+title: We do nothing
+subtitle: Cost: 0 resources. The unions accept neither a shorter working week nor lower wages, and the Left of PPS is pleased (−3). The reach of the unions keeps falling.
+choose-if: {! return PolishSecurity.unionsCardStatus(Q, 'nothing').available !}
+unavailable-subtitle: [+ pl_c3u_nothing_why +]
+on-arrival: {!
+PolishSecurity.unionsCardChoose(Q, 'nothing');
+!}
+go-to: result
+
+@sharing
+title: We share the work
+subtitle: Cost: 0 resources. The unions agree to a shorter working week. The factory owners can keep more people, but the wages of the workers fall, and the discontent of the Left of PPS rises (+5).
+choose-if: {! return PolishSecurity.unionsCardStatus(Q, 'sharing').available !}
+unavailable-subtitle: [+ pl_c3u_sharing_why +]
+on-arrival: {!
+PolishSecurity.unionsCardChoose(Q, 'sharing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The unions grow weaker
+
+[+ pl_c3u_result +]
+
+- @root: Continue.

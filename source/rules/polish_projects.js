@@ -582,6 +582,12 @@
       // Stage 5: the reaction keeps its cause; the policy of a cabinet PPS belongs to can be left (decision 3).
       government.factionReaction(Q, 'lewica', {dissent: spec.lewica}, {id: 'instrument:' + id, kind: 'cabinet_policy',
         reverse: spec.lewica > 0 ? government.cabinetPolicyReverse(S) : null});
+      // Z — 1.98 (outline §3.5): the trade unionists of chapter III want no cuts either; the same demand to leave the cabinet.
+      const unionists = S.actors.pps.factions && S.actors.pps.factions.zwiazkowcy;
+      if (spec.lewica > 0 && unionists && !unionists.spent) {
+        government.factionReaction(Q, 'zwiazkowcy', {dissent: spec.lewica}, {id: 'instrument:' + id + ':zwiazkowcy', kind: 'cabinet_policy',
+          reverse: government.cabinetPolicyReverse(S)});
+      }
     }
     if (spec.pending) policy.pending_effects = [Object.assign({id: id + ':' + spec.pending.system}, spec.pending)];
     E.policies.push(policy);
@@ -5560,7 +5566,9 @@
     // runs (all its options would be closed); it comes back when the year is over. A programme prepared but not launched keeps the card.
     if (cardId === 'investment_fund') {
       const credit = currentCredit(S);
-      return !(credit && !preparedProject(credit));
+      // Z — 1.98: the card stays while a step of our plan on the crisis is due on it (PolishSecurity.crisisStepDue).
+      const security = securityModule();
+      return !(credit && !preparedProject(credit)) || !!(security && security.crisisStepDue && security.crisisStepDue(Q, cardId));
     }
     return true;
   }
@@ -6561,6 +6569,9 @@
     // option itself („the peasants trust PPS more”) and by the result of the decision, so the card adds no sentence of its own.
     for (const option of card.options) Q['pl_' + cardId + '_' + option + '_coalition'] = government.reformObjectionText(Q, cardId + '.' + option);
     Q.pl_gc_result = '';
+    // Z — 1.98: the step of our plan on the crisis on this card (PolishSecurity.crisisStepView).
+    const security = securityModule();
+    if (security && security.crisisStepView) security.crisisStepView(Q, cardId);
   }
 
   // Z — 1.60 (audit of chapter II): two identical programmes (public works launched twice) are one line with their number, not the

@@ -28,6 +28,7 @@ The countryside needs better tools, consolidated fields and cooperatives of its 
 - @consolidation
 - @cooperative_processing_sales
 - @farm_aid_cuts
+- @crisis_step
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -70,6 +71,18 @@ unavailable-subtitle: [+ pl_agriculture_development_farm_aid_cuts_why +]
 on-arrival: {!
 // Z — 1.11 (decisions 5A and 2A of 8 XI 2026): the saving of this ministry, +1 B with its political cost.
 PolishProjects.chooseOption(Q, 'agriculture_development', 'farm_aid_cuts');
+!}
+go-to: result
+
+# Z — 1.98 (stage 2 of chapter III): the next step of our plan on the crisis, when it is due on this card (PolishSecurity.crisisStepChoose).
+@crisis_step
+title: [+ pl_c3s_title +]
+subtitle: [+ pl_c3s_line +]
+view-if: {! return PolishSecurity.crisisStepShown(Q, 'agriculture_development') !}
+choose-if: {! return PolishSecurity.crisisStepStatus(Q, 'agriculture_development').available !}
+unavailable-subtitle: [+ pl_c3s_why +]
+on-arrival: {!
+PolishSecurity.crisisStepChoose(Q, 'agriculture_development');
 !}
 go-to: result
 

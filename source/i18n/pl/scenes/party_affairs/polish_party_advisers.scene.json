@@ -21,6 +21,8 @@
   "title: We start again": "title: Zaczynamy od nowa",
   "subtitle: The chosen seats are cleared.": "subtitle: Wybrane miejsca zostają zwolnione.",
   "- @root: Continue.": "- @root: Dalej.",
-  "[+ pl_ckw_summary +]": "[+ pl_ckw_summary +]"
+  "[+ pl_ckw_summary +]": "[+ pl_ckw_summary +]",
+  "title: [+ pl_ckw_title_zwiazkowcy +]": "title: [+ pl_ckw_title_zwiazkowcy +]",
+  "subtitle: The leaders of the trade unions of PPS.": "subtitle: Przywódcy związków zawodowych PPS."
  }
 }

@@ -23,12 +23,15 @@ PolishParty.unityView(Q);
 - @concession_centrum
 - @concession_lewica
 - @concession_pilsudczycy
+- @concession_zwiazkowcy
 - @persuade_centrum
 - @persuade_lewica
 - @persuade_pilsudczycy
+- @persuade_zwiazkowcy
 - @expel_centrum
 - @expel_lewica
 - @expel_pilsudczycy
+- @expel_zwiazkowcy
 - @silent
 - @easy_discard
 
@@ -65,6 +68,17 @@ PolishParty.unityChoose(Q, 'concession', 'pilsudczycy');
 !}
 go-to: result
 
+@concession_zwiazkowcy
+title: A concession to the trade unionists
+view-if: pl_unity_concession_zwiazkowcy_show = 1
+subtitle: Cost: 0 resources. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'zwiazkowcy').available !}
+unavailable-subtitle: [+ pl_unity_concession_zwiazkowcy_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'concession', 'zwiazkowcy');
+!}
+go-to: result
+
 @persuade_centrum
 title: Persuade Centrum PPS
 view-if: pl_unity_persuade_centrum_show = 1
@@ -98,6 +112,17 @@ PolishParty.unityChoose(Q, 'persuade', 'pilsudczycy');
 !}
 go-to: result
 
+@persuade_zwiazkowcy
+title: Persuade the trade unionists
+view-if: pl_unity_persuade_zwiazkowcy_show = 1
+subtitle: Cost: 1 resource. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'persuade', 'zwiazkowcy').available !}
+unavailable-subtitle: [+ pl_unity_persuade_zwiazkowcy_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'persuade', 'zwiazkowcy');
+!}
+go-to: result
+
 @expel_centrum
 title: Expel part of Centrum PPS
 view-if: pl_unity_expel_centrum_show = 1
@@ -128,6 +153,17 @@ choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'pilsudczycy').availabl
 unavailable-subtitle: [+ pl_unity_expel_pilsudczycy_why +]
 on-arrival: {!
 PolishParty.unityChoose(Q, 'expel', 'pilsudczycy');
+!}
+go-to: result
+
+@expel_zwiazkowcy
+title: Expel part of the trade unionists
+view-if: pl_unity_expel_zwiazkowcy_show = 1
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
+choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'zwiazkowcy').available !}
+unavailable-subtitle: [+ pl_unity_expel_zwiazkowcy_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'expel', 'zwiazkowcy');
 !}
 go-to: result
 

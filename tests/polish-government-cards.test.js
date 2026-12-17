@@ -304,7 +304,8 @@ test('Karty resortów 0.93: one Treasury card with five instruments; every gover
   const engine = dendry.startGame();
   const Q = leftCabinet(engine);
   const options = id => Object.keys(engine.game.scenes).filter(s => s.startsWith(id + '.') && !s.endsWith('.result')).map(s => s.slice(id.length + 1)).sort();
-  assert.deepEqual(options('polish_gov_finance'), ['admin_cuts', 'emission', 'indirect', 'loan', 'nothing', 'progressive'], 'Z — 1.10: and doing nothing');
+  assert.deepEqual(options('polish_gov_finance'), ['admin_cuts', 'crisis_step', 'emission', 'indirect', 'loan', 'nothing', 'progressive'],
+    'Z — 1.10: and doing nothing; Z — 1.98: and the step of our plan on the crisis, shown only in chapter III');
   assert.ok(!engine.game.scenes.polish_gov_finance_funding, 'the second Treasury card is gone');
   assert.equal(engine.game.scenes.polish_gov_finance.title, 'Taxes and Loans');
   Q.S.cabinet.portfolios.finance = 'pps';

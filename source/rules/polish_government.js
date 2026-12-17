@@ -289,6 +289,8 @@
   // ---- Reactions of the PPS factions (10.1; stage 5) ---------------------------------------------------
 
   const FACTION_IDS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
+  // Z — 1.98: the trade unionists of chapter III (PolishParty.createUnionists) count in the normalization only once they exist.
+  const factionIdsOf = factions => FACTION_IDS.concat(['zwiazkowcy'].filter(id => !!factions[id]));
 
   // One political reaction of a faction with its cause (10.1, 10.2): the raw strength and dissent change once,
   // strengths are normalized once, and the cause is kept for the faction's case (decision 3 of stage 5). Since
@@ -310,8 +312,9 @@
     // Z — 1.95 (the user's note „To się znowu wydarzyło 3 razy”): after its second split a faction's discontent no longer grows.
     f.dissent = f.spent ? 0 : clip(f.dissent + dDissent, 0, 99);
     let total = 0;
-    for (const id of FACTION_IDS) total += Math.max(0, factions[id].strength);
-    if (total > 0) for (const id of FACTION_IDS) factions[id].strength = 100 * Math.max(0, factions[id].strength) / total;
+    const ids = factionIdsOf(factions);
+    for (const id of ids) total += Math.max(0, factions[id].strength);
+    if (total > 0) for (const id of ids) factions[id].strength = 100 * Math.max(0, factions[id].strength) / total;
     const record = {t: Q.time, faction: factionId, strength: dStrength, dissent: f.dissent - before, cause: causeId,
       kind: (cause && cause.kind) || 'reaction', reverse: cause && cause.reverse ? copy(cause.reverse) : null};
     S.actors.pps.reactions.push(record);
@@ -325,7 +328,9 @@
   function factionReactions(Q, changes, cause) {
     const S = Q.S, factions = S.actors.pps.factions;
     for (const c of changes) {
-      const f = factions[c.faction], before = f.dissent;
+      const f = factions[c.faction];
+      if (!f) throw new Error('factionReactions: unknown faction ' + c.faction);
+      const before = f.dissent;
       f.strength = Math.max(0, f.strength + (c.strength || 0));
       f.dissent = f.spent ? 0 : clip(f.dissent + (c.dissent || 0), 0, 99);
       const record = {t: Q.time, faction: c.faction, strength: c.strength || 0, dissent: f.dissent - before, cause: cause.id,
@@ -335,8 +340,9 @@
       S.history.reasons.push({t: Q.time, kind: 'faction_reaction', faction: c.faction, strength: c.strength || 0, delta: record.dissent, cause: cause.id});
     }
     let total = 0;
-    for (const id of FACTION_IDS) total += Math.max(0, factions[id].strength);
-    if (total > 0) for (const id of FACTION_IDS) factions[id].strength = 100 * Math.max(0, factions[id].strength) / total;
+    const ids = factionIdsOf(factions);
+    for (const id of ids) total += Math.max(0, factions[id].strength);
+    if (total > 0) for (const id of ids) factions[id].strength = 100 * Math.max(0, factions[id].strength) / total;
   }
 
   // Faction reactions to a real break with a cabinet (9.3 `withdraw`, also a threat carried out; stage 5): one

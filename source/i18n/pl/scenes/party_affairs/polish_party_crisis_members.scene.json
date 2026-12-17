@@ -1,0 +1,18 @@
+{
+ "source": "scenes/party_affairs/polish_party_crisis_members.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: We Are Losing Members": "title: Tracimy członków",
+  "subtitle: The unemployed stop paying their dues and leave the party.": "subtitle: Bezrobotni przestają płacić składki i odchodzą z partii.",
+  "= We are losing members": "= Tracimy członków",
+  "The unemployed stop paying their dues and leave the party. Fewer members mean smaller collections and a weaker party on the ground.": "Bezrobotni przestają płacić składki i odchodzą z partii. Mniej członków to mniejsze zbiórki i słabsza partia w terenie.",
+  "title: We sharpen our course": "title: Zaostrzamy kurs",
+  "subtitle: Cost: 0 resources. The party speaks more sharply against the government and capital, and so it wins the trust of the unemployed frustrated by their situation, and fewer of them will turn to communism. The radicalism of the party grows, and so does the discontent of the Centre of PPS (+5).": "subtitle: Koszt: 0 jednostek środków. Partia mówi ostrzej o rządzie i kapitale, dzięki czemu zyskuje zaufanie sfrustrowanych swoją sytuacją bezrobotnych, mniej z nich odejdzie w stronę komunizmu. Radykalizm partii wzrasta, jak i niezadowolenie Centrum PPS (+5).",
+  "unavailable-subtitle: [+ pl_c3m_harder_why +]": "unavailable-subtitle: [+ pl_c3m_harder_why +]",
+  "title: We do nothing": "title: Nic nie robimy",
+  "subtitle: Cost: 0 resources. We keep our course, and the Centre of PPS is pleased (−3). The membership keeps falling.": "subtitle: Koszt: 0 jednostek środków. Nie zmieniamy kursu, z czego Centrum PPS jest zadowolone (−3). Członków dalej ubywa.",
+  "unavailable-subtitle: [+ pl_c3m_nothing_why +]": "unavailable-subtitle: [+ pl_c3m_nothing_why +]",
+  "[+ pl_c3m_result +]": "[+ pl_c3m_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

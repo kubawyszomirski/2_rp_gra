@@ -23,6 +23,7 @@ The Committee now consists of [+ pl_ckw_now +]. For each of its three seats we c
 - @centrum
 - @lewica
 - @pilsudczycy
+- @zwiazkowcy
 - @keep
 - @easy_discard
 
@@ -41,6 +42,7 @@ PolishParty.ckwView(Q, false);
 - @centrum
 - @lewica
 - @pilsudczycy
+- @zwiazkowcy
 - @confirm
 - @restart
 - @easy_discard
@@ -75,6 +77,18 @@ choose-if: {! return PolishParty.ckwSeatStatus(Q, 'pilsudczycy').available !}
 unavailable-subtitle: [+ pl_ckw_pilsudczycy_why +]
 on-arrival: {!
 PolishParty.ckwPick(Q, 'pilsudczycy');
+!}
+go-to: compose
+
+# Z — 1.98: the trade unionists of chapter III, only while the faction exists.
+@zwiazkowcy
+title: [+ pl_ckw_title_zwiazkowcy +]
+subtitle: The leaders of the trade unions of PPS.
+view-if: pl_ckw_draft_n < 3 and zwiazkowcy_present = 1
+choose-if: {! return PolishParty.ckwSeatStatus(Q, 'zwiazkowcy').available !}
+unavailable-subtitle: [+ pl_ckw_zwiazkowcy_why +]
+on-arrival: {!
+PolishParty.ckwPick(Q, 'zwiazkowcy');
 !}
 go-to: compose
 

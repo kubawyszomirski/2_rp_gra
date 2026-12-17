@@ -13,6 +13,9 @@
     "subtitle: Cost: 1 budget unit. The industrialists are less displeased (−8); the Left of PPS protests against a deal with capital (+4); needs credit of at least 40.": "subtitle: Koszt: 1 jednostka budżetu. Niezadowolenie przemysłowców spada (−8); Lewica PPS protestuje przeciw układowi z kapitałem (+4); banki zgodzą się tylko przy zdrowym kredycie.",
     "title: Finance the credit through the cooperatives": "title: Finansuj kredyt przez spółdzielnie",
     "subtitle: Cost: [+ pl_cost2 +]. It helps peasant farms and workshops instead of the towns.": "subtitle: Koszt: [+ pl_cost2n +]. Pomaga gospodarstwom chłopskim i warsztatom zamiast miastom.",
-    "title: Do nothing now": "title: Nic nie robimy"
+    "title: Do nothing now": "title: Nic nie robimy",
+    "title: [+ pl_c3s_title +]": "title: [+ pl_c3s_title +]",
+    "subtitle: [+ pl_c3s_line +]": "subtitle: [+ pl_c3s_line +]",
+    "unavailable-subtitle: [+ pl_c3s_why +]": "unavailable-subtitle: [+ pl_c3s_why +]"
   }
 }

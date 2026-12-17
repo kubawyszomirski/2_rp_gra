@@ -188,8 +188,8 @@ test('the stylesheet and every local script of the page carry the same version',
   assert.ok(css, 'the stylesheet has a version');
   const scripts = [...html.matchAll(/<script src="([^"?]+)(?:\?v=([0-9.]+))?"><\/script>/g)];
   // The top bar (7 XI 2026) adds polish_topbar.js. Z — 1.48: chapter2_start.js, the state of a game started from chapter II. Z — 1.97:
-  // chapter3_start.js, the state of a game started from chapter III.
-  assert.equal(scripts.length, 20);
+  // chapter3_start.js, the state of a game started from chapter III; Z — 1.98: gone again, the game cannot be started from chapter III.
+  assert.equal(scripts.length, 19);
   for (const [, file, version] of scripts) {
     if (['jquery-1.11.1.min.js', 'd3.v7.min.js'].includes(file)) assert.equal(version, undefined, file + ' never changes');
     else assert.equal(version, css[1], file + ' carries the version of the stylesheet');

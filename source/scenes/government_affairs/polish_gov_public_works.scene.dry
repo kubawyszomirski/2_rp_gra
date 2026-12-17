@@ -27,6 +27,7 @@ Public works give work to the unemployed with the money of the budget. Unemploym
 - @infrastructure
 - @housing
 - @gdynia
+- @crisis_step
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -70,6 +71,18 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'gdynia').av
 unavailable-subtitle: [+ pl_public_works_gdynia_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'public_works', 'gdynia');
+!}
+go-to: result
+
+# Z — 1.98 (stage 2 of chapter III): the next step of our plan on the crisis, when it is due on this card (PolishSecurity.crisisStepChoose).
+@crisis_step
+title: [+ pl_c3s_title +]
+subtitle: [+ pl_c3s_line +]
+view-if: {! return PolishSecurity.crisisStepShown(Q, 'public_works') !}
+choose-if: {! return PolishSecurity.crisisStepStatus(Q, 'public_works').available !}
+unavailable-subtitle: [+ pl_c3s_why +]
+on-arrival: {!
+PolishSecurity.crisisStepChoose(Q, 'public_works');
 !}
 go-to: result
 

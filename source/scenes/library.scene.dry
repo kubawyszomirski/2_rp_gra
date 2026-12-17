@@ -446,7 +446,7 @@ go-to: menu
 
 **The PPS factions**
 
-The three currents below are gameplay abstractions. Their historical boundaries, memberships and opening proportions remain **TBD — historical research required**.
+The currents below are gameplay abstractions. Their historical boundaries, memberships and opening proportions remain **TBD — historical research required**.
 
 Overall dissent: [+ dissent_percent : dissent +]
 
@@ -473,6 +473,14 @@ The Piłsudski-oriented current combines the independence tradition and social r
 Strength: [+ pilsudczycy_strength : strength +]
 
 Dissent: [+ pilsudczycy_dissent : dissent +]
+
+[? if zwiazkowcy_present : **Związkowcy** ?]
+
+[? if zwiazkowcy_present : The leaders of the trade unions of PPS form a faction of their own in the crisis of chapter III. They want work and benefits now, money for the unions and strikes for wages, and they want no cuts, no revolution and no communists in the leadership of the unions. While they are content, the organising of the unions is stronger and strikes are surer; when they leave the party, they take part of one union with them. Historically they belonged to the leadership of PPS; the game joins them in one faction. ?]
+
+[? if zwiazkowcy_present : Strength: [+ zwiazkowcy_strength : strength +] ?]
+
+[? if zwiazkowcy_present : Dissent: [+ zwiazkowcy_dissent : dissent +] ?]
 
 [? if polish_party_rules : **Trade unions close to PPS.** They are not a faction: three branches with their own reach; the party pays the strike pay of a strike, and the workers’ consumer cooperative of PPS pays half of it. [+ pl_party_unions +]. ?]
 

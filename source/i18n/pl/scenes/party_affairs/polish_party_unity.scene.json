@@ -28,6 +28,9 @@
     "title: Persuade Piłsudczycy": "title: Przekonaj piłsudczyków",
     "view-if: pl_unity_persuade_pilsudczycy_show = 1": "view-if: pl_unity_persuade_pilsudczycy_show = 1",
     "unavailable-subtitle: [+ pl_unity_persuade_pilsudczycy_why +]": "unavailable-subtitle: [+ pl_unity_persuade_pilsudczycy_why +]",
-    "subtitle: Cost: 1 resource. The faction calms down (−8).": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja (−8)."
+    "subtitle: Cost: 1 resource. The faction calms down (−8).": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja (−8).",
+    "title: A concession to the trade unionists": "title: Ustępstwo wobec związkowców",
+    "title: Persuade the trade unionists": "title: Przekonaj związkowców",
+    "title: Expel part of the trade unionists": "title: Usuń z partii część związkowców"
   }
 }

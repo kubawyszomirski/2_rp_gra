@@ -1,6 +1,6 @@
 # Konspekt rozdziałów III i IV (1931–1939)
 
-**Stan — 17 grudnia 2026, referencja 1.97.** To zatwierdzony konspekt do dalszego planowania. W grze działa jego pierwszy etap, szkielet rozdziału III (rozdział 12, punkt 1): start z bilansu rozdziału II i z menu, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+**Stan — 17 grudnia 2026, referencja 1.98.** To zatwierdzony konspekt do dalszego planowania. W grze działają jego dwa pierwsze etapy (rozdział 12, punkty 1 i 2): szkielet rozdziału III (start z bilansu rozdziału II, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego) oraz plan na kryzys, karty „Tracimy członków” i „Związki słabną”, związkowcy i wzrost Lewicy w kryzysie. Od 1.98 rozdziału III nie można zacząć z menu (decyzja z 17 XII 2026): grę zaczyna się tylko od 1922 albo od 1926 roku. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
 
 Konspekt powstał z notatek autora do rozdziału III, z analizy i sprawdzenia faktów z 16–17 grudnia 2026 oraz z decyzji K1–K9, D1–D6 i E1–E2 (rozdział 10). Kontynuuje [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md). Liczby są punktem wyjścia do pomiarów.
 
@@ -24,7 +24,7 @@ O starcie rozdziału III decydują wybory z 1930 roku i to, co zostało po rozdz
 
 | Sytuacja | Co to znaczy dla nas | Następne wybory |
 |---|---|---|
-| **Silny obóz Piłsudskiego** (ma większość; start z menu) | rządzi bez nas, grożą procesy i nowa konstytucja | Sejm 1935, prezydent 1933 |
+| **Silny obóz Piłsudskiego** (ma większość) | rządzi bez nas, grożą procesy i nowa konstytucja | Sejm 1935, prezydent 1933 |
 | **Słaby obóz Piłsudskiego** (nie ma większości albo rządzi z nami) | potrzebuje naszych głosów, ale narodowcy szykują się do zamachu | jak wyżej albo wcześniej |
 | **Rządzi prawica** | coraz ostrzejszy kurs, radykałowie wchodzą do rządu | Sejm 1933, prezydent w grudniu 1936 |
 | **Rządzimy my** z demokratyczną lewicą i ludowcami | wykonujemy swój plan na kryzys i odpowiadamy za wynik | Sejm 1933, prezydent w grudniu 1936 |
@@ -113,6 +113,16 @@ Związkowcy mogą działać obok piłsudczyków, więc w partii mogą być czter
 | Rewolucja | przeciw | za | przeciw | przeciw |
 | Wejście do rządu obozu | niechętnie | przeciw | za, gdy dostajemy Pracę | za |
 
+**Wdrożone w 1.98 [U]:**
+- **Kiedy powstają.** Tylko w rozdziale III, gdy co najmniej dwie z trzech branż mają zasięg 60 lub więcej: przy wejściu do rozdziału (wtedy mówi o nich strona otwarcia) albo później (wtedy wiadomość miesiąca w części „Kraj”). Raz powstali, zostają w partii.
+- **Siła na start.** 12: 8 od Centrum, po 2 od Lewicy i piłsudczyków (najwyżej połowa frakcji), razem z posłami w klubie. Niezadowolenie na start 10.
+- **Ta sama mechanika co u innych frakcji:** pasek frakcji i zakładka „Partia”, Biblioteka, karta „Jedność i przywództwo” (ustępstwo, przekonywanie, usunięcie części), CKW z kandydatami Żuławski, Kwapiński, Kuryłowicz, Stańczyk, Szczerkowski i rozłam.
+- **Czego nie chcą.** Porozumienie z KPP (+8, żądają jego zerwania), władza rad robotniczych i solidarność z państwem sowieckim (po +3, żądają powrotu do poprzedniej linii), cięcia rządu z PPS (tyle samo co Lewica, żądają wyjścia z rządu).
+- **Co dają.** Spokojni (niezadowolenie poniżej 30) wzmacniają organizowanie związków o jedną czwartą; strajk i groźba strajku mają +5 nacisku, a przy niezadowoleniu 45 i więcej −5.
+- **Rozłam.** Zakładają „Polską Partię Pracy” (nazwa wymyślona, decyzja 3 z 17 XII 2026) i zabierają branżę, w której PPS była najsilniejsza: zasięg PPS spada w niej o połowę przy każdym rozłamie.
+- **Spór o związki.** Pod rządami obozu prorządowe związki zabierają co miesiąc 1% zasięgu w przemyśle i na kolei, tym mniej, im silniejsi są związkowcy (przy sile 25 nic).
+- **W kryzysie rośnie Lewica.** Przy bezrobociu powyżej 20% Lewica PPS zyskuje co miesiąc 0,25 siły, przy planie „Układ robotniczo-chłopski” dwa razy więcej. Pod rządami obozu Lewica rośnie z 18 do około 25, przy „Układzie” do około 32.
+
 **Spór o związki.** Pod rządami obozu piłsudczycy chcą związków zawodowych blisko rządu, a związkowcy chcą ich niezależnych. Gdy piłsudczycy odchodzą z partii, próbują zabrać część związków do rządowej centrali. Im silniejsi są związkowcy, tym mniej tracimy.
 
 **W kryzysie rośnie Lewica.** Im wyższe bezrobocie, tym więcej zwolenników ostrego kursu. Sojusz z ludowcami też ją wzmacnia.
@@ -136,7 +146,7 @@ Kandydata zgłasza frakcja, która jest w partii najsilniejsza. Nie wybieramy go
 
 ## 4. Nasza odpowiedź na kryzys [U]
 
-Karta partii, wiosna 1931. Wybieramy jeden z czterech planów. **Planu nie można potem zmienić**, można tylko odłożyć wybór: karta wraca po pół roku, a ostatni raz na początku 1933.
+Karta partii, wiosna 1931. Wybieramy jeden z czterech planów. **Planu nie można potem zmienić.** Od 1.98 nie można też odłożyć wyboru (decyzja z 17 XII 2026): karta przychodzi w kwietniu 1931 i trzeba wybrać plan.
 
 | Plan | Co robimy | Najlepszy skutek | Cena | Frakcje |
 |---|---|---|---|---|
@@ -157,6 +167,22 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | Planowa | „Podatki i pożyczki” | „Polityka przemysłowa” | „Demokracja gospodarcza” |
 
 **W opozycji** plan wzmacnia jedną kampanię: oszczędzanie „W obronie Republiki”, praca „Pracę i zasiłek dla bezrobotnych”, układ „Ziemię dla chłopów”, gospodarka planowa „Pracę i płace”.
+
+**Wdrożone w 1.98 [U]:**
+- **Karta „Odpowiedź na kryzys”** w talii „Sprawy partii” od IV 1931, wybór to decyzja miesiąca. Skutki wyboru: „Oszczędzamy” — niezadowolenie Lewicy (+8) i związkowców (+8) wzrasta, Centrum −3, KPP zabiera nam robotników półtora raza szybciej; „Praca” — Centrum +5, związkowcy −5; „Układ” — stosunki z „Wyzwoleniem” +5; „Gospodarka planowa” — Lewica −5, Centrum +10, przemysłowcy bardziej niezadowoleni.
+- **W opozycji** kampania planu działa mocniej (×1,25, tak jak zgodność z linią partii, i sumuje się z nią).
+- **W rządzie** trzy kroki, każdy jako nowa opcja na karcie naszego ministerstwa, co 4 miesiące; krok płaci z budżetu od razu i działa także przy deficycie. Pierwszy krok „Oszczędzania” jest na karcie „Podatki i pożyczki”, bo karta „Budżet w kryzysie” została wycofana w 1.23. „Układ” bez partii ludowej w rządzie działa o połowę słabiej (decyzja 1B z 17 XII 2026).
+
+| Plan | Krok 1 | Krok 2 | Krok 3 |
+|---|---|---|---|
+| Oszczędzać | „Tniemy wydatki państwa, ale nie zasiłki” (Podatki i pożyczki) | „Pożyczka zagraniczna na obronę złotego” (Podatki i pożyczki) | „Pomoc tylko dla najbiedniejszych” (Zasiłki i ubezpieczenia) |
+| Praca | „Roboty publiczne na kredyt” (Roboty publiczne) | „Załogi przejmują zamknięte fabryki” (Demokracja gospodarcza) | „Tani kredyt do końca kryzysu” (Kapitał na inwestycje) |
+| Układ | „Oddłużenie wsi” (Reforma rolna) | „Zasiłki i roboty w miastach” (Zasiłki i ubezpieczenia) | „Ceny minimalne na zboże” (Modernizacja rolnictwa) |
+| Planowa | „Przejmujemy banki” (Podatki i pożyczki) | „Przejmujemy wielki przemysł” (Polityka przemysłowa) | „Rady robotnicze w przejętych zakładach” (Demokracja gospodarcza) |
+
+- **Pomiar** (rządzi PPS z „Wyzwoleniem”, bezrobocie: szczyt → V 1935): bez planu 26,7 → 22,6%; „Oszczędzać” 27,4 → 23,9%; „Praca” 20,1 → 11,9%, ale ceny rosną o 0,7% miesięcznie; „Układ” 23,7 → 18,6%; „Gospodarka planowa” 27,5 → 14,4%: do połowy 1933 roku najgorzej przez ucieczkę kapitału, potem najszybszy spadek.
+- **„Tracimy członków”.** Kryzys sam zmniejsza liczbę członków: cel członkostwa spada o 3 za każdy punkt bezrobocia powyżej 12% (najwyżej o 45). Karta przychodzi po spadku o 10 od początku rozdziału albo od poprzedniej karty, najwyżej dwa razy, do końca 1933 roku. Opcje: „Zaostrzamy kurs” (przez rok KPP zabiera nam o połowę mniej robotników, radykalizm +2, bezrobotni bardziej nam ufają, Centrum +5) i „Nic nie robimy” (Centrum −3).
+- **„Związki słabną”.** Przy bezrobociu powyżej 15% każda branża traci co miesiąc 2% zasięgu, powyżej 25% — 3%. Karta przychodzi po spadku o 10 w jednej branży, najwyżej dwa razy, do końca 1933 roku. Opcje: „Nie robimy nic” (Lewica −3) i „Dzielimy się pracą” (przez rok krótszy tydzień pracy: mniej bezrobotnych, związki tracą o połowę wolniej, płace realne −4, Lewica +5).
 
 **Różnica wobec dawnej karty:** kartę „Program gospodarczy” wycofaliśmy w wersji 1.66 (decyzja 6A z 5 XII 2026). Ta działa inaczej: jest jeden plan zamiast listy priorytetów, przychodzi tylko w kryzysie i naprawdę zmienia opcje w ministerstwach.
 
@@ -371,7 +397,7 @@ Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczon
 | K7 | PPLP jako droga słabej PPS w opozycji |
 | K8 | Frekwencja ze wskaźnikiem w zakładce „Państwo” |
 | K9 | Epilog zależny od stanu państwa i partii |
-| D2 | Planu nie można zmienić, można tylko odłożyć wybór |
+| D2 | Planu nie można zmienić, można tylko odłożyć wybór; od 1.98 bez odkładania (decyzja z 17 XII 2026) |
 | D3, E1 | Związkowcy są frakcją, gdy związki są dobrze rozbudowane, także obok piłsudczyków |
 | D4 | W Polsce radzieckiej talia Parlament jest wyłączona, a karty Moskwy przychodzą w taliach Rząd i Partia |
 | D5 | Szanse zrywu na start: 70% rozpędzony, 15% kompromis, 15% dymisja rządu |
@@ -393,10 +419,10 @@ Ustalenia dodatkowe:
 
 ## 12. Kolejność wdrożenia
 
-Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów obozu Piłsudskiego, bo od nich startuje menu.
+Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów obozu Piłsudskiego.
 
-1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja. **Zrobione w 1.97.**
-2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy.
+1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja. **Zrobione w 1.97**; start z menu usunięty w 1.98.
+2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy. **Zrobione w 1.98.**
 3. Rządy obozu Piłsudskiego.
 4. Nasze rządy.
 5. Rządy prawicy i zamach narodowców.

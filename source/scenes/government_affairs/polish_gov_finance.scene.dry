@@ -28,6 +28,7 @@ One instrument per decision; each fills the budget at once, and one instrument o
 - @loan
 - @emission
 - @admin_cuts
+- @crisis_step
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -79,6 +80,18 @@ choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'admin_cu
 unavailable-subtitle: [+ pl_finance_package_admin_cuts_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'finance_package', 'admin_cuts');
+!}
+go-to: result
+
+# Z — 1.98 (stage 2 of chapter III): the next step of our plan on the crisis, when it is due on this card (PolishSecurity.crisisStepChoose).
+@crisis_step
+title: [+ pl_c3s_title +]
+subtitle: [+ pl_c3s_line +]
+view-if: {! return PolishSecurity.crisisStepShown(Q, 'finance_package') !}
+choose-if: {! return PolishSecurity.crisisStepStatus(Q, 'finance_package').available !}
+unavailable-subtitle: [+ pl_c3s_why +]
+on-arrival: {!
+PolishSecurity.crisisStepChoose(Q, 'finance_package');
 !}
 go-to: result
 

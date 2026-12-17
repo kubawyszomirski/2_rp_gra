@@ -1805,6 +1805,11 @@
       'Zboże tanieje, gospodarstwa przynoszą straty, a fabryki zwalniają robotników: bezrobotnych zarejestrowano już prawie trzysta tysięcy.']},
   ]);
   function countryNotice(Q) {
+    // Z — 1.98: the news of chapter III written by the game (the trade unionists form).
+    if (thirdChapter(Q.S)) {
+      const record = c3Record(Q.S);
+      return (record && record.notices || []).filter(n => n.t === Q.time).map(n => L(n.text[0], n.text[1])).join(' ');
+    }
     const onS = playingS(Q);
     // Z — 1.55 (7A): on the path L too, from the second stage — the news of the crisis and the news written by the game; the news of 1926–27
     // belongs to the path S only.
@@ -5670,6 +5675,10 @@
       inputs.works_units = (inputs.works_units || 0) + (row.units || 0);
       inputs.works_output_pp = (inputs.works_output_pp || 0) + (row.units || 0) * (row.output || 0);
     }
+    // Z — 1.98: the party and the unions in the crisis, the steps of our plan on the crisis and the shared work of the unions, not cut by a deficit.
+    settleCrisisOrganisations(Q, t);
+    planInputs(S, t, inputs);
+    unionInputs(S, t, inputs);
     return inputs;
   }
 
@@ -5703,6 +5712,8 @@
     const trend = chapterThreeTrend(E), f = trend.fraction, w = chapterThreeWeights(Q);
     const ps = S.society.parties, gov = ps.filter(p => w[p] > 0), opp = ps.filter(p => !(w[p] > 0));
     const ours = w.pps > 0, kppGoverns = w.kpp > 0, strong = unionsStrong(S), a = trend.unemployment, down = trend.down;
+    // Z — 1.98: the plan of savings and „Zaostrzamy kurs” change how fast our workers leave for the KPP.
+    const kppFromPps = ppsToKpp(S, t);
     const total = S.society.cells.reduce((n, c) => n + c.mass, 0);
     const share = p => S.society.cells.reduce((n, c) => n + c.mass * (c.propensity[p] || 0), 0) / total;
     const before = {};
@@ -5747,7 +5758,7 @@
             (cell.employment === 'unemployed' ? 2 : 1);
           if (base > 0) {
             let gone = 0;
-            for (const p of others) { const x = base * (p === 'pps' && strong ? 0.5 : 1) * (v[p] || 0); v[p] -= x; gone += x; }
+            for (const p of others) { const x = base * (p === 'pps' ? (strong ? 0.5 : 1) * kppFromPps : 1) * (v[p] || 0); v[p] -= x; gone += x; }
             const toPps = left === 'pps' ? 0.5 * gone : 0;
             v.kpp = (v.kpp || 0) + gone - toPps;
             if (toPps) v.pps += toPps;
@@ -5799,6 +5810,8 @@
     const record = {number: 3, entered_at: now, started_at: Math.max(now, C3_START), regime: regime, camp_strong: regime === 'camp' && campStrong(S),
       opening_seen: false, mayday: {}, pilsudski: null};
     S.chapter_three = record;
+    // Z — 1.98: the trade unionists form at once when the unions of PPS are already strong (PolishParty.createUnionists).
+    if (party.unionistsDue(S) && party.createUnionists(Q)) record.unionists_at = now;
     installCrisis(S, now);
     S.history.reasons.push({t: now, kind: 'chapter_three', regime: regime});
     party.writeMirrors(Q);
@@ -5857,6 +5870,7 @@
       gov = L('The cabinet of ' + pm + ' governs, and PPS is in opposition.', 'Rządzi gabinet, na którego czele stoi ' + pm + ', a PPS jest w opozycji.');
     }
     Q.pl_c3_government = gov;
+    Q.pl_c3_unionists = party.unionistsHere(S) ? UNIONISTS_SENTENCE() : '';
     Q.pl_c3_voters = regime === 'pps' ?
       L('Voters turn away from the governing parties while unemployment grows; if it falls, they come back.', 'Wyborcy odwracają się od partii rządzących, gdy bezrobocie rośnie; gdy spada, wracają.') :
       L('Voters turn away from the governing parties while unemployment grows, and part of them come to us; the communists gain among the workers.',
@@ -5867,6 +5881,12 @@
     if (record && !record.opening_seen) record.opening_seen = Q.time;
     return record;
   }
+  // Z — 1.98: the trade unionists in one sentence for the opening page and for the news of the month in which they form.
+  const UNIONISTS_TEXT = Object.freeze(['A new faction has grown in the party, the trade unionists: the leaders of our trade unions. They want work and benefits now, and they want ' +
+    'no cuts, no revolution and no communists in the leadership of the unions. While they are content, we organise the unions more easily and win strikes more often.',
+    'W partii wyrosła nowa frakcja, związkowcy: przywódcy naszych związków zawodowych. Chcą pracy i zasiłków od zaraz, a nie chcą cięć, rewolucji ani komunistów ' +
+    'we władzach związków. Gdy są zadowoleni, łatwiej organizujemy związki i częściej wygrywamy strajki.']);
+  const UNIONISTS_SENTENCE = () => L(UNIONISTS_TEXT[0], UNIONISTS_TEXT[1]);
   // The rules of the camp's government go on in chapter III: the card „Stosunek do rządów Piłsudskiego” while its cabinet governs.
   const campRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
     !!Q.S.cabinet && !!Q.S.cabinet.sanacja && !government.formationPending(Q);
@@ -5902,8 +5922,437 @@
     return text.charAt(0).toUpperCase() + text.slice(1) + '.';
   }
 
+  // ---- Z — 1.98 (stage 2 of chapter III; the user's decisions of 17 XII 2026): the plan of PPS on the crisis --------------------------------
+  // The card „Odpowiedź na kryzys” in the deck „Sprawy partii” comes from April 1931 and is chosen once, for the rest of the chapter, with the
+  // decision of the month: four plans, each with the reactions of the factions of docs/POLISH_CHAPTER3_4_OUTLINE.md §4; it cannot be put off
+  // (the user's word of 17 XII 2026). In opposition the plan makes one campaign stronger, as much as the direction of the party does (×1.25,
+  // with it); in government it opens three steps on the cards of our ministries, each four months after the previous one, permanent, paid
+  // from the budget at once and without a vote of the Sejm, and their monthly effects are not cut by a deficit. The worker-peasant agreement
+  // works at half strength without a peasant party in the cabinet (decision 1B). The numbers are game values (P; PL-CARDS-1.98).
+  const C3_PLAN_FROM = rules.timeOf(1931, 4);
+  const C3_PLAN_GAP = 4;
+  const C3_PLAN_LINE = 1.25;
+  const C3_PLANS = Object.freeze(['savings', 'work', 'alliance', 'planned']);
+  const C3_PEASANTS = Object.freeze(['psl_wyzwolenie', 'psl_piast', 'sl']);
+  const C3_PLAN = Object.freeze({
+    savings: Object.freeze({name: ['We save and wait out the crisis', 'Oszczędzamy i przeczekujemy kryzys'], campaigns: ['republic'],
+      factions: {lewica: 8, centrum: -3, zwiazkowcy: 8}, kpp: 1.5}),
+    work: Object.freeze({name: ['Work for the unemployed', 'Praca dla bezrobotnych'], campaigns: ['unemployed'], factions: {centrum: 5, zwiazkowcy: -5}}),
+    alliance: Object.freeze({name: ['The worker-peasant agreement', 'Układ robotniczo-chłopski'], campaigns: ['land', 'land_peasants'], factions: {},
+      relations: {psl_wyzwolenie: 5}}),
+    planned: Object.freeze({name: ['The planned economy', 'Gospodarka planowa'], campaigns: ['work_wages'], factions: {lewica: -5, centrum: 10}, business: 10}),
+  });
+  // The steps: the card, its price in units of the budget (paid at once and kept as a lasting change of the budget, `pool`), the monthly
+  // effects for the rest of the chapter (works: units of public works, −0.25 point of unemployment each; orders: points of the growth of
+  // output; credit: support of credit; prices: points of the monthly rise of prices) and the effects at once.
+  const C3_STEPS = Object.freeze({
+    savings: Object.freeze([
+      Object.freeze({card: 'finance_package', price: 0, pool: 2, orders: -0.15, relations: {psl_piast: 3, pschd: 3}, factions: {lewica: 3},
+        name: ['We cut the spending of the state, but not the benefits', 'Tniemy wydatki państwa, ale nie zasiłki']}),
+      Object.freeze({card: 'finance_package', price: 0, pool: 1, credit: 6, factions: {lewica: 2},
+        name: ['A foreign loan to defend the złoty', 'Pożyczka zagraniczna na obronę złotego']}),
+      Object.freeze({card: 'social_welfare', price: 1, pool: -1, cells: {unemployed: 3},
+        name: ['Help for the poorest only', 'Pomoc tylko dla najbiedniejszych']}),
+    ]),
+    work: Object.freeze([
+      Object.freeze({card: 'public_works', price: 2, pool: -2, works: 12, works_pp: 0.1, prices: 0.4,
+        name: ['Public works on credit', 'Roboty publiczne na kredyt']}),
+      Object.freeze({card: 'economic_democracy', price: 1, pool: -1, orders: 0.25, business: 15, relations: {zln: -5},
+        name: ['The crews take over the closed factories', 'Załogi przejmują zamknięte fabryki']}),
+      Object.freeze({card: 'investment_fund', price: 2, pool: -2, credit: 10, orders: 0.15, prices: 0.3,
+        name: ['Cheap credit until the end of the crisis', 'Tani kredyt do końca kryzysu']}),
+    ]),
+    alliance: Object.freeze([
+      Object.freeze({card: 'land_program', price: 2, pool: -2, agrarian: -10, cells: {rural: 3}, relations: {psl_wyzwolenie: 5, psl_piast: 3},
+        name: ['Debt relief for the countryside', 'Oddłużenie wsi']}),
+      Object.freeze({card: 'social_welfare', price: 2, pool: -2, works: 8, cells: {unemployed: 2},
+        name: ['Benefits and works in the towns', 'Zasiłki i roboty w miastach']}),
+      Object.freeze({card: 'agriculture_development', price: 1, pool: -1, orders: 0.15, prices: 0.3, cells: {rural: 2},
+        name: ['Minimum prices for grain', 'Ceny minimalne na zboże']}),
+    ]),
+    planned: Object.freeze([
+      Object.freeze({card: 'finance_package', price: 0, pool: 0, credit: 15, business: 45, disruption: {orders: -1, months: 12}, relations: {zln: -8, bbwr: -5}, factions: {centrum: 4},
+        name: ['We take over the banks', 'Przejmujemy banki']}),
+      Object.freeze({card: 'industrial_policy', price: 2, pool: -2, orders: 0.6,
+        name: ['We take over big industry', 'Przejmujemy wielki przemysł']}),
+      Object.freeze({card: 'economic_democracy', price: 0, pool: 0, orders: 0.4, cells: {workers: 3}, factions: {lewica: -3},
+        name: ['Workers’ councils in the plants taken over', 'Rady robotnicze w przejętych zakładach']}),
+    ]),
+  });
+  const c3Plan = S => { const r = c3Record(S); return r && r.plan ? r.plan : null; };
+  const factionHere = (S, id) => { const f = S.actors && S.actors.pps && S.actors.pps.factions && S.actors.pps.factions[id]; return !!f && !f.spent; };
+  const ppsGoverns = S => !!S.cabinet && (S.cabinet.pps_mode === 'member' || S.cabinet.pps_mode === 'external_support');
+  const peasantsInCabinet = S => !!S.cabinet && C3_PEASANTS.some(p => S.cabinet.party === p || (S.cabinet.partner_ids || []).indexOf(p) >= 0);
+  const signed = v => (v > 0 ? '+' : '−') + Math.abs(v);
+  const units = n => L(n === 1 ? '1 budget unit' : n + ' budget units', n === 1 ? '1 jednostkę budżetu' : n + ' jednostki budżetu');
+  const unitsNom = n => L(n === 1 ? '1 budget unit' : n + ' budget units', n === 1 ? '1 jednostka budżetu' : n + ' jednostki budżetu');
+  const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
+  // „1 punkt”, „2 punkty”, „5 punktów”, „1,5 punktu”.
+  function pointsPl(v) {
+    const r = Math.round(v * 10) / 10;
+    if (r !== Math.round(r)) return String(r).replace('.', ',') + ' punktu';
+    const n = Math.abs(r), tail = n % 10, teen = n % 100 >= 12 && n % 100 <= 14;
+    return r + (n === 1 ? ' punkt' : tail >= 2 && tail <= 4 && !teen ? ' punkty' : ' punktów');
+  }
+
+  function crisisPlanAvailable(Q) {
+    const S = Q && Q.S, record = c3Record(S);
+    return !!record && thirdChapter(S) && S.chapter.status === 'active' && !!record.opening_seen && Q.time >= C3_PLAN_FROM && !record.plan &&
+      !government.formationPending(Q);
+  }
+  function crisisPlanStatus(Q, plan) {
+    if (C3_PLANS.indexOf(plan) < 0) return no(L('Unknown plan.', 'Nieznany plan.'));
+    if (!crisisPlanAvailable(Q)) return no(L('The party has already chosen its plan.', 'Partia wybrała już swój plan.'));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return OK;
+  }
+  // The faction sentences of a plan: who protests, who is pleased.
+  // „niezadowolenie Centrum PPS wzrasta (+5)”, „niezadowolenie Lewicy PPS (+8) i związkowców (+8) wzrasta”; „związkowcy są zadowoleni (−5)”.
+  const FACTION_GEN = Object.freeze({centrum: ['the Centre of PPS', 'Centrum PPS'], lewica: ['the Left of PPS', 'Lewicy PPS'], zwiazkowcy: ['the trade unionists', 'związkowców'],
+    pilsudczycy: ['the Piłsudczycy', 'piłsudczyków']});
+  const FACTION_PLEASED = Object.freeze({centrum: ['the Centre of PPS is pleased', 'Centrum PPS jest zadowolone'], lewica: ['the Left of PPS is pleased', 'Lewica PPS jest zadowolona'],
+    zwiazkowcy: ['the trade unionists are pleased', 'związkowcy są zadowoleni'], pilsudczycy: ['the Piłsudczycy are pleased', 'piłsudczycy są zadowoleni']});
+  const FACTION_NOM = Object.freeze({centrum: ['the Centre of PPS', 'Centrum PPS'], lewica: ['the Left of PPS', 'Lewica PPS'], zwiazkowcy: ['the trade unionists', 'związkowcy'],
+    pilsudczycy: ['the Piłsudczycy', 'piłsudczycy']});
+  function planFactionWords(S, changes) {
+    const up = [], down = [];
+    for (const id of Object.keys(changes || {})) {
+      if (!factionHere(S, id) || !changes[id]) continue;
+      (changes[id] > 0 ? up : down).push(id);
+    }
+    const join = list => list.length > 1 ? list.slice(0, -1).join(', ') + L(' and ', ' i ') + list[list.length - 1] : list[0];
+    const n = id => ' (' + signed(changes[id]) + ')';
+    const out = {up: [], down: []};
+    if (up.length === 1) out.up.push(L('the discontent of ' + FACTION_GEN[up[0]][0] + ' rises', 'niezadowolenie ' + FACTION_GEN[up[0]][1] + ' wzrasta') + n(up[0]));
+    else if (up.length) out.up.push(L('the discontent of ' + join(up.map(id => FACTION_GEN[id][0] + n(id))) + ' rises',
+      'niezadowolenie ' + join(up.map(id => FACTION_GEN[id][1] + n(id))) + ' wzrasta'));
+    if (down.length === 1) out.down.push(L(FACTION_PLEASED[down[0]][0], FACTION_PLEASED[down[0]][1]) + n(down[0]));
+    else if (down.length) out.down.push(L(join(down.map(id => FACTION_NOM[id][0] + n(id))) + ' are pleased', join(down.map(id => FACTION_NOM[id][1] + n(id))) + ' są zadowoleni'));
+    return out;
+  }
+  function crisisPlanView(Q) {
+    const S = Q.S, u = S.economy.unemployment;
+    Q.pl_c3p_intro = L('Unemployment already stands at ' + u.toFixed(0) + '%, and the factories still dismiss people. The party must adopt a plan on the crisis and will not change it until the end of the chapter.',
+      'Bezrobocie wynosi już ' + u.toFixed(0) + '%, a fabryki wciąż zwalniają ludzi. Partia musi przyjąć plan na kryzys i nie zmieni go aż do końca rozdziału.');
+    const cost = L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ');
+    const uni = factionHere(S, 'zwiazkowcy');
+    Q.pl_c3p_savings_line = cost + L('We defend the złoty and a budget without a deficit, and help only the poorest. The campaign „In defence of the Republic” works more strongly, the discontent of the Left of PPS (+8)' +
+      (uni ? ' and of the trade unionists (+8)' : '') + ' rises, and some workers leave for the communists faster.',
+      'Bronimy złotego i budżetu bez deficytu, a pomoc dajemy tylko najbiedniejszym. Kampania „W obronie Republiki” działa mocniej, niezadowolenie Lewicy PPS (+8)' +
+      (uni ? ' i związkowców (+8)' : '') + ' wzrasta, a część robotników szybciej odchodzi do komunistów.');
+    Q.pl_c3p_work_line = cost + L('Public works on credit, and the closed factories are taken over by their crews as cooperatives. The campaign „Work and benefit for the unemployed” works more strongly, and the discontent of the Centre of PPS rises (+5)' +
+      (uni ? ', while the trade unionists are pleased (−5)' : '') + '.',
+      'Roboty publiczne na kredyt, a zamknięte fabryki przejmują ich załogi jako spółdzielnie. Kampania „Praca i zasiłek dla bezrobotnych” działa mocniej, a niezadowolenie Centrum PPS wzrasta (+5)' +
+      (uni ? ', za to związkowcy są zadowoleni (−5)' : '') + '.');
+    Q.pl_c3p_alliance_line = cost + L('Debt relief for the countryside and minimum prices for grain in exchange for benefits and works in the towns. The campaign „Land for the peasants” works more strongly and our relations with Wyzwolenie improve (+5); in government the plan works at half strength without a peasant party in the cabinet.',
+      'Oddłużenie wsi i ceny minimalne na zboże w zamian za zasiłki i roboty w miastach. Kampania „Ziemia dla chłopów” działa mocniej, a stosunki z „Wyzwoleniem” się poprawiają (+5); w rządzie bez partii ludowej plan działa o połowę słabiej.');
+    Q.pl_c3p_planned_line = cost + L('The state takes over the banks and big industry and directs the investments itself. The campaign „Work and wages” works more strongly, the Left of PPS is pleased (−5), and the discontent of the Centre of PPS (+10) and of the industrialists rises.',
+      'Państwo przejmuje banki i wielki przemysł i samo kieruje inwestycjami. Kampania „Praca i płace” działa mocniej, Lewica PPS jest zadowolona (−5), a niezadowolenie Centrum PPS (+10) i przemysłowców wzrasta.');
+    for (const plan of C3_PLANS) Q['pl_c3p_' + plan + '_why'] = crisisPlanStatus(Q, plan).reason;
+  }
+  function crisisPlanChoose(Q, plan) {
+    const status = crisisPlanStatus(Q, plan);
+    if (!status.available) throw new Error('crisisPlanChoose: ' + plan + ': ' + status.reason);
+    const S = Q.S, t = Q.time, spec = C3_PLAN[plan], cause = 'chapter_three:plan:' + plan + ':t' + t;
+    rules.commitMainAction(Q, 'party.crisis_plan', {plan: plan});
+    S.chapter_three.plan = {id: plan, t: t, steps: []};
+    const fw = planFactionWords(S, spec.factions), words = fw.up.concat(fw.down);
+    for (const id of Object.keys(spec.factions)) {
+      if (factionHere(S, id) && spec.factions[id]) party.factionReaction(Q, id, {dissent: spec.factions[id]}, {id: cause + ':' + id, kind: 'crisis_plan', reverse: null});
+    }
+    for (const id of Object.keys(spec.relations || {})) government.changeRelation(Q, id, spec.relations[id], cause);
+    if (spec.business) globalThis.PolishEconomy.changeBusinessPressure(S, spec.business, cause, t, 'crisis_plan');
+    S.history.reasons.push({t: t, kind: 'crisis_plan', plan: plan});
+    party.writeMirrors(Q);
+    const campaign = {savings: L('„In defence of the Republic”', '„W obronie Republiki”'), work: L('„Work and benefit for the unemployed”', '„Praca i zasiłek dla bezrobotnych”'),
+      alliance: L('„Land for the peasants”', '„Ziemia dla chłopów”'), planned: L('„Work and wages”', '„Praca i płace”')}[plan];
+    const first = C3_STEPS[plan][0];
+    Q.pl_c3p_result = L('PPS adopts the plan „' + spec.name[0] + '” and keeps it until the end of the chapter.', 'PPS przyjmuje plan „' + spec.name[1] + '” i zostaje przy nim do końca rozdziału.') +
+      (words.length ? ' ' + capital(words.join(L(', and ', ', a '))) + '.' : '') +
+      (plan === 'alliance' ? L(' Our relations with Wyzwolenie improve (+5).', ' Stosunki z „Wyzwoleniem” się poprawiają (+5).') : '') +
+      (plan === 'planned' ? L(' The industrialists fear for their property.', ' Przemysłowcy boją się o swoją własność.') : '') +
+      (plan === 'savings' ? L(' More workers will leave us for the communists.', ' Więcej robotników będzie odchodzić od nas do komunistów.') : '') +
+      ' ' + L('While PPS is in opposition, the campaign ' + campaign + ' works more strongly. When PPS holds the ministries, their cards offer the three steps of the plan one after another; the first is „' + first.name[0] + '”.',
+        'Dopóki PPS jest w opozycji, kampania ' + campaign + ' działa mocniej. Gdy PPS ma ministerstwa, na ich kartach pojawią się po kolei trzy kroki planu; pierwszy to „' + first.name[1] + '”.');
+    return Q.pl_c3p_result;
+  }
+  // The campaign of the plan works ×1.25 while PPS is in opposition (PolishParty.issueFactor).
+  function crisisPlanCampaign(S, issueId) {
+    const plan = c3Plan(S);
+    if (!plan || !thirdChapter(S) || ppsGoverns(S)) return 1;
+    return C3_PLAN[plan.id].campaigns.indexOf(issueId) >= 0 ? C3_PLAN_LINE : 1;
+  }
+  const crisisPlanName = S => { const plan = c3Plan(S); return plan ? L(C3_PLAN[plan.id].name[0], C3_PLAN[plan.id].name[1]) : ''; };
+
+  // The next step of the plan, its card and whether it is due.
+  function nextStep(S) {
+    const plan = c3Plan(S);
+    if (!plan || plan.steps.length >= C3_STEPS[plan.id].length) return null;
+    const n = plan.steps.length, last = n ? plan.steps[n - 1].t : null;
+    return {plan: plan, n: n, spec: C3_STEPS[plan.id][n], due: last === null ? plan.t : last + C3_PLAN_GAP};
+  }
+  const stepScale = (S, planId) => (planId === 'alliance' && !peasantsInCabinet(S) ? 0.5 : 1);
+  // Due on its card, whatever else the card offers now (PolishProjects.cardAvailable keeps the card „Kapitał na inwestycje” in the hand for it).
+  function crisisStepDue(Q, cardId) {
+    const S = Q && Q.S, next = S && thirdChapter(S) && S.chapter.status === 'active' ? nextStep(S) : null;
+    return !!next && next.spec.card === cardId && Q.time >= next.due;
+  }
+  const crisisStepShown = (Q, cardId) => crisisStepDue(Q, cardId) && projects.cardAvailable(Q, cardId);
+  function crisisStepStatus(Q, cardId) {
+    if (!crisisStepShown(Q, cardId)) return no(L('No step of our plan on this card now.', 'Na tej karcie nie ma teraz kroku naszego planu.'));
+    const S = Q.S, next = nextStep(S), price = Math.round(next.spec.price * stepScale(S, next.plan.id));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (price && S.economy.budget - price < -3 - 1e-9) return no(L('There is no money left for it: the budget would fall too deep below the line.', 'Na to nie ma już pieniędzy: budżet spadłby za głęboko pod kreskę.'));
+    return OK;
+  }
+  // What a step does, in the words of its option.
+  function stepWords(S, spec, scale) {
+    const k = v => Math.round(v * scale * 100) / 100, parts = [];
+    const pool = k(spec.pool || 0), works = k(spec.works || 0);
+    if (works) parts.push(L('unemployment falls by ' + fmt(works / 4) + ' points, and the works go on in a deficit too', 'bezrobocie spada o ' + pointsPl(works / 4) + ', a roboty idą dalej także przy deficycie'));
+    if ((spec.orders || 0) > 0) parts.push(L('output grows and unemployment slowly falls', 'produkcja rośnie, a bezrobocie powoli spada'));
+    if ((spec.orders || 0) < 0) parts.push(L('the state orders less and output falls', 'państwo mniej zamawia, więc produkcja spada'));
+    if (spec.credit) parts.push(L('credit is easier to get', 'łatwiej o kredyt'));
+    if (spec.agrarian) parts.push(L('the countryside suffers less', 'wieś mniej cierpi'));
+    for (const g of Object.keys(spec.cells || {})) parts.push(L({unemployed: 'the unemployed', rural: 'the peasants', workers: 'the workers'}[g] + ' trust us more (+' + fmt(k(spec.cells[g])) + ')',
+      {unemployed: 'bezrobotni', rural: 'chłopi', workers: 'robotnicy'}[g] + ' bardziej nam ufają (+' + fmt(k(spec.cells[g])).replace('.', ',') + ')'));
+    for (const p of Object.keys(spec.relations || {})) parts.push(government.partyWords(p) + ' (' + signed(Math.round(k(spec.relations[p]))) + ')');
+    const costs = [];
+    if (pool > 0) parts.push(L('the budget gains ' + unitsNom(pool) + ' for good', 'budżet zyskuje na stałe ' + unitsNom(pool)));
+    if (pool < 0) costs.push(L('the budget loses ' + unitsNom(-pool) + ' for good', 'budżet traci na stałe ' + unitsNom(-pool)));
+    if (spec.prices) costs.push(L('prices rise faster', 'ceny rosną szybciej'));
+    if (spec.business) costs.push(L('the industrialists are angry and capital flees abroad', 'przemysłowcy są oburzeni, a kapitał ucieka za granicę'));
+    if (spec.disruption) costs.push(L('for a year output falls before it grows', 'przez rok produkcja spada, zanim zacznie rosnąć'));
+    const fw = planFactionWords(S, spec.factions);
+    parts.push(...fw.down);
+    costs.push(...fw.up);
+    return {gains: parts, costs: costs};
+  }
+  function stepLine(S, next) {
+    const scale = stepScale(S, next.plan.id), w = stepWords(S, next.spec, scale), price = Math.round(next.spec.price * scale);
+    const join = list => list.join(', ');
+    return (price ? L('Cost: ' + units(price) + '. ', 'Koszt: ' + units(price) + '. ') : L('Cost: 0 budget units. ', 'Koszt: 0 jednostek budżetu. ')) +
+      L('Step ' + (next.n + 1) + ' of 3 of our plan: ', 'Krok ' + (next.n + 1) + ' z 3 naszego planu: ') + join(w.gains) +
+      (w.costs.length ? L(', but ', ', ale ') + join(w.costs) : '') + '.' +
+      (scale < 1 ? L(' Without a peasant party in the cabinet the step works at half strength.', ' Bez partii ludowej w rządzie krok działa o połowę słabiej.') : '');
+  }
+  function crisisStepView(Q, cardId) {
+    Q.pl_c3s_title = ''; Q.pl_c3s_line = ''; Q.pl_c3s_why = '';
+    if (!crisisStepShown(Q, cardId)) return;
+    const S = Q.S, next = nextStep(S);
+    Q.pl_c3s_title = L(next.spec.name[0], next.spec.name[1]);
+    Q.pl_c3s_line = stepLine(S, next);
+    Q.pl_c3s_why = crisisStepStatus(Q, cardId).reason;
+  }
+  function crisisStepChoose(Q, cardId) {
+    const status = crisisStepStatus(Q, cardId);
+    if (!status.available) throw new Error('crisisStepChoose: ' + cardId + ': ' + status.reason);
+    const S = Q.S, t = Q.time, next = nextStep(S), spec = next.spec, scale = stepScale(S, next.plan.id);
+    const cause = 'chapter_three:step:' + next.plan.id + ':' + (next.n + 1) + ':t' + t, k = v => (v || 0) * scale;
+    rules.commitMainAction(Q, 'government.' + cardId + '.crisis_step', {card: cardId, plan: next.plan.id, step: next.n + 1});
+    rules.seedProfile(Q, 'reformism', 1, cause);
+    const words = stepWords(S, spec, scale);
+    const pool = Math.round(k(spec.pool) * 100) / 100;
+    if (pool) globalThis.PolishEconomy.changePool(S, pool, t, cause, 'Our plan on the crisis: ' + spec.name[0], 'Nasz plan na kryzys: ' + spec.name[1]);
+    for (const id of Object.keys(spec.factions || {})) if (factionHere(S, id)) party.factionReaction(Q, id, {dissent: spec.factions[id]}, {id: cause + ':' + id, kind: 'crisis_plan', reverse: null});
+    for (const id of Object.keys(spec.relations || {})) government.changeRelation(Q, id, Math.round(k(spec.relations[id])), cause);
+    if (spec.business) globalThis.PolishEconomy.changeBusinessPressure(S, k(spec.business), cause, t, 'crisis_plan');
+    if (spec.agrarian) S.society.agrarian_pressure = clip(S.society.agrarian_pressure + k(spec.agrarian), 0, 100);
+    const electorate = globalThis.PolishElectorate;
+    if (spec.cells && electorate && electorate.hasCells(S)) {
+      for (const g of Object.keys(spec.cells)) electorate.changeCells(S, electorate.filterOfList([g]), {trust_pps: k(spec.cells[g])});
+      electorate.writeClassMirrors(Q);
+    }
+    next.plan.steps.push({n: next.n + 1, card: cardId, t: t, scale: scale});
+    S.history.reasons.push({t: t, kind: 'crisis_step', plan: next.plan.id, step: next.n + 1, scale: scale});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    const after = nextStep(S);
+    Q.pl_gc_result = L('Our plan, step ' + (next.n + 1) + ': ' + spec.name[0].charAt(0).toLowerCase() + spec.name[0].slice(1) + '. ', 'Nasz plan, krok ' + (next.n + 1) + ': ' +
+      spec.name[1].charAt(0).toLowerCase() + spec.name[1].slice(1) + '. ') + capital(words.gains.join(', ')) + (words.costs.length ? L(', but ', ', ale ') + words.costs.join(', ') : '') + '.' +
+      (after ? ' ' + L('The next step, „' + after.spec.name[0] + '”, can come in ' + rules.monthYear(after.due, 'loc') + '.',
+        'Następny krok, „' + after.spec.name[1] + '”, może przyjść w ' + rules.monthYear(after.due, 'loc') + '.') :
+        ' ' + L('This was the last step of the plan.', 'To był ostatni krok planu.'));
+    return Q.pl_gc_result;
+  }
+  // The monthly effects of the steps, added to the inputs of the economy after the projects (PolishSecurity.chapterThreeInputs).
+  function planInputs(S, t, inputs) {
+    const plan = c3Plan(S);
+    if (!plan) return;
+    plan.steps.forEach(step => {
+      if (t < step.t) return;
+      const spec = C3_STEPS[plan.id][step.n - 1], k = step.scale;
+      if (spec.works) { inputs.works_units += spec.works * k; inputs.works_output_pp = (inputs.works_output_pp || 0) + (spec.works_pp || 0) * k; }
+      if (spec.orders) inputs.orders_output_pp += spec.orders * k;
+      // The first year of the planned economy: the banks and the plants change hands, and the output falls before it grows.
+      if (spec.disruption && t < step.t + spec.disruption.months) inputs.orders_output_pp += spec.disruption.orders * k;
+      if (spec.credit) inputs.credit_support = (inputs.credit_support || 0) + spec.credit * k;
+      if (spec.prices) inputs.price_shock = (inputs.price_shock || 0) + spec.prices * k;
+    });
+  }
+  // The share of the workers of PPS who leave for the KPP: ×1.5 under the plan of savings, halved for a year after „Zaostrzamy kurs”.
+  function ppsToKpp(S, t) {
+    const record = c3Record(S);
+    if (!record) return 1;
+    let x = record.plan && C3_PLAN[record.plan.id].kpp ? C3_PLAN[record.plan.id].kpp : 1;
+    if (record.members && record.members.harder_until !== undefined && t < record.members.harder_until) x *= 0.5;
+    return x;
+  }
+
+  // ---- Z — 1.98 (stage 2 of chapter III): the party and the unions in the crisis --------------------------------------------------------
+  // The unemployed stop paying their dues and leave the party (PolishParty.memberTarget: the target falls with unemployment above 12%), and
+  // they leave the unions too: above 15% of unemployment each branch loses 2% of its reach a month (3% above 25%); under the camp the
+  // pro-government union centre takes another 1% in industry and on the railways, less the stronger our trade unionists are. After a clear
+  // fall (10 points since the start of the chapter or since the last card) come the cards „Tracimy członków” and „Związki słabną”, each at
+  // most twice and until the end of 1933. The trade unionists form when the unions are strong again in two branches, and the Left grows in
+  // the crisis: above 20% of unemployment +0.25 of strength a month, twice as fast under the plan „Układ robotniczo-chłopski”. The numbers are
+  // game values (P; PL-CARDS-1.98).
+  const C3_ORG = Object.freeze({fall: 10, last: rules.timeOf(1933, 12), shown: 2, unions_from: 15, unions_deep: 25, unions_rate: 0.02,
+    unions_deep_rate: 0.03, camp_rate: 0.01, camp_branches: ['industry', 'rail'], unionists_full: 25, year: 12,
+    harder: {centrum: 5, unemployed: 2, radicalism: 2}, members_nothing: {centrum: -3},
+    sharing: {works: 4, wage: -4, lewica: 5}, unions_nothing: {lewica: -3}, left_from: 20, left_rate: 0.25});
+  const C3_BRANCHES = Object.freeze(['industry', 'rail', 'farm_labour']);
+  function orgRecord(S) {
+    const record = c3Record(S);
+    if (!record) return null;
+    if (!record.members) {
+      const m = S.party_orgs.apparatus.member_index;
+      record.members = {start: m, ref: m, shown: 0, open: false, harder_until: null, answers: []};
+    }
+    if (!record.unions) {
+      const reach = {};
+      for (const b of C3_BRANCHES) reach[b] = S.unions[b].reach;
+      record.unions = {start: Object.assign({}, reach), ref: Object.assign({}, reach), shown: 0, open: null, sharing_until: null, answers: []};
+    }
+    return record;
+  }
+  // Once a month before the economy: the erosion of the unions and the cards that become due.
+  function settleCrisisOrganisations(Q, t) {
+    const S = Q.S, record = orgRecord(S), E = S.economy;
+    if (!record || !S.unions) return;
+    const u = E.unemployment || 0, sharing = record.unions.sharing_until !== null && t < record.unions.sharing_until;
+    if (u > C3_ORG.unions_from) {
+      const unionists = factionHere(S, 'zwiazkowcy') ? S.actors.pps.factions.zwiazkowcy.strength : 0;
+      for (const b of C3_BRANCHES) {
+        let rate = u > C3_ORG.unions_deep ? C3_ORG.unions_deep_rate : C3_ORG.unions_rate;
+        if (chapterThreeRegime(S) === 'camp' && C3_ORG.camp_branches.indexOf(b) >= 0) rate += C3_ORG.camp_rate * (1 - Math.min(1, unionists / C3_ORG.unionists_full));
+        if (sharing) rate *= 0.5;
+        S.unions[b].reach = clip(S.unions[b].reach * (1 - rate), 0, 100);
+      }
+    }
+    if (party.unionistsDue(S) && party.createUnionists(Q)) {
+      record.unionists_at = t + 1;
+      record.notices = (record.notices || []).concat([{t: t + 1, text: UNIONISTS_TEXT.slice()}]);
+    }
+    if (u > C3_ORG.left_from) party.factionDrift(Q, 'lewica', C3_ORG.left_rate * (c3Plan(S) && c3Plan(S).id === 'alliance' ? 2 : 1), 'crisis');
+    if (t > C3_ORG.last) return;
+    const M = record.members;
+    if (!M.open && M.shown < C3_ORG.shown && S.party_orgs.apparatus.member_index <= M.ref - C3_ORG.fall) M.open = true;
+    const U = record.unions;
+    if (!U.open && U.shown < C3_ORG.shown) {
+      const fallen = C3_BRANCHES.filter(b => S.unions[b].reach <= U.ref[b] - C3_ORG.fall)
+        .sort((a, b) => (S.unions[a].reach - U.ref[a]) - (S.unions[b].reach - U.ref[b]));
+      if (fallen.length) U.open = fallen[0];
+    }
+  }
+  function unionInputs(S, t, inputs) {
+    const record = c3Record(S);
+    if (record && record.unions && record.unions.sharing_until !== null && t < record.unions.sharing_until) inputs.works_units += C3_ORG.sharing.works;
+  }
+
+  // The card „Tracimy członków”.
+  const membersCardAvailable = Q => !!Q && !!Q.S && thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) &&
+    !!Q.S.chapter_three.members && !!Q.S.chapter_three.members.open && !government.formationPending(Q);
+  function membersCardStatus(Q, option) {
+    if (['harder', 'nothing'].indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!membersCardAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    if (option === 'harder' && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return OK;
+  }
+  function membersCardView(Q) {
+    for (const option of ['harder', 'nothing']) Q['pl_c3m_' + option + '_why'] = membersCardStatus(Q, option).reason;
+  }
+  function membersCardChoose(Q, option) {
+    const status = membersCardStatus(Q, option);
+    if (!status.available) throw new Error('membersCardChoose: ' + option + ': ' + status.reason);
+    const S = Q.S, t = Q.time, M = S.chapter_three.members, cause = 'chapter_three:members:' + option + ':t' + t;
+    if (option === 'harder') {
+      const V = C3_ORG.harder, electorate = globalThis.PolishElectorate;
+      rules.commitMainAction(Q, 'party.crisis_members', {option: option});
+      M.harder_until = t + C3_ORG.year;
+      rules.seedProfile(Q, 'radicalism', V.radicalism, cause);
+      party.factionReaction(Q, 'centrum', {dissent: V.centrum}, {id: cause + ':centrum', kind: 'crisis_members', reverse: null});
+      if (electorate && electorate.hasCells(S)) {
+        electorate.changeCells(S, electorate.filterOfList(['unemployed']), {trust_pps: V.unemployed});
+        electorate.writeClassMirrors(Q);
+      }
+      Q.pl_c3m_result = L('The party speaks more sharply against the government and capital. The frustrated unemployed trust it more (+' + V.unemployed +
+        '), and for a year fewer of them leave for the communists. The radicalism of the party grows, and so does the discontent of the Centre of PPS (+' + V.centrum + ').',
+        'Partia mówi ostrzej o rządzie i kapitale. Sfrustrowani bezrobotni bardziej jej ufają (+' + V.unemployed + '), a przez rok mniej z nich odchodzi do komunistów. ' +
+        'Radykalizm partii wzrasta, jak i niezadowolenie Centrum PPS (+' + V.centrum + ').');
+    } else {
+      party.factionReaction(Q, 'centrum', {dissent: C3_ORG.members_nothing.centrum}, {id: cause + ':centrum', kind: 'crisis_members', reverse: null});
+      Q.pl_c3m_result = L('We keep our course, and the Centre of PPS is pleased (' + signed(C3_ORG.members_nothing.centrum) + '). The membership keeps falling.',
+        'Nie zmieniamy kursu, z czego Centrum PPS jest zadowolone (' + signed(C3_ORG.members_nothing.centrum) + '). Członków dalej ubywa.');
+    }
+    M.open = false;
+    M.shown += 1;
+    M.ref = S.party_orgs.apparatus.member_index;
+    M.answers.push({t: t, option: option});
+    S.history.reasons.push({t: t, kind: 'crisis_members', option: option});
+    party.writeMirrors(Q);
+    return Q.pl_c3m_result;
+  }
+
+  // The card „Związki słabną”.
+  const UNION_WHERE = Object.freeze({industry: ['in industry', 'w przemyśle'], rail: ['on the railways', 'na kolei'], farm_labour: ['among the farm labourers', 'wśród robotników rolnych']});
+  const unionsCardAvailable = Q => !!Q && !!Q.S && thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) &&
+    !!Q.S.chapter_three.unions && !!Q.S.chapter_three.unions.open && !government.formationPending(Q);
+  function unionsCardStatus(Q, option) {
+    if (['nothing', 'sharing'].indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!unionsCardAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    if (option === 'sharing' && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return OK;
+  }
+  function unionsCardView(Q) {
+    const S = Q.S, U = S.chapter_three && S.chapter_three.unions, where = U && U.open ? UNION_WHERE[U.open] : UNION_WHERE.industry;
+    Q.pl_c3u_where = L(where[0], where[1]);
+    for (const option of ['nothing', 'sharing']) Q['pl_c3u_' + option + '_why'] = unionsCardStatus(Q, option).reason;
+  }
+  function unionsCardChoose(Q, option) {
+    const status = unionsCardStatus(Q, option);
+    if (!status.available) throw new Error('unionsCardChoose: ' + option + ': ' + status.reason);
+    const S = Q.S, t = Q.time, U = S.chapter_three.unions, cause = 'chapter_three:unions:' + option + ':t' + t;
+    if (option === 'sharing') {
+      const V = C3_ORG.sharing;
+      rules.commitMainAction(Q, 'party.crisis_unions', {option: option});
+      U.sharing_until = t + C3_ORG.year;
+      S.economy.real_wage = Math.max(1, S.economy.real_wage + V.wage);
+      party.factionReaction(Q, 'lewica', {dissent: V.lewica}, {id: cause + ':lewica', kind: 'crisis_unions', reverse: null});
+      Q.pl_c3u_result = L('The unions agree to a shorter working week. For a year the factory owners keep more people and fewer workers leave the unions, but the wages fall and the discontent of the Left of PPS rises (+' + V.lewica + ').',
+        'Związki zgadzają się na krótszy tydzień pracy. Przez rok fabrykanci utrzymują więcej ludzi i mniej robotników odchodzi ze związków, ale płace robotników spadają, a niezadowolenie Lewicy PPS wzrasta (+' + V.lewica + ').');
+    } else {
+      party.factionReaction(Q, 'lewica', {dissent: C3_ORG.unions_nothing.lewica}, {id: cause + ':lewica', kind: 'crisis_unions', reverse: null});
+      Q.pl_c3u_result = L('The unions accept neither a shorter week nor lower wages, and the Left of PPS is pleased (' + signed(C3_ORG.unions_nothing.lewica) + '). The reach of the unions keeps falling.',
+        'Związki nie zgadzają się ani na krótszy tydzień pracy, ani na niższe płace, z czego Lewica PPS jest zadowolona (' + signed(C3_ORG.unions_nothing.lewica) + '). Zasięg związków dalej spada.');
+    }
+    U.answers.push({t: t, option: option, branch: U.open});
+    U.open = null;
+    U.shown += 1;
+    for (const b of C3_BRANCHES) U.ref[b] = S.unions[b].reach;
+    S.history.reasons.push({t: t, kind: 'crisis_unions', option: option});
+    party.writeMirrors(Q);
+    return Q.pl_c3u_result;
+  }
+
   return Object.freeze({
     ARMY: ARMY,
+    // Z — 1.98: the plan on the crisis.
+    C3_PLANS: C3_PLANS, C3_PLAN: C3_PLAN, C3_STEPS: C3_STEPS, crisisPlanAvailable: crisisPlanAvailable, crisisPlanStatus: crisisPlanStatus,
+    crisisPlanView: crisisPlanView, crisisPlanChoose: crisisPlanChoose, crisisPlanCampaign: crisisPlanCampaign, crisisPlanName: crisisPlanName,
+    crisisStepDue: crisisStepDue, crisisStepShown: crisisStepShown, crisisStepStatus: crisisStepStatus, crisisStepView: crisisStepView, crisisStepChoose: crisisStepChoose,
+    C3_ORG: C3_ORG, membersCardAvailable: membersCardAvailable, membersCardStatus: membersCardStatus, membersCardView: membersCardView, membersCardChoose: membersCardChoose,
+    unionsCardAvailable: unionsCardAvailable, unionsCardStatus: unionsCardStatus, unionsCardView: unionsCardView, unionsCardChoose: unionsCardChoose,
     armyWords: armyWords,
     armyMoodLevel: armyMoodLevel,
     settleArmyMood: settleArmyMood,

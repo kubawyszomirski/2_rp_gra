@@ -29,7 +29,8 @@ const choose = (engine, id) => {
 const page = engine => flat(engine.ui.paragraphs);
 const startState = file => {
   const box = {window: {}};
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'out', 'html', file), 'utf8'), box);
+  // Z — 1.98: the state of January 1931 is written outside the page (out/chapter3_start.js) for the tests only.
+  vm.runInNewContext(fs.readFileSync(file === 'chapter3_start.js' ? path.join(ROOT, 'out', file) : path.join(ROOT, 'out', 'html', file), 'utf8'), box);
   return box.window[file === 'chapter3_start.js' ? 'PL_CHAPTER3_START' : 'PL_CHAPTER2_START'];
 };
 const T = (y, m) => PolishRules.timeOf(y, m);
@@ -110,10 +111,12 @@ test('1.97 entry: from the balance of chapter II the months of 1930 pass without
   assert.deepEqual(PolishRules.validateState(S), []);
 });
 
-test('1.97 menu start (6A): January 1931 with the historical Sejm of 1930, its turnout, the Marshal Świtalski and the opening page', () => {
+// Z — 1.98 (decision 2 of 17 XII 2026): the game cannot be started from chapter III; the state of January 1931 stays for the tests.
+test('1.97 the state of January 1931 (6A, without the menu start since 1.98): the historical Sejm of 1930, its turnout, the Marshal Świtalski and the opening page', () => {
   const html = fs.readFileSync(path.join(ROOT, 'out', 'html', 'index.html'), 'utf8');
-  assert.ok(html.indexOf('chapter3_start.js') > html.indexOf('chapter2_start.js') && html.indexOf('chapter3_start.js') < html.indexOf('game.js'));
-  assert.match(fs.readFileSync(path.join(ROOT, 'out', 'html', 'game.js'), 'utf8'), /window\.startChapterThree = function/);
+  assert.ok(html.indexOf('chapter3_start.js') < 0 && !fs.existsSync(path.join(ROOT, 'out', 'html', 'chapter3_start.js')));
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'out', 'html', 'game.js'), 'utf8'), /startChapterThree/);
+  assert.ok(!dendry.restoreState(startState('chapter2_start.js')).game.scenes['root.chapter3']);
   const engine = fromMenu();
   const Q = engine.state.qualities, S = Q.S;
   assert.equal(Q.time, T(1931, 1));

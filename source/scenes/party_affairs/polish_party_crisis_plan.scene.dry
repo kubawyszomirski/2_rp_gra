@@ -1,0 +1,70 @@
+title: Our Answer to the Crisis
+subtitle: Four plans on the crisis; the party chooses one for the rest of the chapter.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.crisisPlanAvailable(Q) !}
+on-arrival: {!
+// Z — 1.98 (stage 2 of chapter III; the user's decisions of 17 XII 2026): the plan of PPS on the crisis, chosen once from April 1931 with the
+// decision of the month and kept until the end of the chapter, without putting it off (PolishSecurity.crisisPlanChoose; PL-CARDS-1.98).
+PolishSecurity.crisisPlanView(Q);
+!}
+
+= Our answer to the crisis
+
+[+ pl_c3p_intro +]
+
+- @savings
+- @work
+- @alliance
+- @planned
+- @easy_discard
+
+@savings
+title: We save and wait out the crisis
+subtitle: [+ pl_c3p_savings_line +]
+choose-if: {! return PolishSecurity.crisisPlanStatus(Q, 'savings').available !}
+unavailable-subtitle: [+ pl_c3p_savings_why +]
+on-arrival: {!
+PolishSecurity.crisisPlanChoose(Q, 'savings');
+!}
+go-to: result
+
+@work
+title: Work for the unemployed
+subtitle: [+ pl_c3p_work_line +]
+choose-if: {! return PolishSecurity.crisisPlanStatus(Q, 'work').available !}
+unavailable-subtitle: [+ pl_c3p_work_why +]
+on-arrival: {!
+PolishSecurity.crisisPlanChoose(Q, 'work');
+!}
+go-to: result
+
+@alliance
+title: The worker-peasant agreement
+subtitle: [+ pl_c3p_alliance_line +]
+choose-if: {! return PolishSecurity.crisisPlanStatus(Q, 'alliance').available !}
+unavailable-subtitle: [+ pl_c3p_alliance_why +]
+on-arrival: {!
+PolishSecurity.crisisPlanChoose(Q, 'alliance');
+!}
+go-to: result
+
+@planned
+title: The planned economy
+subtitle: [+ pl_c3p_planned_line +]
+choose-if: {! return PolishSecurity.crisisPlanStatus(Q, 'planned').available !}
+unavailable-subtitle: [+ pl_c3p_planned_why +]
+on-arrival: {!
+PolishSecurity.crisisPlanChoose(Q, 'planned');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Our answer to the crisis
+
+[+ pl_c3p_result +]
+
+- @root: Continue.

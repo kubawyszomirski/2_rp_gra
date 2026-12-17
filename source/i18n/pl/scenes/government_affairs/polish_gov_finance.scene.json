@@ -17,6 +17,9 @@
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: Cost: 0 budget units. Taxes rise one level, which brings the budget 2 units at once; the displeasure of the industrialists grows (+4); Lewica dissent falls (−3). [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]": "subtitle: Koszt: 0 jednostek budżetu. Podatki rosną, a budżet od razu zyskuje 2 jednostki; przemysłowcy są niezadowoleni (+4), a Lewica PPS się uspokaja (−3). [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]",
     "subtitle: Cost: 0 budget units. Taxes rise one level, which brings the budget 2 units at once; the discontent of poor recipients grows (+3); Lewica dissent rises (+3). [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]": "subtitle: Koszt: 0 jednostek budżetu. Podatki rosną, a budżet od razu zyskuje 2 jednostki; ubożsi kupujący są niezadowoleni (+3), a Lewica PPS protestuje (+3). [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]",
-    "title: Do nothing now": "title: Nic nie robimy"
+    "title: Do nothing now": "title: Nic nie robimy",
+    "title: [+ pl_c3s_title +]": "title: [+ pl_c3s_title +]",
+    "subtitle: [+ pl_c3s_line +]": "subtitle: [+ pl_c3s_line +]",
+    "unavailable-subtitle: [+ pl_c3s_why +]": "unavailable-subtitle: [+ pl_c3s_why +]"
   }
 }

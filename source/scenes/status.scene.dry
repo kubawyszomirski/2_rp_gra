@@ -122,7 +122,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 = Factions in the PPS
 
-*[? if not polish_party_rules : Inherited German cards feed them through a temporary compatibility bridge until each card receives a researched Polish response. ?][? if polish_party_rules : The strengths of the three currents add up to 100; the dissent of the party is their dissent weighted by strength. ?]*
+*[? if not polish_party_rules : Inherited German cards feed them through a temporary compatibility bridge until each card receives a researched Polish response. ?][? if polish_party_rules : The strengths of the currents add up to 100; the dissent of the party is their dissent weighted by strength. ?]*
 
 {!<div class="pl-factions"></div>!}
 
@@ -131,6 +131,8 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 {!<strong><span class="tooltip-text" title="The socialist left: stronger class politics, faster economic transformation and greater openness to cooperation on the left.">Lewica PPS</span></strong>!} — strength: [+ lewica_strength : strength +], dissent: [+ lewica_dissent : dissent +]
 
 {!<strong><span class="tooltip-text" title="The independence and Piłsudski-oriented current: a strong state, anti-communism and state-led social reform.">Piłsudczycy</span></strong>!} — strength: [+ pilsudczycy_strength : strength +], dissent: [+ pilsudczycy_dissent : dissent +]
+
+[? if zwiazkowcy_present : {!<strong><span class="tooltip-text" title="The leaders of the trade unions of PPS in the crisis: work and benefits now, and no cuts, no revolution and no communists in the leadership of the unions.">Związkowcy</span></strong>!} — strength: [+ zwiazkowcy_strength : strength +], dissent: [+ zwiazkowcy_dissent : dissent +] ?]
 
 [? if not polish_party_rules : Affiliated trade unions — labor strength: [+ labor_strength : strength +], dissent: [+ labor_dissent : dissent +]. Labor remains a temporary inherited measure for the affiliated trade-union power centre. It is not normalized as a PPS faction and does not directly enter overall party dissent. ?]
 

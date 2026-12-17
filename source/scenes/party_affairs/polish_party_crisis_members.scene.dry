@@ -1,0 +1,48 @@
+title: We Are Losing Members
+subtitle: The unemployed stop paying their dues and leave the party.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.membersCardAvailable(Q) !}
+on-arrival: {!
+// Z — 1.98 (stage 2 of chapter III; the user's notes of 17 XII 2026): the card comes after a clear fall of the membership in the crisis,
+// at most twice until the end of 1933; the user's wording of „Zaostrzamy kurs” (PolishSecurity.membersCardChoose; PL-CARDS-1.98).
+PolishSecurity.membersCardView(Q);
+!}
+
+= We are losing members
+
+The unemployed stop paying their dues and leave the party. Fewer members mean smaller collections and a weaker party on the ground.
+
+- @harder
+- @nothing
+- @easy_discard
+
+@harder
+title: We sharpen our course
+subtitle: Cost: 0 resources. The party speaks more sharply against the government and capital, and so it wins the trust of the unemployed frustrated by their situation, and fewer of them will turn to communism. The radicalism of the party grows, and so does the discontent of the Centre of PPS (+5).
+choose-if: {! return PolishSecurity.membersCardStatus(Q, 'harder').available !}
+unavailable-subtitle: [+ pl_c3m_harder_why +]
+on-arrival: {!
+PolishSecurity.membersCardChoose(Q, 'harder');
+!}
+go-to: result
+
+@nothing
+title: We do nothing
+subtitle: Cost: 0 resources. We keep our course, and the Centre of PPS is pleased (−3). The membership keeps falling.
+choose-if: {! return PolishSecurity.membersCardStatus(Q, 'nothing').available !}
+unavailable-subtitle: [+ pl_c3m_nothing_why +]
+on-arrival: {!
+PolishSecurity.membersCardChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= We are losing members
+
+[+ pl_c3m_result +]
+
+- @root: Continue.

@@ -16,7 +16,6 @@ Your goals in the first chapter: to bring PPS into power, to carry out its refor
 
 - @start: Chapter I: from July 1922
 - @chapter2_intro
-- @chapter3
 - @election_simulation: Election simulation
 - @credits: Credits
 - @achievements_pl
@@ -37,21 +36,6 @@ if (typeof window !== 'undefined' && window.startChapterTwo && window.setTimeout
 Since 1922 the cabinets of Poland changed often, because no side had a lasting majority in the Sejm. After the inflation and the currency reform came a crisis, unemployment and cuts, and PPS left the cabinet because it did not agree to the cuts. In May 1926 troops loyal to Józef Piłsudski marched on Warsaw, and PPS stood on his side: it called a general strike, and the railway workers stopped the transports of troops coming to the government’s aid. After three days of fighting, in which several hundred people were killed, the President and the cabinet resigned. Kazimierz Bartel formed a new cabinet, with Piłsudski as Minister of Military Affairs. Now the National Assembly is to elect a new President, and PPS must decide how to stand towards the camp it helped to power.
 
 The rest of chapter II is in preparation; for now the game can be played from chapter I.
-
-- @start_menu: Back to the menu.
-
-@chapter3
-title: Chapter III: the crisis, January 1931
-new-page: true
-on-arrival: {!
-// Z — 1.97 (decision 6A of 17 XII 2026): a game started from chapter III begins in January 1931 with the Sejm elected in November 1930 in its
-// historical clubs (PL-ELECTION-1930); the page loads the state built with the game (chapter3_start.js) and opens the chapter on it.
-if (typeof window !== 'undefined' && window.startChapterThree && window.setTimeout) window.setTimeout(window.startChapterThree, 0);
-!}
-
-= Chapter III: January 1931
-
-In 1930 the camp of Piłsudski dissolved the Sejm, arrested leaders of the opposition, deputies of PPS among them, and won the election of November: BBWR took 249 of the 444 seats and the list of the Centrolew 79. The world crisis has reached Poland, and unemployment grows month by month. PPS is in opposition and must decide how to answer the crisis.
 
 - @start_menu: Back to the menu.
 

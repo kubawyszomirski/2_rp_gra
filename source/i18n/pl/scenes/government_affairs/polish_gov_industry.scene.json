@@ -15,6 +15,9 @@
     "title: Do nothing now": "title: Nic nie robimy",
     "title: Halt the state orders": "title: Wstrzymaj zamówienia państwowe",
     "subtitle: Cost: 0 budget units. A public board takes over the management of the plant. The workers keep their jobs, but the displeasure of the industrialists rises sharply (+15). [? if pl_industrial_policy_public_control_coalition : [+ pl_industrial_policy_public_control_coalition +] ?]": "subtitle: Koszt: 0 jednostek budżetu. Zakład przechodzi pod zarząd publiczny. Robotnicy zachowują pracę, ale niezadowolenie przemysłowców gwałtownie rośnie (+15). [? if pl_industrial_policy_public_control_coalition : [+ pl_industrial_policy_public_control_coalition +] ?]",
-    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The plants lose their orders: output falls a little for three months, and unemployment rises.": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę. Zakłady tracą zamówienia: produkcja przez trzy miesiące lekko spada, a bezrobocie rośnie."
+    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The plants lose their orders: output falls a little for three months, and unemployment rises.": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę. Zakłady tracą zamówienia: produkcja przez trzy miesiące lekko spada, a bezrobocie rośnie.",
+    "title: [+ pl_c3s_title +]": "title: [+ pl_c3s_title +]",
+    "subtitle: [+ pl_c3s_line +]": "subtitle: [+ pl_c3s_line +]",
+    "unavailable-subtitle: [+ pl_c3s_why +]": "unavailable-subtitle: [+ pl_c3s_why +]"
   }
 }

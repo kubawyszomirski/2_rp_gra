@@ -1215,9 +1215,12 @@
         last_election: coup || byDate ? electionPoint : null,
         pps: {seats: lastSeats.pps || 0, seats_1922: first ? first.party_seats.pps || 0 : null,
           vote_share: lastVotes.pps || 0,
-          factions: {centrum: {strength: Q.centrum_strength, dissent: Q.centrum_dissent, resigned: !!Q.centrum_resigned},
+          factions: Object.assign({centrum: {strength: Q.centrum_strength, dissent: Q.centrum_dissent, resigned: !!Q.centrum_resigned},
             lewica: {strength: Q.lewica_strength, dissent: Q.lewica_dissent, split: !!Q.lewica_split},
             pilsudczycy: {strength: Q.pilsudczycy_strength, dissent: Q.pilsudczycy_dissent, split: !!Q.pilsudczycy_split}},
+            // Z — 1.98: the trade unionists of chapter III, once they exist.
+            S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.zwiazkowcy ? {zwiazkowcy: {strength: Q.zwiazkowcy_strength, dissent: Q.zwiazkowcy_dissent,
+              split: !!(S.faction_cases && S.faction_cases.splinters && S.faction_cases.splinters.zwiazkowcy)}} : {}),
           resources: Q.resources,
           // Stage 5: the party's own record (13, 10.5): the declared line is a programme, kept apart from laws.
           strategy: S.actors.pps && S.actors.pps.strategy ? copy(S.actors.pps.strategy) : null,

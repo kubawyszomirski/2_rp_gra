@@ -233,7 +233,7 @@ try {
             return {id: party, name: Q.parliament_names[party], seats: Q[party + '_seats'], share: Q[party + '_r']};
         });
         Q.sejm_chart_colors = Object.assign({chzjn: '#3F7BC1', pps_dfr: '#B4505A', pps_split_centrum: '#F08A8A', pps_split_lewica: '#F08A8A',
-            pps_split_pilsudczycy: '#F08A8A'}, Q.party_colors);
+            pps_split_pilsudczycy: '#F08A8A', pps_split_zwiazkowcy: '#F08A8A'}, Q.party_colors);
         // Z — 1.76 (the user's note of 10 XII 2026): the hemicycle of the top bar and the chart of the Sejm in the Library show the clubs of
         // the Sejm as it sits now — PPS apart from the partners of a joint list and from a club that left it — not the electoral lists.
         Q.sejm_club_rows = S && S.parliament && S.parliament.clubs && S.parliament.clubs.length ? (function() {

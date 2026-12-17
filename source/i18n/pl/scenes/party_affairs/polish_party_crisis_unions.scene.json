@@ -1,0 +1,18 @@
+{
+ "source": "scenes/party_affairs/polish_party_crisis_unions.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Unions Grow Weaker": "title: Związki słabną",
+  "subtitle: The unemployed leave the unions, and those who have work are afraid to strike.": "subtitle: Bezrobotni odchodzą ze związków, a ci, którzy mają pracę, boją się strajkować.",
+  "= The unions grow weaker": "= Związki słabną",
+  "The unemployed leave the unions, and those who have work are afraid to strike. The reach of the unions [+ pl_c3u_where +] has clearly fallen since 1930.": "Bezrobotni odchodzą ze związków, a ci, którzy mają pracę, boją się strajkować. Zasięg związków [+ pl_c3u_where +] wyraźnie spadł od roku 1930.",
+  "title: We do nothing": "title: Nie robimy nic",
+  "subtitle: Cost: 0 resources. The unions accept neither a shorter working week nor lower wages, and the Left of PPS is pleased (−3). The reach of the unions keeps falling.": "subtitle: Koszt: 0 jednostek środków. Związki nie zgadzają się ani na krótszy tydzień pracy, ani na niższe płace, z czego Lewica PPS jest zadowolona (−3). Zasięg związków dalej spada.",
+  "unavailable-subtitle: [+ pl_c3u_nothing_why +]": "unavailable-subtitle: [+ pl_c3u_nothing_why +]",
+  "title: We share the work": "title: Dzielimy się pracą",
+  "subtitle: Cost: 0 resources. The unions agree to a shorter working week. The factory owners can keep more people, but the wages of the workers fall, and the discontent of the Left of PPS rises (+5).": "subtitle: Koszt: 0 jednostek środków. Związki zgadzają się na krótszy tydzień pracy. Fabrykanci mogą utrzymać więcej ludzi, ale płace robotników spadają, a niezadowolenie Lewicy PPS wzrasta (+5).",
+  "unavailable-subtitle: [+ pl_c3u_sharing_why +]": "unavailable-subtitle: [+ pl_c3u_sharing_why +]",
+  "[+ pl_c3u_result +]": "[+ pl_c3u_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

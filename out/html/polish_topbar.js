@@ -391,7 +391,8 @@
       (x.dissent >= 60 ? 'very discontented' : x.dissent >= 30 ? 'discontented' : 'calm') + (broke ? ', after a split' : ''),
       (x.strength >= 40 ? 'silna' : x.strength >= 20 ? 'średnia' : 'słaba') + ' frakcja, ' +
       (x.dissent >= 60 ? 'bardzo niezadowolona' : x.dissent >= 30 ? 'niezadowolona' : 'spokojna') + (broke ? ', po rozłamie' : ''));
-    return [one('Centrum', f.centrum, f.centrum.resigned), one('Lewica', f.lewica, f.lewica.split), one(L('Piłsudczycy', 'Piłsudczycy'), f.pilsudczycy, f.pilsudczycy.split)].join('; ');
+    return [one('Centrum', f.centrum, f.centrum.resigned), one('Lewica', f.lewica, f.lewica.split), one(L('Piłsudczycy', 'Piłsudczycy'), f.pilsudczycy, f.pilsudczycy.split)]
+      .concat(f.zwiazkowcy ? [one(L('Trade unionists', 'Związkowcy'), f.zwiazkowcy, f.zwiazkowcy.split)] : []).join('; ');
   }
 
   return Object.freeze({overviewView: overviewView, lineView: lineView, goalsView: goalsView, factionWords: factionWords,

@@ -408,6 +408,14 @@
     return 0.50 * credible + 0.30 * importance + 0.20 * fragility;
   }
 
+  // Z — 1.98 (outline §3.5): the trade unionists of chapter III make a strike surer while they are calm (+5 of pressure) and weaker while they
+  // are discontented (−5 at 45 or more); without the faction nothing changes (P).
+  function unionistsPressure(S) {
+    const f = S && S.actors && S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.zwiazkowcy;
+    if (!f || f.spent) return 0;
+    return f.dissent >= 45 ? -5 : f.dissent < 30 ? 5 : 0;
+  }
+
   function successChance(pressure, threshold) {
     return clip(0.50 + (pressure - threshold) / 100, 0.05, 0.95);
   }
@@ -418,7 +426,7 @@
     const when = t === undefined ? S.turn.last_settled_time + 1 : t;
     const rows = rec.branches.map(b => {
       const credible = branchCredible(S, rec, b);
-      const pressure = negotiatingPressure(credible, sectorImportance(b, when), fragility) + solidarityPressure(rec);
+      const pressure = negotiatingPressure(credible, sectorImportance(b, when), fragility) + solidarityPressure(rec) + unionistsPressure(S);
       return {branch: b, credible: credible, pressure: pressure, chance: successChance(pressure, threshold)};
     });
     return {fragility: fragility, threshold: threshold, rows: rows, chance: rows.length ? Math.min(...rows.map(r => r.chance)) : 0};
@@ -2002,8 +2010,8 @@
   // The chance that the government gives way to a threat now (half the pressure of a strike, the small goal).
   function threatChance(S, rec) {
     const fragility = government.governmentFragility(S);
-    const chance = Math.min(...rec.branches.map(b => successChance(negotiatingPressure(potential(S, b).credible * THREAT_SHARE, sectorImportance(b, S.turn.last_settled_time + 1), fragility),
-      THRESHOLDS.limited)));
+    const chance = Math.min(...rec.branches.map(b => successChance(negotiatingPressure(potential(S, b).credible * THREAT_SHARE, sectorImportance(b, S.turn.last_settled_time + 1), fragility) +
+      unionistsPressure(S), THRESHOLDS.limited)));
     return Math.min(1, chance * rules.profileFactor(S, 'strike_action'));
   }
 

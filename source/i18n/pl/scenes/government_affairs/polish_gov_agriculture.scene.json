@@ -15,6 +15,9 @@
     "- @root: Continue.": "- @root: Dalej.",
     "title: Do nothing now": "title: Nic nie robimy",
     "title: Cut the help for agriculture": "title: Ogranicz pomoc dla rolnictwa",
-    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The peasants trust PPS less (−3), and relations with both PSL worsen (−3).": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę. Chłopi mniej ufają PPS (−3), a stosunki z obydwoma PSL się pogarszają (−3)."
+    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The peasants trust PPS less (−3), and relations with both PSL worsen (−3).": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę. Chłopi mniej ufają PPS (−3), a stosunki z obydwoma PSL się pogarszają (−3).",
+    "title: [+ pl_c3s_title +]": "title: [+ pl_c3s_title +]",
+    "subtitle: [+ pl_c3s_line +]": "subtitle: [+ pl_c3s_line +]",
+    "unavailable-subtitle: [+ pl_c3s_why +]": "unavailable-subtitle: [+ pl_c3s_why +]"
   }
 }

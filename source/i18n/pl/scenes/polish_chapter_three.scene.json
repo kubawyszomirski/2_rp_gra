@@ -11,6 +11,7 @@
     "- @polish_chapter_report: The balance of the third chapter.": "- @polish_chapter_report: Bilans trzeciego rozdziału.",
     "= Chapter III": "= Rozdział III",
     "The third chapter begins after the balance of the second chapter.": "Trzeci rozdział zaczyna się po bilansie drugiego rozdziału.",
-    "- @root: Continue.": "- @root: Dalej."
+    "- @root: Continue.": "- @root: Dalej.",
+    "[? if pl_c3_unionists : [+ pl_c3_unionists +] ?]": "[? if pl_c3_unionists : [+ pl_c3_unionists +] ?]"
   }
 }

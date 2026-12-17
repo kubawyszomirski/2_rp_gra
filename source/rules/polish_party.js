@@ -42,14 +42,21 @@
 
   const PARTY_PROFILE_ID = 'party_profile_v1';
   const FACTIONS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
-  const FACTION_NAMES = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'Piłsudczycy'});
+  // Z — 1.98 (stage 2 of chapter III, docs/POLISH_CHAPTER3_4_OUTLINE.md §3.5): the trade unionists, a fourth faction that exists only from its
+  // creation in chapter III (PolishSecurity.settleCrisisOrganisations). Every list of the factions takes it in only when it is there, so the
+  // chapters I and II keep their three factions (`factionIds`).
+  const EXTRA_FACTIONS = Object.freeze(['zwiazkowcy']);
+  const factionIds = factions => FACTIONS.concat(EXTRA_FACTIONS.filter(id => !!(factions && factions[id])));
+  const FACTION_NAMES = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'Piłsudczycy', zwiazkowcy: 'Związkowcy'});
   // Z — 1.29: the genitive for „część …” in Polish (P1 of the wording review).
-  const FACTION_GEN_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewicy PPS', pilsudczycy: 'piłsudczyków'});
-  const FACTION_AMONG_PL = Object.freeze({centrum: 'W Centrum PPS', lewica: 'W Lewicy PPS', pilsudczycy: 'Wśród piłsudczyków'});
+  const FACTION_GEN_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewicy PPS', pilsudczycy: 'piłsudczyków', zwiazkowcy: 'związkowców'});
+  const FACTION_AMONG_PL = Object.freeze({centrum: 'W Centrum PPS', lewica: 'W Lewicy PPS', pilsudczycy: 'Wśród piłsudczyków', zwiazkowcy: 'Wśród związkowców'});
   // Z — 1.90: the people of a faction („działacze Lewicy PPS”, „piłsudczycy”) for the sentences of the splits and the return.
-  const FACTION_PEOPLE_PL = Object.freeze({centrum: 'działacze Centrum PPS', lewica: 'działacze Lewicy PPS', pilsudczycy: 'piłsudczycy'});
-  const FACTION_PEOPLE_PL_CAP = Object.freeze({centrum: 'Działacze Centrum PPS', lewica: 'Działacze Lewicy PPS', pilsudczycy: 'Piłsudczycy'});
-  const FACTION_NAMES_PL_NOM = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'piłsudczycy'});
+  const FACTION_PEOPLE_PL = Object.freeze({centrum: 'działacze Centrum PPS', lewica: 'działacze Lewicy PPS', pilsudczycy: 'piłsudczycy', zwiazkowcy: 'związkowcy'});
+  const FACTION_PEOPLE_PL_CAP = Object.freeze({centrum: 'Działacze Centrum PPS', lewica: 'Działacze Lewicy PPS', pilsudczycy: 'Piłsudczycy', zwiazkowcy: 'Związkowcy'});
+  const FACTION_NAMES_PL_NOM = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'piłsudczycy', zwiazkowcy: 'związkowcy'});
+  // The factions named in the plural („piłsudczycy zostają”, „związkowcy zostają”).
+  const PLURAL_FACTIONS = Object.freeze(['pilsudczycy', 'zwiazkowcy']);
   // Z — 1.60: a Sejm dissolved before an early election of chapter II (PolishSecurity) has no clubs to join.
   const sejmDissolved = S => !!(S.chapter_two && S.chapter_two.dissolution);
   const BRANCHES = Object.freeze(['industry', 'rail', 'farm_labour']);
@@ -153,12 +160,13 @@
 
   function normalizeFactions(factions) {
     let total = 0;
-    for (const id of FACTIONS) {
+    const ids = factionIds(factions);
+    for (const id of ids) {
       factions[id].strength = Math.max(0, factions[id].strength);
       factions[id].dissent = clip(factions[id].dissent, 0, 99);
       total += factions[id].strength;
     }
-    if (total > 0) for (const id of FACTIONS) factions[id].strength = 100 * factions[id].strength / total;
+    if (total > 0) for (const id of ids) factions[id].strength = 100 * factions[id].strength / total;
   }
 
   function factionsOf(S) {
@@ -169,11 +177,77 @@
   function partyDissent(S) {
     const f = factionsOf(S);
     // Z — 1.90: the discontent of a faction after its second split no longer counts (splinterRecord, spent).
-    return Math.min(0.95, FACTIONS.reduce((n, id) => n + (f[id].spent ? 0 : f[id].strength * f[id].dissent), 0) / 10000);
+    return Math.min(0.95, factionIds(f).reduce((n, id) => n + (f[id].spent ? 0 : f[id].strength * f[id].dissent), 0) / 10000);
   }
 
   function cohesion(S) {
     return 100 * (1 - partyDissent(S));
+  }
+
+  // ---- Z — 1.98 (stage 2 of chapter III, docs/POLISH_CHAPTER3_4_OUTLINE.md §3.5): the trade unionists ---------------------------------
+  // A fourth faction of chapter III. It forms once the unions of PPS reach 60 or more in two of the three branches, and then it stays. It takes
+  // 12 of strength: 8 from the Centre, 2 from the Left and 2 from the Piłsudczycy (at most half of a faction), with their seats in the club.
+  // While it is calm (discontent below 30) the organising of the branches is a quarter stronger and a strike is surer; while it is discontented
+  // (45 or more) a strike is weaker (PolishUnions.unionistsPressure). It dislikes an agreement with the KPP, the workers' councils, the
+  // solidarity with the Soviet state and the cuts of a cabinet with PPS. Game values (P).
+  const UNIONISTS = Object.freeze({reach: 60, branches: 2, take: Object.freeze({centrum: 8, lewica: 2, pilsudczycy: 2}), dissent: 10,
+    organising: 1.25, calm: 30, kpp_agreement: 8});
+  const unionistsHere = S => {
+    const f = S && S.actors && S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.zwiazkowcy;
+    return !!f && !f.spent;
+  };
+  const unionistsOrganising = S => (unionistsHere(S) && S.actors.pps.factions.zwiazkowcy.dissent < UNIONISTS.calm ? UNIONISTS.organising : 1);
+  function unionistsDue(S) {
+    if (!S || !S.unions || !S.actors || !S.actors.pps || !S.actors.pps.factions || S.actors.pps.factions.zwiazkowcy) return false;
+    return BRANCHES.filter(b => S.unions[b] && S.unions[b].reach >= UNIONISTS.reach).length >= UNIONISTS.branches;
+  }
+  function createUnionists(Q) {
+    syncMirrors(Q);
+    const S = Q.S, f = factionsOf(S);
+    if (!unionistsDue(S)) return null;
+    const taken = {};
+    let strength = 0;
+    for (const id of FACTIONS) {
+      const take = Math.min(UNIONISTS.take[id], Math.max(0, f[id].strength) / 2);
+      taken[id] = take;
+      f[id].strength -= take;
+      strength += take;
+    }
+    f.zwiazkowcy = {strength: strength, dissent: UNIONISTS.dissent, seats: 0, reactions: []};
+    normalizeFactions(f);
+    const cc = S.actors.communist_cooperation;
+    if (cc && cc.pps_internal_acceptance && cc.pps_internal_acceptance.zwiazkowcy === undefined) cc.pps_internal_acceptance.zwiazkowcy = cc.pps_internal_acceptance.centrum;
+    // The club: the unionists take their MPs from the factions that gave them strength, by largest remainders (ties by ID).
+    const club = ppsClub(S);
+    if (club && club.faction_seats) {
+      const want = strength > 0 ? Math.round(club.seats * strength / 100) : 0;
+      const rows = FACTIONS.map(id => ({id: id, exact: strength > 0 ? want * taken[id] / strength : 0}));
+      const moved = {};
+      let n = 0;
+      for (const r of rows) { moved[r.id] = Math.min(club.faction_seats[r.id] || 0, Math.floor(r.exact)); n += moved[r.id]; }
+      rows.sort((a, b) => (b.exact - Math.floor(b.exact)) - (a.exact - Math.floor(a.exact)) || (a.id < b.id ? -1 : 1));
+      for (const r of rows) {
+        if (n >= want) break;
+        if ((club.faction_seats[r.id] || 0) > moved[r.id]) { moved[r.id] += 1; n += 1; }
+      }
+      for (const id of FACTIONS) club.faction_seats[id] = (club.faction_seats[id] || 0) - moved[id];
+      club.faction_seats.zwiazkowcy = n;
+    }
+    if (Array.isArray(Q.factions) && Q.factions.indexOf('zwiazkowcy') < 0) Q.factions = Q.factions.concat(['zwiazkowcy']);
+    S.history.reasons.push({t: Q.time, kind: 'unionists_founded', strength: round(strength, 4), taken: taken});
+    writeMirrors(Q);
+    return f.zwiazkowcy;
+  }
+  // A slow drift of the strength of one faction (the Left in the crisis of chapter III): no discontent and no reaction, one normalization.
+  function factionDrift(Q, factionId, delta, cause) {
+    syncMirrors(Q);
+    const S = Q.S, f = factionsOf(S)[factionId];
+    if (!f || !delta) return null;
+    f.strength = Math.max(0, f.strength + delta);
+    normalizeFactions(factionsOf(S));
+    S.history.reasons.push({t: Q.time, kind: 'faction_drift', faction: factionId, delta: delta, cause: cause});
+    writeMirrors(Q);
+    return f;
   }
 
   // One political reaction of a faction, with its cause (10.1, 10.2): the core is PolishGovernment.factionReaction,
@@ -211,7 +285,7 @@
     const militancy = delta('pps_militia_militancy');
     if (militancy) { S.militia.militancy = clip(S.militia.militancy + militancy, 0, 1); changes.push(['pps_militia_militancy', militancy]); }
     let factionsChanged = false;
-    for (const id of FACTIONS) {
+    for (const id of factionIds(factionsOf(S))) {
       const s = delta(id + '_strength'), d = delta(id + '_dissent');
       if (s) { factionsOf(S)[id].strength += s; factionsChanged = true; changes.push([id + '_strength', s]); }
       // Z — 1.95: the inherited scenes cannot raise the discontent of a faction that has split twice either.
@@ -241,13 +315,20 @@
     Q.rb_strength_compat_base = Q.rb_strength;
     Q.rb_militancy_compat_base = Q.rb_militancy;
     const f = factionsOf(S);
-    for (const id of FACTIONS) {
+    for (const id of factionIds(f)) {
       Q[id + '_strength'] = f[id].strength;
       Q[id + '_dissent'] = f[id].dissent;
     }
     Q.dissent = partyDissent(S);
     Q.dissent_percent = Q.dissent * 100;
     for (const field of MIRROR_FIELDS) base[field] = Number(Q[field]);
+    // Z — 1.98: the mirrors of the trade unionists, only once the faction exists (the chapters I and II keep their fields).
+    for (const id of EXTRA_FACTIONS) {
+      if (!f[id]) continue;
+      Q[id + '_present'] = f[id].spent ? 0 : 1;
+      base[id + '_strength'] = Number(Q[id + '_strength']);
+      base[id + '_dissent'] = Number(Q[id + '_dissent']);
+    }
   }
 
   // ---- Money, membership and the apparatus (13.1) -----------------------------------------------------
@@ -271,7 +352,10 @@
     const S = Q.S, apparatus = S.party_orgs.apparatus;
     const support0 = apparatus.worker_support0 || ppsWorkerSupport(Q) || 1;
     const ratio = (ppsWorkerSupport(Q) / support0 + 1) / 2;
-    return clip(100 * ratio * (1 - 0.05 * (S.party_orgs.dues - 2)), 50, 150);
+    // Z — 1.98 (stage 2 of chapter III): in the crisis the unemployed stop paying their dues and leave the party: in chapter III the target
+    // falls by 3 for each point of unemployment above 12%, by 45 at most (P; PL-CARDS-1.98).
+    const crisis = rules.chapterNumber(S) === 3 ? clip(3 * ((S.economy.unemployment || 0) - 12), 0, 45) : 0;
+    return clip(100 * ratio * (1 - 0.05 * (S.party_orgs.dues - 2)) - crisis, 50, 150);
   }
 
   // Z — 0.56 (item 1 of 5 X 2026): the money of the original game. There is no monthly income, upkeep or arrears; money
@@ -432,7 +516,7 @@
     const branch = S.unions[branchId];
     // Z — 1.07: unionism makes the unions grow a quarter faster. Z — 1.57 (3A): etatism makes them grow more slowly (a fifth to two fifths).
     const gain = amount * expansionMultiplier(S, {kind: 'branch', id: branchId}) * rules.profileFactor(S, 'unionism') *
-      (1 - rules.profileBonus(S, 'etatism') / 2);
+      (1 - rules.profileBonus(S, 'etatism') / 2) * unionistsOrganising(S);
     branch.reach = Math.min(100, branch.reach + gain);
     return gain;
   }
@@ -1111,7 +1195,7 @@
       if (gain > 0) government.changeRelation(Q, 'kpp', gain, 'party.agenda.kpp');
       else kppCapped = true;
       const acceptance = S.actors.communist_cooperation.pps_internal_acceptance;
-      for (const id of FACTIONS) acceptance[id] = Math.min(100, acceptance[id] + KPP_WORK.acceptance);
+      for (const id of factionIds(factionsOf(S))) acceptance[id] = Math.min(100, (acceptance[id] || 0) + KPP_WORK.acceptance);
       government.factionReaction(Q, 'centrum', {dissent: KPP_WORK.centrum_dissent},
         {id: 'line_contrary:agenda.kpp:t' + t, kind: 'line_contrary', reverse: null});
     }
@@ -1483,6 +1567,9 @@
   const REJECTED = Object.freeze([
     {faction: 'pilsudczycy', field: 'pils_influence', value: 'oppose_military_interference'},
     {faction: 'centrum', field: 'pils_influence', value: 'support'},
+    // Z — 1.98 (outline §3.5): the trade unionists want neither a revolution nor the Soviet model; only while the faction exists.
+    {faction: 'zwiazkowcy', field: 'form_of_power', value: 'workers_councils'},
+    {faction: 'zwiazkowcy', field: 'ussr_position', value: 'sympathetic'},
   ]);
   // Axes of the programme projection of PPS (10.8): the method of power, rights and autonomy, Jewish cooperation.
   const PROGRAMME_AXES = Object.freeze({
@@ -1580,7 +1667,7 @@
     const reverse = {kind: 'strategy', field: card.field, value: previous, objection: value};
     const lines = [];
     for (const rule of REJECTED) {
-      if (rule.field === card.field && rule.value === value) {
+      if (rule.field === card.field && rule.value === value && factionsOf(S)[rule.faction] && !factionsOf(S)[rule.faction].spent) {
         factionReaction(Q, rule.faction, {dissent: 3}, {id: card.action + ':' + value + ':t' + t, kind: 'stance', reverse: reverse});
         lines.push(L('The discontent of ' + FACTION_NAMES[rule.faction] + ' rises (+3)', 'Niezadowolenie ' + FACTION_GEN_PL[rule.faction] + ' wzrasta (+3)'));
       }
@@ -1791,7 +1878,7 @@
   // The acceptance inside PPS of cooperation with the KPP (9.5): the strength-weighted mean of the factions.
   function internalAcceptance(S) {
     const cc = S.actors.communist_cooperation, f = factionsOf(S);
-    return FACTIONS.reduce((n, id) => n + f[id].strength * cc.pps_internal_acceptance[id], 0) / 100;
+    return factionIds(f).reduce((n, id) => n + f[id].strength * (cc.pps_internal_acceptance[id] || 0), 0) / 100;
   }
 
   // The Centre's objection in a joint strike (9.6, M13): +5 full, +2 limited while acceptance is below 60.
@@ -1969,8 +2056,13 @@
     }
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - 1);
     cc.active_agreement = {agreed_at: t, goal: 'joint_workers_action'};
+    // Z — 1.98 (outline §3.5): the trade unionists want no communists in the leadership of the unions; they demand the end of the agreement.
+    const unionists = unionistsHere(S);
+    if (unionists) government.factionReaction(Q, 'zwiazkowcy', {dissent: UNIONISTS.kpp_agreement}, {id: 'kpp.agreement:zwiazkowcy:t' + t, kind: 'kpp_agreement',
+      reverse: {kind: 'kpp_agreement'}});
     writeMirrors(Q);
-    return result(Q, L('PPS and the KPP conclude a broader agreement for joint workers’ action.', 'PPS i KPP zawierają szersze porozumienie o wspólnej akcji robotniczej.'));
+    return result(Q, L('PPS and the KPP conclude a broader agreement for joint workers’ action.', 'PPS i KPP zawierają szersze porozumienie o wspólnej akcji robotniczej.') +
+      (unionists ? ' ' + L('The discontent of the trade unionists rises (+' + UNIONISTS.kpp_agreement + ').', 'Niezadowolenie związkowców wzrasta (+' + UNIONISTS.kpp_agreement + ').') : ''));
   }
 
   // The Bund is an organisation, not a party (5.5): its trust changes only by an executed joint action,
@@ -2042,7 +2134,7 @@
     if (contrary) government.factionReaction(Q, 'centrum', {dissent: KPP_LETTER_LINE_CONTRARY}, {id: 'line_contrary:' + cause, kind: 'line_contrary', reverse: null});
     if (effects.acceptance) {
       const acceptance = cc.pps_internal_acceptance;
-      for (const id of FACTIONS) acceptance[id] = Math.min(100, acceptance[id] + effects.acceptance);
+      for (const id of factionIds(factionsOf(S))) acceptance[id] = Math.min(100, (acceptance[id] || 0) + effects.acceptance);
     }
     if (effects.radicalism) rules.seedProfile(Q, 'radicalism', effects.radicalism, cause);
     const politics = globalThis.PolishPolitics;
@@ -2801,7 +2893,9 @@
     const situation = issue.situation(S) ? SITUATION_FACTOR : 1;
     // Z — 1.32 (decision D6A): a campaign on a matter where a reform of PPS is in force.
     const record = recordFactor(S, issue.record || id), extra = issue.factor || (() => 1);
-    return cell => line * situation * record * extra(cell) * (inEnvironment(S, {kind: 'cell', class_id: cell.class_id}) ? CHARACTER_FACTOR : 1);
+    // Z — 1.98: in chapter III our plan on the crisis makes its campaign stronger while PPS is in opposition (PolishSecurity.crisisPlanCampaign).
+    const plan = globalThis.PolishSecurity && globalThis.PolishSecurity.crisisPlanCampaign ? globalThis.PolishSecurity.crisisPlanCampaign(S, id) : 1;
+    return cell => line * situation * record * plan * extra(cell) * (inEnvironment(S, {kind: 'cell', class_id: cell.class_id}) ? CHARACTER_FACTOR : 1);
   }
 
   function issueSpec(Q, id) {
@@ -2831,6 +2925,8 @@
     const S = Q.S, issue = ISSUES[id], parts = [];
     if (issue.situation(S)) parts.push(L('the situation of the country', 'sytuacja w kraju'));
     if (issue.directions.indexOf(S.actors.pps.strategy.direction) >= 0) parts.push(L('the direction of the party', 'kierunek partii'));
+    // Z — 1.98: our plan on the crisis.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.crisisPlanCampaign && globalThis.PolishSecurity.crisisPlanCampaign(S, id) > 1) parts.push(L('our plan on the crisis', 'nasz plan na kryzys'));
     return parts;
   }
 
@@ -3413,7 +3509,7 @@
     if (!status.available) throw new Error('pressDebate: ' + status.reason);
     const t = Q.time;
     rules.commitMainAction(Q, 'party.press_debate', {});
-    for (const id of FACTIONS) government.factionReaction(Q, id, {dissent: DEBATE_DISSENT}, {id: 'party.press_debate:' + id + ':t' + t, kind: 'press_debate', reverse: null});
+    for (const id of factionIds(factionsOf(Q.S))) government.factionReaction(Q, id, {dissent: DEBATE_DISSENT}, {id: 'party.press_debate:' + id + ':t' + t, kind: 'press_debate', reverse: null});
     writeMirrors(Q);
     return result(Q, L('An open debate in the party press: every faction’s dissent −3.', 'Otwarta dyskusja na łamach prasy partyjnej: niezadowolenie każdej frakcji spada (−3).'));
   }
@@ -3596,7 +3692,7 @@
   // After each election, and at the opening, the PPS club is divided among the factions by largest remainders
   // of their strength that day, ties by ID; later only a real transfer changes it (Z — 0.27, M16).
   function allocateFactionSeats(seats, factions) {
-    const rows = FACTIONS.map(id => ({id: id, exact: seats * factions[id].strength / 100}));
+    const rows = factionIds(factions).map(id => ({id: id, exact: seats * factions[id].strength / 100}));
     const out = {};
     let assigned = 0;
     for (const row of rows) { out[row.id] = Math.floor(row.exact); assigned += out[row.id]; }
@@ -3645,7 +3741,7 @@
   // ---- A group leaves: the one account of a split and a purge (10.2, 10.9; M16) --------------------------
 
   // P manifests: the voters of a leaving Lewica go to the KPP (10.2), of the other factions to "Inne".
-  const DEPARTURE_RECIPIENT = Object.freeze({lewica: 'kpp', centrum: 'other', pilsudczycy: 'other'});
+  const DEPARTURE_RECIPIENT = Object.freeze({lewica: 'kpp', centrum: 'other', pilsudczycy: 'other', zwiazkowcy: 'other'});
 
   function departurePreview(Q, factionId, share) {
     const S = Q.S, f = factionsOf(S)[factionId], club = ensureFactionSeats(Q);
@@ -3697,12 +3793,14 @@
     centrum: Object.freeze({en: 'the Social Democratic Labour Party', pl: 'Socjaldemokratyczna Partia Pracy', gen: 'Socjaldemokratycznej Partii Pracy',
       ins: 'Socjaldemokratyczną Partią Pracy'}),
     pilsudczycy: Object.freeze({en: 'PPS – the former Revolutionary Faction', pl: 'PPS – dawna Frakcja Rewolucyjna', gen: 'PPS – dawnej Frakcji Rewolucyjnej',
-      ins: 'PPS – dawną Frakcją Rewolucyjną'})});
+      ins: 'PPS – dawną Frakcją Rewolucyjną'}),
+    // Z — 1.98 (decision 3 of 17 XII 2026): the party of the trade unionists, a name of the game; the unionists of PPS never split historically.
+    zwiazkowcy: Object.freeze({en: 'the Polish Labour Party', pl: 'Polska Partia Pracy', gen: 'Polskiej Partii Pracy', ins: 'Polską Partią Pracy'})});
   // Who in PPS dislikes the return of the splitters (+5) and who is glad when they stay apart (−3).
-  const REUNION_RIVAL = Object.freeze({lewica: 'pilsudczycy', centrum: 'lewica', pilsudczycy: 'lewica'});
+  const REUNION_RIVAL = Object.freeze({lewica: 'pilsudczycy', centrum: 'lewica', pilsudczycy: 'lewica', zwiazkowcy: 'lewica'});
   const REUNION_RIVAL_DISSENT = 5, APART_RIVAL_CALM = 3;
   const REUNION_CONTENT_PL = Object.freeze({lewica: 'Lewica PPS jest z tego zadowolona.', centrum: 'Centrum PPS jest z tego zadowolone.',
-    pilsudczycy: 'Piłsudczycy są z tego zadowoleni.'});
+    pilsudczycy: 'Piłsudczycy są z tego zadowoleni.', zwiazkowcy: 'Związkowcy są z tego zadowoleni.'});
   const splintersOf = S => (S.faction_cases.splinters = S.faction_cases.splinters || {});
   const splitCount = (S, factionId) => ((splintersOf(S)[factionId] || {}).splits || 0);
   function splinterPartyName(factionId, form) {
@@ -3737,8 +3835,27 @@
     }
     manifest.splinter_party = factionId;
     manifest.splinter_split = record.splits;
+    // Z — 1.98 (docs/POLISH_CHAPTER3_4_OUTLINE.md §3.5): the trade unionists take one branch with them, the one where PPS was strongest when they
+    // first left; each split halves the reach of PPS there (P).
+    if (factionId === 'zwiazkowcy' && S.unions) {
+      if (!record.branch) record.branch = BRANCHES.reduce((best, b) => S.unions[b].reach > S.unions[best].reach ? b : best, BRANCHES[0]);
+      const union = S.unions[record.branch], before = union.reach;
+      union.reach = round(union.reach / 2, 4);
+      manifest.branch = record.branch;
+      manifest.branch_reach = [before, union.reach];
+      S.history.reasons.push({t: Q.time, kind: 'unionists_branch', branch: record.branch, reach: union.reach});
+    }
     writeMirrors(Q);
     return manifest;
+  }
+  // Z — 1.98: where the trade unionists take their branch (the sentence of a split and its preview).
+  const BRANCH_WHERE = Object.freeze({industry: ['in industry', 'w przemyśle'], rail: ['on the railways', 'na kolei'],
+    farm_labour: ['among the farm workers', 'wśród robotników rolnych']});
+  function branchTakenText(manifest) {
+    if (!manifest || !manifest.branch) return '';
+    const w = BRANCH_WHERE[manifest.branch];
+    return ' ' + L('They take part of the union ' + w[0] + ' with them: the reach of PPS there falls by half.',
+      'Zabierają ze sobą część związku ' + w[1] + ': zasięg PPS spada tam o połowę.');
   }
   // The sentence of a split: the first founds the party, the second joins it.
   function splitText(Q, factionId, manifest, dissolved) {
@@ -3747,12 +3864,13 @@
       return L('More of ' + FACTION_NAMES[factionId] + ' leave PPS and join ' + party + (dissolved ? '.' : ', with ' + manifest.mps + (manifest.mps === 1 ? ' MP.' : ' MPs.')) +
         ' What is left of the faction in PPS is weak, and its discontent no longer counts.',
         'Kolejni ' + FACTION_PEOPLE_PL[factionId] + ' odchodzą z PPS i przechodzą do ' + splinterPartyName(factionId, 'gen') +
-        (dissolved ? '.' : '; z nimi ' + mpsText(manifest.mps) + '.') + ' To, co zostało z frakcji w PPS, jest słabe, a jej niezadowolenie już się nie liczy.');
+        (dissolved ? '.' : '; z nimi ' + mpsText(manifest.mps) + '.') + ' To, co zostało z frakcji w PPS, jest słabe, a jej niezadowolenie już się nie liczy.') +
+        branchTakenText(manifest);
     }
     return L('Part of ' + FACTION_NAMES[factionId] + ' leaves PPS and founds a new party, ' + party + (dissolved ? '; its candidates will stand on its lists.' :
       '; ' + manifest.mps + (manifest.mps === 1 ? ' MP forms' : ' MPs form') + ' its club.'),
       'Część ' + FACTION_GEN_PL[factionId] + ' odchodzi z PPS i zakłada nową partię: ' + party + (dissolved ? '; jej kandydaci wystartują z jej list.' :
-      '; do jej klubu przechodzi ' + mpsText(manifest.mps) + '.'));
+      '; do jej klubu przechodzi ' + mpsText(manifest.mps) + '.')) + branchTakenText(manifest);
   }
 
   // Once a month: the relation with each party of the splitters.
@@ -3955,7 +4073,7 @@
   // demand gets one case; a postponed case returns after its three months; a case whose cause is gone lapses.
   function updateFactionCases(Q, t) {
     const S = Q.S, cases = casesOf(S);
-    for (const id of FACTIONS) {
+    for (const id of factionIds(factionsOf(S))) {
       const f = factionsOf(S)[id], current = activeCase(S, id);
       if (current) {
         // Z — 1.95 (the user's note „To się znowu wydarzyło 3 razy” of 14 XII 2026): after two splits (also through the coup) the open case
@@ -4044,7 +4162,7 @@
     c.status = 'accepted'; c.resolution = 'accepted'; c.resolved_at = Q.time;
     writeMirrors(Q);
     return result(Q, L(FACTION_NAMES[c.faction] + ' stays: PPS will ' + describeDemand(Q, c.demand) + '. Its dissent −5.',
-      (c.faction === 'pilsudczycy' ? 'Piłsudczycy zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. ' + (met || 'PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '.') + ' Frakcja się uspokaja (−5).'));
+      (PLURAL_FACTIONS.indexOf(c.faction) >= 0 ? FACTION_PEOPLE_PL_CAP[c.faction] + ' zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. ' + (met || 'PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '.') + ' Frakcja się uspokaja (−5).'));
   }
 
   // Keep the line and accept the split: 40% of the faction's base leaves (M16), with its voters and MPs.
@@ -4090,7 +4208,9 @@
       where + L('; ' + preview.mps + (preview.mps === 1 ? ' deputy goes' : ' deputies go') + ' to its club, and its voters go to ',
         '; do jej klubu przejdzie ' + mpsText(preview.mps) + ', a wyborcy do ') + voters + '.') +
       (second ? L(' After this second split the faction will be weak in PPS and its discontent will no longer count.',
-        ' Po tym drugim rozłamie frakcja będzie w PPS słaba, a jej niezadowolenie przestanie się liczyć.') : '');
+        ' Po tym drugim rozłamie frakcja będzie w PPS słaba, a jej niezadowolenie przestanie się liczyć.') : '') +
+      (c.faction === 'zwiazkowcy' ? L(' The trade unionists will also take part of one union with them, and the reach of PPS there will fall by half.',
+        ' Związkowcy zabiorą też część jednego związku, a zasięg PPS spadnie w nim o połowę.') : '');
   }
 
   // ---- The unity card (10.5, 10.9; cards 6.3–6.4) ---------------------------------------------------------
@@ -4100,7 +4220,7 @@
   function unityAvailable(Q) {
     if (!partyReady(Q) || Q.S.chapter.status === 'ended') return false;
     const f = factionsOf(Q.S);
-    return FACTIONS.some(id => f[id].dissent >= 30);
+    return factionIds(f).some(id => f[id].dissent >= 30);
   }
 
   // Z — 1.67 (decision 10a A of 5 XII 2026): a concession costs no resources and waits four months, like the card itself; the option
@@ -4153,14 +4273,14 @@
       for (const id of troubled) {
         government.factionReaction(Q, id, {dissent: UNITY_FIRM_DISSENT}, {id: 'party.unity.silent:' + id + ':t' + t, kind: 'refusal', reverse: null});
       }
-      for (const other of FACTIONS.filter(id => troubled.indexOf(id) < 0)) {
+      for (const other of factionIds(factionsOf(S)).filter(id => troubled.indexOf(id) < 0)) {
         government.factionReaction(Q, other, {dissent: UNITY_FIRM_OTHERS}, {id: 'party.unity.silent:rally:' + other + ':t' + t, kind: 'rally', reverse: null});
       }
       rules.skipCard(Q);
       writeMirrors(Q);
       const names = troubled.map(id => L(FACTION_NAMES[id], FACTION_GEN_PL[id]));
       const list = names.length > 1 ? names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1] : names.join('');
-      const calm = FACTIONS.length - troubled.length;
+      const calm = factionIds(factionsOf(S)).length - troubled.length;
       return result(Q, (demand ? L('The leadership refuses the demands of ' + list + '. ', 'Kierownictwo odrzuca żądania ' + list + '. ') :
         L('The leadership does not react to the discontent of ' + list + '. ', 'Kierownictwo nie reaguje na niezadowolenie ' + list + '. ')) +
         (troubled.length > 1 ? L('These factions are more discontented', 'Te frakcje są bardziej niezadowolone') : L('The faction is more discontented', 'Frakcja jest bardziej niezadowolona')) +
@@ -4188,7 +4308,7 @@
     if (option === 'firm') {
       rules.commitMainAction(Q, 'party.unity.firm', {faction: factionId});
       government.factionReaction(Q, factionId, {dissent: UNITY_FIRM_DISSENT}, {id: 'party.unity.firm:' + factionId + ':t' + t, kind: 'refusal', reverse: null});
-      for (const other of FACTIONS.filter(id => id !== factionId)) {
+      for (const other of factionIds(factionsOf(S)).filter(id => id !== factionId)) {
         government.factionReaction(Q, other, {dissent: UNITY_FIRM_OTHERS}, {id: 'party.unity.firm:' + factionId + ':t' + t + ':' + other, kind: 'rally', reverse: null});
       }
       writeMirrors(Q);
@@ -4211,7 +4331,7 @@
   // A broken rule of the cooperation with the communists costs 15 of acceptance in each faction (9.5).
   function kppRuleBroken(Q) {
     const acceptance = Q.S.actors.communist_cooperation.pps_internal_acceptance;
-    for (const id of FACTIONS) acceptance[id] = Math.max(0, acceptance[id] - 15);
+    for (const id of factionIds(factionsOf(Q.S))) acceptance[id] = Math.max(0, (acceptance[id] || 0) - 15);
   }
 
   // Z — 0.79 (decision 8A of 14 X 2026): the card says why it is here — which faction is discontented, what it demands and what
@@ -4232,7 +4352,8 @@
 
   // Z — 1.61 (decision 2A of 5 XII 2026): two sentences for a discontented faction — how discontented it is and what it demands, then what
   // threatens — without numbers; the calm factions are not named.
-  const FACTION_AMONG_EN = Object.freeze({centrum: 'In the Centre of PPS', lewica: 'In the Left of PPS', pilsudczycy: 'Among the Piłsudczycy'});
+  const FACTION_AMONG_EN = Object.freeze({centrum: 'In the Centre of PPS', lewica: 'In the Left of PPS', pilsudczycy: 'Among the Piłsudczycy',
+    zwiazkowcy: 'Among the trade unionists'});
   function unityFactionText(Q, id) {
     const S = Q.S, f = factionsOf(S)[id], current = activeCase(S, id), demand = current ? current.demand : factionDemand(Q, id);
     const level = f.dissent >= 60 ? L(' there is great discontent', ' panuje wielkie niezadowolenie') :
@@ -4260,7 +4381,7 @@
   function unityView(Q) {
     syncMirrors(Q);
     const S = Q.S, f = factionsOf(S);
-    for (const id of FACTIONS) {
+    for (const id of factionIds(f)) {
       for (const option of ['concession', 'persuade', 'firm', 'expel']) {
         Q['pl_unity_' + option + '_' + id + '_why'] = unityStatus(Q, option, id).reason;
         Q['pl_unity_' + option + '_' + id + '_show'] = unityRelevant(Q, option, id) ? 1 : 0;
@@ -4277,13 +4398,13 @@
   // month. „Nie reaguj” raises the discontent of this faction and the other factions stand behind the leadership.
   function unityFocus(Q) {
     const S = Q.S, f = factionsOf(S);
-    const troubled = FACTIONS.filter(id => f[id].dissent >= 30 || activeCase(S, id));
+    const troubled = factionIds(f).filter(id => f[id].dissent >= 30 || activeCase(S, id));
     const rank = id => (activeCase(S, id) ? 2 : hasDemand(Q, id) ? 1 : 0);
     return troubled.reduce((best, id) => best === null || rank(id) > rank(best) || (rank(id) === rank(best) && f[id].dissent > f[best].dissent) ? id : best, null);
   }
   const unityTroubled = Q => { const id = unityFocus(Q); return id ? [id] : []; };
   function silentLine(Q, troubled) {
-    const calm = FACTIONS.length - troubled.length, demand = troubled.some(id => hasDemand(Q, id));
+    const calm = factionIds(factionsOf(Q.S)).length - troubled.length, demand = troubled.some(id => hasDemand(Q, id));
     const lead = demand ? L('The leadership refuses ' + (troubled.length > 1 ? 'the demands' : 'the demand'), 'Kierownictwo odrzuca ' + (troubled.length > 1 ? 'żądania' : 'żądanie')) :
       L('The leadership does not react', 'Kierownictwo nie reaguje');
     const rise = troubled.length > 1 ? L(': the discontent of these factions rises (+' + UNITY_FIRM_DISSENT + ' each)', ': niezadowolenie tych frakcji wzrasta (+' + UNITY_FIRM_DISSENT + ' każda)') :
@@ -4312,6 +4433,12 @@
     prochnik: {faction: 'lewica', name: 'Adam Próchnik', continuation: true},
     drobner: {faction: 'lewica', name: 'Bolesław Drobner', continuation: true},
     dubois: {faction: 'lewica', name: 'Stanisław Dubois', continuation: true},
+    // Z — 1.98 (outline §3.5): the leaders of the trade unionists, only on the Committee of chapter III (CKW_EXTRA).
+    zulawski: {faction: 'zwiazkowcy', name: 'Zygmunt Żuławski', continuation: true},
+    kwapinski: {faction: 'zwiazkowcy', name: 'Jan Kwapiński', continuation: true},
+    kurylowicz: {faction: 'zwiazkowcy', name: 'Adam Kuryłowicz', continuation: true},
+    stanczyk: {faction: 'zwiazkowcy', name: 'Jan Stańczyk', continuation: true},
+    szczerkowski: {faction: 'zwiazkowcy', name: 'Antoni Szczerkowski', continuation: true},
   });
   const ADVISER_ORDER = Object.freeze(Object.keys(ADVISERS));
   const TEAM_SIZE = 3;
@@ -4634,10 +4761,14 @@
   // Z — 1.64 (the user's note to decision 6A of 5 XII 2026, „dajmy trzech”): the Left has a third candidate, Adam Próchnik, a man of
   // the Left of the continuation cast (M17), here already in chapter I — a gameplay simplification (HISTORICAL_SOURCES.md,
   // PL-CKW-THIRD-LEFT-1.64); whether he sat in the leadership of PPS before 1926 is TBD — historical research required.
+  // Z — 1.98 (outline §3.5): the trade unionists of chapter III with their leaders, Żuławski first as the face of the faction.
   const CKW_CANDIDATES = Object.freeze({centrum: ['daszynski', 'puzak', 'perl', 'niedzialkowski', 'arciszewski'], lewica: ['zaremba', 'czapinski', 'prochnik'],
-    pilsudczycy: ['jaworowski', 'moraczewski', 'ziemiecki', 'malinowski']});
-  const CKW_EXTRA = Object.freeze(['prochnik']);
+    pilsudczycy: ['jaworowski', 'moraczewski', 'ziemiecki', 'malinowski'], zwiazkowcy: ['zulawski', 'kwapinski', 'kurylowicz', 'stanczyk', 'szczerkowski']});
+  const CKW_EXTRA = Object.freeze(['prochnik', 'zulawski', 'kwapinski', 'kurylowicz', 'stanczyk', 'szczerkowski']);
   const CKW_FACTIONS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
+  // Every current that can hold a seat, in the order of the summary; the trade unionists only while the faction exists.
+  const CKW_ALL = Object.freeze(CKW_FACTIONS.concat(EXTRA_FACTIONS));
+  const ckwFactions = Q => CKW_FACTIONS.concat(EXTRA_FACTIONS.filter(id => !!(Q.S && Q.S.actors.pps.factions[id])));
   const CKW_SEATS = 3;
   const CKW_REST = 12;
   const CKW_FROM = T(1923, 1);
@@ -4653,20 +4784,28 @@
     jaworowski: ['A PPS militant and in 1914–1915 an intelligence officer of the Legions.', 'Bojowiec PPS, w latach 1914–1915 oficer wywiadu Legionów.'],
     moraczewski: ['The prime minister of Poland’s first central government (November 1918 – January 1919).', 'Premier pierwszego centralnego rządu polskiego (listopad 1918 – styczeń 1919).'],
     ziemiecki: ['Minister of labour and social welfare in the government of Moraczewski until January 1919.', 'Minister pracy i opieki społecznej w rządzie Moraczewskiego do stycznia 1919.'],
+    zulawski: ['The secretary general of the central of the class trade unions until 1939.', 'Sekretarz generalny centrali klasowych związków zawodowych do 1939 roku.'],
+    kwapinski: ['The chairman of the central of the class trade unions from 1922 and the leader of the union of the farm workers.',
+      'Przewodniczący centrali klasowych związków zawodowych od 1922 roku i przywódca związku robotników rolnych.'],
+    kurylowicz: ['The president of the union of the railwaymen until 1937.', 'Prezes związku kolejarzy do 1937 roku.'],
+    stanczyk: ['The secretary general of the union of the miners from 1925.', 'Sekretarz generalny związku górników od 1925 roku.'],
+    szczerkowski: ['A co-founder of the union of the textile workers.', 'Współzałożyciel związku włókniarzy.'],
     malinowski: ['A PPS militant of the Radom district who twice escaped tsarist exile; in November 1918 minister of public works in the Lublin government.', 'Bojowiec PPS z okręgu radomskiego, dwukrotnie zbiegły z carskiego zesłania; w listopadzie 1918 minister robót publicznych w rządzie lubelskim.'],
   });
-  const FACTION_NAMES_EN = Object.freeze({centrum: 'the Centre of PPS', lewica: 'the Left of PPS', pilsudczycy: 'the Piłsudczycy'});
-  const FACTION_NAMES_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'Piłsudczycy'});
-  const FACTION_FROM = Object.freeze({centrum: ['from the Centre of PPS', 'z Centrum PPS'], lewica: ['from the Left of PPS', 'z Lewicy PPS'], pilsudczycy: ['from the Piłsudczycy', 'spośród piłsudczyków']});
-  const FACTION_AMONG = Object.freeze({centrum: ['in the Centre of PPS', 'w Centrum PPS'], lewica: ['in the Left of PPS', 'w Lewicy PPS'], pilsudczycy: ['among the Piłsudczycy', 'wśród piłsudczyków']});
+  const FACTION_NAMES_EN = Object.freeze({centrum: 'the Centre of PPS', lewica: 'the Left of PPS', pilsudczycy: 'the Piłsudczycy', zwiazkowcy: 'the trade unionists'});
+  const FACTION_NAMES_PL = Object.freeze({centrum: 'Centrum PPS', lewica: 'Lewica PPS', pilsudczycy: 'Piłsudczycy', zwiazkowcy: 'Związkowcy'});
+  const FACTION_FROM = Object.freeze({centrum: ['from the Centre of PPS', 'z Centrum PPS'], lewica: ['from the Left of PPS', 'z Lewicy PPS'], pilsudczycy: ['from the Piłsudczycy', 'spośród piłsudczyków'],
+    zwiazkowcy: ['from the trade unionists', 'spośród związkowców']});
+  const FACTION_AMONG = Object.freeze({centrum: ['in the Centre of PPS', 'w Centrum PPS'], lewica: ['in the Left of PPS', 'w Lewicy PPS'], pilsudczycy: ['among the Piłsudczycy', 'wśród piłsudczyków'],
+    zwiazkowcy: ['among the trade unionists', 'wśród związkowców']});
   const SEAT_WORDS = Object.freeze({1: ['one seat', 'jedno miejsce'], 2: ['two seats', 'dwa miejsca'], 3: ['three seats', 'trzy miejsca']});
   // The candidates of a current now, in their order: Perl only until III 1927, and nobody who left the party after a split.
   const ckwInPool = (Q, id) => adviserInPool(Q, id) || (CKW_EXTRA.indexOf(id) >= 0 && !!ADVISERS[id] && !Q[id + '_left_adviser_pool']);
   const leadersOf = (Q, faction) => (CKW_CANDIDATES[faction] || []).filter(id => ckwInPool(Q, id));
   const listText = (items, last) => (items.length > 1 ? items.slice(0, -1).join(', ') + last + items[items.length - 1] : items.join(''));
-  const ckwOrder = seats => CKW_FACTIONS.reduce((out, f) => out.concat(seats.filter(s => s === f)), []);
+  const ckwOrder = seats => CKW_ALL.reduce((out, f) => out.concat(seats.filter(s => s === f)), []);
   function ckwCount(seats) {
-    const out = {centrum: 0, lewica: 0, pilsudczycy: 0};
+    const out = {centrum: 0, lewica: 0, pilsudczycy: 0, zwiazkowcy: 0};
     for (const f of seats) if (f in out) out[f] += 1;
     return out;
   }
@@ -4684,7 +4823,7 @@
   }
   // The persons on the seats: the first leaders of each current, in the order of the currents.
   function ckwMembers(Q, seats) {
-    const used = {centrum: 0, lewica: 0, pilsudczycy: 0}, out = [];
+    const used = {centrum: 0, lewica: 0, pilsudczycy: 0, zwiazkowcy: 0}, out = [];
     for (const f of ckwOrder(seats)) {
       const id = leadersOf(Q, f)[used[f]];
       used[f] += 1;
@@ -4695,7 +4834,7 @@
   // „Ignacy Daszyński i Kazimierz Pużak z Centrum PPS oraz Zygmunt Zaremba z Lewicy PPS”.
   function ckwText(Q, seats) {
     const members = ckwMembers(Q, seats), groups = [];
-    for (const f of CKW_FACTIONS) {
+    for (const f of CKW_ALL) {
       const names = members.filter(id => ADVISERS[id].faction === f).map(id => ADVISERS[id].name);
       if (names.length) groups.push(listText(names, L(' and ', ' i ')) + ' ' + L(FACTION_FROM[f][0], FACTION_FROM[f][1]));
     }
@@ -4703,7 +4842,11 @@
   }
   function ckwPortraits(Q) {
     const members = ckwMembers(Q, ckwState(Q).seats);
-    for (const id of ADVISER_ORDER) Q[id + '_advisor'] = members.indexOf(id) >= 0 ? 1 : 0;
+    // Z — 1.98: the leaders of the trade unionists get their flag only once they sit on the Committee (the chapters I and II keep their fields).
+    for (const id of ADVISER_ORDER) {
+      const on = members.indexOf(id) >= 0 ? 1 : 0;
+      if (on || ADVISERS[id].faction !== 'zwiazkowcy' || Q[id + '_advisor'] !== undefined) Q[id + '_advisor'] = on;
+    }
   }
   const ckwDraft = Q => (Q.pl_ckw_draft_t === Q.time && typeof Q.pl_ckw_draft === 'string' && Q.pl_ckw_draft ? Q.pl_ckw_draft.split(',') : []);
   function ckwReset(Q) {
@@ -4720,14 +4863,16 @@
   }
   function ckwSeatStatus(Q, faction) {
     if (!CKW_CANDIDATES[faction]) return no(L('Unknown current.', 'Nieznany nurt.'));
+    if (ckwFactions(Q).indexOf(faction) < 0) return no(L('There are no trade unionists in the party.', 'W partii nie ma związkowców.'));
     const status = ckwDecisionStatus(Q);
     if (!status.available) return status;
     const draft = ckwDraft(Q);
     if (draft.length >= CKW_SEATS) return no(L('All three seats are filled.', 'Wszystkie trzy miejsca są już obsadzone.'));
     if (ckwCount(draft)[faction] >= leadersOf(Q, faction).length) {
       const en = FACTION_NAMES_EN[faction];
-      return no(L(en.charAt(0).toUpperCase() + en.slice(1) + (faction === 'pilsudczycy' ? ' have' : ' has') + ' no more candidates.',
-        FACTION_NAMES_PL[faction] + (faction === 'pilsudczycy' ? ' nie mają' : ' nie ma') + ' więcej kandydatów.'));
+      const plural = PLURAL_FACTIONS.indexOf(faction) >= 0;
+      return no(L(en.charAt(0).toUpperCase() + en.slice(1) + (plural ? ' have' : ' has') + ' no more candidates.',
+        FACTION_NAMES_PL[faction] + (plural ? ' nie mają' : ' nie ma') + ' więcej kandydatów.'));
     }
     return OK;
   }
@@ -4740,7 +4885,8 @@
   // Z — 1.64 (decision 6A of 5 XII 2026, the user's design): three buttons, one for the candidate of each current, each with the count
   // of its seats chosen so far, and no names on them; above them the summary „Wybrani: 1/3” with the current and the name of each person.
   const CKW_CANDIDATE_OF = Object.freeze({centrum: ['A candidate of the Centre of PPS', 'Kandydat Centrum PPS'],
-    lewica: ['A candidate of the Left of PPS', 'Kandydat Lewicy PPS'], pilsudczycy: ['A candidate of the Piłsudczycy', 'Kandydat piłsudczyków']});
+    lewica: ['A candidate of the Left of PPS', 'Kandydat Lewicy PPS'], pilsudczycy: ['A candidate of the Piłsudczycy', 'Kandydat piłsudczyków'],
+    zwiazkowcy: ['A candidate of the trade unionists', 'Kandydat związkowców']});
   function ckwSummary(Q, draft) {
     const lines = ckwMembers(Q, draft).map(id => L(FACTION_NAMES_EN[ADVISERS[id].faction].replace(/^the /, '').replace(/^./, c => c.toUpperCase()),
       FACTION_NAMES_PL[ADVISERS[id].faction]) + ': ' + ADVISERS[id].name);
@@ -4756,7 +4902,7 @@
     Q.pl_ckw_summary = ckwSummary(Q, draft);
     Q.pl_ckw_draft_text = draft.length ? L('Chosen so far: ', 'Dotąd wybrani: ') + ckwText(Q, draft) + '.' : L('No seat is filled yet.', 'Żadne miejsce nie jest jeszcze obsadzone.');
     Q.pl_ckw_left_text = left === 0 ? L('All three seats are filled; we can confirm the composition or start again.', 'Wszystkie trzy miejsca są obsadzone; możemy zatwierdzić skład albo zacząć od nowa.') : '';
-    for (const f of CKW_FACTIONS) {
+    for (const f of ckwFactions(Q)) {
       Q['pl_ckw_title_' + f] = L(CKW_CANDIDATE_OF[f][0] + ' (chosen: ' + count[f] + ')', CKW_CANDIDATE_OF[f][1] + ' (wybrano: ' + count[f] + ')');
       Q['pl_ckw_' + f + '_why'] = ckwSeatStatus(Q, f).reason;
     }
@@ -4780,7 +4926,7 @@
     rules.commitMainAction(Q, 'party.ckw', {seats: seats.slice()});
     S.cooldowns['party.ckw'] = t + CKW_REST;
     const gained = [], lost = [];
-    for (const f of CKW_FACTIONS) {
+    for (const f of CKW_ALL) {
       const d = after[f] - before[f];
       if (d > 0) {
         factionReaction(Q, f, {strength: CKW_EFFECT.strength * d, dissent: -CKW_EFFECT.calm * d}, cause);
@@ -4792,7 +4938,7 @@
     }
     let text;
     if (!gained.length) {
-      for (const f of CKW_FACTIONS) if (after[f]) factionReaction(Q, f, {dissent: -CKW_EFFECT.keep * after[f]}, cause);
+      for (const f of CKW_ALL) if (after[f]) factionReaction(Q, f, {dissent: -CKW_EFFECT.keep * after[f]}, cause);
       text = L('The Committee keeps its composition: ' + ckwText(Q, seats) + '. Its currents calm a little.',
         'Komitet zostaje w dotychczasowym składzie: ' + ckwText(Q, seats) + '. Jego nurty trochę się uspokajają.');
     } else {
@@ -5046,7 +5192,8 @@
 
   return Object.freeze({
     PARTY_PROFILE_ID: PARTY_PROFILE_ID,
-    FACTIONS: FACTIONS,
+    FACTIONS: FACTIONS, EXTRA_FACTIONS: EXTRA_FACTIONS, factionIds: factionIds, UNIONISTS: UNIONISTS, unionistsHere: unionistsHere,
+    unionistsDue: unionistsDue, createUnionists: createUnionists, factionDrift: factionDrift,
     FACTION_NAMES: FACTION_NAMES,
     BRANCHES: BRANCHES,
     BRANCH_NAMES: BRANCH_NAMES,

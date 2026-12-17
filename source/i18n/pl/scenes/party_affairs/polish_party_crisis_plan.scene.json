@@ -1,0 +1,24 @@
+{
+ "source": "scenes/party_affairs/polish_party_crisis_plan.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Our Answer to the Crisis": "title: Odpowiedź na kryzys",
+  "subtitle: Four plans on the crisis; the party chooses one for the rest of the chapter.": "subtitle: Cztery plany na kryzys; partia wybiera jeden do końca rozdziału.",
+  "= Our answer to the crisis": "= Odpowiedź na kryzys",
+  "[+ pl_c3p_intro +]": "[+ pl_c3p_intro +]",
+  "title: We save and wait out the crisis": "title: Oszczędzamy i przeczekujemy kryzys",
+  "subtitle: [+ pl_c3p_savings_line +]": "subtitle: [+ pl_c3p_savings_line +]",
+  "unavailable-subtitle: [+ pl_c3p_savings_why +]": "unavailable-subtitle: [+ pl_c3p_savings_why +]",
+  "title: Work for the unemployed": "title: Praca dla bezrobotnych",
+  "subtitle: [+ pl_c3p_work_line +]": "subtitle: [+ pl_c3p_work_line +]",
+  "unavailable-subtitle: [+ pl_c3p_work_why +]": "unavailable-subtitle: [+ pl_c3p_work_why +]",
+  "title: The worker-peasant agreement": "title: Układ robotniczo-chłopski",
+  "subtitle: [+ pl_c3p_alliance_line +]": "subtitle: [+ pl_c3p_alliance_line +]",
+  "unavailable-subtitle: [+ pl_c3p_alliance_why +]": "unavailable-subtitle: [+ pl_c3p_alliance_why +]",
+  "title: The planned economy": "title: Gospodarka planowa",
+  "subtitle: [+ pl_c3p_planned_line +]": "subtitle: [+ pl_c3p_planned_line +]",
+  "unavailable-subtitle: [+ pl_c3p_planned_why +]": "unavailable-subtitle: [+ pl_c3p_planned_why +]",
+  "[+ pl_c3p_result +]": "[+ pl_c3p_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

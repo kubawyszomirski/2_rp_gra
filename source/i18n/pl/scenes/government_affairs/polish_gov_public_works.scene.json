@@ -15,6 +15,9 @@
     "- @root: Continue.": "- @root: Dalej.",
     "title: Do nothing now": "title: Nic nie robimy",
     "title: Build the port of Gdynia and the railway to the coast": "title: Buduj port w Gdyni i kolej na Wybrzeże",
-    "subtitle: Cost: [+ pl_cost3 +]. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.": "subtitle: Koszt: [+ pl_cost3 +]. Mniej miejsc pracy niż przy szybkich robotach, ale produkcja rośnie najmocniej. Zyskujemy poparcie drobnomieszczaństwa i robotników, a endecja i chadecja są nam bliższe (+4). Opcja dostępna dzięki nacjonalizmowi i etatyzmowi."
+    "subtitle: Cost: [+ pl_cost3 +]. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.": "subtitle: Koszt: [+ pl_cost3 +]. Mniej miejsc pracy niż przy szybkich robotach, ale produkcja rośnie najmocniej. Zyskujemy poparcie drobnomieszczaństwa i robotników, a endecja i chadecja są nam bliższe (+4). Opcja dostępna dzięki nacjonalizmowi i etatyzmowi.",
+    "title: [+ pl_c3s_title +]": "title: [+ pl_c3s_title +]",
+    "subtitle: [+ pl_c3s_line +]": "subtitle: [+ pl_c3s_line +]",
+    "unavailable-subtitle: [+ pl_c3s_why +]": "unavailable-subtitle: [+ pl_c3s_why +]"
   }
 }

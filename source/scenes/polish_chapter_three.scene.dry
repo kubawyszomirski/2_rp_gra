@@ -21,6 +21,8 @@ new-page: true
 
 [? if pl_c3_government : [+ pl_c3_government +] [+ pl_c3_voters +] ?]
 
+[? if pl_c3_unionists : [+ pl_c3_unionists +] ?]
+
 - @begin: Continue.
 
 @begin
