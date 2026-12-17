@@ -105,6 +105,8 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
 
 The most votes went to [+ sejm_largest_lists +].
 
+[? if pl_last_turnout : The turnout was [+ pl_last_turnout +]. ?]
+
 {!<svg id="sejm_result_chart" style="width: 100%; max-width: 500px; height: 250px;"> </svg>!}
 
 {!<div id="sejm_result_table"></div>!}

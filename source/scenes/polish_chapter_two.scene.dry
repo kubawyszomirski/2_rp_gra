@@ -15,7 +15,7 @@ on-arrival: {!
 // Z — 1.55: the path L no longer pauses; a save made on the page of the pause continues from it to the end of chapter II.
 Q.pl_c2_next = typeof PolishSecurity === 'undefined' || !Q.S ? 'wait' : PolishSecurity.chapterTwoNext(Q);
 !}
-go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; polish_chapter_two_legal if pl_c2_next = "legal"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; legal_pause if pl_c2_next = "legal_pause"; three if pl_c2_next = "three"; wait if pl_c2_next = "wait"
+go-to: polish_chapter_two_bilans if pl_c2_next = "bilans"; polish_chapter_two_opening if pl_c2_next = "opening"; polish_chapter_two_government if pl_c2_next = "government"; polish_chapter_two_president if pl_c2_next = "president"; polish_chapter_two_legal if pl_c2_next = "legal"; main if pl_c2_next = "play"; pause if pl_c2_next = "pause"; legal_pause if pl_c2_next = "legal_pause"; polish_chapter_three if pl_c2_next = "three"; wait if pl_c2_next = "wait"
 
 @wait
 title: Chapter II

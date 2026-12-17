@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_chapter_three.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Chapter III": "title: Rozdział III",
+    "= January 1931": "= Styczeń 1931",
+    "- @begin: Continue.": "- @begin: Dalej.",
+    "title: Chapter IV": "title: Rozdział IV",
+    "= Chapter IV": "= Rozdział IV",
+    "The fourth chapter is in preparation. You can read the balance of the third chapter again, look at the state of the country and the Library, or save the game.": "Czwarty rozdział jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans trzeciego rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
+    "- @polish_chapter_report: The balance of the third chapter.": "- @polish_chapter_report: Bilans trzeciego rozdziału.",
+    "= Chapter III": "= Rozdział III",
+    "The third chapter begins after the balance of the second chapter.": "Trzeci rozdział zaczyna się po bilansie drugiego rozdziału.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

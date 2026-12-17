@@ -29,14 +29,16 @@ function choose(engine, prefer) {
   engine.choose(c.i);
   return c.id;
 }
-const THREE = 'polish_chapter_two.three';
+// Z — 1.97: after the balance of chapter II the game goes on into chapter III, so the play stops on the balance.
+const THREE = 'polish_chapter_report';
+const balanceTwo = (Q, sid) => sid === THREE && Q.S.chapter.status === 'ended' && PolishRules.chapterNumber(Q.S) === 2;
 function play(engine, prefer, cards, until) {
   const Q = engine.state.qualities, met = [], log = console.log;
   console.log = () => {};
   try {
     for (let steps = 0; steps < 6000; steps++) {
       const sid = engine.state.sceneId;
-      if (sid === THREE || (until && until(Q))) break;
+      if (balanceTwo(Q, sid) || (until && until(Q))) break;
       if (sid === 'main') {
         let card = null;
         for (const id of cards) if (PolishRules.mainActionAvailable(Q) && H.runPath(engine, [id])) { card = id; break; }
@@ -75,7 +77,7 @@ test('Etap 3 w opozycji (G1A, G3A, G4A, G7A, G8, G11A): the sabres in October 19
   const Q = engine.state.qualities, S = Q.S;
   const met = play(engine, OPPOSITION, OPPOSITION_CARDS);
   const at = id => met.filter(m => m[1] === id).map(m => m[0]);
-  assert.equal(engine.state.sceneId, THREE, 'the chapter ends on the page of chapter III');
+  assert.equal(engine.state.sceneId, THREE, 'the chapter ends on its balance');
   assert.deepEqual(at('polish_event_sejm_sabres'), ['1929-10'], 'the officers in the Sejm open the third stage');
   assert.equal(S.chapter_two.events.sabres.variant, 'officers');
   assert.deepEqual(at('polish_parl_sanacja_no_confidence').length, 2, 'at most twice');

@@ -848,6 +848,20 @@
     engine.goToScene('polish_chapter_two_start');
     return true;
   };
+  // Z — 1.97 (decision 6A of 17 XII 2026): a game started from chapter III, from the state of January 1931 built with the game
+  // (tools/scenarios/chapter3.cjs, chapter3_start.js); it opens on the opening page of the chapter.
+  window.startChapterThree = function() {
+    var ui = window.dendryUI, engine = ui && ui.dendryEngine;
+    if (!engine || !window.PL_CHAPTER3_START) {
+      return false;
+    }
+    engine.setState(JSON.parse(JSON.stringify(window.PL_CHAPTER3_START)));
+    if (engine.state.qualities.S && engine.game.scenes.polish_opening_state) {
+      engine._runActions(engine.game.scenes.polish_opening_state.onArrival);
+    }
+    engine.goToScene('polish_chapter_three');
+    return true;
+  };
   // Z — 1.43 (the user's note of 28 XI 2026): the month page has no column of the Central Executive Committee any more; its members,
   // with their currents and a short biography, are in the Party tab of the top bar, and the decks stand in the middle (game.css).
   window.displayPinnedCards = function(cards) {

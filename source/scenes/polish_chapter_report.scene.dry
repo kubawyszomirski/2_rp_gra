@@ -5,6 +5,7 @@ on-arrival: {!
 // so opening it again adds no month, cost, loss or second report.
 Q.pl_report_ready = 0;
 Q.pl_report_two = 0;
+Q.pl_report_three = 0;
 Q.pl_report_first = 1;
 Q.pl_report_heading = 'The end of the first chapter';
 var chapter = Q.S && !Q.polish_save_incompatible ? Q.S.chapter : null;
@@ -17,10 +18,15 @@ if (report) {
     var dateEnd = state.turning_point.type === 'end_of_1926' || state.turning_point.type === 'end_of_1930';
     // Z — 1.53 (decision G11A of 3 XII 2026): the balance of chapter II — the same balance, its own turning point, the Sejm compared with 1928
     // and a few sentences compared with the end of chapter I.
-    var two = report.chapter === 2;
+    // Z — 1.97: the balance of chapter III ends with the death of Piłsudski; it is read like the balance of chapter II, with its own turning point.
+    var three = report.chapter === 3;
+    var two = report.chapter === 2 || three;
     Q.pl_report_two = two ? 1 : 0;
+    Q.pl_report_three = three ? 1 : 0;
     Q.pl_report_first = two ? 0 : 1;
-    if (two) Q.pl_report_heading = 'The end of the second chapter';
+    if (two) Q.pl_report_heading = three ? 'The end of the third chapter' : 'The end of the second chapter';
+    if (three) dateEnd = true;
+    Q.pl_report_death = three && state.pilsudski_death && typeof PolishSecurity !== 'undefined' ? PolishSecurity.chapterThreeDeathText(Q.S, state.pilsudski_death.version) : '';
     var point = coup || dateEnd ? state.last_election : state.turning_point;
     var names = point.party_seats ? Q.party_names : {};
     var order = Q.parties.slice().sort(function(a, b) {
@@ -32,7 +38,7 @@ if (report) {
     Q.pl_report_coup = coup ? 1 : 0;
     Q.pl_report_date_end = dateEnd && !two ? 1 : 0;
     Q.pl_report_two_election = two && !dateEnd ? 1 : 0;
-    Q.pl_report_two_date = two && dateEnd ? 1 : 0;
+    Q.pl_report_two_date = two && dateEnd && !three ? 1 : 0;
     Q.pl_report_sejm_end = coup || dateEnd ? 1 : 0;
     // Z — 1.47 (the user's decision of 28 XI 2026): the coup closes chapter I again, and the balance follows its outcome. A report of
     // 1.40–1.46 written at the outbreak keeps its text, and that game still plays the coup after it (pl_report_chapter2).
@@ -55,7 +61,7 @@ if (report) {
     var president = state.constitution.president;
     Q.pl_report_president = president ? president.holder_name + (president.status === 'acting' ? ' (acting)' : '') : 'None recorded';
     // Stage 8: after a coup the Sejm still sits, so the report names its Marshal; after the election, the outgoing one.
-    var coupEnd = (report.reason === 'coup' || report.reason === 'end_of_1926' || report.reason === 'end_of_1930') && state.constitution.speaker !== undefined;
+    var coupEnd = (report.reason === 'coup' || report.reason === 'end_of_1926' || report.reason === 'end_of_1930' || report.reason === 'pilsudski_death') && state.constitution.speaker !== undefined;
     var marshal = coupEnd ? state.constitution.speaker : state.constitution.outgoing_speaker;
     Q.pl_report_speaker = marshal ? marshal.name : 'Vacant';
     Q.pl_report_speaker_label = coupEnd ? 'Marshal of the Sejm' : 'Marshal of the outgoing Sejm';
@@ -91,7 +97,7 @@ if (report) {
         var verdict = PolishSecurity.chapterTwoRepublicVerdict(Q);
         Q.pl_verdict_republic = verdict.charAt(0).toUpperCase() + verdict.slice(1);
         Q.pl_report_ending = '';
-        Q.pl_report_compare = PolishSecurity.chapterTwoComparison(Q);
+        Q.pl_report_compare = three ? PolishSecurity.chapterThreeComparison(Q) : PolishSecurity.chapterTwoComparison(Q);
     } else Q.pl_report_compare = '';
     Q.pl_report_ready = 1;
 }
@@ -106,6 +112,8 @@ if (report) {
 [? if pl_report_ready and pl_report_two_election : **Turning point.** The election after the dissolution of the Sejm, held on [+ pl_report_date +], has been certified. The second chapter ends here. ?]
 
 [? if pl_report_ready and pl_report_two_date : **Turning point.** The year 1930 has ended, and the Sejm elected in 1928 still sits. The second chapter ends here. ?]
+
+[? if pl_report_ready and pl_report_three and pl_report_death : **Turning point.** [+ pl_report_death +] The third chapter ends here. ?]
 
 [? if pl_report_ready and pl_report_date_end : **Turning point.** The year 1926 has ended without a coup d’état. The first chapter ends here. ?]
 
@@ -127,7 +135,9 @@ if (report) {
 
 [? if pl_report_ready and pl_report_achievements : **Achievements.** [+ pl_report_achievements +] ?]
 
-[? if pl_report_ready and pl_report_compare : **Since the end of the first chapter.** [+ pl_report_compare +] ?]
+[? if pl_report_ready and pl_report_compare and not pl_report_three : **Since the end of the first chapter.** [+ pl_report_compare +] ?]
+
+[? if pl_report_ready and pl_report_compare and pl_report_three : **Since the end of the second chapter.** [+ pl_report_compare +] ?]
 
 [? if pl_report_ready and not pl_report_sejm_end : **The new Sejm (444 MPs).** [+ pl_report_seats +]. ?]
 
@@ -141,12 +151,15 @@ if (report) {
 
 [? if not pl_report_chapter2 and not pl_report_two : This report describes the state of the country and the party at the end of the first chapter. ?]
 
-[? if pl_report_two : This report describes the state of the country and the party at the end of the second chapter. ?]
+[? if pl_report_two and not pl_report_three : This report describes the state of the country and the party at the end of the second chapter. ?]
+
+[? if pl_report_three : This report describes the state of the country and the party at the end of the third chapter. ?]
 
 [? if pl_report_chapter2 : This report describes the state of the country and the party at the outbreak of the coup. The second chapter begins with the coup itself. ?]
 
 - @chapter2
 - @chapter3
+- @chapter4
 - @coup_after
 - @again: Read the report again.
 
@@ -159,8 +172,14 @@ go-to: polish_chapter_two
 @chapter3
 title: Chapter III
 subtitle: The Republic after the end of the second chapter.
-view-if: pl_report_two
-go-to: polish_chapter_two
+view-if: pl_report_two and not pl_report_three
+go-to: polish_chapter_three
+
+@chapter4
+title: Chapter IV
+subtitle: The Republic after the death of Piłsudski.
+view-if: pl_report_three
+go-to: polish_chapter_three
 
 @coup_after
 title: The coup d’état

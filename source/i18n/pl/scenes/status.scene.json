@@ -168,6 +168,7 @@
     "[? if pl_club_14 : **[+ pl_club_14_name +]:** [+ pl_club_14_seats +] ?]": "[? if pl_club_14 : **[+ pl_club_14_name +]:** [+ pl_club_14_seats +] ?]",
     "[? if pl_club_15 : **[+ pl_club_15_name +]:** [+ pl_club_15_seats +] ?]": "[? if pl_club_15 : **[+ pl_club_15_name +]:** [+ pl_club_15_seats +] ?]",
     "[? if pl_club_16 : **[+ pl_club_16_name +]:** [+ pl_club_16_seats +] ?]": "[? if pl_club_16 : **[+ pl_club_16_name +]:** [+ pl_club_16_seats +] ?]",
-    "[? if pl_club_1 : **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs. ?]": "[? if pl_club_1 : **Wymagana większość:** [+ sejm_majority_required +] z [+ sejm_total_seats +] posłów. ?]"
+    "[? if pl_club_1 : **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs. ?]": "[? if pl_club_1 : **Wymagana większość:** [+ sejm_majority_required +] z [+ sejm_total_seats +] posłów. ?]",
+    "[? if pl_club_1 and pl_last_turnout : **Turnout at the last election:** [+ pl_last_turnout +]. ?]": "[? if pl_club_1 and pl_last_turnout : **Frekwencja w ostatnich wyborach:** [+ pl_last_turnout +]. ?]"
   }
 }

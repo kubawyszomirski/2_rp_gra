@@ -11,9 +11,13 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     var run = PolishInstitutions.beginSpeakerElection(Q);
     Q.pl_speaker_phase = run.phase;
     // Z — 1.51: the Marshal of the Sejm elected in chapter II (the user's table).
-    Q.pl_speaker_c2 = PolishRules.chapterNumber(Q.S) === 2 ? 1 : 0;
+    Q.pl_speaker_c2 = PolishRules.chapterNumber(Q.S) >= 2 ? 1 : 0;
     // Z — 1.54: on the path L (no BBWR) Daszyński against Rataj, or Rataj backed by PPS.
     if (Q.pl_speaker_c2 && PolishSecurity.legalRule(Q)) Q.pl_speaker_c2 = 2;
+    // Z — 1.97: in chapter III Daszyński against Kazimierz Świtalski of the camp, or Świtalski backed by PPS; without the club of the camp, as on
+    // the path L.
+    var campClub = (Q.S.parliament.clubs || []).some(function(c) { return c.id === 'bbwr' && c.seats > 0; });
+    if (PolishRules.chapterNumber(Q.S) === 3) Q.pl_speaker_c2 = campClub ? 3 : 2;
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
     var options = PolishInstitutions.speakerOptions(Q);
     Q.pl_speaker_rataj_reason = options.rataj.reason;
@@ -31,7 +35,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     }
 }
 !}
-go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
+go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice_c3 if pl_speaker_phase = "choice" and pl_speaker_c2 = 3; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
 
 @choice
 new-page: true
@@ -117,6 +121,34 @@ subtitle: Cost: 0 resources. The candidate is Maciej Rataj. It is easier to win 
 choose-if: {! return PolishInstitutions.speakerOptions(Q).rataj.available !}
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
+!}
+go-to: polish_speaker_election
+
+@choice_c3
+new-page: true
+
+= The Marshal of the new Sejm
+
+The newly elected Sejm chooses its Marshal. [+ pl_camp_name +] puts forward Kazimierz Świtalski; PPS can put forward Ignacy Daszyński as the candidate of the opposition or back Świtalski.
+
+- @daszynski_c3
+- @switalski_c3
+
+@daszynski_c3
+title: Put forward a candidate of our own
+subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. A victory raises the authority of the Sejm and the prestige of PPS, but the relation with the camp of Piłsudski worsens (−4).
+choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
+unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
+!}
+go-to: polish_speaker_election
+
+@switalski_c3
+title: Support the candidate of [+ pl_camp_name +]
+subtitle: Cost: 0 resources. The candidate is Kazimierz Świtalski. A concession to Piłsudski: better relations with the camp (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
 !}
 go-to: polish_speaker_election
 

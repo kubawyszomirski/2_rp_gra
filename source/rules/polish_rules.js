@@ -150,7 +150,7 @@
     // Z — 1.51 (decision D7A): the contest of a lost election by the camp, once, before the Marshal.
     polish_event_election_contest: Object.freeze({definition_id: 'sanacja.election_contest', category: 2}),
     // Z — 1.52: the events of the second stage of the path S.
-    polish_event_mayday: Object.freeze({definition_id: 'chapter_two.mayday', category: 6}),
+    polish_event_mayday: Object.freeze({definition_id: 'chapter_two.mayday', category: 6, keyed_by: 'chapter_year'}),
     polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
     polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
     polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),
@@ -1017,6 +1017,8 @@
         definition.keyed_by === 'politics' ? sceneId + ':' + ((Q.S.politics && Q.S.politics.due && Q.S.politics.due[sceneId]) || '') :
         definition.keyed_by === 'coup' ? sceneId + ':' + ((Q.S.coup && Q.S.coup.attempt_id) || '') + ':' + ((Q.S.coup && Q.S.coup.phase) || '') :
         definition.keyed_by === 'election_month' ? sceneId + ':' + ((Q.S.parliament && Q.S.parliament.next_election && Q.S.parliament.next_election.id) || '') + ':' + t :
+        // Z — 1.97: an event that comes once in chapter II and every year from chapter III (May Day).
+        definition.keyed_by === 'chapter_year' ? (chapterNumber(Q.S) >= 3 ? sceneId + ':' + Q.year : sceneId) :
         sceneId;
       if (events.resolved[key]) continue;
       candidates.push({id: sceneId, key: key, definition: definition});

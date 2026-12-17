@@ -1021,7 +1021,8 @@
 
   function daszynskiUnavailable(Q) {
     const S = Q.S;
-    if (Q.daszynski_left_adviser_pool) return L('Ignacy Daszyński has left PPS.', 'Ignacy Daszyński odszedł z PPS.');
+    // Z — 1.97: from January 1931 Daszyński is ill and has withdrawn from the leadership (the flag is set only from 1931).
+    if (Q.daszynski_left_adviser_pool) return L('Ignacy Daszyński is ill and has withdrawn from the leadership of the party.', 'Ignacy Daszyński jest chory i wycofał się z kierownictwa partii.');
     if (Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.holder_id === 'ignacy_daszynski') {
       return L('Ignacy Daszyński is President.', 'Ignacy Daszyński jest prezydentem.');
     }
@@ -3889,7 +3890,8 @@
   };
   // Z — 1.50 (decision Q3A of 29 XI 2026): on the path of Sanacja the card „Stosunek do rządów Piłsudskiego” of the Party deck replaces the cards
   // of the relation to the cabinet; the cabinet of the camp of Piłsudski does not answer to the Sejm.
-  const sanacjaCabinet = S => !!(S && S.cabinet && S.cabinet.sanacja && rules.chapterNumber(S) === 2);
+  // Z — 1.97: the rules of the camp's cabinet go on in chapter III.
+  const sanacjaCabinet = S => !!(S && S.cabinet && S.cabinet.sanacja && rules.chapterNumber(S) >= 2);
   function noConfidenceAvailable(Q) {
     const S = Q.S, m = oppositionMotion(S);
     return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended' && !sanacjaCabinet(S);
@@ -4173,7 +4175,7 @@
     const S = Q.S, cabinet = S.cabinet;
     // Z — 1.50: on the path of Sanacja the cabinet of the camp of Piłsudski does not fall by the arithmetic of the Sejm; the President keeps it
     // (the event of the reappointment is a card of PolishSecurity).
-    if (cabinet && cabinet.sanacja && rules.chapterNumber(S) === 2) {
+    if (cabinet && cabinet.sanacja && rules.chapterNumber(S) >= 2) {
       S.history.reasons.push({t: Q.time, kind: 'sanacja_cabinet_kept', cabinet_id: cabinet.id, reason: reason});
       return;
     }
@@ -5087,7 +5089,7 @@
     if (cabinet.party === 'pps') return 'own_premier';
     if (majorityWithoutPPS(S)) return 'majority';
     if (constructiveVoteRequired(S, Q)) return 'constructive';
-    if (cabinet.sanacja && rules.chapterNumber(S) === 2) return 'kept';
+    if (cabinet.sanacja && rules.chapterNumber(S) >= 2) return 'kept';
     return 'falls';
   }
   const WITHDRAW_OUTCOME_TEXT = Object.freeze({

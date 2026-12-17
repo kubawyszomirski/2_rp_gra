@@ -158,7 +158,7 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
   const engine = dendry.createEngine(1922, 'pl');
   assert.match(flat(engine.ui.paragraphs), /PPS: historia alternatywna/);
   // Z — 1.47: the start menu offers the chapters; the third is in preparation.
-  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(0, 5), ['Rozdział I: od lipca 1922', 'Rozdział II: Rzeczpospolita po zamachu, maj 1926', 'Rozdział III', 'Symulacja wyborów', 'Twórcy i licencje']);
+  assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)).slice(0, 5), ['Rozdział I: od lipca 1922', 'Rozdział II: Rzeczpospolita po zamachu, maj 1926', 'Rozdział III: kryzys, styczeń 1931', 'Symulacja wyborów', 'Twórcy i licencje']);
   dendry.choose(engine, 'root.start');
   assert.match(flat(engine.ui.paragraphs), /Polska, lipiec 1922/);
   dendry.choose(engine, 'root.1928_main');

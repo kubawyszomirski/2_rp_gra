@@ -1,0 +1,50 @@
+title: Chapter III
+new-page: true
+on-arrival: {!
+// Z — 1.97 (the decisions of 16–17 XII 2026; docs/POLISH_CHAPTER3_4_OUTLINE.md): the entry of chapter III, January 1931 – May 1935. The first
+// visit after the balance of chapter II enters the chapter (PolishSecurity.chapterThreeEnter). The months left of 1930 pass without a decision
+// of the month: the page commits an empty action and goes to the settlement of the month. Then the opening page, then month-by-month play; after
+// the balance of chapter III, chapter IV in preparation.
+Q.pl_c3_next = typeof PolishSecurity === 'undefined' || !Q.S || Q.polish_save_incompatible ? 'wait' : PolishSecurity.chapterThreeNext(Q);
+if (Q.pl_c3_next === 'month') PolishSecurity.chapterThreePassMonth(Q);
+if (Q.pl_c3_next === 'opening') PolishSecurity.chapterThreeOpeningView(Q);
+!}
+go-to: post_event if pl_c3_next = "month"; opening if pl_c3_next = "opening"; main if pl_c3_next = "play"; four if pl_c3_next = "four"; wait if pl_c3_next = "wait"
+
+@opening
+title: Chapter III
+new-page: true
+
+= January 1931
+
+[? if pl_c3_intro : [+ pl_c3_intro +] ?]
+
+[? if pl_c3_government : [+ pl_c3_government +] [+ pl_c3_voters +] ?]
+
+- @begin: Continue.
+
+@begin
+on-arrival: {!
+PolishSecurity.chapterThreeOpeningDone(Q);
+!}
+go-to: main
+
+@four
+title: Chapter IV
+new-page: true
+
+= Chapter IV
+
+The fourth chapter is in preparation. You can read the balance of the third chapter again, look at the state of the country and the Library, or save the game.
+
+- @polish_chapter_report: The balance of the third chapter.
+
+@wait
+title: Chapter III
+new-page: true
+
+= Chapter III
+
+The third chapter begins after the balance of the second chapter.
+
+- @root: Continue.

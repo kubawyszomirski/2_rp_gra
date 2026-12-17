@@ -175,8 +175,9 @@ test('the page and the engine tests load the same built copy of the rules', () =
   assert.ok(at('polish_party.js') < at('polish_unions.js'), 'the unions module reads the party’s compliance and cohesion');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   // Since the Polish version (decision 1A) the Polish game is built after the rules are copied. Z — 1.48 (P4A): the build then writes
-  // the state of a game started from chapter II, which needs the compiled game.
-  assert.ok(pkg.scripts.build.endsWith('&& cp source/rules/*.js out/html/ && node tools/i18n/build.cjs && node tools/scenarios/chapter2.cjs'));
+  // the state of a game started from chapter II, which needs the compiled game. Z — 1.97 (6A): then the state of a game started from chapter III,
+  // which plays on from the state of chapter II.
+  assert.ok(pkg.scripts.build.endsWith('&& cp source/rules/*.js out/html/ && node tools/i18n/build.cjs && node tools/scenarios/chapter2.cjs && node tools/scenarios/chapter3.cjs'));
 });
 
 // Z — 0.54: game_pl.json is always fetched fresh, so the stylesheet and every local script carry one version. A cached
@@ -186,8 +187,9 @@ test('the stylesheet and every local script of the page carry the same version',
   const css = html.match(/href="game\.css\?v=([0-9.]+)"/);
   assert.ok(css, 'the stylesheet has a version');
   const scripts = [...html.matchAll(/<script src="([^"?]+)(?:\?v=([0-9.]+))?"><\/script>/g)];
-  // The top bar (7 XI 2026) adds polish_topbar.js. Z — 1.48: chapter2_start.js, the state of a game started from chapter II.
-  assert.equal(scripts.length, 19);
+  // The top bar (7 XI 2026) adds polish_topbar.js. Z — 1.48: chapter2_start.js, the state of a game started from chapter II. Z — 1.97:
+  // chapter3_start.js, the state of a game started from chapter III.
+  assert.equal(scripts.length, 20);
   for (const [, file, version] of scripts) {
     if (['jquery-1.11.1.min.js', 'd3.v7.min.js'].includes(file)) assert.equal(version, undefined, file + ' never changes');
     else assert.equal(version, css[1], file + ' carries the version of the stylesheet');

@@ -336,6 +336,11 @@
       sequence_after_opening: sequence, legal_basis: basis, status: 'certified',
       ballot_date: basis.vote_date, senate_result_id: 'senate_' + pending.id,
     };
+    // Z — 1.97 (decision 5B of 17 XII 2026): the turnout of the election is recorded with its result; from chapter III it moves the voters of the
+    // governing parties (PolishSecurity.chapterThreeTurnout).
+    const electorate = globalThis.PolishElectorate;
+    if (electorate && electorate.turnout && electorate.hasCells(S)) result.turnout = Math.round(electorate.turnout(S) * 10000) / 10000;
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.chapterThreeTurnout) globalThis.PolishSecurity.chapterThreeTurnout(Q, result);
     // Publish. The previous parliament stays a shallow snapshot: seats and identity only.
     Q.sejm_results.push(result);
     Q.sejm_parliament = {id: result.id, kind: 'elected', total_seats: total,
@@ -350,7 +355,7 @@
     parliament.speaker_elections = [];
     // Z — 1.51: a Sejm elected in chapter II meets about five weeks after the vote (27 III 1928 after the vote of 4 III; P) and has its
     // five-year term, so the top bar names the end of its term.
-    const opened = pending.first ? FIRST_TERM_OPENED : rules.chapterNumber(S) === 2 ? addDays(basis.vote_date, 37) : null;
+    const opened = pending.first ? FIRST_TERM_OPENED : rules.chapterNumber(S) >= 2 ? addDays(basis.vote_date, 37) : null;
     parliament.term = {sequence_after_opening: sequence, opened_at: opened, result_id: result.id};
     // The chapter ends with the next legal result (19.1); a following term belongs to the continuation.
     parliament.next_election = opened ? scheduleElection({kind: 'term_end', opened_at: opened}) : null;
@@ -436,6 +441,8 @@
     marszalek_senior: 'the senior member (marszałek senior)',
     jozef_pilsudski: 'Józef Piłsudski',
     kazimierz_bartel: 'Kazimierz Bartel',
+    // Z — 1.97: the Marshal of the Sejm elected in 1930 (PL-ELECTION-1930).
+    kazimierz_switalski: 'Kazimierz Świtalski',
     // Z — 1.54: a generic candidate, not a person — on the path L the right stands against Rataj backed by PPS (P).
     zln_candidate: 'the candidate of the National Democrats',
   });
@@ -483,6 +490,19 @@
         quorum: 148, candidates: [candidate('maciej_rataj', 'psl_piast'), rival],
         preferences: {pps: left, kpp: [], psl_wyzwolenie: left, minorities_bloc: left, psl_piast: ['maciej_rataj'], pschd: ['maciej_rataj'],
           npr: ['maciej_rataj'], zln: own ? ['zln_candidate'] : ['maciej_rataj'], other: ['maciej_rataj']},
+        acting_holder: {id: 'marszalek_senior', name: PEOPLE.marszalek_senior},
+      };
+    }
+    // Z — 1.97: the Marshal of the Sejm elected in chapter III — Kazimierz Świtalski of BBWR (historically elected on 9 XII 1930,
+    // PL-ELECTION-1930) against Daszyński of PPS, or backed by PPS against a candidate of the National Democrats (P).
+    if (kind === 'speaker' && ctx.chapter_three) {
+      const own = decision !== 'bartel';
+      const left = own ? ['ignacy_daszynski'] : [];
+      return {
+        id: OFFICE_PROFILE_ID + ':speaker_1930', office: 'speaker', chamber: 'sejm', procedure: 'top_two_runoff',
+        quorum: 148, candidates: [candidate('kazimierz_switalski', 'bbwr'), own ? candidate('ignacy_daszynski', 'pps') : candidate('zln_candidate', 'zln')],
+        preferences: {bbwr: ['kazimierz_switalski'], pps: own ? ['ignacy_daszynski'] : ['kazimierz_switalski'], kpp: [], psl_wyzwolenie: left, psl_piast: left,
+          npr: left, minorities_bloc: left, pschd: own ? [] : ['zln_candidate'], zln: own ? [] : ['zln_candidate'], other: ['kazimierz_switalski']},
         acting_holder: {id: 'marszalek_senior', name: PEOPLE.marszalek_senior},
       };
     }
@@ -729,12 +749,14 @@
 
   // Options of the PPS stance (0 T). Conditions that read systems of later stages (earlier
   // commitments, reputation, a faction line) are not met until those stages exist.
+  // Z — 1.97: whether the camp of Piłsudski has a club in the Sejm.
+  const campClub = S => (S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0);
   function speakerOptions(Q) {
-    // Z — 1.51: in chapter II the three options of the user's table.
-    if (rules.chapterNumber(Q.S) === 2) {
+    // Z — 1.51: in chapter II the three options of the user's table. Z — 1.97: in chapter III Daszyński or the candidate of the camp.
+    if (rules.chapterNumber(Q.S) >= 2) {
       return {daszynski: {available: !Q.daszynski_left_adviser_pool, reason: L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.')},
         bartel: {available: (Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0), reason: L((Q.party_names && Q.party_names.bbwr) || 'BBWR', (Q.party_names && Q.party_names.bbwr) || 'BBWR') + L(' has no club.', ' nie ma klubu.')},
-        rataj: {available: true, reason: ''}, smiarowski: {available: false, reason: ''}};
+        rataj: {available: rules.chapterNumber(Q.S) === 2 || !campClub(Q.S), reason: ''}, smiarowski: {available: false, reason: ''}};
     }
     const daszynskiAvailable = !Q.daszynski_left_adviser_pool && !(Q.polish_presidency && Q.polish_presidency.current &&
       Q.polish_presidency.current.holder_id === 'ignacy_daszynski');
@@ -776,7 +798,7 @@
     if (last && last.phase !== 'complete') return last;
     const vacancy = list.some(run => run.status === 'elected');
     const run = {id: 'speaker_' + parliament.chamber_id + '_' + (list.length + 1),
-      instance: vacancy ? 'vacancy' : rules.chapterNumber(Q.S) === 2 ? 'speaker_chapter_two' : 'speaker_1922',
+      instance: vacancy ? 'vacancy' : rules.chapterNumber(Q.S) === 3 ? 'speaker_chapter_three' : rules.chapterNumber(Q.S) === 2 ? 'speaker_chapter_two' : 'speaker_1922',
       t: Q.time, date: rules.yearOf(Q.time) + '-' + String(rules.monthOf(Q.time)).padStart(2, '0'),
       phase: 'choice', pps_decision: null, status: null, effects_applied: [], retry_at: null};
     list.push(run);
@@ -791,14 +813,17 @@
     const option = speakerOptions(Q)[decision];
     if (!option || !option.available) throw new Error('chooseSpeakerStance: ' + decision + ' is not available');
     run.pps_decision = decision;
-    const chapterTwo = rules.chapterNumber(S) === 2;
+    // Z — 1.97: chapter III elects its Marshal as chapter II did; with BBWR in the Sejm Świtalski is the candidate of the camp, without it the
+    // contest of the path L.
+    const chapterTwo = rules.chapterNumber(S) >= 2, chapterThree = rules.chapterNumber(S) === 3 && campClub(S);
     if (decision === 'smiarowski') applyRelationOnce(Q, run, 'psl_wyzwolenie_relation', 4);
     if (decision === 'rataj' && !chapterTwo) {
       applyRelationOnce(Q, run, 'psl_piast_relation', 4);
       run.commitment = {id: run.id + ':rataj_package', kind: 'speaker_package', partner: 'psl_piast',
         terms: ['defend_standing_orders', 'pps_committee_participation'], agreement_created: false};
     }
-    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo, path: chapterTwo && S.chapter_two ? S.chapter_two.path : null});
+    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo, chapter_three: chapterThree,
+      path: rules.chapterNumber(S) === 3 && !chapterThree ? 'L' : chapterTwo && S.chapter_two ? S.chapter_two.path : null});
     const result = resolveOfficeElection(S, run.id, profile, electorate(S, 'sejm'));
     Object.assign(run, {office: result.office, chamber: result.chamber, profile_id: result.profile_id,
       procedure: result.procedure, eligible: result.eligible,
@@ -1032,9 +1057,25 @@
     return S.chapter;
   }
 
+  // Z — 1.97: chapter III ends with the death of Piłsudski on 12 V 1935, when the month of May begins; an election in progress finishes first.
+  const CHAPTER_THREE_END = rules.timeOf(1935, 5);
+  function endChapterThreeIfDue(Q) {
+    const S = Q.S;
+    if (S.chapter.status === 'ended') return S.chapter;
+    if (Q.time < CHAPTER_THREE_END || Q.sejm_election_in_progress) return null;
+    const security = globalThis.PolishSecurity;
+    S.chapter.status = 'ended';
+    S.chapter.reason = 'pilsudski_death';
+    S.chapter.trigger_id = 'pilsudski_death_1935';
+    S.chapter.report = buildReport(Q, latestElection(Q), null, true);
+    S.chapter.report.state.pilsudski_death = {date: '1935-05-12', version: security && security.chapterThreeDeathVersion ? security.chapterThreeDeathVersion(S) : 'leader'};
+    return S.chapter;
+  }
+
   function endChapterIfDue(Q) {
     const S = Q.S;
     // Z — 1.50: these ends belong to chapter I; Z — 1.53: chapter II has its own end.
+    if (rules.chapterNumber(S) === 3) return endChapterThreeIfDue(Q);
     if (rules.chapterNumber(S) === 2) return endChapterTwoIfDue(Q);
     if (rules.chapterNumber(S) !== 1) return null;
     if (S.chapter.status === 'ended') return S.chapter;
@@ -1144,11 +1185,15 @@
   function buildReport(Q, latest, coup, byDate) {
     const S = Q.S;
     // Z — 1.53 (G11A): the report of chapter II compares the Sejm with the first election of chapter II (1928), not with 1922.
-    const two = rules.chapterNumber(S) === 2;
-    const started = two && S.chapter_two && typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : null;
-    const first = two ? (Q.sejm_results.filter(r => resultTime(r) >= started)[0] || Q.sejm_results[0]) : Q.sejm_results[0];
+    // Z — 1.97: the report of chapter III compares the Sejm with the Sejm that sat at its start.
+    const three = rules.chapterNumber(S) === 3;
+    const two = rules.chapterNumber(S) === 2 || three;
+    const startedAt = three ? (S.chapter_three ? S.chapter_three.entered_at : null) :
+      two && S.chapter_two && typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : null;
+    const before = three ? Q.sejm_results.filter(r => resultTime(r) <= startedAt).slice(-1)[0] : null;
+    const first = three ? (before || Q.sejm_results[0]) : two ? (Q.sejm_results.filter(r => resultTime(r) >= startedAt)[0] || Q.sejm_results[0]) : Q.sejm_results[0];
     const presidency = Q.polish_presidency || {};
-    const dateEnd = two ? 'end_of_1930' : 'end_of_1926';
+    const dateEnd = three ? 'pilsudski_death' : two ? 'end_of_1930' : 'end_of_1926';
     // Z — 1.49: a state without any election (a test fixture past 1926) still gets its report.
     const electionPoint = latest ? {type: 'election', date: latest.ballot_date, sequence_after_opening: latest.sequence_after_opening,
       legal_basis: copy(latest.legal_basis), party_seats: copy(latest.party_seats), party_votes: copy(latest.party_votes),
@@ -1157,7 +1202,7 @@
     if (two && electionPoint && first && first.id !== latest.id) electionPoint.previous_year = Number(first.year);
     const lastSeats = latest ? latest.party_seats : {}, lastVotes = latest ? latest.party_votes : {};
     // Z — 1.49: the end of 1926 without a coup is a turning point of its own; the last election stays in the report, as after a coup.
-    const datePoint = {type: dateEnd, date: monthIso(Q.time - 1)};
+    const datePoint = {type: dateEnd, date: three ? '1935-05-12' : monthIso(Q.time - 1)};
     const report = {
       report_id: 'report_' + (coup ? coup.attempt_id : byDate ? dateEnd : latest.id),
       schema_version: S.meta.schema_version, balance_id: S.meta.balance_id, scenario_id: S.meta.scenario_id,
@@ -1239,14 +1284,14 @@
         'The dated inputs of the Normal scenario use historical dates: the dispute of the Naczelnik with the cabinet (VI 1922), the funeral of the assassin ' +
           '(II 1923), the military case from Piłsudski’s resignation of 2 VII 1923 and the officers’ demonstration (from XI 1925); what follows them depends on the game.'],
       not_modelled: NOT_MODELLED.slice(),
-      continuation_requirements: two ? [byDate ? 'Chapter III follows: the Sejm elected in 1928 ends its term in it.' :
+      continuation_requirements: three ? ['Chapter IV follows: the camp after the death of Piłsudski.'] : two ? [byDate ? 'Chapter III follows: the Sejm elected in 1928 ends its term in it.' :
         'Chapter III follows: the new Sejm and the crisis belong to it.'] : coup ? copy((coup.attempt && coup.attempt.continuation_requirements) || []) : byDate ?
         ['Chapter II follows without a coup: the role of Piłsudski and the next election belong to it.'] :
         ['Government formation after the 1928 election belongs to the continuation.'],
     };
     // Z — 1.53: the report of chapter II carries its number, the record of the path and the seats of PPS at the first election of the chapter.
     if (two) {
-      report.chapter = 2;
+      report.chapter = three ? 3 : 2;
       report.state.pps.seats_previous = first && first.party_seats ? first.party_seats.pps || 0 : null;
       report.state.pps.previous_year = first ? Number(first.year) : null;
       report.state.chapter_two = copy({path: S.chapter_two.path, precedents: S.chapter_two.precedents || [], events: S.chapter_two.events || {},
@@ -1278,6 +1323,8 @@
     if (Q.sejm_election_due) return 'sejm';
     if (speakerDue(Q)) return 'speaker';
     if (Q.polish_presidential_due) return 'presidency';
+    // Z — 1.97: the months left of 1930 and the opening page of chapter III come before the other events.
+    if (rules.chapterNumber(Q.S) === 3 && globalThis.PolishSecurity && globalThis.PolishSecurity.chapterThreeEntryDue(Q)) return 'chapter_three_entry';
     if (Q.has_event === 1) return 'event';
     return '';
   }

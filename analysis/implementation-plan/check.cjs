@@ -185,8 +185,8 @@ assert.ok(plan.includes('## 10. Ustalenia z etapu 0') && plan.includes('## Dodat
 assert.ok(/^### 23\.14\. Etap 0 wdrożony/m.test(tr), 'reference 23.14 records stage 0');
 const pkg = JSON.parse(read('package.json'));
 // The Polish version of the game (4 X 2026) adds its own step after the copy of the rules. Z — 1.48: and the state of a game started
-// from chapter II after it.
-assert.ok(/&& cp source\/rules\/\*\.js out\/html\/( && node tools\/i18n\/build\.cjs( && node tools\/scenarios\/chapter2\.cjs)?)?$/.test(pkg.scripts.build), 'the build copies the rules module');
+// from chapter II after it. Z — 1.97: and the state of a game started from chapter III after that.
+assert.ok(/&& cp source\/rules\/\*\.js out\/html\/( && node tools\/i18n\/build\.cjs( && node tools\/scenarios\/chapter2\.cjs( && node tools\/scenarios\/chapter3\.cjs)?)?)?$/.test(pkg.scripts.build), 'the build copies the rules module');
 assert.ok(loadsScript(read('out/html/index.html'), 'polish_rules.js'), 'the page loads the rules module');
 // Appendix E: every listed file contains the named variable as a whole word.
 const appE = section(plan, '## Dodatek E. ').split('\n').filter(l => /^- \*\*`[^`]+`\*\* — \d+ plików/.test(l));

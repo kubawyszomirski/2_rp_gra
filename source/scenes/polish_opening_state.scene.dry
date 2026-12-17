@@ -420,6 +420,10 @@ Q.pl_opp_motion = S && typeof PolishGovernment !== 'undefined' && PolishGovernme
 Q.pl_sup_army_card = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.supportCardCause && PolishGovernment.supportCardCause(Q) === 'army' ? 1 : 0;
 Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
 if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
+// Z — 1.97 (decision 5B of 17 XII 2026): the turnout of the last election, when its result recorded it (the State tab and the results).
+var pl_last_result = Q.sejm_results && Q.sejm_results.length ? Q.sejm_results[Q.sejm_results.length - 1] : null;
+Q.pl_last_turnout = pl_last_result && typeof pl_last_result.turnout === 'number' && typeof PolishRules !== 'undefined' ?
+    PolishRules.L((Math.round(pl_last_result.turnout * 1000) / 10).toFixed(1), (Math.round(pl_last_result.turnout * 1000) / 10).toFixed(1).replace('.', ',')) + '%' : '';
 Q.pl_route = typeof PolishInstitutions === 'undefined' ? 'incompatible' : PolishInstitutions.route(Q);
 // A due or unfinished mandatory cabinet formation (8.7, 8.8) comes after the institutional
 // sequences and before the month's events — except an event of category 1–2 already chosen by the queue (4.5): the

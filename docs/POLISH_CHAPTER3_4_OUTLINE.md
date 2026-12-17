@@ -1,6 +1,6 @@
 # Konspekt rozdziałów III i IV (1931–1939)
 
-**Stan — 17 grudnia 2026, po referencji 1.95.** To zatwierdzony konspekt do dalszego planowania. W grze nic z niego jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+**Stan — 17 grudnia 2026, referencja 1.97.** To zatwierdzony konspekt do dalszego planowania. W grze działa jego pierwszy etap, szkielet rozdziału III (rozdział 12, punkt 1): start z bilansu rozdziału II i z menu, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
 
 Konspekt powstał z notatek autora do rozdziału III, z analizy i sprawdzenia faktów z 16–17 grudnia 2026 oraz z decyzji K1–K9, D1–D6 i E1–E2 (rozdział 10). Kontynuuje [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md). Liczby są punktem wyjścia do pomiarów.
 
@@ -62,6 +62,13 @@ W jednym rozdziale mogą przyjść najwyżej dwa starcia, żeby nie straciły wa
 
 ### 3.3. Kryzys zabiera głosy rządzącym i oddaje je skrajnościom
 
+**Wdrożone w 1.97 (zasady 1 i 2, przyjęte 17 XII 2026) [U]:**
+- **Kryzys.** Ten sam nacisk na gospodarkę dla każdego rządu: głęboki spadek do X 1932, łagodniejszy do VII 1933, potem powolna, a od VII 1934 szybsza poprawa. Głębokość zmienia polityka rządu: obóz tnie zamówienia państwowe do 1933 roku i od IV 1933 zaczyna roboty publiczne, prawica tnie do 1934 roku. Od 1931 roku roboty publiczne liczą się podwójnie, a zamówienia półtora raza. Pod rządami obozu bezrobocie dochodzi do około 29% i w V 1935 wynosi około 25%, pod rządami prawicy około 31% i 28%.
+- **Wyborcy rządu, tylko od rozdziału III.** Rocznie odchodzi część wyborców partii rządzących. Przy bezrobociu powyżej 20% zawsze: 12%, gdy rośnie, 8%, gdy stoi, 4%, gdy spada. Do 20%: przy wzroście 4% (do 12%) albo 8% (od 12%), przy spadku wraca 5–10%, tym więcej, im szybszy spadek. Bardzo szybki wzrost cen liczy się jak rosnące bezrobocie.
+- **Dokąd odchodzą.** Ćwierć do skrajności (KPP wśród robotników i bezrobotnych, a u mniejszości także na wsi, narodowcy wśród pozostałych Polaków), ćwierć do demokratycznej lewicy w opozycji (PPS wśród robotników, bezrobotnych i inteligencji, „Wyzwolenie” wśród chłopów), reszta po partiach opozycji. Gdzie lewicy nie ma, połowa idzie do skrajności. Gdy rządzi PPS, także z poparciem z zewnątrz, 60% idzie do skrajności. Rządząca skrajność nikogo nie zbiera.
+- **Robotnicy odchodzą też od innych partii.** Rocznie 1,8% przy bezrobociu 12–20% i 3,6% powyżej 20%, bezrobotni dwa razy szybciej; PPS w opozycji zbiera połowę, KPP drugą połowę. Gdy rządzi PPS, wszyscy idą do KPP, półtora raza szybciej; od PPS o połowę wolniej, gdy jej związki są silne. Poniżej 20% i przy spadku KPP oddaje 12–25% swoich wyborców rocznie.
+
+Dalsze punkty czekają na kolejne etapy:
 - Partie rządu tracą wyborców tak jak dziś, ale w kryzysie odchodzą oni głównie do narodowców i komunistów.
 - Gdy rządzimy, a koalicjant blokuje nasz plan, odpływ przyspiesza. Wtedy wybieramy: ustąpić, zagrozić wyjściem albo wyjść.
 - KPP szybciej zabiera nam robotników, gdy popieramy cięcia, nie prowadzimy strajków i oddajemy jej bezrobotnych. Wolniej, gdy związki są silne.
@@ -70,7 +77,10 @@ W jednym rozdziale mogą przyjść najwyżej dwa starcia, żeby nie straciły wa
 
 ### 3.4. Frekwencja
 
-- Pokazuje ją zakładka „Państwo” i każdy wynik wyborów. Wyjściowo wynosi około 70%.
+**Wdrożone w 1.97 (zasada 3, decyzja 5B) [U]:** frekwencję pokazuje każdy wynik wyborów, a zakładka „Państwo” tylko ostatnią. W rozdziale III przy frekwencji poniżej 55% partie rządzące jednorazowo tracą 1% swoich wyborców za każdy punkt poniżej (najwyżej 15%), a powyżej 75% zyskują 1% za każdy punkt powyżej (najwyżej 10%). Bez nowego wskaźnika: frekwencja działa na rząd, nie na autorytet Sejmu.
+
+Dalsze punkty czekają na kolejne etapy:
+- Wyjściowo wynosi około 70%.
 - Podnoszą ją kampanie, silne organizacje i wybory, w których naprawdę można wygrać. Obniżają ją bojkot, nadużycia, represje i poczucie, że nic się nie zmieni.
 - Poniżej 55% rząd traci autorytet, powyżej 75% zyskuje.
 - Bojkot działa tym mocniej, im silniejsza jest PPS i im więcej partii się przyłączy. Ceną jest rozdział bez posłów w Sejmie.
@@ -154,7 +164,6 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 
 | Kiedy | Karta | Wybór |
 |---|---|---|
-| I 1931 | **Daszyński jedzie do sanatorium** [F] | Wiadomość. Odchodzi z kierownictwa i nie będzie już naszym kandydatem na prezydenta ani premiera. |
 | 1931 | **Ludowcy się jednoczą** [F, A] | Patrz niżej: SL, PPLP albo nic. |
 | wiosna 1931 | **Nasza odpowiedź na kryzys** [U] | Cztery plany. |
 | 1931–1932 | **Śluby cywilne i rozwody** [F] | Poprzeć projekt / poprzeć tylko śluby cywilne / milczeć. Zmienia stosunki z Kościołem, chadecją i Lewicą PPS. |
@@ -170,6 +179,8 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | co rok w IV | **1 Maja** | Jak dotąd; w kryzysie większe ryzyko starć. |
 | VI 1934 | **Zamach na ministra** [F, A] | Patrz niżej. |
 | V 1935 | **Śmierć Piłsudskiego** [F] | Koniec rozdziału. Inna karta, gdy umiera jako przywódca, w odosobnieniu albo w opozycji. |
+
+Od 1.97 (decyzja z 17 XII 2026) Daszyński nie ma karty ani wiadomości: od I 1931 znika z CKW, gdzie zastępuje go inny członek Centrum, i nie jest już kandydatem na premiera, prezydenta ani marszałka. 1 Maja i śmierć Piłsudskiego działają od 1.97.
 
 ### Ludowcy: SL albo PPLP
 
@@ -384,7 +395,7 @@ Ustalenia dodatkowe:
 
 Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów obozu Piłsudskiego, bo od nich startuje menu.
 
-1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja.
+1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja. **Zrobione w 1.97.**
 2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy.
 3. Rządy obozu Piłsudskiego.
 4. Nasze rządy.

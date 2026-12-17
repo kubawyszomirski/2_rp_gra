@@ -2874,6 +2874,8 @@
       processLaws(Q, t);
       const budget = economy.budgetAt(S, t);
       const inputs = processProjects(Q, t, budget);
+      // Z — 1.97: in chapter III the policy of the government and the stronger projects (PolishSecurity.chapterThreeInputs).
+      if (rules.chapterNumber(S) === 3 && securityModule() && securityModule().chapterThreeInputs) securityModule().chapterThreeInputs(Q, t, inputs);
       // Stage 6: strikes and wage agreements of the period, recorded by the union rules before the economy (17.4, 11.4).
       const labour = S.strikes && S.strikes.inputs;
       if (labour && labour.t === t) {
@@ -2885,7 +2887,9 @@
       electorate.applyEmployment(S, S.economy.unemployment);
       economy.settleLivingConditions(Q, t);
       // Z — 1.43 (G1A): the times weigh on the parties of the cabinet, or help them.
-      economy.settleGovernmentClimate(Q, t);
+      // Z — 1.97: in chapter III the voters leave the governing parties in the crisis and come back when it eases (PolishSecurity).
+      if (rules.chapterNumber(S) === 3 && securityModule() && securityModule().chapterThreeVoters) securityModule().chapterThreeVoters(Q, t);
+      else economy.settleGovernmentClimate(Q, t);
       economy.settleDisappointment(Q, t, ppsOverdueWeight(Q, t + 1), ppsResponsibility(S));
       updateObligations(Q, t);
       // Z — 1.80: the follow-ups of the matters (their cards, and the return of the card of the benefit, D3).
@@ -4380,6 +4384,8 @@
   const BILL_ECONOMIC = Object.freeze(['unemployment', 'labor_inspection', 'progressive_tax', 'public_works']);
   const BILL_ECONOMIC_FROM = T(1929, 1);
   const BILL_SHOWINGS = 2;
+  // Z — 1.97 (the skeleton of chapter III): a bill not passed may come once in every chapter, so from chapter III once more than twice (P).
+  const billShowings = S => Math.max(BILL_SHOWINGS, rules.chapterNumber(S));
   const BILL_MOMENTS = Object.freeze({
     // The May Day resolution of PPS of 1924 demanded the protection of the unemployed (HISTORICAL_SOURCES.md); the threshold is ours.
     unemployment: (S, now) => (S.economy.unemployment || 0) > 5,
@@ -4450,7 +4456,7 @@
         }
         continue;
       }
-      if (record.chapter_shown || record.shown_count >= BILL_SHOWINGS || !moment || !moment(S, now) || !billOpenable(Q, id, now)) continue;
+      if (record.chapter_shown || record.shown_count >= billShowings(S) || !moment || !moment(S, now) || !billOpenable(Q, id, now)) continue;
       // Z — 1.50 (decision Q4B of 29 XI 2026): in a later chapter the bills of a date come one at a time, about every four months
       // (every six from 1.58).
       const later = rules.chapterNumber(S) > 1;
@@ -7205,7 +7211,8 @@
   // ---- Z — 1.81: the helpers of the follow-ups after years. -----------------------------------------------------------------------------
   const crisisNow = S => !!S.economy && S.economy.unemployment + 1e-9 >= FOLLOW.crisis;
   // The cabinet of the camp of Piłsudski governs (chapter II).
-  const campGoverns = S => rules.chapterNumber(S) === 2 && cabinetSits(S) && !!S.cabinet.sanacja;
+  // Z — 1.97: also in chapter III.
+  const campGoverns = S => rules.chapterNumber(S) >= 2 && cabinetSits(S) && !!S.cabinet.sanacja;
   // A sentence of effects after a colon or a comma starts with a small letter (unless it starts with a name such as PPS).
   const afterColon = text => (/^[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
   const sejmSits = Q => billBase(Q) && !Q.sejm_election_in_progress && !(Q.S.chapter_two && Q.S.chapter_two.dissolution);

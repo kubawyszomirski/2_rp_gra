@@ -1020,6 +1020,8 @@
     // Z — 1.50: chapter II under way on the path S is played month by month until the pause of November 1927.
     // Z — 1.53: after the balance of chapter II comes the page of chapter III in preparation.
     // Z — 1.54: the path L pauses after the election of 1928 and the new cabinet (the rest of the path comes in 1.55).
+    // Z — 1.97: after the balance of chapter II comes chapter III (PolishSecurity.chapterThreeNext).
+    if (rules.chapterNumber(S) >= 3) return 'three';
     if (rules.chapterNumber(S) === 2) {
       if (S.chapter.status === 'ended') return 'three';
       // Z — 1.56: the pages of the entry after the path C turned into S or L.
@@ -1645,8 +1647,10 @@
     keep_opposition: {factions: {pilsudczycy: 2}},
   });
   const STANCE_CHOICES = Object.freeze(['enter', 'support', 'opposition']);
+  // Z — 1.97: in chapter III the card comes while the cabinet of the camp governs (campRuleThree).
   function sanacjaStanceAvailable(Q) {
-    return playingS(Q) && !!Q.S.chapter_two.government_choice && rules.cooldownRemaining(Q, SANACJA_STANCE_KEY) === 0 && !portfolioPickPending(Q);
+    return ((playingS(Q) && !!Q.S.chapter_two.government_choice) || campRuleThree(Q)) && rules.cooldownRemaining(Q, SANACJA_STANCE_KEY) === 0 &&
+      !portfolioPickPending(Q);
   }
   // Z — 1.54 (decision 10A): the cards of chapter II are the month's action.
   const ACTION_USED = () => no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
@@ -2155,7 +2159,9 @@
     rataj: {relations: {psl_piast: 4, pschd: 2}, factions: {lewica: 2}},
   });
   function speaker1928Effects(Q, run) {
-    const table = legalRule(Q) ? SPEAKER_1928_LEGAL_EFFECTS : SPEAKER_1928_EFFECTS;
+    // Z — 1.97: in chapter III without the club of the camp the contest is the one of the path L.
+    const noCamp = thirdChapter(Q.S) && !(Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0);
+    const table = legalRule(Q) || noCamp ? SPEAKER_1928_LEGAL_EFFECTS : SPEAKER_1928_EFFECTS;
     if (!run || !table[run.pps_decision] || (run.effects_applied || []).indexOf('c2_speaker') >= 0) return null;
     react(Q, table[run.pps_decision], 'chapter_two:speaker:' + run.pps_decision);
     if (run.pps_decision === 'daszynski' && run.winner_id === 'ignacy_daszynski') {
@@ -2187,26 +2193,35 @@
   });
   // Z — 1.54 (decision 9A): on the path L too, in April after the election, also while the new cabinet is being formed.
   const stage2L = Q => legalRule(Q) && Q.S.chapter.status === 'active' && !legalPauseDue(Q) && !!latestChapterTwoElection(Q) && !!Q.S.parliament.speaker;
-  const maydayDue = Q => (stage2(Q) || stage2L(Q)) && !stageEvents(Q.S).mayday && Q.month === 4;
+  // Z — 1.97: in chapter III May Day comes every year, in April, after the opening of the chapter; in a deep crisis the marches clash more often.
+  const maydayThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+    Q.month === 4 && !(Q.S.chapter_three.mayday || {})[Q.year];
+  const maydayDue = Q => ((stage2(Q) || stage2L(Q)) && !stageEvents(Q.S).mayday && Q.month === 4) || maydayThree(Q);
+  const MAYDAY_CRISIS = Object.freeze({unemployment: 15, chance: 0.1});
   function maydayChoose(Q, choice) {
     if (!maydayDue(Q) || !MAYDAY_EFFECTS[choice]) throw new Error('maydayChoose: ' + choice);
-    const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned;
-    react(Q, MAYDAY_EFFECTS[choice], 'chapter_two:mayday:' + choice);
-    const chance = choice === 'guarded' ? clip(0.25 + (militia ? 0.25 : 0) + ((S.actors.relations.kpp || 0) < 30 ? 0.2 : 0), 0, 0.8) : choice === 'own' ? 0.15 : 0;
-    const clash = chance > 0 && rules.roll(S, 'chapter_two:mayday') < chance;
+    const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned, three = thirdChapter(S);
+    const tag = three ? 'chapter_three:mayday:' + Q.year : 'chapter_two:mayday';
+    react(Q, MAYDAY_EFFECTS[choice], tag + ':' + choice);
+    const crisis = three && S.economy && S.economy.unemployment >= MAYDAY_CRISIS.unemployment ? MAYDAY_CRISIS.chance : 0;
+    const chance = choice === 'guarded' ? clip(0.25 + (militia ? 0.25 : 0) + ((S.actors.relations.kpp || 0) < 30 ? 0.2 : 0) + crisis, 0, 0.8) :
+      choice === 'own' ? 0.15 + crisis : 0;
+    const clash = chance > 0 && rules.roll(S, tag) < chance;
     let text = ({joint: L('PPS and the communists march together; the day passes without a fight, but the Centre of the party grumbles.', 'PPS i komuniści idą we wspólnym pochodzie; dzień mija bez bójek, ale Centrum partii szemrze.'),
       own: L('PPS marches on its own.', 'PPS idzie we własnym pochodzie.'),
       guarded: L('PPS marches on its own, guarded by its Milicja.', 'PPS idzie we własnym pochodzie pod osłoną swojej Milicji.')})[choice];
     if (clash) {
       const serious = choice === 'guarded';
       S.politics.violence = clip(S.politics.violence + (serious ? 5 : 2), 0, 100);
-      react(Q, {relations: {kpp: serious ? -6 : -2}, factions: {lewica: serious ? 4 : 1, centrum: serious ? 2 : 0}}, 'chapter_two:mayday:clash');
+      react(Q, {relations: {kpp: serious ? -6 : -2}, factions: {lewica: serious ? 4 : 1, centrum: serious ? 2 : 0}}, tag + ':clash');
       text += serious ? L(' The marches of PPS and the communists clash in the streets; shots are fired, there are dead and hundreds of wounded.', ' Pochody PPS i komunistów starły się na ulicach; padły strzały, są zabici i setki rannych.') :
         L(' At the end of the day there are scuffles with the communists.', ' Pod koniec dnia dochodzi do bójek z komunistami.');
     }
-    stageEvents(S).mayday = {choice: choice, t: Q.time, clash: clash};
+    const record = {choice: choice, t: Q.time, clash: clash};
+    if (three) S.chapter_three.mayday[Q.year] = record;
+    else stageEvents(S).mayday = record;
     Q.pl_c2_md_result = text;
-    return stageEvents(S).mayday;
+    return record;
   }
 
   // ---- The congress of the Labour and Socialist International (about VIII 1928, E3 without the Bund): whether the rule of Piłsudski is
@@ -5593,6 +5608,300 @@
         ' (jeszcze niewykonane).' : ', przegląd w ' + rules.monthYear(a.review_at, 'loc') + '.') : ''));
   }
 
+  // ---- Z — 1.97 (the decisions of 16–17 XII 2026; docs/POLISH_CHAPTER3_4_OUTLINE.md): chapter III, January 1931 – May 1935 -----------------
+  // The skeleton of the chapter: the entry from the balance of chapter II (the months left of 1930 pass without a decision of the month), the
+  // opening page, the crisis whose depth depends on the policy of the government (rule 1), the voters who leave the governing parties in the
+  // crisis and come back when it eases (rule 2), the turnout at an election of the chapter (rule 3), May Day every year and the end at the death
+  // of Piłsudski on 12 V 1935 (PolishInstitutions.endChapterIfDue). The numbers are game values (P; PL-CARDS-1.97).
+  const C3_START = rules.timeOf(1931, 1);
+  const C3_END = rules.timeOf(1935, 5);
+  const thirdChapter = S => !!(S && S.chapter && rules.chapterNumber(S) === 3);
+  const c3Record = S => (S && S.chapter_three && S.chapter_three.number === 3 ? S.chapter_three : null);
+  const clubOf = (S, id) => (S.parliament.clubs || []).filter(c => c.id === id).reduce((n, c) => n + c.seats, 0);
+
+  // Who governs: the camp of Piłsudski (strong with a majority of its own in the Sejm), the right, PPS (in the cabinet or backing it from
+  // outside) or another cabinet.
+  function chapterThreeRegime(S) {
+    const c = S.cabinet;
+    if (!c) return 'other';
+    if (c.sanacja) return 'camp';
+    if (c.party === 'pps' || c.pps_mode === 'member' || c.pps_mode === 'external_support') return 'pps';
+    if (c.party === 'zln' || (c.partner_ids || []).indexOf('zln') >= 0) return 'right';
+    return 'other';
+  }
+  const campStrong = S => clubOf(S, 'bbwr') * 2 > (S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0);
+
+  // Rule 1: the same pressure of the crisis for everyone. The output falls hardest until the autumn of 1932, less until the summer of 1933,
+  // then grows a little and from the summer of 1934 more; the pressure of 1930 ends in December 1930.
+  const C3_SHOCKS = Object.freeze([
+    {id: 'crisis_1931_32', from: rules.timeOf(1930, 12), to: rules.timeOf(1932, 10), value: -2.0},
+    {id: 'crisis_1932_33', from: rules.timeOf(1932, 10), to: rules.timeOf(1933, 7), value: -0.8},
+    {id: 'revival_1933_34', from: rules.timeOf(1933, 7), to: rules.timeOf(1934, 7), value: 0.2},
+    {id: 'revival_1934_35', from: rules.timeOf(1934, 7), to: null, value: 0.9},
+  ]);
+  function installCrisis(S, now) {
+    const E = S.economy;
+    if (!E || !Array.isArray(E.shocks) || E.shocks.some(s => s.id === 'chapter_three:' + C3_SHOCKS[0].id)) return;
+    const from = Math.max(rules.timeOf(1930, 12), now);
+    for (const s of E.shocks) if (s.id === 'depression_1930:output' && (s.ends_at === null || s.ends_at > from)) s.ends_at = from;
+    for (const x of C3_SHOCKS) {
+      if (x.to !== null && x.to <= from) continue;
+      E.shocks.push({condition: null, source_status: 'P', id: 'chapter_three:' + x.id, channel: 'output', value: x.value,
+        starts_at: Math.max(x.from, from), ends_at: x.to});
+    }
+  }
+  // The policy of a government that is not ours: the camp cuts the orders of the state until the end of 1932 and starts small public works
+  // from April 1933; the right cuts them longer, until the end of 1933. The projects act more strongly from 1931: a unit of public works lowers
+  // unemployment by half a point instead of a quarter, and the public orders give half as much again. When PPS governs, its own projects decide.
+  const C3_POLICY = Object.freeze({
+    camp: [{from: rules.timeOf(1931, 1), to: rules.timeOf(1933, 1), orders: -0.25}, {from: rules.timeOf(1933, 4), to: null, units: 2, output: 0.3}],
+    right: [{from: rules.timeOf(1931, 1), to: rules.timeOf(1934, 1), orders: -0.35}],
+  });
+  const C3_WORKS_BOOST = 2, C3_ORDERS_BOOST = 1.5;
+  function chapterThreeInputs(Q, t, inputs) {
+    const S = Q.S;
+    if (!thirdChapter(S) || !inputs) return inputs;
+    inputs.works_units = (inputs.works_units || 0) * C3_WORKS_BOOST;
+    inputs.orders_output_pp = (inputs.orders_output_pp || 0) * C3_ORDERS_BOOST;
+    const regime = chapterThreeRegime(S);
+    for (const row of C3_POLICY[regime] || []) {
+      if (t < row.from || (row.to !== null && t >= row.to)) continue;
+      inputs.orders_output_pp += row.orders || 0;
+      inputs.works_units = (inputs.works_units || 0) + (row.units || 0);
+      inputs.works_output_pp = (inputs.works_output_pp || 0) + (row.units || 0) * (row.output || 0);
+    }
+    return inputs;
+  }
+
+  // Rule 2: once a month, a twelfth of the yearly share. Above 20% of unemployment the governing parties always lose voters — 12% a year
+  // while it rises, 8% while it stands, 4% while it falls; up to 20% they lose 4% (8% above 12%) while it rises, nothing while it stands, and
+  // win back 5% (10% when it falls fast) while it falls. Prices that rise very fast count as rising unemployment. The voters who leave go a
+  // quarter to the extreme of their group, a quarter to the democratic left in opposition and the rest across the opposition; the petty
+  // bourgeoisie and the landowners have no left, so half go to the nationalists; when PPS governs, also from outside, 60% go to the extreme.
+  const C3_FLAT = 0.15, C3_FAST = 0.9, C3_PRICES = 2;
+  const C3_KPP = Object.freeze({speed: 0.6, under_pps: 1.5, high: 0.06, middle: 0.03, return_slow: 0.12, return_fast: 0.25, extreme_under_pps: 0.6});
+  const c3Red = cell => cell.employment === 'unemployed' || cell.class_id === 'workers' || (cell.identity_id !== 'polish' && cell.class_id === 'rural');
+  const c3Left = cell => (cell.employment === 'unemployed' || cell.class_id === 'workers' || cell.class_id === 'new_middle' ? 'pps' :
+    cell.class_id === 'rural' ? 'psl_wyzwolenie' : null);
+  // Strong unions keep the workers of PPS: then half as many leave it for the KPP.
+  const unionsStrong = S => !!S.unions && ['industry', 'rail', 'farm_labour'].every(b => S.unions[b]) &&
+    ['industry', 'rail', 'farm_labour'].reduce((n, b) => n + S.unions[b].reach, 0) / 3 >= 50;
+  function chapterThreeTrend(E) {
+    const h = E.history, a = h[h.length - 1].unemployment, b = h[Math.max(0, h.length - 4)].unemployment, d = a - b;
+    const up = d > C3_FLAT || (E.inflation_m || 0) >= C3_PRICES, down = !up && d < -C3_FLAT;
+    const yearly = a >= 20 ? (up ? 0.12 : down ? 0.04 : 0.08) : up ? (a >= 12 ? 0.08 : 0.04) : down ? (d < -C3_FAST ? -0.10 : -0.05) : 0;
+    return {unemployment: a, change: d, up: up, down: down, fast: d < -C3_FAST, fraction: yearly / 12};
+  }
+  function chapterThreeWeights(Q) {
+    const S = Q.S, economy = globalThis.PolishEconomy, w = economy.responsibilityWeights(S, Q.parties);
+    if (S.cabinet && S.cabinet.sanacja && Q.parties.indexOf('bbwr') >= 0) w.bbwr = 1;
+    return w;
+  }
+  function chapterThreeVoters(Q, t) {
+    const S = Q.S, E = S.economy, electorate = globalThis.PolishElectorate;
+    if (!thirdChapter(S) || !electorate || !electorate.hasCells(S) || !E || !E.history || !E.history.length) return null;
+    const trend = chapterThreeTrend(E), f = trend.fraction, w = chapterThreeWeights(Q);
+    const ps = S.society.parties, gov = ps.filter(p => w[p] > 0), opp = ps.filter(p => !(w[p] > 0));
+    const ours = w.pps > 0, kppGoverns = w.kpp > 0, strong = unionsStrong(S), a = trend.unemployment, down = trend.down;
+    const total = S.society.cells.reduce((n, c) => n + c.mass, 0);
+    const share = p => S.society.cells.reduce((n, c) => n + c.mass * (c.propensity[p] || 0), 0) / total;
+    const before = {};
+    for (const p of gov) before[p] = share(p);
+    for (const cell of S.society.cells) {
+      const v = cell.propensity;
+      let left = c3Left(cell);
+      if (left && w[left] > 0) left = null;
+      let ex = c3Red(cell) ? 'kpp' : 'zln';
+      if (cell.identity_id !== 'polish' && ex === 'zln') ex = null;
+      if (ex && w[ex] > 0) ex = null;
+      if (f > 0 && gov.length) {
+        let m = 0;
+        for (const p of gov) { const x = f * w[p] * (v[p] || 0); v[p] -= x; m += x; }
+        // The rest is shared by the opposition as it stood before the extreme and the left took their parts.
+        const held = opp.map(p => v[p] || 0), pool = held.reduce((n, x) => n + x, 0);
+        const toEx = ex ? m * (ours ? C3_KPP.extreme_under_pps : left ? 0.25 : 0.5) : 0, toLeft = left ? m * 0.25 : 0;
+        const rest = m - toEx - toLeft;
+        if (pool > 0) opp.forEach((p, i) => { v[p] = (v[p] || 0) + rest * held[i] / pool; });
+        else if (rest > 0 && opp.length) v[opp[0]] = (v[opp[0]] || 0) + rest;
+        if (ex) v[ex] += toEx;
+        if (left) v[left] += toLeft;
+      } else if (f < 0 && gov.length) {
+        const need = gov.reduce((n, p) => n - f * w[p] * (v[p] || 0), 0), held = gov.reduce((n, p) => n + w[p] * (v[p] || 0), 0);
+        if (held > 0) {
+          const fromEx = ex ? Math.min(need * 0.7, (v[ex] || 0) * 0.5) : 0;
+          if (ex) v[ex] -= fromEx;
+          const pool = opp.reduce((n, p) => n + (v[p] || 0), 0);
+          const rest = pool > 0 ? Math.min(need - fromEx, pool) : 0;
+          if (pool > 0) for (const p of opp) v[p] -= rest * (v[p] || 0) / pool;
+          for (const p of gov) v[p] += (fromEx + rest) * w[p] * (v[p] || 0) / held;
+        }
+      }
+      // The workers and the unemployed of every party turn to the KPP in a deep crisis; calm takes its new voters back.
+      if (c3Red(cell) && !kppGoverns) {
+        const others = ps.filter(p => p !== 'kpp');
+        if (a < 20 && down) {
+          const x = (v.kpp || 0) * (trend.fast ? C3_KPP.return_fast : C3_KPP.return_slow) / 12, q = others.reduce((n, p) => n + (v[p] || 0), 0);
+          if (x > 0 && q > 0) { v.kpp -= x; for (const p of others) v[p] += x * (v[p] || 0) / q; }
+        } else {
+          const base = C3_KPP.speed * (ours ? C3_KPP.under_pps : 1) * (a >= 20 ? C3_KPP.high : a >= 12 ? C3_KPP.middle : 0) * (down ? 0.5 : 1) / 12 *
+            (cell.employment === 'unemployed' ? 2 : 1);
+          if (base > 0) {
+            let gone = 0;
+            for (const p of others) { const x = base * (p === 'pps' && strong ? 0.5 : 1) * (v[p] || 0); v[p] -= x; gone += x; }
+            const toPps = left === 'pps' ? 0.5 * gone : 0;
+            v.kpp = (v.kpp || 0) + gone - toPps;
+            if (toPps) v.pps += toPps;
+          }
+        }
+      }
+      for (const p of ps) if (!(v[p] > 1e-12)) v[p] = 0;
+    }
+    electorate.writeClassMirrors(Q);
+    // The record of the month page (PolishParty.climateNotices) has the shape of PolishEconomy.settleGovernmentClimate.
+    const moved = {}, responsible = {};
+    for (const p of gov) { moved[p] = share(p) - before[p]; responsible[p] = w[p]; }
+    const prev = E.climate || null, sign = f > 0 ? -1 : f < 0 ? 1 : 0;
+    const key = Object.keys(responsible).sort().map(p => p + ':' + responsible[p]).join(',') + '|' + (S.cabinet ? S.cabinet.id : '');
+    const began = sign !== 0 && (!prev || prev.sign !== sign || prev.key !== key);
+    E.climate = {t: t, kind: f > 0 ? 'crisis' : f < 0 ? 'good' : 'neutral', factor: -12 * f, sign: gov.length ? sign : 0, key: key, began: began,
+      weights: responsible, moved: moved, chapter_three: {unemployment: round(a, 2), change: round(trend.change, 2)}};
+    const reading = E.history.filter(r => r.t === t).slice(-1)[0];
+    if (reading) reading.climate = copy(E.climate);
+    return E.climate;
+  }
+
+  // Rule 3: an election of chapter III with a turnout below 55% costs the governing parties 1% of their voters for each point below (at most
+  // 15%); above 75% they win 1% for each point above (at most 10%). Once, when the result is certified; there is no new indicator.
+  const C3_TURNOUT = Object.freeze({low: 0.55, high: 0.75, per_point: 0.01, max_loss: 0.15, max_gain: 0.10});
+  function chapterThreeTurnout(Q, result) {
+    const S = Q.S, electorate = globalThis.PolishElectorate;
+    if (!thirdChapter(S) || !result || typeof result.turnout !== 'number' || !electorate || !electorate.hasCells(S)) return null;
+    const x = result.turnout, T3 = C3_TURNOUT;
+    const fraction = x < T3.low ? Math.min(T3.max_loss, (T3.low - x) * 100 * T3.per_point) :
+      x > T3.high ? -Math.min(T3.max_gain, (x - T3.high) * 100 * T3.per_point) : 0;
+    if (!fraction) return null;
+    const moved = electorate.shiftResponsible(S, chapterThreeWeights(Q), fraction);
+    electorate.writeClassMirrors(Q);
+    result.turnout_effect = {fraction: round(fraction, 4), moved: copy(moved)};
+    S.history.reasons.push({t: Q.time, kind: 'chapter_three_turnout', result_id: result.id, turnout: x, fraction: round(fraction, 4)});
+    return result.turnout_effect;
+  }
+
+  // ---- The entry --------------------------------------------------------------------------------------------------------------------------
+  function chapterThreeEnter(Q) {
+    const S = Q.S;
+    if (c3Record(S)) return S.chapter_three;
+    if (!S.chapter || rules.chapterNumber(S) !== 2 || S.chapter.status !== 'ended') throw new Error('chapterThreeEnter: chapter II has not ended');
+    const now = Q.time, regime = chapterThreeRegime(S);
+    S.chapter_two_closed = S.chapter;
+    S.chapter = {status: 'active', reason: null, trigger_id: null, report: null, unemployment_bill: null, number: 3,
+      initiatives: projects.chapterInitiatives(S.chapter_two_closed)};
+    const record = {number: 3, entered_at: now, started_at: Math.max(now, C3_START), regime: regime, camp_strong: regime === 'camp' && campStrong(S),
+      opening_seen: false, mayday: {}, pilsudski: null};
+    S.chapter_three = record;
+    installCrisis(S, now);
+    S.history.reasons.push({t: now, kind: 'chapter_three', regime: regime});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return record;
+  }
+  // The months left of 1930 pass without a decision of the month: the page commits an empty action and the month is settled as usual.
+  function chapterThreeMonthDue(Q) {
+    const S = Q.S;
+    return thirdChapter(S) && S.chapter.status === 'active' && !!c3Record(S) && Q.time < C3_START;
+  }
+  function chapterThreePassMonth(Q) {
+    if (!chapterThreeMonthDue(Q)) throw new Error('chapterThreePassMonth: no month to pass');
+    // A page loaded again finds its month already committed.
+    const pending = Q.S.turn.pending;
+    if (pending && pending.phase === 'committed') return pending;
+    if ((Q.month_actions || 0) >= 1) return null;
+    return rules.commitMainAction(Q, 'chapter_three.month', {resource_cost: {R: 0}});
+  }
+  // The pages of the entry: the months of 1930, the opening, then month-by-month play; after the balance, chapter IV in preparation.
+  function chapterThreeNext(Q) {
+    const S = Q.S;
+    if (!S || !S.chapter) return 'wait';
+    if (rules.chapterNumber(S) === 2 && S.chapter.status === 'ended') chapterThreeEnter(Q);
+    if (!thirdChapter(S)) return 'wait';
+    if (S.chapter.status === 'ended') return 'four';
+    if (chapterThreeMonthDue(Q)) return 'month';
+    if (!S.chapter_three.opening_seen) return 'opening';
+    return 'play';
+  }
+  // The opening goes before ordinary play but after the Marshal of a new Sejm and the urgent events (PolishInstitutions.route).
+  function chapterThreeEntryDue(Q) {
+    const S = Q.S, record = c3Record(S);
+    return thirdChapter(S) && S.chapter.status === 'active' && !!record && (!record.opening_seen || Q.time < C3_START);
+  }
+  function chapterThreeOpeningView(Q) {
+    const S = Q.S, record = c3Record(S), regime = chapterThreeRegime(S), c = S.cabinet, camp = campName(S);
+    if (record) { record.regime = regime; record.camp_strong = regime === 'camp' && campStrong(S); }
+    const mode = c ? c.pps_mode : 'opposition';
+    const pm = c ? (c.pm_name || '') : '';
+    Q.pl_c3_intro = L('The world crisis has reached Poland: factories close, the prices of grain fall, and unemployment grows month by month. The third chapter lasts until May 1935.',
+      'Światowy kryzys dotarł do Polski: fabryki stają, ceny zboża spadają, a bezrobocie rośnie z miesiąca na miesiąc. Trzeci rozdział trwa do maja 1935 roku.');
+    let gov;
+    if (regime === 'camp') {
+      gov = (record && record.camp_strong ? L('The camp of Piłsudski governs with a majority of ' + camp + ' in the Sejm', 'Obóz Piłsudskiego rządzi, mając w Sejmie większość ' + camp) :
+        L('The camp of Piłsudski governs without a majority of its own in the Sejm', 'Obóz Piłsudskiego rządzi bez własnej większości w Sejmie')) +
+        (mode === 'member' ? L(', and PPS sits in its cabinet.', ', a PPS zasiada w jego rządzie.') : mode === 'external_support' ? L(', and PPS backs it from outside.', ', a PPS popiera go z zewnątrz.') :
+          L(', and PPS is in opposition.', ', a PPS jest w opozycji.'));
+    } else if (regime === 'pps') {
+      gov = c && c.party === 'pps' ? L('PPS governs, and its premier ' + pm + ' will answer for the crisis.', 'PPS rządzi, a jej premier ' + pm + ' odpowie za kryzys.') :
+        mode === 'member' ? L('PPS sits in the cabinet of ' + pm + ' and will answer for the crisis with it.', 'PPS zasiada w rządzie, na którego czele stoi ' + pm + ', i odpowie za kryzys razem z nim.') :
+          L('PPS backs the cabinet of ' + pm + ' from outside and will answer for the crisis with it.', 'PPS popiera z zewnątrz rząd, na którego czele stoi ' + pm + ', i odpowie za kryzys razem z nim.');
+    } else if (regime === 'right') {
+      gov = L('The right governs, and PPS is in opposition.', 'Rządzi prawica, a PPS jest w opozycji.');
+    } else {
+      gov = L('The cabinet of ' + pm + ' governs, and PPS is in opposition.', 'Rządzi gabinet, na którego czele stoi ' + pm + ', a PPS jest w opozycji.');
+    }
+    Q.pl_c3_government = gov;
+    Q.pl_c3_voters = regime === 'pps' ?
+      L('Voters turn away from the governing parties while unemployment grows; if it falls, they come back.', 'Wyborcy odwracają się od partii rządzących, gdy bezrobocie rośnie; gdy spada, wracają.') :
+      L('Voters turn away from the governing parties while unemployment grows, and part of them come to us; the communists gain among the workers.',
+        'Wyborcy odwracają się od partii rządzących, gdy bezrobocie rośnie, a część z nich przychodzi do nas; wśród robotników zyskują komuniści.');
+  }
+  function chapterThreeOpeningDone(Q) {
+    const record = c3Record(Q.S);
+    if (record && !record.opening_seen) record.opening_seen = Q.time;
+    return record;
+  }
+  // The rules of the camp's government go on in chapter III: the card „Stosunek do rządów Piłsudskiego” while its cabinet governs.
+  const campRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+    !!Q.S.cabinet && !!Q.S.cabinet.sanacja && !government.formationPending(Q);
+
+  // ---- The end: the death of Piłsudski on 12 V 1935, as the leader of the governing camp, in seclusion, or in opposition ------------------
+  function chapterThreeDeathVersion(S) {
+    if (S.chapter_two && S.chapter_two.pilsudski === 'house_arrest') return 'isolation';
+    if (S.cabinet && S.cabinet.sanacja) return 'leader';
+    if (Array.isArray(S.society && S.society.parties) && S.society.parties.indexOf('bbwr') >= 0) return 'opposition';
+    return 'isolation';
+  }
+  function chapterThreeDeathText(S, version) {
+    return ({leader: L('Józef Piłsudski died on 12 May 1935 as the master of the state. His camp governs on, but it has no leader whom all its men obey.',
+        'Józef Piłsudski zmarł 12 maja 1935 roku jako władca państwa. Jego obóz rządzi dalej, ale nie ma przywódcy, którego wszyscy by słuchali.'),
+      isolation: L('Józef Piłsudski died on 12 May 1935, far from power and in seclusion. His followers have lost the man who held them together.',
+        'Józef Piłsudski zmarł 12 maja 1935 roku, z dala od władzy i w odosobnieniu. Jego zwolennicy stracili człowieka, który trzymał ich razem.'),
+      opposition: L('Józef Piłsudski died on 12 May 1935 as the leader of the opposition to the government. His camp has lost its leader before it could return to power.',
+        'Józef Piłsudski zmarł 12 maja 1935 roku jako przywódca opozycji wobec rządu. Jego obóz stracił przywódcę, zanim zdążył wrócić do władzy.')})[version];
+  }
+  // The balance compared with the start of chapter III: unemployment, the support of PPS and of the communists, and democracy.
+  function chapterThreeComparison(Q) {
+    const S = Q.S, start = S.chapter_two_closed && S.chapter_two_closed.report ? S.chapter_two_closed.report.state : null, electorate = globalThis.PolishElectorate;
+    if (!start || !electorate) return '';
+    const poll = electorate.poll(S), pps = 100 * (poll.pps || 0), kpp = 100 * (poll.kpp || 0);
+    const u0 = start.economy ? start.economy.unemployment : null, u1 = S.economy.unemployment;
+    const parts = [];
+    if (u0 !== null) parts.push(L('unemployment ' + u0.toFixed(0) + '% → ' + u1.toFixed(0) + '%', 'bezrobocie ' + u0.toFixed(0) + '% → ' + u1.toFixed(0) + '%'));
+    parts.push(L('PPS in the polls ' + pps.toFixed(1) + '%', 'PPS w sondażach ' + pps.toFixed(1).replace('.', ',') + '%'));
+    parts.push(L('the communists ' + kpp.toFixed(1) + '%', 'komuniści ' + kpp.toFixed(1).replace('.', ',') + '%'));
+    if (start.politics) parts.push(L('attachment to democracy ' + Math.round(start.politics.democracy) + ' → ' + Math.round(S.politics.democracy),
+      'przywiązanie do demokracji ' + Math.round(start.politics.democracy) + ' → ' + Math.round(S.politics.democracy)));
+    const text = parts.join('; ');
+    return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+  }
+
   return Object.freeze({
     ARMY: ARMY,
     armyWords: armyWords,
@@ -5656,6 +5965,27 @@
     chapterTwoPath: chapterTwoPath,
     chapterTwoEnter: chapterTwoEnter,
     chapterTwoNext: chapterTwoNext,
+    // Z — 1.97: chapter III.
+    chapterThreeRegime: chapterThreeRegime,
+    chapterThreeEnter: chapterThreeEnter,
+    chapterThreeNext: chapterThreeNext,
+    chapterThreeMonthDue: chapterThreeMonthDue,
+    chapterThreePassMonth: chapterThreePassMonth,
+    chapterThreeEntryDue: chapterThreeEntryDue,
+    chapterThreeOpeningView: chapterThreeOpeningView,
+    chapterThreeOpeningDone: chapterThreeOpeningDone,
+    chapterThreeInputs: chapterThreeInputs,
+    chapterThreeVoters: chapterThreeVoters,
+    chapterThreeTrend: chapterThreeTrend,
+    chapterThreeTurnout: chapterThreeTurnout,
+    chapterThreeDeathVersion: chapterThreeDeathVersion,
+    chapterThreeDeathText: chapterThreeDeathText,
+    chapterThreeComparison: chapterThreeComparison,
+    C3_START: C3_START,
+    C3_END: C3_END,
+    C3_SHOCKS: C3_SHOCKS,
+    C3_POLICY: C3_POLICY,
+    C3_TURNOUT: C3_TURNOUT,
     chapterTwoBilansView: chapterTwoBilansView,
     chapterTwoOpeningView: chapterTwoOpeningView,
     chapterTwoGovernmentStatus: chapterTwoGovernmentStatus,

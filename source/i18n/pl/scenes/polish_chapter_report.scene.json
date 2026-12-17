@@ -50,15 +50,20 @@
   "title: The coup d’état": "title: Zamach stanu",
   "subtitle: A game saved before 1.47: the coup that broke out at the end of the chapter.": "subtitle: Gra zapisana przed wersją 1.47: zamach, który wybuchł na koniec rozdziału.",
   "Q.pl_report_heading = 'The end of the first chapter';": "Q.pl_report_heading = 'Koniec pierwszego rozdziału';",
-  "if (two) Q.pl_report_heading = 'The end of the second chapter';": "if (two) Q.pl_report_heading = 'Koniec drugiego rozdziału';",
   "Q.pl_report_pps = state.pps.seats + ' MPs (' + (two ? state.pps.previous_year : 1922) + ': ' + (two ? state.pps.seats_previous : state.pps.seats_1922) + '); ' + state.pps.vote_share.toFixed(1) + '% of the vote';": "Q.pl_report_pps = state.pps.seats + ' ' + PolishRules.plural(state.pps.seats, 'poseł', 'posłów', 'posłów') + ' (' + (two ? state.pps.previous_year : 1922) + ': ' + (two ? state.pps.seats_previous : state.pps.seats_1922) + '); ' + PolishRules.num(state.pps.vote_share, 1) + '% głosów';",
   "[? if pl_report_ready and pl_report_first and not pl_report_coup and not pl_report_date_end : **Turning point.** The next lawful Sejm election, held on [+ pl_report_date +], has been certified. The first chapter ends here, before a new government is formed. ?]": "[? if pl_report_ready and pl_report_first and not pl_report_coup and not pl_report_date_end : **Punkt zwrotny.** Kolejne wybory do Sejmu odbyły się [+ pl_report_date +]. Na nich kończy się pierwszy rozdział, jeszcze przed utworzeniem nowego rządu. ?]",
   "[? if pl_report_ready and pl_report_two_election : **Turning point.** The election after the dissolution of the Sejm, held on [+ pl_report_date +], has been certified. The second chapter ends here. ?]": "[? if pl_report_ready and pl_report_two_election : **Punkt zwrotny.** Wybory po rozwiązaniu Sejmu odbyły się [+ pl_report_date +]. Na nich kończy się drugi rozdział. ?]",
   "[? if pl_report_ready and pl_report_two_date : **Turning point.** The year 1930 has ended, and the Sejm elected in 1928 still sits. The second chapter ends here. ?]": "[? if pl_report_ready and pl_report_two_date : **Punkt zwrotny.** Rok 1930 dobiegł końca, a Sejm wybrany w 1928 roku nadal obraduje. Tu kończy się drugi rozdział. ?]",
-  "[? if pl_report_ready and pl_report_compare : **Since the end of the first chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare : **Od końca pierwszego rozdziału.** [+ pl_report_compare +] ?]",
   "[? if not pl_report_chapter2 and not pl_report_two : This report describes the state of the country and the party at the end of the first chapter. ?]": "[? if not pl_report_chapter2 and not pl_report_two : Bilans opisuje stan kraju i partii na koniec pierwszego rozdziału. ?]",
-  "[? if pl_report_two : This report describes the state of the country and the party at the end of the second chapter. ?]": "[? if pl_report_two : Bilans opisuje stan kraju i partii na koniec drugiego rozdziału. ?]",
   "title: Chapter III": "title: Rozdział III",
-  "subtitle: The Republic after the end of the second chapter.": "subtitle: Rzeczpospolita po końcu drugiego rozdziału."
+  "subtitle: The Republic after the end of the second chapter.": "subtitle: Rzeczpospolita po końcu drugiego rozdziału.",
+  "if (two) Q.pl_report_heading = three ? 'The end of the third chapter' : 'The end of the second chapter';": "if (two) Q.pl_report_heading = three ? 'Koniec trzeciego rozdziału' : 'Koniec drugiego rozdziału';",
+  "[? if pl_report_ready and pl_report_three and pl_report_death : **Turning point.** [+ pl_report_death +] The third chapter ends here. ?]": "[? if pl_report_ready and pl_report_three and pl_report_death : **Punkt zwrotny.** [+ pl_report_death +] Tu kończy się trzeci rozdział. ?]",
+  "[? if pl_report_ready and pl_report_compare and not pl_report_three : **Since the end of the first chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and not pl_report_three : **Od końca pierwszego rozdziału.** [+ pl_report_compare +] ?]",
+  "[? if pl_report_ready and pl_report_compare and pl_report_three : **Since the end of the second chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and pl_report_three : **Od końca drugiego rozdziału.** [+ pl_report_compare +] ?]",
+  "[? if pl_report_two and not pl_report_three : This report describes the state of the country and the party at the end of the second chapter. ?]": "[? if pl_report_two and not pl_report_three : Bilans opisuje stan kraju i partii na koniec drugiego rozdziału. ?]",
+  "[? if pl_report_three : This report describes the state of the country and the party at the end of the third chapter. ?]": "[? if pl_report_three : Bilans opisuje stan kraju i partii na koniec trzeciego rozdziału. ?]",
+  "title: Chapter IV": "title: Rozdział IV",
+  "subtitle: The Republic after the death of Piłsudski.": "subtitle: Rzeczpospolita po śmierci Piłsudskiego."
  }
 }

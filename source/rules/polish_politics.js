@@ -2039,8 +2039,9 @@
       // Z — 1.60 (decision D1A of 5 XII 2026): in chapter II the gains raise democracy only up to the ceiling of the path — 55 under the
       // rule of the camp of Piłsudski, 75 on the paths L and C — and under the camp it erodes every month by 0.01 for each point of the
       // strength of the camp above 30. Chapter I is unchanged.
-      if (rules.chapterNumber(S) === 2 && S.chapter_two) {
-        const camp = S.chapter_two.path === 'S';
+      // Z — 1.97: in chapter III the camp's rule is its cabinet.
+      if (rules.chapterNumber(S) >= 2 && S.chapter_two) {
+        const camp = rules.chapterNumber(S) === 2 ? S.chapter_two.path === 'S' : !!(S.cabinet && S.cabinet.sanacja);
         gains = Math.max(0, Math.min(gains, DEMOCRACY_CEILING[camp ? 'S' : 'L'] - democracy0));
         const security = globalThis.PolishSecurity;
         if (camp && security && security.sanacjaStrength) losses -= DEMOCRACY_EROSION * pos(security.sanacjaStrength(Q) - 30);
@@ -2122,7 +2123,9 @@
 
   // Z — 1.86 (decision 2A of 13 XII 2026): in chapter II on the path S the camp of Piłsudski governs; siding with the government against
   // the Sejm then also stirs the Left of PPS (+3).
-  const campGoverns = Q => !!(Q && Q.S && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S');
+  // Z — 1.97: in chapter III while the cabinet of the camp governs.
+  const campGoverns = Q => !!(Q && Q.S && Q.S.chapter_two && (rules.chapterNumber(Q.S) === 2 ? Q.S.chapter_two.path === 'S' :
+    rules.chapterNumber(Q.S) > 2 && !!Q.S.cabinet && !!Q.S.cabinet.sanacja));
   const CAMP_SUPPORT_LEFT = 3;
   const CRITICISM = Object.freeze({
     support: {relation: 4, reactions: [{faction: 'pilsudczycy', dissent: -3}, {faction: 'centrum', dissent: 5}], log: 'stance_criticism'},

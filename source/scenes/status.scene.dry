@@ -339,6 +339,8 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 [? if pl_club_1 : **Majority required:** [+ sejm_majority_required +] of [+ sejm_total_seats +] MPs. ?]
 
+[? if pl_club_1 and pl_last_turnout : **Turnout at the last election:** [+ pl_last_turnout +]. ?]
+
 @paramilitaries
 on-arrival: {!
 if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {

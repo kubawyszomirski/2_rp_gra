@@ -28,5 +28,6 @@ out/html/polish_engine_hooks.js
 # The Polish version: generated scenes and compiled game (tools/i18n/build.cjs, run by npm run build).
 out/i18n/
 out/html/game_pl.json
-# The state of a game started from chapter II (tools/scenarios/chapter2.cjs, run by npm run build).
+# The state of a game started from chapter II or III (tools/scenarios/chapter2.cjs and chapter3.cjs, run by npm run build).
 out/html/chapter2_start.js
+out/html/chapter3_start.js

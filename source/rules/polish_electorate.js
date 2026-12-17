@@ -160,6 +160,12 @@
     return out;
   }
 
+  // Z — 1.97: the turnout of the whole electorate (0–1), the share of the voters who vote, recorded with an election result.
+  function turnout(S) {
+    const cells = S.society.cells, mass = massOf(cells);
+    return mass > 0 ? cells.reduce((n, cell) => n + cell.mass * turnoutOf(cell), 0) / mass : 0;
+  }
+
   function votes(S) {
     const cells = S.society.cells;
     const voters = cells.reduce((n, cell) => n + cell.mass * turnoutOf(cell), 0);
@@ -675,6 +681,7 @@
     AUDIENCE_NAMES_PL: AUDIENCE_NAMES_PL,
     AUDIENCE_NAMES_PL_GENITIVE: AUDIENCE_NAMES_PL_GENITIVE,
     TURNOUT_CAP: TURNOUT_CAP,
+    turnout: turnout,
     hasCells: hasCells,
     cellFrames: cellFrames,
     seedCells: seedCells,
