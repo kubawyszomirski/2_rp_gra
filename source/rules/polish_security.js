@@ -6621,6 +6621,124 @@
     return c3Record(S).school_reform;
   }
 
+  // ---- Z — 2.00 (the path with the minorities; the user's decisions of 18 XII 2026) -----------------------------------------------------
+  // The squads at the universities, XI 1931 (PL-CARDS-2.00: the riots at the university of Wilno, their peak on 10 XI 1931, one student killed
+  // and 37 injured): once, under any cabinet (N5A). The joint self-defence with the Bund needs good relations with the Bund (trust 55) or with
+  // the Jewish deputies (60) and a line of cooperation, not the whole path with the minorities (the user's answer of 18 XII 2026); the
+  // questioning in the Sejm is not an option (the user's answer). Both active options cost one resource and not the decision of the month.
+  const SQUADS_AT = rules.timeOf(1931, 11);
+  // The joint self-defence needs good relations with the Bund (its trust starts at 50) or with the Jewish deputies.
+  const SQUADS_BUND = 55, SQUADS_JEWISH = 60;
+  const SQUADS_EFFECTS = Object.freeze({
+    defence: {cost: 1, relations: {jewish_rep: 3, zln: -5}, factions: {centrum: 2}, impulse: 1.5, right: 5, militia: 0.95, seed: 2, bund: 'success'},
+    rally: {cost: 1, relations: {jewish_rep: 3, zln: -3}, impulse: 1, right: 2, seed: 1, bund: 'success'},
+    silence: {cost: 0, relations: {jewish_rep: -3}, factions: {centrum: -2}, bund_trust: -5},
+  });
+  function squadsDue(Q) {
+    const S = Q.S;
+    if (!thirdChapter(S) || S.chapter.status !== 'active' || !c3Record(S) || !S.chapter_three.opening_seen || !S.cabinet || government.formationPending(Q)) return false;
+    return Q.time >= SQUADS_AT && Q.time <= SQUADS_AT + 2 && !c3Record(S).squads;
+  }
+  function squadsStatus(Q, choice) {
+    const S = Q.S, e = SQUADS_EFFECTS[choice];
+    if (!squadsDue(Q) || !e) return no('');
+    if (choice === 'defence') {
+      // Z — 2.00 (the user's answer of 18 XII 2026): good relations with the Bund or the Jews are enough, not the whole path.
+      if ((S.actors.pps.strategy || {}).jewish_cooperation === 'none') return no(L('Not with the line of no cooperation with the Jewish organisations.', 'Nie przy linii „Bez współpracy” z organizacjami żydowskimi.'));
+      if (!((S.actors.bund ? S.actors.bund.trust : 0) >= SQUADS_BUND || (S.actors.relations.jewish_rep || 0) >= SQUADS_JEWISH)) {
+        return no(L('Needs good relations with the Bund or with the Jewish deputies.', 'Wymaga dobrych stosunków z Bundem albo z posłami żydowskimi.'));
+      }
+      if (!S.militia || S.militia.banned || !(S.militia.strength > 0)) return no(L('Only with the Milicja of PPS.', 'Tylko gdy PPS ma Milicję.'));
+    }
+    if (S.party_orgs.cash + 1e-9 < e.cost) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
+    return OK;
+  }
+  function squadsView(Q) {
+    Q.pl_c3u_defence_why = squadsStatus(Q, 'defence').reason || '';
+    Q.pl_c3u_rally_why = squadsStatus(Q, 'rally').reason || '';
+  }
+  function squadsChoose(Q, choice) {
+    if (!squadsStatus(Q, choice).available) throw new Error('squadsChoose: ' + choice);
+    const S = Q.S, t = Q.time, e = SQUADS_EFFECTS[choice], cause = 'chapter_three:squads:' + choice, electorate = globalThis.PolishElectorate;
+    if (e.cost) S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - e.cost), 2);
+    react(Q, {relations: e.relations, factions: e.factions}, cause);
+    if (e.impulse && electorate && electorate.hasCells(S)) {
+      party.impulse(Q, cell => cell.identity_id === 'jewish' && cell.class_id === 'workers', e.impulse);
+      electorate.writeClassMirrors(Q);
+    }
+    if (e.right && politics.rightMobilise) politics.rightMobilise(Q, e.right, cause);
+    if (e.militia && S.militia) S.militia.strength = Math.round(S.militia.strength * e.militia);
+    if (e.seed) rules.seedProfile(Q, 'federalism', e.seed, cause);
+    const strategy = S.actors.pps.strategy || {};
+    if (e.bund && S.actors.bund && strategy.jewish_cooperation !== 'none') party.bundJointAction(Q, {id: cause, result: e.bund});
+    if (e.bund_trust && S.actors.bund) S.actors.bund.trust = clip(S.actors.bund.trust + e.bund_trust, 0, 100);
+    c3Record(S).squads = {choice: choice, t: t};
+    S.history.reasons.push({t: t, kind: 'university_squads', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3u_result = ({
+      defence: L('Squads of the Milicja and of the Bund stand at the gates of the universities and in the Jewish streets. The attacks stop where they stand, but in the clashes some of our men are hurt and arrested, and the national press writes of a Jewish-socialist militia.',
+        'Oddziały Milicji i Bundu stoją przy bramach uczelni i na ulicach żydowskich. Tam, gdzie stoją, napaści ustają, ale w starciach część naszych ludzi zostaje rannych i aresztowanych, a prasa narodowa pisze o żydowsko-socjalistycznej bojówce.'),
+      rally: L('PPS and the Jewish organisations hold a rally against the violence at the universities. The Jewish workers see that PPS stands by them, and the national press attacks us.',
+        'PPS i organizacje żydowskie zwołują wiec przeciw przemocy na uczelniach. Robotnicy żydowscy widzą, że PPS stoi po ich stronie, a prasa narodowa nas atakuje.'),
+      silence: L('PPS does not take part in the dispute at the universities. The Centre of PPS is calmer, but the Jewish workers and the Bund note that we stayed silent.',
+        'PPS nie zabiera głosu w sporze na uczelniach. Centrum PPS jest spokojniejsze, ale robotnicy żydowscy i Bund zauważają, że milczeliśmy.'),
+    })[choice];
+    return c3Record(S).squads;
+  }
+
+  // The joint list with the Bund and the worker and peasant parties of the minorities (N4A, D3A): never all the minorities and never the whole
+  // Jewish club (the user's answer D2). From chapter III on, while the path with the minorities is open and the relation with the club of the
+  // other minorities is at least 70. The Bund and these parties have no club in the game, so the list moves to PPS a fifth of the voters of the
+  // minorities among the Jewish workers and among the workers and peasants of the other minorities, and its deputies sit in the club of PPS;
+  // a part of the Polish voters leaves PPS and the right is stirred (P). It works at the first election with party lists of chapter IV.
+  const MINORITY_LIST = Object.freeze({relation: 70, share: 0.2, polish_loss: 0.04, right: 5, relations: {zln: -5}, factions: {centrum: 3},
+    name: 'PPS, the Bund and the worker and peasant parties of the minorities', name_pl: 'PPS, Bund i robotniczo-chłopskie partie mniejszości'});
+  const minorityListCell = cell => (cell.identity_id === 'jewish' && cell.class_id === 'workers') ||
+    (cell.identity_id === 'other_minorities' && (cell.class_id === 'workers' || cell.class_id === 'rural'));
+  const minorityListShown = Q => !!Q.S && rules.chapterNumber(Q.S) >= 3 && rules.profileActive(Q.S, 'federalism');
+  function minorityListStatus(Q) {
+    const S = Q.S, w = campListWindow(Q);
+    if (!minorityListShown(Q) || !w.open) return no('');
+    if (hasList(S, w)) return no(L('PPS already has its list for this election.', 'PPS ma już swoją listę na te wybory.'));
+    const path = party.minorityPath(S);
+    if (!path.open) return no(path.reason);
+    if ((S.actors.relations.other_minorities_rep || 0) < MINORITY_LIST.relation) {
+      return no(L('Needs a relation of at least 70 with the club of the other minorities.', 'Wymaga stosunków co najmniej 70 z klubem pozostałych mniejszości.'));
+    }
+    return OK;
+  }
+  function minorityListChoose(Q) {
+    const status = minorityListStatus(Q);
+    if (!status.available) throw new Error('minorityListChoose: ' + status.reason);
+    const S = Q.S, t = Q.time, w = campListWindow(Q), cause = 'chapter_three:minority_list:' + w.election_id, electorate = globalThis.PolishElectorate;
+    let gained = 0, lost = 0;
+    if (electorate && electorate.hasCells(S)) {
+      const parties = S.society.parties, right = ['zln', 'pschd'].filter(p => parties.indexOf(p) >= 0);
+      for (const cell of S.society.cells) {
+        if (minorityListCell(cell)) gained += cell.mass * electorate.transfer(cell, 'minorities_bloc', 'pps', (cell.propensity.minorities_bloc || 0) * MINORITY_LIST.share);
+        else if (cell.identity_id === 'polish') lost += cell.mass * electorate.lossForPps(cell, cell.propensity.pps * MINORITY_LIST.polish_loss, parties, right);
+      }
+      electorate.writeClassMirrors(Q);
+    }
+    react(Q, {relations: MINORITY_LIST.relations, factions: MINORITY_LIST.factions}, cause);
+    if (politics.rightMobilise) politics.rightMobilise(Q, MINORITY_LIST.right, cause);
+    rules.seedProfile(Q, 'federalism', 2, cause);
+    S.parliament.alliances.push({id: 'minority_left_' + w.election_id, election_id: w.election_id, name: MINORITY_LIST.name, name_pl: MINORITY_LIST.name_pl,
+      members: ['pps'], accepted_by: [], nomination_terms: 'proportional_to_votes', valid_until: w.vote_time, withdrawal_rules: 'closed_when_lists_close',
+      status: 'accepted', option_id: 'minority_left', signed_at: t, profile: '', programme: {}});
+    S.history.negotiations.push({id: 'neg-' + (S.history.negotiations.length + 1) + '-t' + t, kind: 'electoral_list', option_id: 'minority_left',
+      election_id: w.election_id, t: t, cost_t: 0, profile_id: 'minority_list_v1', evaluations: [], accepted: true, snapshot: ''});
+    S.history.reasons.push({t: t, kind: 'minority_list', election_id: w.election_id, gained: round(gained, 4), lost: round(lost, 4)});
+    party.writeMirrors(Q);
+    Q.pl_list_camp_result = L('PPS stands on a joint list with the Bund and the worker and peasant parties of the minorities, whose deputies will sit in our club. ' +
+      'The Jewish workers and the workers and peasants of the minorities vote for it far more readily, but a part of the Polish voters leaves us for the right, ' +
+      'the national democrats move away and the discontent of the Centre of PPS rises (+3).',
+      'PPS idzie do wyborów na wspólnej liście z Bundem i robotniczo-chłopskimi partiami mniejszości, których posłowie zasiądą w naszym klubie. ' +
+      'Robotnicy żydowscy oraz robotnicy i chłopi z mniejszości głosują na nią dużo chętniej, ale część polskich wyborców odchodzi od nas na prawicę, ' +
+      'endecja się oddala, a niezadowolenie Centrum PPS wzrasta (+3).');
+    return S.parliament.alliances[S.parliament.alliances.length - 1];
+  }
+
   // ---- The end: the death of Piłsudski on 12 V 1935, as the leader of the governing camp, in seclusion, or in opposition ------------------
   function chapterThreeDeathVersion(S) {
     if (S.chapter_two && S.chapter_two.pilsudski === 'house_arrest') return 'isolation';
@@ -7264,6 +7382,13 @@
     financeView: financeView,
     financeStatus: financeStatus,
     financeChoose: financeChoose,
+    squadsDue: squadsDue,
+    squadsStatus: squadsStatus,
+    squadsView: squadsView,
+    squadsChoose: squadsChoose,
+    minorityListShown: minorityListShown,
+    minorityListStatus: minorityListStatus,
+    minorityListChoose: minorityListChoose,
     schoolReformShown: schoolReformShown,
     schoolReformStatus: schoolReformStatus,
     schoolReformView: schoolReformView,

@@ -1382,6 +1382,8 @@
         'dociera do większej liczby robotników i bardziej ufa PPS, a robotnicy zbliżają się do partii, ale przemysłowcy są niezadowoleni.');
     } else if (id === 'bund') {
       if (electorate.hasCells(S)) impulse(Q, cell => cell.identity_id === 'jewish' && cell.class_id === 'workers', a.impulse);
+      // Z — 2.00 (the user's answer of 18 XII 2026): the joint meetings and marches are a joint action with the Bund, like a joint strike.
+      bundJointAction(Q, {id: cause, result: 'success'});
       text = L('PPS and the Bund hold joint meetings and May Day marches in the towns. The Jewish workers come closer to PPS, and so does the Jewish club, ' +
         'but the national democrats move away.', 'PPS i Bund organizują w miastach wspólne wiece i pochody pierwszomajowe. Robotnicy żydowscy zbliżają się do PPS, ' +
         'Koło Żydowskie także, ale endecja się od nas oddala.');
@@ -1651,6 +1653,8 @@
     const previous = strategy[card.field];
     // Z — 1.41 (decision C4A): an announced line feeds its characteristics every month; the opening line feeds nothing until announced.
     rules.profileAnnounce(S, card.field, value);
+    // Z — 2.00 (decision P1B of 18 XII 2026): announcing broad cooperation counts once as a joint action with the Bund (+5 trust).
+    if (card.field === 'jewish_cooperation' && value === 'broad' && S.actors.bund) bundJointAction(Q, {id: 'line:jewish_cooperation:broad', result: 'success'});
     if (previous === value) {
       // The confirmed present line: the month and the wait of the card, no record of a change, no reaction (Z — 0.51).
       lineRecord(Q, card.action, {from: previous, to: value, kept: true});
@@ -2073,6 +2077,46 @@
     bund.joint_actions.push({id: action.id, t: Q.time, result: action.result});
     bund.trust = clip(bund.trust + (action.result === 'success' ? 5 : action.result === 'breach' ? -5 : 0), 0, 100);
     return bund.trust;
+  }
+
+  // ---- Z — 2.00 (the path with the minorities; the user's decisions N2A and D4A of 18 XII 2026) ------------------------------------------
+  // No card of its own: the path is open while multinationality works, PPS keeps a line of cooperation with the Jewish organisations and does
+  // not polonise the Slavic minorities, does not govern with the national democrats, has made at least two choices for the minorities in the
+  // whole game and the Bund trusts it at 60 or more (it starts at 50 and grows by the joint strikes and the joint actions in the towns). It opens
+  // the joint self-defence with the Bund (the event polish_event_university_squads) and the joint list with the Bund and the worker and peasant
+  // parties of the minorities (PolishSecurity.minorityList*). It is read anew every time, so it closes by itself when a condition fails.
+  const MINORITY_PATH_BUND = 60, MINORITY_PATH_CHOICES = 2;
+  const MINORITY_LINES = Object.freeze({jewish_cooperation: ['broad'], slavic_autonomy: ['federation', 'regional_autonomy']});
+  // The choices for the minorities: every decision that built multinationality (the seeds of federalism, with their causes), the lines of
+  // the party announced on its cards for the minorities and the joint actions with the Bund and the Hromada; each counted once.
+  function minorityChoices(S) {
+    const P = S.actors.pps.profile || {}, keys = [];
+    const add = key => { if (key && keys.indexOf(key) < 0) keys.push(key); };
+    for (const cause of (P.federal_causes || [])) add(cause);
+    for (const entry of (P.log || [])) if (entry.id === 'federalism' && entry.cause) add(rules.choiceKey(entry.cause));
+    for (const field of Object.keys(MINORITY_LINES)) {
+      const value = P.announced && P.announced[field];
+      if (MINORITY_LINES[field].indexOf(value) >= 0) add('line:' + field + ':' + value);
+    }
+    for (const id of ['bund', 'slavic_front']) if (pairActionDone(S, id)) add('pair_action:' + id);
+    return keys;
+  }
+  function withNationalDemocrats(S) {
+    const c = S.cabinet;
+    if (!c || (c.status !== 'active' && c.status !== 'caretaker')) return false;
+    const sides = (c.partner_ids || []).concat(c.supporter_ids || []);
+    return (c.party === 'zln' || sides.indexOf('zln') >= 0) && (c.party === 'pps' || sides.indexOf('pps') >= 0);
+  }
+  function minorityPath(S) {
+    const strategy = S.actors.pps.strategy || {}, trust = S.actors.bund ? S.actors.bund.trust : 0, choices = minorityChoices(S).length;
+    const fail = reason => ({open: false, reason: reason, choices: choices, trust: trust});
+    if (!rules.profileActive(S, 'federalism')) return fail(L('Only while the characteristic Multinationality works.', 'Tylko gdy działa charakterystyka „Wielonarodowość”.'));
+    if (strategy.jewish_cooperation === 'none') return fail(L('Not with the line of no cooperation with the Jewish organisations.', 'Nie przy linii „Bez współpracy” z organizacjami żydowskimi.'));
+    if (strategy.slavic_autonomy === 'polonisation') return fail(L('Not with the line of polonisation of the Slavic minorities.', 'Nie przy linii „Polonizacja” mniejszości słowiańskich.'));
+    if (withNationalDemocrats(S)) return fail(L('Not while PPS governs with the national democrats.', 'Nie wtedy, gdy PPS rządzi razem z endecją.'));
+    if (choices < MINORITY_PATH_CHOICES) return fail(L('Needs at least two decisions of PPS for the minorities.', 'Wymaga co najmniej dwóch decyzji PPS na rzecz mniejszości.'));
+    if (trust < MINORITY_PATH_BUND) return fail(L('Needs more trust of the Bund: joint strikes and joint actions in the towns.', 'Wymaga większego zaufania Bundu: wspólnych strajków i wspólnych akcji w miastach.'));
+    return {open: true, reason: '', choices: choices, trust: trust};
   }
 
   function kppView(Q) {
@@ -5363,6 +5407,9 @@
     unemployedCommitteesChoose: unemployedCommitteesChoose,
     KPP_LETTERS: KPP_LETTERS,
     bundJointAction: bundJointAction,
+    minorityChoices: minorityChoices,
+    minorityPath: minorityPath,
+    MINORITY_PATH_BUND: MINORITY_PATH_BUND,
     TOPICS: TOPICS,
     polemicAddressees: polemicAddressees,
     democraticThreat: democraticThreat,

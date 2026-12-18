@@ -1,0 +1,56 @@
+title: Squads at the Universities
+subtitle: Nationalist students attack their Jewish fellow students.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.squadsDue(Q) !}
+on-arrival: {!
+// Z — 2.00 (the path with the minorities; the user's decisions N5A of 18 XII 2026): the riots at the university of Wilno in XI 1931, once,
+// under any cabinet. The joint self-defence with the Bund needs good relations with the Bund or the Jewish deputies (PolishSecurity.squadsStatus);
+// PL-CARDS-2.00.
+PolishSecurity.squadsView(Q);
+!}
+
+= Squads at the Universities
+
+In November 1931 at the university of Wilno squads of nationalist students with clubs enter the lecture halls and demand that the Jewish students be removed. One student is killed and 37 people are injured, and the Camp of Great Poland makes the dead student its symbol.
+
+- @defence
+- @rally
+- @silence
+
+@defence
+title: Joint self-defence with the Bund
+subtitle: Cost: 1 resource. The Milicja and the people of the Bund defend the Jewish students, so the Jewish workers, the Bund and the Jewish deputies (+3) come closer to us. In the clashes the Milicja loses people, the right is stirred, the national democrats move away (−5) and the discontent of the Centre of PPS rises (+2).
+choose-if: {! return PolishSecurity.squadsStatus(Q, 'defence').available !}
+unavailable-subtitle: [+ pl_c3u_defence_why +]
+on-arrival: {!
+PolishSecurity.squadsChoose(Q, 'defence');
+!}
+go-to: result
+
+@rally
+title: A joint rally with the Jewish organisations
+subtitle: Cost: 1 resource. A rally against the violence at the universities brings the Jewish workers and the Jewish deputies (+3) closer to us. The right is displeased and the national democrats move away (−3).
+choose-if: {! return PolishSecurity.squadsStatus(Q, 'rally').available !}
+unavailable-subtitle: [+ pl_c3u_rally_why +]
+on-arrival: {!
+PolishSecurity.squadsChoose(Q, 'rally');
+!}
+go-to: result
+
+@silence
+title: We stay silent
+subtitle: Cost: 0 resources. We keep out of the dispute at the universities, so the discontent of the Centre of PPS falls (−2). The Jewish deputies (−3) and the Bund lose trust in us.
+on-arrival: {!
+PolishSecurity.squadsChoose(Q, 'silence');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Squads at the Universities
+
+[+ pl_c3u_result +]
+
+- @root: Continue.

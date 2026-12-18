@@ -164,6 +164,8 @@
     polish_event_constitution: Object.freeze({definition_id: 'chapter_three.constitution', category: 5, keyed_by: 'chapter_year'}),
     // At most twice, at least a year apart, so keyed by the year of the chapter.
     polish_event_finance_crisis: Object.freeze({definition_id: 'chapter_three.finance_crisis', category: 6, keyed_by: 'chapter_year'}),
+    // Z — 2.00: the squads at the universities, once in XI 1931 (PolishSecurity.squadsChoose).
+    polish_event_university_squads: Object.freeze({definition_id: 'chapter_three.university_squads', category: 5}),
     polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
     polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
     polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),
@@ -1220,6 +1222,8 @@
     return round2(Math.max(0, after - before));
   }
   // A decision for a pole (also one that works): the marker moves towards it, first out of the opposite side. Returns the points moved.
+  // Z — 2.00: one decision of the party, whatever month it was taken in (a cause without its ':t<month>' ending).
+  const choiceKey = cause => String(cause).replace(/:t\d+$/, '');
   function seedProfile(Q, id, points, cause) {
     id = profileId(id);
     if (PROFILE_IDS.indexOf(id) < 0) throw new Error('seedProfile: unknown profile ' + id);
@@ -1228,6 +1232,13 @@
     const added = pushPole(P.seeds, id, points);
     P.log.push({t: Q.time, id: id, points: added, cause: cause || null});
     if (P.log.length > 200) P.log.splice(0, P.log.length - 200);
+    // Z — 2.00: the decisions that built multinationality, each once, kept beyond the limit of the log for the path with the minorities
+    // (PolishParty.minorityPath).
+    if (id === 'federalism' && cause) {
+      const key = choiceKey(cause), causes = P.federal_causes || (P.federal_causes = []);
+      if (causes.indexOf(key) < 0) causes.push(key);
+      if (causes.length > 60) causes.splice(0, causes.length - 60);
+    }
     profileRefresh(Q, cause);
     return added;
   }
@@ -1486,6 +1497,7 @@
     PROFILE_STAGE_MONTHS: PROFILE_STAGE_MONTHS,
     PROFILE_STAGE_CAP: PROFILE_STAGE_CAP,
     seedProfile: seedProfile,
+    choiceKey: choiceKey,
     profileRefresh: profileRefresh,
     profileSettle: profileSettle,
     profileAnnounce: profileAnnounce,

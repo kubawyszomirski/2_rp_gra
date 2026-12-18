@@ -1,6 +1,6 @@
 # Konspekt rozdziałów III i IV (1931–1939)
 
-**Stan — 18 grudnia 2026, referencja 1.99.** To zatwierdzony konspekt do dalszego planowania. W grze działają jego trzy pierwsze etapy (rozdział 12, punkty 1–3): szkielet rozdziału III (start z bilansu rozdziału II, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego), plan na kryzys, karty „Tracimy członków” i „Związki słabną”, związkowcy i wzrost Lewicy w kryzysie oraz rządy obozu Piłsudskiego (premierzy, imieniny Marszałka, sądy doraźne, zakaz Obozu Wielkiej Polski, Bereza, proces brzeski, ubezpieczenia, wybór prezydenta, konstytucja, „Warunki poparcia”, „Kryzys finansowy” i reforma szkół). Od 1.98 rozdziału III nie można zacząć z menu (decyzja z 17 XII 2026): grę zaczyna się tylko od 1922 albo od 1926 roku. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+**Stan — 18 grudnia 2026, referencja 2.00.** To zatwierdzony konspekt do dalszego planowania. W grze działają jego trzy pierwsze etapy (rozdział 12, punkty 1–3) i osobny etap drogi z mniejszościami: szkielet rozdziału III (start z bilansu rozdziału II, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego), plan na kryzys, karty „Tracimy członków” i „Związki słabną”, związkowcy i wzrost Lewicy w kryzysie oraz rządy obozu Piłsudskiego (premierzy, imieniny Marszałka, sądy doraźne, zakaz Obozu Wielkiej Polski, Bereza, proces brzeski, ubezpieczenia, wybór prezydenta, konstytucja, „Warunki poparcia”, „Kryzys finansowy” i reforma szkół) oraz droga z mniejszościami (warunek drogi, „Bojówki na uniwersytetach” ze wspólną samoobroną z Bundem i wspólna lista z Bundem i robotniczo-chłopskimi partiami mniejszości). Od 1.98 rozdziału III nie można zacząć z menu (decyzja z 17 XII 2026): grę zaczyna się tylko od 1922 albo od 1926 roku. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
 
 Konspekt powstał z notatek autora do rozdziału III, z analizy i sprawdzenia faktów z 16–17 grudnia 2026 oraz z decyzji K1–K9, D1–D6 i E1–E2 (rozdział 10). Kontynuuje [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md). Liczby są punktem wyjścia do pomiarów.
 
@@ -197,7 +197,7 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | 1931–1933 | **Związki słabną** [F] | Bronić płac strajkiem / przyjąć bezrobotnych bez składek / oszczędzać siły / nic nie robimy. Pod rządami obozu ludzi zabiera nam też rządowa centrala związków. |
 | zima 1932 | **Komitety bezrobotnych** [U] | Zakładamy własne / wspólnie z KPP / zostawiamy komunistom. |
 | IX 1931 | **Sądy doraźne** [F] | Po zamachach ukraińskich nacjonalistów rząd wprowadza szybkie sądy z karą śmierci. Potępić / żądać rozmów z Ukraińcami / milczeć. W rządzie: wprowadzić albo odmówić. |
-| 1932 | **Bojówki na uniwersytetach** [F] | Milicja chroni studentów żydowskich / interpelacja w Sejmie / wspólny wiec z organizacjami żydowskimi / milczeć. |
+| XI 1931 | **Bojówki na uniwersytetach** [F] | Wspólna samoobrona z Bundem / wspólny wiec z organizacjami żydowskimi / milczymy. Bez interpelacji w Sejmie. Działa od 2.00. |
 | 1932–1933 | **Przemysłowcy proponują pakt** [A] | Tak / nie. Tylko dla umiarkowanej PPS. |
 | od 1932 | **Pieniądze z Moskwy** [A] | Kilka ofert, patrz niżej. |
 | III 1933 | **Zakaz Obozu Wielkiej Polski** [F] | Poprzeć / poprzeć, ale żądać tego samego prawa dla wszystkich / potępić zakazywanie organizacji. W rządzie: zakazać ustawą, dekretem albo wcale. W 1934 to samo pytanie wraca z Obozem Narodowo-Radykalnym. |
@@ -207,6 +207,13 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | V 1935 | **Śmierć Piłsudskiego** [F] | Koniec rozdziału. Inna karta, gdy umiera jako przywódca, w odosobnieniu albo w opozycji. |
 
 Od 1.99 sądy doraźne, zakaz Obozu Wielkiej Polski, ubezpieczenia w jednym urzędzie i zamach na ministra działają w wersji rządów obozu (rozdział 6, „Wdrożone w 1.99”); wersje dla rządów prawicy i naszych przyjdą z etapami 4 i 5.
+
+**Wdrożone w 2.00 [U]: droga z mniejszościami** (decyzje z 18 XII 2026). Droga nie ma własnej karty ani nowej opcji z Bundem; jedyną akcją z Bundem zostaje „Wspólne akcje z Bundem w miastach” na karcie „Współpraca z organizacjami żydowskimi”, a porozumienia klubów w Sejmie nie ma, bo kluby mniejszości i tak głosują z nami przy dobrych stosunkach.
+- **Warunek drogi.** Działa „Wielonarodowość”, PPS nie ma linii „Bez współpracy” z organizacjami żydowskimi ani „Polonizacja” mniejszości słowiańskich i nie rządzi z endecją, w całej grze padły co najmniej dwie decyzje na rzecz mniejszości, a zaufanie Bundu wynosi co najmniej 60. Gra sprawdza to za każdym razem, więc droga zamyka się sama.
+- **Zaufanie Bundu.** Zaczyna się od 50 i rośnie o 5 po wspólnym strajku w przemyśle zakończonym ugodą, po wspólnych akcjach w miastach, raz po ogłoszeniu linii „Szeroka współpraca” i po samoobronie albo wiecu z 1931 roku.
+- **„Bojówki na uniwersytetach”** przychodzą raz, w XI 1931 albo do dwóch miesięcy później, pod każdym rządem. „Wspólna samoobrona z Bundem” (1 jednostka środków) wymaga tylko dobrych stosunków: zaufania Bundu co najmniej 55 albo stosunków z posłami żydowskimi co najmniej 60, linii współpracy i Milicji.
+- **„Wspólna lista z Bundem i robotniczo-chłopskimi partiami mniejszości”** to opcja karty „Wspólna lista?” od rozdziału III, przy otwartej drodze i stosunkach co najmniej 70 z klubem pozostałych mniejszości. Nigdy wszystkie mniejszości i nigdy całe Koło Żydowskie: lista przejmuje piątą część wyborców mniejszości wśród robotników żydowskich oraz robotników i chłopów innych mniejszości, jej posłowie siedzą w klubie PPS, a PPS traci 4% polskich wyborców na rzecz prawicy. W rozdziale III nie ma wyborów do Sejmu, więc lista działa od pierwszych wyborów z listami partyjnymi w rozdziale IV.
+- **Pomiar gracza** (start w I 1931, w opozycji, „Szeroka współpraca” w I i „Federacja” w II 1931, wiec w XI 1931): samoobrona jest dostępna w XI 1931, „Wielonarodowość” działa od I 1932 i od tego miesiąca droga jest otwarta; stosunki z klubem pozostałych mniejszości dochodzą do 60, więc na listę trzeba je jeszcze podnieść.
 
 Od 1.97 (decyzja z 17 XII 2026) Daszyński nie ma karty ani wiadomości: od I 1931 znika z CKW, gdzie zastępuje go inny członek Centrum, i nie jest już kandydatem na premiera, prezydenta ani marszałka. 1 Maja i śmierć Piłsudskiego działają od 1.97.
 
@@ -451,6 +458,8 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 10. Polska radziecka i czystka.
 11. Epilog i pomiary całości.
 
+Między etapami 3 i 4 wdrożyliśmy osobny mały etap: drogę z mniejszościami (rozdział 5, „Wdrożone w 2.00”). **Zrobione w 2.00.**
+
 ## 13. Fakty historyczne sprawdzone 16–17 grudnia 2026
 
 To robocza lista ze źródłami. Przed użyciem faktu w karcie wpisujemy go do [HISTORICAL_SOURCES.md](../HISTORICAL_SOURCES.md).
@@ -516,6 +525,15 @@ Oznaczenia źródeł:
 - **Imieniny Marszałka:** od 1926 roku 19 marca był świętem państwowym poza nazwą: akademie w szkołach i w wojsku, akcje kartek z życzeniami; w 1931 roku wysłano Piłsudskiemu ponad milion kartek i listów. Gest PPS: [TBD].
   - Źródła: [E] https://przystanekhistoria.pl/pa2/tematy/sanacja/64218,Najwazniejszy-dzien-dla-pilsudczykow-Rzecz-o-imieninach-Pierwszego-Marszalka-Pol.pdf ; [S] „Kwartalnik Kresowy” 2022, https://bazhum.muzhp.pl/media/texts/kwartalnik-kresowy/2022-r-8-nr-214/kwartalnik-kresowy-2022-r8-nr214-zaleczny-jazwinski.pdf ; [J] https://oko.press/urobienie-duszy-obywatela-oto-cel-obchodow-czyli-jak-swietowano-w-ii-rp-oseka
 
+### Bund i mniejszości
+
+- **Bund w Sejmie:** nigdy nie zdobył mandatu w wolnych wyborach; w 1930 roku około 67–71 tysięcy głosów (0,6%), a siedem mandatów żydowskich zdobyły trzy inne listy żydowskie. Bojkotował wybory 1935 i 1938 roku, tak jak PPS. Od IX 1930 w Socjalistycznej Międzynarodówce Robotniczej; jego związki weszły w 1921 roku do Komisji Centralnej Związków Zawodowych.
+- **Współpraca z PPS:** podstawą były pochody pierwszomajowe, pierwszy wspólny w Tarnowie w 1924, w Warszawie w 1928 roku; w wyborach samorządowych 1934 roku Bund i PPS zawarły porozumienia wyborcze w 32 miastach, a w Tarnowie od 1934 do 1939 roku tworzyły wspólny Klub Socjalistyczny w radzie miasta; w 1937 roku część organizacji PPS szła 1 Maja bez Bundu z obawy przed utratą wyborców. W wyborach samorządowych 1938–1939 obie partie wzywały do głosowania na siebie nawzajem tam, gdzie jedna nie miała listy, bez wspólnych list. PPS odrzucała żądanie autonomii narodowo-kulturalnej Żydów.
+- **Mniejszości w Sejmie 1930:** Blok Ukraiński i Białoruski 21 mandatów, Blok Niemiecki 5.
+  - Źródła: [S] A. Wierzcholska, „Relations between the Bund and the Polish Socialist Party from a micro-historical perspective: Tarnów in the interwar period”, East European Jewish Affairs 43 (2013), https://www.marxists.org/subject/jewish/bund-tarnow.pdf ; [W] https://en.wikipedia.org/wiki/General_Jewish_Labour_Bund_in_Poland ; https://en.wikipedia.org/wiki/1930_Polish_parliamentary_election
+- **Zajścia na uniwersytecie w Wilnie:** jesienią 1931 roku, kilka tygodni po początku roku akademickiego, bojówki studentów narodowców z pałkami wchodziły do sal i żądały usunięcia studentów Żydów; 10 XI 1931 uczelnia odnotowała jednego zabitego, Stanisława Wacławskiego, i 37 rannych, a Obóz Wielkiej Polski zrobił z niego swój symbol.
+  - Źródła: [S] N. Aleksiun, https://www.rcin.org.pl/ihpan//Content/133862/PDF/WA303_165810_II14367-2_Aleksiun.pdf ; A. Srebrakowski, „Sprawa Wacławskiego”, https://historiasztuki.uni.wroc.pl/content/download/53557/278062/file/A.%20Srebrakowski,%20Sprawa%20Wac%C5%82awskiego.pdf
+
 ### Prawica
 
 - **Dmowski:** nigdy nie kandydował na prezydenta, w latach 30. bez urzędu, udar w 1937, zmarł 2 I 1939. **Bniński:** kandydat prawicy w 1926.
@@ -578,6 +596,9 @@ Oznaczenia źródeł:
 - zachowanie PPS przy wyborze prezydenta w 1933;
 - reakcja PPS na rozwiązanie Obozu Wielkiej Polski;
 - czy PPS wykonała jakiś gest na imieniny Marszałka;
+- wspólna samoobrona Bundu i Milicji PPS;
+- które robotnicze i chłopskie partie mniejszości ukraińskiej, białoruskiej i niemieckiej działały w latach 30. i mogłyby wejść na wspólną listę;
+- porozumienia wyborcze PPS i Bundu z 1934 roku miasto po mieście (Łódź niepotwierdzona);
 - czy narodowcy naprawdę planowali zamach;
 - radzieckie pieniądze dla PPS: źródeł nie znaleziono, w grze to pomysł;
 - plan połączenia PPS z „Wyzwoleniem”: źródeł nie znaleziono, w grze to pomysł;

@@ -21,6 +21,8 @@ if (typeof PolishSecurity !== 'undefined' && PolishSecurity.campListStatus) {
     Q.pl_list_znr_joint_reason = PolishSecurity.campListStatus(Q, 'znr_joint').reason;
     // Z — 1.87 (decision 5B of 13 XII 2026): after the dissolution with the agreement, the lists of the agreement named by their parties.
     PolishSecurity.agreementListView(Q);
+    // Z — 2.00 (decision N4A of 18 XII 2026): the joint list with the Bund and the worker and peasant parties of the minorities.
+    Q.pl_list_minority_left_reason = PolishSecurity.minorityListStatus(Q).reason;
 }
 !}
 
@@ -34,6 +36,7 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 - @centrolew_early
 - @centrolew_list
 - @centrolew_left
+- @minority_left
 - @camp_joint
 - @bbwr_list
 - @znr_joint
@@ -131,6 +134,19 @@ choose-if: {! return PolishSecurity.campListStatus(Q, 'centrolew_left').availabl
 unavailable-subtitle: [+ pl_list_centrolew_left_reason +]
 on-arrival: {!
 PolishSecurity.campListChoose(Q, 'centrolew_left');
+!}
+go-to: camp_result
+
+# Z — 2.00 (the path with the minorities; decisions N2A, N4A and D3A of 18 XII 2026): never all the minorities and never the whole Jewish
+# club; from chapter III, while the path is open and the relation with the club of the other minorities is at least 70.
+@minority_left
+title: A joint list with the Bund and the worker and peasant parties of the minorities
+subtitle: Cost: 0 resources. The Jewish workers and the workers and peasants of the minorities vote for it far more readily, and its deputies will sit in our club. A part of the Polish voters leaves us for the right, and the discontent of the Centre of PPS rises (+3).
+view-if: {! return PolishSecurity.minorityListShown(Q) !}
+choose-if: {! return PolishSecurity.minorityListStatus(Q).available !}
+unavailable-subtitle: [+ pl_list_minority_left_reason +]
+on-arrival: {!
+PolishSecurity.minorityListChoose(Q);
 !}
 go-to: camp_result
 

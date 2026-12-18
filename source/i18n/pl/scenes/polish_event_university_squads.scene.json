@@ -1,0 +1,20 @@
+{
+ "source": "scenes/polish_event_university_squads.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Squads at the Universities": "title: Bojówki na uniwersytetach",
+  "subtitle: Nationalist students attack their Jewish fellow students.": "subtitle: Studenci narodowcy napadają na kolegów Żydów.",
+  "= Squads at the Universities": "= Bojówki na uniwersytetach",
+  "In November 1931 at the university of Wilno squads of nationalist students with clubs enter the lecture halls and demand that the Jewish students be removed. One student is killed and 37 people are injured, and the Camp of Great Poland makes the dead student its symbol.": "W listopadzie 1931 roku na uniwersytecie w Wilnie bojówki studentów narodowców z pałkami wchodzą do sal wykładowych i żądają usunięcia studentów Żydów. Jeden student ginie, 37 osób zostaje rannych, a Obóz Wielkiej Polski robi z zabitego swój symbol.",
+  "title: Joint self-defence with the Bund": "title: Wspólna samoobrona z Bundem",
+  "subtitle: Cost: 1 resource. The Milicja and the people of the Bund defend the Jewish students, so the Jewish workers, the Bund and the Jewish deputies (+3) come closer to us. In the clashes the Milicja loses people, the right is stirred, the national democrats move away (−5) and the discontent of the Centre of PPS rises (+2).": "subtitle: Koszt: 1 jednostka środków. Milicja i ludzie Bundu bronią studentów żydowskich, więc robotnicy żydowscy, Bund i posłowie żydowscy (+3) zbliżają się do nas. W starciach Milicja traci ludzi, prawica się burzy, endecja się oddala (−5), a niezadowolenie Centrum PPS wzrasta (+2).",
+  "unavailable-subtitle: [+ pl_c3u_defence_why +]": "unavailable-subtitle: [+ pl_c3u_defence_why +]",
+  "title: A joint rally with the Jewish organisations": "title: Wspólny wiec z organizacjami żydowskimi",
+  "subtitle: Cost: 1 resource. A rally against the violence at the universities brings the Jewish workers and the Jewish deputies (+3) closer to us. The right is displeased and the national democrats move away (−3).": "subtitle: Koszt: 1 jednostka środków. Wiec przeciw przemocy na uczelniach zbliża do nas robotników żydowskich i posłów żydowskich (+3). Prawica jest niezadowolona, a endecja się oddala (−3).",
+  "unavailable-subtitle: [+ pl_c3u_rally_why +]": "unavailable-subtitle: [+ pl_c3u_rally_why +]",
+  "title: We stay silent": "title: Milczymy",
+  "subtitle: Cost: 0 resources. We keep out of the dispute at the universities, so the discontent of the Centre of PPS falls (−2). The Jewish deputies (−3) and the Bund lose trust in us.": "subtitle: Koszt: 0 jednostek środków. Nie wchodzimy w spór na uczelniach, więc niezadowolenie Centrum PPS maleje (−2). Posłowie żydowscy (−3) i Bund tracą do nas zaufanie.",
+  "[+ pl_c3u_result +]": "[+ pl_c3u_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}
