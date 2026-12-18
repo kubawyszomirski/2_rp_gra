@@ -258,8 +258,10 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
     'parliament.sanacja_no_confidence': ['polish_parl_sanacja_no_confidence'],
     // Z — 1.89 (the user's note of 13 XII 2026): the talks with the other parties moved from the Party deck to the Parliament deck.
     'parliament.party_talks': ['inter_party_relationships'],
+    // Z — 1.99 (decision 5A of 18 XII 2026): the terms of our support for a weak camp in chapter III.
+    'parliament.support_terms': ['polish_parl_support_terms'],
   };
-  assert.equal(Object.keys(FAMILIES).length, 13);
+  assert.equal(Object.keys(FAMILIES).length, 14);
   const all = Object.values(FAMILIES).flat();
   for (const id of all) assert.ok(engine.game.scenes[id], id);
   assert.deepEqual(tagged(engine, 'parliament_affairs').filter(id => !all.includes(id)), [], 'every card of the Parliament deck belongs to a family');

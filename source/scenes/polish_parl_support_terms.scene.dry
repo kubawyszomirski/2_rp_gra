@@ -1,0 +1,49 @@
+title: The Terms of Our Support
+subtitle: The camp has no majority without us, so it must give something for our support.
+new-page: true
+is-card: true
+tags: parliament_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.termsAvailable(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; decision 5A of 18 XII 2026): a weak camp without a majority without PPS, while PPS sits in its cabinet
+// or backs it; public works at once or an amnesty, each once, without the ban of the Camp of Great Poland (PolishSecurity.termsChoose;
+// PL-CARDS-1.99).
+PolishSecurity.termsView(Q);
+!}
+
+= The Terms of Our Support
+
+The camp of Piłsudski has no majority in the Sejm and governs only thanks to the votes of PPS. For our further support we can demand one of two things, and the camp must agree.
+
+- @works
+- @amnesty
+- @easy_discard
+
+@works
+title: Public works at once
+subtitle: Cost: 0 resources. For two years the state employs the unemployed on public works, so unemployment falls. The Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−2).
+choose-if: {! return PolishSecurity.termsStatus(Q, 'works').available !}
+unavailable-subtitle: [+ pl_c3w_works_why +]
+on-arrival: {!
+PolishSecurity.termsChoose(Q, 'works');
+!}
+go-to: result
+
+@amnesty
+title: An amnesty
+subtitle: Cost: 0 resources. The prisoners of 1930 are free and the case of Brest is closed. Both PSL are closer to us (+4), the Left of PPS is pleased (−3) and our credibility grows (+2), but our relations with Piłsudski worsen (−3).
+choose-if: {! return PolishSecurity.termsStatus(Q, 'amnesty').available !}
+unavailable-subtitle: [+ pl_c3w_amnesty_why +]
+on-arrival: {!
+PolishSecurity.termsChoose(Q, 'amnesty');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Terms of Our Support
+
+[+ pl_c3w_result +]
+
+- @root: Continue.

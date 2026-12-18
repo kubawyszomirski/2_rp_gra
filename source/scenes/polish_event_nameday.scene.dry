@@ -1,0 +1,64 @@
+title: The Name Day of the Marshal
+subtitle: The camp celebrates the name day of Piłsudski like a state holiday.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.namedayDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; the user's note of 18 XII 2026): once, in March 1932, while the camp governs; with good relations a
+// delegation or none, with bad ones a bouquet or nothing (PolishSecurity.namedayChoose; PL-CARDS-1.99).
+PolishSecurity.namedayView(Q);
+!}
+
+= The Name Day of the Marshal
+
+[+ pl_c3n_intro +]
+
+- @delegation
+- @no_delegation
+- @bouquet
+- @nothing
+
+@delegation
+title: We send a delegation
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+5) and the Piłsudczycy are pleased (−5), but the discontent of the Left of PPS rises (+4).
+view-if: pl_c3n_good = 1
+on-arrival: {!
+PolishSecurity.namedayChoose(Q, 'delegation');
+!}
+go-to: result
+
+@no_delegation
+title: We send no delegation
+subtitle: Cost: 0 resources. The Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+3).
+view-if: pl_c3n_good = 1
+on-arrival: {!
+PolishSecurity.namedayChoose(Q, 'no_delegation');
+!}
+go-to: result
+
+@bouquet
+title: We send a bouquet
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve a little (+2) and the Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+2).
+view-if: pl_c3n_good = 0
+on-arrival: {!
+PolishSecurity.namedayChoose(Q, 'bouquet');
+!}
+go-to: result
+
+@nothing
+title: We send nothing
+subtitle: Cost: 0 resources. The Left of PPS is pleased (−1), and nothing else changes.
+view-if: pl_c3n_good = 0
+on-arrival: {!
+PolishSecurity.namedayChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Name Day of the Marshal
+
+[+ pl_c3n_result +]
+
+- @root: Continue.

@@ -1,0 +1,30 @@
+{
+ "source": "scenes/polish_event_finance_crisis.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Financial Crisis": "title: Kryzys finansowy",
+  "subtitle: Plants fail, and the cabinet cuts its spending.": "subtitle: Zakłady upadają, a rząd tnie wydatki.",
+  "= The Financial Crisis": "= Kryzys finansowy",
+  "[+ pl_c3f_intro +]": "[+ pl_c3f_intro +]",
+  "title: We rescue the plants from the budget": "title: Ratujemy zakłady z budżetu",
+  "subtitle: Cost: 2 budget units. For a year the rescued plants produce more and keep their workers. The Centre of PPS is pleased (−2), but the discontent of the Left of PPS rises (+3).": "subtitle: Koszt: 2 jednostki budżetu. Przez rok uratowane zakłady więcej produkują i zatrzymują robotników. Centrum PPS jest zadowolone (−2), ale niezadowolenie Lewicy PPS wzrasta (+3).",
+  "title: We take over the failing plants": "title: Przejmujemy upadające zakłady",
+  "subtitle: Cost: 3 budget units. For a year the plants of the state produce more than the rescued ones would, and the workers trust us more (+2). The Left of PPS is pleased (−4), but the discontent of the Centre of PPS rises (+2) and our relations with the national democrats worsen (−5).": "subtitle: Koszt: 3 jednostki budżetu. Przez rok państwowe zakłady produkują więcej, niż produkowałyby uratowane, a robotnicy bardziej nam ufają (+2). Lewica PPS jest zadowolona (−4), ale niezadowolenie Centrum PPS wzrasta (+2), a stosunki z narodowcami się pogarszają (−5).",
+  "title: Let them fail": "title: Pozwólmy im upaść",
+  "subtitle: Cost: 0 budget units. The budget is spared and the national democrats approve (+3), but for half a year the output falls, the workers trust us less (−2) and the discontent of the Left of PPS rises (+5).": "subtitle: Koszt: 0 jednostek budżetu. Budżet jest oszczędzony, a narodowcy to pochwalają (+3), ale przez pół roku produkcja spada, robotnicy mniej nam ufają (−2), a niezadowolenie Lewicy PPS wzrasta (+5).",
+  "title: We back the rescue": "title: Popieramy ratunek",
+  "subtitle: Cost: 0 resources. For a year the rescued plants produce more. Our relations with Piłsudski improve (+2) and the Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+3).": "subtitle: Koszt: 0 jednostek środków. Przez rok uratowane zakłady więcej produkują. Stosunki z Piłsudskim się poprawiają (+2), a piłsudczycy są zadowoleni (−2), ale niezadowolenie Lewicy PPS wzrasta (+3).",
+  "title: We back it, but without cuts of the benefits": "title: Popieramy, ale bez cięć zasiłków",
+  "subtitle: Cost: 0 resources. For a year the rescued plants produce more, and if the cabinet needs our votes the benefits stay and the unemployed trust us more (+2). The Left of PPS is pleased (−1), but our relations with Piłsudski worsen a little (−1).": "subtitle: Koszt: 0 jednostek środków. Przez rok uratowane zakłady więcej produkują, a jeśli rząd potrzebuje naszych głosów, zasiłki zostają, a bezrobotni bardziej nam ufają (+2). Lewica PPS jest zadowolona (−1), ale stosunki z Piłsudskim trochę się pogarszają (−1).",
+  "title: We vote against": "title: Głosujemy przeciw",
+  "subtitle: Cost: 0 resources. If the cabinet needs our votes, the rescue falls and for half a year the output falls. The Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−4) and the discontent of the Piłsudczycy rises (+3).": "subtitle: Koszt: 0 jednostek środków. Jeśli rząd potrzebuje naszych głosów, ratunek upada i przez pół roku produkcja spada. Lewica PPS jest zadowolona (−3), ale stosunki z Piłsudskim się pogarszają (−4), a niezadowolenie piłsudczyków wzrasta (+3).",
+  "title: Save people, not companies": "title: Ratować ludzi, nie przedsiębiorstwa",
+  "subtitle: Cost: 0 resources. The unemployed (+2) and the workers (+1) trust us more and the Left of PPS is pleased (−3), but our relations with Piłsudski (−1) and with the national democrats (−2) worsen.": "subtitle: Koszt: 0 jednostek środków. Bezrobotni (+2) i robotnicy (+1) bardziej nam ufają, a Lewica PPS jest zadowolona (−3), ale stosunki z Piłsudskim (−1) i z narodowcami (−2) się pogarszają.",
+  "title: A protest of the unions against the cuts": "title: Protest związków przeciw cięciom",
+  "subtitle: Cost: 0 resources. The workers trust the unions (+3) and us (+1) more and the Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).": "subtitle: Koszt: 0 jednostek środków. Robotnicy bardziej ufają związkom (+3) i nam (+1), a Lewica PPS jest zadowolona (−2), ale stosunki z Piłsudskim się pogarszają (−3), a niezadowolenie piłsudczyków wzrasta (+2).",
+  "title: We do nothing": "title: Nic nie robimy",
+  "subtitle: Cost: 0 resources. The Centre of PPS is pleased (−2), and our relations with the camp do not suffer, but the discontent of the Left of PPS rises (+2).": "subtitle: Koszt: 0 jednostek środków. Centrum PPS jest zadowolone (−2), a stosunki z obozem się nie psują, ale niezadowolenie Lewicy PPS wzrasta (+2).",
+  "[+ pl_c3f_result +]": "[+ pl_c3f_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

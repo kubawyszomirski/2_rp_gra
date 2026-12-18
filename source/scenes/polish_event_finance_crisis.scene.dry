@@ -1,0 +1,114 @@
+title: The Financial Crisis
+subtitle: Plants fail, and the cabinet cuts its spending.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.financeDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; decision F1B and the user's notes of 18 XII 2026): at most twice in chapter III, first in VII 1931, then
+// when the output falls and the budget is below zero; three answers by the place of PPS (PolishSecurity.financeChoose; PL-CARDS-1.99).
+PolishSecurity.financeView(Q);
+!}
+
+= The Financial Crisis
+
+[+ pl_c3f_intro +]
+
+- @rescue
+- @takeover
+- @let_fail
+- @back_rescue
+- @back_no_cuts
+- @vote_against
+- @people
+- @protest
+- @nothing
+
+@rescue
+title: We rescue the plants from the budget
+subtitle: Cost: 2 budget units. For a year the rescued plants produce more and keep their workers. The Centre of PPS is pleased (−2), but the discontent of the Left of PPS rises (+3).
+view-if: pl_c3f_mode = "member"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'rescue');
+!}
+go-to: result
+
+@takeover
+title: We take over the failing plants
+subtitle: Cost: 3 budget units. For a year the plants of the state produce more than the rescued ones would, and the workers trust us more (+2). The Left of PPS is pleased (−4), but the discontent of the Centre of PPS rises (+2) and our relations with the national democrats worsen (−5).
+view-if: pl_c3f_mode = "member"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'takeover');
+!}
+go-to: result
+
+@let_fail
+title: Let them fail
+subtitle: Cost: 0 budget units. The budget is spared and the national democrats approve (+3), but for half a year the output falls, the workers trust us less (−2) and the discontent of the Left of PPS rises (+5).
+view-if: pl_c3f_mode = "member"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'let_fail');
+!}
+go-to: result
+
+@back_rescue
+title: We back the rescue
+subtitle: Cost: 0 resources. For a year the rescued plants produce more. Our relations with Piłsudski improve (+2) and the Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+3).
+view-if: pl_c3f_mode = "support"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'back_rescue');
+!}
+go-to: result
+
+@back_no_cuts
+title: We back it, but without cuts of the benefits
+subtitle: Cost: 0 resources. For a year the rescued plants produce more, and if the cabinet needs our votes the benefits stay and the unemployed trust us more (+2). The Left of PPS is pleased (−1), but our relations with Piłsudski worsen a little (−1).
+view-if: pl_c3f_mode = "support"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'back_no_cuts');
+!}
+go-to: result
+
+@vote_against
+title: We vote against
+subtitle: Cost: 0 resources. If the cabinet needs our votes, the rescue falls and for half a year the output falls. The Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−4) and the discontent of the Piłsudczycy rises (+3).
+view-if: pl_c3f_mode = "support"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'vote_against');
+!}
+go-to: result
+
+@people
+title: Save people, not companies
+subtitle: Cost: 0 resources. The unemployed (+2) and the workers (+1) trust us more and the Left of PPS is pleased (−3), but our relations with Piłsudski (−1) and with the national democrats (−2) worsen.
+view-if: pl_c3f_mode = "opposition"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'people');
+!}
+go-to: result
+
+@protest
+title: A protest of the unions against the cuts
+subtitle: Cost: 0 resources. The workers trust the unions (+3) and us (+1) more and the Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).
+view-if: pl_c3f_mode = "opposition"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'protest');
+!}
+go-to: result
+
+@nothing
+title: We do nothing
+subtitle: Cost: 0 resources. The Centre of PPS is pleased (−2), and our relations with the camp do not suffer, but the discontent of the Left of PPS rises (+2).
+view-if: pl_c3f_mode = "opposition"
+on-arrival: {!
+PolishSecurity.financeChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Financial Crisis
+
+[+ pl_c3f_result +]
+
+- @root: Continue.

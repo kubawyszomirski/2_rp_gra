@@ -1,0 +1,62 @@
+title: The Election of the President
+subtitle: The National Assembly elects the President for seven years.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.c3PresidentDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; the user's decisions of 18 XII 2026): at the end of the seven years of the President, V 1933 when he was
+// elected in 1926: the candidate of our strongest faction, Maciej Rataj with the peasants [A], Mościcki or no part in the vote
+// (PolishSecurity.c3PresidentChoose; PL-CARDS-1.99).
+PolishSecurity.c3PresidentView(Q);
+!}
+
+= The election of the President
+
+[+ pl_c3p_intro +]
+
+- @ours
+- @rataj
+- @camp
+- @absent
+
+@ours
+title: [+ pl_c3p_ours +]
+subtitle: Cost: 0 resources. [+ pl_c3p_ours_effect +]
+on-arrival: {!
+PolishSecurity.c3PresidentChoose(Q, 'ours');
+!}
+go-to: result
+
+@rataj
+title: A joint candidate with the peasants: Maciej Rataj
+subtitle: Cost: 0 resources. Our relations with both PSL improve (+4), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).
+view-if: pl_c3p_rataj = 1
+on-arrival: {!
+PolishSecurity.c3PresidentChoose(Q, 'rataj');
+!}
+go-to: result
+
+@camp
+title: We vote for Ignacy Mościcki
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Centre (+3) and of the Left of PPS (+5) rises.
+on-arrival: {!
+PolishSecurity.c3PresidentChoose(Q, 'camp');
+!}
+go-to: result
+
+@absent
+title: We do not take part in the vote
+subtitle: Cost: 0 resources. The Left of PPS is pleased (−2) and our relations with both PSL improve a little (+2), but our relations with Piłsudski worsen (−2) and the discontent of the Piłsudczycy rises (+2).
+on-arrival: {!
+PolishSecurity.c3PresidentChoose(Q, 'absent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The election of the President
+
+[+ pl_c3p_result +]
+
+- @root: Continue.

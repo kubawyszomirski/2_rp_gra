@@ -1,0 +1,65 @@
+title: The New Constitution
+subtitle: The camp wants a constitution with a strong President.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.constitutionDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; decision 4A of 18 XII 2026): I 1934, and once more in III 1935 if it fell; PPS leaves the hall or stays
+// and votes against, with the clubs close to us; in the cabinet of the camp it votes for or against and leaves (PolishSecurity.constitutionChoose;
+// PL-CARDS-1.99).
+PolishSecurity.constitutionView(Q);
+!}
+
+= The New Constitution
+
+[+ pl_c3k_intro +]
+
+- @walkout
+- @against
+- @for
+- @against_leave
+
+@walkout
+title: We leave the hall
+subtitle: Cost: 0 resources. We leave together with the opposition, and the peasants, the NPR and the Christian democrats are a little closer to us (+2). The Left of PPS is pleased (−1).
+view-if: pl_c3k_member = 0
+on-arrival: {!
+PolishSecurity.constitutionChoose(Q, 'walkout');
+!}
+go-to: result
+
+@against
+title: We stay and vote against
+subtitle: Cost: 0 resources. The Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−4) and the discontent of the Piłsudczycy rises (+3). If the constitution falls, our credibility grows (+3).
+view-if: pl_c3k_member = 0
+on-arrival: {!
+PolishSecurity.constitutionChoose(Q, 'against');
+!}
+go-to: result
+
+@for
+title: We vote for
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Centre (+5) and of the Left of PPS (+7) rises.
+view-if: pl_c3k_member = 1
+on-arrival: {!
+PolishSecurity.constitutionChoose(Q, 'for');
+!}
+go-to: result
+
+@against_leave
+title: We vote against and leave the cabinet
+subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left (−3) and the Centre of PPS (−2) are pleased, but our relations with Piłsudski worsen (−4). If the constitution falls, our credibility grows (+3).
+view-if: pl_c3k_member = 1
+on-arrival: {!
+PolishSecurity.constitutionChoose(Q, 'against_leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The New Constitution
+
+[+ pl_c3k_result +]
+
+- @root: Continue.

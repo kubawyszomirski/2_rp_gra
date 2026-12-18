@@ -1,0 +1,54 @@
+title: A Minister Shot and a Camp without a Verdict
+subtitle: After the murder of the minister of the interior the authorities may lock people up without a court.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.berezaDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; the user's note of 18 XII 2026): VI 1934, only after the pacification of 1930; a page of its own with one
+// reaction while PPS has no ministers, two answers with ministers in the cabinet of the camp (PolishSecurity.berezaChoose; PL-CARDS-1.99).
+PolishSecurity.berezaView(Q);
+!}
+
+= A Minister Shot and a Camp without a Verdict
+
+[+ pl_c3b_intro +]
+
+- @read
+- @agree
+- @leave
+
+@read
+title: Continue
+subtitle: Cost: 0 resources.
+view-if: pl_c3b_member = 0
+on-arrival: {!
+PolishSecurity.berezaChoose(Q, 'read');
+!}
+go-to: result
+
+@agree
+title: We agree to a camp for the assassins only
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the discontent of the Left (+5) and of the Centre of PPS (+3) rises, and the other national minorities turn away from us (−3).
+view-if: pl_c3b_member = 1
+on-arrival: {!
+PolishSecurity.berezaChoose(Q, 'agree');
+!}
+go-to: result
+
+@leave
+title: We protest and leave the cabinet
+subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left and the Centre of PPS approve, but our relations with Piłsudski worsen and the discontent of the Piłsudczycy rises.
+view-if: pl_c3b_member = 1
+on-arrival: {!
+PolishSecurity.berezaChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Minister Shot and a Camp without a Verdict
+
+[+ pl_c3b_result +]
+
+- @root: Continue.

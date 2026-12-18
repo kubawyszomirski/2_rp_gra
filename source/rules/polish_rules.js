@@ -151,6 +151,19 @@
     polish_event_election_contest: Object.freeze({definition_id: 'sanacja.election_contest', category: 2}),
     // Z — 1.52: the events of the second stage of the path S.
     polish_event_mayday: Object.freeze({definition_id: 'chapter_two.mayday', category: 6, keyed_by: 'chapter_year'}),
+    // Z — 1.99: the name day of the Marshal, once in chapter III (PolishSecurity.namedayChoose).
+    polish_event_nameday: Object.freeze({definition_id: 'chapter_three.nameday', category: 6}),
+    // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).
+    polish_event_summary_courts: Object.freeze({definition_id: 'chapter_three.summary_courts', category: 5}),
+    polish_event_owp_ban: Object.freeze({definition_id: 'chapter_three.owp_ban', category: 5}),
+    polish_event_bereza: Object.freeze({definition_id: 'chapter_three.bereza', category: 5}),
+    polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
+    polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
+    polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),
+    // The constitution comes twice at most (I 1934 and III 1935), so it is keyed by the year of the chapter.
+    polish_event_constitution: Object.freeze({definition_id: 'chapter_three.constitution', category: 5, keyed_by: 'chapter_year'}),
+    // At most twice, at least a year apart, so keyed by the year of the chapter.
+    polish_event_finance_crisis: Object.freeze({definition_id: 'chapter_three.finance_crisis', category: 6, keyed_by: 'chapter_year'}),
     polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
     polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
     polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),

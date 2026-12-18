@@ -5677,8 +5677,13 @@
     }
     // Z — 1.98: the party and the unions in the crisis, the steps of our plan on the crisis and the shared work of the unions, not cut by a deficit.
     settleCrisisOrganisations(Q, t);
+    // Z — 1.99: the prime minister of the camp for the next month (decision 2A).
+    campPremier(Q, t + 1);
     planInputs(S, t, inputs);
     unionInputs(S, t, inputs);
+    // Z — 1.99: the public works won on the card „Warunki poparcia” and the plants of the event „Kryzys finansowy”.
+    termsInputs(S, t, inputs);
+    financeInputs(S, t, inputs);
     return inputs;
   }
 
@@ -5813,6 +5818,8 @@
     // Z — 1.98: the trade unionists form at once when the unions of PPS are already strong (PolishParty.createUnionists).
     if (party.unionistsDue(S) && party.createUnionists(Q)) record.unionists_at = now;
     installCrisis(S, now);
+    // Z — 1.99: the prime minister of the camp at the entry (decision 2A).
+    campPremier(Q, now);
     S.history.reasons.push({t: now, kind: 'chapter_three', regime: regime});
     party.writeMirrors(Q);
     government.writeGovernmentMirrors(Q);
@@ -5859,7 +5866,9 @@
       gov = (record && record.camp_strong ? L('The camp of Piłsudski governs with a majority of ' + camp + ' in the Sejm', 'Obóz Piłsudskiego rządzi, mając w Sejmie większość ' + camp) :
         L('The camp of Piłsudski governs without a majority of its own in the Sejm', 'Obóz Piłsudskiego rządzi bez własnej większości w Sejmie')) +
         (mode === 'member' ? L(', and PPS sits in its cabinet.', ', a PPS zasiada w jego rządzie.') : mode === 'external_support' ? L(', and PPS backs it from outside.', ', a PPS popiera go z zewnątrz.') :
-          L(', and PPS is in opposition.', ', a PPS jest w opozycji.'));
+          L(', and PPS is in opposition.', ', a PPS jest w opozycji.')) +
+        // Z — 1.99 (decision 2A): the prime minister of the camp.
+        (pm ? L(' The prime minister is ' + pm + '.', ' Premierem jest ' + pm + '.') : '');
     } else if (regime === 'pps') {
       gov = c && c.party === 'pps' ? L('PPS governs, and its premier ' + pm + ' will answer for the crisis.', 'PPS rządzi, a jej premier ' + pm + ' odpowie za kryzys.') :
         mode === 'member' ? L('PPS sits in the cabinet of ' + pm + ' and will answer for the crisis with it.', 'PPS zasiada w rządzie, na którego czele stoi ' + pm + ', i odpowie za kryzys razem z nim.') :
@@ -5890,6 +5899,727 @@
   // The rules of the camp's government go on in chapter III: the card „Stosunek do rządów Piłsudskiego” while its cabinet governs.
   const campRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
     !!Q.S.cabinet && !!Q.S.cabinet.sanacja && !government.formationPending(Q);
+
+  // ---- Z — 1.99 (stage 3 of chapter III, the rule of the camp; the user's decisions of 18 XII 2026) ----------------------------------------
+  // Decision 2A: the prime ministers of the camp as in history (PL-CARDS-1.99): Walery Sławek from XII 1930, Aleksander Prystor from V 1931,
+  // Janusz Jędrzejewicz from V 1933, Leon Kozłowski from V 1934 and Sławek again from III 1935. Piłsudski decides; the change is one sentence
+  // of the month page and the policy of the cabinet stays the same. Not while an agreement with PPS keeps Piłsudski himself as prime minister.
+  const C3_PREMIERS = Object.freeze([
+    {t: rules.timeOf(1930, 12), pm: 'slawek', name: 'Walery Sławek', dat: 'Waleremu Sławkowi'},
+    {t: rules.timeOf(1931, 5), pm: 'prystor', name: 'Aleksander Prystor', dat: 'Aleksandrowi Prystorowi'},
+    {t: rules.timeOf(1933, 5), pm: 'jedrzejewicz', name: 'Janusz Jędrzejewicz', dat: 'Januszowi Jędrzejewiczowi'},
+    {t: rules.timeOf(1934, 5), pm: 'kozlowski', name: 'Leon Kozłowski', dat: 'Leonowi Kozłowskiemu'},
+    {t: rules.timeOf(1935, 3), pm: 'slawek', name: 'Walery Sławek', dat: 'Waleremu Sławkowi'},
+  ]);
+  // The premier of the camp for the month `when`; set on the cabinet of the camp, with a notice for that month once the chapter is open.
+  function campPremier(Q, when) {
+    const S = Q.S, record = c3Record(S), c = S.cabinet;
+    if (!record || !c || !c.sanacja || c.status !== 'active') return null;
+    const a = pilsAgreement(S);
+    if (a && a.status === 'active' && a.variant === 'pils_premier') return null;
+    const due = C3_PREMIERS.filter(p => p.t <= when).pop();
+    if (!due || c.pm === due.pm) return null;
+    c.pm = due.pm;
+    c.pm_name = due.name;
+    record.premiers = (record.premiers || []).concat([{t: when, pm: due.pm}]);
+    S.history.reasons.push({t: when, kind: 'camp_premier', pm: due.pm});
+    if (when >= C3_START) {
+      const member = c.pps_mode === 'member';
+      record.notices = (record.notices || []).concat([{t: when, text: [
+        'Piłsudski entrusts the office of prime minister to ' + due.name + '. The cabinet of the camp keeps the same policy' + (member ? ', and our ministers stay in it.' : '.'),
+        'Piłsudski powierza urząd premiera ' + due.dat + '. Rząd obozu prowadzi tę samą politykę' + (member ? ', a nasi ministrowie zostają w rządzie.' : '.')]}]);
+    }
+    government.writeGovernmentMirrors(Q);
+    return due;
+  }
+
+  // The name day of the Marshal, 19 III 1932 (PL-CARDS-1.99): a state holiday in all but name. With good relations, or with PPS in the cabinet of
+  // the camp or behind it, PPS sends a delegation or none; otherwise a bouquet or nothing. Once, in March 1932, while the camp governs.
+  const NAMEDAY_AT = rules.timeOf(1932, 3), NAMEDAY_GOOD = 60;
+  const NAMEDAY_EFFECTS = Object.freeze({
+    delegation: {relation: 5, factions: {pilsudczycy: -5, lewica: 4}},
+    no_delegation: {relation: -3, factions: {pilsudczycy: 3, lewica: -2}},
+    bouquet: {relation: 2, factions: {pilsudczycy: -2, lewica: 2}},
+    nothing: {factions: {lewica: -1}},
+  });
+  const namedayGood = S => (S.actors.relations.pilsudski || 0) >= NAMEDAY_GOOD || (!!S.cabinet && S.cabinet.pps_mode !== 'opposition');
+  const namedayDue = Q => campRuleThree(Q) && Q.time >= NAMEDAY_AT && Q.time <= NAMEDAY_AT + 2 && !c3Record(Q.S).nameday;
+  function namedayView(Q) {
+    const good = namedayGood(Q.S);
+    Q.pl_c3n_good = good ? 1 : 0;
+    Q.pl_c3n_intro = L('On 19 March the camp celebrates the name day of the Marshal like a state holiday: schools and regiments hold academies, and cards and letters of good wishes flow to Piłsudski from all over the country.',
+      '19 marca obóz obchodzi imieniny Marszałka jak święto państwowe: w szkołach i w wojsku odbywają się akademie, a do Piłsudskiego płyną z całego kraju kartki i listy z życzeniami.') + ' ' +
+      (good ? L('We can send the Marshal a delegation of the party with our wishes.', 'Możemy wysłać do Marszałka delegację partii z życzeniami.') :
+        L('After years of quarrel PPS will send no delegation, but it can still send the Marshal flowers.', 'Po latach sporu PPS nie wyśle delegacji, ale może posłać Marszałkowi kwiaty.'));
+  }
+  function namedayStatus(Q, choice) {
+    if (!namedayDue(Q) || !NAMEDAY_EFFECTS[choice]) return no('');
+    const good = namedayGood(Q.S);
+    if (good !== (choice === 'delegation' || choice === 'no_delegation')) return no('');
+    return OK;
+  }
+  function namedayChoose(Q, choice) {
+    const status = namedayStatus(Q, choice);
+    if (!status.available) throw new Error('namedayChoose: ' + choice);
+    const S = Q.S;
+    react(Q, NAMEDAY_EFFECTS[choice], 'chapter_three:nameday:' + choice);
+    c3Record(S).nameday = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'nameday', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3n_result = ({
+      delegation: L('A delegation of PPS brings the Marshal our wishes. The camp takes note and the Piłsudczycy in the party are pleased, but the Left sees a bow to the dictatorship.',
+        'Delegacja PPS składa Marszałkowi życzenia. Obóz to zauważa, a piłsudczycy w partii są zadowoleni, ale Lewica widzi w tym ukłon wobec dyktatury.'),
+      no_delegation: L('PPS sends no delegation. The camp takes note, and the Piłsudczycy in the party hold it against us.',
+        'PPS nie wysyła delegacji. Obóz to zauważa, a piłsudczycy w partii mają nam to za złe.'),
+      bouquet: L('PPS sends the Marshal flowers, without a delegation and without speeches. It is a small gesture, but the camp notices it.',
+        'PPS posyła Marszałkowi kwiaty, bez delegacji i bez przemówień. To mały gest, ale obóz go zauważa.'),
+      nothing: L('PPS sends nothing and keeps silent on the day of the name day.', 'PPS nic nie wysyła i w dniu imienin milczy.'),
+    })[choice];
+    return c3Record(S).nameday;
+  }
+
+  // ---- Z — 1.99 (stage 3): the repression of the camp in chapter III (PL-CARDS-1.99) -------------------------------------------------------
+  // Leaving the cabinet of the camp in protest, as after the arrests of 1930 (brestCabinetChoose).
+  function leaveCampCabinet(Q, cause, via) {
+    const S = Q.S;
+    setPpsMode(Q, 'opposition');
+    react(Q, STANCE_EFFECTS.opposition, cause + ':opposition');
+    stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: 'opposition', effect: 'opposition', t: Q.time, via: via}]);
+    government.writeGovernmentMirrors(Q);
+  }
+  // A precedent of the camp in chapter III: as precedent(), an entry of the journal of the Sejm and a little less democracy, but without a
+  // speech of Piłsudski against the Sejm, so that no second event follows our answer.
+  function campPrecedent(Q, id, democracy) {
+    const S = Q.S, record = S.chapter_two;
+    record.precedents = record.precedents || [];
+    if (record.precedents.some(p => p.id === id)) return null;
+    politics.addLogEntry(S, 'precedent', 'sanacja:' + id, Q.time);
+    S.politics.democracy = clip(S.politics.democracy - democracy, 0, 100);
+    const entry = {id: id, t: Q.time, democracy: -democracy};
+    record.precedents.push(entry);
+    S.history.reasons.push({t: Q.time, kind: 'sanacja_precedent', id: id});
+    return entry;
+  }
+  // The choices that count with our Ukrainian partners, if we have an agreement with them (withPartners, partnersAfter).
+  const PARTNER_CHOICE = Object.freeze({condemn: 'condemn', talks: 'condemn', silent: 'silent', agree: 'silent'});
+
+  // The summary courts, IX 1931: a few days after Tadeusz Hołówko was shot, the cabinet brings in the summary courts (the cause is TBD, so the
+  // card says only when). In opposition or behind the cabinet PPS condemns them, demands talks with the Ukrainians or keeps silent; in the
+  // cabinet it agrees or protests and leaves. Either way the camp sets a precedent.
+  const COURTS_AT = rules.timeOf(1931, 9);
+  const COURTS_EFFECTS = Object.freeze({
+    condemn: {relation: -3, relations: {other_minorities_rep: 4}, factions: {pilsudczycy: 3, lewica: -3}},
+    talks: {relation: -2, relations: {other_minorities_rep: 6, zln: -3}, factions: {pilsudczycy: 2, lewica: -2}},
+    silent: {relations: {other_minorities_rep: -4}, factions: {pilsudczycy: -2, lewica: 3}},
+    agree: {relation: 3, relations: {other_minorities_rep: -6}, factions: {pilsudczycy: -3, lewica: 5, centrum: 2}},
+    leave: {relations: {other_minorities_rep: 4}, factions: {lewica: -3}},
+  });
+  const COURTS_MEMBER = Object.freeze(['agree', 'leave']);
+  const courtsDue = Q => campRuleThree(Q) && Q.time >= COURTS_AT && Q.time <= COURTS_AT + 2 && !c3Record(Q.S).courts;
+  function courtsView(Q) {
+    const member = ppsMode(Q.S) === 'member';
+    Q.pl_c3c_member = member ? 1 : 0;
+    Q.pl_c3c_intro = L('On 29 August 1931 Ukrainian nationalists shot Tadeusz Hołówko, a deputy of the camp who sought an understanding with the Ukrainians. A few days later the cabinet brings in summary courts: quick trials in which the accused face the death penalty.',
+      '29 sierpnia 1931 roku ukraińscy nacjonaliści zastrzelili Tadeusza Hołówkę, posła obozu, który szukał porozumienia z Ukraińcami. Kilka dni później rząd wprowadza sądy doraźne: szybkie procesy, w których oskarżonym grozi kara śmierci.') +
+      ' ' + (member ? L('Our ministers must agree or leave the cabinet.', 'Nasi ministrowie muszą się zgodzić albo odejść z rządu.') :
+        L('PPS can speak in the Sejm and in its press.', 'PPS może zabrać głos w Sejmie i w swojej prasie.')) +
+      (ukrainianPartners(Q.S) ? L(' Our partners in the Ukrainian parties wait for the word of PPS: if we keep silent or agree, our agreement with them breaks.',
+        ' Nasi partnerzy z ukraińskich partii czekają na słowo PPS: jeśli przemilczymy sądy doraźne albo się na nie zgodzimy, nasze porozumienie z nimi się rozpadnie.') : '');
+  }
+  function courtsStatus(Q, choice) {
+    if (!courtsDue(Q) || !COURTS_EFFECTS[choice]) return no('');
+    if ((ppsMode(Q.S) === 'member') !== (COURTS_MEMBER.indexOf(choice) >= 0)) return no('');
+    return OK;
+  }
+  function courtsChoose(Q, choice) {
+    const status = courtsStatus(Q, choice);
+    if (!status.available) throw new Error('courtsChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:courts:' + choice;
+    if (choice === 'leave') leaveCampCabinet(Q, cause, 'courts');
+    react(Q, withPartners(Q, COURTS_EFFECTS[choice], PARTNER_CHOICE[choice] || choice), cause);
+    if (choice === 'condemn' || choice === 'talks' || choice === 'leave') rules.seedProfile(Q, 'federalism', choice === 'talks' ? 2 : 1, cause);
+    if (choice === 'silent' || choice === 'agree') rules.seedProfile(Q, 'nationalism', 1, cause);
+    campPrecedent(Q, 'summary_courts', 2);
+    c3Record(S).courts = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'summary_courts', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3c_result = ({
+      condemn: L('PPS condemns the summary courts in the Sejm and in its press: the death penalty after a quick trial will not bring peace to the east.',
+        'PPS potępia sądy doraźne w Sejmie i w prasie: kara śmierci po szybkim procesie nie przyniesie spokoju na wschodzie.'),
+      talks: L('PPS demands talks with the Ukrainian parties about their rights instead of summary courts.', 'PPS żąda zamiast sądów doraźnych rozmów z partiami ukraińskimi o ich prawach.'),
+      silent: L('PPS says nothing about the summary courts.', 'PPS milczy o sądach doraźnych.'),
+      agree: L('Our ministers agree to the summary courts, and PPS stays in the cabinet.', 'Nasi ministrowie zgadzają się na sądy doraźne, a PPS zostaje w rządzie.'),
+      leave: L('PPS protests against the summary courts, and its ministers leave the cabinet; the party goes into opposition.',
+        'PPS protestuje przeciw sądom doraźnym, a jej ministrowie odchodzą z rządu; partia przechodzi do opozycji.'),
+    })[choice] + partnersAfter(Q, PARTNER_CHOICE[choice] || choice);
+    return c3Record(S).courts;
+  }
+
+  // The ban of the Camp of Great Poland, III 1933 (the ban of 28 III 1933): we back it, back it but demand the same law for all, or condemn the
+  // banning of organisations. The choice is kept for the plot of the national democrats (stage 5).
+  const OWP_AT = rules.timeOf(1933, 3);
+  const OWP_EFFECTS = Object.freeze({
+    support: {relation: 2, relations: {zln: -5, jewish_rep: 3}, factions: {pilsudczycy: -2, lewica: -2}},
+    equal: {relation: -1, relations: {zln: -3, jewish_rep: 2}, factions: {centrum: -2, lewica: -1}},
+    condemn: {relation: -3, relations: {zln: 2}, factions: {lewica: 3, centrum: -1}},
+  });
+  const owpDue = Q => campRuleThree(Q) && Q.time >= OWP_AT && Q.time <= OWP_AT + 2 && !c3Record(Q.S).owp;
+  const owpStatus = (Q, choice) => (owpDue(Q) && OWP_EFFECTS[choice] ? OK : no(''));
+  function owpChoose(Q, choice) {
+    if (!owpStatus(Q, choice).available) throw new Error('owpChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:owp:' + choice;
+    react(Q, OWP_EFFECTS[choice], cause);
+    if (choice === 'support') rules.seedProfile(Q, 'federalism', 1, cause);
+    campPrecedent(Q, 'organisation_ban', 1);
+    c3Record(S).owp = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'owp_ban', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3o_result = ({
+      support: L('PPS backs the ban: the national democrats have lost their mass organisation, and the camp takes note of our support.',
+        'PPS popiera zakaz: narodowcy stracili swoją masową organizację, a obóz zauważa nasze poparcie.'),
+      equal: L('PPS backs the ban, but demands that the same law apply to the squads of the camp and that the left not be banned next.',
+        'PPS popiera zakaz, ale żąda, żeby to samo prawo objęło bojówki obozu i żeby następna w kolejce nie była lewica.'),
+      condemn: L('PPS condemns the banning of organisations: today the camp bans the national democrats, tomorrow it may ban us. The Left of PPS does not understand why we defend the national democrats.',
+        'PPS potępia zakazywanie organizacji: dziś obóz zakazuje narodowców, jutro może zakazać nas. Lewica PPS nie rozumie, dlaczego bronimy narodowców.'),
+    })[choice];
+    return c3Record(S).owp;
+  }
+
+  // A minister shot and the camp without a verdict, VI 1934 (15 and 17 VI 1934): only after the pacification of 1930. While PPS has no
+  // ministers it is a page of its own with one reaction; with ministers in the cabinet of the camp PPS agrees to a camp for the assassins only
+  // or protests and leaves. Either way the camp sets a precedent.
+  const BEREZA_AT = rules.timeOf(1934, 6);
+  const BEREZA_EFFECTS = Object.freeze({
+    read: {},
+    agree: {relation: 3, relations: {other_minorities_rep: -3}, factions: {pilsudczycy: -3, lewica: 5, centrum: 3}},
+    leave: {relations: {other_minorities_rep: 2}, factions: {lewica: -3, centrum: -1}},
+  });
+  const berezaDue = Q => campRuleThree(Q) && Q.time >= BEREZA_AT && Q.time <= BEREZA_AT + 2 && !c3Record(Q.S).bereza && !!stageEvents(Q.S).pacification;
+  function berezaView(Q) {
+    const member = ppsMode(Q.S) === 'member';
+    Q.pl_c3b_member = member ? 1 : 0;
+    Q.pl_c3b_intro = L('On 15 June 1934 Ukrainian nationalists shot the minister of the interior in Warsaw. Two days later a decree of the President allows the authorities to lock people up without the verdict of a court, and the first such camp opens in Bereza Kartuska.',
+      '15 czerwca 1934 roku ukraińscy nacjonaliści zastrzelili w Warszawie ministra spraw wewnętrznych. Dwa dni później rozporządzenie prezydenta pozwala władzom zamykać ludzi bez wyroku sądu, a pierwszy taki obóz powstaje w Berezie Kartuskiej.') + ' ' +
+      L('Communists, Ukrainian and Polish nationalists are sent there, and in time people of the peasant parties and of PPS too.',
+        'Trafiają tam komuniści, ukraińscy i polscy nacjonaliści, a z czasem także ludzie ludowców i PPS.') +
+      (member ? ' ' + L('Our ministers must agree or leave the cabinet.', 'Nasi ministrowie muszą się zgodzić albo odejść z rządu.') : '');
+  }
+  function berezaStatus(Q, choice) {
+    if (!berezaDue(Q) || !BEREZA_EFFECTS[choice]) return no('');
+    if ((ppsMode(Q.S) === 'member') !== (choice !== 'read')) return no('');
+    return OK;
+  }
+  function berezaChoose(Q, choice) {
+    const status = berezaStatus(Q, choice);
+    if (!status.available) throw new Error('berezaChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:bereza:' + choice;
+    if (choice === 'leave') leaveCampCabinet(Q, cause, 'bereza');
+    react(Q, BEREZA_EFFECTS[choice], cause);
+    campPrecedent(Q, 'isolation_camp', 3);
+    c3Record(S).bereza = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'bereza', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3b_result = ({
+      read: L('The camp in Bereza Kartuska stays. Every arrest without a verdict is a precedent that the next government may use against us.',
+        'Obóz w Berezie Kartuskiej zostaje. Każdy areszt bez wyroku to precedens, którego następny rząd może użyć przeciw nam.'),
+      agree: L('Our ministers agree to the camp on the condition that only the assassins and their helpers are sent there, and PPS stays in the cabinet.',
+        'Nasi ministrowie zgadzają się na obóz pod warunkiem, że trafią tam tylko zamachowcy i ich pomocnicy, a PPS zostaje w rządzie.'),
+      leave: L('PPS protests against the camp without a verdict, and its ministers leave the cabinet; the party goes into opposition.',
+        'PPS protestuje przeciw obozowi bez wyroku, a jej ministrowie odchodzą z rządu; partia przechodzi do opozycji.'),
+    })[choice];
+    return c3Record(S).bereza;
+  }
+
+  // ---- Z — 1.99 (stage 3, part c): the final verdict of the Brest trial and the insurance in one office (PL-CARDS-1.99) -----------------
+  const unionsTrust = (S, delta) => {
+    for (const id of Object.keys(S.unions || {})) S.unions[id].trust = clip((S.unions[id].trust || 0) + delta, 0, 100);
+  };
+  // The Brest trial, X 1933: the verdicts become final. Only when the arrests of 1930 hit PPS, our resistance did not free the prisoners, no
+  // amnesty was won (the card „Warunki poparcia”) and PPS does not sit in the cabinet of the camp. Prison earns the respect of the workers but
+  // costs the party its leaders for a year; emigration keeps them free, but the camp speaks of flight. The choice is kept for chapter IV.
+  const BREST_TRIAL_AT = rules.timeOf(1933, 10), BREST_PRISON_MONTHS = 12, BREST_PRISON_REACH = 5, BREST_PRISON_TRUST = 5;
+  const BREST_TRIAL_EFFECTS = Object.freeze({
+    prison: {factions: {lewica: -3}, credibility: 2},
+    emigration: {factions: {lewica: 2, centrum: -2}, credibility: -2},
+  });
+  function brestTrialDue(Q) {
+    if (!campRuleThree(Q) || Q.time < BREST_TRIAL_AT || Q.time > BREST_TRIAL_AT + 2) return false;
+    const S = Q.S, record = c3Record(S), arrests = stageEvents(S).arrests;
+    return !record.brest_trial && !record.amnesty && !!arrests && !!arrests.happened && arrests.pps_mode === 'opposition' && !arrests.freed &&
+      ppsMode(S) !== 'member';
+  }
+  const brestTrialStatus = (Q, choice) => (brestTrialDue(Q) && BREST_TRIAL_EFFECTS[choice] ? OK : no(''));
+  function brestTrialChoose(Q, choice) {
+    if (!brestTrialStatus(Q, choice).available) throw new Error('brestTrialChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:brest_trial:' + choice;
+    react(Q, BREST_TRIAL_EFFECTS[choice], cause);
+    if (choice === 'prison') {
+      unionsTrust(S, BREST_PRISON_TRUST);
+      party.addPressRestriction(Q, {id: 'brest_prison:t' + Q.time, event_id: cause, reach_penalty: BREST_PRISON_REACH, expires_at: Q.time + BREST_PRISON_MONTHS});
+    }
+    c3Record(S).brest_trial = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'brest_trial', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3t_result = ({
+      prison: L('Our leaders report to prison. The workers respect them for it, but for a year the party works without them.',
+        'Nasi przywódcy zgłaszają się do więzienia. Robotnicy ich za to szanują, ale przez rok partia działa bez nich.'),
+      emigration: L('Our leaders leave the country before the police come for them. They are safe and keep working from abroad, but the press of the camp writes of flight.',
+        'Nasi przywódcy wyjeżdżają z kraju, zanim przyjdzie po nich policja. Są bezpieczni i działają dalej z zagranicy, ale prasa obozu pisze o ucieczce.'),
+    })[choice];
+    return c3Record(S).brest_trial;
+  }
+
+  // The insurance in one office, III 1933 (the law of 28 III 1933; the Social Insurance Institution, ZUS, by the decree of 24 X 1934): the sick
+  // funds and the other insurances are joined in one system, with pensions for the workers, lower sick pay and the farm workers left out. PPS
+  // backs it, says it is too little, or stands against the central insurance, as „Robotnik” did.
+  const INSURANCE_AT = rules.timeOf(1933, 3);
+  const INSURANCE_EFFECTS = Object.freeze({
+    good: {relation: 2, factions: {centrum: -2, lewica: 3}, trust: -2},
+    too_little: {relation: -1, factions: {lewica: -2}, trust: 2},
+    against: {relation: -3, factions: {lewica: -3, pilsudczycy: 2}, trust: 3},
+  });
+  const insuranceDue = Q => campRuleThree(Q) && Q.time >= INSURANCE_AT && Q.time <= INSURANCE_AT + 2 && !c3Record(Q.S).insurance;
+  const insuranceStatus = (Q, choice) => (insuranceDue(Q) && INSURANCE_EFFECTS[choice] ? OK : no(''));
+  function insuranceChoose(Q, choice) {
+    if (!insuranceStatus(Q, choice).available) throw new Error('insuranceChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:insurance:' + choice, e = INSURANCE_EFFECTS[choice];
+    react(Q, e, cause);
+    unionsTrust(S, e.trust);
+    if (choice !== 'good') rules.seedProfile(Q, 'unionism', 1, cause);
+    c3Record(S).insurance = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'insurance', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3i_result = ({
+      good: L('PPS says that pensions for the workers are a step forward. The camp takes note, but the unions do not forgive us the lower sick pay.',
+        'PPS mówi, że emerytury dla robotników to krok naprzód. Obóz to zauważa, ale związki nie wybaczają nam niższego zasiłku chorobowego.'),
+      too_little: L('PPS says that it is too little: the sick pay should stay as it was and the farm workers should be insured too.',
+        'PPS mówi, że to za mało: zasiłek chorobowy powinien zostać taki jak był, a robotnicy rolni też powinni być ubezpieczeni.'),
+      against: L('PPS stands against the central insurance: the sick funds should be run by people the insured elect, not by officials of the cabinet.',
+        'PPS staje przeciw centralnym ubezpieczeniom: kasami chorych powinni kierować ludzie wybrani przez ubezpieczonych, a nie urzędnicy rządu.'),
+    })[choice];
+    return c3Record(S).insurance;
+  }
+
+  // ---- Z — 1.99 (stage 3, part d): the election of the President at the end of the seven years, V 1933 (PL-CARDS-1.99) -------------------
+  // The scheme of 1.85: PPS puts forward the candidate of its strongest faction (outline 3.6), backs Maciej Rataj as the joint candidate with the
+  // peasants [A], votes for Ignacy Mościcki or does not take part. Historically Mościcki was the only candidate and won 332 votes on 8 V 1933,
+  // while the national democrats, the Christian democrats, the NPR and the peasants did not take part (the behaviour of PPS is TBD). With a
+  // strong camp only BBWR, PPS and the clubs drawn to the candidate PPS backs vote, so Mościcki always wins; with a weak camp the clubs vote by
+  // the candidate (P). Only two candidates ever stand, so there is no last vote.
+  const C3_PRESIDENT_CANDIDATES = Object.freeze({
+    centrum: {id: 'tomasz_arciszewski', name: 'Tomasz Arciszewski', acc: 'Tomasza Arciszewskiego', draws: ['psl_wyzwolenie', 'psl_piast', 'pschd'], deters: ['kpp']},
+    lewica: {id: 'norbert_barlicki', name: 'Norbert Barlicki', acc: 'Norberta Barlickiego', draws: ['kpp', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc'], deters: ['pschd', 'zln']},
+    zwiazkowcy: {id: 'zygmunt_zulawski', name: 'Zygmunt Żuławski', acc: 'Zygmunta Żuławskiego', draws: ['npr', 'psl_wyzwolenie', 'psl_piast'], deters: ['zln']},
+    pilsudczycy: {id: 'jedrzej_moraczewski', name: 'Jędrzej Moraczewski', acc: 'Jędrzeja Moraczewskiego', draws: ['other', 'pps_dfr'], deters: ['psl_wyzwolenie', 'psl_piast', 'zln']},
+  });
+  const RATAJ = Object.freeze({id: 'maciej_rataj', name: 'Maciej Rataj', party: 'psl_piast'});
+  const C3_PRESIDENT_EFFECTS = Object.freeze({
+    ours: {relation: -2},
+    rataj: {relation: -3, relations: {psl_piast: 4, psl_wyzwolenie: 4}, factions: {pilsudczycy: 2}},
+    camp: {relation: 4, factions: {pilsudczycy: -4, centrum: 3, lewica: 5}},
+    absent: {relation: -2, relations: {psl_piast: 2, psl_wyzwolenie: 2}, factions: {lewica: -2, pilsudczycy: 2}},
+  });
+  const C3_PRESIDENT_FACTION = Object.freeze({strength: 5, dissent: 5, others: 3});
+  const C3_PRESIDENT_RELATION = 60;
+  const PEASANTS = Object.freeze(['psl_wyzwolenie', 'psl_piast']);
+  const OPPOSITION_CLUBS = Object.freeze(['psl_wyzwolenie', 'psl_piast', 'npr', 'pschd', 'zln', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc']);
+  // The strongest faction of PPS and its candidate.
+  function strongestFaction(S) {
+    const f = S.actors.pps.factions;
+    return Object.keys(C3_PRESIDENT_CANDIDATES).filter(id => f[id] && !f[id].spent).sort((a, b) => f[b].strength - f[a].strength || (a < b ? -1 : 1))[0];
+  }
+  const presidentHolder = Q => (Q.polish_presidency && Q.polish_presidency.current) || null;
+  function c3PresidentDue(Q) {
+    if (!campRuleThree(Q) || c3Record(Q.S).president || !presidentHolder(Q)) return false;
+    const end = presidentTermEnd(Q);
+    return Q.time >= end && Q.time <= end + 2;
+  }
+  const c3PresidentStatus = (Q, choice) => (c3PresidentDue(Q) && C3_PRESIDENT_EFFECTS[choice] &&
+    (choice !== 'rataj' || presidentHolder(Q).holder_id !== RATAJ.id) ? OK : no(''));
+  function c3PresidentView(Q) {
+    const S = Q.S, strong = campStrong(S), faction = strongestFaction(S), cand = C3_PRESIDENT_CANDIDATES[faction], head = presidentHolder(Q);
+    const again = head.holder_id === PRESIDENT_CANDIDATES.sanacja.id;
+    Q.pl_c3p_ours = L('Put forward ' + cand.name, 'Wystawiamy ' + cand.acc);
+    const nom = FACTION_NOM[faction][0], Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
+    Q.pl_c3p_ours_effect = L(Nom + ' grow stronger (+5) and are pleased (−5), but the discontent of the other factions rises (+3) and our relations with Piłsudski worsen (−2).',
+      ({centrum: 'Centrum PPS rośnie w siłę (+5) i jest zadowolone (−5)', lewica: 'Lewica PPS rośnie w siłę (+5) i jest zadowolona (−5)',
+        zwiazkowcy: 'Związkowcy rosną w siłę (+5) i są zadowoleni (−5)', pilsudczycy: 'Piłsudczycy rosną w siłę (+5) i są zadowoleni (−5)'})[faction] +
+      ', ale niezadowolenie pozostałych frakcji wzrasta (+3), a stosunki z Piłsudskim się pogarszają (−2).');
+    Q.pl_c3p_rataj = presidentHolder(Q).holder_id !== RATAJ.id ? 1 : 0;
+    Q.pl_c3p_intro = L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
+      'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ') +
+      (again ? L('The camp puts forward Ignacy Mościcki again', 'Obóz ponownie zgłasza Ignacego Mościckiego') : L('The camp puts forward Ignacy Mościcki', 'Obóz zgłasza Ignacego Mościckiego')) +
+      (strong ? L(' and has the majority of the Assembly, so it will elect him.', ' i ma w Zgromadzeniu większość, więc go wybierze.') :
+        L(', but has no majority of the Assembly, so the votes of the other clubs decide.', ', ale nie ma w Zgromadzeniu większości, więc rozstrzygną głosy innych klubów.')) + ' ' +
+      L('The candidate of PPS would be ' + cand.name + ', because ' + nom + ' are the strongest in the party today.',
+        'Kandydatem PPS byłby ' + cand.name + ', bo ' + ({centrum: 'Centrum jest dziś w partii najsilniejsze.', lewica: 'Lewica jest dziś w partii najsilniejsza.',
+          zwiazkowcy: 'związkowcy są dziś w partii najsilniejsi.', pilsudczycy: 'piłsudczycy są dziś w partii najsilniejsi.'})[faction]);
+  }
+  // The preferences of the clubs for the candidate PPS backs (other than Mościcki).
+  function c3PresidentProfile(Q, choice) {
+    const S = Q.S, strong = campStrong(S), M = PRESIDENT_CANDIDATES.sanacja, faction = strongestFaction(S), cand = C3_PRESIDENT_CANDIDATES[faction];
+    const rel = id => S.actors.relations[id] || 0;
+    const other = choice === 'ours' ? {id: cand.id, name: cand.name, party: 'pps'} : choice === 'rataj' ? RATAJ : null;
+    const prefs = {bbwr: [M.id], pps: choice === 'camp' ? [M.id] : other ? [other.id] : []};
+    if (!strong) prefs.other = [M.id];
+    if (other) {
+      for (const club of ['psl_wyzwolenie', 'psl_piast', 'npr', 'pschd', 'zln', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc', 'kpp', 'other', 'pps_dfr']) {
+        let pick;
+        if (choice === 'rataj') pick = PEASANTS.indexOf(club) >= 0 || (!strong && OPPOSITION_CLUBS.indexOf(club) >= 0);
+        else pick = cand.deters.indexOf(club) < 0 && (cand.draws.indexOf(club) >= 0 || (!strong && OPPOSITION_CLUBS.indexOf(club) >= 0 && club !== 'zln' && rel(club) >= C3_PRESIDENT_RELATION));
+        if (pick) prefs[club] = [other.id];
+      }
+    }
+    return {other: other, preferences: prefs};
+  }
+  function c3PresidentChoose(Q, choice) {
+    if (!c3PresidentStatus(Q, choice).available) throw new Error('c3PresidentChoose: ' + choice);
+    const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, M = PRESIDENT_CANDIDATES.sanacja, cause = 'chapter_three:president:' + choice;
+    const faction = strongestFaction(S);
+    react(Q, C3_PRESIDENT_EFFECTS[choice], cause);
+    if (choice === 'ours') {
+      government.factionReactions(Q, Object.keys(C3_PRESIDENT_CANDIDATES).filter(id => S.actors.pps.factions[id]).map(id => id === faction ?
+        {faction: id, strength: C3_PRESIDENT_FACTION.strength, dissent: -C3_PRESIDENT_FACTION.dissent} : {faction: id, dissent: C3_PRESIDENT_FACTION.others}),
+        {id: cause, kind: 'chapter_three', reverse: null});
+    }
+    const plan = c3PresidentProfile(Q, choice), all = institutions.electorate(S, 'national_assembly'), voters = {};
+    for (const club of Object.keys(all)) if (plan.preferences[club] && plan.preferences[club].length && all[club] > 0) voters[club] = all[club];
+    let winner = M, lines;
+    if (plan.other) {
+      const profile = {id: 'chapter_three:president_1933', office: 'president', chamber: 'national_assembly', procedure: 'elimination', quorum: 0,
+        candidates: [{id: M.id, name: M.name, party: 'bbwr'}, plan.other], preferences: plan.preferences,
+        acting_holder: S.parliament.speaker ? {id: S.parliament.speaker.person_id, name: S.parliament.speaker.name} : {id: 'marszalek_senior', name: 'Marszałek Senior'}};
+      const run = institutions.resolveOfficeElection(S, 'president_1933', profile, voters);
+      institutions.recordOfficeBallot(S, run, isoDay(t));
+      if (run.status === 'elected' && run.winner_id !== M.id) winner = plan.other;
+      lines = run.final_ballot ? run.final_ballot.candidates.map(r => [r.candidate_name, r.votes]) : [[M.name, 0]];
+    } else {
+      lines = [[M.name, Object.keys(voters).filter(club => plan.preferences[club][0] === M.id).reduce((n, club) => n + voters[club], 0)]];
+    }
+    const head = presidentHolder(Q), again = head.holder_id === winner.id;
+    Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: winner.id, holder_name: winner.name, status: 'incumbent', since: isoDay(t)};
+    Q.head_of_state_name = winner.name;
+    Q.polish_presidency.elections.push({id: 'president_1933', date: isoDay(t), body: 'national_assembly', method: 'chapter_three_v1', rounds: [],
+      final_ballot: lines.map(l => ({candidate_name: l[0], votes: l[1]})), winner_id: winner.id, winner_name: winner.name, status: 'elected',
+      pps_candidate: choice === 'ours' ? plan.other.id : '', effects_applied: []});
+    if (winner.id !== M.id) react(Q, {democracy: 2, credibility: choice === 'ours' ? 4 : 2}, cause + ':won');
+    c3Record(S).president = {choice: choice, t: t, winner: winner.id, faction: choice === 'ours' ? faction : null, votes: lines};
+    S.history.reasons.push({t: t, kind: 'president_1933', winner: winner.id, pps: choice});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    const tally = lines.map(l => l[0] + ' — ' + l[1] + L(' votes', ' ' + rules.plural(l[1], 'głos', 'głosy', 'głosów'))).join('; ');
+    Q.pl_c3p_result = (again ? L(winner.name + ' is elected President again.', winner.name + ' zostaje ponownie wybrany prezydentem.') :
+      L(winner.name + ' is elected President.', winner.name + ' zostaje wybrany prezydentem.')) + ' ' + L('The vote: ', 'Głosowanie: ') + tally + '.' +
+      (choice === 'absent' ? ' ' + L('PPS does not take part in the vote.', 'PPS nie bierze udziału w głosowaniu.') : '') +
+      (winner.id !== M.id ? ' ' + L('For the first time since 1926 the President does not come from the camp of Piłsudski.', 'Po raz pierwszy od 1926 roku prezydent nie pochodzi z obozu Piłsudskiego.') : '');
+    return c3Record(S).president;
+  }
+
+  // ---- Z — 1.99 (stage 3, part e): the new constitution, I 1934, and the second try, III 1935 (decision 4A; PL-CARDS-1.99) ----------------
+  // The camp needs two thirds of the votes cast. Historically on 26 I 1934 the opposition left the hall and the camp adopted the theses at once;
+  // on 23 III 1935 the Sejm passed the constitution, 260 to 139, and it came into force on 24 IV 1935. PPS leaves the hall with the opposition,
+  // or stays and votes against; the clubs with which our relations are at least 55 stay with us (the rule of LEGAL_AMENDMENT_RELATION), and the
+  // constitution falls when the votes against reach a third [A]. With PPS in the cabinet of the camp it votes for, or against and leaves the
+  // cabinet. A constitution that falls in 1934 comes back in III 1935; if it falls again, the Constitution of 1921 stays until chapter IV.
+  const CONSTITUTION_AT = Object.freeze([rules.timeOf(1934, 1), rules.timeOf(1935, 3)]);
+  const CONSTITUTION_IN_FORCE = rules.timeOf(1935, 4);
+  const CONSTITUTION_CLUBS = Object.freeze(['psl_wyzwolenie', 'psl_piast', 'npr', 'pschd', 'zln', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc', 'kpp']);
+  const CONSTITUTION_CAMP = Object.freeze(['bbwr', 'other', 'pps_dfr']);
+  const CONSTITUTION_CLUB_NAMES = Object.freeze({psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”'], psl_piast: ['PSL Piast', 'PSL „Piast”'], npr: ['the NPR', 'NPR'],
+    pschd: ['the Christian democrats', 'chadecja'], zln: ['the national democrats', 'narodowcy'], jewish_rep: ['the Jewish deputies', 'posłowie żydowscy'],
+    other_minorities_rep: ['the deputies of the other minorities', 'posłowie innych mniejszości'], minorities_bloc: ['the minorities', 'kluby mniejszości'], kpp: ['the communists', 'komuniści']});
+  const CONSTITUTION_EFFECTS = Object.freeze({
+    walkout: {relations: {psl_wyzwolenie: 2, psl_piast: 2, npr: 2, pschd: 2}, factions: {lewica: -1}},
+    against: {relation: -4, factions: {lewica: -3, pilsudczycy: 3}},
+    for: {relation: 4, factions: {pilsudczycy: -4, centrum: 5, lewica: 7}},
+    against_leave: {relation: -4, factions: {lewica: -3, centrum: -2}},
+  });
+  const CONSTITUTION_MEMBER = Object.freeze(['for', 'against_leave']);
+  const constitutionRecord = S => c3Record(S).constitution || null;
+  function constitutionDue(Q) {
+    if (!campRuleThree(Q)) return false;
+    const c = constitutionRecord(Q.S), at = c ? (c.status === 'rejected' && c.tries === 1 ? CONSTITUTION_AT[1] : null) : CONSTITUTION_AT[0];
+    return at !== null && Q.time >= at && Q.time <= at + 2;
+  }
+  const constitutionStaying = S => CONSTITUTION_CLUBS.filter(id => clubSeats(S, [id]) > 0 && (S.actors.relations[id] || 0) >= LEGAL_AMENDMENT_RELATION);
+  // Art. 125 of the Constitution of 1921: at least half of the deputies present and two thirds of the votes. When the opposition leaves the hall
+  // only the camp stays, so a camp without half of the Sejm cannot pass it.
+  function constitutionTally(S, choice) {
+    const yes = clubSeats(S, CONSTITUTION_CAMP.concat(choice === 'for' ? ['pps'] : []));
+    const staying = choice === 'against' || choice === 'against_leave' ? ['pps'].concat(constitutionStaying(S)) : [];
+    const no = clubSeats(S, staying), total = (S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0), quorum = Math.ceil(total / 2);
+    return {yes: yes, no: no, staying: staying, quorum: quorum, present: yes + no, passes: yes + no >= quorum && 3 * yes >= 2 * (yes + no),
+      needed: Math.floor(yes / 2) + 1};
+  }
+  function constitutionStatus(Q, choice) {
+    if (!constitutionDue(Q) || !CONSTITUTION_EFFECTS[choice]) return no('');
+    if ((ppsMode(Q.S) === 'member') !== (CONSTITUTION_MEMBER.indexOf(choice) >= 0)) return no('');
+    return OK;
+  }
+  const clubList = (ids, k) => {
+    const names = ids.map(id => CONSTITUTION_CLUB_NAMES[id][k]);
+    return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + (k ? ' i ' : ' and ') + names[names.length - 1];
+  };
+  function constitutionView(Q) {
+    const S = Q.S, second = !!constitutionRecord(S), member = ppsMode(S) === 'member', t = constitutionTally(S, 'against'), stay = constitutionStaying(S);
+    Q.pl_c3k_member = member ? 1 : 0;
+    Q.pl_c3k_intro = (second ? L('The camp brings its constitution to the Sejm again.', 'Obóz ponownie wnosi do Sejmu swoją konstytucję.') + ' ' :
+      L('The camp brings to the Sejm a new constitution: the President is to name the prime minister and the ministers without regard to the Sejm, to dissolve the Sejm and the Senate and to issue decrees with the force of law.',
+        'Obóz wnosi do Sejmu nową konstytucję: prezydent ma mianować premiera i ministrów bez oglądania się na Sejm, rozwiązywać Sejm i Senat i wydawać dekrety z mocą ustawy.') + ' ') +
+      L('A change of the constitution needs two thirds of the votes cast, so it falls if at least ' + t.needed + ' deputies vote against.',
+        'Zmiana konstytucji wymaga dwóch trzecich oddanych głosów, więc upadnie, jeśli przeciw zagłosuje co najmniej ' + t.needed + ' ' + rules.plural(t.needed, 'poseł', 'posłów', 'posłów') + '.') + ' ' +
+      (t.yes < t.quorum ? L('The camp has fewer than half of the deputies, so if the opposition leaves the hall the vote will be void.',
+        'Obóz ma mniej niż połowę posłów, więc jeśli opozycja wyjdzie z sali, głosowanie będzie nieważne.') + ' ' : '') +
+      (member ? L('Our ministers must vote for it or leave the cabinet.', 'Nasi ministrowie muszą głosować za albo odejść z rządu.') :
+        (stay.length ? L('If we stay in the hall, ' + clubList(stay, 0) + ' will stay with us: ' + t.no + ' votes against.',
+          'Jeśli zostaniemy na sali, zostaną z nami ' + clubList(stay, 1) + ': razem ' + t.no + ' ' + rules.plural(t.no, 'głos', 'głosy', 'głosów') + ' przeciw.') :
+          L('If we stay in the hall, no other club will stay with us: ' + t.no + ' votes against.', 'Jeśli zostaniemy na sali, żaden inny klub z nami nie zostanie: ' + t.no + ' ' + rules.plural(t.no, 'głos', 'głosy', 'głosów') + ' przeciw.')));
+  }
+  function constitutionChoose(Q, choice) {
+    const status = constitutionStatus(Q, choice);
+    if (!status.available) throw new Error('constitutionChoose: ' + choice);
+    const S = Q.S, record = c3Record(S), before = constitutionRecord(S), tries = (before ? before.tries : 0) + 1, cause = 'chapter_three:constitution:' + choice + ':' + tries;
+    if (choice === 'against_leave') leaveCampCabinet(Q, cause, 'constitution');
+    react(Q, CONSTITUTION_EFFECTS[choice], cause);
+    const tally = constitutionTally(S, choice);
+    if (choice === 'walkout') campPrecedent(Q, 'constitution_walkout', 2);
+    const passed = tally.passes;
+    if (passed) {
+      S.politics.democracy = clip(S.politics.democracy - 4, 0, 100);
+      record.notices = (record.notices || []).concat([{t: Math.max(CONSTITUTION_IN_FORCE, Q.time + 1), text: [
+        'The new constitution comes into force: the President names the prime minister and the ministers without regard to the Sejm, may dissolve the Sejm and the Senate and issues decrees with the force of law.',
+        'Wchodzi w życie nowa konstytucja: prezydent mianuje premiera i ministrów bez oglądania się na Sejm, może rozwiązać Sejm i Senat i wydaje dekrety z mocą ustawy.']}]);
+    } else {
+      react(Q, {credibility: 3, authority: 1}, cause + ':fell');
+    }
+    record.constitution = {status: passed ? 'passed' : 'rejected', tries: tries, t: Q.time, choice: choice, yes: tally.yes, no: tally.no, staying: tally.staying,
+      in_force: passed ? Math.max(CONSTITUTION_IN_FORCE, Q.time + 1) : null, kept_1921: !passed && tries >= 2};
+    S.history.reasons.push({t: Q.time, kind: 'constitution', choice: choice, passed: passed, tries: tries});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    const votes = L(tally.yes + ' for and ' + tally.no + ' against', tally.yes + ' ' + rules.plural(tally.yes, 'głos', 'głosy', 'głosów') + ' za i ' + tally.no + ' przeciw');
+    Q.pl_c3k_result = choice === 'walkout' ? (passed ? L('PPS leaves the hall with the opposition. The camp alone adopts its constitution at once.', 'PPS wychodzi z sali razem z opozycją. Obóz sam od razu przyjmuje swoją konstytucję.') :
+      L('PPS leaves the hall with the opposition. Fewer than half of the deputies stay, so the vote is void and the constitution falls.',
+        'PPS wychodzi z sali razem z opozycją. Na sali zostaje mniej niż połowa posłów, więc głosowanie jest nieważne i konstytucja upada.') + ' ' +
+        (tries >= 2 ? L('The Constitution of 1921 stays in force.', 'Konstytucja z 1921 roku zostaje w mocy.') :
+          L('The camp announces that it will bring the constitution again.', 'Obóz zapowiada, że wniesie konstytucję jeszcze raz.'))) :
+      choice === 'for' ? L('Our deputies vote for the constitution of the camp, which passes: ' + votes + '.', 'Nasi posłowie głosują za konstytucją obozu, która przechodzi: ' + votes + '.') :
+      (choice === 'against_leave' ? L('PPS votes against, and its ministers leave the cabinet. ', 'PPS głosuje przeciw, a jej ministrowie odchodzą z rządu. ') : '') +
+      (passed ? L('Our votes are not enough: the constitution passes, ' + votes + '.', 'Nasze głosy nie wystarczają: konstytucja przechodzi, ' + votes + '.') :
+        L('The constitution falls: ' + votes + '.', 'Konstytucja upada: ' + votes + '.') + ' ' +
+        (tries >= 2 ? L('The Constitution of 1921 stays in force.', 'Konstytucja z 1921 roku zostaje w mocy.') :
+          L('The camp announces that it will bring the constitution again.', 'Obóz zapowiada, że wniesie konstytucję jeszcze raz.')));
+    if (passed) Q.pl_c3k_result += ' ' + L('It will come into force in April 1935.', 'Wejdzie w życie w kwietniu 1935 roku.');
+    return record.constitution;
+  }
+
+  // ---- Z — 1.99 (stage 3, part f; decision 5A of 18 XII 2026): the card „Warunki poparcia” of the Parliament deck --------------------------
+  // A weak camp that has no majority without PPS, while PPS sits in its cabinet or backs it from outside: PPS demands public works at once or
+  // an amnesty for the prisoners of 1930, and the camp agrees. Each demand once; no ban of the Camp of Great Poland (the user's note). The
+  // works add 8 units of public works for two years; the amnesty frees the prisoners, so no verdict of the Brest trial comes, and lifts the
+  // year of prison of our leaders if it has begun. Game values (P).
+  const TERMS_WORKS = Object.freeze({units: 8, months: 24});
+  const TERMS_EFFECTS = Object.freeze({
+    works: {relation: -2, factions: {lewica: -2}},
+    amnesty: {relation: -3, relations: {psl_piast: 4, psl_wyzwolenie: 4}, factions: {lewica: -3}, credibility: 2},
+  });
+  const termsRecord = S => (c3Record(S).terms = c3Record(S).terms || {});
+  function termsBase(Q) {
+    const S = Q.S;
+    return campRuleThree(Q) && !campStrong(S) && ['member', 'external_support'].indexOf(ppsMode(S)) >= 0 && !government.majorityWithoutPPS(S);
+  }
+  function termsStatus(Q, choice) {
+    if (!termsBase(Q) || !TERMS_EFFECTS[choice]) return no('');
+    const S = Q.S, terms = termsRecord(S);
+    if (terms[choice]) return no(L('The camp has already agreed to it.', 'Obóz już się na to zgodził.'));
+    if (choice === 'amnesty') {
+      const arrests = stageEvents(S).arrests;
+      if (!arrests || !arrests.happened || arrests.freed) return no(L('Nobody arrested in 1930 is still in prison.', 'Nikt z aresztowanych w 1930 roku nie siedzi już w więzieniu.'));
+    }
+    return OK;
+  }
+  const termsAvailable = Q => termsBase(Q) && Object.keys(TERMS_EFFECTS).some(choice => termsStatus(Q, choice).available);
+  function termsView(Q) {
+    Q.pl_c3w_works_why = termsStatus(Q, 'works').reason || '';
+    Q.pl_c3w_amnesty_why = termsStatus(Q, 'amnesty').reason || '';
+  }
+  function termsChoose(Q, choice) {
+    const status = termsStatus(Q, choice);
+    if (!status.available) throw new Error('termsChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_three:terms:' + choice, terms = termsRecord(S);
+    react(Q, TERMS_EFFECTS[choice], cause);
+    let text;
+    if (choice === 'works') {
+      terms.works = {t: Q.time, from: Q.time + 1, until: Q.time + 1 + TERMS_WORKS.months};
+      text = L('The camp gives way: for two years the state employs the unemployed on public works.', 'Obóz ustępuje: przez dwa lata państwo zatrudnia bezrobotnych przy robotach publicznych.');
+    } else {
+      terms.amnesty = {t: Q.time};
+      c3Record(S).amnesty = {t: Q.time};
+      const trial = c3Record(S).brest_trial;
+      if (trial && trial.choice === 'prison') party.liftPressRestriction(Q, 'brest_prison:t' + trial.t);
+      text = L('The camp gives way: an amnesty frees the prisoners of 1930. ', 'Obóz ustępuje: amnestia uwalnia więźniów z 1930 roku. ') +
+        (!trial ? L('The case of Brest is closed before the final verdict.', 'Sprawa brzeska zostaje zamknięta przed ostatecznym wyrokiem.') :
+          trial.choice === 'prison' ? L('Our leaders leave prison and go back to work in the party.', 'Nasi przywódcy wychodzą z więzienia i wracają do pracy w partii.') :
+            L('Our leaders can come back from abroad.', 'Nasi przywódcy mogą wrócić z zagranicy.'));
+    }
+    S.history.reasons.push({t: Q.time, kind: 'support_terms', choice: choice});
+    party.writeMirrors(Q);
+    Q.pl_c3w_result = text;
+    return terms[choice];
+  }
+  // The public works won for our support (chapterThreeInputs).
+  function termsInputs(S, t, inputs) {
+    const record = c3Record(S), works = record && record.terms && record.terms.works;
+    if (works && t >= works.from && t < works.until) inputs.works_units = (inputs.works_units || 0) + TERMS_WORKS.units;
+  }
+
+  // ---- Z — 1.99 (stage 3, part g; decision F1B of 18 XII 2026): the event „Kryzys finansowy”, at most twice and only in chapter III ----------
+  // First in VII 1931, after the crash of the banks in Austria and Germany; again at least a year later when the output falls and the state
+  // budget is below zero (or PPS has no ministers, as the budget moves only with our ministries): under the camp in VII 1932. The core of the crisis in Poland was the fall of farm prices, the defence of the gold złoty with cuts and the closing of
+  // plants; the runs on the banks were the background (PL-CARDS-1.99). PPS in the cabinet decides on the failing plants (the option „Pozwólmy im
+  // upaść” in the user's words); PPS behind the cabinet backs the rescue, backs it without cuts of the benefits or votes against; PPS in
+  // opposition defends the people (the user's words „Ratować ludzi, nie przedsiębiorstwa”), calls the unions to protest against the cuts or
+  // does nothing. The effects on the output last a year (half a year for the plants let go); the numbers are game values (P).
+  const FINANCE_FIRST = rules.timeOf(1931, 7), FINANCE_GAP = 12, FINANCE_MAX = 2;
+  const FINANCE = Object.freeze({
+    rescue: {mode: 'member', budget: 2, orders: 0.2, months: 12, relations: {zln: 2}, factions: {lewica: 3, centrum: -2}},
+    takeover: {mode: 'member', budget: 3, orders: 0.3, months: 12, relations: {zln: -5}, factions: {lewica: -4, centrum: 2}, cells: {workers: 2}},
+    let_fail: {mode: 'member', budget: 0, orders: -0.15, months: 6, relations: {zln: 3}, factions: {lewica: 5, centrum: -1}, cells: {workers: -2}},
+    back_rescue: {mode: 'support', orders: 0.2, months: 12, relation: 2, factions: {lewica: 3, pilsudczycy: -2}},
+    back_no_cuts: {mode: 'support', orders: 0.2, months: 12, relation: -1, factions: {lewica: -1}, cells: {unemployed: 2}},
+    vote_against: {mode: 'support', relation: -4, factions: {lewica: -3, pilsudczycy: 3}},
+    people: {mode: 'opposition', relation: -1, relations: {zln: -2}, factions: {lewica: -3}, cells: {unemployed: 2, workers: 1}},
+    protest: {mode: 'opposition', relation: -3, factions: {lewica: -2, pilsudczycy: 2}, trust: 3, cells: {workers: 1}},
+    nothing: {mode: 'opposition', factions: {centrum: -2, lewica: 2}},
+  });
+  const financeList = S => (c3Record(S).finance = c3Record(S).finance || []);
+  const financeMode = S => (ppsMode(S) === 'member' ? 'member' : ppsMode(S) === 'external_support' ? 'support' : 'opposition');
+  function financeDue(Q) {
+    const S = Q.S;
+    if (!thirdChapter(S) || S.chapter.status !== 'active' || !c3Record(S) || !S.chapter_three.opening_seen || !S.cabinet || government.formationPending(Q)) return false;
+    const list = financeList(S);
+    if (list.length >= FINANCE_MAX) return false;
+    if (!list.length) return Q.time >= FINANCE_FIRST;
+    // The budget of the state moves only with our ministries, so without our ministers the falling output is enough.
+    return Q.time >= list[list.length - 1].t + FINANCE_GAP && (S.economy.last_growth || 0) < 0 && (S.economy.budget < 0 || ppsMode(S) !== 'member');
+  }
+  function financeStatus(Q, choice) {
+    const spec = FINANCE[choice];
+    if (!financeDue(Q) || !spec || spec.mode !== financeMode(Q.S)) return no('');
+    return OK;
+  }
+  // Whether the camp needs our votes for the rescue.
+  const financeNeedsUs = S => !government.majorityWithoutPPS(S);
+  function financeView(Q) {
+    const S = Q.S, second = financeList(S).length > 0, mode = financeMode(S);
+    Q.pl_c3f_mode = mode;
+    Q.pl_c3f_intro = (second ? L('The crisis deepens again: the output falls, and the state budget has run out of money. More plants fail, and their owners ask the cabinet for help.',
+      'Kryzys znów się pogłębia: produkcja spada, a w budżecie państwa brakuje pieniędzy. Kolejne zakłady upadają, a ich właściciele proszą rząd o pomoc.') :
+      L('After the crash of the banks in Austria and Germany people take their savings out of the Polish banks too, and more plants fail and dismiss their workers. The cabinet defends the złoty and cuts the spending of the state, and the owners of the failing plants ask for help from the budget.',
+        'Po krachu banków w Austrii i w Niemczech ludzie wycofują oszczędności także z polskich banków, a kolejne zakłady upadają i zwalniają robotników. Rząd broni złotego i tnie wydatki państwa, a właściciele upadających zakładów proszą o pomoc z budżetu.')) + ' ' +
+      (mode === 'member' ? L('Our ministers decide with the cabinet what to do with the failing plants.', 'Nasi ministrowie decydują razem z rządem, co zrobić z upadającymi zakładami.') :
+        mode === 'support' ? (financeNeedsUs(S) ? L('The cabinet wants to rescue the plants from the budget and to cut the benefits, and it needs our votes for it.',
+          'Rząd chce ratować zakłady z budżetu i ciąć zasiłki, a potrzebuje do tego naszych głosów.') :
+          L('The cabinet wants to rescue the plants from the budget and to cut the benefits, and it has a majority without us as well.',
+            'Rząd chce ratować zakłady z budżetu i ciąć zasiłki, a ma do tego większość także bez nas.')) :
+          L('PPS is in opposition, so it can only speak up and call on the unions.', 'PPS jest w opozycji, więc może tylko zabrać głos i wezwać związki.'));
+  }
+  function financeChoose(Q, choice) {
+    if (!financeStatus(Q, choice).available) throw new Error('financeChoose: ' + choice);
+    const S = Q.S, t = Q.time, cause = 'chapter_three:finance:' + choice + ':t' + t, needs = financeNeedsUs(S);
+    let spec = FINANCE[choice];
+    // A vote against stops the rescue only when the cabinet needs us; otherwise the rescue passes without us.
+    if (choice === 'vote_against') spec = Object.assign({}, spec, needs ? {orders: -0.15, months: 6} : {orders: 0.2, months: 12});
+    // Without our votes the cabinet does not take our condition: the rescue passes, the benefits are cut.
+    if (choice === 'back_no_cuts' && !needs) spec = Object.assign({}, spec, {cells: null});
+    react(Q, {relation: spec.relation, relations: spec.relations, factions: spec.factions}, cause);
+    if (spec.budget) S.economy.budget = round(S.economy.budget - spec.budget, 2);
+    if (spec.trust) unionsTrust(S, spec.trust);
+    const electorate = globalThis.PolishElectorate;
+    if (spec.cells && electorate && electorate.hasCells(S)) {
+      for (const g of Object.keys(spec.cells)) electorate.changeCells(S, electorate.filterOfList([g]), {trust_pps: spec.cells[g]});
+      electorate.writeClassMirrors(Q);
+    }
+    if (choice === 'takeover') rules.seedProfile(Q, 'unionism', 1, cause);
+    const entry = {t: t, choice: choice, orders: spec.orders || 0, from: t + 1, until: t + 1 + (spec.months || 0)};
+    financeList(S).push(entry);
+    S.history.reasons.push({t: t, kind: 'finance_crisis', choice: choice, n: financeList(S).length});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    Q.pl_c3f_result = ({
+      rescue: L('The cabinet lends money from the budget to the failing plants. Most of them keep working, and the workers keep their jobs for now.',
+        'Rząd pożycza upadającym zakładom pieniądze z budżetu. Większość z nich pracuje dalej, a robotnicy na razie zachowują pracę.'),
+      takeover: L('The state takes over the failing plants and keeps them working. The owners and the national democrats speak of robbery, but the workers keep their jobs.',
+        'Państwo przejmuje upadające zakłady i utrzymuje je w ruchu. Właściciele i narodowcy mówią o grabieży, ale robotnicy zachowują pracę.'),
+      let_fail: L('The cabinet gives no money: the plants that cannot pay close. The budget is spared, but more workers lose their jobs.',
+        'Rząd nie daje pieniędzy: zakłady, które nie mogą płacić, są zamykane. Budżet jest oszczędzony, ale kolejni robotnicy tracą pracę.'),
+      back_rescue: L('PPS votes for the rescue of the plants, and the cuts of the benefits pass with it.', 'PPS głosuje za ratowaniem zakładów, a razem z nim przechodzą cięcia zasiłków.'),
+      back_no_cuts: needs ? L('PPS votes for the rescue of the plants, and the cabinet drops the cuts of the benefits to keep our votes.',
+        'PPS głosuje za ratowaniem zakładów, a rząd rezygnuje z cięć zasiłków, żeby zachować nasze głosy.') :
+        L('PPS votes for the rescue of the plants, but the cabinet has a majority without us and cuts the benefits anyway.',
+          'PPS głosuje za ratowaniem zakładów, ale rząd ma większość bez nas i i tak tnie zasiłki.'),
+      vote_against: needs ? L('PPS votes against, and without our votes the rescue falls: the failing plants close.',
+        'PPS głosuje przeciw, a bez naszych głosów ratunek upada: upadające zakłady są zamykane.') :
+        L('PPS votes against, but the cabinet passes the rescue and the cuts without us.', 'PPS głosuje przeciw, ale rząd przeprowadza ratunek i cięcia bez nas.'),
+      people: L('PPS demands that the money go to the unemployed and the dismissed, not to the owners of the plants. The unemployed and the workers listen to us.',
+        'PPS żąda, żeby pieniądze szły do bezrobotnych i zwolnionych, a nie do właścicieli zakładów. Bezrobotni i robotnicy nas słuchają.'),
+      protest: L('The unions call meetings and short strikes against the cuts. The workers trust them more, and the cabinet is angry.',
+        'Związki zwołują wiece i krótkie strajki przeciw cięciom. Robotnicy bardziej im ufają, a rząd jest zły.'),
+      nothing: L('PPS waits for the crisis to pass.', 'PPS czeka, aż kryzys minie.'),
+    })[choice];
+    return entry;
+  }
+  // The output of the plants rescued, taken over or let go (chapterThreeInputs).
+  function financeInputs(S, t, inputs) {
+    const record = c3Record(S);
+    for (const e of (record && record.finance) || []) if (e.orders && t >= e.from && t < e.until) inputs.orders_output_pp = (inputs.orders_output_pp || 0) + e.orders;
+  }
+
+  // ---- Z — 1.99 (stage 3; the user's note of 18 XII 2026): the reform of the schools as an option of the card „Polityka oświatowa” ----------
+  // Only while PPS holds Education in chapter III, from 1932 (the law of 11 III 1932 on the system of schools), once. Our minister sees to it
+  // that the village schools also have seven classes and lead to the gymnasium [A]; the month's action and 2 budget units. Game values (P).
+  const SCHOOL_REFORM = Object.freeze({from: rules.timeOf(1932, 1), price: 2, cells: {rural: 3, workers: 2}, relation: 2, factions: {pilsudczycy: -2}});
+  const schoolReformShown = Q => thirdChapter(Q.S) && !!c3Record(Q.S) && Q.time >= SCHOOL_REFORM.from && !c3Record(Q.S).school_reform &&
+    projects.cardAvailable(Q, 'education_program');
+  function schoolReformStatus(Q) {
+    if (!schoolReformShown(Q)) return no('');
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (Q.S.economy.budget - SCHOOL_REFORM.price < -3 - 1e-9) return no(L('There is no money left for it: the budget would fall too deep below the line.',
+      'Na to nie ma już pieniędzy: budżet spadłby za głęboko pod kreskę.'));
+    return OK;
+  }
+  function schoolReformView(Q) {
+    const camp = !!Q.S.cabinet && !!Q.S.cabinet.sanacja;
+    Q.pl_c3r_line = L('Cost: 2 budget units. ', 'Koszt: 2 jednostki budżetu. ') +
+      (camp ? L('The camp reforms the schools, and our minister sees to it that the village schools also have seven classes and lead to the gymnasium. ',
+        'Obóz reformuje szkoły, a nasz minister pilnuje, żeby także szkoły wiejskie miały siedem klas i prowadziły do gimnazjum. ') :
+        L('We reform the schools so that the village schools also have seven classes and lead to the gymnasium. ',
+          'Reformujemy szkoły tak, żeby także szkoły wiejskie miały siedem klas i prowadziły do gimnazjum. ')) +
+      L('The peasants (+3) and the workers (+2) trust us more', 'Chłopi (+3) i robotnicy (+2) bardziej nam ufają') +
+      (camp ? L(', our relations with Piłsudski improve (+2) and the Piłsudczycy are pleased (−2).', ', stosunki z Piłsudskim się poprawiają (+2), a piłsudczycy są zadowoleni (−2).') : '.');
+    Q.pl_c3r_why = schoolReformStatus(Q).reason || '';
+  }
+  function schoolReformChoose(Q) {
+    const status = schoolReformStatus(Q);
+    if (!status.available) throw new Error('schoolReformChoose: ' + status.reason);
+    const S = Q.S, t = Q.time, cause = 'chapter_three:school_reform:t' + t, camp = !!S.cabinet && !!S.cabinet.sanacja;
+    rules.commitMainAction(Q, 'government.education_program.school_reform', {card: 'education_program'});
+    rules.seedProfile(Q, 'reformism', 1, cause);
+    globalThis.PolishEconomy.changePool(S, -SCHOOL_REFORM.price, t, cause, 'The reform of the schools', 'Reforma szkół');
+    if (camp) react(Q, {relation: SCHOOL_REFORM.relation, factions: SCHOOL_REFORM.factions}, cause);
+    const electorate = globalThis.PolishElectorate;
+    if (electorate && electorate.hasCells(S)) {
+      for (const g of Object.keys(SCHOOL_REFORM.cells)) electorate.changeCells(S, electorate.filterOfList([g]), {trust_pps: SCHOOL_REFORM.cells[g]});
+      electorate.writeClassMirrors(Q);
+    }
+    c3Record(S).school_reform = {t: t, camp: camp};
+    S.history.reasons.push({t: t, kind: 'school_reform', camp: camp});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    Q.pl_gc_result = L('The new law sets up a seven-class school, and at our demand the village schools have all seven classes too, so a child from a village can go on to the gymnasium.',
+      'Nowa ustawa wprowadza siedmioklasową szkołę, a na nasze żądanie także szkoły wiejskie mają wszystkie siedem klas, więc dziecko ze wsi może pójść dalej do gimnazjum.');
+    return c3Record(S).school_reform;
+  }
 
   // ---- The end: the death of Piłsudski on 12 V 1935, as the leader of the governing camp, in seclusion, or in opposition ------------------
   function chapterThreeDeathVersion(S) {
@@ -6495,6 +7225,49 @@
     speaker1928Effects: speaker1928Effects,
     chapterTwoPauseDue: chapterTwoPauseDue,
     maydayDue: maydayDue,
+    campPremier: campPremier,
+    namedayDue: namedayDue,
+    namedayView: namedayView,
+    namedayStatus: namedayStatus,
+    namedayChoose: namedayChoose,
+    courtsDue: courtsDue,
+    courtsView: courtsView,
+    courtsStatus: courtsStatus,
+    courtsChoose: courtsChoose,
+    owpDue: owpDue,
+    owpStatus: owpStatus,
+    owpChoose: owpChoose,
+    berezaDue: berezaDue,
+    berezaView: berezaView,
+    berezaStatus: berezaStatus,
+    berezaChoose: berezaChoose,
+    brestTrialDue: brestTrialDue,
+    brestTrialStatus: brestTrialStatus,
+    brestTrialChoose: brestTrialChoose,
+    insuranceDue: insuranceDue,
+    insuranceStatus: insuranceStatus,
+    insuranceChoose: insuranceChoose,
+    c3PresidentDue: c3PresidentDue,
+    c3PresidentView: c3PresidentView,
+    c3PresidentStatus: c3PresidentStatus,
+    c3PresidentChoose: c3PresidentChoose,
+    constitutionDue: constitutionDue,
+    constitutionView: constitutionView,
+    constitutionStatus: constitutionStatus,
+    constitutionTally: constitutionTally,
+    constitutionChoose: constitutionChoose,
+    termsAvailable: termsAvailable,
+    termsView: termsView,
+    termsStatus: termsStatus,
+    termsChoose: termsChoose,
+    financeDue: financeDue,
+    financeView: financeView,
+    financeStatus: financeStatus,
+    financeChoose: financeChoose,
+    schoolReformShown: schoolReformShown,
+    schoolReformStatus: schoolReformStatus,
+    schoolReformView: schoolReformView,
+    schoolReformChoose: schoolReformChoose,
     maydayChoose: maydayChoose,
     lsiDue: lsiDue,
     lsiChoose: lsiChoose,

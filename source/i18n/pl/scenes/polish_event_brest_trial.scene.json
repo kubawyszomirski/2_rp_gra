@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_brest_trial.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Verdict of the Brest Trial": "title: Wyrok w procesie brzeskim",
+  "subtitle: Our leaders arrested in 1930 must go to prison or leave the country.": "subtitle: Nasi przywódcy aresztowani w 1930 roku muszą iść do więzienia albo wyjechać z kraju.",
+  "= The Verdict of the Brest Trial": "= Wyrok w procesie brzeskim",
+  "In October 1933 the verdicts of the Brest trial become final. The leaders of PPS arrested in 1930 must now report to prison, unless they leave the country first.": "W październiku 1933 roku wyroki w procesie brzeskim stają się ostateczne. Przywódcy PPS aresztowani w 1930 roku muszą teraz zgłosić się do więzienia, chyba że wcześniej wyjadą z kraju.",
+  "title: We go to prison": "title: Idziemy do więzienia",
+  "subtitle: Cost: 0 resources. The workers trust the unions more (+5), our credibility grows (+2) and the Left of PPS is pleased (−3), but for a year the reach of our press is smaller (−5).": "subtitle: Koszt: 0 jednostek środków. Robotnicy bardziej ufają związkom (+5), nasza wiarygodność rośnie (+2), a Lewica PPS jest zadowolona (−3), ale przez rok zasięg naszej prasy jest mniejszy (−5).",
+  "title: Our leaders leave the country": "title: Przywódcy wyjeżdżają z kraju",
+  "subtitle: Cost: 0 resources. Our people are safe and the Centre of PPS is pleased (−2), but the camp speaks of flight: our credibility falls (−2) and the discontent of the Left of PPS rises (+2).": "subtitle: Koszt: 0 jednostek środków. Nasi ludzie są bezpieczni, a Centrum PPS jest zadowolone (−2), ale obóz mówi o ucieczce: nasza wiarygodność spada (−2), a niezadowolenie Lewicy PPS wzrasta (+2).",
+  "[+ pl_c3t_result +]": "[+ pl_c3t_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

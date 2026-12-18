@@ -1,0 +1,20 @@
+{
+ "source": "scenes/polish_event_nameday.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Name Day of the Marshal": "title: Imieniny Marszałka",
+  "subtitle: The camp celebrates the name day of Piłsudski like a state holiday.": "subtitle: Obóz obchodzi imieniny Piłsudskiego jak święto państwowe.",
+  "= The Name Day of the Marshal": "= Imieniny Marszałka",
+  "[+ pl_c3n_intro +]": "[+ pl_c3n_intro +]",
+  "title: We send a delegation": "title: Wysyłamy delegację",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+5) and the Piłsudczycy are pleased (−5), but the discontent of the Left of PPS rises (+4).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+5), a piłsudczycy są zadowoleni (−5), ale niezadowolenie Lewicy PPS wzrasta (+4).",
+  "title: We send no delegation": "title: Nie wysyłamy delegacji",
+  "subtitle: Cost: 0 resources. The Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+3).": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest zadowolona (−2), ale stosunki z Piłsudskim się pogarszają (−3), a niezadowolenie piłsudczyków wzrasta (+3).",
+  "title: We send a bouquet": "title: Wysyłamy bukiet",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve a little (+2) and the Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+2).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim trochę się poprawiają (+2), a piłsudczycy są zadowoleni (−2), ale niezadowolenie Lewicy PPS wzrasta (+2).",
+  "title: We send nothing": "title: Nie wysyłamy nic",
+  "subtitle: Cost: 0 resources. The Left of PPS is pleased (−1), and nothing else changes.": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest zadowolona (−1), a poza tym nic się nie zmienia.",
+  "[+ pl_c3n_result +]": "[+ pl_c3n_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

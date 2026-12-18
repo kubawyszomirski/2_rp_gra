@@ -2474,7 +2474,9 @@
   const NAME_GEN_PL = Object.freeze({nowak: 'Juliana Nowaka', sliwinski: 'Artura Śliwińskiego', sikorski: 'Władysława Sikorskiego',
     grabski: 'Władysława Grabskiego', witos: 'Wincentego Witosa', ponikowski: 'Antoniego Ponikowskiego', skrzynski: 'Aleksandra Skrzyńskiego',
     thugutt: 'Stanisława Thugutta', daszynski: 'Ignacego Daszyńskiego', moraczewski: 'Jędrzeja Moraczewskiego', czapinski: 'Kazimierza Czapińskiego',
-    pilsudski: 'Józefa Piłsudskiego'});
+    pilsudski: 'Józefa Piłsudskiego',
+    // Z — 1.99: the prime ministers of the camp in chapter III (PolishSecurity.campPremier).
+    slawek: 'Walerego Sławka', prystor: 'Aleksandra Prystora', jedrzejewicz: 'Janusza Jędrzejewicza', kozlowski: 'Leona Kozłowskiego'});
   const FALLBACK_KIND = Object.freeze({expert: ['cabinet of experts', 'rząd fachowców'], chjeno_piast: ['Chjeno-Piast cabinet', 'rząd Chjeno-Piasta']});
   // Z — 0.80: the cabinet in words ("a cabinet of PPS, PSL Wyzwolenie and the National Workers' Party"), not the list of abbreviations.
   const cabinetWords = configId => CABINET_OF[configId] ? L('a cabinet of ' + CABINET_OF[configId][0], 'rząd ' + CABINET_OF[configId][1]) :

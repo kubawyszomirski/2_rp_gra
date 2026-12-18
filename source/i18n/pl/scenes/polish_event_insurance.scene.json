@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_insurance.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Insurance in One Office": "title: Ubezpieczenia w jednym urzędzie",
+  "subtitle: The sick funds and the other insurances are joined in one system.": "subtitle: Kasy chorych i inne ubezpieczenia zostają połączone w jeden system.",
+  "= The Insurance in One Office": "= Ubezpieczenia w jednym urzędzie",
+  "The cabinet of the camp joins the sick funds and the other insurances in one system, from which the Social Insurance Institution will grow. The workers will get pensions, but the sick pay falls from 60 to 50 percent of the wage, and the farm workers are left out of the insurance.": "Rząd obozu łączy kasy chorych i inne ubezpieczenia w jeden system, z którego wyrośnie Zakład Ubezpieczeń Społecznych. Robotnicy dostaną emerytury, ale zasiłek chorobowy spada z 60 do 50 procent zarobku, a robotnicy rolni zostają poza ubezpieczeniem.",
+  "title: It is good": "title: Dobrze",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+2) and the Centre of PPS is pleased (−2), but the discontent of the Left of PPS rises (+3) and the workers trust the unions less (−2).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+2), a Centrum PPS jest zadowolone (−2), ale niezadowolenie Lewicy PPS wzrasta (+3), a robotnicy mniej ufają związkom (−2).",
+  "title: It is too little": "title: Za mało",
+  "subtitle: Cost: 0 resources. The workers trust the unions more (+2) and the Left of PPS is pleased (−2), but our relations with Piłsudski worsen a little (−1).": "subtitle: Koszt: 0 jednostek środków. Robotnicy bardziej ufają związkom (+2), a Lewica PPS jest zadowolona (−2), ale stosunki z Piłsudskim trochę się pogarszają (−1).",
+  "title: Against the central insurance": "title: Przeciw centralnym ubezpieczeniom",
+  "subtitle: Cost: 0 resources. The workers trust the unions more (+3) and the Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).": "subtitle: Koszt: 0 jednostek środków. Robotnicy bardziej ufają związkom (+3), a Lewica PPS jest zadowolona (−3), ale stosunki z Piłsudskim się pogarszają (−3), a niezadowolenie piłsudczyków wzrasta (+2).",
+  "[+ pl_c3i_result +]": "[+ pl_c3i_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

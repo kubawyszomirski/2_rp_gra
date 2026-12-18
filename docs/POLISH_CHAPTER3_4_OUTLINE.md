@@ -1,6 +1,6 @@
 # Konspekt rozdziałów III i IV (1931–1939)
 
-**Stan — 17 grudnia 2026, referencja 1.98.** To zatwierdzony konspekt do dalszego planowania. W grze działają jego dwa pierwsze etapy (rozdział 12, punkty 1 i 2): szkielet rozdziału III (start z bilansu rozdziału II, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego) oraz plan na kryzys, karty „Tracimy członków” i „Związki słabną”, związkowcy i wzrost Lewicy w kryzysie. Od 1.98 rozdziału III nie można zacząć z menu (decyzja z 17 XII 2026): grę zaczyna się tylko od 1922 albo od 1926 roku. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
+**Stan — 18 grudnia 2026, referencja 1.99.** To zatwierdzony konspekt do dalszego planowania. W grze działają jego trzy pierwsze etapy (rozdział 12, punkty 1–3): szkielet rozdziału III (start z bilansu rozdziału II, kryzys, odpływ wyborców, frekwencja, 1 Maja co roku i koniec ze śmiercią Piłsudskiego), plan na kryzys, karty „Tracimy członków” i „Związki słabną”, związkowcy i wzrost Lewicy w kryzysie oraz rządy obozu Piłsudskiego (premierzy, imieniny Marszałka, sądy doraźne, zakaz Obozu Wielkiej Polski, Bereza, proces brzeski, ubezpieczenia, wybór prezydenta, konstytucja, „Warunki poparcia”, „Kryzys finansowy” i reforma szkół). Od 1.98 rozdziału III nie można zacząć z menu (decyzja z 17 XII 2026): grę zaczyna się tylko od 1922 albo od 1926 roku. Reszta jeszcze nie działa. Każda wersja wdrożenia dostanie własny plan z decyzjami, a reguły trafią do [referencji technicznej](POLISH_TECHNICAL_REFERENCE.md) dopiero po wdrożeniu. Przy rozbieżności z referencją obowiązuje referencja.
 
 Konspekt powstał z notatek autora do rozdziału III, z analizy i sprawdzenia faktów z 16–17 grudnia 2026 oraz z decyzji K1–K9, D1–D6 i E1–E2 (rozdział 10). Kontynuuje [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md). Liczby są punktem wyjścia do pomiarów.
 
@@ -206,6 +206,8 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | VI 1934 | **Zamach na ministra** [F, A] | Patrz niżej. |
 | V 1935 | **Śmierć Piłsudskiego** [F] | Koniec rozdziału. Inna karta, gdy umiera jako przywódca, w odosobnieniu albo w opozycji. |
 
+Od 1.99 sądy doraźne, zakaz Obozu Wielkiej Polski, ubezpieczenia w jednym urzędzie i zamach na ministra działają w wersji rządów obozu (rozdział 6, „Wdrożone w 1.99”); wersje dla rządów prawicy i naszych przyjdą z etapami 4 i 5.
+
 Od 1.97 (decyzja z 17 XII 2026) Daszyński nie ma karty ani wiadomości: od I 1931 znika z CKW, gdzie zastępuje go inny członek Centrum, i nie jest już kandydatem na premiera, prezydenta ani marszałka. 1 Maja i śmierć Piłsudskiego działają od 1.97.
 
 ### Ludowcy: SL albo PPLP
@@ -253,6 +255,22 @@ Gdy skandal wybuchnie:
 - **Wybory prezydenta (V 1933) [F].** Obóz ma większość i wybierze Mościckiego. Bojkot / nasz kandydat (rozdział 3.6) / wspólny kandydat z ludowcami.
 - **Premierzy się zmieniają [F]**, ale decyduje Piłsudski. Nowy premier to najwyżej zdanie na stronie miesiąca.
 - **Kult Marszałka.** Krótka wiadomość i jedna decyzja: obchody imienin z nami czy bez nas.
+
+**Wdrożone w 1.99 [U]** (decyzje z 18 XII 2026). Wszystkie wydarzenia przychodzą raz, w swoim miesiącu albo do dwóch miesięcy później, i tylko wtedy, gdy w rozdziale III rządzi obóz. Wszystkie opcje mają koszt 0 jednostek środków.
+- **Premierzy (2A).** Sławek od XII 1930, Prystor od V 1931, Jędrzejewicz od V 1933, Kozłowski od V 1934 i znowu Sławek od III 1935. Zmiana to zdanie w części „Kraj” strony miesiąca („Piłsudski powierza urząd premiera…”) i nazwisko na górnym pasku. Polityka rządu się nie zmienia, a nasi ministrowie zostają w rządzie. Gdy umowa z PPS trzyma Piłsudskiego na urzędzie premiera, zmian nie ma.
+- **„Imieniny Marszałka” (III 1932).** Przy stosunkach z Piłsudskim od 60 albo z PPS w rządzie obozu lub za nim: „Wysyłamy delegację” albo „Nie wysyłamy delegacji”. Przy złych stosunkach: „Wysyłamy bukiet” albo „Nie wysyłamy nic”.
+- **„Sądy doraźne” (IX 1931).** Wstęp mówi tylko, kiedy przyszły sądy, bez związku przyczynowego. W opozycji albo za rządem: „Potępiamy”, „Żądamy rozmów z Ukraińcami” albo „Milczymy”. W rządzie: zgoda albo protest i wyjście z rządu. Porozumienie z partiami ukraińskimi rozpada się przy milczeniu albo zgodzie.
+- **„Zakaz Obozu Wielkiej Polski” (III 1933).** „Popieramy zakaz”, „Popieramy, ale żądamy tego samego prawa dla wszystkich” albo „Potępiamy zakazywanie organizacji”. Wybór zostaje zapisany dla zamachu narodowców (etap 5).
+- **„Zamach na ministra i obóz bez wyroku” (VI 1934).** Tylko po pacyfikacji z 1930 roku. Bez naszych ministrów to strona z jedną reakcją „Dalej”. W rządzie: zgoda na obóz tylko dla zamachowców albo protest i wyjście z rządu.
+- **Precedensy.** Sądy doraźne, zakaz, obóz bez wyroku i wyjście opozycji z sali przy konstytucji to precedensy obozu: trochę mniej demokracji, ale bez przemówienia Piłsudskiego.
+- **„Wyrok w procesie brzeskim” (X 1933).** Tylko gdy aresztowania z 1930 roku dotknęły PPS w opozycji, więźniów nie uwolniono i nie było amnestii. „Idziemy do więzienia”: związki bardziej nam ufają, rośnie wiarygodność, ale przez rok zasięg prasy jest mniejszy. „Przywódcy wyjeżdżają z kraju”: wiarygodność spada.
+- **„Ubezpieczenia w jednym urzędzie” (III 1933).** „Dobrze”, „Za mało” albo „Przeciw centralnym ubezpieczeniom”. Obie krytyczne opcje podnoszą zaufanie robotników do związków.
+- **„Wybór prezydenta” (V 1933).** „Wystawiamy” kandydata najsilniejszej frakcji (3.6), „Wspólny kandydat z ludowcami: Maciej Rataj” (3A), „Głosujemy na Ignacego Mościckiego” albo „Nie bierzemy udziału w głosowaniu”. Przy silnym obozie głosują tylko BBWR, PPS i kluby, które przyciąga nasz kandydat, więc Mościcki zawsze wygrywa. Przy słabym obozie dochodzą kluby opozycji z dobrymi stosunkami z PPS. Barlicki nie znika jeszcze przez proces brzeski, bo wyrok przychodzi dopiero w X 1933.
+- **„Nowa konstytucja” (I 1934, 4A).** Liczy się tylko głosowanie w Sejmie, według art. 125: obecna co najmniej połowa posłów i dwie trzecie oddanych głosów. „Wychodzimy z sali”: zostaje sam obóz, więc konstytucja przechodzi, gdy obóz ma połowę Sejmu. „Zostajemy i głosujemy przeciw”: zostają z nami kluby, z którymi mamy stosunki co najmniej 55. W Sejmie z 1930 roku są to zwykle PSL „Wyzwolenie” i NPR, razem 64 głosy przeciw wobec potrzebnych 126, więc konstytucja przechodzi 251 do 64. Konstytucja, która upadnie, wraca w III 1935, a po drugiej porażce zostaje konstytucja z 1921 roku. Przyjęta odbiera 4 punkty demokracji i wchodzi w życie w IV 1935.
+- **„Warunki poparcia” (5A).** Karta talii „Parlament” dla słabego obozu, który nie ma większości bez PPS, gdy PPS jest w jego rządzie albo go popiera. Opcje: „Roboty publiczne od razu” (8 jednostek robót przez dwa lata; bezrobocie niższe o około 2 punkty) albo „Amnestia” (więźniowie z 1930 roku wolni, sprawa brzeska zamknięta). Każde żądanie raz.
+- **„Kryzys finansowy” (F1B).** Pierwszy raz w VII 1931. Drugi raz co najmniej rok później, gdy produkcja spada, a budżet jest pod kreską albo PPS nie ma ministrów; pod rządami obozu jest to VII 1932. W rządzie: „Ratujemy zakłady z budżetu”, „Przejmujemy upadające zakłady” albo „Pozwólmy im upaść”. Przy poparciu z zewnątrz: „Popieramy ratunek”, „Popieramy, ale bez cięć zasiłków” albo „Głosujemy przeciw”. W opozycji: „Ratować ludzi, nie przedsiębiorstwa”, „Protest związków przeciw cięciom” albo „Nic nie robimy”.
+- **Reforma szkół.** Opcja „Reforma szkół: siedem klas w każdej wsi” na karcie „Polityka oświatowa” od 1932 roku, raz, gdy PPS ma Oświatę w rozdziale III. Kosztuje decyzję miesiąca i 2 jednostki budżetu. Chłopi i robotnicy bardziej nam ufają, a w rządzie obozu poprawiają się też stosunki z Piłsudskim.
+- **Pomiar.** Domyślna gra od stycznia 1931 roku: 1 Maja w IV 1931, „Kryzys finansowy” w VII 1931 i VII 1932, sądy doraźne w IX 1931, imieniny w III 1932, zakaz OWP i ubezpieczenia w III 1933, wybór prezydenta w V 1933, proces brzeski w X 1933, konstytucja w I 1934, Bereza w VI 1934.
 
 ### Słaby obóz Piłsudskiego
 
@@ -423,7 +441,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 
 1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja. **Zrobione w 1.97**; start z menu usunięty w 1.98.
 2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy. **Zrobione w 1.98.**
-3. Rządy obozu Piłsudskiego.
+3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy.
 5. Rządy prawicy i zamach narodowców.
 6. Moskwa, skandal i rewolucja.
@@ -461,14 +479,17 @@ Oznaczenia źródeł:
 
 ### Kryzys i polityka społeczna
 
+- **Kryzys bankowy 1931:** po krachu Creditanstalt (11 V 1931) i zamknięciu banków niemieckich (13–14 VII 1931) ludzie wycofywali wkłady także z polskich banków, częściowo w dolarach. Banki ograniczyły kredyt, kilka wstrzymało wypłaty, a ograniczeń dewizowych nie wprowadzono. Sednem kryzysu w Polsce był jednak spadek cen rolnych od jesieni 1929, obrona złotego deflacją i cięciami oraz zamykanie zakładów.
+  - Źródła: [P] „Wiadomości Banku Polskiego” 1931, https://bankikredyt.nbp.pl/historia/WBP-31/16-31.pdf ; https://bankikredyt.nbp.pl/historia/WBP-31/20-31.pdf ; [W] https://en.wikipedia.org/wiki/European_banking_crisis_of_1931 ; [S] Z. Klimiuk, https://ceeol.com/search/article-detail?id=1205963 ; W. Musiał, https://agro.icm.edu.pl/agro/element/bwmeta1.element.dl-catalog-37c3dd2a-731e-4477-913f-b57ef84c72af/c/20_3_2009.pdf
+
 - **Skala kryzysu:** produkcja przemysłowa spadła do 1932 o około 46%, bezrobocie poza rolnictwem wzrosło z około 70 tys. (1929) do 780 tys. (1933, szacunek).
   - Źródła: [J] https://www.forbes.pl/gospodarka/odzyskanie-niepodleglosci-to-tez-wielki-kryzys-w-polsce-polska-gospodarka-w-latach-30/rlv0fs5 ; [W] https://pl.wikipedia.org/wiki/Wielki_kryzys_w_Polsce
 - **Interwencja państwa:** Fundusz Pracy 16 III 1933 (Dz.U. nr 22 poz. 163), dekrety o oddłużeniu rolnictwa 24 X 1934 (Dz.U. nr 94 poz. 839 i 841).
   - Źródła: [P] https://eli.gov.pl/eli/DU/1933/163/ogl ; https://eli.gov.pl/eli/DU/1934/841/ogl
 - **Ustawa scaleniowa 28 III 1933** (Dz.U. nr 51 poz. 396): zasiłek chorobowy z 60% do 50%, robotnicy rolni poza ubezpieczeniem, nowe emerytury robotnicze; „Robotnik” był przeciw. ZUS: dekret z 24 X 1934.
   - Źródło: [E] https://www.zus.pl/o-zus/o-nas/historia-zus/tworzenie-polskiego-systemu-ubezpieczen-spolecznych
-- **Reforma szkół 11 III 1932:** lewica zarzucała jej, że zamyka dalszą naukę dzieciom ze wsi.
-  - Źródło: https://dzieje.pl/aktualnosci/prof-z-osinski-reforma-edukacji-z-1932-r-miala-dostosowac-szkolnictwo-do-potrzeb
+- **Reforma szkół 11 III 1932:** siedmioletnia szkoła powszechna w trzech stopniach, z których tylko trzeci uczył wszystkich siedmiu klas; małe szkoły czteroklasowe, głównie na wsi, zamykały dzieciom ze wsi dalszą naukę, co krytykowali ludowcy i lewica.
+  - Źródła: [P] https://eli.gov.pl/eli/DU/1932/389/ogl ; https://dzieje.pl/aktualnosci/prof-z-osinski-reforma-edukacji-z-1932-r-miala-dostosowac-szkolnictwo-do-potrzeb
 - **Wielkie budowy:** plan czteroletni od 1 VII 1936, COP ogłoszony 5 II 1937.
   - Źródło: [W] https://pl.wikipedia.org/wiki/Centralny_Okręg_Przemysłowy
 - **Prawo małżeńskie:** projekt Komisji Kodyfikacyjnej z 28 V 1929, zasady ogłoszone w X 1931, protesty Kościoła; do Sejmu nie trafił. Stanowisko PPS: [TBD].
@@ -482,11 +503,18 @@ Oznaczenia źródeł:
 ### Represje i Ukraińcy
 
 - **Sądy doraźne:** rozporządzenie z 2 IX 1931 (Dz.U. nr 79 poz. 622), cztery dni po zabójstwie Hołówki; związek przyczynowy: [TBD].
-  - Źródła: [P] https://eli.gov.pl/eli/DU/1931/622/ogl ; [W] https://pl.wikipedia.org/wiki/Tadeusz_Hołówko
+  - Źródła: [P] https://eli.gov.pl/eli/DU/1931/622/ogl ; [E] https://przystanekhistoria.pl/pa2/teksty/85454,Zabojstwo-Tadeusza-Holowki.html ; [W] https://pl.wikipedia.org/wiki/Tadeusz_Hołówko
 - **Pieracki i Bereza:** minister zastrzelony 15 VI 1934 przez OUN; dekret o miejscach odosobnienia 17 VI 1934 (Dz.U. nr 50 poz. 473). Trafiali tam komuniści, ukraińscy i polscy nacjonaliści, także ludzie SL i PPS.
   - Źródła: [P] https://eli.gov.pl/eli/DU/1934/473/ogl ; [W] https://pl.wikipedia.org/wiki/Bronisław_Pieracki
 - **Proces brzeski:** wyrok 13 I 1932, ostatecznie w X 1933. Karę odbyli Barlicki, Ciołkosz, Dubois, Mastek i Putek; wyjechali Lieberman, Witos, Kiernik i Bagiński.
   - Źródło: [W] https://pl.wikipedia.org/wiki/Proces_brzeski
+
+### Obóz w latach 1931–1935
+
+- **Premierzy obozu:** Sławek od 4 XII 1930, Prystor od 27 V 1931, Jędrzejewicz od 10 V 1933, Kozłowski od 15 V 1934, znowu Sławek od 28 III 1935 (źródła różnią się o dzień przy niektórych datach).
+  - Źródła: [W] https://pl.wikipedia.org/wiki/Walery_Sławek ; https://en.wikipedia.org/wiki/Janusz_J%C4%99drzejewicz ; https://en.wikipedia.org/wiki/Leon_Koz%C5%82owski
+- **Imieniny Marszałka:** od 1926 roku 19 marca był świętem państwowym poza nazwą: akademie w szkołach i w wojsku, akcje kartek z życzeniami; w 1931 roku wysłano Piłsudskiemu ponad milion kartek i listów. Gest PPS: [TBD].
+  - Źródła: [E] https://przystanekhistoria.pl/pa2/tematy/sanacja/64218,Najwazniejszy-dzien-dla-pilsudczykow-Rzecz-o-imieninach-Pierwszego-Marszalka-Pol.pdf ; [S] „Kwartalnik Kresowy” 2022, https://bazhum.muzhp.pl/media/texts/kwartalnik-kresowy/2022-r-8-nr-214/kwartalnik-kresowy-2022-r8-nr214-zaleczny-jazwinski.pdf ; [J] https://oko.press/urobienie-duszy-obywatela-oto-cel-obchodow-czyli-jak-swietowano-w-ii-rp-oseka
 
 ### Prawica
 
@@ -549,6 +577,7 @@ Oznaczenia źródeł:
 - stanowisko PPS wobec projektu prawa małżeńskiego;
 - zachowanie PPS przy wyborze prezydenta w 1933;
 - reakcja PPS na rozwiązanie Obozu Wielkiej Polski;
+- czy PPS wykonała jakiś gest na imieniny Marszałka;
 - czy narodowcy naprawdę planowali zamach;
 - radzieckie pieniądze dla PPS: źródeł nie znaleziono, w grze to pomysł;
 - plan połączenia PPS z „Wyzwoleniem”: źródeł nie znaleziono, w grze to pomysł;

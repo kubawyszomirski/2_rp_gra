@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_parl_support_terms.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Terms of Our Support": "title: Warunki poparcia",
+  "subtitle: The camp has no majority without us, so it must give something for our support.": "subtitle: Obóz nie ma większości bez nas, więc za nasze poparcie musi coś dać.",
+  "= The Terms of Our Support": "= Warunki poparcia",
+  "The camp of Piłsudski has no majority in the Sejm and governs only thanks to the votes of PPS. For our further support we can demand one of two things, and the camp must agree.": "Obóz Piłsudskiego nie ma w Sejmie większości i rządzi tylko dzięki głosom PPS. Za dalsze poparcie możemy zażądać jednej z dwóch rzeczy, a obóz musi się zgodzić.",
+  "title: Public works at once": "title: Roboty publiczne od razu",
+  "subtitle: Cost: 0 resources. For two years the state employs the unemployed on public works, so unemployment falls. The Left of PPS is pleased (−2), but our relations with Piłsudski worsen (−2).": "subtitle: Koszt: 0 jednostek środków. Przez dwa lata państwo zatrudnia bezrobotnych przy robotach publicznych, więc bezrobocie spada. Lewica PPS jest zadowolona (−2), ale stosunki z Piłsudskim się pogarszają (−2).",
+  "unavailable-subtitle: [+ pl_c3w_works_why +]": "unavailable-subtitle: [+ pl_c3w_works_why +]",
+  "title: An amnesty": "title: Amnestia",
+  "subtitle: Cost: 0 resources. The prisoners of 1930 are free and the case of Brest is closed. Both PSL are closer to us (+4), the Left of PPS is pleased (−3) and our credibility grows (+2), but our relations with Piłsudski worsen (−3).": "subtitle: Koszt: 0 jednostek środków. Więźniowie z 1930 roku są wolni, a sprawa brzeska zostaje zamknięta. Oba PSL są nam bliższe (+4), Lewica PPS jest zadowolona (−3), a nasza wiarygodność rośnie (+2), ale stosunki z Piłsudskim się pogarszają (−3).",
+  "unavailable-subtitle: [+ pl_c3w_amnesty_why +]": "unavailable-subtitle: [+ pl_c3w_amnesty_why +]",
+  "[+ pl_c3w_result +]": "[+ pl_c3w_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

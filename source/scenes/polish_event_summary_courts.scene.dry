@@ -1,0 +1,74 @@
+title: Summary Courts
+subtitle: The cabinet of the camp brings in quick trials with the death penalty.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.courtsDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III): the summary courts of IX 1931 while the camp governs; in opposition or behind the cabinet three answers,
+// in the cabinet two (PolishSecurity.courtsChoose; PL-CARDS-1.99).
+PolishSecurity.courtsView(Q);
+!}
+
+= Summary Courts
+
+[+ pl_c3c_intro +]
+
+- @condemn
+- @talks
+- @silent
+- @agree
+- @leave
+
+@condemn
+title: We condemn the summary courts
+subtitle: Cost: 0 resources. The other national minorities are closer to us (+4) and the Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+3).
+view-if: pl_c3c_member = 0
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'condemn');
+!}
+go-to: result
+
+@talks
+title: We demand talks with the Ukrainians
+subtitle: Cost: 0 resources. The other national minorities are clearly closer to us (+6) and the Left of PPS is pleased (−2), but our relations with Piłsudski (−2) and with the national democrats (−3) worsen, and the discontent of the Piłsudczycy rises (+2).
+view-if: pl_c3c_member = 0
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'talks');
+!}
+go-to: result
+
+@silent
+title: We keep silent
+subtitle: Cost: 0 resources. The Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+3) and the other national minorities turn away from us (−4).
+view-if: pl_c3c_member = 0
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'silent');
+!}
+go-to: result
+
+@agree
+title: We agree to the summary courts
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the discontent of the Left (+5) and of the Centre of PPS (+2) rises, and the other national minorities turn away from us (−6).
+view-if: pl_c3c_member = 1
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'agree');
+!}
+go-to: result
+
+@leave
+title: We protest and leave the cabinet
+subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left of PPS and the other national minorities approve, but our relations with Piłsudski worsen and the discontent of the Piłsudczycy rises.
+view-if: pl_c3c_member = 1
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Summary Courts
+
+[+ pl_c3c_result +]
+
+- @root: Continue.

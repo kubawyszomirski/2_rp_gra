@@ -1,0 +1,20 @@
+{
+ "source": "scenes/polish_event_constitution.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The New Constitution": "title: Nowa konstytucja",
+  "subtitle: The camp wants a constitution with a strong President.": "subtitle: Obóz chce konstytucji z silnym prezydentem.",
+  "= The New Constitution": "= Nowa konstytucja",
+  "[+ pl_c3k_intro +]": "[+ pl_c3k_intro +]",
+  "title: We leave the hall": "title: Wychodzimy z sali",
+  "subtitle: Cost: 0 resources. We leave together with the opposition, and the peasants, the NPR and the Christian democrats are a little closer to us (+2). The Left of PPS is pleased (−1).": "subtitle: Koszt: 0 jednostek środków. Wychodzimy razem z opozycją, a ludowcy, NPR i chadecja są nam trochę bliżsi (+2). Lewica PPS jest zadowolona (−1).",
+  "title: We stay and vote against": "title: Zostajemy i głosujemy przeciw",
+  "subtitle: Cost: 0 resources. The Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−4) and the discontent of the Piłsudczycy rises (+3). If the constitution falls, our credibility grows (+3).": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest zadowolona (−3), ale stosunki z Piłsudskim się pogarszają (−4), a niezadowolenie piłsudczyków wzrasta (+3). Jeśli konstytucja upadnie, nasza wiarygodność rośnie (+3).",
+  "title: We vote for": "title: Głosujemy za",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Centre (+5) and of the Left of PPS (+7) rises.": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+4), a piłsudczycy są zadowoleni (−4), ale niezadowolenie Centrum (+5) i Lewicy PPS (+7) wzrasta.",
+  "title: We vote against and leave the cabinet": "title: Głosujemy przeciw i wychodzimy z rządu",
+  "subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left (−3) and the Centre of PPS (−2) are pleased, but our relations with Piłsudski worsen (−4). If the constitution falls, our credibility grows (+3).": "subtitle: Koszt: 0 jednostek środków. Nasi ministrowie odchodzą, a PPS przechodzi do opozycji. Lewica (−3) i Centrum PPS (−2) są zadowolone, ale stosunki z Piłsudskim się pogarszają (−4). Jeśli konstytucja upadnie, nasza wiarygodność rośnie (+3).",
+  "[+ pl_c3k_result +]": "[+ pl_c3k_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

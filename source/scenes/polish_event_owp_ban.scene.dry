@@ -1,0 +1,50 @@
+title: The Ban of the Camp of Great Poland
+subtitle: The cabinet dissolves the mass organisation of the national democrats.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.owpDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III): the ban of the Camp of Great Poland of 28 III 1933 while the camp governs; three answers, kept for the plot
+// of the national democrats (PolishSecurity.owpChoose; PL-CARDS-1.99).
+!}
+
+= The Ban of the Camp of Great Poland
+
+The cabinet dissolves throughout the country the Camp of Great Poland, the organisation of the national democrats founded in 1926, which counted about one hundred and twenty thousand members in 1932. The national democrats speak of persecution, and the left argues whether the organisations of opponents should be banned.
+
+- @support
+- @equal
+- @condemn
+
+@support
+title: We back the ban
+subtitle: Cost: 0 resources. Our relations with Piłsudski (+2) and with the Jewish deputies (+3) improve, and the Piłsudczycy and the Left of PPS are pleased (−2), but our relations with the national democrats worsen (−5).
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'support');
+!}
+go-to: result
+
+@equal
+title: We back it, but demand the same law for all
+subtitle: Cost: 0 resources. The ban, but also the same rules for the squads of the camp and no ban on the left. The Jewish deputies are closer to us (+2) and the Centre of PPS is pleased (−2), but our relations with the national democrats (−3) and with Piłsudski (−1) worsen.
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'equal');
+!}
+go-to: result
+
+@condemn
+title: We condemn the banning of organisations
+subtitle: Cost: 0 resources. Today they ban the national democrats, tomorrow they may ban us. Our relations with the national democrats improve a little (+2), but those with Piłsudski worsen (−3) and the discontent of the Left of PPS rises (+3).
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'condemn');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Ban of the Camp of Great Poland
+
+[+ pl_c3o_result +]
+
+- @root: Continue.

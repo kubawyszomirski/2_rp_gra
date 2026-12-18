@@ -12,6 +12,8 @@ on-arrival: {!
 PolishProjects.cardView(Q, 'education_program');
 // Z — 0.66 (decision 2A): the ministry of this card, on its page and as a badge in the hand.
 Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_education');
+// Z — 1.99: the reform of the schools in chapter III.
+if (PolishSecurity.schoolReformShown(Q)) PolishSecurity.schoolReformView(Q);
 !}
 
 = Education policy
@@ -28,6 +30,7 @@ Primary school is compulsory, but the villages lack schools and many adult worke
 - @urban_worker_adult_access
 - @secular
 - @delay_schools
+- @school_reform
 - @nothing
 - @easy_discard
 - @cancel_advisor_action
@@ -70,6 +73,19 @@ unavailable-subtitle: [+ pl_education_program_delay_schools_why +]
 on-arrival: {!
 // Z — 1.11 (decisions 5A and 2A of 8 XI 2026): the saving of this ministry, +1 B with its political cost.
 PolishProjects.chooseOption(Q, 'education_program', 'delay_schools');
+!}
+go-to: result
+
+# Z — 1.99 (stage 3 of chapter III; the user's note of 18 XII 2026): the reform of the schools of 1932, an option of this card only while PPS
+# holds Education (PolishSecurity.schoolReformChoose).
+@school_reform
+title: Reform the schools: seven classes in every village
+subtitle: [+ pl_c3r_line +]
+view-if: {! return PolishSecurity.schoolReformShown(Q) !}
+choose-if: {! return PolishSecurity.schoolReformStatus(Q).available !}
+unavailable-subtitle: [+ pl_c3r_why +]
+on-arrival: {!
+PolishSecurity.schoolReformChoose(Q);
 !}
 go-to: result
 

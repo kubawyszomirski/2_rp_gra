@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_bereza.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Minister Shot and a Camp without a Verdict": "title: Zamach na ministra i obóz bez wyroku",
+  "subtitle: After the murder of the minister of the interior the authorities may lock people up without a court.": "subtitle: Po zabójstwie ministra spraw wewnętrznych władze mogą zamykać ludzi bez sądu.",
+  "= A Minister Shot and a Camp without a Verdict": "= Zamach na ministra i obóz bez wyroku",
+  "[+ pl_c3b_intro +]": "[+ pl_c3b_intro +]",
+  "title: Continue": "title: Dalej",
+  "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
+  "title: We agree to a camp for the assassins only": "title: Zgadzamy się na obóz tylko dla zamachowców",
+  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+3) and the Piłsudczycy are pleased (−3), but the discontent of the Left (+5) and of the Centre of PPS (+3) rises, and the other national minorities turn away from us (−3).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale niezadowolenie Lewicy (+5) i Centrum PPS (+3) wzrasta, a pozostałe mniejszości narodowe się od nas odwracają (−3).",
+  "title: We protest and leave the cabinet": "title: Protestujemy i wychodzimy z rządu",
+  "subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left and the Centre of PPS approve, but our relations with Piłsudski worsen and the discontent of the Piłsudczycy rises.": "subtitle: Koszt: 0 jednostek środków. Nasi ministrowie odchodzą, a PPS przechodzi do opozycji. Lewica i Centrum PPS to popierają, ale stosunki z Piłsudskim się pogarszają, a niezadowolenie piłsudczyków wzrasta.",
+  "[+ pl_c3b_result +]": "[+ pl_c3b_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

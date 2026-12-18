@@ -1,0 +1,50 @@
+title: The Insurance in One Office
+subtitle: The sick funds and the other insurances are joined in one system.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.insuranceDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III; the user's note of 18 XII 2026): the law of 28 III 1933, from which the Social Insurance Institution
+// grows; three answers in the user's words (PolishSecurity.insuranceChoose; PL-CARDS-1.99).
+!}
+
+= The Insurance in One Office
+
+The cabinet of the camp joins the sick funds and the other insurances in one system, from which the Social Insurance Institution will grow. The workers will get pensions, but the sick pay falls from 60 to 50 percent of the wage, and the farm workers are left out of the insurance.
+
+- @good
+- @too_little
+- @against
+
+@good
+title: It is good
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+2) and the Centre of PPS is pleased (−2), but the discontent of the Left of PPS rises (+3) and the workers trust the unions less (−2).
+on-arrival: {!
+PolishSecurity.insuranceChoose(Q, 'good');
+!}
+go-to: result
+
+@too_little
+title: It is too little
+subtitle: Cost: 0 resources. The workers trust the unions more (+2) and the Left of PPS is pleased (−2), but our relations with Piłsudski worsen a little (−1).
+on-arrival: {!
+PolishSecurity.insuranceChoose(Q, 'too_little');
+!}
+go-to: result
+
+@against
+title: Against the central insurance
+subtitle: Cost: 0 resources. The workers trust the unions more (+3) and the Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).
+on-arrival: {!
+PolishSecurity.insuranceChoose(Q, 'against');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Insurance in One Office
+
+[+ pl_c3i_result +]
+
+- @root: Continue.

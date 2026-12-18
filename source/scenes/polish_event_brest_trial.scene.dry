@@ -1,0 +1,41 @@
+title: The Verdict of the Brest Trial
+subtitle: Our leaders arrested in 1930 must go to prison or leave the country.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.brestTrialDue(Q) !}
+on-arrival: {!
+// Z — 1.99 (stage 3 of chapter III): X 1933, only when the arrests of 1930 hit PPS and our resistance did not free the prisoners; prison or
+// emigration (PolishSecurity.brestTrialChoose; PL-CARDS-1.99).
+!}
+
+= The Verdict of the Brest Trial
+
+In October 1933 the verdicts of the Brest trial become final. The leaders of PPS arrested in 1930 must now report to prison, unless they leave the country first.
+
+- @prison
+- @emigration
+
+@prison
+title: We go to prison
+subtitle: Cost: 0 resources. The workers trust the unions more (+5), our credibility grows (+2) and the Left of PPS is pleased (−3), but for a year the reach of our press is smaller (−5).
+on-arrival: {!
+PolishSecurity.brestTrialChoose(Q, 'prison');
+!}
+go-to: result
+
+@emigration
+title: Our leaders leave the country
+subtitle: Cost: 0 resources. Our people are safe and the Centre of PPS is pleased (−2), but the camp speaks of flight: our credibility falls (−2) and the discontent of the Left of PPS rises (+2).
+on-arrival: {!
+PolishSecurity.brestTrialChoose(Q, 'emigration');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Verdict of the Brest Trial
+
+[+ pl_c3t_result +]
+
+- @root: Continue.
