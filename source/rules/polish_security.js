@@ -339,7 +339,7 @@
   function premierCardAvailable(Q) {
     const S = Q.S;
     if (!ready(Q) || S.chapter.status === 'ended' || !S.cabinet || S.cabinet.status !== 'active' || government.formationPending(Q)) return false;
-    if (rules.chapterNumber(S) > 1 && !shadowPath(S)) return false;
+    if (rules.chapterNumber(S) > 1 && !shadowLive(S)) return false;
     if (S.coup.attempt_id !== null && ['attempt_declared', 'pps_stance', 'organization_commitment', 'execution_and_transport'].indexOf(S.coup.phase) >= 0) return false;
     const head = Q.polish_presidency && Q.polish_presidency.current;
     if (head && head.holder_id === 'jozef_pilsudski') return false;
@@ -605,7 +605,7 @@
     if (a.variant === 'pils_premier') return !!S.cabinet && S.cabinet.pm === 'pilsudski' && S.cabinet.status === 'active';
     // Z — 1.58 (the user's answer A to part 4 of 4 XII 2026): on the path C an agreement holds the ultimatum off only until its first review
     // in chapter II, six months after the chapter or the agreement starts; its renewals no longer call the preparations off.
-    if (shadowPath(S)) {
+    if (shadowLive(S)) {
       const from = typeof S.chapter_two.started_at === 'number' ? S.chapter_two.started_at : (S.chapter_two.entered_at || 0);
       if (t >= Math.max(a.execution_started_at, from) + REVIEW_MONTHS) return false;
     }
@@ -806,7 +806,7 @@
       if (trigger) {
         const second = rules.chapterNumber(S) === 2;
         C.phase = 'political_crisis';
-        C.countdown = {started_at: t, due_at: Math.min(second ? SHADOW_COUP_LAST : COUP_WINDOW_TO, now + COUNTDOWN_MONTHS), trigger: trigger};
+        C.countdown = {started_at: t, due_at: Math.min(second ? (shadowThreat(S) ? SHADOW_LATE_COUP_LAST : SHADOW_COUP_LAST) : COUP_WINDOW_TO, now + COUNTDOWN_MONTHS), trigger: trigger};
         C.log.push({t: t, kind: 'political_crisis', pressure: round(C.pressure, 4), trigger: trigger, due_at: C.countdown.due_at});
         // Z — 1.56 (decision 3A): on the path C the ultimatum of Piłsudski takes the place of the warning.
         if (second) S.politics.due.polish_event_shadow_ultimatum = 'ultimatum:t' + t;
@@ -2102,6 +2102,8 @@
     const S = Q.S, r = latestChapterTwoElection(Q);
     return sanacjaRule(Q) && S.chapter.status === 'active' && !!r && !stageEvents(S).contest && typeof r.party_votes.bbwr === 'number' &&
       S.chapter_two.variant !== 'shadow_election' &&
+      // Z — 2.01 (2A): only an election held while the camp governs; not the election of 1928 when the camp takes power two years later.
+      rules.timeOf(Number(r.year), Number(r.month)) >= pathStart(S) &&
       r.party_votes.bbwr < CONTEST_SHARE && !Q.sejm_election_in_progress;
   }
   function moveSeatsToBBWR(Q, n) {
@@ -2597,6 +2599,12 @@
   // opposition clubs vote for it, the camp, the former Revolutionary Faction, the others and NPR (unless it is in the Centrolew) against.
   // When it passes, Piłsudski appoints the next cabinet — milder while the camp is weaker, harder when it is strong — and the conflict grows.
   const NO_CONFIDENCE_KEY = 'sanacja_no_confidence', NO_CONFIDENCE_GAP = 4, NO_CONFIDENCE_MAX = 2, NO_CONFIDENCE_FROM = rules.timeOf(1929, 11);
+  // Z — 2.01 (decision 3A of 14 XII 2026; the user's notes: „premierem może zostać sam Piłsudski, kiedy sytuacja jest mniej stabilna może użyć
+  // swojego autorytetu”): when the Sejm overthrows a cabinet of the camp while the camp is strong, Piłsudski himself takes over the cabinet, as
+  // he was premier from X 1926 to VI 1928 and from VIII to XII 1930 (PL-CARDS-2.01). His cabinet is harder: the next vote of no confidence
+  // waits twice as long, and the arrests under it are heavy. P.
+  const NO_CONFIDENCE_GAP_PILS = 8;
+  const PILSUDSKI_PREMIER = Object.freeze({pm: 'pilsudski', pm_name: 'Józef Piłsudski'});
   const NO_CONFIDENCE_EFFECTS = Object.freeze({
     passed: {relation: -5, factions: {pilsudczycy: 5, lewica: -2}, authority: 1},
     failed: {relation: -3, factions: {pilsudczycy: 3, lewica: -1}},
@@ -2625,15 +2633,20 @@
     let next = null, milder = false;
     if (passed) {
       addHeat(S, 1);
-      milder = sanacjaStrength(Q) < COLONELS_STRENGTH && before !== 'Kazimierz Bartel';
-      next = milder ? {pm: 'bartel', pm_name: 'Kazimierz Bartel'} : before !== 'Walery Sławek' ? {pm: 'slawek', pm_name: 'Walery Sławek'} :
-        {pm: 'pilsudski', pm_name: 'Józef Piłsudski'};
+      const strong = sanacjaStrength(Q) >= COLONELS_STRENGTH;
+      milder = !strong && before !== 'Kazimierz Bartel';
+      next = milder ? {pm: 'bartel', pm_name: 'Kazimierz Bartel'} : strong && S.cabinet.pm !== 'pilsudski' ? PILSUDSKI_PREMIER :
+        before !== 'Walery Sławek' ? {pm: 'slawek', pm_name: 'Walery Sławek'} : PILSUDSKI_PREMIER;
       S.cabinet.pm = next.pm;
       S.cabinet.pm_name = next.pm_name;
     }
-    S.cooldowns[NO_CONFIDENCE_KEY] = Q.time + NO_CONFIDENCE_GAP;
+    const himself = !!next && next.pm === 'pilsudski';
+    S.cooldowns[NO_CONFIDENCE_KEY] = Q.time + (himself ? NO_CONFIDENCE_GAP_PILS : NO_CONFIDENCE_GAP);
     votes.push({t: Q.time, yes: tally.yes, no: tally.no, passed: passed, before: before, after: next ? next.pm_name : null, milder: milder});
-    Q.pl_c2_nc_result = passed ?
+    Q.pl_c2_nc_result = passed && himself ?
+      L('The Sejm passes the vote of no confidence (' + tally.yes + ' to ' + tally.no + '). The premier resigns, and Piłsudski takes over the cabinet himself; his cabinet will be still harder towards the Sejm.',
+        'Sejm uchwala wotum nieufności (' + tally.yes + ' do ' + tally.no + '). Premier ustępuje, a rząd obejmuje sam Piłsudski; jego rząd będzie jeszcze twardszy wobec Sejmu.') :
+      passed ?
       L('The Sejm passes the vote of no confidence (' + tally.yes + ' to ' + tally.no + '). The premier resigns, and Piłsudski appoints a new cabinet headed by ' + next.pm_name +
         (milder ? ', milder towards the Sejm.' : ', still harder towards the Sejm.'),
         'Sejm uchwala wotum nieufności (' + tally.yes + ' do ' + tally.no + '). Premier ustępuje, a Piłsudski powołuje nowy rząd; na jego czele staje ' + next.pm_name +
@@ -2763,6 +2776,17 @@
     S.parliament.next_election = record;
     S.chapter_two.dissolution = {t: now, dissolved_at: day, vote_date: record.vote_date, early: now < DISSOLUTION_DEFAULT};
     S.history.reasons.push({t: now, kind: 'sanacja_dissolution', vote_date: record.vote_date});
+    // Z — 2.01 (decision 3A): Piłsudski takes over the cabinet himself to lead the camp into the election, as on 25 VIII 1930.
+    if (S.cabinet && S.cabinet.status === 'active' && S.cabinet.sanacja && S.cabinet.pm !== 'pilsudski') {
+      S.chapter_two.dissolution.premier_before = S.cabinet.pm_name;
+      S.cabinet.pm = PILSUDSKI_PREMIER.pm;
+      S.cabinet.pm_name = PILSUDSKI_PREMIER.pm_name;
+      S.chapter_two.dissolution.pils_premier = true;
+      S.history.reasons.push({t: now, kind: 'pils_premier_dissolution', before: S.chapter_two.dissolution.premier_before});
+      notice(S, now, 'Before the dissolution of the Sejm Piłsudski takes over the cabinet himself, to lead his camp into the election.',
+        'Przed rozwiązaniem Sejmu rząd obejmuje sam Piłsudski, żeby poprowadzić swój obóz do wyborów.');
+      government.writeGovernmentMirrors(Q);
+    }
     notice(S, now, 'The President has dissolved the Sejm and the Senate; the election is held on ' + record.vote_date + '.',
       'Prezydent rozwiązał Sejm i Senat; wybory odbędą się ' + rules.dateText(record.vote_date) + '.');
     bbwrWave(Q);
@@ -2804,7 +2828,7 @@
   // Z — 1.88 (the user's note and decision 1B of 13 XII 2026): they come also when PPS sits in the cabinet of the camp or backs it from outside;
   // then the police take the leaders of the rest of the opposition, PPS loses nothing, and the event polish_event_brest_cabinet asks it to stay
   // silent or to protest and leave the cabinet (Z — 1.53–1.87: no arrests at all while PPS was not in opposition).
-  const ARRESTS_STRENGTH = 55, ARRESTS_LIGHT = 0.5;
+  const ARRESTS_STRENGTH = 55, ARRESTS_LIGHT = 0.5, ARRESTS_PILS_LIGHT = 0.75;
   function arrestsRoll(Q, now) {
     const S = Q.S, ev = stageEvents(S), next = S.parliament.next_election, mode = ppsMode(S), ours = mode === 'opposition';
     if (!dissolved(S) || ev.arrests || !next || now >= next.time) return null;
@@ -2813,8 +2837,11 @@
     if (ours && S.chapter_two.centrolew && !ev.congress && now <= next.time - 2) return null;
     const strength = sanacjaStrength(Q);
     const radical = ev.congress && ev.congress.choice === 'dictatorship', street = ev.sabres && ev.sabres.choice === 'street';
-    const heavy = !!(strength >= ARRESTS_STRENGTH || radical || street), share = heavy ? 1 : ARRESTS_LIGHT;
-    ev.arrests = {t: now, happened: true, chance: 1, heavy: heavy, pps_mode: mode};
+    // Z — 2.01 (3A): under a cabinet of Piłsudski himself the arrests of a weaker camp are heavier — three quarters of the full losses
+    // instead of a half; the camp still takes only several leaders (6A of 1.87).
+    const himself = !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.pm === 'pilsudski';
+    const heavy = !!(strength >= ARRESTS_STRENGTH || radical || street), share = heavy ? 1 : himself ? ARRESTS_PILS_LIGHT : ARRESTS_LIGHT;
+    ev.arrests = {t: now, happened: true, chance: 1, heavy: heavy, pps_mode: mode, share: share, premier: S.cabinet ? S.cabinet.pm_name : null};
     if (ours) {
       party.addPressRestriction(Q, {id: 'brest:t' + now, event_id: 'chapter_two:arrests', reach_penalty: Math.round(10 * share), expires_at: now + 3});
       S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25) * share), 2);
@@ -3221,14 +3248,15 @@
   }
 
   // At the entry: who governs, and the gratitude of the legal side for a decisive defence (3B: no page of the debt).
-  function afterLegalVictory(Q, record) {
+  function afterLegalVictory(Q, record, keepCabinet) {
     const S = Q.S, C = S.coup, use = coupUse(S), cabinet = S.cabinet;
     const member = !!cabinet && cabinet.status === 'active' && cabinet.pps_mode === 'member' && use.side !== 'pils';
     record.legal = {member: member, attacked_pm: Q.chancellor || (cabinet ? cabinet.pm_name : null), attacked_cabinet_id: cabinet ? cabinet.id : null,
       decisive: use.side === 'legal' && C.pps_contribution === 'decisive', pps_side: use.side, crisis: false,
       president: Q.polish_presidency && Q.polish_presidency.current ? Q.polish_presidency.current.holder_name : null};
     if (record.legal.decisive) relateClubs(Q, legalClubs(S), LEGAL_DEBT, 'chapter_two:legal:debt');
-    if (!member) crisisCabinet(Q, 'opposition');
+    if (keepCabinet) record.legal.election = true;
+    else if (!member) crisisCabinet(Q, 'opposition');
   }
 
   const LEGAL_CHOICES = Object.freeze({
@@ -4130,6 +4158,112 @@
     return stageEvents(S).pacification;
   }
 
+  // ---- Z — 2.01 (decision 1A of 14 XII 2026; the user's notes on chapter II: „rok 1930 kończy się prześladowaniami opozycji, w zależności kto
+  // ją jest i kto jest w rządzie”): on the path L, in the autumn of 1930, a cabinet of the right with PPS in opposition answers the tension of
+  // the past years — a bill of the right forced through, fights in the streets, a minister before the Tribunal — with arrests. The police take
+  // several leaders and dozens of party workers of PPS, of the communists and of the Ukrainian parties; the losses of PPS are half of those of
+  // the arrests of the camp (ARRESTS_LIGHT). PPS answers as on the path S: a protest, a general strike or armed resistance. An alternative
+  // course; all values are game values (P; PL-CARDS-2.01).
+  const LEGAL_ARRESTS_FROM = rules.timeOf(1930, 9), LEGAL_ARRESTS_LAST = rules.timeOf(1930, 12), LEGAL_ARRESTS_TENSION = 1;
+  const LEGAL_ARRESTS_EFFECTS = Object.freeze({
+    protest: Object.freeze({factions: {lewica: 2}, credibility: 2}),
+    strike_won: Object.freeze({relations: {zln: -6, pschd: -4, psl_piast: -3}, factions: {centrum: 2, lewica: -4}}),
+    strike_lost: Object.freeze({relations: {zln: -4, pschd: -2}, factions: {centrum: 4}}),
+    armed_won: Object.freeze({relations: {zln: -12, pschd: -8, psl_piast: -6}, factions: {centrum: 4, lewica: -6}}),
+    armed_lost: Object.freeze({relations: {zln: -10, pschd: -6, psl_piast: -4}, factions: {centrum: 8, lewica: -2}}),
+  });
+  // A cabinet of the right: the National Democrats sit in it and PPS does not (in chapter II, the cabinet of Chjeno-Piast).
+  const rightCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.partner_ids.indexOf('zln') >= 0 &&
+    S.cabinet.partner_ids.indexOf('pps') < 0;
+  function legalArrestsRoll(Q, now) {
+    const S = Q.S, ev = stageEvents(S), next = S.parliament.next_election;
+    if (!legalRule(Q) || S.chapter.status !== 'active' || ev.legal_arrests || !latestChapterTwoElection(Q) || Q.sejm_election_in_progress) return null;
+    if (now < LEGAL_ARRESTS_FROM || now > LEGAL_ARRESTS_LAST || (dissolved(S) && (!next || now >= next.time))) return null;
+    if (ppsMode(S) !== 'opposition' || !rightCabinet(S) || government.formationPending(Q) || tension(S) < LEGAL_ARRESTS_TENSION) return null;
+    const share = ARRESTS_LIGHT;
+    ev.legal_arrests = {t: now, happened: true, premier: S.cabinet.pm_name, tension: tension(S)};
+    party.addPressRestriction(Q, {id: 'legal_arrests:t' + now, event_id: 'chapter_two:legal_arrests', reach_penalty: Math.round(10 * share), expires_at: now + 3});
+    S.party_orgs.cash = round(Math.max(0, S.party_orgs.cash - Math.min(2, S.party_orgs.cash * 0.25) * share), 2);
+    S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * (1 - 0.05 * share), 4);
+    if (S.militia) S.militia.strength = Math.round(S.militia.strength * (1 - 0.15 * share));
+    S.politics.democracy = clip(S.politics.democracy - 2, 0, 100);
+    S.politics.due.polish_event_legal_arrests = 'arrests';
+    S.history.reasons.push({t: now, kind: 'legal_arrests', premier: S.cabinet.pm_name});
+    return ev.legal_arrests;
+  }
+  function legalArrestsDue(Q) {
+    const S = Q.S;
+    return legalRule(Q) && S.chapter.status === 'active' && !!S.politics.due && S.politics.due.polish_event_legal_arrests === 'arrests' &&
+      !!stageEvents(S).legal_arrests && !stageEvents(S).legal_arrests.choice;
+  }
+  // The general strike against a cabinet of the Sejm: the readiness and the reach of the unions decide (P).
+  function legalStrikeChance(Q) {
+    const S = Q.S;
+    return round(clip(unionMean(S, 'readiness') / 200 + unionMean(S, 'reach') / 200, 0.1, 0.6), 4);
+  }
+  function legalArrestsStatus(Q, choice) {
+    if (!legalArrestsDue(Q) || ['protest', 'strike', 'armed'].indexOf(choice) < 0) return no('');
+    return OK;
+  }
+  function legalArrestsView(Q) {
+    const S = Q.S, arrests = stageEvents(S).legal_arrests;
+    const head = arrests && arrests.premier ? arrests.premier : L('the premier', 'premier');
+    Q.pl_c2_la_intro = L('The cabinet of ' + head + ' wants to show a firm hand after the unrest of recent years: in one night the police arrest several leaders and dozens of party workers of PPS, of the communists and of the Ukrainian parties, and accuse them of stirring up riots. Some issues of "Robotnik" are seized, and the party funds run low.',
+      'Rząd, na którego czele stoi ' + head + ', chce pokazać twardą rękę po niepokojach ostatnich lat: w jednej nocy policja aresztuje kilku przywódców i kilkudziesięciu działaczy PPS, komunistów i partii ukraińskich i oskarża ich o podburzanie do zamieszek. Część nakładu „Robotnika” zostaje skonfiskowana, a partii brakuje pieniędzy.');
+    Q.pl_c2_la_armed_chance = armedChanceWords(Q);
+  }
+  function legalArrestsChoose(Q, choice) {
+    const status = legalArrestsStatus(Q, choice);
+    if (!status.available) throw new Error('legalArrestsChoose: ' + choice + ': ' + status.reason);
+    const S = Q.S, arrests = stageEvents(S).legal_arrests, cause = 'chapter_two:legal_arrests:' + choice;
+    let text, won = null;
+    if (choice === 'protest') {
+      react(Q, LEGAL_ARRESTS_EFFECTS.protest, cause);
+      text = L('PPS protests in the Sejm, at rallies and in the press, but keeps to the legal path; our lawyers defend the arrested in the courts.',
+        'PPS protestuje w Sejmie, na wiecach i w prasie, ale trzyma się drogi legalnej; nasi adwokaci bronią aresztowanych przed sądami.');
+    } else if (choice === 'strike') {
+      won = rules.roll(S, 'chapter_two:legal_arrests_strike') < legalStrikeChance(Q);
+      react(Q, won ? LEGAL_ARRESTS_EFFECTS.strike_won : LEGAL_ARRESTS_EFFECTS.strike_lost, cause + (won ? ':won' : ':lost'));
+      if (won) {
+        arrests.freed = Q.time;
+        party.liftPressRestriction(Q, 'legal_arrests:t' + arrests.t);
+        text = L('The factories and the railways stop. After a few days the cabinet gives way: the prisoners are released.',
+          'Stają fabryki i koleje. Po kilku dniach rząd ustępuje: aresztowani wychodzą na wolność.');
+      } else {
+        for (const id of Object.keys(S.unions || {})) {
+          S.unions[id].reach = clip(S.unions[id].reach - 4, 0, 100);
+          S.unions[id].trust = clip(S.unions[id].trust - 5, 0, 100);
+        }
+        text = L('Only some factories stop, and the strike fades after a day; the unions lose members and the trust of the workers.',
+          'Staje tylko część fabryk, a strajk gaśnie po jednym dniu; związki tracą członków i zaufanie robotników.');
+      }
+    } else {
+      won = rules.roll(S, 'chapter_two:legal_arrests_armed') < armedChance(Q);
+      react(Q, won ? LEGAL_ARRESTS_EFFECTS.armed_won : LEGAL_ARRESTS_EFFECTS.armed_lost, cause + (won ? ':won' : ':lost'));
+      if (won) {
+        arrests.freed = Q.time;
+        party.liftPressRestriction(Q, 'legal_arrests:t' + arrests.t);
+        S.politics.violence = clip(S.politics.violence + 10, 0, 100);
+        text = L('The Milicja stands up in several cities, and the police and the army hesitate to fire. The cabinet gives way: the prisoners are released, but blood has been shed.',
+          'Milicja wychodzi do walki w kilku miastach, a policja i wojsko wahają się strzelać. Rząd ustępuje: aresztowani wychodzą na wolność, ale polała się krew.');
+      } else {
+        if (S.militia) S.militia.strength = Math.round(S.militia.strength * 0.3);
+        party.addPressRestriction(Q, {id: 'suspension:t' + Q.time, event_id: cause, reach_penalty: 20, expires_at: Q.time + 4});
+        S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * 0.9, 4);
+        S.politics.violence = clip(S.politics.violence + 8, 0, 100);
+        text = L('The police and the army crush the resistance in a few days. The Milicja is broken, more leaders go to prison and "Robotnik" is suspended, but PPS remains a legal party.',
+          'Policja i wojsko w kilka dni łamią opór. Milicja jest rozbita, kolejni przywódcy trafiają do więzienia, a „Robotnik” zostaje zawieszony, ale PPS pozostaje legalną partią.');
+      }
+    }
+    arrests.choice = choice;
+    arrests.won = won;
+    arrests.answered_at = Q.time;
+    S.history.actions.push({t: Q.time, action_id: 'event.legal_arrests.' + choice, cost_t: 0});
+    Q.pl_c2_la_result = text;
+    party.writeMirrors(Q);
+    return arrests;
+  }
+
   // ---- The end of chapter II on the path L (9A): the Sejm of 1928 has its term until 1933, so chapter II ends on 1 I 1931 without an election —
   // unless a long crisis of the cabinets brings an early election in the autumn of 1930: two cabinets overthrown since the election of 1928
   // (one is enough after two steps of tension: a bill of the right forced through, a fight in the streets, a minister before the Tribunal),
@@ -4191,6 +4325,7 @@
         'Piłsudski w wywiadzie atakuje Sejm i partie; jego słowa powtarza cała prasa.');
     }
     if (legalDissolutionDue(Q, now)) legalDissolve(Q, now);
+    legalArrestsRoll(Q, now);
     const P = S.politics;
     P.parliament_authority = rules.authorityFromLog(P.institutional_log, P.authority_at);
   }
@@ -4205,6 +4340,21 @@
   // A path S or L that came from the path C.
   const shadowVariant = S => !!S.chapter_two && /^shadow_/.test(S.chapter_two.variant || '');
   const playingC = Q => shadowRule(Q) && Q.S.chapter.status === 'active' && !government.formationPending(Q);
+  // Z — 2.01 (decision 2A of 14 XII 2026; the user's notes on chapter II: after an election that decides nothing „dosyć chaotyczne rządy przez
+  // rok–dwa… potem może przejść do drugiej próby przejęcia władzy przez Piłsudskiego”, and the rare course without it, with non-party cabinets,
+  // early elections and the extremes gaining): when the election of 1928 decides nothing — the ZNR has not the largest club and the right has
+  // no majority without PPS — the game goes on with the content of the path L, but Piłsudski stays in the shadow (`shadow.threat`). The
+  // pressure starts again from half, every fall of a cabinet raises it, and the ultimatum and a second coup in the Sejm may come until the
+  // autumn of 1930. Every fall also wins the National Democrats, the communists and the minorities voters, and a crisis of two months ends
+  // with a non-party cabinet appointed by the President. An alternative course; the values are P (PL-CARDS-2.01).
+  const shadowThreat = S => rules.chapterNumber(S) === 2 && !!S.chapter_two && S.chapter_two.path === 'L' && S.chapter_two.pilsudski === 'shadow' &&
+    !!S.chapter_two.shadow && S.chapter_two.shadow.threat === true;
+  const shadowLive = S => shadowPath(S) || shadowThreat(S);
+  const shadowLiveRule = Q => !!(Q && Q.S && shadowLive(Q.S));
+  const SHADOW_LATE_TRIGGER_LAST = rules.timeOf(1930, 9), SHADOW_LATE_COUP_LAST = rules.timeOf(1930, 12);
+  const SHADOW_NONPARTY_MONTHS = 2, SHADOW_EXTREMES = 0.03;
+  const SHADOW_EXTREME_PARTIES = Object.freeze(['zln', 'kpp', 'minorities_bloc', 'jewish_rep', 'other_minorities_rep']);
+  const SHADOW_NONPARTY = Object.freeze({pm: 'skrzynski', name: 'Aleksander Skrzyński'});
   // 2A: the rules of 1.40 pass to the path C — the preparations start when a coalition of the right governs, when the army is ready for a coup
   // (the pressure of the political crisis, 55), or at the latest in October 1927, with the coup about three months later, in January 1928,
   // before the election of February 1928. An agreement with Piłsudski or a very strong democracy with the government's hold on the army calls
@@ -4215,6 +4365,13 @@
   // changed the cabinet no cabinet of the right is formed for six months (PolishGovernment.rightBarred).
   const SHADOW_FALL = 5, SHADOW_RIGHT_BAR = 6, SHADOW_DRIFT = 1;
   function shadowTrigger(S, now) {
+    // Z — 2.01 (2A): after an election that decided nothing the preparations start only from the right in power or from the pressure, until
+    // IX 1930, with no deadline: without them the chapter ends with Piłsudski still in the shadow.
+    if (shadowThreat(S)) {
+      if (S.chapter.status !== 'active' || now > SHADOW_LATE_TRIGGER_LAST) return null;
+      if (rightCoalition(S)) return 'right_coalition';
+      return S.coup.pressure >= SHADOW_PRESSURE ? 'pressure' : null;
+    }
     if (!shadowPath(S) || S.chapter.status !== 'active' || typeof S.chapter_two.started_at !== 'number' || now >= SHADOW_COUP_LAST) return null;
     if (rightCoalition(S)) return 'right_coalition';
     if (S.coup.pressure >= SHADOW_PRESSURE) return 'pressure';
@@ -4282,11 +4439,43 @@
       if (r.kind !== 'cabinet_fell' || r.reason === 'coup_settlement' || r.reason === 'pils_premier' || r.t < record.started_at || sh.falls.indexOf(r.cabinet_id) >= 0) continue;
       sh.falls.push(r.cabinet_id);
       politics.applyImpulse(Q, 'shadow_fall:' + r.cabinet_id, SHADOW_FALL, 'cabinet_fall');
+      if (sh.threat) shadowExtremes(Q, r.cabinet_id);
     }
+    if (sh.threat) shadowNonparty(Q, t + 1);
     // Z — 1.58 (answer A to part 4): without a cabinet of the right the pressure still grows slowly, one point a month (P).
     if (!rightCoalition(S) && !(S.cabinet && S.cabinet.pm === 'pilsudski')) politics.applyImpulse(Q, 'shadow_drift:t' + t, SHADOW_DRIFT, 'shadow_drift');
     // Z — 1.65 (decision 6A): the founding of the ZNR has its own page (bbwrNoticeView) instead of a line of the news.
     if (!bbwrFounded(Q) && next && t + 1 >= next.time - 2) foundBBWR(Q, {name: 'ZNR', scale: SHADOW_CAMP});
+  }
+
+  // Z — 2.01 (2A): a fall of a cabinet while Piłsudski stays in the shadow wins the National Democrats, the communists and the parties of the
+  // minorities voters: each gains 3% of its share in every cell, from the other parties (PolishElectorate.shiftResponsible with a gain; P).
+  function shadowExtremes(Q, cabinetId) {
+    const S = Q.S, electorate = globalThis.PolishElectorate;
+    if (!electorate || !electorate.hasCells || !electorate.hasCells(S)) return null;
+    const weights = {};
+    for (const id of SHADOW_EXTREME_PARTIES) if (S.society.parties.indexOf(id) >= 0) weights[id] = 1;
+    const out = electorate.shiftResponsible(S, weights, -SHADOW_EXTREMES);
+    S.chapter_two.shadow.extremes = (S.chapter_two.shadow.extremes || []).concat([{t: Q.time, cabinet_id: cabinetId, gains: out}]);
+    electorate.writeClassMirrors(Q);
+    return out;
+  }
+  // Z — 2.01 (2A): a crisis of the cabinets that has lasted two months, with no formation waiting for PPS, ends with a non-party cabinet
+  // appointed by the President, which PPS does not back.
+  function shadowNonparty(Q, now) {
+    const S = Q.S, crisis = S.cabinet_crisis, sh = S.chapter_two.shadow;
+    if (!crisis || ['open', 'impasse'].indexOf(crisis.status) < 0 || now - crisis.opened_at < SHADOW_NONPARTY_MONTHS) return null;
+    if (government.formationPending(Q) || dissolved(S) || Q.sejm_election_in_progress) return null;
+    government.historicalCabinet(Q, {id: 'nonparty', pm: SHADOW_NONPARTY.pm, pm_name: SHADOW_NONPARTY.name, pps_mode: 'opposition', supporters: [],
+      basis: 'president', end_reason: 'nonparty'});
+    S.cabinet.nonparty = true;
+    S.history.reasons.push({t: now, kind: 'cabinet_crisis_resolved', crisis_id: crisis.id, cabinet_id: S.cabinet.id, by: 'president_nonparty'});
+    S.cabinet_crisis = null;
+    sh.nonparty = (sh.nonparty || []).concat([{t: now, cabinet_id: S.cabinet.id}]);
+    notice(S, now, 'After two months of crisis the President appoints a non-party cabinet headed by ' + SHADOW_NONPARTY.name + '; it governs without a majority in the Sejm.',
+      'Po dwóch miesiącach kryzysu prezydent powołuje bezpartyjny rząd, na którego czele staje ' + SHADOW_NONPARTY.name + '; rządzi bez większości w Sejmie.');
+    government.writeGovernmentMirrors(Q);
+    return S.cabinet;
   }
 
   // The user's answer to 5: after the election of 1928 without a coup the path C ends. When the ZNR has the largest club, the President
@@ -4298,11 +4487,19 @@
     const camp = clubSeats(S, ['bbwr']);
     const largest = camp > 0 && (S.parliament.clubs || []).every(c => c.id === 'bbwr' || c.seats < camp);
     if (largest) return shadowPeaceful(Q, 'election');
+    // Z — 2.01 (2A): an election that decided nothing — the right has no majority without PPS either.
+    const threat = clubSeats(S, RIGHT_BLOC) < SEJM_MAJORITY;
     const C = S.coup;
     C.phase = 'dormant';
     C.countdown = null;
     shadowSwitch(Q, 'L', 'election');
     record.pilsudski = 'shadow';
+    if (threat) {
+      record.shadow.threat = true;
+      record.shadow.threat_from = Q.time;
+      C.pressure = round(C.pressure / 2, 4);
+      C.log.push({t: Q.time, kind: 'shadow_threat', pressure: C.pressure});
+    }
     const cabinet = S.cabinet;
     record.legal = {member: !!cabinet && cabinet.status !== 'ended' && cabinet.pps_mode === 'member', attacked_pm: null, attacked_cabinet_id: null,
       decisive: false, pps_side: null, crisis: false, election: true,
@@ -4311,8 +4508,8 @@
     record.government_choice = 'election';
     record.switch.done = true;
     record.switch.done_at = Q.time;
-    standDownArmy(Q, 'chapter_two:shadow_election');
-    S.history.reasons.push({t: Q.time, kind: 'chapter_two', path: 'L', variant: record.variant, seeds: copy(record.seeds || {})});
+    if (!threat) standDownArmy(Q, 'chapter_two:shadow_election');
+    S.history.reasons.push({t: Q.time, kind: 'chapter_two', path: 'L', variant: record.variant, seeds: copy(record.seeds || {}), threat: threat});
     return record;
   }
 
@@ -4378,7 +4575,10 @@
       if (S.cabinet) S.cabinet.sanacja = true;
     } else {
       record.pilsudski = 'house_arrest';
-      afterLegalVictory(Q, record);
+      // Z — 2.01 (2A): a second coup defeated after the election of 1928 leaves the cabinet of the Sejm in office, without a crisis cabinet.
+      const after = !!latestChapterTwoElection(Q);
+      afterLegalVictory(Q, record, after);
+      if (after) record.government_choice = 'election';
     }
     standDownArmy(Q, 'chapter_two:' + path);
     record.first_seeds = record.seeds;
@@ -4394,6 +4594,9 @@
     if (end.via === 'ultimatum') return L('In ' + year + ' Piłsudski took power without fighting, after his ultimatum.', 'W ' + year + ' roku Piłsudski przejął władzę bez walki, po swoim ultimatum.');
     if (end.via === 'coup') return end.path === 'S' ? L('In ' + year + ' Piłsudski tried a second coup and won.', 'W ' + year + ' roku Piłsudski spróbował drugiego zamachu i zwyciężył.') :
       L('In ' + year + ' Piłsudski tried a second coup and was defeated.', 'W ' + year + ' roku Piłsudski spróbował drugiego zamachu i przegrał.');
+    // Z — 2.01 (2A): Piłsudski stayed in the shadow after an election that decided nothing and did not try a second coup.
+    if (end.path === 'L' && S.chapter_two.shadow.threat) return L('After the election of ' + year + ' Piłsudski stayed in the shadow, but did not try a second coup. The cabinets changed often, and the National Democrats, the communists and the parties of the minorities grew stronger.',
+      'Po wyborach ' + year + ' roku Piłsudski pozostał w cieniu, ale nie spróbował drugiego zamachu. Rządy zmieniały się często, a endecja, komuniści i partie mniejszości rosły w siłę.');
     return end.path === 'S' ? L('After the election of ' + year + ' Piłsudski took over the cabinet as the leader of the largest club.', 'Po wyborach ' + year + ' roku Piłsudski objął rząd jako przywódca największego klubu.') :
       L('The election of ' + year + ' ended the years of Piłsudski in the shadow: his list did not win the largest club.', 'Wybory ' + year + ' roku zakończyły lata Piłsudskiego w cieniu: jego lista nie zdobyła największego klubu.');
   }
@@ -4424,7 +4627,7 @@
   const MEDIATION = Object.freeze({base: 0.30, parliamentarism: 0.20, credibility: 0.15, credible: 60});
   function ultimatumDue(Q) {
     const S = Q.S;
-    if (!ready(Q) || !shadowRule(Q) || S.chapter.status !== 'active' || !S.chapter_two.shadow) return false;
+    if (!ready(Q) || !shadowLiveRule(Q) || S.chapter.status !== 'active' || !S.chapter_two.shadow) return false;
     const key = S.politics.due && S.politics.due.polish_event_shadow_ultimatum;
     return !!key && S.coup.phase === 'political_crisis' && S.chapter_two.shadow.ultimatum_seen !== key;
   }
@@ -4767,7 +4970,7 @@
     C.effects_complete = true;
     C.log.push({t: t, kind: 'resolved', attempt_id: C.attempt_id, outcome: res.outcome, round: fought});
     // Z — 1.56 (4A): the second coup decides the path C — S after a victory of Piłsudski, L after his defeat.
-    if (shadowRule(Q)) shadowAfterCoup(Q);
+    if (shadowLiveRule(Q)) shadowAfterCoup(Q);
     party.writeMirrors(Q);
     return A;
   }
@@ -5126,7 +5329,7 @@
       S.cabinet && S.cabinet.pm === 'pilsudski' && S.cabinet.status === 'active') executeAgreement(Q, agreement, t);
     reviewAgreements(Q, t);
     // Z — 1.56: on the path C the falls of the cabinets push the pressure up before the gates of the coup.
-    if (shadowRule(Q)) shadowSettle(Q, t);
+    if (shadowLiveRule(Q)) shadowSettle(Q, t);
     // 4.2 step 8: the gates of the coup after the pressure of this month (16.8.1).
     checkCoupGates(Q, t);
     settleArmyMood(Q, t);
@@ -5326,7 +5529,7 @@
     const S = Q.S;
     // Z — 1.50: in chapter II the army stands with the power that came out of the coup (paths S and L). Z — 1.56 (9A): on the path C the
     // mood of the army still comes as in chapter I.
-    if (!ready(Q) || S.chapter.status === 'ended' || (rules.chapterNumber(S) !== 1 && !shadowRule(Q))) return false;
+    if (!ready(Q) || S.chapter.status === 'ended' || (rules.chapterNumber(S) !== 1 && !shadowLiveRule(Q))) return false;
     const key = S.politics && S.politics.due && S.politics.due.polish_event_army_mood;
     return !!key && S.coup.mood_seen !== key;
   }
@@ -7246,9 +7449,12 @@
     benefitCutDue: benefitCutDue, benefitCutStatus: benefitCutStatus, benefitCutView: benefitCutView, benefitCutChoose: benefitCutChoose,
     legalPacificationMode: legalPacificationMode, legalPacificationDue: legalPacificationDue, legalPacificationStatus: legalPacificationStatus,
     legalPacificationView: legalPacificationView, legalPacificationChoose: legalPacificationChoose,
+    legalArrestsRoll: legalArrestsRoll, legalArrestsDue: legalArrestsDue, legalArrestsStatus: legalArrestsStatus, legalArrestsView: legalArrestsView,
+    legalArrestsChoose: legalArrestsChoose, legalStrikeChance: legalStrikeChance, LEGAL_ARRESTS_EFFECTS: LEGAL_ARRESTS_EFFECTS,
     legalFalls: legalFalls, legalDissolutionDue: legalDissolutionDue, legalSettle: legalSettle, legalComparison: legalComparison,
     // Z — 1.56: the path C.
-    shadowPath: shadowPath, shadowRule: shadowRule, playingC: playingC, shadowTrigger: shadowTrigger, shadowAgreement: shadowAgreement, sejmInspector: sejmInspector,
+    shadowPath: shadowPath, shadowRule: shadowRule, playingC: playingC, shadowThreat: shadowThreat, shadowLive: shadowLive, shadowLiveRule: shadowLiveRule,
+    shadowExtremes: shadowExtremes, shadowNonparty: shadowNonparty, shadowTrigger: shadowTrigger, shadowAgreement: shadowAgreement, sejmInspector: sejmInspector,
     shadowStart: shadowStart, shadowSettle: shadowSettle, SHADOW_WARNING_LAST: SHADOW_WARNING_LAST, SHADOW_COUP_LAST: SHADOW_COUP_LAST,
     shadowSwitch: shadowSwitch, shadowPeaceful: shadowPeaceful, shadowAfterCoup: shadowAfterCoup, shadowEntryPage: shadowEntryPage,
     ULTIMATUM_EFFECTS: ULTIMATUM_EFFECTS, ultimatumDue: ultimatumDue, mediationChance: mediationChance, ultimatumStatus: ultimatumStatus,

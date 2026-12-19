@@ -113,8 +113,11 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
   assert.equal(S.chapter_two.pilsudski, 'shadow');
   assert.equal(S.chapter_two.shadow.end.via, 'election');
   assert.equal(S.chapter_two.path_started_at, T(1928, 2));
-  // The pressure is reset when the path L starts (1.58: a later month without a cabinet adds to it again, without a coup on the path L).
-  assert.equal(S.coup.history.find(h => h.t === T(1928, 2)).pressure, 0);
+  // Z — 2.01 (2A): the right has no majority without PPS either, so the election decided nothing: Piłsudski stays in the shadow, and the
+  // pressure starts again from half instead of nought (rules-201 has the course after it).
+  assert.ok(PolishSecurity.shadowThreat(S), 'an election that decided nothing');
+  const halved = S.coup.log.find(e => e.kind === 'shadow_threat');
+  assert.ok(halved && halved.t === T(1928, 2) && halved.pressure > 0, JSON.stringify(halved));
   assert.ok(S.history.cabinets.some(c => c.end_reason === 'post_election' && c.ended_at === T(1928, 2)), 'the Sejm forms a cabinet after the election');
   assert.deepEqual(when(met, 'polish_event_legal_reckoning'), []);
   // The amnesty of June 1928 concerns only the political prisoners.
@@ -123,8 +126,8 @@ test('Ścieżka C bez zamachu 1.56: ZNR startuje w wyborach 1928 bez nadużyć, 
     ['polish_event_legal_amnesty.no_prisoners', 'polish_event_legal_amnesty.yes_prisoners']);
   assert.ok(S.chapter_two.events.amnesty);
   assert.equal(S.chapter_two.pilsudski, 'shadow', 'the amnesty frees no Piłsudski');
-  // The balance of chapter II says how the path C ended.
-  assert.match(PolishSecurity.shadowSummary(S), /did not win the largest club/);
+  // The balance of chapter II says how the path C ended; Z — 2.01 (2A): Piłsudski stayed in the shadow.
+  assert.match(PolishSecurity.shadowSummary(S), /stayed in the shadow, but did not try a second coup/);
 });
 
 test('Ścieżka C, ZNR z największym klubem 1.56: prezydent powierza rząd Piłsudskiemu, gra przechodzi na S bez sporu o wynik i bez afery nadużyć, a w 1929 staje kandydat Piłsudskiego', () => {

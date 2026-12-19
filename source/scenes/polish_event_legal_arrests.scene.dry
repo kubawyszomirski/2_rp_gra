@@ -1,0 +1,55 @@
+title: The Arrests
+subtitle: The cabinet of the right strikes at the opposition.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.legalArrestsDue(Q) !}
+on-arrival: {!
+// Z — 2.01 (decision 1A of 14 XII 2026): on the path L, in the autumn of 1930, a cabinet of the right with PPS in opposition arrests leaders
+// and party workers of the opposition after the tension of the past years, and PPS answers (PolishSecurity.legalArrestsChoose;
+// PL-CARDS-2.01).
+PolishSecurity.legalArrestsView(Q);
+!}
+
+= The arrests
+
+[? if pl_c2_la_intro : [+ pl_c2_la_intro +] ?]
+
+- @protest
+- @strike
+- @armed
+
+@protest
+title: Protest and defend the arrested in the courts
+subtitle: Cost: 0 resources. We keep to the legal path. Our credibility grows, but the Left would like a stronger answer.
+choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'protest').available !}
+on-arrival: {!
+PolishSecurity.legalArrestsChoose(Q, 'protest');
+!}
+go-to: result
+
+@strike
+title: Call a general strike
+subtitle: Cost: 0 resources. With ready unions the cabinet may give way and free the prisoners; a failed strike costs the unions members and trust.
+choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'strike').available !}
+on-arrival: {!
+PolishSecurity.legalArrestsChoose(Q, 'strike');
+!}
+go-to: result
+
+@armed
+title: Resist with arms
+subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja; now it is [+ pl_c2_la_armed_chance +]. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
+choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'armed').available !}
+on-arrival: {!
+PolishSecurity.legalArrestsChoose(Q, 'armed');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The arrests
+
+[? if pl_c2_la_result : [+ pl_c2_la_result +] ?]
+
+- @root: Continue.

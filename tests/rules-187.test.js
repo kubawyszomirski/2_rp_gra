@@ -246,14 +246,16 @@ test('1.87 (6A): the arrests always come against a PPS in opposition after the d
   PolishSecurity.dissolveSejm(Q, T(1930, 9));
   const army = S.security.forces.find(f => f.id === 'army');
   const saved = JSON.stringify(S);
-  // A weak camp: light arrests, half the losses.
+  // A weak camp: light arrests. Z — 2.01 (3A): Piłsudski takes over the cabinet at the dissolution, and under him the light arrests cost
+  // three quarters of the full losses instead of a half (rules-201).
   army.loyalty_pils = 0;
   assert.ok(PolishSecurity.sanacjaStrength(Q) < 55, 'weak: ' + PolishSecurity.sanacjaStrength(Q));
+  assert.equal(S.cabinet.pm, 'pilsudski');
   const cash = S.party_orgs.cash = 8, militia = S.militia ? S.militia.strength : 0;
   const light = PolishSecurity.arrestsRoll(Q, T(1930, 9));
-  assert.deepEqual([light.happened, light.heavy], [true, false]);
-  assert.equal(S.party_orgs.cash, cash - 1);
-  if (S.militia) assert.equal(S.militia.strength, Math.round(militia * 0.925));
+  assert.deepEqual([light.happened, light.heavy, light.share], [true, false, 0.75]);
+  assert.equal(S.party_orgs.cash, cash - 1.5);
+  if (S.militia) assert.equal(S.militia.strength, Math.round(militia * (1 - 0.15 * 0.75)));
   assert.equal(PolishSecurity.brestDue(Q), true);
   engine.goToScene('polish_event_brest');
   assert.match(page(engine), /policja aresztowała kilku przywódców opozycji/);

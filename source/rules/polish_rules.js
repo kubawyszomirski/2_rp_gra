@@ -197,6 +197,8 @@
     polish_event_legal_inquiry: Object.freeze({definition_id: 'legal.inquiry', category: 5}),
     polish_event_legal_benefit_cut: Object.freeze({definition_id: 'legal.benefit_cut', category: 5}),
     polish_event_legal_pacification: Object.freeze({definition_id: 'legal.pacification', category: 6}),
+    // Z — 2.01 (decision 1A of 14 XII 2026): the arrests of the autumn of 1930 under a cabinet of the right on the path L.
+    polish_event_legal_arrests: Object.freeze({definition_id: 'legal.arrests', category: 4, keyed_by: 'politics'}),
     // Z — 1.56 (decision 3A): the ultimatum of Piłsudski on the path C, once for each start of the preparations of a coup.
     polish_event_shadow_ultimatum: Object.freeze({definition_id: 'shadow.ultimatum', category: 2, keyed_by: 'politics'}),
   });
