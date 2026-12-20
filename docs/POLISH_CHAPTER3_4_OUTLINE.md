@@ -195,7 +195,7 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | 1931–1932 | **Śluby cywilne i rozwody** [F] | Poprzeć projekt / poprzeć tylko śluby cywilne / milczeć. Zmienia stosunki z Kościołem, chadecją i Lewicą PPS. |
 | 1931–1933 | **Tracimy członków** [F] | Obniżyć składki / otworzyć kuchnie i pomoc dla bezrobotnych / zaostrzyć kurs / nic nie robimy. |
 | 1931–1933 | **Związki słabną** [F] | Bronić płac strajkiem / przyjąć bezrobotnych bez składek / oszczędzać siły / nic nie robimy. Pod rządami obozu ludzi zabiera nam też rządowa centrala związków. |
-| zima 1932 | **Komitety bezrobotnych** [U] | Zakładamy własne / wspólnie z KPP / zostawiamy komunistom. |
+| zima 1932 | **Komitety bezrobotnych** [U] | Zakładamy własne / wspólnie z KPP / zostawiamy komunistom. Od 2.05 wraca karta z rozdziału I (XII 1931 – III 1932). |
 | IX 1931 | **Sądy doraźne** [F] | Po zamachach ukraińskich nacjonalistów rząd wprowadza szybkie sądy z karą śmierci. Potępić / żądać rozmów z Ukraińcami / milczeć. W rządzie: wprowadzić albo odmówić. |
 | XI 1931 | **Bojówki na uniwersytetach** [F] | Wspólna samoobrona z Bundem / wspólny wiec z organizacjami żydowskimi / milczymy. Bez interpelacji w Sejmie. Działa od 2.00. |
 | 1932–1933 | **Przemysłowcy proponują pakt** [A] | Tak / nie. Tylko dla umiarkowanej PPS. |
@@ -244,6 +244,15 @@ Oferty przychodzą, gdy mamy dobre stosunki z KPP. Każda następna jest większ
 Gdy skandal wybuchnie:
 - **Zaprzeczamy.** Udaje się, jeśli mamy spółdzielnię albo wysokie składki. Jeśli nie, strata jest podwójna.
 - **Przyznajemy się i zrywamy z Moskwą.** Jednorazowa strata głosów, Centrum się uspokaja, KPP się odwraca.
+
+**Wdrożone w 2.05 [U]: pieniądze z Moskwy** (decyzje z 20 XII 2026). Zastępuje opis wyżej: nie ma podstępu KPP, spółdzielni i składek, a zamiast skandalu z dwiema odpowiedziami jest karta prasowa. Wszystkie liczby to wartości gry.
+
+- **Komitety bezrobotnych (1A).** Karta z rozdziału I wraca raz w rozdziale III, w pierwszym miesiącu od XII 1931 do III 1932, z tymi samymi odpowiedziami. „Wejdź do komitetów bezrobotnych” daje stosunki z KPP +5.
+- **Oferty (2A, 3B, 14A).** Od I 1932, gdy kontakt z KPP jest otwarty, stosunki z KPP wynoszą co najmniej 40, a PPS nie potępia modelu sowieckiego, przychodzi karta „Pieniądze z Moskwy”. Pierwsza oferta: 2 jednostki środków za wspólne wiece przeciwko bezrobociu. Druga: 3 jednostki za to, że „Robotnik” przestaje krytykować Związek Radziecki (wiarygodność −2). Trzecia: 5 jednostek za wspólne oddziały Milicji i bojówek KPP (Milicja +100). Każda przyjęta oferta: stosunki z KPP +5, Centrum protestuje (+4, +5, +6). Następna oferta najwcześniej po pół roku. „Odmawiamy”: Centrum −2, KPP −3, ta sama oferta wraca po roku.
+- **Ryzyko, że prasa się dowie (5, 6a A).** Punkt za każdą wcześniejszą wpłatę z Moskwy, za Milicję rozbudowaną w ostatnim półroczu, za rządy prawicy albo silnego obozu i za szkolenie w ZSRR: 0 punktów to ryzyko małe, 1–2 średnie, 3 i więcej duże. Opcja mówi tylko, jakie jest ryzyko. Prasa dowiaduje się w 1 przypadku na 10 przy małym ryzyku, w 1 na 3 przy średnim i w 2 na 3 przy dużym, a karta prasowa przychodzi 2–4 miesiące po wpłacie.
+- **„Prasa pisze o pieniądzach z niejasnych źródeł”.** W rządzie „Zacieramy ślady przy pomocy policji” zawsze się udaje. „Zarzucamy kłamstwa reakcyjnej prasie” zawsze obniża wiarygodność o 3. Poza rządem karta ma tylko tę drugą odpowiedź.
+- **„Szkolenie naszych bojowców w ZSRR” (15A).** Karta talii Partia po przyjęciu pieniędzy z Moskwy, gdy mamy Milicję. „Wysyłamy ludzi na szkolenie” zużywa decyzję miesiąca, nic nie kosztuje (płaci Moskwa), Centrum protestuje (+4), a ryzyko prasy rośnie o punkt. Wyszkolona Milicja walczy o połowę skuteczniej w każdym starciu. „Nie wysyłamy”: karta wraca po roku.
+- **Pomiar.** Gracz, który od I 1931 szuka kontaktu z KPP i co miesiąc współpracuje z komunistami, ma stosunki z KPP 40 w VIII 1931 (w naszym rządzie w X 1931). Oferty przychodzą w I 1932, VII 1932 i I 1933. Na 20 losowań: pod słabym obozem prasa dowiaduje się o 30 z 80 wpłat (z wliczonym szkoleniem), pod silnym obozem o 42 z 80, a w naszym rządzie o 30 z 80, ale policja zawsze zaciera ślady. Wiarygodność traci 2 za drugą ofertę i 3 za każdą kartę prasową poza rządem. Wynik zamachu narodowców pod słabym obozem jest taki sam jak bez drogi do Moskwy (9 na 20).
 
 ### Zamach na ministra
 
@@ -489,7 +498,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
-6. Moskwa, skandal i rewolucja.
+6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05**; rewolucja z komunistami w 2.06. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.

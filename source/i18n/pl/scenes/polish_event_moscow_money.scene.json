@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_moscow_money.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Money from Moscow": "title: Pieniądze z Moskwy",
+  "subtitle: The communists offer the party money in secret.": "subtitle: Komuniści potajemnie oferują partii pieniądze.",
+  "= Money from Moscow": "= Pieniądze z Moskwy",
+  "[+ pl_mo_intro +] In a time of crisis the party is short of money.": "[+ pl_mo_intro +] W czasach kryzysu partii brakuje pieniędzy.",
+  "title: We agree": "title: Zgadzamy się",
+  "title: We refuse": "title: Odmawiamy",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

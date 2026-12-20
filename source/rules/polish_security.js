@@ -5347,6 +5347,7 @@
     rightSettle(Q, t);
     // Z — 2.04: the violence of the right and the nationalist coup.
     nationalSettle(Q, t);
+    moscowSettle(Q, t);
   }
   // Z — 2.03: the month in which the right takes power (the news of Dmowski, 1A) and the National Radical Camp after the young were cut off (2A).
   function rightSettle(Q, t) {
@@ -9027,9 +9028,233 @@
     return Q.pl_pu_result;
   }
 
+  // ---- Z — 2.05 (stage 6 of chapter III, „Pieniądze z Moskwy”; the user's decisions of 20 XII 2026: 2A, 3B, 5, 6a A, the press card in the
+  // user's design, 14A and 15A) ------------------------------------------------------------------------------------------------------------
+  // Alternate history: PPS took no money from Moscow. From I 1932, while the contact with the KPP is open, our relations with the communists
+  // are at least 40 and PPS does not condemn the Soviet model (14A), the KPP tips us off that Moscow would secretly give the party money for
+  // cooperation with the communists: three offers, each larger, with a larger demand (3B). Each accepted payment may reach the press, with a
+  // chance from its risk (6a A); the press card comes two to four months later. The values are game values (P).
+  const MOSCOW = Object.freeze({from: rules.timeOf(1932, 1), kpp: 40, gap: 6, refuse_rest: 12, refuse: {centrum: -2, kpp: -3},
+    offers: Object.freeze([
+      {n: 1, cash: 2, centrum: 4, kpp: 5},
+      {n: 2, cash: 3, centrum: 5, kpp: 5, credibility: -2},
+      {n: 3, cash: 5, centrum: 6, kpp: 5, militia: 100},
+    ]),
+    // 6a A: the chance that the press finds out, by the level of the risk.
+    leak: Object.freeze({small: 0.10, medium: 1 / 3, large: 2 / 3}), press_delay: [2, 4], press_credibility: -3});
+  const MOSCOW_SCENES = Object.freeze({offer: 'polish_event_moscow_money', press: 'polish_event_moscow_press'});
+  function moscowRecord(S) {
+    const r = c3Record(S);
+    if (!r) return null;
+    if (!r.moscow) r.moscow = {accepted: [], refused: [], pending: null, leaks: [], training: null};
+    return r.moscow;
+  }
+  const moscowOf = S => { const r = c3Record(S); return r && r.moscow ? r.moscow : null; };
+  const moscowPaid = S => { const M = moscowOf(S); return !!M && M.accepted.length > 0; };
+  const kppContactOpen = S => !!(S.actors.kpp_channel && S.actors.kpp_channel.contact_open);
+  const ussrCondemned = S => ((S.actors.pps.strategy || {}).ussr_stance) === 'critical';
+  // The next offer: the first not yet accepted, if the conditions hold (the third needs a Milicja that can take in the squads of the KPP).
+  function moscowNext(S, t) {
+    const r = c3Record(S), M = moscowOf(S) || {accepted: [], refused: []};
+    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || t < MOSCOW.from) return null;
+    if (!kppContactOpen(S) || S.actors.relations.kpp < MOSCOW.kpp || ussrCondemned(S)) return null;
+    const offer = MOSCOW.offers[M.accepted.length];
+    if (!offer || (offer.militia && !militiaAlive(S))) return null;
+    const lastAccepted = M.accepted[M.accepted.length - 1], lastRefused = M.refused.filter(x => x.n === offer.n).slice(-1)[0];
+    if (lastAccepted && t - lastAccepted.t < MOSCOW.gap) return null;
+    if (lastRefused && t - lastRefused.t < MOSCOW.refuse_rest) return null;
+    return offer;
+  }
+  // The risk that the press finds out (the user's decisions 5 and 6, without the cooperative and the dues): each earlier payment, a Milicja
+  // expanded in the last half year, a cabinet of the right or a strong camp (their police watch us), and our fighters trained in the USSR.
+  function moscowRiskPoints(S, t, extra) {
+    const M = moscowOf(S) || {accepted: [], training: null};
+    const expanded = (S.history.actions || []).some(a => a.action_id === 'militia.expand' && a.time >= t - 6);
+    const regime = chapterThreeRegime(S);
+    return M.accepted.length + (expanded ? 1 : 0) + (regime === 'right' || (regime === 'camp' && campStrong(S)) ? 1 : 0) + (M.training && M.training.sent ? 1 : 0) + (extra || 0);
+  }
+  const moscowRiskLevel = points => (points <= 0 ? 'small' : points <= 2 ? 'medium' : 'large');
+  const moscowRiskLine = level => L('The risk that the press finds out is ' + level + '.',
+    'Ryzyko, że prasa się o tym dowie, jest ' + ({small: 'małe', medium: 'średnie', large: 'duże'})[level] + '.');
+  // One roll for each payment: if the press finds out, its card comes two to four months later.
+  function moscowLeak(Q, source, points) {
+    const S = Q.S, M = moscowRecord(S), level = moscowRiskLevel(points), t = Q.time;
+    const leaked = rules.roll(S, 'moscow_leak:' + source) < MOSCOW.leak[level];
+    const entry = {source: source, t: t, level: level, leaked: leaked, due_at: null, answer: null};
+    if (leaked) entry.due_at = t + MOSCOW.press_delay[0] + Math.floor(rules.roll(S, 'moscow_leak_delay:' + source) * (MOSCOW.press_delay[1] - MOSCOW.press_delay[0] + 1));
+    M.leaks.push(entry);
+    S.history.reasons.push({t: t, kind: 'moscow_leak_roll', source: source, level: level, leaked: leaked});
+    return entry;
+  }
+  // The month: the next offer is scheduled for the next month, the press card when its month comes.
+  function moscowSettle(Q, t) {
+    const S = Q.S, r = c3Record(S);
+    if (!r || !thirdChapter(S)) return null;
+    const next = t + 1, M = moscowOf(S);
+    if (M && M.pending && !moscowNext(S, next)) M.pending = null;
+    const offer = moscowNext(S, next);
+    if (offer && !(M && M.pending)) {
+      const R = moscowRecord(S);
+      R.pending = {n: offer.n, from: next, key: 'offer:' + offer.n + ':' + (R.accepted.length + R.refused.length + 1)};
+      S.politics.due = S.politics.due || {};
+      S.politics.due[MOSCOW_SCENES.offer] = R.pending.key;
+    }
+    const press = M && M.leaks.filter(x => x.leaked && !x.answer && x.due_at <= next)[0];
+    if (press && !press.key) {
+      press.key = 'press:' + press.source;
+      S.politics.due = S.politics.due || {};
+      S.politics.due[MOSCOW_SCENES.press] = press.key;
+    }
+    return M;
+  }
+  function moscowOfferDue(Q) {
+    const S = Q.S, M = moscowOf(S);
+    return !!M && !!M.pending && Q.time >= M.pending.from && !!moscowNext(S, Q.time) && !government.formationPending(Q) &&
+      !!S.politics.due && S.politics.due[MOSCOW_SCENES.offer] === M.pending.key;
+  }
+  const moscowOfferStatus = (Q, choice) => (moscowOfferDue(Q) && (choice === 'accept' || choice === 'refuse') ? OK : no(''));
+  function moscowOfferView(Q) {
+    const S = Q.S, M = moscowOf(S), offer = M && M.pending ? MOSCOW.offers[M.pending.n - 1] : MOSCOW.offers[0];
+    Q.pl_mo_n = offer.n;
+    Q.pl_mo_intro = [
+      L('We get a tip from the KPP that Moscow is willing to give us secretly large sums of money in exchange for cooperation with the communists at rallies and in the party press.',
+        'Dostajemy cynk z KPP, że Moskwa jest chętna przekazać nam potajemnie pokaźne sumy pieniędzy w zamian za współpracę z komunistami na wiecach oraz w mediach partyjnych.'),
+      L('We get another tip from the KPP: Moscow will secretly give us even more money if „Robotnik” stops criticising the Soviet Union.',
+        'Dostajemy kolejny cynk z KPP: Moskwa przekaże nam potajemnie jeszcze więcej pieniędzy, jeśli „Robotnik” przestanie krytykować Związek Radziecki.'),
+      L('The KPP tips us off that Moscow will secretly give us the largest sum so far if our Milicja forms joint squads with the fighters of the KPP.',
+        'KPP daje nam cynk, że Moskwa przekaże nam potajemnie największą dotąd sumę, jeśli nasza Milicja utworzy wspólne oddziały z bojówkami KPP.'),
+    ][offer.n - 1];
+    const level = moscowRiskLevel(moscowRiskPoints(S, Q.time));
+    Q.pl_mo_accept_line = costLine(0) + [
+      L('We get 2 resources and organise joint rallies against unemployment; our relations with the KPP improve (+5), and the Centre of PPS protests (+4). ',
+        'Dostajemy 2 jednostki i organizujemy wspólne wiece przeciwko bezrobociu; nasze stosunki z KPP się poprawiają (+5), a Centrum PPS protestuje (+4). '),
+      L('We get 3 resources, and „Robotnik” stops criticising the Soviet Union; our relations with the KPP improve (+5), the Centre of PPS protests (+5), and our credibility falls a little (−2). ',
+        'Dostajemy 3 jednostki, a „Robotnik” przestaje krytykować Związek Radziecki; nasze stosunki z KPP się poprawiają (+5), Centrum PPS protestuje (+5), a nasza wiarygodność nieco spada (−2). '),
+      L('We get 5 resources, and 100 fighters of the KPP join the Milicja; our relations with the KPP improve (+5), and the Centre of PPS protests (+6). ',
+        'Dostajemy 5 jednostek, a do Milicji dołącza 100 bojowców KPP; nasze stosunki z KPP się poprawiają (+5), a Centrum PPS protestuje (+6). '),
+    ][offer.n - 1] + moscowRiskLine(level);
+    Q.pl_mo_refuse_line = costLine(0) + L('The Centre is pleased (−2), and our relations with the KPP worsen (−3).', 'Niezadowolenie Centrum spada (−2), a nasze stosunki z KPP się pogarszają (−3).');
+  }
+  function moscowOfferChoose(Q, choice) {
+    if (!moscowOfferStatus(Q, choice).available) throw new Error('moscowOfferChoose: ' + choice);
+    const S = Q.S, M = moscowRecord(S), offer = MOSCOW.offers[M.pending.n - 1], t = Q.time, cause = 'chapter_three:moscow:' + offer.n + ':' + choice;
+    if (choice === 'refuse') {
+      M.refused.push({n: offer.n, t: t});
+      party.factionReaction(Q, 'centrum', {dissent: MOSCOW.refuse.centrum}, {id: cause + ':centrum', kind: 'moscow', reverse: null});
+      government.changeRelation(Q, 'kpp', MOSCOW.refuse.kpp, cause);
+      Q.pl_mo_result = L('We refuse the money from Moscow. The Centre of the party is pleased, and the communists are offended.',
+        'Odmawiamy przyjęcia pieniędzy z Moskwy. Centrum partii jest zadowolone, a komuniści się obrażają.');
+    } else {
+      const points = moscowRiskPoints(S, t);
+      S.party_orgs.cash += offer.cash;
+      party.factionReaction(Q, 'centrum', {dissent: offer.centrum}, {id: cause + ':centrum', kind: 'moscow', reverse: null});
+      government.changeRelation(Q, 'kpp', offer.kpp, cause);
+      if (offer.credibility) government.changeCredibility(Q, cause, offer.credibility, 'moscow');
+      if (offer.militia && S.militia) S.militia.strength += offer.militia;
+      M.accepted.push({n: offer.n, t: t});
+      moscowLeak(Q, 'offer' + offer.n, points);
+      Q.pl_mo_result = [
+        L('The money from Moscow reaches the party cash secretly, and our activists hold joint rallies against unemployment with the communists. The Centre of PPS protests.',
+          'Pieniądze z Moskwy potajemnie trafiają do kasy partii, a nasi działacze organizują z komunistami wspólne wiece przeciwko bezrobociu. Centrum PPS protestuje.'),
+        L('The money reaches the party cash, and „Robotnik” stops criticising the Soviet Union. The Centre of PPS protests, and some readers wonder why.',
+          'Pieniądze trafiają do kasy partii, a „Robotnik” przestaje krytykować Związek Radziecki. Centrum PPS protestuje, a część czytelników zastanawia się, dlaczego.'),
+        L('The money reaches the party cash, and 100 fighters of the KPP join our Milicja in joint squads. The Centre of PPS protests.',
+          'Pieniądze trafiają do kasy partii, a do naszej Milicji dołącza 100 bojowców KPP we wspólnych oddziałach. Centrum PPS protestuje.'),
+      ][offer.n - 1];
+    }
+    S.history.reasons.push({t: t, kind: 'moscow_offer', n: offer.n, choice: choice});
+    M.pending = null;
+    party.writeMirrors(Q);
+    return choice;
+  }
+  // The press card (the user's design of 20 XII 2026): with PPS in the cabinet the police always cover the traces; otherwise, or by choice,
+  // PPS accuses the reactionary press of lies, which always costs a little credibility.
+  const pressOf = S => { const M = moscowOf(S); return M ? M.leaks.filter(x => x.leaked && !x.answer && x.key)[0] || null : null; };
+  function moscowPressDue(Q) {
+    const S = Q.S, p = pressOf(S);
+    return !!p && thirdChapter(S) && S.chapter.status === 'active' && Q.time >= p.due_at && !government.formationPending(Q) &&
+      !!S.politics.due && S.politics.due[MOSCOW_SCENES.press] === p.key;
+  }
+  function moscowPressStatus(Q, choice) {
+    if (!moscowPressDue(Q)) return no('');
+    if (choice === 'police') return ppsMember(Q.S) ? OK : no(L('Only while PPS sits in the cabinet.', 'Tylko gdy PPS jest w rządzie.'));
+    return choice === 'deny' ? OK : no('');
+  }
+  function moscowPressView(Q) {
+    Q.pl_mp_gov = ppsMember(Q.S) ? 1 : 0;
+    Q.pl_mp_intro = L('The press writes that PPS has money from unclear sources and asks where the party got it in a time of crisis.',
+      'Prasa pisze, że PPS ma pieniądze z niejasnych źródeł, i pyta, skąd partia wzięła je w czasach kryzysu.');
+    Q.pl_mp_police_line = costLine(0) + L('The police secure the documents, and the matter dies down.', 'Policja zabezpiecza dokumenty i sprawa cichnie.');
+    Q.pl_mp_deny_line = costLine(0) + L('Not everyone believes us, and our credibility falls a little (−3).', 'Nie wszyscy nam wierzą, a nasza wiarygodność nieco spada (−3).');
+  }
+  function moscowPressChoose(Q, choice) {
+    if (!moscowPressStatus(Q, choice).available) throw new Error('moscowPressChoose: ' + choice);
+    const S = Q.S, p = pressOf(S), cause = 'chapter_three:moscow_press:' + p.source;
+    p.answer = choice;
+    p.answered_at = Q.time;
+    if (choice === 'deny') government.changeCredibility(Q, cause, MOSCOW.press_credibility, 'moscow_press');
+    Q.pl_mp_result = choice === 'police' ?
+      L('The police quietly secure the documents, and without evidence the press drops the matter.', 'Policja po cichu zabezpiecza dokumenty, a bez dowodów prasa porzuca sprawę.') :
+      L('PPS accuses the reactionary press of lies. The matter dies down, but not everyone believes us, and our credibility falls a little.',
+        'PPS zarzuca kłamstwa reakcyjnej prasie. Sprawa cichnie, ale nie wszyscy nam wierzą, a nasza wiarygodność nieco spada.');
+    S.history.reasons.push({t: Q.time, kind: 'moscow_press', source: p.source, choice: choice});
+    party.writeMirrors(Q);
+    return choice;
+  }
+
+  // 15A: „Szkolenie naszych bojowców w ZSRR”, a card of the Party deck once in the chapter after we took money from Moscow, while we have a
+  // Milicja; after „Nie wysyłamy” it comes back in a year. The trained Milicja fights half as well again in every clash (MILITIA_TRAINED), and
+  // the training is one more thing the press may find out (polish_party.js, militiaForce).
+  const TRAINING = Object.freeze({centrum: 4, rest: 12});
+  function trainingAvailable(Q) {
+    const S = Q && Q.S, r = c3Record(S), M = moscowOf(S);
+    if (!S || !thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || government.formationPending(Q)) return false;
+    if (!M || !M.accepted.length || !militiaAlive(S)) return false;
+    return !M.training || (!M.training.sent && Q.time >= (M.training.rest_until || 0));
+  }
+  function trainingStatus(Q, option) {
+    if (!trainingAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    if (option === 'send') return rules.mainActionAvailable(Q) ? OK : no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return option === 'stay' ? OK : no(L('Unknown option.', 'Nieznana opcja.'));
+  }
+  function trainingView(Q) {
+    const level = moscowRiskLevel(moscowRiskPoints(Q.S, Q.time, 1));
+    Q.pl_tr_send_line = costLine(0) + L('Moscow pays for it. The Milicja will fight more effectively in every clash; the Centre of PPS protests (+4). ',
+      'Płaci Moskwa. Milicja będzie walczyć skuteczniej w każdym starciu; Centrum PPS protestuje (+4). ') + moscowRiskLine(level);
+    Q.pl_tr_stay_line = costLine(0) + L('Nothing changes. We may come back to it in a year.', 'Nic się nie zmienia. Możemy wrócić do tego za rok.');
+    Q.pl_tr_send_why = trainingStatus(Q, 'send').reason;
+  }
+  function trainingChoose(Q, option) {
+    const status = trainingStatus(Q, option);
+    if (!status.available) throw new Error('trainingChoose: ' + option + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, M = moscowRecord(S), t = Q.time, cause = 'chapter_three:militia_training:' + option + ':t' + t;
+    if (option === 'stay') {
+      M.training = {sent: false, rest_until: t + TRAINING.rest};
+      Q.pl_tr_result = L('We send nobody. We may come back to it in a year.', 'Nikogo nie wysyłamy. Możemy wrócić do tego za rok.');
+    } else {
+      const points = moscowRiskPoints(S, t, 1);
+      rules.commitMainAction(Q, 'party.militia_training', {});
+      party.factionReaction(Q, 'centrum', {dissent: TRAINING.centrum}, {id: cause + ':centrum', kind: 'moscow', reverse: null});
+      rules.seedProfile(Q, 'militarism', 2, 'militia_training');
+      S.militia.trained = {t: t, chapter: rules.chapterNumber(S)};
+      M.training = {sent: true, t: t};
+      moscowLeak(Q, 'training', points);
+      Q.pl_tr_result = L('A group of our fighters leaves secretly for the Soviet Union, where they learn to fight and to command. The Milicja will fight more effectively; the Centre of PPS protests.',
+        'Grupa naszych bojowców wyjeżdża potajemnie do Związku Radzieckiego, gdzie uczy się walki i dowodzenia. Milicja będzie walczyć skuteczniej; Centrum PPS protestuje.');
+    }
+    S.history.reasons.push({t: t, kind: 'militia_training', option: option});
+    party.writeMirrors(Q);
+    return Q.pl_tr_result;
+  }
+
 
   return Object.freeze({
     ARMY: ARMY,
+    // Z — 2.05: the money from Moscow, the press and the training in the USSR.
+    MOSCOW: MOSCOW, moscowNext: moscowNext, moscowRiskPoints: moscowRiskPoints, moscowRiskLevel: moscowRiskLevel, moscowSettle: moscowSettle, moscowPaid: moscowPaid,
+    moscowOfferDue: moscowOfferDue, moscowOfferStatus: moscowOfferStatus, moscowOfferView: moscowOfferView, moscowOfferChoose: moscowOfferChoose,
+    moscowPressDue: moscowPressDue, moscowPressStatus: moscowPressStatus, moscowPressView: moscowPressView, moscowPressChoose: moscowPressChoose,
+    trainingAvailable: trainingAvailable, trainingStatus: trainingStatus, trainingView: trainingView, trainingChoose: trainingChoose,
     // Z — 1.98: the plan on the crisis.
     C3_PLANS: C3_PLANS, C3_PLAN: C3_PLAN, C3_STEPS: C3_STEPS, crisisPlanAvailable: crisisPlanAvailable, crisisPlanStatus: crisisPlanStatus,
     crisisPlanView: crisisPlanView, crisisPlanChoose: crisisPlanChoose, crisisPlanCampaign: crisisPlanCampaign, crisisPlanName: crisisPlanName,

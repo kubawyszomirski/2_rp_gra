@@ -1,0 +1,45 @@
+title: Money from Moscow
+subtitle: The communists offer the party money in secret.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowOfferDue(Q) !}
+on-arrival: {!
+// Z — 2.05 (stage 6 of chapter III; the user's decisions 2A, 3B, 5, 6a A and 14A of 20 XII 2026): from I 1932, while the contact with the KPP
+// is open, our relations with the KPP are at least 40 and PPS does not condemn the Soviet model; three offers, each larger, half a year apart
+// (PolishSecurity.moscowOfferChoose; PL-CARDS-2.05). Alternate history: PPS took no money from Moscow.
+PolishSecurity.moscowOfferView(Q);
+!}
+
+= Money from Moscow
+
+[+ pl_mo_intro +] In a time of crisis the party is short of money.
+
+- @accept
+- @refuse
+
+@accept
+title: We agree
+subtitle: [+ pl_mo_accept_line +]
+choose-if: {! return PolishSecurity.moscowOfferStatus(Q, 'accept').available !}
+on-arrival: {!
+PolishSecurity.moscowOfferChoose(Q, 'accept');
+!}
+go-to: result
+
+@refuse
+title: We refuse
+subtitle: [+ pl_mo_refuse_line +]
+choose-if: {! return PolishSecurity.moscowOfferStatus(Q, 'refuse').available !}
+on-arrival: {!
+PolishSecurity.moscowOfferChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Money from Moscow
+
+[+ pl_mo_result +]
+
+- @root: Continue.

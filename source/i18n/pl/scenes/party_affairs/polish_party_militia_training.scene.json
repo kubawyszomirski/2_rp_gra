@@ -1,0 +1,13 @@
+{
+ "source": "scenes/party_affairs/polish_party_militia_training.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Training Our Fighters in the USSR": "title: Szkolenie naszych bojowców w ZSRR",
+  "subtitle: Moscow offers to train a group of our fighters.": "subtitle: Moskwa proponuje wyszkolić grupę naszych bojowców.",
+  "= Training Our Fighters in the USSR": "= Szkolenie naszych bojowców w ZSRR",
+  "Since we took money from Moscow, the communists also offer to train a group of our fighters in the Soviet Union. Trained people would fight and command better, but such journeys are hard to hide.": "Skoro wzięliśmy pieniądze z Moskwy, komuniści proponują też wyszkolenie grupy naszych bojowców w Związku Radzieckim. Wyszkoleni ludzie lepiej walczyliby i dowodzili, ale takie wyjazdy trudno ukryć.",
+  "title: We send people to the training": "title: Wysyłamy ludzi na szkolenie",
+  "title: We send nobody": "title: Nie wysyłamy",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

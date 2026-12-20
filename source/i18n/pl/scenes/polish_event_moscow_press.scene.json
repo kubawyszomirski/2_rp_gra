@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_moscow_press.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Press Writes about Money from Unclear Sources": "title: Prasa pisze o pieniądzach z niejasnych źródeł",
+  "subtitle: The newspapers ask where the party gets its money.": "subtitle: Gazety pytają, skąd partia ma pieniądze.",
+  "= The Press Writes about Money from Unclear Sources": "= Prasa pisze o pieniądzach z niejasnych źródeł",
+  "[+ pl_mp_intro +] For now it is only a rumour, but we have to answer it somehow.": "[+ pl_mp_intro +] Na razie to tylko plotka, ale musimy jakoś odpowiedzieć.",
+  "title: We cover the traces with the help of the police": "title: Zacieramy ślady przy pomocy policji",
+  "title: We accuse the reactionary press of lies": "title: Zarzucamy kłamstwa reakcyjnej prasie",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -1,0 +1,46 @@
+title: Training Our Fighters in the USSR
+subtitle: Moscow offers to train a group of our fighters.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.trainingAvailable(Q) !}
+on-arrival: {!
+// Z — 2.05 (decision 15A of 20 XII 2026): once in chapter III after PPS took money from Moscow, while it has a Milicja; after „Nie wysyłamy” the card
+// rests a year. The trained Milicja fights half as well again in every clash (PolishSecurity.trainingChoose; PL-CARDS-2.05). Alternate history.
+PolishSecurity.trainingView(Q);
+!}
+
+= Training Our Fighters in the USSR
+
+Since we took money from Moscow, the communists also offer to train a group of our fighters in the Soviet Union. Trained people would fight and command better, but such journeys are hard to hide.
+
+- @send
+- @stay
+- @easy_discard
+
+@send
+title: We send people to the training
+subtitle: [+ pl_tr_send_line +]
+choose-if: {! return PolishSecurity.trainingStatus(Q, 'send').available !}
+unavailable-subtitle: [+ pl_tr_send_why +]
+on-arrival: {!
+PolishSecurity.trainingChoose(Q, 'send');
+!}
+go-to: result
+
+@stay
+title: We send nobody
+subtitle: [+ pl_tr_stay_line +]
+on-arrival: {!
+PolishSecurity.trainingChoose(Q, 'stay');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Training Our Fighters in the USSR
+
+[+ pl_tr_result +]
+
+- @root: Continue.

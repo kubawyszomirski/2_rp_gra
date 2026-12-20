@@ -949,8 +949,11 @@
     const m = S.militia, o = options || {};
     const people = Math.max(0, m.strength - (o.committed || 0) - (o.unavailable || 0));
     return {people: people, level: militiaLevel(m), discipline: militiaDiscipline(S),
-      force: (people / 100) * m.militancy * (m.stage === 2 ? AS_FACTOR : 1)};
+      force: (people / 100) * m.militancy * (m.stage === 2 ? AS_FACTOR : 1) * (m.trained ? MILITIA_TRAINED : 1)};
   }
+  // Z — 2.05 (decision 15A of 20 XII 2026): fighters trained in the USSR make the Milicja fight half as well again in every clash
+  // (PolishSecurity.trainingChoose sets S.militia.trained). P: a game value.
+  const MILITIA_TRAINED = 1.5;
 
   // 13.4 (M15): each case receives force up to the full protection of 16.5 (40% at 4 F), the rest goes on, and the last case takes all
   // that is left. Z — 1.92 (the user's decision 4A of 13 XII 2026): the Milicja and Akcja Socjalistyczna protect any number of matters at
@@ -2216,9 +2219,20 @@
     nothing: Object.freeze({cost: 0, kpp: 0, trust: -2, impulse: 0, violence: false, radicalism: 0, right: 0, factions: [{faction: 'lewica', dissent: 2}]}),
   });
   const WINTER_MONTHS = Object.freeze([12, 1, 2, 3]);
+  // Z — 2.05 (decision 1A of 20 XII 2026): the card comes once more in chapter III, in the winter of the crisis, XII 1931 – III 1932, with
+  // the same answers (P); it is recorded apart from the card of chapter I. In the great crisis the KPP again organised the unemployed, with
+  // street demonstrations and hunger marches (Wachowska 1986, PL-CARDS-2.05).
+  const UNEMPLOYED_COMMITTEES_C3 = Object.freeze({from: T(1931, 12), until: T(1932, 3)});
+  const committeesKey = S => (rules.chapterNumber(S) === 3 ? 'unemployed_committees_c3' : 'unemployed_committees');
   function unemployedCommitteesDue(Q) {
     const S = Q && Q.S;
-    if (!partyReady(Q) || !S.politics || !S.actors.communist_cooperation || !S.economy || rules.chapterNumber(S) !== 1 || S.chapter.status !== 'active') return false;
+    if (!partyReady(Q) || !S.politics || !S.actors.communist_cooperation || !S.economy || S.chapter.status !== 'active') return false;
+    const chapter = rules.chapterNumber(S);
+    if (chapter === 3) {
+      return !S.actors.communist_cooperation.unemployed_committees_c3 && Q.time >= UNEMPLOYED_COMMITTEES_C3.from && Q.time <= UNEMPLOYED_COMMITTEES_C3.until &&
+        !!S.chapter_three && !!S.chapter_three.opening_seen;
+    }
+    if (chapter !== 1) return false;
     if (S.actors.communist_cooperation.unemployed_committees || Q.time < UNEMPLOYED_COMMITTEES.from || WINTER_MONTHS.indexOf(Q.month) < 0) return false;
     return Q.time >= UNEMPLOYED_COMMITTEES.latest || (S.economy.unemployment || 0) >= UNEMPLOYED_COMMITTEES.unemployment;
   }
@@ -2241,7 +2255,7 @@
     if (!status.available) throw new Error('unemployedCommitteesChoose: ' + status.reason);
     syncMirrors(Q);
     const S = Q.S, cause = 'unemployed_committees:' + choice;
-    S.actors.communist_cooperation.unemployed_committees = {t: Q.time, choice: choice};
+    S.actors.communist_cooperation[committeesKey(S)] = {t: Q.time, choice: choice};
     if (effects.cost) S.party_orgs.cash = Math.max(0, S.party_orgs.cash - effects.cost);
     if (effects.kpp) government.changeRelation(Q, 'kpp', effects.kpp, cause);
     if (effects.factions.length) government.factionReactions(Q, effects.factions.map(r => Object.assign({}, r)), {id: cause, kind: 'unemployed_committees', reverse: null});

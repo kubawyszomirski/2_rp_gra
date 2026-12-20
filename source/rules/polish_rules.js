@@ -115,7 +115,8 @@
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).
-    polish_event_unemployed_committees: Object.freeze({definition_id: 'party.unemployed_committees', category: 5}),
+    // Z — 2.05 (1A): once more in chapter III, so keyed by the year there.
+    polish_event_unemployed_committees: Object.freeze({definition_id: 'party.unemployed_committees', category: 5, keyed_by: 'chapter_year'}),
     // Z — 1.10 (decision 4A of 8 XI 2026): the rise of the army's mood to "seething" and to "ready for a coup", one instance per rise.
     polish_event_army_mood: Object.freeze({definition_id: 'coup.army_mood', category: 6, keyed_by: 'politics'}),
     // Z — 1.35 (decision D5): the warning of a coup, once, when the pressure first reaches 50.
@@ -177,6 +178,9 @@
     polish_event_right_rallies: Object.freeze({definition_id: 'chapter_three.right_rallies', category: 5, keyed_by: 'politics'}),
     polish_event_national_plot: Object.freeze({definition_id: 'chapter_three.national_plot', category: 5, keyed_by: 'politics'}),
     polish_event_national_coup: Object.freeze({definition_id: 'chapter_three.national_coup', category: 2}),
+    // Z — 2.05: the money from Moscow and the press, keyed by their instance (PolishSecurity.moscowOfferChoose, moscowPressChoose).
+    polish_event_moscow_money: Object.freeze({definition_id: 'chapter_three.moscow_money', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_press: Object.freeze({definition_id: 'chapter_three.moscow_press', category: 5, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),

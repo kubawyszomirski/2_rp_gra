@@ -1,0 +1,46 @@
+title: The Press Writes about Money from Unclear Sources
+subtitle: The newspapers ask where the party gets its money.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowPressDue(Q) !}
+on-arrival: {!
+// Z — 2.05 (decision 6a A and the user's design of the press card of 20 XII 2026): two to four months after a payment from Moscow that the press
+// found out; with PPS in the cabinet the police always cover the traces, and accusing the press of lies always costs a little credibility
+// (PolishSecurity.moscowPressChoose; PL-CARDS-2.05).
+PolishSecurity.moscowPressView(Q);
+!}
+
+= The Press Writes about Money from Unclear Sources
+
+[+ pl_mp_intro +] For now it is only a rumour, but we have to answer it somehow.
+
+- @police
+- @deny
+
+@police
+title: We cover the traces with the help of the police
+subtitle: [+ pl_mp_police_line +]
+view-if: pl_mp_gov = 1
+choose-if: {! return PolishSecurity.moscowPressStatus(Q, 'police').available !}
+on-arrival: {!
+PolishSecurity.moscowPressChoose(Q, 'police');
+!}
+go-to: result
+
+@deny
+title: We accuse the reactionary press of lies
+subtitle: [+ pl_mp_deny_line +]
+choose-if: {! return PolishSecurity.moscowPressStatus(Q, 'deny').available !}
+on-arrival: {!
+PolishSecurity.moscowPressChoose(Q, 'deny');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Press Writes about Money from Unclear Sources
+
+[+ pl_mp_result +]
+
+- @root: Continue.
