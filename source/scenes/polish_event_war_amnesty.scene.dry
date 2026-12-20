@@ -1,0 +1,56 @@
+title: The Government Promises an Amnesty
+subtitle: The government calls on our fighters to lay down their arms.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'amnesty') !}
+on-arrival: {!
+// Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+PolishSecurity.warCardView(Q, 'amnesty');
+!}
+
+= The Government Promises an Amnesty
+
+[+ pl_wc_intro +]
+
+- @counter
+- @threat
+- @silence
+
+@counter
+title: Our own amnesty for the soldiers
+subtitle: [+ pl_wc_counter_line +]
+unavailable-subtitle: [+ pl_wc_counter_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'amnesty', 'counter').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'amnesty', 'counter');
+!}
+go-to: result
+
+@threat
+title: We threaten deserters with the courts
+subtitle: [+ pl_wc_threat_line +]
+unavailable-subtitle: [+ pl_wc_threat_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'amnesty', 'threat').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'amnesty', 'threat');
+!}
+go-to: result
+
+@silence
+title: We keep silent
+subtitle: [+ pl_wc_silence_line +]
+unavailable-subtitle: [+ pl_wc_silence_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'amnesty', 'silence').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'amnesty', 'silence');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Government Promises an Amnesty
+
+[+ pl_wc_result +]
+
+- @root: Continue.

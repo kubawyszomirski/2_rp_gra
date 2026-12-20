@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_war_hunger.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Hunger in the Towns": "title: Głód w miastach",
+  "subtitle: The towns of our districts are short of food.": "subtitle: W miastach naszych okręgów brakuje żywności.",
+  "= Hunger in the Towns": "= Głód w miastach",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Requisitions in the villages": "title: Rekwizycje na wsi",
+  "title: Ration cards": "title: Kartki na żywność",
+  "title: Food from Moscow": "title: Żywność z Moskwy"
+ }
+}

@@ -1,0 +1,17 @@
+title: The End of the Civil War
+subtitle: The war has been decided.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.civilWarEndDue(Q) !}
+on-arrival: {!
+// Z — 2.06 (decisions 6B, 7A, 10, W4A and W5A of 20 XII 2026): the outcome of the civil war; after a victory, or after May 1935, the chapter ends
+// with its balance (PolishSecurity.civilWarEndClose; PL-CARDS-2.06).
+PolishSecurity.civilWarEndView(Q);
+PolishSecurity.civilWarEndClose(Q);
+!}
+
+= [+ pl_cwe_heading +]
+
+[+ pl_cwe_text +]
+
+- @root: Continue.

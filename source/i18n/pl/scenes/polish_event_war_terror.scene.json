@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_war_terror.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Revolutionary Terror": "title: Terror rewolucyjny",
+  "subtitle: Our people demand that we deal with the agents of the government.": "subtitle: Nasi ludzie żądają, żebyśmy się rozprawili z agentami rządu.",
+  "= Revolutionary Terror": "= Terror rewolucyjny",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: The revolutionary courts sentence to death": "title: Sądy rewolucyjne skazują na śmierć",
+  "title: We imprison them until the end of the war": "title: Więzimy ich do końca wojny",
+  "title: We forbid lynch law": "title: Zakazujemy samosądów"
+ }
+}

@@ -1,0 +1,45 @@
+title: What Poland after the Revolution
+subtitle: The Tymczasowy Rząd Ludowy has to say what it is fighting for.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'vision') !}
+on-arrival: {!
+// Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+PolishSecurity.warCardView(Q, 'vision');
+!}
+
+= What Poland after the Revolution
+
+[+ pl_wc_intro +]
+
+- @councils
+- @people
+
+@councils
+title: A republic of councils
+subtitle: [+ pl_wc_councils_line +]
+unavailable-subtitle: [+ pl_wc_councils_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'vision', 'councils').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'vision', 'councils');
+!}
+go-to: result
+
+@people
+title: A people’s republic with a constituent assembly
+subtitle: [+ pl_wc_people_line +]
+unavailable-subtitle: [+ pl_wc_people_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'vision', 'people').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'vision', 'people');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= What Poland after the Revolution
+
+[+ pl_wc_result +]
+
+- @root: Continue.

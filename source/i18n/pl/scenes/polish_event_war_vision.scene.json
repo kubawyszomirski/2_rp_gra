@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_vision.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: What Poland after the Revolution": "title: Jaka Polska po rewolucji",
+  "subtitle: The Tymczasowy Rząd Ludowy has to say what it is fighting for.": "subtitle: Tymczasowy Rząd Ludowy musi powiedzieć, o co walczy.",
+  "= What Poland after the Revolution": "= Jaka Polska po rewolucji",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: A republic of councils": "title: Republika rad",
+  "title: A people’s republic with a constituent assembly": "title: Republika ludowa z konstytuantą"
+ }
+}

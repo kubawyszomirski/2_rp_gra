@@ -1668,6 +1668,8 @@
     if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && !sanacjaNeedsPPS(Q)) {
       return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo jego obóz może się obejść bez naszych głosów.'));
     }
+    // Z — 2.06 (6B): while our leaders are in prison after the revolution, PPS enters no cabinet.
+    if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && ppsBarred(Q.S)) return no(barredWhy(Q.S));
     return OK;
   }
   function sanacjaStanceView(Q) {
@@ -5348,6 +5350,7 @@
     // Z — 2.04: the violence of the right and the nationalist coup.
     nationalSettle(Q, t);
     moscowSettle(Q, t);
+    revolutionSettle(Q, t);
   }
   // Z — 2.03: the month in which the right takes power (the news of Dmowski, 1A) and the National Radical Camp after the young were cut off (2A).
   function rightSettle(Q, t) {
@@ -9248,9 +9251,476 @@
   }
 
 
+  // ---- Z — 2.06 (stage 6 of chapter III, „Rewolucja z komunistami”; the user's decisions of 20 XII 2026: 1A, 2A, 3A, 4A, 5B, 6B, 7A, 8B, 10,
+  // 13B, W1, W2A, W4A, W5A, F1A, F2A, R A, M B, N4A) ---------------------------------------------------------------------------------------
+  // Alternate history: no revolution took place in Poland in 1934–1935. When the police of a cabinet of the camp or of the right break up our
+  // strike, from I 1934 and once in the chapter, the communists propose to turn it into a revolution, if PPS stays outside the cabinet, has
+  // very good relations with them, a strong Milicja, a strong union of the railway workers or of industry, a working radicalism and does not
+  // condemn the Soviet model. Unless the revolution is crushed in its first days, a civil war of three to nine months follows, led by the
+  // Tymczasowy Rząd Ludowy (the name echoes the Lublin government of November 1918). All values are game values (PL-CARDS-2.06).
+  const REV = Object.freeze({from: rules.timeOf(1934, 1), kpp: 70, industry: Object.freeze({reach: 60, readiness: 40}),
+    stay: Object.freeze({kpp: -10, lewica: 5}),
+    // W2A: the share of revolutions crushed in their first days.
+    crush: Object.freeze({base: 1 / 3, moscow: 1 / 6, trained: 0.03, unions: 0.03, min: 0.10}),
+    // The chance of a good month of the war; with the moves of the front calibrated so that a revolution wins about one time in eight
+    // without Moscow and one in three with it (4A, measured in PL-CARDS-2.06).
+    g: Object.freeze({base: 0.14, moscow: 0.19, trained: 0.04, unions: 0.03, unemployment: 0.03, democracy: 0.03, min: 0.05, max: 0.90,
+      more_help: 0.06, refusal: -0.05}),
+    // 3A: part of the army goes over to us when unemployment is above 20% and when attachment to democracy is below 40.
+    defection: Object.freeze({unemployment: 20, democracy: 40}),
+    even_move: 0.35, min_months: 3, max_months: 9, talks: 0.5,
+    defeat: Object.freeze({members: 2 / 3, members_harsh: 1 / 2, members_mild: 3 / 4, unions: 20, democracy: -10, right: 10, press: 20}),
+    truce: Object.freeze({militia: 0.5})});
+  const REV_SCENES = Object.freeze({offer: 'polish_event_revolution', war: 'polish_event_civil_war', end: 'polish_event_civil_war_end',
+    vision: 'polish_event_war_vision', factories: 'polish_event_war_factories', terror: 'polish_event_war_terror', moscow: 'polish_event_war_moscow',
+    amnesty: 'polish_event_war_amnesty', hunger: 'polish_event_war_hunger'});
+  const WAR_SCENE_IDS = Object.freeze(Object.keys(REV_SCENES).map(k => REV_SCENES[k]));
+  // W1: the events of the war by the month of its card, one or two a month, each once.
+  const WAR_EVENTS = Object.freeze({1: ['vision'], 2: ['factories', 'terror'], 3: ['moscow', 'amnesty'], 4: ['hunger']});
+  // The choices of the events: the change of the chance of a good month (g), the weight of the communists after a win (influence, 7A), the
+  // sentences after a defeat, and the relations and factions they move.
+  const WAR_CARDS = Object.freeze({
+    vision: {councils: {g: -0.03, influence: 1, relations: {kpp: 5}}, people: {g: 0.03, influence: -1, relations: {kpp: -5, psl_wyzwolenie: 5}}},
+    factories: {takeover: {g: 0.03, relations: {psl_wyzwolenie: -3}}, control: {g: 0.01, factions: {lewica: 3}}},
+    terror: {courts: {g: 0.03, sentences: 'harsh'}, prison: {g: 0.01}, ban: {g: -0.02, sentences: 'mild'}},
+    moscow: {accept: {influence: 2, help: true}, refuse: {relations: {kpp: -10}}},
+    amnesty: {counter: {g: 0.03}, threat: {g: 0.01}, silence: {g: -0.03}},
+    hunger: {requisition: {g: 0.02, relations: {psl_wyzwolenie: -5}}, rations: {cost: 1}, moscow: {g: 0.02, influence: 1}},
+  });
+  // W1: the cards of the Party deck that stay during the war; the decks of the Government and of the Parliament are closed.
+  const WAR_PARTY_CARDS = Object.freeze(['polish_party_dues', 'polish_party_unity', 'polish_party_union_investments', 'polish_party_militia_training']);
+  // F1A: the three states of the front (M B: without places).
+  const FRONT = Object.freeze({
+    even: ['A balanced fight goes on', 'Toczy się wyrównana walka'],
+    advantage: ['We are gaining the upper hand', 'Zyskujemy przewagę'],
+    collapse: ['Our front has collapsed', 'Nasz front się załamał'],
+  });
+  const FRONT_SCENE = Object.freeze({
+    even: ['The government’s army holds the barracks and the railway stations, and our fighters defend the factories and the workers’ districts.',
+      'Wojsko rządu trzyma koszary i dworce, a nasi bojowcy bronią fabryk i dzielnic robotniczych.'],
+    advantage: ['Whole units of the army refuse to fight us, and the Armia Ludowa drives the government’s troops out of our districts.',
+      'Całe oddziały wojska odmawiają walki z nami, a Armia Ludowa wypiera wojska rządu z naszych okręgów.'],
+    collapse: ['The government’s army breaks into our districts, and many of our fighters lay down their arms.',
+      'Wojsko rządu wdziera się do naszych okręgów, a wielu naszych bojowców składa broń.'],
+  });
+  const frontWords = state => L(FRONT[state][0], FRONT[state][1]);
+  const revOf = S => { const r = c3Record(S); return r && r.revolution ? r.revolution : null; };
+  const warActive = S => { const W = revOf(S); return !!W && W.status === 'war'; };
+  // 6B: after a defeat our leaders stay in prison until the end of the chapter, and PPS can enter no cabinet.
+  const leadersJailed = S => { const W = revOf(S); return !!W && W.outcome === 'defeat' && thirdChapter(S); };
+  const ppsBarred = S => warActive(S) || leadersJailed(S);
+  const barredWhy = S => (warActive(S) ? L('PPS is fighting a civil war against the government.', 'PPS toczy wojnę domową z rządem.') :
+    L('Our leaders are in prison.', 'Nasi przywódcy siedzą w więzieniu.'));
+  const industryStrong = S => !!S.unions && !!S.unions.industry && S.unions.industry.reach >= REV.industry.reach && S.unions.industry.readiness >= REV.industry.readiness;
+  const revUnionsStrong = S => railStrong(S) || industryStrong(S);
+  const bothUnions = S => railStrong(S) && industryStrong(S);
+  const authoritarian = S => { const g = chapterThreeRegime(S); return g === 'camp' || g === 'right'; };
+  // 7A, 13B: the conditions of the card, apart from the strike.
+  function revolutionReady(Q, t) {
+    const S = Q.S, r = c3Record(S);
+    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || r.revolution || t < REV.from) return false;
+    if (!S.cabinet || S.cabinet.status !== 'active' || ppsMember(S) || !authoritarian(S)) return false;
+    if (S.actors.relations.kpp < REV.kpp || !militiaAlive(S) || !militiaStrong(S) || !revUnionsStrong(S)) return false;
+    return rules.profileActive(S, 'radicalism') && !ussrCondemned(S);
+  }
+  // 1A: a strike of ours that the police broke up in the month that ends (the record may already have ended in it).
+  const LIVE_STRIKE = Object.freeze(['prepared', 'negotiating', 'active', 'settlement_pending']);
+  const repressedStrike = (S, t) => unions.records(S).filter(rec => !!rec.repression && rec.repression.since >= t - 1 &&
+    (LIVE_STRIKE.indexOf(rec.status) >= 0 || (rec.ended_at !== null && rec.ended_at >= t - 1)))[0] || null;
+  function revolutionOfferDue(Q) {
+    const S = Q.S, r = c3Record(S);
+    return !!r && !!r.rev_pending && Q.time === r.rev_pending.from && revolutionReady(Q, Q.time) && !government.formationPending(Q) &&
+      !!S.politics.due && S.politics.due[REV_SCENES.offer] === r.rev_pending.key;
+  }
+  const revolutionOfferStatus = (Q, choice) => (revolutionOfferDue(Q) && (choice === 'go' || choice === 'stay') ? OK : no(''));
+  function revolutionOfferView(Q) {
+    const S = Q.S;
+    Q.pl_rv_intro = L('The police have broken up our strike, and the communists propose to turn it into a revolution: to take up arms together with the KPP and overthrow the government.',
+      'Policja rozbiła nasz strajk, a komuniści proponują, żeby zamienić go w rewolucję: razem z KPP chwycić za broń i obalić rząd.') + ' ' +
+      (moscowPaid(S) ? L('Moscow promises weapons and instructors.', 'Moskwa obiecuje broń i instruktorów.') :
+        L('Without the help of Moscow it will be very hard.', 'Bez pomocy Moskwy będzie bardzo trudno.'));
+    Q.pl_rv_go_line = costLine(0) + L('We call the workers to arms, and the Milicja becomes the Armia Ludowa. The Centre of PPS will not accept it and leaves the party.',
+      'Wzywamy robotników do walki, a Milicja staje się Armią Ludową. Centrum PPS się na to nie godzi i odchodzi z partii.');
+    Q.pl_rv_stay_line = costLine(0) + L('Our relations with the KPP worsen (−10), and the discontent of the Left grows (+5).',
+      'Nasze stosunki z KPP się pogarszają (−10), a niezadowolenie Lewicy PPS wzrasta (+5).');
+  }
+  // 3A: part of the army goes over to us in a deep crisis and when few believe in democracy.
+  const defection = S => ((S.economy.unemployment || 0) > REV.defection.unemployment ? REV.g.unemployment : 0) +
+    ((S.politics.democracy || 0) < REV.defection.democracy ? REV.g.democracy : 0);
+  function warChance(S) {
+    const W = revOf(S);
+    const g = REV.g.base + (W.help ? REV.g.moscow : 0) + (S.militia && S.militia.trained ? REV.g.trained : 0) + (bothUnions(S) ? REV.g.unions : 0) +
+      defection(S) + (W.mods || 0);
+    return clip(g, REV.g.min, REV.g.max);
+  }
+  function revolutionChoose(Q, choice) {
+    if (!revolutionOfferStatus(Q, choice).available) throw new Error('revolutionChoose: ' + choice);
+    const S = Q.S, r = c3Record(S), t = Q.time, cause = 'chapter_three:revolution:' + choice;
+    const rec = unions.records(S).find(x => x.id === r.rev_pending.strike_id) || null;
+    r.rev_pending = null;
+    if (choice === 'stay') {
+      r.revolution = {status: 'refused', t: t, strike_id: rec ? rec.id : null};
+      government.changeRelation(Q, 'kpp', REV.stay.kpp, cause);
+      party.factionReaction(Q, 'lewica', {dissent: REV.stay.lewica}, {id: cause + ':lewica', kind: 'revolution', reverse: null});
+      S.history.reasons.push({t: t, kind: 'revolution_offer', choice: choice});
+      Q.pl_rv_result = L('We do not go with the communists, and the strike stays a strike. The KPP accuses us of betraying the workers (−10), and the discontent of the Left of the party grows (+5).',
+        'Nie idziemy z komunistami i strajk zostaje strajkiem. KPP oskarża nas o zdradę robotników (−10), a niezadowolenie Lewicy PPS wzrasta (+5).');
+      party.writeMirrors(Q);
+      return choice;
+    }
+    // 5B: the Centre leaves the party at once (the split of 1.90).
+    const split = party.factionSplit(Q, 'centrum', 'revolution', 'revolution:t' + t, {id: cause});
+    const help = moscowPaid(S);
+    const W = r.revolution = {status: 'war', t: t, started_at: t, strike_id: rec ? rec.id : null, help: help, kpp_path: true, month: 0, front: 'even',
+      history: [], mods: 0, influence: help ? 2 : 0, cards: {}, sentences: null, talks: [], outcome: null, closed: false, end_text: null};
+    if (rec && LIVE_STRIKE.indexOf(rec.status) >= 0) unions.endRecord(S, rec, 'revolution', t, Q);
+    // W2A: the first days.
+    const crush = Math.max(REV.crush.min, (help ? REV.crush.moscow : REV.crush.base) - (S.militia.trained ? REV.crush.trained : 0) - (bothUnions(S) ? REV.crush.unions : 0));
+    const crushed = rules.roll(S, 'revolution:crush') < crush;
+    W.crush_chance = round(crush, 4);
+    S.history.reasons.push({t: t, kind: 'revolution_offer', choice: choice, crushed: crushed, help: help});
+    const splitLine = split ? party.splitText(Q, 'centrum', split, !!(S.parliament && S.parliament.dissolved)) + ' ' : '';
+    if (crushed) {
+      W.status = 'ended';
+      W.outcome = 'defeat';
+      W.crushed = true;
+      W.ended_at = t;
+      W.closed = true;
+      Q.pl_rv_result = splitLine + L('In its first days the army and the police crush the revolution before it can spread. ',
+        'W pierwszych dniach wojsko i policja tłumią rewolucję, zanim zdąży się rozlać. ') + revolutionDefeat(Q, cause);
+    } else {
+      S.militia.people_army = true;
+      Q.pl_rv_result = splitLine + L('The revolution holds. In our districts the Tymczasowy Rząd Ludowy of PPS and the KPP takes power, and our fighters form the Armia Ludowa. The government sends the army against us: the civil war begins.',
+        'Rewolucja się utrzymuje. W naszych okręgach władzę obejmuje Tymczasowy Rząd Ludowy PPS i KPP, a nasi bojowcy tworzą Armię Ludową. Rząd wysyła przeciw nam wojsko: zaczyna się wojna domowa.') +
+        (defection(S) > 0 ? ' ' + L('Some soldiers go over to our side.', 'Część żołnierzy przechodzi na naszą stronę.') : '') +
+        (help ? ' ' + L('Weapons and instructors from Moscow are on their way.', 'Broń i instruktorzy z Moskwy są już w drodze.') : '');
+    }
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return choice;
+  }
+  // 6B, W5A: the defeat. PPS stays legal but broken; its leaders stay in prison until the end of the chapter, and many are sentenced to death.
+  function revolutionDefeat(Q, cause) {
+    const S = Q.S, W = revOf(S), D = REV.defeat;
+    if (S.militia) { S.militia.strength = 0; S.militia.banned = true; S.militia.people_army = false; S.militia.trained = null; }
+    const keep = W.sentences === 'harsh' ? D.members_harsh : W.sentences === 'mild' ? D.members_mild : D.members;
+    membersLeave(S, keep);
+    for (const b of ['industry', 'rail', 'farm_labour']) {
+      if (!S.unions[b]) continue;
+      S.unions[b].reach = clip(S.unions[b].reach - D.unions, 0, 100);
+      S.unions[b].readiness = clip(S.unions[b].readiness - D.unions, 0, 100);
+    }
+    react(Q, {democracy: D.democracy}, cause + ':defeat');
+    rightMove(Q, D.right, cause + ':defeat');
+    const lewica = (S.actors.pps.factions || {}).lewica;
+    if (lewica && lewica.strength > 0) party.factionReaction(Q, 'lewica', {strength: -lewica.strength / 2}, {id: cause + ':sentences', kind: 'revolution', reverse: null});
+    party.addPressRestriction(Q, {id: 'revolution:jailed', event_id: 'chapter_three:revolution', reach_penalty: D.press, expires_at: C3_END + 12});
+    W.jailed_at = Q.time;
+    S.history.reasons.push({t: Q.time, kind: 'revolution_defeat', sentences: W.sentences, members_kept: keep});
+    const share = W.sentences === 'harsh' ? L('half', 'połowa') : W.sentences === 'mild' ? L('a quarter', 'jedna czwarta') : L('a third', 'jedna trzecia');
+    return L('The leaders of the revolution go to prison until the end of the chapter, and the courts sentence many of them to death. PPS stays legal but is broken: the Armia Ludowa is dissolved and banned, ',
+      'Przywódcy rewolucji trafiają do więzień do końca rozdziału, a sądy skazują wielu z nich na śmierć. PPS pozostaje legalna, ale jest rozbita: Armia Ludowa zostaje rozwiązana i zakazana, ') +
+      share + L(' of the members leave the party, the unions lose reach and readiness (−20), the Left loses half its strength, and „Robotnik” reaches fewer readers. While our leaders are in prison PPS can enter no cabinet. Democracy weakens (−10), and the agitation of the right grows (+10).',
+        ' członków odchodzi z partii, związki tracą zasięg i gotowość do walki (−20), Lewica PPS traci połowę siły, a „Robotnik” dociera do mniejszej liczby czytelników. Dopóki nasi przywódcy siedzą w więzieniu, PPS nie może wejść do żadnego rządu. Demokracja słabnie (−10), a wzburzenie prawicy wzrasta (+10).');
+  }
+  // 10, F2A: the truce. An amnesty and an early election within 90 days; the Armia Ludowa becomes the Milicja again with half its people.
+  function revolutionTruce(Q, cause) {
+    const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, day = isoDay(t);
+    if (S.militia) { S.militia.strength = Math.round(S.militia.strength * REV.truce.militia); S.militia.people_army = false; }
+    let vote = '';
+    if (institutions && institutions.scheduleElection) {
+      const record = institutions.scheduleElection({kind: 'dissolution', dissolved_at: day, announced_at: day, basis: 'civil_war_truce'});
+      S.parliament.next_election = record;
+      vote = record.vote_date;
+    }
+    S.history.reasons.push({t: t, kind: 'revolution_truce', vote_date: vote, cause: cause});
+    return L('Both sides lay down their arms. The government announces an amnesty for all who fought, the Sejm is dissolved, and an early election is called' + (vote ? ' for ' + vote : '') +
+      '. The Armia Ludowa becomes the Milicja again, with half of its people.',
+      'Obie strony składają broń. Rząd ogłasza amnestię dla wszystkich walczących, Sejm zostaje rozwiązany, a przedterminowe wybory rozpisane' + (vote ? ' na ' + rules.dateText(vote) : '') +
+      '. Armia Ludowa znów staje się Milicją, z połową ludzi.');
+  }
+  // 7A, E1, E5: who leads after a win.
+  const kppLeads = W => W.influence >= 2;
+  function revolutionWinText(S) {
+    const W = revOf(S), vision = W.cards.vision;
+    return L('After months of fighting the government’s army falls apart, and the government and the President leave the country. The Tymczasowy Rząd Ludowy takes power in all of Poland.',
+      'Po miesiącach walk wojsko rządu się rozpada, a rząd i Prezydent opuszczają kraj. Tymczasowy Rząd Ludowy obejmuje władzę w całej Polsce.') + ' ' +
+      (kppLeads(W) ? L('The communists, backed by Moscow, have the upper hand in it, and PPS is the weaker partner.', 'Przewagę mają w nim komuniści wspierani przez Moskwę, a PPS jest słabszym partnerem.') :
+        L('PPS leads it, and the communists are the smaller partner.', 'Kieruje nim PPS, a komuniści są w nim mniejszym partnerem.')) +
+      (vision === 'councils' ? ' ' + L('Poland is to be a republic of councils.', 'Polska ma być republiką rad.') :
+        vision === 'people' ? ' ' + L('Poland is to be a people’s republic, whose system a constituent assembly will decide.', 'Polska ma być republiką ludową, a jej ustrój uchwali zgromadzenie ustawodawcze.') : '');
+  }
+  // F1A: the month of the war. The front moves with the chance of a good month; from the third month two months in a row of the same side
+  // decide, and the ninth month decides by the state of the front (a balanced fight ends in a truce).
+  function revolutionSettle(Q, t) {
+    const S = Q.S, r = c3Record(S);
+    if (!r || !thirdChapter(S)) return null;
+    const next = t + 1;
+    if (!r.revolution) {
+      if (r.rev_pending && r.rev_pending.from <= t) r.rev_pending = null;
+      const rec = !r.rev_pending && revolutionReady(Q, next) ? repressedStrike(S, t) : null;
+      if (rec) {
+        r.rev_pending = {from: next, strike_id: rec.id, key: 'revolution:' + rec.id};
+        S.politics.due = S.politics.due || {};
+        S.politics.due[REV_SCENES.offer] = r.rev_pending.key;
+      }
+      return null;
+    }
+    const W = r.revolution;
+    if (W.status !== 'war') return W;
+    // W4A: the death of Piłsudski during the war is news; the chapter waits for the outcome.
+    if (next === C3_END) notice(S, next, 'Józef Piłsudski died on 12 May 1935. The civil war goes on.', 'Józef Piłsudski zmarł 12 maja 1935 roku. Wojna domowa trwa dalej.');
+    if (t > W.started_at) {
+      W.month += 1;
+      const g = warChance(S), u = rules.roll(S, 'civil_war:' + W.month), from = W.front, m = REV.even_move;
+      const up = from === 'even' ? m * g : from === 'advantage' ? 0.30 + 0.50 * g : 0.05;
+      const down = from === 'even' ? m * (1 - g) : from === 'collapse' ? 0.30 + 0.50 * (1 - g) : 0.05;
+      W.front = u < up ? 'advantage' : u < up + down ? 'collapse' : 'even';
+      W.history.push({t: t, month: W.month, front: W.front, g: round(g, 4)});
+      const last = W.history.slice(-2).map(h => h.front);
+      let outcome = null;
+      if (W.month >= REV.min_months && last.length === 2 && last[0] === last[1] && last[0] !== 'even') outcome = last[0] === 'advantage' ? 'win' : 'defeat';
+      if (!outcome && W.month >= REV.max_months) outcome = W.front === 'advantage' ? 'win' : W.front === 'collapse' ? 'defeat' : 'truce';
+      if (outcome) {
+        W.status = 'ended';
+        W.outcome = outcome;
+        W.ended_at = t;
+        const cause = 'chapter_three:civil_war:' + outcome;
+        W.end_text = outcome === 'win' ? revolutionWinText(S) : outcome === 'truce' ?
+          L('After nine months neither side can win. ', 'Po dziewięciu miesiącach żadna strona nie może wygrać. ') + revolutionTruce(Q, cause) :
+          L('The government’s army breaks the Armia Ludowa, and the Tymczasowy Rząd Ludowy falls. ', 'Wojsko rządu rozbija Armię Ludową, a Tymczasowy Rząd Ludowy upada. ') + revolutionDefeat(Q, cause);
+        if (S.militia) S.militia.people_army = false;
+        S.politics.due = S.politics.due || {};
+        S.politics.due[REV_SCENES.end] = 'end:' + outcome;
+        S.history.reasons.push({t: t, kind: 'civil_war_end', outcome: outcome, month: W.month});
+        party.writeMirrors(Q);
+        return W;
+      }
+    }
+    // The card of the next month and the events of that month.
+    const month = W.month + 1;
+    S.politics.due = S.politics.due || {};
+    S.politics.due[REV_SCENES.war] = 'war:' + month;
+    for (const id of WAR_EVENTS[month] || []) S.politics.due[REV_SCENES[id]] = 'war:' + id;
+    return W;
+  }
+  function civilWarDue(Q) {
+    const S = Q.S, W = revOf(S);
+    return !!W && W.status === 'war' && Q.time > W.started_at && !!S.politics.due && S.politics.due[REV_SCENES.war] === 'war:' + (W.month + 1) &&
+      !W.talks.some(n => n.month === W.month + 1);
+  }
+  function civilWarStatus(Q, choice) {
+    if (!civilWarDue(Q) || (choice !== 'fight' && choice !== 'talks')) return no('');
+    if (choice === 'talks' && revOf(Q.S).front === 'collapse') return no(L('With our front collapsed the government will not talk to us.', 'Przy załamanym froncie rząd nie będzie z nami rozmawiał.'));
+    return OK;
+  }
+  function civilWarView(Q) {
+    const S = Q.S, W = revOf(S), month = W.month + 1;
+    Q.pl_cw_intro = L('Month ' + month + ' of the war. ', month + '. miesiąc wojny. ') + frontWords(W.front) + '. ' + L(FRONT_SCENE[W.front][0], FRONT_SCENE[W.front][1]);
+    Q.pl_cw_fight_line = costLine(0) + L('The fight goes on, and the coming months will decide it.', 'Walka trwa, a o jej wyniku rozstrzygną następne miesiące.');
+    Q.pl_cw_talks_line = costLine(0) + (W.front === 'advantage' ?
+      L('The government will agree, and a truce follows: an amnesty and an early election.', 'Rząd się zgodzi i nastanie rozejm: amnestia i przedterminowe wybory.') :
+      L('The government may agree or refuse. A truce means an amnesty and an early election, and a refusal weakens the spirit of our fighters.',
+        'Rząd może się zgodzić albo odmówić. Rozejm oznacza amnestię i przedterminowe wybory, a odmowa osłabi ducha naszych bojowców.'));
+    Q.pl_cw_talks_why = civilWarStatus(Q, 'talks').reason;
+  }
+  function civilWarChoose(Q, choice) {
+    if (!civilWarStatus(Q, choice).available) throw new Error('civilWarChoose: ' + choice);
+    const S = Q.S, W = revOf(S), month = W.month + 1, cause = 'chapter_three:civil_war:' + choice + ':' + month;
+    const entry = {month: month, t: Q.time, choice: choice};
+    W.talks.push(entry);
+    if (choice === 'fight') {
+      Q.pl_cw_result = L('We fight on.', 'Walczymy dalej.');
+    } else {
+      entry.agreed = W.front === 'advantage' || rules.roll(S, 'civil_war:talks:' + month) < REV.talks;
+      if (entry.agreed) {
+        W.status = 'ended';
+        W.outcome = 'truce';
+        W.ended_at = Q.time;
+        W.closed = true;
+        Q.pl_cw_result = L('The government agrees to talks. ', 'Rząd zgadza się na rozmowy. ') + revolutionTruce(Q, cause);
+        S.history.reasons.push({t: Q.time, kind: 'civil_war_end', outcome: 'truce', month: W.month, talks: true});
+        const institutions = globalThis.PolishInstitutions;
+        if (institutions && institutions.endChapterIfDue) institutions.endChapterIfDue(Q);
+      } else {
+        W.mods = round((W.mods || 0) + REV.g.refusal, 4);
+        Q.pl_cw_result = L('The government refuses to talk with rebels, and the spirit of our fighters weakens.', 'Rząd odmawia rozmów z buntownikami, a duch naszych bojowców słabnie.');
+      }
+    }
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return choice;
+  }
+  function civilWarEndDue(Q) {
+    const S = Q.S, W = revOf(S);
+    return !!W && W.status === 'ended' && !W.closed && !!S.politics.due && S.politics.due[REV_SCENES.end] === 'end:' + W.outcome;
+  }
+  function civilWarEndView(Q) {
+    const W = revOf(Q.S);
+    Q.pl_cwe_heading = W.outcome === 'win' ? L('The Revolution Wins', 'Rewolucja zwycięża') : W.outcome === 'truce' ? L('A Truce', 'Rozejm') : L('The Revolution Falls', 'Rewolucja upada');
+    Q.pl_cwe_text = W.end_text || '';
+  }
+  // The page closes the war; after a win, or after May 1935, the chapter ends at once (PolishInstitutions.endChapterIfDue, W4A, 7A).
+  function civilWarEndClose(Q) {
+    const W = revOf(Q.S);
+    if (!W || W.closed) return W;
+    W.closed = true;
+    government.writeGovernmentMirrors(Q);
+    const institutions = globalThis.PolishInstitutions;
+    if (institutions && institutions.endChapterIfDue) institutions.endChapterIfDue(Q);
+    return W;
+  }
+  // W4A: during the war, and until its result has been read, the chapter does not end.
+  const revolutionHoldsChapter = S => { const W = revOf(S); return !!W && (W.status === 'war' || (W.status === 'ended' && !W.closed)); };
+  const revolutionWon = S => { const W = revOf(S); return !!W && W.outcome === 'win' && W.closed; };
+  // The sentence of the report of the chapter (polish_chapter_report): the victory of the revolution, or the death of Piłsudski with the
+  // outcome of a war that outlasted it.
+  function chapterThreeEndText(S, state) {
+    const W = revOf(S);
+    const death = state && state.pilsudski_death ? chapterThreeDeathText(S, state.pilsudski_death.version) : '';
+    if (state && state.revolution) {
+      return (death ? death + ' ' : '') + L('The revolution has won, and the Tymczasowy Rząd Ludowy governs Poland. ', 'Rewolucja zwyciężyła, a Polską rządzi Tymczasowy Rząd Ludowy. ') +
+        (state.revolution.kpp_leads ? L('The communists have the upper hand in it.', 'Przewagę mają w nim komuniści.') : L('PPS leads it.', 'Kieruje nim PPS.'));
+    }
+    if (!W || W.status !== 'ended' || W.ended_at < C3_END || W.outcome === 'win') return death;
+    return death + ' ' + (W.outcome === 'truce' ? L('The civil war that went on after his death ended in a truce.', 'Wojna domowa, która trwała jeszcze po jego śmierci, zakończyła się rozejmem.') :
+      L('The civil war that went on after his death ended in the defeat of the revolution.', 'Wojna domowa, która trwała jeszcze po jego śmierci, zakończyła się klęską rewolucji.'));
+  }
+  const revolutionReport = S => { const W = revOf(S); return W && W.outcome === 'win' ? {outcome: 'win', kpp_leads: kppLeads(W), vision: W.cards.vision || null, months: W.month} : null; };
+  // W1: the events of the war, each once, in the month of the war set in WAR_EVENTS.
+  function warCardDue(Q, id) {
+    const S = Q.S, W = revOf(S);
+    if (!W || W.status !== 'war' || W.cards[id] || !S.politics.due || S.politics.due[REV_SCENES[id]] !== 'war:' + id) return false;
+    return !(id === 'moscow' && !W.kpp_path);
+  }
+  function warCardStatus(Q, id, choice) {
+    const S = Q.S, spec = WAR_CARDS[id] && WAR_CARDS[id][choice], W = revOf(S);
+    if (!spec || !warCardDue(Q, id)) return no('');
+    if (id === 'hunger' && choice === 'moscow' && (!W.kpp_path || W.cards.moscow === 'refuse')) {
+      return no(L('After we refused the conditions of Moscow, no help comes from there.', 'Po odrzuceniu warunków Moskwy żadna pomoc stamtąd nie przyjdzie.'));
+    }
+    if (spec.cost && S.party_orgs.cash + 1e-9 < spec.cost) return no(cashWhy(spec.cost));
+    return OK;
+  }
+  const WAR_TEXT = Object.freeze({
+    vision: {
+      intro: ['The Tymczasowy Rząd Ludowy has to say what Poland will be after the revolution. The communists want a republic of councils on the Soviet model, and the peasants fear for their land.',
+        'Tymczasowy Rząd Ludowy musi powiedzieć, jaka będzie Polska po rewolucji. Komuniści chcą republiki rad na wzór radziecki, a chłopi boją się o swoją ziemię.'],
+      councils: ['A republic of councils', 'Republika rad',
+        'The KPP is pleased (+5) and will have more say after a win, but the peasants fear such a Poland, so our front weakens.',
+        'KPP jest zadowolona (+5) i po wygranej będzie miała więcej do powiedzenia, ale chłopi boją się takiej Polski, więc nasz front słabnie.'],
+      people: ['A people’s republic with a constituent assembly', 'Republika ludowa z konstytuantą',
+        'The peasants and the soldiers from the villages back us more readily, so our front grows stronger, and our relations with PSL Wyzwolenie improve (+5); the communists are displeased (−5).',
+        'Chłopi i żołnierze ze wsi chętniej nas popierają, więc nasz front rośnie w siłę, a nasze stosunki z PSL Wyzwolenie się poprawiają (+5); komuniści są niezadowoleni (−5).'],
+      result: {councils: ['The Tymczasowy Rząd Ludowy proclaims that Poland will be a republic of councils.', 'Tymczasowy Rząd Ludowy ogłasza, że Polska będzie republiką rad.'],
+        people: ['The Tymczasowy Rząd Ludowy proclaims a people’s republic and promises a constituent assembly elected by all.', 'Tymczasowy Rząd Ludowy ogłasza republikę ludową i obiecuje zgromadzenie ustawodawcze wybrane przez wszystkich.']}},
+    factories: {
+      intro: ['In our districts the factories stand still, and the workers ask who will run them now. The owners have fled or wait to see who wins.',
+        'W naszych okręgach fabryki stoją, a robotnicy pytają, kto będzie nimi teraz kierował. Właściciele uciekli albo czekają, kto wygra.'],
+      takeover: ['The workers’ councils take over the factories', 'Rady robotnicze przejmują fabryki',
+        'The workers go to the fight more readily, so our front grows stronger, but the peasants fear that their land will be next, and our relations with PSL Wyzwolenie worsen (−3).',
+        'Robotnicy chętniej idą do walki, więc nasz front rośnie w siłę, ale chłopi boją się, że następna będzie ich ziemia, a nasze stosunki z PSL Wyzwolenie się pogarszają (−3).'],
+      control: ['The owners stay, under the control of the workers', 'Właściciele zostają pod kontrolą robotników',
+        'The factories go on working and the front gets a little more of what it needs, but the discontent of the Left grows (+3).',
+        'Fabryki pracują dalej, a front dostaje trochę więcej tego, czego potrzebuje, ale niezadowolenie Lewicy PPS wzrasta (+3).'],
+      result: {takeover: ['The workers’ councils take over the factories.', 'Rady robotnicze przejmują fabryki.'],
+        control: ['The owners stay, under the control of the workers.', 'Właściciele zostają pod kontrolą robotników.']}},
+    terror: {
+      intro: ['In our districts there are agents of the government and people who denounce our fighters. Our people demand that we deal with them.',
+        'W naszych okręgach działają agenci rządu i ludzie, którzy donoszą na naszych bojowców. Nasi ludzie żądają, żebyśmy się z nimi rozprawili.'],
+      courts: ['The revolutionary courts sentence to death', 'Sądy rewolucyjne skazują na śmierć',
+        'Our front grows stronger, but if we lose, the courts of the government will repay us more harshly and more members will leave the party.',
+        'Nasz front rośnie w siłę, ale jeśli przegramy, sądy rządu odpłacą nam surowiej, a z partii odejdzie więcej członków.'],
+      prison: ['We imprison them until the end of the war', 'Więzimy ich do końca wojny',
+        'Our front grows a little stronger, and nothing changes after the war.', 'Nasz front trochę rośnie w siłę, a po wojnie nic się nie zmienia.'],
+      ban: ['We forbid lynch law', 'Zakazujemy samosądów',
+        'Our front is a little weaker, but if we lose, the sentences will be milder and fewer members will leave the party.',
+        'Nasz front jest trochę słabszy, ale jeśli przegramy, wyroki będą łagodniejsze, a z partii odejdzie mniej członków.'],
+      result: {courts: ['The revolutionary courts sentence the enemies of the revolution to death.', 'Sądy rewolucyjne skazują wrogów rewolucji na śmierć.'],
+        prison: ['We lock our enemies up until the end of the war.', 'Zamykamy naszych wrogów do końca wojny.'],
+        ban: ['The Tymczasowy Rząd Ludowy forbids lynch law.', 'Tymczasowy Rząd Ludowy zakazuje samosądów.']}},
+    moscow: {
+      intro: ['Moscow offers weapons and advisers, but it wants people of the KPP to command the Armia Ludowa.', 'Moskwa proponuje broń i doradców, ale chce, żeby Armią Ludową dowodzili ludzie KPP.'],
+      accept: ['We accept the help of Moscow', 'Przyjmujemy pomoc Moskwy',
+        'Our front grows much stronger, but after a win the communists will have the upper hand in the Tymczasowy Rząd Ludowy.',
+        'Nasz front znacznie rośnie w siłę, ale po wygranej przewagę w Tymczasowym Rządzie Ludowym będą mieli komuniści.'],
+      refuse: ['We keep the command', 'Zachowujemy dowództwo',
+        'The Armia Ludowa stays under our command, but our relations with the KPP worsen (−10).', 'Armia Ludowa zostaje pod naszym dowództwem, ale nasze stosunki z KPP się pogarszają (−10).'],
+      result: {accept: ['Weapons and advisers come from Moscow, and people of the KPP take command of the Armia Ludowa.', 'Z Moskwy przychodzą broń i doradcy, a dowództwo Armii Ludowej obejmują ludzie KPP.'],
+        refuse: ['We refuse, and the Armia Ludowa stays under our command.', 'Odmawiamy, a Armia Ludowa zostaje pod naszym dowództwem.']}},
+    amnesty: {
+      intro: ['The government promises an amnesty to all who lay down their arms, and some of our fighters waver.', 'Rząd obiecuje amnestię wszystkim, którzy złożą broń, i część naszych bojowców się waha.'],
+      counter: ['Our own amnesty for the soldiers', 'Nasza amnestia dla żołnierzy',
+        'More soldiers of the government come over to us, so our front grows stronger.', 'Więcej żołnierzy rządu przechodzi na naszą stronę, więc nasz front rośnie w siłę.'],
+      threat: ['We threaten deserters with the courts', 'Grozimy dezerterom sądem',
+        'Fewer of our people leave, and our front grows a little stronger.', 'Mniej naszych ludzi odchodzi, a nasz front trochę rośnie w siłę.'],
+      silence: ['We keep silent', 'Milczymy',
+        'Some of our fighters lay down their arms, so our front weakens.', 'Część naszych bojowców składa broń, więc nasz front słabnie.'],
+      result: {counter: ['We announce our own amnesty for the soldiers who come over to us.', 'Ogłaszamy własną amnestię dla żołnierzy, którzy przejdą na naszą stronę.'],
+        threat: ['We threaten deserters with the revolutionary courts.', 'Grozimy dezerterom sądami rewolucyjnymi.'],
+        silence: ['We do not answer the government.', 'Nie odpowiadamy rządowi.']}},
+    hunger: {
+      intro: ['The towns of our districts are short of food, and the peasants do not want to sell it for our money.', 'W miastach naszych okręgów brakuje żywności, a chłopi nie chcą jej sprzedawać za nasze pieniądze.'],
+      requisition: ['Requisitions in the villages', 'Rekwizycje na wsi',
+        'The towns and the front have food, so our front grows stronger, but our relations with PSL Wyzwolenie worsen (−5).',
+        'Miasta i front mają co jeść, więc nasz front rośnie w siłę, ale nasze stosunki z PSL Wyzwolenie się pogarszają (−5).'],
+      rations: ['Ration cards', 'Kartki na żywność',
+        'We buy what we can and share the food out fairly; the front stays as it is.', 'Kupujemy, co się da, i dzielimy żywność sprawiedliwie; front pozostaje bez zmian.'],
+      moscow: ['Food from Moscow', 'Żywność z Moskwy',
+        'Our front grows stronger, and the communists gain weight in the Tymczasowy Rząd Ludowy.', 'Nasz front rośnie w siłę, a komuniści zyskują na znaczeniu w Tymczasowym Rządzie Ludowym.'],
+      result: {requisition: ['Our squads take food from the villages.', 'Nasze oddziały zabierają żywność ze wsi.'],
+        rations: ['We introduce ration cards for food.', 'Wprowadzamy kartki na żywność.'],
+        moscow: ['Trains with food come from Moscow.', 'Z Moskwy przychodzą pociągi z żywnością.']}},
+  });
+  function warCardView(Q, id) {
+    const T = WAR_TEXT[id];
+    Q.pl_wc_intro = L(T.intro[0], T.intro[1]);
+    for (const choice of Object.keys(WAR_CARDS[id])) {
+      Q['pl_wc_' + choice + '_line'] = costLine(WAR_CARDS[id][choice].cost || 0) + L(T[choice][2], T[choice][3]);
+      Q['pl_wc_' + choice + '_why'] = warCardStatus(Q, id, choice).reason;
+    }
+  }
+  function warCardChoose(Q, id, choice) {
+    if (!warCardStatus(Q, id, choice).available) throw new Error('warCardChoose: ' + id + ':' + choice);
+    const S = Q.S, W = revOf(S), spec = WAR_CARDS[id][choice], cause = 'chapter_three:war_' + id + ':' + choice;
+    W.cards[id] = choice;
+    let g = spec.g || 0;
+    if (spec.help) { if (W.help) g += REV.g.more_help; else W.help = true; }
+    W.mods = round((W.mods || 0) + g, 4);
+    W.influence += spec.influence || 0;
+    if (spec.sentences) W.sentences = spec.sentences;
+    for (const actor of Object.keys(spec.relations || {})) government.changeRelation(Q, actor, spec.relations[actor], cause);
+    for (const faction of Object.keys(spec.factions || {})) party.factionReaction(Q, faction, {dissent: spec.factions[faction]}, {id: cause, kind: 'revolution', reverse: null});
+    if (spec.cost) payCash(S, spec.cost);
+    S.history.reasons.push({t: Q.time, kind: 'war_card', id: id, choice: choice});
+    Q.pl_wc_result = L(WAR_TEXT[id].result[choice][0], WAR_TEXT[id].result[choice][1]);
+    party.writeMirrors(Q);
+    return choice;
+  }
+  const warCardTitle = (id, choice) => L(WAR_TEXT[id][choice][0], WAR_TEXT[id][choice][1]);
+  // W1: during the war the Party deck keeps four cards and the other decks are closed (PolishEngineHooks), and only the events of the war come
+  // (PolishRules.nextEvent).
+  if (rules.registerCardBlock) rules.registerCardBlock((Q, cardId) => !!Q && !!Q.S && warActive(Q.S) && WAR_PARTY_CARDS.indexOf(cardId) < 0);
+  if (rules.registerEventFilter) rules.registerEventFilter((Q, sceneId) => !Q || !Q.S || !warActive(Q.S) || WAR_SCENE_IDS.indexOf(sceneId) >= 0);
+  // The top bar during the war.
+  function warDisplay(Q) {
+    const S = Q.S, W = revOf(S);
+    if (!W || W.status !== 'war') return null;
+    return {pm: 'Tymczasowy Rząd Ludowy', cabinet: L('PPS and the KPP, at war with the government of ', 'PPS i KPP w wojnie z rządem, na którego czele stoi ') + (S.cabinet && S.cabinet.pm_name ? S.cabinet.pm_name : ''),
+      stamp: L('in the Rząd Ludowy', 'w Rządzie Ludowym'), detail: frontWords(W.front)};
+  }
+  const warMirrors = Q => { Q.pl_war_active = Q.S && warActive(Q.S) ? 1 : 0; return Q.pl_war_active; };
+
   return Object.freeze({
     ARMY: ARMY,
     // Z — 2.05: the money from Moscow, the press and the training in the USSR.
+    REV: REV, WAR_PARTY_CARDS: WAR_PARTY_CARDS, revolutionReady: revolutionReady, revolutionSettle: revolutionSettle, revolutionOfferDue: revolutionOfferDue,
+    revolutionOfferStatus: revolutionOfferStatus, revolutionOfferView: revolutionOfferView, revolutionChoose: revolutionChoose, warChance: warChance,
+    warActive: warActive, leadersJailed: leadersJailed, ppsBarred: ppsBarred, barredWhy: barredWhy, civilWarDue: civilWarDue, civilWarStatus: civilWarStatus,
+    civilWarView: civilWarView, civilWarChoose: civilWarChoose, civilWarEndDue: civilWarEndDue, civilWarEndView: civilWarEndView, civilWarEndClose: civilWarEndClose,
+    revolutionHoldsChapter: revolutionHoldsChapter, revolutionWon: revolutionWon, revolutionReport: revolutionReport, chapterThreeEndText: chapterThreeEndText,
+    warCardDue: warCardDue, warCardStatus: warCardStatus, warCardView: warCardView, warCardChoose: warCardChoose, warCardTitle: warCardTitle,
+    warDisplay: warDisplay, warMirrors: warMirrors,
     MOSCOW: MOSCOW, moscowNext: moscowNext, moscowRiskPoints: moscowRiskPoints, moscowRiskLevel: moscowRiskLevel, moscowSettle: moscowSettle, moscowPaid: moscowPaid,
     moscowOfferDue: moscowOfferDue, moscowOfferStatus: moscowOfferStatus, moscowOfferView: moscowOfferView, moscowOfferChoose: moscowOfferChoose,
     moscowPressDue: moscowPressDue, moscowPressStatus: moscowPressStatus, moscowPressView: moscowPressView, moscowPressChoose: moscowPressChoose,

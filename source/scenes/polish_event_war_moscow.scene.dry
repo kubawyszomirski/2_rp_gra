@@ -1,0 +1,45 @@
+title: Moscow
+subtitle: Moscow offers weapons and advisers, on its own terms.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'moscow') !}
+on-arrival: {!
+// Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+PolishSecurity.warCardView(Q, 'moscow');
+!}
+
+= Moscow
+
+[+ pl_wc_intro +]
+
+- @accept
+- @refuse
+
+@accept
+title: We accept the help of Moscow
+subtitle: [+ pl_wc_accept_line +]
+unavailable-subtitle: [+ pl_wc_accept_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'moscow', 'accept').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'moscow', 'accept');
+!}
+go-to: result
+
+@refuse
+title: We keep the command
+subtitle: [+ pl_wc_refuse_line +]
+unavailable-subtitle: [+ pl_wc_refuse_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'moscow', 'refuse').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'moscow', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Moscow
+
+[+ pl_wc_result +]
+
+- @root: Continue.

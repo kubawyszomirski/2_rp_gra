@@ -1,0 +1,45 @@
+title: The Communists Want to Turn the Strike into a Revolution
+subtitle: The KPP proposes to take up arms together.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.revolutionOfferDue(Q) !}
+on-arrival: {!
+// Z — 2.06 (stage 6 of chapter III; the user's decisions 1A, 2A, 5B, 7A and 13B of 20 XII 2026): from I 1934, once in the chapter, when the
+// police of a cabinet of the camp or of the right break up our strike and PPS, outside the cabinet, is close to the KPP, has a strong Milicja
+// and a strong union and its radicalism works (PolishSecurity.revolutionChoose; PL-CARDS-2.06). Alternate history.
+PolishSecurity.revolutionOfferView(Q);
+!}
+
+= The Communists Want to Turn the Strike into a Revolution
+
+[+ pl_rv_intro +]
+
+- @go
+- @stay
+
+@go
+title: We go with the communists
+subtitle: [+ pl_rv_go_line +]
+choose-if: {! return PolishSecurity.revolutionOfferStatus(Q, 'go').available !}
+on-arrival: {!
+PolishSecurity.revolutionChoose(Q, 'go');
+!}
+go-to: result
+
+@stay
+title: The strike stays a strike
+subtitle: [+ pl_rv_stay_line +]
+choose-if: {! return PolishSecurity.revolutionOfferStatus(Q, 'stay').available !}
+on-arrival: {!
+PolishSecurity.revolutionChoose(Q, 'stay');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Communists Want to Turn the Strike into a Revolution
+
+[+ pl_rv_result +]
+
+- @root: Continue.

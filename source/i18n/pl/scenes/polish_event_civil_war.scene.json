@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_civil_war.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Civil War": "title: Wojna domowa",
+  "subtitle: The Tymczasowy Rząd Ludowy fights the government.": "subtitle: Tymczasowy Rząd Ludowy walczy z rządem.",
+  "= Civil War": "= Wojna domowa",
+  "title: We fight on": "title: Kontynuujemy walkę",
+  "title: We propose peace talks": "title: Proponujemy pertraktacje pokojowe",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

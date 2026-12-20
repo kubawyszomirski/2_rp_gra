@@ -421,6 +421,49 @@ Przychodzi po strajkach 1936 albo po strajku chłopskim 1937, jeśli wybraliśmy
 - Im cięższy kryzys i gorsza polityka rządu, tym większe szanse.
 - Wyniki: rewolucja wygrywa, rząd wygrywa (PPS zakazana albo rozbita) albo pokój między stronami (amnestia i nowe wybory).
 
+**Wdrożone w 2.06 [A]: rewolucja z komunistami w rozdziale III** (decyzje z 20 XII 2026). Zastępuje opis wyżej, jeśli chodzi o rozdział III; Polska radziecka w rozdziale IV czeka na etap 10. Wszystkie liczby to wartości gry.
+
+- **Policja i strajki (1A).** W rozdziale III policja rządu obozu albo rządu prawicy rozbija nasze strajki po odrzuconej rundzie rozmów, tak jak policja Chjeno-Piasta w rozdziale I. Gdy PPS jest w rządzie, policja tego nie robi. Od stycznia 1934 roku robotnicy raz w roku stawiają nowe żądania płacowe, gdy płace są niskie albo ich niezadowolenie jest wysokie. Dzięki temu karta sporu wraca i można ogłosić strajk. Obie zasady doszły przy wdrożeniu, bo bez nich karta rewolucji nie mogłaby przyjść.
+- **Karta „Komuniści chcą zamienić strajk w rewolucję” (7A, 13B, 2A, 5B).** Przychodzi od stycznia 1934 roku, raz w rozdziale, w miesiącu po rozbiciu naszego strajku przez policję. Warunki:
+  - PPS nie jest w rządzie obozu albo prawicy;
+  - stosunki z KPP wynoszą co najmniej 70;
+  - Milicja jest silna;
+  - silny jest związek kolejarzy (zasięg 70, gotowość 40) albo przemysłu (zasięg 60, gotowość 40);
+  - radykalizm działa;
+  - PPS nie potępia modelu sowieckiego.
+
+  „Idziemy z komunistami”: Centrum PPS od razu odchodzi z partii. „Strajk zostaje strajkiem”: stosunki z KPP −10, niezadowolenie Lewicy +5, a karta już nie wraca.
+- **Pierwsze dni (W2A, 8B).** Rewolucja zostaje stłumiona w pierwszych dniach w 1 przypadku na 3, a z pomocą Moskwy w 1 na 6. Moskwa pomaga zawsze, gdy wzięliśmy od niej pieniądze. Wyszkolona Milicja i dwa silne związki trochę zmniejszają to ryzyko.
+- **Wojna domowa (F1A, F2A, M B, R A).** Z rządem walczy Tymczasowy Rząd Ludowy PPS i KPP, a Milicja nazywa się Armią Ludową. Co miesiąc przychodzi karta „Wojna domowa”. Pokazuje stan frontu bez nazw miejsc: „Toczy się wyrównana walka”, „Zyskujemy przewagę” albo „Nasz front się załamał”. Daje tylko dwie opcje, obie bez kosztu: „Kontynuujemy walkę” i „Proponujemy pertraktacje pokojowe”.
+  - Front rośnie w siłę dzięki pomocy Moskwy, wyszkolonej Milicji, dwóm silnym związkom, bezrobociu powyżej 20% i przywiązaniu do demokracji poniżej 40 (część wojska przechodzi na naszą stronę, 3A) oraz dzięki wyborom na kartach wojny.
+  - Od trzeciego miesiąca dwa miesiące przewagi z rzędu dają zwycięstwo, a dwa miesiące załamania klęskę. W dziewiątym miesiącu przewaga daje zwycięstwo, wyrównana walka rozejm, a załamanie klęskę.
+  - Rząd zgadza się na rozmowy zawsze, gdy mamy przewagę, w połowie przypadków przy wyrównanej walce i nigdy przy załamanym froncie. Odmowa osłabia ducha naszych bojowców.
+- **Wojna a reszta gry (W1, W4A).** W czasie wojny:
+  - talie Rząd i Parlament są zamknięte;
+  - z talii Partia przychodzą tylko „Składki partyjne”, „Jedność i kierownictwo”, „Związki zawodowe: organizowanie” i „Szkolenie naszych bojowców w ZSRR”;
+  - inne wydarzenia czekają;
+  - PPS nie może wejść do żadnego rządu;
+  - górny pasek pokazuje Tymczasowy Rząd Ludowy i stan frontu.
+
+  Śmierć Piłsudskiego w maju 1935 roku jest tylko wiadomością, a rozdział kończy się dopiero z wynikiem wojny.
+- **Karty wojny (W1).** Przychodzą jedna albo dwie w miesiącu, każda raz:
+  - „Jaka Polska po rewolucji”: republika rad albo republika ludowa z konstytuantą;
+  - „Fabryki”: rady robotnicze przejmują fabryki albo właściciele zostają pod kontrolą robotników;
+  - „Terror rewolucyjny”: sądy rewolucyjne skazują na śmierć, więzimy wrogów do końca wojny albo zakazujemy samosądów (to zmienia wyroki po klęsce);
+  - „Moskwa”: broń i doradcy, ale Armią Ludową dowodzą ludzie KPP;
+  - „Rząd obiecuje amnestię”: nasza amnestia dla żołnierzy, groźba dla dezerterów albo milczenie;
+  - „Głód w miastach”: rekwizycje, kartki za 1 jednostkę środków albo żywność z Moskwy (nie po odrzuceniu jej warunków).
+- **Wyniki (6B, 7A, 10, W5A).**
+  - **Zwycięstwo** od razu kończy rozdział III stroną „Rewolucja zwycięża” i bilansem. Przewagę w Tymczasowym Rządzie Ludowym mają komuniści, gdy pomogła Moskwa, a wybory na kartach wojny tego nie zmieniły; w innym razie kieruje nim PPS.
+  - **Rozejm** to amnestia, rozwiązanie Sejmu i przedterminowe wybory. Armia Ludowa znów staje się Milicją, z połową ludzi.
+  - **Klęska**: PPS pozostaje legalna, ale jest rozbita. Armia Ludowa zostaje rozwiązana i zakazana. Odchodzi jedna trzecia członków; po wyrokach śmierci sądów rewolucyjnych połowa, a po zakazie samosądów jedna czwarta. Związki tracą 20 zasięgu i gotowości, demokracja spada o 10, wzburzenie prawicy rośnie o 10, Lewica traci połowę siły, a „Robotnik” dociera do mniejszej liczby czytelników. Przywódcy siedzą w więzieniu do końca rozdziału, więc PPS nie może wejść do żadnego rządu. Wielu z nich zostaje skazanych na śmierć.
+- **Pomiar.** Stan z początku rozdziału III przeniesiony na styczeń 1934 roku, z bezrobociem 25% i przywiązaniem do demokracji 20, 1500 losowań dla każdego przypadku:
+  - bez Moskwy, przy wyborach wzmacniających front: zwycięstwo 13,7%, rozejm 9,1%, klęska w wojnie 41,5%, stłumienie w pierwszych dniach 35,6%;
+  - z Moskwą: zwycięstwo 34,1%, rozejm 13,2%, klęska w wojnie 34,9%, stłumienie 17,7%;
+  - gracz, który od czwartego miesiąca proponuje rozmowy przy wyrównanej walce, ma rozejm w 31% przypadków bez Moskwy i w 43% z nią.
+
+  Sprawdziliśmy też gracza, który od 1931 roku współpracuje z KPP, rozbudowuje Milicję w Akcję Socjalistyczną, bierze pieniądze z Moskwy, wysyła bojowców do ZSRR i organizuje przemysł. Spełnia on wszystkie warunki od stycznia 1934 roku (10 losowań, ten sam wynik pod słabym i silnym obozem). Policja rozbiła strajk ze stycznia 1934 roku w 6 losowaniach na 10. Te sześć wojen skończyło się 2 zwycięstwami (w sierpniu i grudniu 1934 roku) i 4 klęskami.
+
 ### Jak się gra
 
 - **Talia Parlament jest wyłączona**, bo Sejmu nie ma. Karty Moskwy przychodzą w taliach **Rząd** i **Partia**.
@@ -498,7 +541,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
-6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05**; rewolucja z komunistami w 2.06. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
+6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06**; zryw lewicy bez komunistów na tym samym silniku w 2.07. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.

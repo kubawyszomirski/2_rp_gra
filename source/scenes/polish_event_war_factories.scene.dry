@@ -1,0 +1,45 @@
+title: The Factories
+subtitle: The workers ask who will run the factories now.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'factories') !}
+on-arrival: {!
+// Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+PolishSecurity.warCardView(Q, 'factories');
+!}
+
+= The Factories
+
+[+ pl_wc_intro +]
+
+- @takeover
+- @control
+
+@takeover
+title: The workers’ councils take over the factories
+subtitle: [+ pl_wc_takeover_line +]
+unavailable-subtitle: [+ pl_wc_takeover_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'factories', 'takeover').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'factories', 'takeover');
+!}
+go-to: result
+
+@control
+title: The owners stay, under the control of the workers
+subtitle: [+ pl_wc_control_line +]
+unavailable-subtitle: [+ pl_wc_control_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'factories', 'control').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'factories', 'control');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Factories
+
+[+ pl_wc_result +]
+
+- @root: Continue.

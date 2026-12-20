@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_factories.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Factories": "title: Fabryki",
+  "subtitle: The workers ask who will run the factories now.": "subtitle: Robotnicy pytają, kto będzie teraz kierował fabrykami.",
+  "= The Factories": "= Fabryki",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: The workers’ councils take over the factories": "title: Rady robotnicze przejmują fabryki",
+  "title: The owners stay, under the control of the workers": "title: Właściciele zostają pod kontrolą robotników"
+ }
+}

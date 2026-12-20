@@ -1592,6 +1592,9 @@
     const S = Q.S, config = CONFIGURATIONS[configId];
     if (!config) return {available: false, reason: L('Unknown cabinet.', 'Nieznany gabinet.')};
     if (config.npc) return {available: false, reason: L('Formed by other parties.', 'Tworzą go inne partie.')};
+    // Z — 2.06 (6B): during the civil war, and while our leaders are in prison after a defeat, PPS enters no cabinet.
+    const security = globalThis.PolishSecurity;
+    if (security && security.ppsBarred && security.ppsBarred(S)) return {available: false, reason: security.barredWhy(S)};
     const own = ownCandidateStatus(Q, configId);
     if (!own.available) return own;
     if (config.requires === 'kpp_preparation' && !kppFrontPrepared(S)) return {available: false, reason: kppCabinetReason(S)};
@@ -5472,6 +5475,11 @@
         L('Our reforms go as bills from the Parliament deck.', 'Nasze reformy wnosimy jako ustawy z talii „Parlament”.'));
     }
     Q.pl_deck_parliament_why = L('No parliamentary card can be played now.', 'Teraz nie ma żadnej karty parlamentarnej do zagrania.');
+    // Z — 2.06 (W1): during the civil war both decks are closed.
+    if (Q.pl_war_active) {
+      Q.pl_deck_govt_why = Q.pl_deck_parliament_why = L('PPS is fighting a civil war against the government, so the Government Affairs and Parliament decks are closed.',
+        'PPS toczy wojnę domową z rządem, więc talie „Sprawy rządu” i „Parlament” są zamknięte.');
+    }
   }
 
   // Z — 0.57 (items 7 and 8 of the play notes of 5 X 2026, the option "an event before the election"): the question of a

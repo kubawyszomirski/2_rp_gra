@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_revolution.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Communists Want to Turn the Strike into a Revolution": "title: Komuniści chcą zamienić strajk w rewolucję",
+  "subtitle: The KPP proposes to take up arms together.": "subtitle: KPP proponuje, żebyśmy razem chwycili za broń.",
+  "= The Communists Want to Turn the Strike into a Revolution": "= Komuniści chcą zamienić strajk w rewolucję",
+  "title: We go with the communists": "title: Idziemy z komunistami",
+  "title: The strike stays a strike": "title: Strajk zostaje strajkiem",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

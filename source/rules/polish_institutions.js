@@ -1100,13 +1100,19 @@
   function endChapterThreeIfDue(Q) {
     const S = Q.S;
     if (S.chapter.status === 'ended') return S.chapter;
-    if (Q.time < CHAPTER_THREE_END || Q.sejm_election_in_progress) return null;
     const security = globalThis.PolishSecurity;
+    // Z — 2.06 (W4A, 7A): the chapter waits for the outcome of the civil war, and a victory of the revolution ends it at once.
+    if (security && security.revolutionHoldsChapter && security.revolutionHoldsChapter(S)) return null;
+    const won = !!(security && security.revolutionWon && security.revolutionWon(S));
+    if (!won && (Q.time < CHAPTER_THREE_END || Q.sejm_election_in_progress)) return null;
     S.chapter.status = 'ended';
-    S.chapter.reason = 'pilsudski_death';
-    S.chapter.trigger_id = 'pilsudski_death_1935';
+    S.chapter.reason = won ? 'revolution' : 'pilsudski_death';
+    S.chapter.trigger_id = won ? 'revolution_' + Q.time : 'pilsudski_death_1935';
     S.chapter.report = buildReport(Q, latestElection(Q), null, true);
-    S.chapter.report.state.pilsudski_death = {date: '1935-05-12', version: security && security.chapterThreeDeathVersion ? security.chapterThreeDeathVersion(S) : 'leader'};
+    if (Q.time >= CHAPTER_THREE_END) {
+      S.chapter.report.state.pilsudski_death = {date: '1935-05-12', version: security && security.chapterThreeDeathVersion ? security.chapterThreeDeathVersion(S) : 'leader'};
+    }
+    if (won) S.chapter.report.state.revolution = security.revolutionReport(S);
     return S.chapter;
   }
 

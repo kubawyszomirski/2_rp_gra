@@ -1,0 +1,9 @@
+{
+ "source": "scenes/polish_event_civil_war_end.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The End of the Civil War": "title: Koniec wojny domowej",
+  "subtitle: The war has been decided.": "subtitle: Wojna się rozstrzygnęła.",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

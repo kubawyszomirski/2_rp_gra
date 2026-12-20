@@ -16,6 +16,8 @@ if (typeof PolishSecurity !== 'undefined' && PolishSecurity.migrateArmy) PolishS
 // Z — 0.74 (decisions 1A–3A of 8 X 2026): the urgent cards — the prepared reforms, the answer to the cabinet's budget package,
 // the answer to a partner and the filing of a constitutional motion — go into the hand of their deck by themselves.
 if (this.syncUrgentCards) this.syncUrgentCards();
+// Z — 2.06 (W1): during the civil war the decks of the Government and of the Parliament are closed.
+Q.pl_war_active = typeof PolishSecurity !== 'undefined' && PolishSecurity.warMirrors ? PolishSecurity.warMirrors(Q) : 0;
 // Events are routed by post_event only; main offers the ordinary turn or a mandatory sequence.
 Q.has_event = 0;
 // Displays of dated cooldowns (technical reference 4.4).
@@ -74,7 +76,7 @@ card-image: img/polish/polish_deck_party.jpg
 
 @govt
 title: Government Affairs
-choose-if: time >= 6 and not polish_opening_government_active and (not polish_government_safeguards or polish_government_actions_available)
+choose-if: time >= 6 and not polish_opening_government_active and not pl_war_active and (not polish_government_safeguards or polish_government_actions_available)
 is-deck: true
 card-image: img/polish/polish_deck_govt.jpg
 
@@ -82,7 +84,7 @@ card-image: img/polish/polish_deck_govt.jpg
 
 @parliament
 title: Parliament
-choose-if: polish_parliament_actions_available
+choose-if: polish_parliament_actions_available and not pl_war_active
 is-deck: true
 card-image: img/polish/polish_deck_parliament.jpg
 

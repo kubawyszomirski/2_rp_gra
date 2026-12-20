@@ -33,9 +33,11 @@
     // Z — 0.76: a used party card rests before it can be drawn again (PolishRules.cardRest).
     const Q = engine.state.qualities;
     const resting = id => !!installedRules && !!installedRules.cardRest && installedRules.cardRest(Q, id) > 0;
+    // Z — 2.06 (W1): a blocked card (the civil war) is not drawn.
+    const blocked = id => !!installedRules && !!installedRules.cardBlocked && installedRules.cardBlocked(Q, id);
     return viewable
       .filter(choice => choice.canChoose && engine.game.scenes[choice.id] && engine.game.scenes[choice.id].isCard &&
-        hand.indexOf(choice.id) < 0 && !resting(choice.id))
+        hand.indexOf(choice.id) < 0 && !resting(choice.id) && !blocked(choice.id))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
@@ -46,7 +48,8 @@
     const Q = engine.state.qualities;
     const hand = (engine.state.currentHands[engine.state.sceneId] || []).map(card => card.id);
     const months = (engine._compileChoices(engine.game.scenes[deckId]) || [])
-      .filter(choice => choice.canChoose && engine.game.scenes[choice.id] && engine.game.scenes[choice.id].isCard && hand.indexOf(choice.id) < 0)
+      .filter(choice => choice.canChoose && engine.game.scenes[choice.id] && engine.game.scenes[choice.id].isCard && hand.indexOf(choice.id) < 0 &&
+        !(rules.cardBlocked && rules.cardBlocked(Q, choice.id)))
       .map(choice => rules.cardRest(Q, choice.id)).filter(n => n > 0);
     return months.length ? Math.min(...months) : 0;
   }
@@ -60,9 +63,12 @@
     if (!rules || !rules.urgentCardIds) return;
     const Q = engine.state.qualities;
     const hand = engine.state.currentHands.main || (engine.state.currentHands.main = []);
+    // Z — 2.06 (W1): a blocked card (the civil war) leaves the hand, and an urgent one does not come into it.
+    const blocked = id => !!rules.cardBlocked && rules.cardBlocked(Q, id);
+    for (let i = hand.length - 1; i >= 0; i -= 1) if (blocked(hand[i].id)) hand.splice(i, 1);
     for (const cardId of rules.urgentCardIds()) {
       const scene = engine.game.scenes[cardId];
-      const active = !!scene && rules.urgentCardActive(Q, cardId) && (!scene.viewIf || engine._runPredicate(scene.viewIf, true));
+      const active = !!scene && !blocked(cardId) && rules.urgentCardActive(Q, cardId) && (!scene.viewIf || engine._runPredicate(scene.viewIf, true));
       const index = hand.findIndex(card => card.id === cardId);
       if (active) {
         const deck = rules.urgentCardDeck(Q, cardId);

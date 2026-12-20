@@ -78,6 +78,14 @@
     const position = ppsPosition(S, Q);
     Q.pl_top_pps_stamp = position.stamp;
     Q.pl_top_pps_detail = position.detail;
+    // Z — 2.06 (W1): during the civil war the bar shows the Tymczasowy Rząd Ludowy and the state of the front.
+    const war = S && globalThis.PolishSecurity && globalThis.PolishSecurity.warDisplay ? globalThis.PolishSecurity.warDisplay(Q) : null;
+    if (war) {
+      Q.pl_top_pm = war.pm;
+      Q.pl_top_cabinet = war.cabinet;
+      Q.pl_top_pps_stamp = war.stamp;
+      Q.pl_top_pps_detail = war.detail;
+    }
     // Z — 1.08 (the user's note): the resources of the party, with the change since the settlement that opened the month.
     const orgs = S && S.party_orgs;
     if (orgs) {

@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_moscow.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Moscow": "title: Moskwa",
+  "subtitle: Moscow offers weapons and advisers, on its own terms.": "subtitle: Moskwa proponuje broń i doradców, na własnych warunkach.",
+  "= Moscow": "= Moskwa",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: We accept the help of Moscow": "title: Przyjmujemy pomoc Moskwy",
+  "title: We keep the command": "title: Zachowujemy dowództwo"
+ }
+}

@@ -26,7 +26,8 @@ if (report) {
     Q.pl_report_first = two ? 0 : 1;
     if (two) Q.pl_report_heading = three ? 'The end of the third chapter' : 'The end of the second chapter';
     if (three) dateEnd = true;
-    Q.pl_report_death = three && state.pilsudski_death && typeof PolishSecurity !== 'undefined' ? PolishSecurity.chapterThreeDeathText(Q.S, state.pilsudski_death.version) : '';
+    // Z — 2.06: the victory of the revolution ends chapter III too, and a civil war may outlast the death of Piłsudski.
+    Q.pl_report_death = three && (state.pilsudski_death || state.revolution) && typeof PolishSecurity !== 'undefined' ? PolishSecurity.chapterThreeEndText(Q.S, state) : '';
     var point = coup || dateEnd ? state.last_election : state.turning_point;
     var names = point.party_seats ? Q.party_names : {};
     var order = Q.parties.slice().sort(function(a, b) {

@@ -1,0 +1,56 @@
+title: Revolutionary Terror
+subtitle: Our people demand that we deal with the agents of the government.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'terror') !}
+on-arrival: {!
+// Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+PolishSecurity.warCardView(Q, 'terror');
+!}
+
+= Revolutionary Terror
+
+[+ pl_wc_intro +]
+
+- @courts
+- @prison
+- @ban
+
+@courts
+title: The revolutionary courts sentence to death
+subtitle: [+ pl_wc_courts_line +]
+unavailable-subtitle: [+ pl_wc_courts_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'terror', 'courts').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'terror', 'courts');
+!}
+go-to: result
+
+@prison
+title: We imprison them until the end of the war
+subtitle: [+ pl_wc_prison_line +]
+unavailable-subtitle: [+ pl_wc_prison_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'terror', 'prison').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'terror', 'prison');
+!}
+go-to: result
+
+@ban
+title: We forbid lynch law
+subtitle: [+ pl_wc_ban_line +]
+unavailable-subtitle: [+ pl_wc_ban_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'terror', 'ban').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'terror', 'ban');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Revolutionary Terror
+
+[+ pl_wc_result +]
+
+- @root: Continue.

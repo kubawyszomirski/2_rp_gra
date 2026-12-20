@@ -181,6 +181,17 @@
     // Z — 2.05: the money from Moscow and the press, keyed by their instance (PolishSecurity.moscowOfferChoose, moscowPressChoose).
     polish_event_moscow_money: Object.freeze({definition_id: 'chapter_three.moscow_money', category: 5, keyed_by: 'politics'}),
     polish_event_moscow_press: Object.freeze({definition_id: 'chapter_three.moscow_press', category: 5, keyed_by: 'politics'}),
+    // Z — 2.06: the revolution with the communists and the civil war (PolishSecurity.revolutionChoose, civilWarChoose, warCardChoose): the offer,
+    // the card of each month and the end come before the other events of their month (category 2), the events of the war after them (4).
+    polish_event_revolution: Object.freeze({definition_id: 'chapter_three.revolution', category: 2, keyed_by: 'politics'}),
+    polish_event_civil_war: Object.freeze({definition_id: 'chapter_three.civil_war', category: 2, keyed_by: 'politics'}),
+    polish_event_civil_war_end: Object.freeze({definition_id: 'chapter_three.civil_war_end', category: 2, keyed_by: 'politics'}),
+    polish_event_war_vision: Object.freeze({definition_id: 'chapter_three.war_vision', category: 4, keyed_by: 'politics'}),
+    polish_event_war_factories: Object.freeze({definition_id: 'chapter_three.war_factories', category: 4, keyed_by: 'politics'}),
+    polish_event_war_terror: Object.freeze({definition_id: 'chapter_three.war_terror', category: 4, keyed_by: 'politics'}),
+    polish_event_war_moscow: Object.freeze({definition_id: 'chapter_three.war_moscow', category: 4, keyed_by: 'politics'}),
+    polish_event_war_amnesty: Object.freeze({definition_id: 'chapter_three.war_amnesty', category: 4, keyed_by: 'politics'}),
+    polish_event_war_hunger: Object.freeze({definition_id: 'chapter_three.war_hunger', category: 4, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),
@@ -1039,6 +1050,12 @@
   // but not entered, because an election or succession sequence came first, is chosen again. Then
   // the next due event is chosen by category and stable ID; every due event is resolved before the
   // next ordinary action.
+  // Z — 2.06 (W1): the filters of the events and the blocks of the cards that a module registers (PolishSecurity during the civil war).
+  const eventFilters = [];
+  const cardBlocks = [];
+  const registerEventFilter = fn => { if (typeof fn === 'function') eventFilters.push(fn); };
+  const registerCardBlock = fn => { if (typeof fn === 'function') cardBlocks.push(fn); };
+  const cardBlocked = (Q, cardId) => cardBlocks.some(fn => fn(Q, cardId));
   function nextEvent(Q, dueSceneIds, definitions) {
     const registry = definitions || EVENT_DEFINITIONS; // a test can pass its own definitions
     const events = Q.S.events, t = Q.time;
@@ -1052,6 +1069,8 @@
     for (const sceneId of dueSceneIds) {
       const definition = registry[sceneId];
       if (!definition) throw new Error('nextEvent: ' + sceneId + ' has no queue category (4.5)');
+      // Z — 2.06 (W1): a registered filter holds an event back (during the civil war only its own events come).
+      if (eventFilters.some(filter => !filter(Q, sceneId))) continue;
       // A definition with instances (E3, the strike events) is keyed by the case it answers, so a closed case never returns.
       const key = definition.keyed_by === 'faction_case' ? sceneId + ':' + ((Q.S.faction_cases && Q.S.faction_cases.due_case_id) || '') :
         definition.keyed_by === 'strike' ? sceneId + ':' + ((Q.S.strikes && Q.S.strikes.due && Q.S.strikes.due[sceneId]) || '') :
@@ -1349,7 +1368,16 @@
   const MILITIA_NAME_PL = Object.freeze({'Milicja': 'Akcja Socjalistyczna', 'Milicji': 'Akcji Socjalistycznej', 'Milicję': 'Akcję Socjalistyczną',
     'Milicją': 'Akcją Socjalistyczną'});
   const MILITIA_WORD = /(the |The |our |Our )?(Milicj[aiąę])( PPS)?(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g;
+  // Z — 2.06 (the user's note „to już nie powinna być milicja, tylko Armia Ludowa, podczas rewolucji”): during the civil war the Milicja and
+  // Akcja Socjalistyczna are called Armia Ludowa.
+  const PEOPLE_ARMY_PL = Object.freeze({'Milicja': 'Armia Ludowa', 'Milicji': 'Armii Ludowej', 'Milicję': 'Armię Ludową', 'Milicją': 'Armią Ludową',
+    'Akcja Socjalistyczna': 'Armia Ludowa', 'Akcji Socjalistycznej': 'Armii Ludowej', 'Akcję Socjalistyczną': 'Armię Ludową', 'Akcją Socjalistyczną': 'Armią Ludową'});
+  const PEOPLE_ARMY_WORD = /(the |The |our |Our )?(Milicj[aiąę]|Akcj[aiąę] Socjalistyczn(?:a|ej|ą))( PPS)?(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g;
   function militiaWords(text, S) {
+    if (typeof text === 'string' && S && S.militia && S.militia.people_army) {
+      return text.replace(PEOPLE_ARMY_WORD, (m, article, word) => (language !== 'pl' ? (article === 'our ' || article === 'Our ' ? article : '') + 'Armia Ludowa' :
+        (article || '') + (PEOPLE_ARMY_PL[word] || word)));
+    }
     if (typeof text !== 'string' || !S || !S.militia || S.militia.stage !== 2 || /Akcj[aiąę] Socjalistyczn/.test(text)) return text;
     return text.replace(MILITIA_WORD, (m, article, word, pps) => {
       if (language !== 'pl') return (article === 'our ' || article === 'Our ' ? article : '') + 'Akcja Socjalistyczna';
@@ -1508,6 +1536,7 @@
     pickCard: pickCard, CARD_DRAW_WEIGHTS: CARD_DRAW_WEIGHTS,
     agendaItems: agendaItems,
     nextEvent: nextEvent,
+    registerEventFilter: registerEventFilter, registerCardBlock: registerCardBlock, cardBlocked: cardBlocked,
     markEventEntered: markEventEntered,
     PROFILE_IDS: PROFILE_IDS,
     skipCard: skipCard,

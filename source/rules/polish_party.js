@@ -307,7 +307,8 @@
     Q.pps_militia_strength = militia.strength;
     Q.pps_militia_militancy = round(militia.militancy, 4);
     Q.pps_militia_stage = militia.stage;
-    Q.pps_militia_name = militia.stage === 2 ? 'Akcja Socjalistyczna' : 'Milicja PPS';
+    // Z — 2.06: during the civil war the Milicja is the Armia Ludowa.
+    Q.pps_militia_name = militia.people_army ? 'Armia Ludowa' : militia.stage === 2 ? 'Akcja Socjalistyczna' : 'Milicja PPS';
     Q.akcja_socjalistyczna_formed = militia.stage === 2 ? 1 : 0;
     Q.pps_militia_banned = militia.banned ? 1 : 0;
     Q.rb_strength = militia.strength;

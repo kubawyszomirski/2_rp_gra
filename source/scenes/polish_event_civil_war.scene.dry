@@ -1,0 +1,45 @@
+title: Civil War
+subtitle: The Tymczasowy Rząd Ludowy fights the government.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.civilWarDue(Q) !}
+on-arrival: {!
+// Z — 2.06 (decisions F1A and F2A of 20 XII 2026): every month of the civil war, with only two choices; the talks are always accepted while we
+// gain the upper hand, half the time in a balanced fight and never with our front collapsed (PolishSecurity.civilWarChoose; PL-CARDS-2.06).
+PolishSecurity.civilWarView(Q);
+!}
+
+= Civil War
+
+[+ pl_cw_intro +]
+
+- @fight
+- @talks
+
+@fight
+title: We fight on
+subtitle: [+ pl_cw_fight_line +]
+choose-if: {! return PolishSecurity.civilWarStatus(Q, 'fight').available !}
+on-arrival: {!
+PolishSecurity.civilWarChoose(Q, 'fight');
+!}
+go-to: result
+
+@talks
+title: We propose peace talks
+subtitle: [+ pl_cw_talks_line +]
+unavailable-subtitle: [+ pl_cw_talks_why +]
+choose-if: {! return PolishSecurity.civilWarStatus(Q, 'talks').available !}
+on-arrival: {!
+PolishSecurity.civilWarChoose(Q, 'talks');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Civil War
+
+[+ pl_cw_result +]
+
+- @root: Continue.

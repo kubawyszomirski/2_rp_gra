@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_war_amnesty.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Government Promises an Amnesty": "title: Rząd obiecuje amnestię",
+  "subtitle: The government calls on our fighters to lay down their arms.": "subtitle: Rząd wzywa naszych bojowców, żeby złożyli broń.",
+  "= The Government Promises an Amnesty": "= Rząd obiecuje amnestię",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Our own amnesty for the soldiers": "title: Nasza amnestia dla żołnierzy",
+  "title: We threaten deserters with the courts": "title: Grozimy dezerterom sądem",
+  "title: We keep silent": "title: Milczymy"
+ }
+}
