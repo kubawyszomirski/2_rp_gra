@@ -157,6 +157,9 @@
     polish_event_summary_courts: Object.freeze({definition_id: 'chapter_three.summary_courts', category: 5}),
     polish_event_owp_ban: Object.freeze({definition_id: 'chapter_three.owp_ban', category: 5}),
     polish_event_bereza: Object.freeze({definition_id: 'chapter_three.bereza', category: 5}),
+    // Z — 2.02: under our rule the National Radical Camp (VII 1934) and a minister of our cabinet shot (VI 1934).
+    polish_event_onr_ban: Object.freeze({definition_id: 'chapter_three.onr_ban', category: 5}),
+    polish_event_minister_shot: Object.freeze({definition_id: 'chapter_three.minister_shot', category: 5}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),

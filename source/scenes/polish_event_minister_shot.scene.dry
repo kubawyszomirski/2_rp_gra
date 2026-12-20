@@ -1,0 +1,43 @@
+title: A Minister Shot
+subtitle: An assassin kills a minister of our cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.ministerShotDue(Q) !}
+on-arrival: {!
+// Z — 2.02 (stage 4 of chapter III, our rule; decision 6A of 20 XII 2026, with the user's note that the summary courts and the camp go together
+// and strike also the organisations behind the assassins): a minister of our cabinet shot in VI 1934, by Ukrainian nationalists under the line
+// of polonisation or by a Polish nationalist after we gave the minorities very much (PolishSecurity.ministerShotChoose; PL-CARDS-2.02).
+PolishSecurity.ministerShotView(Q);
+!}
+
+= A Minister Shot
+
+[+ pl_c3m_intro +]
+
+- @camp
+- @court
+
+@camp
+title: Summary courts and a camp of isolation for the assassins and the organisations linked to them
+subtitle: [+ pl_c3m_camp_line +]
+on-arrival: {!
+PolishSecurity.ministerShotChoose(Q, 'camp');
+!}
+go-to: result
+
+@court
+title: The ordinary court
+subtitle: [+ pl_c3m_court_line +]
+on-arrival: {!
+PolishSecurity.ministerShotChoose(Q, 'court');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Minister Shot
+
+[+ pl_c3m_result +]
+
+- @root: Continue.

@@ -206,7 +206,7 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 | VI 1934 | **Zamach na ministra** [F, A] | Patrz niżej. |
 | V 1935 | **Śmierć Piłsudskiego** [F] | Koniec rozdziału. Inna karta, gdy umiera jako przywódca, w odosobnieniu albo w opozycji. |
 
-Od 1.99 sądy doraźne, zakaz Obozu Wielkiej Polski, ubezpieczenia w jednym urzędzie i zamach na ministra działają w wersji rządów obozu (rozdział 6, „Wdrożone w 1.99”); wersje dla rządów prawicy i naszych przyjdą z etapami 4 i 5.
+Od 1.99 sądy doraźne, zakaz Obozu Wielkiej Polski, ubezpieczenia w jednym urzędzie i zamach na ministra działają w wersji rządów obozu (rozdział 6, „Wdrożone w 1.99”); wersje naszych rządów weszły w 2.02 (rozdział 6, „Rządzimy my”), a wersje rządów prawicy przyjdą z etapem 5.
 
 **Wdrożone w 2.00 [U]: droga z mniejszościami** (decyzje z 18 XII 2026). Droga nie ma własnej karty ani nowej opcji z Bundem; jedyną akcją z Bundem zostaje „Wspólne akcje z Bundem w miastach” na karcie „Współpraca z organizacjami żydowskimi”, a porozumienia klubów w Sejmie nie ma, bo kluby mniejszości i tak głosują z nami przy dobrych stosunkach.
 - **Warunek drogi.** Działa „Wielonarodowość”, PPS nie ma linii „Bez współpracy” z organizacjami żydowskimi ani „Polonizacja” mniejszości słowiańskich i nie rządzi z endecją, w całej grze padły co najmniej dwie decyzje na rzecz mniejszości, a zaufanie Bundu wynosi co najmniej 60. Gra sprawdza to za każdym razem, więc droga zamyka się sama.
@@ -300,6 +300,20 @@ Gdy skandal wybuchnie:
 - **Prawica na ulicach** działa jak dziś, ale w kryzysie jest silniejsza. Możemy zakazać jej organizacji, a to przybliża albo oddala zamach.
 - **Nasza poprawka konstytucji [A].** Jedna do wyboru: prawo do pracy i opieki / autonomia dla mniejszości / cywilna kontrola nad wojskiem. Ostatnia zamyka drogę do zamachu Rydza.
 - **Wybory 1933.** Oceniają plan. Jeśli nie zadziałał, zyskują narodowcy i komuniści.
+
+**Wdrożone w 2.02 [U]** (decyzje z 20 XII 2026). Wszystko działa w rozdziale III, gdy PPS ma ministrów w rządzie, który nie jest rządem obozu. Wszystkie liczby to wartości gry.
+
+- **Premier.** Gdy PPS ma największy klub rządu, premier jest z PPS także przy jednym partnerze. Daszyński jest chory od 1931 roku, więc kandydatem PPS jest Mieczysław Niedziałkowski (w grze z Centrum partii), a w rządzie z komunistami kandydat Lewicy PPS. Skrzyński może stanąć na czele rządu najpóźniej w VIII 1931 roku; rząd, którym kieruje we wrześniu 1931 roku, upada po jego śmierci w wypadku samochodowym.
+- **„Koalicjant mówi nie”.** Gdy partner w rządzie jest przeciw krokowi planu, zamiast wykonania kroku przychodzi ta strona. Sprzeciw zgłasza najsilniejszy partner: „Piast” i chadecja wobec przejmowania własności, kredytu, który podnosi ceny, i rad robotniczych, NPR wobec rad i przejęcia banków, „Wyzwolenie” wobec cięć. Przy bezrobociu co najmniej 25% „Piast” i chadecja nie sprzeciwiają się już kredytowi, a łatwiej ustępują po groźbie. Odpowiedzi:
+  - dar dla wyborców partnera za 1 jednostkę budżetu więcej: „Tańszy kredyt dla gospodarstw chłopskich”, „Pieniądze na katolickie szkoły i dobroczynność” (niezadowolenie Lewicy PPS wzrasta) albo „Pieniądze i posady dla związków NPR”;
+  - „Grozimy wyjściem z rządu”: partner ustępuje, gdy bez nas nie ma większości, a w innym razie z szansą 35%, w szczycie kryzysu 60%; po odmowie krok przepada;
+  - wyjście z rządu: gdy premier jest nasz, a obowiązuje nowela z 1926 roku, premier rozwiązuje Sejm i wybory są w ciągu 90 dni; w innym razie rząd upada albo rządzi dalej bez nas;
+  - „Rezygnujemy z tego kroku”: przez rok wyborcy odchodzą od nas półtora raza szybciej.
+- **Prawica w kryzysie.** Przy bezrobociu powyżej 20% wzburzenie prawicy rośnie co miesiąc o 2, o 1 więcej przy linii świeckiej albo szerokiej współpracy z mniejszościami i o 1 mniej przy linii „Wiara i sprawiedliwość społeczna idą razem”.
+- **Nasze wersje wydarzeń.** „Sądy doraźne” (IX 1931): wprowadzamy je (precedens) albo zostają zwykłe sądy i rozmawiamy z Ukraińcami; obie wersje karty, także obozu, mówią, czym były sądy doraźne. „Zakaz Obozu Wielkiej Polski” (III 1933) i nowa karta „Obóz Narodowo-Radykalny” (VII 1934): zakaz ustawą, który przechodzi tylko z większością naszego rządu i nie jest precedensem, zakaz rozporządzeniem (precedens) albo brak zakazu. „Zamach na ministra” (VI 1934): ukraińscy nacjonaliści przy linii „Polonizacja”, polski nacjonalista po ustawie o autonomii albo przy linii „Federacja” (o połowę rzadziej po zakazie), z szansą 60%; „Sądy doraźne i obóz odosobnienia dla zamachowców i związanych z nimi organizacji” (dwa precedensy) albo „Zwykły sąd”. Każdy nasz precedens obniża demokrację o 1 i zostaje zapisany na etap 5.
+- **Ubezpieczenia.** Opcja „Jedna państwowa instytucja ubezpieczeń społecznych” nie wymaga pod naszymi rządami pary etatyzm i reformizm.
+- **„Nasza poprawka konstytucji”** to karta talii „Parlament”, gdy premier jest z PPS: „Sejm odzyskuje pełnię władzy” (uchylenie noweli z 1926 roku; nasz premier też traci rozwiązanie Sejmu) i „Izba Pracy w miejsce Senatu” (Izba Pracy wybrana w następnych wyborach, większe zaufanie związków, oburzeni przemysłowcy). Każda zmiana raz w rozdziale, za decyzję miesiąca, i potrzebuje dwóch trzecich głosów w Sejmie i w Senacie; karta mówi z góry, czy je mamy. Senat, który blokuje nasze ustawy, przyjdzie w etapie 5.
+- **Wybory 1933** bez nowej reguły (decyzja 9A). Pomiar na Sejmie testowym (PPS z „Wyzwoleniem” i NPR, wyborcy z początku rozdziału III, wybory w XI 1933): przy planie „Praca” bezrobocie w X 1933 wynosi 18,4%, PPS dostaje 6,8% głosów i 25 mandatów, KPP 5,1% i 19; przy planie „Oszczędzać” bezrobocie 26,5%, PPS 5,2% i 19 mandatów, KPP 8,7% i 32. Gdy „Piast” jest w rządzie, a my rezygnujemy z każdego kroku „Pracy”, wynik jest jak przy „Oszczędzać”.
 
 ## 7. Rozdział IV: lata 1935–1939
 
@@ -449,7 +463,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 1. Szkielet rozdziału III: start, koniec, menu, kryzys 1931–1935, frekwencja. **Zrobione w 1.97**; start z menu usunięty w 1.98.
 2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy. **Zrobione w 1.98.**
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
-4. Nasze rządy.
+4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców.
 6. Moskwa, skandal i rewolucja.
 7. Szkielet rozdziału IV i wydarzenia wspólne.

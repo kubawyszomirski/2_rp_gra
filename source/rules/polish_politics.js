@@ -383,7 +383,9 @@
   // What the right protests against: the causes of the last year, in the order of the card.
   const RIGHT_CAUSES = Object.freeze([
     ['cabinet', /^pps_joins_cabinet$/, 'the socialists in the government', 'socjalistom w rządzie'],
-    ['minorities', /^(minorities_kresy|minority_school_rights|education_program|family_law)\.|^initiative:(autonomy|secular_school|abortion)$/,
+    // Z — 2.02: the crisis of chapter III under our government (crisisRight).
+    ['crisis', /^chapter_three:crisis$/, 'the plan of the socialists on the crisis', 'socjalistycznemu planowi na kryzys'],
+    ['minorities', /^(minorities_kresy|minority_school_rights|education_program|family_law)\.|^initiative:(autonomy|secular_school|abortion)$|^chapter_three:(secular|minority)_line$/,
       'our reforms for the minorities and in the matters of the Church', 'naszym reformom dla mniejszości i w sprawach Kościoła'],
     ['property', /^instrument:|^initiative:land_reform$|^public_control:/, 'the taxes on wealth and the reforms that strike at property',
       'podatkom od majątku i reformom uderzającym we własność'],
@@ -583,6 +585,21 @@
 
   // The month: the mobilisation falls; while PPS governs and the right stays on the streets, violence grows, and after three
   // months the cabinet falls.
+  // Z — 2.02 (stage 4 of chapter III; the user's decision 11A of 20 XII 2026): in chapter III, while PPS sits in the cabinet and unemployment is
+  // above 20%, the right gathers its forces faster: +2 a month, +1 more with the secular line towards the Church (also when PPS never changed
+  // it, as the secular state is the line of PPS) and +1 more with broad cooperation with the minorities (the Jewish organisations or a
+  // federation for the Slavic minorities), 1 less while the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” lasts. Game
+  // values (P; PL-CARDS-2.02).
+  const CRISIS_RIGHT = Object.freeze({unemployment: 20, base: 2, secular: 1, minorities: 1, faith: -1});
+  function crisisRight(Q, S) {
+    if (rules.chapterNumber(S) !== 3 || !ppsGoverns(S) || !S.economy || !((S.economy.unemployment || 0) > CRISIS_RIGHT.unemployment)) return 0;
+    const line = government.churchLine(S), strategy = (S.actors.pps && S.actors.pps.strategy) || {};
+    let n = rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis');
+    if (!line || (line.choice === 'secular')) n += rightMobilise(Q, CRISIS_RIGHT.secular, 'chapter_three:secular_line');
+    else if (government.churchFaith(S)) n += rightMobilise(Q, CRISIS_RIGHT.faith, 'chapter_three:faith_line');
+    if (strategy.jewish_cooperation === 'broad' || strategy.slavic_autonomy === 'federation') n += rightMobilise(Q, CRISIS_RIGHT.minorities, 'chapter_three:minority_line');
+    return n;
+  }
   function settleRight(Q, t) {
     const S = Q.S, R = rightState(S);
     // Z — 1.94 (decision 4B): PPS entering the cabinet stirs the right once.
@@ -590,6 +607,7 @@
       R.pps_member = true;
       rightMobilise(Q, RIGHT.join, 'pps_joins_cabinet');
     } else if (!ppsGoverns(S)) R.pps_member = false;
+    crisisRight(Q, S);
     // Z — 1.94 (decision 4B): while PPS sits in the cabinet the threat falls by 1 a month, otherwise by 3 (5 before 1.94).
     if (R.mobilisation > 0) {
       R.mobilisation = Math.max(0, R.mobilisation - (ppsGoverns(S) ? RIGHT.decay_governing : RIGHT.decay));

@@ -1,24 +1,30 @@
 title: The Ban of the Camp of Great Poland
-subtitle: The cabinet dissolves the mass organisation of the national democrats.
+subtitle: The fate of the mass organisation of the national democrats.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.owpDue(Q) !}
 on-arrival: {!
 // Z — 1.99 (stage 3 of chapter III): the ban of the Camp of Great Poland of 28 III 1933 while the camp governs; three answers, kept for the plot
-// of the national democrats (PolishSecurity.owpChoose; PL-CARDS-1.99).
+// of the national democrats (PolishSecurity.owpChoose; PL-CARDS-1.99). Z — 2.02 (decision 4A of 20 XII 2026): under our rule our cabinet bans it
+// by a law, by a regulation (a precedent) or does not ban it (PL-CARDS-2.02).
+PolishSecurity.owpView(Q);
 !}
 
 = The Ban of the Camp of Great Poland
 
-The cabinet dissolves throughout the country the Camp of Great Poland, the organisation of the national democrats founded in 1926, which counted about one hundred and twenty thousand members in 1932. The national democrats speak of persecution, and the left argues whether the organisations of opponents should be banned.
+[+ pl_c3o_intro +]
 
 - @support
 - @equal
 - @condemn
+- @law
+- @decree
+- @allow
 
 @support
 title: We back the ban
 subtitle: Cost: 0 resources. Our relations with Piłsudski (+2) and with the Jewish deputies (+3) improve, and the Piłsudczycy and the Left of PPS are pleased (−2), but our relations with the national democrats worsen (−5).
+view-if: pl_c3o_ours = 0
 on-arrival: {!
 PolishSecurity.owpChoose(Q, 'support');
 !}
@@ -27,6 +33,7 @@ go-to: result
 @equal
 title: We back it, but demand the same law for all
 subtitle: Cost: 0 resources. The ban, but also the same rules for the squads of the camp and no ban on the left. The Jewish deputies are closer to us (+2) and the Centre of PPS is pleased (−2), but our relations with the national democrats (−3) and with Piłsudski (−1) worsen.
+view-if: pl_c3o_ours = 0
 on-arrival: {!
 PolishSecurity.owpChoose(Q, 'equal');
 !}
@@ -35,8 +42,36 @@ go-to: result
 @condemn
 title: We condemn the banning of organisations
 subtitle: Cost: 0 resources. Today they ban the national democrats, tomorrow they may ban us. Our relations with the national democrats improve a little (+2), but those with Piłsudski worsen (−3) and the discontent of the Left of PPS rises (+3).
+view-if: pl_c3o_ours = 0
 on-arrival: {!
 PolishSecurity.owpChoose(Q, 'condemn');
+!}
+go-to: result
+
+@law
+title: We ban it by a law
+subtitle: [+ pl_c3o_law_line +]
+view-if: pl_c3o_ours = 1
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'law');
+!}
+go-to: result
+
+@decree
+title: We ban it by a regulation
+subtitle: [+ pl_c3o_decree_line +]
+view-if: pl_c3o_ours = 1
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'decree');
+!}
+go-to: result
+
+@allow
+title: We do not ban it
+subtitle: [+ pl_c3o_allow_line +]
+view-if: pl_c3o_ours = 1
+on-arrival: {!
+PolishSecurity.owpChoose(Q, 'allow');
 !}
 go-to: result
 

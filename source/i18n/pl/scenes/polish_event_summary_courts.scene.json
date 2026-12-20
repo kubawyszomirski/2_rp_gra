@@ -3,7 +3,6 @@
  "status": "complete",
  "lines": {
   "title: Summary Courts": "title: Sądy doraźne",
-  "subtitle: The cabinet of the camp brings in quick trials with the death penalty.": "subtitle: Rząd obozu wprowadza szybkie procesy z karą śmierci.",
   "= Summary Courts": "= Sądy doraźne",
   "[+ pl_c3c_intro +]": "[+ pl_c3c_intro +]",
   "title: We condemn the summary courts": "title: Potępiamy sądy doraźne",
@@ -17,6 +16,11 @@
   "title: We protest and leave the cabinet": "title: Protestujemy i wychodzimy z rządu",
   "subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left of PPS and the other national minorities approve, but our relations with Piłsudski worsen and the discontent of the Piłsudczycy rises.": "subtitle: Koszt: 0 jednostek środków. Nasi ministrowie odchodzą, a PPS przechodzi do opozycji. Lewica PPS i pozostałe mniejszości narodowe to popierają, ale stosunki z Piłsudskim się pogarszają, a niezadowolenie piłsudczyków wzrasta.",
   "[+ pl_c3c_result +]": "[+ pl_c3c_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "subtitle: After the murder of Hołówko: quick trials with the death penalty.": "subtitle: Po zabójstwie Hołówki: szybkie procesy z karą śmierci.",
+  "title: We bring in the summary courts": "title: Wprowadzamy sądy doraźne",
+  "subtitle: Cost: 0 resources. The right calms down and the national democrats are less hostile (+2), but the other national minorities turn away from us (−6) and the discontent of the Left of PPS rises (+5). It is a precedent: a later government may use the summary courts against us.": "subtitle: Koszt: 0 jednostek środków. Prawica się uspokaja, a endecja jest mniej wroga (+2), ale pozostałe mniejszości odwracają się od nas (−6), a niezadowolenie Lewicy PPS wzrasta (+5). To precedens: późniejszy rząd może użyć sądów doraźnych przeciw nam.",
+  "title: The ordinary courts, and talks with the Ukrainians": "title: Zwykłe sądy i rozmowy z Ukraińcami",
+  "subtitle: Cost: 0 resources. We set no precedent, the other national minorities are clearly closer to us (+6) and the Left of PPS is pleased (−2), but our relations with the national democrats worsen (−3) and the right accuses us of weakness and gathers its forces.": "subtitle: Koszt: 0 jednostek środków. Nie tworzymy precedensu, pozostałe mniejszości są nam wyraźnie bliższe (+6), a Lewica PPS jest zadowolona (−2), ale stosunki z endecją się pogarszają (−3), a prawica oskarża nas o słabość i zbiera siły."
  }
 }

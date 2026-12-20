@@ -3,9 +3,7 @@
  "status": "complete",
  "lines": {
   "title: The Ban of the Camp of Great Poland": "title: Zakaz Obozu Wielkiej Polski",
-  "subtitle: The cabinet dissolves the mass organisation of the national democrats.": "subtitle: Rząd rozwiązuje masową organizację narodowców.",
   "= The Ban of the Camp of Great Poland": "= Zakaz Obozu Wielkiej Polski",
-  "The cabinet dissolves throughout the country the Camp of Great Poland, the organisation of the national democrats founded in 1926, which counted about one hundred and twenty thousand members in 1932. The national democrats speak of persecution, and the left argues whether the organisations of opponents should be banned.": "Rząd rozwiązuje w całym kraju Obóz Wielkiej Polski, organizację narodowców założoną w 1926 roku, która w 1932 roku liczyła około stu dwudziestu tysięcy członków. Narodowcy mówią o prześladowaniu, a lewica spiera się, czy wolno zakazywać organizacji przeciwników.",
   "title: We back the ban": "title: Popieramy zakaz",
   "subtitle: Cost: 0 resources. Our relations with Piłsudski (+2) and with the Jewish deputies (+3) improve, and the Piłsudczycy and the Left of PPS are pleased (−2), but our relations with the national democrats worsen (−5).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim (+2) i z posłami żydowskimi (+3) się poprawiają, a piłsudczycy i Lewica PPS są zadowoleni (−2), ale stosunki z narodowcami się pogarszają (−5).",
   "title: We back it, but demand the same law for all": "title: Popieramy, ale żądamy tego samego prawa dla wszystkich",
@@ -13,6 +11,14 @@
   "title: We condemn the banning of organisations": "title: Potępiamy zakazywanie organizacji",
   "subtitle: Cost: 0 resources. Today they ban the national democrats, tomorrow they may ban us. Our relations with the national democrats improve a little (+2), but those with Piłsudski worsen (−3) and the discontent of the Left of PPS rises (+3).": "subtitle: Koszt: 0 jednostek środków. Dziś zakazują narodowców, jutro mogą zakazać nas. Stosunki z narodowcami trochę się poprawiają (+2), ale z Piłsudskim się pogarszają (−3), a niezadowolenie Lewicy PPS wzrasta (+3).",
   "[+ pl_c3o_result +]": "[+ pl_c3o_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "subtitle: The fate of the mass organisation of the national democrats.": "subtitle: Los masowej organizacji endecji.",
+  "[+ pl_c3o_intro +]": "[+ pl_c3o_intro +]",
+  "title: We ban it by a law": "title: Zakazujemy ustawą",
+  "subtitle: [+ pl_c3o_law_line +]": "subtitle: [+ pl_c3o_law_line +]",
+  "title: We ban it by a regulation": "title: Zakazujemy rozporządzeniem",
+  "subtitle: [+ pl_c3o_decree_line +]": "subtitle: [+ pl_c3o_decree_line +]",
+  "title: We do not ban it": "title: Nie zakazujemy",
+  "subtitle: [+ pl_c3o_allow_line +]": "subtitle: [+ pl_c3o_allow_line +]"
  }
 }

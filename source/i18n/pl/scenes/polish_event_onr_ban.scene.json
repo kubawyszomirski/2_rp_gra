@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_event_onr_ban.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The National Radical Camp": "title: Obóz Narodowo-Radykalny",
+  "subtitle: Young nationalists found a camp more radical than the national democrats.": "subtitle: Młodzi narodowcy zakładają obóz radykalniejszy od endecji.",
+  "= The National Radical Camp": "= Obóz Narodowo-Radykalny",
+  "[+ pl_c3n_intro +]": "[+ pl_c3n_intro +]",
+  "title: We ban it by a law": "title: Zakazujemy ustawą",
+  "subtitle: [+ pl_c3n_law_line +]": "subtitle: [+ pl_c3n_law_line +]",
+  "title: We ban it by a regulation": "title: Zakazujemy rozporządzeniem",
+  "subtitle: [+ pl_c3n_decree_line +]": "subtitle: [+ pl_c3n_decree_line +]",
+  "title: We do not ban it": "title: Nie zakazujemy",
+  "subtitle: [+ pl_c3n_allow_line +]": "subtitle: [+ pl_c3n_allow_line +]",
+  "[+ pl_c3n_result +]": "[+ pl_c3n_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

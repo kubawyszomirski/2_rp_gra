@@ -1,0 +1,51 @@
+title: The National Radical Camp
+subtitle: Young nationalists found a camp more radical than the national democrats.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.onrDue(Q) !}
+on-arrival: {!
+// Z — 2.02 (stage 4 of chapter III, our rule; decision 4A of 20 XII 2026): the National Radical Camp, founded on 14 IV 1934, in VII 1934 while
+// PPS sits in a cabinet that is not of the camp; the same three answers as for the Camp of Great Poland (PolishSecurity.onrChoose; PL-CARDS-2.02).
+PolishSecurity.onrView(Q);
+!}
+
+= The National Radical Camp
+
+[+ pl_c3n_intro +]
+
+- @law
+- @decree
+- @allow
+
+@law
+title: We ban it by a law
+subtitle: [+ pl_c3n_law_line +]
+on-arrival: {!
+PolishSecurity.onrChoose(Q, 'law');
+!}
+go-to: result
+
+@decree
+title: We ban it by a regulation
+subtitle: [+ pl_c3n_decree_line +]
+on-arrival: {!
+PolishSecurity.onrChoose(Q, 'decree');
+!}
+go-to: result
+
+@allow
+title: We do not ban it
+subtitle: [+ pl_c3n_allow_line +]
+on-arrival: {!
+PolishSecurity.onrChoose(Q, 'allow');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The National Radical Camp
+
+[+ pl_c3n_result +]
+
+- @root: Continue.

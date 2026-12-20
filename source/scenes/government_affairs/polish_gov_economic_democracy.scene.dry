@@ -70,7 +70,7 @@ unavailable-subtitle: [+ pl_c3s_why +]
 on-arrival: {!
 PolishSecurity.crisisStepChoose(Q, 'economic_democracy');
 !}
-go-to: result
+go-to: polish_c3_partner_veto if pl_c3v_due; result if not pl_c3v_due
 
 @nothing
 title: Do nothing now

@@ -1,0 +1,18 @@
+{
+ "source": "scenes/polish_our_amendment.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Our Amendment of the Constitution": "title: Nasza poprawka konstytucji",
+  "subtitle: The government of PPS can propose a change of the constitution.": "subtitle: Rząd PPS może zaproponować zmianę konstytucji.",
+  "= Our Amendment of the Constitution": "= Nasza poprawka konstytucji",
+  "[+ pl_c3a_intro +]": "[+ pl_c3a_intro +]",
+  "title: The Sejm regains its full power": "title: Sejm odzyskuje pełnię władzy",
+  "subtitle: [+ pl_c3a_sejm_power_line +]": "subtitle: [+ pl_c3a_sejm_power_line +]",
+  "unavailable-subtitle: [+ pl_c3a_sejm_power_why +]": "unavailable-subtitle: [+ pl_c3a_sejm_power_why +]",
+  "title: A Chamber of Labour in place of the Senate": "title: Izba Pracy w miejsce Senatu",
+  "subtitle: [+ pl_c3a_labour_chamber_line +]": "subtitle: [+ pl_c3a_labour_chamber_line +]",
+  "unavailable-subtitle: [+ pl_c3a_labour_chamber_why +]": "unavailable-subtitle: [+ pl_c3a_labour_chamber_why +]",
+  "[+ pl_c3a_result +]": "[+ pl_c3a_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

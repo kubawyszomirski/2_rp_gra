@@ -1,11 +1,12 @@
 title: Summary Courts
-subtitle: The cabinet of the camp brings in quick trials with the death penalty.
+subtitle: After the murder of Hołówko: quick trials with the death penalty.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.courtsDue(Q) !}
 on-arrival: {!
 // Z — 1.99 (stage 3 of chapter III): the summary courts of IX 1931 while the camp governs; in opposition or behind the cabinet three answers,
-// in the cabinet two (PolishSecurity.courtsChoose; PL-CARDS-1.99).
+// in the cabinet two (PolishSecurity.courtsChoose; PL-CARDS-1.99). Z — 2.02 (decision 5A of 20 XII 2026): under our rule our cabinet brings the
+// courts in or leaves the assassins to the ordinary courts; both versions say what the summary courts were (PL-CARDS-2.02).
 PolishSecurity.courtsView(Q);
 !}
 
@@ -18,11 +19,13 @@ PolishSecurity.courtsView(Q);
 - @silent
 - @agree
 - @leave
+- @introduce
+- @ordinary
 
 @condemn
 title: We condemn the summary courts
 subtitle: Cost: 0 resources. The other national minorities are closer to us (+4) and the Left of PPS is pleased (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+3).
-view-if: pl_c3c_member = 0
+view-if: pl_c3c_member = 0 and pl_c3c_ours = 0
 on-arrival: {!
 PolishSecurity.courtsChoose(Q, 'condemn');
 !}
@@ -31,7 +34,7 @@ go-to: result
 @talks
 title: We demand talks with the Ukrainians
 subtitle: Cost: 0 resources. The other national minorities are clearly closer to us (+6) and the Left of PPS is pleased (−2), but our relations with Piłsudski (−2) and with the national democrats (−3) worsen, and the discontent of the Piłsudczycy rises (+2).
-view-if: pl_c3c_member = 0
+view-if: pl_c3c_member = 0 and pl_c3c_ours = 0
 on-arrival: {!
 PolishSecurity.courtsChoose(Q, 'talks');
 !}
@@ -40,7 +43,7 @@ go-to: result
 @silent
 title: We keep silent
 subtitle: Cost: 0 resources. The Piłsudczycy are pleased (−2), but the discontent of the Left of PPS rises (+3) and the other national minorities turn away from us (−4).
-view-if: pl_c3c_member = 0
+view-if: pl_c3c_member = 0 and pl_c3c_ours = 0
 on-arrival: {!
 PolishSecurity.courtsChoose(Q, 'silent');
 !}
@@ -61,6 +64,24 @@ subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. T
 view-if: pl_c3c_member = 1
 on-arrival: {!
 PolishSecurity.courtsChoose(Q, 'leave');
+!}
+go-to: result
+
+@introduce
+title: We bring in the summary courts
+subtitle: Cost: 0 resources. The right calms down and the national democrats are less hostile (+2), but the other national minorities turn away from us (−6) and the discontent of the Left of PPS rises (+5). It is a precedent: a later government may use the summary courts against us.
+view-if: pl_c3c_ours = 1
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'introduce');
+!}
+go-to: result
+
+@ordinary
+title: The ordinary courts, and talks with the Ukrainians
+subtitle: Cost: 0 resources. We set no precedent, the other national minorities are clearly closer to us (+6) and the Left of PPS is pleased (−2), but our relations with the national democrats worsen (−3) and the right accuses us of weakness and gathers its forces.
+view-if: pl_c3c_ours = 1
+on-arrival: {!
+PolishSecurity.courtsChoose(Q, 'ordinary');
 !}
 go-to: result
 

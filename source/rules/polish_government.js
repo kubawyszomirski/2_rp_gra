@@ -850,6 +850,7 @@
     chjeno_piast: {name: 'Chjeno-Piast', members: ['zln', 'pschd', 'psl_piast'], programme: {land: 0, fiscal: -1}, gates: [],
       npc: true, lead_party: 'psl_piast', candidate: 'witos'},
   });
+  const COMMUNIST_CONFIGURATIONS = Object.freeze(['united_left', 'workers_front']);
   const PPS_CONFIGURATIONS = Object.freeze(['left_minority', 'centre_left', 'centre', 'left_labour', 'pps_majority', 'broad_centre',
     'skrzynski_broad', 'national_unity', 'united_left', 'workers_front', 'expert']);
 
@@ -864,6 +865,10 @@
     daszynski: {name: 'Ignacy Daszyński', party: 'pps', faction: 'centrum', windows: []},
     moraczewski: {name: 'Jędrzej Moraczewski', party: 'pps', faction: 'pilsudczycy', windows: []},
     czapinski: {name: 'Kazimierz Czapiński', party: 'pps', faction: 'lewica', windows: []},
+    // Z — 2.02 (the user's decision of 20 XII 2026): in chapter III, while Daszyński is ill, the candidate of PPS is Mieczysław Niedziałkowski,
+    // the chairman of the parliamentary club of PPS from 1929 and the editor of „Robotnik” from 1927 (pl.wikipedia; PL-CARDS-2.02). His place
+    // in the Centre is a gameplay simplification. In a cabinet with the communists the candidate of the Left leads instead.
+    niedzialkowski: {name: 'Mieczysław Niedziałkowski', party: 'pps', faction: 'centrum', windows: [], chapter: 3},
     thugutt: {name: 'Stanisław Thugutt', party: 'psl_wyzwolenie', windows: []},
     // Z — 1.40 (decision Z2A of 28 XI 2026): the return of Witos from the beginning of 1926 (historically 10 V 1926).
     witos: {name: 'Wincenty Witos', party: 'psl_piast', windows: [[1923, 5, 1923, 12], [1926, 1, 1926, 6]]},
@@ -892,7 +897,7 @@
     // agreed premiership, never an automatic expert of the head of state (not in CANDIDATE_ORDER).
     pilsudski: {name: 'Józef Piłsudski', party: null, windows: [], programme: {fiscal: 0}, gated: true},
   });
-  const CANDIDATE_ORDER = Object.freeze(['daszynski', 'moraczewski', 'czapinski', 'thugutt', 'witos', 'sliwinski', 'nowak', 'sikorski',
+  const CANDIDATE_ORDER = Object.freeze(['daszynski', 'niedzialkowski', 'moraczewski', 'czapinski', 'thugutt', 'witos', 'sliwinski', 'nowak', 'sikorski',
     'ponikowski', 'grabski', 'skrzynski']);
   const PPS_CANDIDATES = Object.freeze(CANDIDATE_ORDER.filter(id => CANDIDATES[id].party === 'pps'));
   // The word for a prime minister without a party of the game, on the top bar, the State tab and the creator of cabinets. Z — 1.66
@@ -964,8 +969,10 @@
   // cabinet of experts or of a party cabinet none of whose leaders can lead it (P).
   const CHAPTER_TWO_EXPERT = 'skrzynski';
   const laterChapter = S => !!S && !!S.chapter && rules.chapterNumber(S) > 1;
+  // Z — 2.02: Aleksander Skrzyński died in a car accident on 25 IX 1931 (pl.wikipedia; PL-CARDS-2.02).
+  const SKRZYNSKI_LAST = rules.timeOf(1931, 8);
   function inWindow(candidateId, time, S) {
-    if (laterChapter(S)) return candidateId === CHAPTER_TWO_EXPERT;
+    if (laterChapter(S)) return candidateId === CHAPTER_TWO_EXPERT && time <= SKRZYNSKI_LAST;
     return CANDIDATES[candidateId].windows.some(w => time >= rules.timeOf(w[0], w[1]) && time <= rules.timeOf(w[2], w[3]));
   }
 
@@ -1122,23 +1129,30 @@
       return {available: false, reason: L(ACTOR_PROFILES[candidate.party].name + ' is not the largest club of this cabinet.',
         actorName(candidate.party) + ' nie jest największym klubem tego gabinetu.')};
     }
+    const withCommunists = COMMUNIST_CONFIGURATIONS.indexOf(draft.configuration_id) >= 0;
     if (candidate.party === 'pps') {
       if (candidateId === 'daszynski') {
         const blocked = daszynskiUnavailable(Q);
         if (blocked) return {available: false, reason: blocked};
+      } else if (candidateId === 'niedzialkowski') {
+        if (rules.chapterNumber(S) < 3) return {available: false, reason: L('Only in chapter III.', 'Tylko w rozdziale III.')};
+        if (!daszynskiUnavailable(Q)) return {available: false, reason: L('Ignacy Daszyński leads the party.', 'Partią kieruje Ignacy Daszyński.')};
+        if (withCommunists) return {available: false, reason: L('In a cabinet with the communists the candidate of the Left of PPS leads.', 'W rządzie z komunistami premierem jest kandydat Lewicy PPS.')};
       } else {
         const faction = S.actors.pps.factions ? S.actors.pps.factions[candidate.faction] : null;
         const strength = faction ? faction.strength : 0;
         if (!faction || faction.split || faction.resigned) {
           return {available: false, reason: L('His faction has left the party.', 'Jego frakcja odeszła z partii.')};
         }
-        if (strength < FACTION_CANDIDATE_STRENGTH) {
+        // Z — 2.02: in chapter III a cabinet with the communists takes the candidate of the Left whatever its strength.
+        if (strength < FACTION_CANDIDATE_STRENGTH && !(candidateId === 'czapinski' && withCommunists && rules.chapterNumber(S) >= 3)) {
           return {available: false, reason: L('His faction has ' + Math.round(strength) + '% of the party; it needs ' + FACTION_CANDIDATE_STRENGTH + '%.',
             'Jego frakcja jest w partii za słaba.')};
         }
       }
       // The partner parties in the cabinet count, not the outside support of the minorities, which the summary sets later.
-      if (!config.majority_alone && offer.members.filter(m => m !== 'pps').length < 2) {
+      // Z — 2.02 (the user's decision of 20 XII 2026): in chapter III the largest club of the cabinet gives the premier with one partner too.
+      if (!config.majority_alone && rules.chapterNumber(S) < 3 && offer.members.filter(m => m !== 'pps').length < 2) {
         return {available: false, reason: L('A prime minister of PPS needs at least two partner parties in the cabinet.',
           'Premier z PPS wymaga co najmniej dwóch partii partnerskich w gabinecie.')};
       }
@@ -1212,10 +1226,10 @@
     const ids = CANDIDATE_ORDER.concat(pilsudskiPremierAgreed(Q.S) ? ['pilsudski'] : []);
     const members = config.expert ? [] : config.members;
     const ppsLargest = members.indexOf('pps') >= 0 && members.every(m => seatsOf(Q.S, m) <= seatsOf(Q.S, 'pps'));
-    return ids.map(id => {
+    return ids.filter(id => !CANDIDATES[id].chapter || rules.chapterNumber(Q.S) >= CANDIDATES[id].chapter).map(id => {
       const status = candidateStatus(Q, id, draft), candidate = CANDIDATES[id];
       // The faction candidates of PPS are shown only when PPS could give the premier at all (the largest club).
-      const faction = candidate.party === 'pps' && id !== 'daszynski';
+      const faction = candidate.party === 'pps' && id !== 'daszynski' && id !== 'niedzialkowski';
       const own = !!candidate.party && !config.expert && config.members.indexOf(candidate.party) >= 0 && (!faction || ppsLargest);
       const period = !candidate.party && id !== 'pilsudski' && (!candidate.config_only || laterChapter(Q.S)) && inWindow(id, Q.time, Q.S) && config.expert;
       return {id: id, available: status.available, reason: status.reason, shown: status.available || own || period};
@@ -2473,7 +2487,7 @@
   // Polish genitive of the prime ministers, for "the cabinet of experts of Julian Nowak" (Z — 0.80).
   const NAME_GEN_PL = Object.freeze({nowak: 'Juliana Nowaka', sliwinski: 'Artura Śliwińskiego', sikorski: 'Władysława Sikorskiego',
     grabski: 'Władysława Grabskiego', witos: 'Wincentego Witosa', ponikowski: 'Antoniego Ponikowskiego', skrzynski: 'Aleksandra Skrzyńskiego',
-    thugutt: 'Stanisława Thugutta', daszynski: 'Ignacego Daszyńskiego', moraczewski: 'Jędrzeja Moraczewskiego', czapinski: 'Kazimierza Czapińskiego',
+    thugutt: 'Stanisława Thugutta', daszynski: 'Ignacego Daszyńskiego', moraczewski: 'Jędrzeja Moraczewskiego', czapinski: 'Kazimierza Czapińskiego', niedzialkowski: 'Mieczysława Niedziałkowskiego',
     pilsudski: 'Józefa Piłsudskiego',
     // Z — 1.99: the prime ministers of the camp in chapter III (PolishSecurity.campPremier).
     slawek: 'Walerego Sławka', prystor: 'Aleksandra Prystora', jedrzejewicz: 'Janusza Jędrzejewicza', kozlowski: 'Leona Kozłowskiego'});
@@ -2503,6 +2517,7 @@
     const head = president ? L('The candidate of the President', 'Kandydat Prezydenta') : naczelnik;
     switch (candidateId) {
       case 'daszynski': return L('The candidate of PPS (the Centre)', 'Kandydat PPS (Centrum)');
+      case 'niedzialkowski': return L('The candidate of PPS (the Centre)', 'Kandydat PPS (Centrum)');
       case 'moraczewski': return L('The candidate of the Piłsudczycy of PPS', 'Kandydat piłsudczyków z PPS');
       case 'czapinski': return L('The candidate of the Left of PPS', 'Kandydat lewicy PPS');
       case 'thugutt': return L('The candidate of PSL Wyzwolenie', 'Kandydat PSL Wyzwolenie');
@@ -2577,8 +2592,9 @@
         'Józef Piłsudski jako premier uzgodniony z nim: program legalnego gabinetu i zwykła odpowiedzialność przed Sejmem.');
       gain = L('the pressure eases after his real appointment.', 'nacisk słabnie po jego rzeczywistym powołaniu.');
       cost = L('none.', 'brak.');
-    } else if (candidateId === 'daszynski') {
-      who = L('the leader of PPS, of its Centrum: a prime minister of our own.', 'lider PPS z Centrum partii: premier z naszej partii.');
+    } else if (candidateId === 'daszynski' || candidateId === 'niedzialkowski') {
+      who = candidateId === 'daszynski' ? L('the leader of PPS, of its Centrum: a prime minister of our own.', 'lider PPS z Centrum partii: premier z naszej partii.') :
+        L('the chairman of the club of PPS in the Sejm, of its Centrum: a prime minister of our own.', 'przewodniczący klubu PPS w Sejmie, z Centrum partii: premier z naszej partii.');
       behind = L('the partners take him as they take PPS.', 'partnerzy przyjmują go tak jak samą PPS.');
       gain = L('on appointment Centrum PPS grows stronger.', 'po powołaniu Centrum PPS się wzmacnia.');
     } else if (candidateId === 'moraczewski') {
@@ -2878,7 +2894,7 @@
     const fc = forecast(Q, offer, supporting);
     const budget = budgetForecast(Q, offer, supporting);
     const acceptedPartners = evaluations.filter(e => e.accept).length;
-    const candidateOk = draft.candidate_id !== 'daszynski' || CONFIGURATIONS[draft.configuration_id].majority_alone || acceptedPartners >= 2;
+    const candidateOk = draft.candidate_id !== 'daszynski' || CONFIGURATIONS[draft.configuration_id].majority_alone || acceptedPartners >= 2 || rules.chapterNumber(S) >= 3;
     const ok = membersAccept && candidateOk && fc.viable && budget.passes && (offer.members.length > 0 || acceptedSupporters.length > 1);
     const record = {configuration_id: offer.configuration_id, candidate_id: offer.candidate_id, evaluations: evaluations,
       forecast: {yes: fc.yes, no: fc.no, abstain: fc.abstain, majority: fc.majority, viable: fc.viable, minority_reaction: fc.minority_reaction}, accepted: ok,

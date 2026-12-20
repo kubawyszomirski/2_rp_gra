@@ -5453,9 +5453,14 @@
     'land_program.german_estates': ['radicalism', 'nationalism']});
   const POLE_NAMES = Object.freeze({nationalism: ['Nationalism', 'Nacjonalizm'], etatism: ['Etatism', 'Etatyzm'], reformism: ['Reformism', 'Reformizm'],
     militarism: ['Militarism', 'Militaryzm'], worker_peasant: ['The worker-peasant alliance', 'Sojusz robotniczo-włościański'], radicalism: ['Radicalism', 'Radykalizm']});
+  // Z — 2.02 (the user's decision of 20 XII 2026): in chapter III our cabinet may bring one state institution of social insurance without the
+  // pair of etatism and reformism (PL-CARDS-2.02).
+  const stateInsuranceOurs = S => !!S && rules.chapterNumber(S) === 3 && !!S.cabinet && !S.cabinet.sanacja && S.cabinet.pps_mode === 'member' &&
+    !rules.pairActive(S, 'etatism', 'reformism');
   function pairOptionStatus(S, cardId, option) {
     const pair = PAIR_OPTIONS[cardId + '.' + option];
     if (!pair || rules.pairActive(S, pair[0], pair[1])) return OK;
+    if (cardId + '.' + option === 'social_welfare.state_insurance' && stateInsuranceOurs(S)) return OK;
     return no(L('Only with the characteristics ' + POLE_NAMES[pair[0]][0] + ' and ' + POLE_NAMES[pair[1]][0] + '.',
       'Tylko przy charakterystykach „' + POLE_NAMES[pair[0]][1] + '” i „' + POLE_NAMES[pair[1]][1] + '”.'));
   }
@@ -7883,6 +7888,7 @@
     checkConstraints: checkConstraints,
     contradicts: contradicts,
     sejmCounts: sejmCounts,
+    abolishSenate: abolishSenate,
     senateCounts: senateCounts,
     submitLaw: submitLaw,
     processLaws: processLaws,
@@ -7959,7 +7965,7 @@
     tolerationReviewText: tolerationReviewText, tolerationBudgetText: tolerationBudgetText, initiativeTitle: initiativeTitle,
     landAccessStatus: landAccessStatus,
     optionStatus: optionStatus,
-    pairOptionShown: pairOptionShown,
+    pairOptionShown: pairOptionShown, stateInsuranceOurs: stateInsuranceOurs,
     pairStanceBonus: pairStanceBonus,
     clubVote: clubVote,
     billOffer: billOffer,

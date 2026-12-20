@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_minister_shot.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Minister Shot": "title: Zamach na ministra",
+  "subtitle: An assassin kills a minister of our cabinet.": "subtitle: Zamachowiec zabija ministra naszego rządu.",
+  "= A Minister Shot": "= Zamach na ministra",
+  "[+ pl_c3m_intro +]": "[+ pl_c3m_intro +]",
+  "title: Summary courts and a camp of isolation for the assassins and the organisations linked to them": "title: Sądy doraźne i obóz odosobnienia dla zamachowców i związanych z nimi organizacji",
+  "subtitle: [+ pl_c3m_camp_line +]": "subtitle: [+ pl_c3m_camp_line +]",
+  "title: The ordinary court": "title: Zwykły sąd",
+  "subtitle: [+ pl_c3m_court_line +]": "subtitle: [+ pl_c3m_court_line +]",
+  "[+ pl_c3m_result +]": "[+ pl_c3m_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

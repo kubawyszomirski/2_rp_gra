@@ -1,0 +1,61 @@
+title: The Partner Says No
+subtitle: A partner in our cabinet rejects a step of our plan on the crisis.
+new-page: true
+on-arrival: {!
+// Z — 2.02 (stage 4 of chapter III, our rule; the user's decisions 1A, 2B and 3B of 20 XII 2026): the page after a step of our plan that a
+// partner in the cabinet rejects (PolishSecurity.vetoFor). The step option has already used the decision of the month, so the answers cost no
+// decision. PL-CARDS-2.02.
+PolishSecurity.vetoView(Q);
+!}
+
+= The Partner Says No
+
+[+ pl_c3v_intro +]
+
+- @gift
+- @threat
+- @leave
+- @give_up
+
+@gift
+title: [+ pl_c3v_gift_title +]
+subtitle: [+ pl_c3v_gift_line +]
+choose-if: {! return PolishSecurity.vetoStatus(Q, 'gift').available !}
+unavailable-subtitle: [+ pl_c3v_gift_why +]
+on-arrival: {!
+PolishSecurity.vetoChoose(Q, 'gift');
+!}
+go-to: result
+
+@threat
+title: We threaten to leave the cabinet
+subtitle: [+ pl_c3v_threat_line +]
+on-arrival: {!
+PolishSecurity.vetoChoose(Q, 'threat');
+!}
+go-to: result
+
+@leave
+title: [+ pl_c3v_leave_title +]
+subtitle: [+ pl_c3v_leave_line +]
+on-arrival: {!
+PolishSecurity.vetoChoose(Q, 'leave');
+!}
+go-to: result
+
+@give_up
+title: We give up this step
+subtitle: [+ pl_c3v_give_up_line +]
+on-arrival: {!
+PolishSecurity.vetoChoose(Q, 'give_up');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Partner Says No
+
+[+ pl_c3v_result +]
+
+- @root: Continue.

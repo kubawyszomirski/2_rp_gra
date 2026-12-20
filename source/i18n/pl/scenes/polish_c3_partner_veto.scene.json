@@ -1,0 +1,21 @@
+{
+ "source": "scenes/polish_c3_partner_veto.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Partner Says No": "title: Koalicjant mówi nie",
+  "subtitle: A partner in our cabinet rejects a step of our plan on the crisis.": "subtitle: Partner w naszym rządzie sprzeciwia się krokowi naszego planu na kryzys.",
+  "= The Partner Says No": "= Koalicjant mówi nie",
+  "[+ pl_c3v_intro +]": "[+ pl_c3v_intro +]",
+  "title: [+ pl_c3v_gift_title +]": "title: [+ pl_c3v_gift_title +]",
+  "subtitle: [+ pl_c3v_gift_line +]": "subtitle: [+ pl_c3v_gift_line +]",
+  "unavailable-subtitle: [+ pl_c3v_gift_why +]": "unavailable-subtitle: [+ pl_c3v_gift_why +]",
+  "title: We threaten to leave the cabinet": "title: Grozimy wyjściem z rządu",
+  "subtitle: [+ pl_c3v_threat_line +]": "subtitle: [+ pl_c3v_threat_line +]",
+  "title: [+ pl_c3v_leave_title +]": "title: [+ pl_c3v_leave_title +]",
+  "subtitle: [+ pl_c3v_leave_line +]": "subtitle: [+ pl_c3v_leave_line +]",
+  "title: We give up this step": "title: Rezygnujemy z tego kroku",
+  "subtitle: [+ pl_c3v_give_up_line +]": "subtitle: [+ pl_c3v_give_up_line +]",
+  "[+ pl_c3v_result +]": "[+ pl_c3v_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

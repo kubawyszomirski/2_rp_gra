@@ -249,6 +249,7 @@ Q.pl_form_variant_name = PolishGovernment.formationView(Q).configuration;
 The prime minister of [+ pl_form_variant_name +]. Only those who can lead this cabinet in this period stand; a leader of one of its parties who cannot is greyed with the reason.
 
 - @cand_daszynski
+- @cand_niedzialkowski
 - @cand_moraczewski
 - @cand_czapinski
 - @cand_thugutt
@@ -270,6 +271,21 @@ choose-if: {! return PolishGovernment.draftChoiceStatus(Q, 'candidate', 'daszyns
 unavailable-subtitle: [+ pl_cand_daszynski_reason +]
 on-arrival: {!
 PolishGovernment.setDraft(Q, 'candidate_id', 'daszynski');
+var st = PolishGovernment.formationSteps(Q);
+Q.pl_form_need_premier = st.premier ? 1 : 0;
+Q.pl_form_need_ports = st.portfolios ? 1 : 0;
+!}
+go-to: portfolio_menu if pl_form_need_ports; summary if not pl_form_need_ports
+
+# Z — 2.02: the candidate of PPS in chapter III while Daszyński is ill (PolishGovernment.CANDIDATES.niedzialkowski).
+@cand_niedzialkowski
+title: [+ pl_cand_niedzialkowski_role +]
+subtitle: [+ pl_cand_niedzialkowski_note +]
+view-if: pl_cand_niedzialkowski_show
+choose-if: {! return PolishGovernment.draftChoiceStatus(Q, 'candidate', 'niedzialkowski').available !}
+unavailable-subtitle: [+ pl_cand_niedzialkowski_reason +]
+on-arrival: {!
+PolishGovernment.setDraft(Q, 'candidate_id', 'niedzialkowski');
 var st = PolishGovernment.formationSteps(Q);
 Q.pl_form_need_premier = st.premier ? 1 : 0;
 Q.pl_form_need_ports = st.portfolios ? 1 : 0;

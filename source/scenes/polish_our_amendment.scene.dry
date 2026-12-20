@@ -1,0 +1,47 @@
+title: Our Amendment of the Constitution
+subtitle: The government of PPS can propose a change of the constitution.
+new-page: true
+is-card: true
+tags: parliament_affairs
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.ourAmendmentAvailable(Q) !}
+on-arrival: {!
+// Z — 2.02 (stage 4 of chapter III, our rule; decision 8 of 20 XII 2026): two changes of the constitution, each voted once in the chapter with
+// the decision of the month, two thirds in the Sejm and in the Senate (PolishSecurity.ourAmendmentChoose; PL-CARDS-2.02).
+PolishSecurity.ourAmendmentView(Q);
+!}
+
+= Our Amendment of the Constitution
+
+[+ pl_c3a_intro +]
+
+- @sejm_power
+- @labour_chamber
+
+@sejm_power
+title: The Sejm regains its full power
+subtitle: [+ pl_c3a_sejm_power_line +]
+choose-if: {! return PolishSecurity.ourAmendmentStatus(Q, 'sejm_power').available !}
+unavailable-subtitle: [+ pl_c3a_sejm_power_why +]
+on-arrival: {!
+PolishSecurity.ourAmendmentChoose(Q, 'sejm_power');
+!}
+go-to: result
+
+@labour_chamber
+title: A Chamber of Labour in place of the Senate
+subtitle: [+ pl_c3a_labour_chamber_line +]
+choose-if: {! return PolishSecurity.ourAmendmentStatus(Q, 'labour_chamber').available !}
+unavailable-subtitle: [+ pl_c3a_labour_chamber_why +]
+on-arrival: {!
+PolishSecurity.ourAmendmentChoose(Q, 'labour_chamber');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Our Amendment of the Constitution
+
+[+ pl_c3a_result +]
+
+- @root: Continue.
