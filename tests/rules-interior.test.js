@@ -45,7 +45,8 @@ const episode = (Q, id) => Q.S.politics.violence_episodes.find(e => e.id === id)
 
 test('Sprawy Wewnętrzne 0.99: three cards with three permanent options each', () => {
   quiet();
-  assert.deepEqual(options('internal_security'), ['prosecute', 'protect', 'police_cuts'], 'Z — 1.11: and a saving; Z — 1.62: without the training');
+  assert.deepEqual(options('internal_security'), ['prosecute', 'protect', 'training', 'police_cuts'],
+    'Z — 1.11: and a saving; Z — 1.62: without the training; Z — 2.04: the training again, only from chapter III');
   assert.deepEqual(options('minorities_kresy'), ['official_languages', 'self_government', 'border']);
   assert.deepEqual(options('civil_liberties'), ['press_freedom', 'assembly', 'squads']);
 });

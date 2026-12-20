@@ -170,6 +170,13 @@
     polish_event_president_open: Object.freeze({definition_id: 'chapter_three.president_open', category: 5}),
     // Z — 2.03 (6A): each precedent of our rule comes back once under the right, keyed by the precedent (PolishSecurity.precedentChoose).
     polish_event_right_precedent: Object.freeze({definition_id: 'chapter_three.right_precedent', category: 5, keyed_by: 'politics'}),
+    // Z — 2.04: the violence of the right, the plot and the nationalist coup (PolishSecurity.violenceChoose, ralliesChoose, plotChoose,
+    // natCoupStance). The two cards of the violence and the plot may come again, keyed by their instance; the coup comes once, before the
+    // other events of its month (category 2, as the coup of 1926).
+    polish_event_right_violence: Object.freeze({definition_id: 'chapter_three.right_violence', category: 5, keyed_by: 'politics'}),
+    polish_event_right_rallies: Object.freeze({definition_id: 'chapter_three.right_rallies', category: 5, keyed_by: 'politics'}),
+    polish_event_national_plot: Object.freeze({definition_id: 'chapter_three.national_plot', category: 5, keyed_by: 'politics'}),
+    polish_event_national_coup: Object.freeze({definition_id: 'chapter_three.national_coup', category: 2}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),

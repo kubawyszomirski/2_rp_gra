@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_right_rallies.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Squads Attack Our Rallies": "title: Bojówki napadają na nasze wiece",
+  "subtitle: The squads of the national democrats break up the meetings of PPS.": "subtitle: Bojówki narodowców rozbijają zebrania PPS.",
+  "= Squads Attack Our Rallies": "= Bojówki napadają na nasze wiece",
+  "title: The Milicja guards our rallies": "title: Milicja chroni wiece",
+  "title: The police guard our rallies": "title: Policja chroni wiece",
+  "title: We call off our rallies": "title: Odwołujemy wiece",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

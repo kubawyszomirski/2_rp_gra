@@ -5345,6 +5345,8 @@
     skrzynskiDeath(Q, t);
     witosSettle(Q, t);
     rightSettle(Q, t);
+    // Z — 2.04: the violence of the right and the nationalist coup.
+    nationalSettle(Q, t);
   }
   // Z — 2.03: the month in which the right takes power (the news of Dmowski, 1A) and the National Radical Camp after the young were cut off (2A).
   function rightSettle(Q, t) {
@@ -8491,6 +8493,541 @@
     return Q.pl_c3u_result;
   }
 
+  // ---- Z — 2.04 (stage 5 of chapter III, the nationalist coup; the user's decisions of 20 XII 2026: 1A, 3A, 4A, 5A with the President, 6A, 8A,
+  // 10A, 11B, 12A and 13A; PL-CARDS-2.04) ------------------------------------------------------------------------------------------------------
+  // Alternate history: no such coup took place. While a cabinet that is neither of the right nor of a strong camp governs, the crisis stirs the
+  // right (polish_politics.crisisRight, 10A), and its violence grows with it: the news of the month from 10, the card „Prawicowa przemoc
+  // rośnie” from 15, the card „Bojówki napadają na nasze wiece” from 22 (12A), and from 30, not before I 1932, the squads of the national
+  // democrats and some officers prepare a coup for the next month (1A). Only a PPS in the cabinet hears of it a month before, and only when the
+  // police trust it at least moderately; then it may arrest the leaders, which works only with a high trust (11B). The coup uses the engine of
+  // May 1926 (resolveCoup, K3): the share of the army each side moves, a hidden turnout, the Milicja and the strike of the railway workers. A PPS
+  // in the cabinet sends all its organisations to the side of the government (10b); otherwise it decides on two pages (4A). The values are game
+  // values (P).
+  const NAT = Object.freeze({notice: 10, violence: 15, rallies: 22, plot: 30, gap: 6, cards: 2, from: rules.timeOf(1932, 1)});
+  const NAT_SCENES = Object.freeze({violence: 'polish_event_right_violence', rallies: 'polish_event_right_rallies', plot: 'polish_event_national_plot'});
+  const unitWord = n => rules.plural(n, 'jednostka', 'jednostki', 'jednostek');
+  const costLine = n => L('Cost: ' + n + (n === 1 ? ' resource. ' : ' resources. '), 'Koszt: ' + n + ' ' + unitWord(n) + ' środków. ');
+  const cashWhy = n => L('Needs ' + n + (n === 1 ? ' resource.' : ' resources.'), 'Wymaga ' + n + ' ' + (n === 1 ? 'jednostki' : 'jednostek') + ' środków.');
+
+  // 8A: the trust of the police is their lawful compliance (16.3), 0–100 from 50 and hidden: low below 45, medium from 45, high from 60. Our
+  // decisions move it only from chapter III, where it decides the arrest of the plotters and the protection of our rallies.
+  const POLICE_TRUST = Object.freeze({medium: 45, high: 60});
+  const policeTrust = S => (S && S.security && S.security.police ? S.security.police.lawful_compliance : 50);
+  const policeLevel = S => (policeTrust(S) >= POLICE_TRUST.high ? 'high' : policeTrust(S) >= POLICE_TRUST.medium ? 'medium' : 'low');
+  const policeTrustCounts = S => !!S && rules.chapterNumber(S) >= 3;
+  function changePoliceTrust(Q, delta, cause) {
+    const S = Q && Q.S;
+    if (!delta || !policeTrustCounts(S) || !S.security || !S.security.police) return 0;
+    const police = S.security.police, before = police.lawful_compliance;
+    police.lawful_compliance = clip(before + delta, 0, 100);
+    S.history.reasons.push({t: Q.time, kind: 'police_trust', delta: round(police.lawful_compliance - before, 2), cause: cause || ''});
+    return police.lawful_compliance - before;
+  }
+  const policeWords = n => (n > 0 ? L('the police trust us more (+' + n + ')', 'policja bardziej nam ufa (+' + n + ')') :
+    L('the police trust us less (−' + Math.abs(n) + ')', 'policja mniej nam ufa (−' + Math.abs(n) + ')'));
+  const policeSentence = n => { const w = policeWords(n); return w.charAt(0).toUpperCase() + w.slice(1) + '.'; };
+
+  // 10A: the crisis stirs the right under every cabinet but its own and a strong camp.
+  function nationalClimate(S) {
+    const r = c3Record(S);
+    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || !S.cabinet) return false;
+    const regime = chapterThreeRegime(S);
+    return regime !== 'right' && !(regime === 'camp' && campStrong(S));
+  }
+  const natOf = S => { const r = c3Record(S); return r && r.nat ? r.nat : null; };
+  function natRecord(S) {
+    const r = c3Record(S);
+    if (!r) return null;
+    if (!r.nat) r.nat = {notice_at: null, violence: {n: 0, last: null, due: null, answers: []}, rallies: {n: 0, last: null, due: null, answers: []},
+      plot: null, plots: 0, foiled: [], coup: null};
+    return r.nat;
+  }
+  const ppsMember = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'member';
+  const ppsInterior = S => ppsMember(S) && !!S.cabinet.portfolios && S.cabinet.portfolios.interior === 'pps';
+  const membersLeave = (S, factor) => { S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * factor, 4); };
+
+  // The month: the news, the two cards and the plot. A plot whose cabinet changed to one of the right or of a strong camp is dropped.
+  function nationalSettle(Q, t) {
+    const S = Q.S, r = c3Record(S);
+    if (!r || !thirdChapter(S)) return null;
+    const climate = nationalClimate(S), old = natOf(S);
+    if (!climate) {
+      if (old && old.plot && !old.coup) { old.dropped = (old.dropped || []).concat([{n: old.plot.n, t: t}]); old.plot = null; }
+      return null;
+    }
+    const N = natRecord(S), mob = politics.rightState(S).mobilisation, next = t + 1;
+    if (mob >= NAT.notice && (N.notice_at === null || next - N.notice_at >= NAT.gap)) {
+      N.notice_at = next;
+      notice(S, next, 'The national democrats hold ever larger rallies against the government, and their squads accost passers-by and activists of the left.',
+        'Narodowcy zwołują coraz liczniejsze wiece przeciw rządowi, a ich bojówki zaczepiają przechodniów i działaczy lewicy.');
+    }
+    let scheduled = false;
+    for (const kind of ['violence', 'rallies']) {
+      const C = N[kind];
+      if (scheduled || C.due || C.n >= NAT.cards || mob < NAT[kind] || (C.last !== null && next - C.last < NAT.gap)) continue;
+      // Not beside the card of the squads at the universities (XI 1931 – I 1932).
+      if (kind === 'violence' && !r.squads && next >= SQUADS_AT && next <= SQUADS_AT + 2) continue;
+      C.due = kind + ':' + (C.n + 1);
+      S.politics.due = S.politics.due || {};
+      S.politics.due[NAT_SCENES[kind]] = C.due;
+      scheduled = true;
+    }
+    if (!N.plot && !N.coup && next >= NAT.from && mob >= NAT.plot) {
+      N.plots += 1;
+      N.plot = {n: N.plots, planned_at: t, warn_at: next, strike_at: next + 1, arrest: null};
+      S.politics.due = S.politics.due || {};
+      S.politics.due[NAT_SCENES.plot] = 'plot:' + N.plots;
+      S.history.reasons.push({t: t, kind: 'national_plot', n: N.plots});
+    }
+    if (N.plot && !N.coup && next >= N.plot.strike_at) {
+      N.coup = {n: N.plot.n, t: next, stance: null, commitment: null, resolution: null, outcome: null, closed: false};
+      S.history.reasons.push({t: next, kind: 'national_coup', n: N.plot.n});
+    }
+    return N;
+  }
+
+  // 12A: the two cards of the growing violence, each at most twice in the chapter and half a year apart.
+  function natCardDue(Q, kind) {
+    const S = Q.S, N = natOf(S);
+    return !!N && !!N[kind].due && nationalClimate(S) && !government.formationPending(Q) && !!S.politics.due && S.politics.due[NAT_SCENES[kind]] === N[kind].due;
+  }
+  function closeNatCard(Q, kind, choice) {
+    const C = natRecord(Q.S)[kind];
+    C.n += 1;
+    C.last = Q.time;
+    C.answers.push({t: Q.time, choice: choice});
+    C.due = null;
+    Q.S.history.reasons.push({t: Q.time, kind: 'right_' + kind, choice: choice});
+  }
+
+  // „Prawicowa przemoc rośnie” (from 15): the Milicja guards the Jewish quarters, the police pursue the attackers (only with PPS in the
+  // cabinet), or we condemn the violence.
+  const VIOLENCE = Object.freeze({
+    militia: {cost: 1, relations: {jewish_rep: 3}, right: 2},
+    police: {cost: 0, relations: {zln: -2}, right: -3, police: 2},
+    condemn: {cost: 0, relations: {jewish_rep: 1}},
+  });
+  const violenceDue = Q => natCardDue(Q, 'violence');
+  function violenceStatus(Q, choice) {
+    const S = Q.S, e = VIOLENCE[choice];
+    if (!e || !violenceDue(Q)) return no('');
+    if (choice === 'militia' && !militiaAlive(S)) return no(L('Only with the Milicja of PPS.', 'Tylko gdy PPS ma Milicję.'));
+    if (choice === 'police' && !ppsMember(S)) return no(L('Only while PPS sits in the cabinet.', 'Tylko gdy PPS jest w rządzie.'));
+    if (S.party_orgs.cash + 1e-9 < e.cost) return no(cashWhy(e.cost));
+    return OK;
+  }
+  function violenceView(Q) {
+    Q.pl_nv_intro = L('The squads of the national democrats attack Jewish students and smash the stalls of Jewish traders at the markets, and fear grows in the Jewish quarters. The crisis and the government stir the right more and more.',
+      'Bojówki narodowców napadają na studentów Żydów i rozbijają kramy żydowskich kupców na targach, a w żydowskich dzielnicach rośnie strach. Kryzys i rząd coraz bardziej wzburzają prawicę.');
+    Q.pl_nv_militia_line = costLine(1) + L('Squads of the Milicja guard the streets and the markets. The Jewish deputies are closer to us (+3), but the right grows more agitated (+2).',
+      'Oddziały Milicji pilnują ulic i targów. Posłowie żydowscy są nam bliżsi (+3), ale wzburzenie prawicy wzrasta (+2).');
+    Q.pl_nv_police_line = costLine(0) + L('The police arrest the attackers. The right grows less agitated (−3) and the police trust us more (+2), but our relations with the national democrats worsen (−2).',
+      'Policja zatrzymuje napastników. Wzburzenie prawicy spada (−3), a policja bardziej nam ufa (+2), ale stosunki z endecją się pogarszają (−2).');
+    Q.pl_nv_condemn_line = costLine(0) + L('We speak against the violence in the Sejm and in „Robotnik”. The Jewish deputies are a little closer to us (+1).',
+      'Występujemy przeciw przemocy w Sejmie i w „Robotniku”. Posłowie żydowscy są nam trochę bliżsi (+1).');
+    for (const c of ['militia', 'police']) Q['pl_nv_' + c + '_why'] = violenceStatus(Q, c).reason;
+  }
+  function violenceChoose(Q, choice) {
+    const status = violenceStatus(Q, choice);
+    if (!status.available) throw new Error('violenceChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, e = VIOLENCE[choice], cause = 'chapter_three:right_violence:' + choice + ':t' + Q.time;
+    payCash(S, e.cost);
+    react(Q, {relations: e.relations}, cause);
+    rightMove(Q, e.right || 0, cause);
+    if (e.police) changePoliceTrust(Q, e.police, cause);
+    closeNatCard(Q, 'violence', choice);
+    party.writeMirrors(Q);
+    Q.pl_nv_result = ({
+      militia: L('Squads of the Milicja guard the Jewish streets and the markets, and the attacks stop where they stand. The national press writes of a socialist militia protecting the Jews.',
+        'Oddziały Milicji pilnują żydowskich ulic i targów, a tam, gdzie stoją, napaści ustają. Prasa narodowa pisze o socjalistycznej bojówce w obronie Żydów.'),
+      police: L('The police arrest the attackers and bring them to court. The right is less agitated and the police trust us more, but the national democrats accuse the government of persecuting patriots.',
+        'Policja zatrzymuje napastników i stawia ich przed sądem. Wzburzenie prawicy słabnie, a policja bardziej nam ufa, ale endecja oskarża rząd o prześladowanie patriotów.'),
+      condemn: L('PPS speaks against the violence in the Sejm and in „Robotnik”. The Jewish deputies thank us, but the squads go on.',
+        'PPS występuje przeciw przemocy w Sejmie i w „Robotniku”. Posłowie żydowscy nam dziękują, ale bojówki działają dalej.'),
+    })[choice];
+    return choice;
+  }
+
+  // „Bojówki napadają na nasze wiece” (from 22): the Milicja guards them, the police guard them (only with PPS in the cabinet, and only when the
+  // police trust us at least moderately), or we call them off.
+  const RALLIES = Object.freeze({militia: {cost: 1, violence: 2}, police: {cost: 0, police: 3, members: 0.97}, cancel: {cost: 0, members: 0.97}});
+  const ralliesDue = Q => natCardDue(Q, 'rallies');
+  function ralliesStatus(Q, choice) {
+    const S = Q.S, e = RALLIES[choice];
+    if (!e || !ralliesDue(Q)) return no('');
+    if (choice === 'militia' && !militiaAlive(S)) return no(L('Only with the Milicja of PPS.', 'Tylko gdy PPS ma Milicję.'));
+    if (choice === 'police' && !ppsMember(S)) return no(L('Only while PPS sits in the cabinet.', 'Tylko gdy PPS jest w rządzie.'));
+    if (S.party_orgs.cash + 1e-9 < e.cost) return no(cashWhy(e.cost));
+    return OK;
+  }
+  function ralliesView(Q) {
+    Q.pl_nr_intro = L('The squads of the national democrats break up our meetings and rallies, and several activists of PPS have ended up in hospital. Our members ask who will protect them.',
+      'Bojówki narodowców rozbijają nasze zebrania i wiece, a kilku działaczy PPS trafiło do szpitala. Członkowie pytają, kto ich obroni.');
+    Q.pl_nr_militia_line = costLine(1) + L('Our rallies go on under the protection of the Milicja and the members stay, but in the clashes there is more violence in the country (+2).',
+      'Nasze wiece odbywają się pod ochroną Milicji i członkowie zostają, ale w starciach przemocy w kraju przybywa (+2).');
+    Q.pl_nr_police_line = costLine(0) + L('If the police trust us, they will protect our rallies and trust us even more (+3). If not, they will come too late and some members will leave.',
+      'Jeśli policja nam ufa, ochroni nasze wiece i zaufa nam jeszcze bardziej (+3). Jeśli nie, przyjdzie za późno, a część członków odejdzie.');
+    Q.pl_nr_cancel_line = costLine(0) + L('Nobody will be beaten, but some members will leave the party.', 'Nikt nie zostanie pobity, ale część członków odejdzie z partii.');
+    for (const c of ['militia', 'police']) Q['pl_nr_' + c + '_why'] = ralliesStatus(Q, c).reason;
+  }
+  function ralliesChoose(Q, choice) {
+    const status = ralliesStatus(Q, choice);
+    if (!status.available) throw new Error('ralliesChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, e = RALLIES[choice], cause = 'chapter_three:right_rallies:' + choice + ':t' + Q.time;
+    payCash(S, e.cost);
+    let text;
+    if (choice === 'militia') {
+      politics.violenceEffect(Q, cause, e.violence, 'right_rallies');
+      text = L('The Milicja guards our rallies. The members stay, but in the clashes with the squads there is more violence in the country (+2).',
+        'Milicja ochrania nasze wiece. Członkowie zostają, ale w starciach z bojówkami przemocy w kraju przybywa (+2).');
+    } else if (choice === 'police' && policeLevel(S) !== 'low') {
+      changePoliceTrust(Q, e.police, cause);
+      text = L('The police keep the squads apart, and our rallies go on in peace; the police trust us more (+3).',
+        'Policja rozdziela bojówki i nasze wiece odbywają się spokojnie; policja bardziej nam ufa (+3).');
+    } else if (choice === 'police') {
+      membersLeave(S, e.members);
+      text = L('The police come too late: several of our people are beaten, and some members leave the party.',
+        'Policja przychodzi za późno: kilku naszych ludzi zostaje pobitych, a część członków odchodzi z partii.');
+    } else {
+      membersLeave(S, e.members);
+      text = L('We call off our rallies. Nobody is beaten, but some members leave the party.', 'Odwołujemy wiece. Nikt nie zostaje pobity, ale część członków odchodzi z partii.');
+    }
+    closeNatCard(Q, 'rallies', choice);
+    party.writeMirrors(Q);
+    Q.pl_nr_result = text;
+    return choice;
+  }
+
+  // 11B: „Spisek narodowców”, a month before the coup, only with PPS in the cabinet and a police that trusts us at least moderately. The arrest
+  // works only with a high trust: the coup is foiled and the right less agitated (−10), and it may come again when the right reaches 30 once
+  // more. Otherwise the plotters are warned and strike; „Nie ryzykujemy aresztowań” lets them strike without a pretext for the right.
+  const PLOT = Object.freeze({zln: -4, right: -10});
+  const plotOf = S => { const N = natOf(S); return N && N.plot ? N.plot : null; };
+  function plotDue(Q) {
+    const S = Q.S, p = plotOf(S);
+    return !!p && !p.arrest && Q.time >= p.warn_at && Q.time < p.strike_at && nationalClimate(S) && ppsMember(S) && policeLevel(S) !== 'low' &&
+      !government.formationPending(Q);
+  }
+  const plotStatus = (Q, choice) => (plotDue(Q) && (choice === 'arrest' || choice === 'wait') ? OK : no(''));
+  function plotView(Q) {
+    Q.pl_np_intro = L('The police report that the squads of the national democrats and some officers are preparing a coup against the government for next month. The plotters count on the army not defending a government in which PPS sits.',
+      'Policja donosi, że bojówki narodowców i część oficerów szykują na przyszły miesiąc zamach na rząd. Spiskowcy liczą na to, że wojsko nie stanie w obronie rządu, w którym zasiada PPS.');
+    Q.pl_np_arrest_line = costLine(0) + L('If the police are loyal to us, the coup is foiled and the right grows less agitated (−10); if not, the plotters are warned and strike. Either way our relations with the national democrats worsen (−4).',
+      'Jeśli policja jest nam wierna, zamach zostanie udaremniony, a wzburzenie prawicy spadnie (−10); jeśli nie, spiskowcy zostaną ostrzeżeni i uderzą. Tak czy inaczej stosunki z endecją się pogorszą (−4).');
+    Q.pl_np_wait_line = costLine(0) + L('We give the right no grounds to accuse us of a provocation. The plotters strike next month, and then our organisations stand by the government.',
+      'Nie dajemy prawicy pretekstu do oskarżeń o prowokację. Spiskowcy uderzą w przyszłym miesiącu, a wtedy nasze organizacje staną po stronie rządu.');
+  }
+  function plotChoose(Q, choice) {
+    if (!plotStatus(Q, choice).available) throw new Error('plotChoose: ' + choice);
+    const S = Q.S, N = natRecord(S), p = N.plot, cause = 'chapter_three:national_plot:' + choice;
+    if (choice === 'wait') {
+      p.arrest = 'declined';
+      Q.pl_np_result = L('We make no arrests and wait. If the plotters strike, our organisations will stand by the government.',
+        'Nie aresztujemy nikogo i czekamy. Jeśli spiskowcy uderzą, nasze organizacje staną po stronie rządu.');
+    } else {
+      react(Q, {relations: {zln: PLOT.zln}}, cause);
+      if (policeLevel(S) === 'high') {
+        p.arrest = 'success';
+        rightMove(Q, PLOT.right, cause);
+        N.foiled.push({n: p.n, t: Q.time});
+        N.plot = null;
+        Q.pl_np_result = L('The police arrest the leaders of the plot before they can strike. The coup is foiled and the right grows less agitated (−10), but the national democrats accuse us of a provocation (−4).',
+          'Policja aresztuje przywódców spisku, zanim zdążą uderzyć. Zamach zostaje udaremniony, a wzburzenie prawicy spada (−10), ale endecja oskarża nas o prowokację (−4).');
+      } else {
+        p.arrest = 'failed';
+        Q.pl_np_result = L('Someone in the police warns the plotters, and their leaders disappear before the officers come for them. The coup is coming, and the national democrats accuse us of a provocation (−4).',
+          'Ktoś w policji ostrzega spiskowców i ich przywódcy znikają, zanim przychodzą po nich funkcjonariusze. Zamach nadchodzi, a endecja oskarża nas o prowokację (−4).');
+      }
+    }
+    S.history.reasons.push({t: Q.time, kind: 'national_plot_answer', choice: choice, arrest: p.arrest});
+    party.writeMirrors(Q);
+    return p.arrest;
+  }
+
+  // 3A: the shares of the army that each side moves. The plotters move 0.30 of it, less when PPS itself dissolved their organisations (the Camp
+  // of Great Poland ×0.85, the National Radical Camp ×0.9; the dissolution of the OWP by the camp in 1933 is the historical baseline and does
+  // not count) and under the civilian control of the army (×0.85); the government 0.34, more with an army more loyal to the legal authorities
+  // than in 1926. Calibrated on the hidden turnout of 1926: without our organisations the plotters win about one in three, with a strong strike
+  // of the railway workers about one in eleven, with Akcja Socjalistyczna of 600 people about one in eight and with both almost never.
+  const NAT_ARMY = Object.freeze({rebels: 0.30, government: 0.34, legal: 0.6, legal_base: 0.37, owp: 0.85, onr: 0.9, oversight: 0.85, min: 0.15, max: 0.65});
+  const ourBan = rec => !!rec && rec.ours === true && rec.banned === true;
+  function natShares(S) {
+    const army = forceOf(S, ARMY), r = c3Record(S) || {};
+    let rebels = NAT_ARMY.rebels;
+    if (ourBan(r.owp)) rebels *= NAT_ARMY.owp;
+    if (ourBan(r.onr)) rebels *= NAT_ARMY.onr;
+    if (controlSteps(S).indexOf('oversight') >= 0) rebels *= NAT_ARMY.oversight;
+    const legal = army ? army.loyalty_legal : NAT_ARMY.legal_base;
+    const government = clip(NAT_ARMY.government + NAT_ARMY.legal * (legal - NAT_ARMY.legal_base), NAT_ARMY.min, NAT_ARMY.max);
+    return {rebels: round(rebels, 6), government: round(government, 6)};
+  }
+  const natCoupOf = S => { const N = natOf(S); return N && N.coup ? N.coup : null; };
+  const natCoupDue = Q => { const C = natCoupOf(Q.S); return !!C && !C.closed && rules.chapterNumber(Q.S) === 3; };
+  const natAutomatic = S => { const C = natCoupOf(S); return C && C.stance ? C.stance === 'auto' : ppsMember(S); };
+  // The parties of the attacked cabinet, PPS aside.
+  function natCabinetParties(S) {
+    const c = S.cabinet;
+    if (!c) return [];
+    const ids = [c.party].concat(c.partner_ids || [], c.supporter_ids || [], c.sanacja ? ['bbwr'] : []);
+    return ids.filter((p, i) => p && p !== 'pps' && ids.indexOf(p) === i && S.actors.relations[p] !== undefined);
+  }
+  const NAT_EFFECTS = Object.freeze({
+    win: {democracy: -15, violence: 10, militia: 0.3, defended_zln: -5},
+    defeat: {right: -30, violence: 5, violence_long: 10, democracy: -2, democracy_long: -4, militia: 0.9, militia_long: 0.8},
+    defend: {credibility: 3, decisive: 5, relation: 3},
+    aside: {camp: -5, government: -3},
+  });
+  function natCoupView(Q) {
+    const S = Q.S, C = natCoupOf(S);
+    if (!C) return;
+    const auto = natAutomatic(S), shares = natShares(S), free = militiaPeopleFree(S) > 0;
+    Q.pl_ncp_auto = auto ? 1 : 0;
+    Q.pl_ncp_intro = L('The squads of the national democrats and the units of the officers who joined them occupy offices and railway stations in several towns and march on Warsaw, demanding that the government step down; the government refuses. ',
+      'Bojówki narodowców i oddziały oficerów, którzy do nich przystali, zajmują urzędy i dworce w kilku miastach i maszerują na Warszawę, żądając ustąpienia rządu; rząd odmawia. ') +
+      (shares.government >= 1.25 * shares.rebels ? L('Most of the officers who leave their barracks stand by the government.', 'Większość oficerów, którzy wychodzą z koszar, staje po stronie rządu.') :
+        L('The army is divided, and nobody knows who will prevail.', 'Wojsko jest podzielone i nie wiadomo, kto przeważy.')) +
+      (auto ? ' ' + L('PPS sits in the cabinet, so all our organisations stand by it: the railway workers strike and hold back the trains with the troops of the plotters' +
+        (free ? ', and the Milicja fights beside the army loyal to the government.' : '.'), 'PPS jest w rządzie, więc wszystkie nasze organizacje stają po jego stronie: kolejarze strajkują i zatrzymują pociągi z oddziałami zamachowców' +
+        (free ? ', a Milicja walczy u boku wojska wiernego rządowi.' : '.')) : '');
+    const camp = chapterThreeRegime(S) === 'camp';
+    Q.pl_ncp_stance_text = L('It is not our cabinet, but a coup of the national democrats threatens us too. If we defend the government, our organisations may help the army loyal to it.',
+      'To nie jest nasz rząd, ale zamach narodowców zagraża także nam. Jeśli bronimy rządu, nasze organizacje mogą wesprzeć wierne mu wojsko.');
+    Q.pl_ncp_defend_line = costLine(0) + L('If the coup fails, our credibility grows (+3) and the parties of the government remember that we stood by them (+3); if the national democrats win, they will not forget it (−5).',
+      'Jeśli zamach upadnie, wzrośnie nasza wiarygodność (+3), a partie rządu zapamiętają, że stanęliśmy przy nich (+3); jeśli wygrają narodowcy, tego nie zapomną (−5).');
+    Q.pl_ncp_aside_line = costLine(0) + L('Our organisations stay at home. ', 'Nasze organizacje zostają w domu. ') + (camp ?
+      L('If the coup fails, the camp and Piłsudski will not forget that we stood aside (−5).', 'Jeśli zamach upadnie, obóz i Piłsudski nie zapomną, że staliśmy z boku (−5).') :
+      L('If the coup fails, the parties of the government will not forget that we stood aside (−3).', 'Jeśli zamach upadnie, partie rządu nie zapomną, że staliśmy z boku (−3).'));
+    const militia = militiaCall(S, 'defend_legal'), rail = railCall(S, 'defend_legal');
+    Q.pl_ncp_orgs_text = (militia.available > 0 ? L('The Milicja has ' + militia.available + ' people at hand.', 'Milicja ma do dyspozycji ' + people(militia.available) + '.') :
+      L('The Milicja has no free people.', 'Milicja nie ma wolnych ludzi.')) + ' ' +
+      (rail.base >= 30 ? L('The railway workers are well organised and ready to strike.', 'Kolejarze są dobrze zorganizowani i gotowi do strajku.') :
+        rail.base >= 15 ? L('Part of the railway workers will follow the call.', 'Część kolejarzy pójdzie za wezwaniem.') :
+          L('Few railway workers will answer the call.', 'Niewielu kolejarzy odpowie na wezwanie.')) + ' ' +
+      L('A strike of the railway workers holds back the trains with the troops of the plotters, and the Milicja fights beside the army loyal to the government. A declaration alone, without the railway workers or the Milicja, does not change the course of the fighting.',
+        'Strajk kolejarzy zatrzymuje pociągi z oddziałami zamachowców, a Milicja walczy u boku wojska wiernego rządowi. Sama deklaracja, bez kolejarzy albo Milicji, nie zmienia przebiegu walk.');
+    for (const c of COMMITMENTS) Q['pl_ncp_' + c + '_why'] = natCommitStatus(Q, c).reason;
+    Q.pl_ncp_outcome = C.outcome === 'nationalists' ? L('The national democrats take power', 'Narodowcy przejmują władzę') :
+      C.outcome === 'government' ? L('The coup of the national democrats fails', 'Zamach narodowców upada') : '';
+    Q.pl_ncp_story = C.story || '';
+    Q.pl_ncp_effects = C.effects_text || '';
+  }
+  function natStanceStatus(Q, stance) {
+    const S = Q.S, C = natCoupOf(S);
+    if (!natCoupDue(Q) || !C || C.stance || ['auto', 'defend', 'aside'].indexOf(stance) < 0) return no('');
+    if ((stance === 'auto') !== ppsMember(S)) return no('');
+    return OK;
+  }
+  function natCoupStance(Q, stance) {
+    if (!natStanceStatus(Q, stance).available) throw new Error('natCoupStance: ' + stance);
+    const S = Q.S, C = natCoupOf(S);
+    C.stance = stance;
+    S.history.actions.push({t: Q.time, action_id: 'national_coup.stance.' + stance, cost_t: 0});
+    if (stance === 'auto') return natResolve(Q, militiaPeopleFree(S) > 0 ? 'both' : 'rail');
+    if (stance === 'aside') return natResolve(Q, 'none');
+    return C;
+  }
+  function natCommitStatus(Q, commitment) {
+    const S = Q.S, C = natCoupOf(S);
+    if (!C || C.stance !== 'defend' || C.resolution || COMMITMENTS.indexOf(commitment) < 0) return no('');
+    if ((commitment === 'militia' || commitment === 'both') && militiaPeopleFree(S) <= 0) {
+      return no(L('The Milicja has no free people: it is banned, empty or already assigned to another matter.', 'Milicja nie ma wolnych ludzi: jest objęta zakazem, pusta albo już przydzielona do innej sprawy.'));
+    }
+    return OK;
+  }
+  function natCoupCommit(Q, commitment) {
+    const status = natCommitStatus(Q, commitment);
+    if (!status.available) throw new Error('natCoupCommit: ' + commitment + (status.reason ? ': ' + status.reason : ''));
+    Q.S.history.actions.push({t: Q.time, action_id: 'national_coup.commitment.' + commitment, cost_t: 0});
+    return natResolve(Q, commitment);
+  }
+  // The one comparison of the forces (resolveCoup): no settlement, the stronger side wins after a long fight when neither prevails clearly.
+  function natResolve(Q, commitment) {
+    const S = Q.S, C = natCoupOf(S), t = Q.time, army = forceOf(S, ARMY);
+    const side = C.stance === 'aside' ? 'neutral' : 'legal';
+    const useRail = side === 'legal' && (commitment === 'rail' || commitment === 'both');
+    const useMilitia = side === 'legal' && (commitment === 'militia' || commitment === 'both') && militiaPeopleFree(S) > 0;
+    const militia = useMilitia ? militiaCall(S, 'defend_legal') : null, rail = useRail ? railCall(S, 'defend_legal') : null;
+    if (useMilitia) rules.seedProfile(Q, 'militarism', 2, 'national_coup_militia');
+    const turnout = {};
+    for (const s of ['pils', 'legal']) turnout[s] = round(COUP_TURNOUT.low + COUP_TURNOUT.span * rules.roll(S, 'national_coup:' + C.n + ':' + s + ':turnout'), 6);
+    const shares = natShares(S);
+    const cfg = {strength: Math.max(0, army.base_strength_F - army.losses_F), readiness: readinessOf(army, t), command: army.command,
+      loyalty: {pils: shares.rebels, legal: shares.government}, turnout: turnout, stance: side,
+      militia_F: militia && militiaStrong(S) ? militia.force * rules.profileFactor(S, 'militarism') * workersGuard(S, militia, rail) : 0,
+      rail_base: rail ? rail.base * workersGuard(S, militia, rail) : 0, rail_strong: !!rail && railStrong(S),
+      settlement: false, offers: [], sejm_defence: 1, objective: {pils: true, legal: true}};
+    C.commitment = commitment;
+    C.shares = shares;
+    C.cfg = cfg;
+    C.organisations = {militia: militia, rail: rail};
+    C.resolution = resolveCoup(cfg);
+    C.contribution = contributionOf(C.resolution, resolveCoup(Object.assign({}, cfg, {no_pps: true})));
+    C.outcome = C.resolution.outcome === 'pils_victory' ? 'nationalists' : 'government';
+    C.regime = chapterThreeRegime(S);
+    natApply(Q);
+    return C;
+  }
+  // 5A with the user's note: a President of the right stays and gives the power to the national democrats; any other resigns, and the National
+  // Assembly elects the candidate of the right (Bniński, or Dmowski when the national democrats hold a third of the Assembly).
+  function natPresident(Q) {
+    const head = presidentHolder(Q), c = openPresidentCandidates(Q);
+    const rightId = id => id === DMOWSKI.id || id === PRESIDENT_CANDIDATES.right.id || PERSON_PARTY[id] === 'zln';
+    if (head && head.holder_id && rightId(head.holder_id)) return {kept: true, name: head.holder_name};
+    const right = c.right;
+    Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: right.id, holder_name: right.name, status: 'incumbent', since: isoDay(Q.time)};
+    Q.head_of_state_name = right.name;
+    Q.polish_presidency.elections.push({id: 'president_national_coup', date: isoDay(Q.time), body: 'national_assembly', method: 'national_coup_v1', rounds: [],
+      final_ballot: [], winner_id: right.id, winner_name: right.name, status: 'elected', pps_candidate: '', effects_applied: []});
+    return {kept: false, previous: head ? head.holder_name : '', name: right.name, id: right.id};
+  }
+  // The cabinet of the victors governs until the end of the chapter and answers to no Sejm (government.cabinetFalls keeps it).
+  const NAT_CABINET = Object.freeze({pm: 'national_coup', name: ['the National Government', 'Rząd Narodowy'], partners: ['zln', 'pschd']});
+  function natApply(Q) {
+    const S = Q.S, C = natCoupOf(S), res = C.resolution, t = Q.time, cause = 'chapter_three:national_coup:' + C.outcome;
+    const defended = C.stance !== 'aside', out = [], sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
+    const story = [res.long ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
+      'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, zarówno wojskowych, jak i cywilnych.') :
+      L('The fighting lasted several days and cost hundreds of victims, soldiers and civilians alike.',
+        'Walki trwały kilka dni i pochłonęły setki ofiar, zarówno wojskowych, jak i cywilnych.')];
+    const fought = !!(C.organisations.militia && C.organisations.militia.executing > 0);
+    if (C.outcome === 'government') {
+      const E = NAT_EFFECTS.defeat, r = c3Record(S);
+      story.push(L('The units loyal to the government broke the plotters, and the government dissolved the organisations of the national democrats.',
+        'Oddziały wierne rządowi rozbiły zamachowców, a rząd rozwiązał organizacje narodowców.'));
+      rightMove(Q, E.right, cause);
+      if (!r.owp) r.owp = {choice: 'national_coup', t: t, banned: true};
+      C.dissolved = true;
+      const violence = res.long ? E.violence_long : E.violence, democracy = res.long ? E.democracy_long : E.democracy;
+      politics.violenceEffect(Q, cause + ':violence', violence, 'national_coup');
+      react(Q, {democracy: democracy}, cause);
+      out.push(L('the right grows much less agitated (−30)', 'wzburzenie prawicy wyraźnie spada (−30)'));
+      out.push(L('democracy weakens (' + sign(democracy) + ')', 'demokracja słabnie (' + sign(democracy) + ')'));
+      out.push(L('there is more violence in the country (+' + violence + ')', 'w kraju jest więcej przemocy (+' + violence + ')'));
+      if (defended) {
+        const credibility = C.contribution === 'decisive' ? NAT_EFFECTS.defend.decisive : NAT_EFFECTS.defend.credibility, relations = {};
+        for (const p of natCabinetParties(S)) relations[p] = NAT_EFFECTS.defend.relation;
+        react(Q, {relations: relations, credibility: credibility}, cause + ':defend');
+        out.push(L('our credibility grows (+' + credibility + ')', 'nasza wiarygodność rośnie (+' + credibility + ')'));
+        if (Object.keys(relations).length) out.push(L('the parties of the government are closer to us (+' + NAT_EFFECTS.defend.relation + ')', 'partie rządu są nam bliższe (+' + NAT_EFFECTS.defend.relation + ')'));
+      } else if (C.regime === 'camp') {
+        react(Q, {relation: NAT_EFFECTS.aside.camp, relations: {bbwr: NAT_EFFECTS.aside.camp}}, cause + ':aside');
+        out.push(L('relations with the camp and with Piłsudski worsen (' + sign(NAT_EFFECTS.aside.camp) + ')', 'stosunki z obozem i z Piłsudskim się pogarszają (' + sign(NAT_EFFECTS.aside.camp) + ')'));
+      } else {
+        const relations = {};
+        for (const p of natCabinetParties(S)) relations[p] = NAT_EFFECTS.aside.government;
+        react(Q, {relations: relations}, cause + ':aside');
+        if (Object.keys(relations).length) out.push(L('the parties of the government turn from us (' + sign(NAT_EFFECTS.aside.government) + ')', 'partie rządu odwracają się od nas (' + sign(NAT_EFFECTS.aside.government) + ')'));
+      }
+      if (fought && S.militia) {
+        const before = S.militia.strength;
+        S.militia.strength = Math.round(before * (res.long ? E.militia_long : E.militia));
+        if (before > S.militia.strength) out.push(L('the Milicja lost ' + (before - S.militia.strength) + ' people', 'Milicja straciła ' + people(before - S.militia.strength)));
+      }
+    } else {
+      const E = NAT_EFFECTS.win, head = natPresident(Q);
+      story.push(head.kept ? L('President ' + head.name + ' did not step down and entrusted the power to the national democrats.', 'Prezydent ' + head.name + ' nie ustąpił i powierzył władzę narodowcom.') :
+        L((head.previous ? 'President ' + head.previous + ' stepped down, and the' : 'The') + ' National Assembly, surrounded by the squads, elected ' + head.name + ' President.',
+          (head.previous ? 'Prezydent ' + head.previous + ' ustąpił, a Zgromadzenie' : 'Zgromadzenie') + ' Narodowe, otoczone przez bojówki, wybrało prezydentem ' + personGen(head.id, head.name) + '.'));
+      story.push(L('The national democrats form the cabinet with the Christian democrats and will govern without the Sejm until the end of the chapter; PPS is in opposition.',
+        'Rząd tworzą narodowcy z chadecją i do końca rozdziału będą rządzić bez oglądania się na Sejm; PPS jest w opozycji.'));
+      government.historicalCabinet(Q, {id: 'national', pm: NAT_CABINET.pm, pm_name: NAT_CABINET.name[0], pps_mode: 'opposition', supporters: [], basis: 'coup', end_reason: 'national_coup'});
+      Object.assign(S.cabinet, {party: 'zln', partner_ids: NAT_CABINET.partners.slice(), imposed: 'national_coup', pm_name_pl: NAT_CABINET.name[1]});
+      for (const key of Object.keys(S.cabinet.portfolios)) S.cabinet.portfolios[key] = 'zln';
+      c3Record(S).right_since = t;
+      react(Q, {democracy: E.democracy}, cause);
+      politics.violenceEffect(Q, cause + ':violence', E.violence, 'national_coup');
+      out.push(L('democracy weakens (' + sign(E.democracy) + ')', 'demokracja słabnie (' + sign(E.democracy) + ')'));
+      out.push(L('there is more violence in the country (+' + E.violence + ')', 'w kraju jest więcej przemocy (+' + E.violence + ')'));
+      if (S.militia && (S.militia.strength > 0 || !S.militia.banned)) {
+        S.militia.strength = Math.round((S.militia.strength || 0) * E.militia);
+        S.militia.banned = true;
+        out.push(L('the Milicja is broken and banned', 'Milicja zostaje rozbita i zdelegalizowana'));
+      }
+      if (defended) {
+        react(Q, {relations: {zln: E.defended_zln}}, cause + ':defend');
+        out.push(L('the national democrats will not forget our defence of the government (' + sign(E.defended_zln) + ')', 'narodowcy nie zapomną nam obrony rządu (' + sign(E.defended_zln) + ')'));
+      }
+    }
+    story.push(natOrganisationsSentence(C, res));
+    C.story = story.join(' ');
+    C.effects_text = L('What follows: ', 'Skutki: ') + out.join('; ') + '.';
+    C.resolved_at = t;
+    S.history.reasons.push({t: t, kind: 'national_coup_resolved', outcome: C.outcome, stance: C.stance, commitment: C.commitment, contribution: C.contribution, long: !!res.long});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return C;
+  }
+  function natOrganisationsSentence(C, res) {
+    if (C.stance === 'aside') return L('PPS backed neither side.', 'PPS nie poparła żadnej ze stron.');
+    if (C.contribution === 'decisive') return L('It was our organisations that tipped the balance in favour of the government.', 'To nasze organizacje przechyliły szalę na korzyść rządu.');
+    const o = C.organisations, rail = !!o.rail && o.rail.base > 0, militia = !!o.militia && o.militia.executing > 0;
+    if (!rail && !militia) return L('PPS backed the government only in words, without the railway workers and the Milicja.', 'PPS poparła rząd tylko słowami, bez kolejarzy i Milicji.');
+    if (res.strike >= 0.10 || res.militia_F > 0) return L('Our organisations helped the government, but the army decided the outcome.', 'Nasze organizacje wsparły rząd, ale o wyniku przesądziło wojsko.');
+    return L('Our organisations proved too weak to give the government real help.', 'Nasze organizacje okazały się zbyt słabe, żeby skutecznie wesprzeć rząd.');
+  }
+  function natCoupClose(Q) {
+    const C = natCoupOf(Q.S);
+    if (C) C.closed = true;
+    return C;
+  }
+
+  // 13A: „Związek zawodowy policjantów”, a card of the Party deck in chapter III until a union is founded; after „Nie ruszamy tej sprawy” it rests a
+  // year. With our Interior PPS allows the union (+10); otherwise our unions help to found it (+4 for 1 resource), also outside the cabinet (the
+  // user's note of 20 XII 2026). History: on 12 XII 1918 the officers of the city militia of Warsaw founded the Trade Union of Militiamen, which
+  // the Ministry of the Interior had dissolved in I 1919; the police authorities called it a union plague, and no union of the police came again
+  // before 1981 (Majer 2021). The stance of PPS on such a union is TBD — historical research required; the card is alternate history.
+  const POLICE_UNION = Object.freeze({allow: {police: 10, right: 3}, help: {police: 4, right: 1, cost: 1}, leave: {centrum: -2}, rest: 12});
+  function policeUnionAvailable(Q) {
+    const S = Q && Q.S, r = c3Record(S);
+    if (!S || !thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || government.formationPending(Q)) return false;
+    const U = r.police_union;
+    return !U || (!U.founded && Q.time >= (U.rest_until || 0));
+  }
+  function policeUnionStatus(Q, option) {
+    if (!POLICE_UNION[option] || option === 'rest') return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!policeUnionAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    const S = Q.S;
+    if (option === 'allow' && !ppsInterior(S)) return no(L('Only while PPS holds the Interior.', 'Tylko gdy PPS ma Sprawy Wewnętrzne.'));
+    if (option === 'help' && ppsInterior(S)) return no(L('With the Interior in our hands we can simply allow it.', 'Mając Sprawy Wewnętrzne, możemy po prostu na to pozwolić.'));
+    if (option === 'help' && S.party_orgs.cash + 1e-9 < POLICE_UNION.help.cost) return no(cashWhy(POLICE_UNION.help.cost));
+    if (option !== 'leave' && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return OK;
+  }
+  function policeUnionView(Q) {
+    Q.pl_pu_allow_line = costLine(0) + L('The policemen may found their own trade union. The police clearly trust us more (+10), but the commanders protest and the right grows more agitated (+3).',
+      'Policjanci mogą założyć własny związek zawodowy. Policja wyraźnie bardziej nam ufa (+10), ale komendanci protestują, a wzburzenie prawicy wzrasta (+3).');
+    Q.pl_pu_help_line = costLine(1) + L('Our trade unions help the policemen to found their own union. The police trust us a little more (+4), and the right grows a little more agitated (+1).',
+      'Nasze związki zawodowe pomagają policjantom założyć własny związek. Policja trochę bardziej nam ufa (+4), a wzburzenie prawicy nieco wzrasta (+1).');
+    Q.pl_pu_leave_line = costLine(0) + L('The commanders of the police stay calm, and the Centre of PPS is pleased (−2). We come back to the matter in a year at the earliest.',
+      'Komendanci policji są spokojni, a Centrum PPS jest zadowolone (−2). Wrócimy do tej sprawy najwcześniej za rok.');
+    for (const o of ['allow', 'help', 'leave']) Q['pl_pu_' + o + '_why'] = policeUnionStatus(Q, o).reason;
+  }
+  function policeUnionChoose(Q, option) {
+    const status = policeUnionStatus(Q, option);
+    if (!status.available) throw new Error('policeUnionChoose: ' + option + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, r = c3Record(S), t = Q.time, cause = 'chapter_three:police_union:' + option + ':t' + t, e = POLICE_UNION[option];
+    if (option === 'leave') {
+      party.factionReaction(Q, 'centrum', {dissent: e.centrum}, {id: cause + ':centrum', kind: 'police_union', reverse: null});
+      r.police_union = {founded: false, rest_until: t + POLICE_UNION.rest, answers: ((r.police_union || {}).answers || []).concat([{t: t, option: option}])};
+      Q.pl_pu_result = L('We leave the matter for now. The commanders of the police stay calm, and the Centre of PPS is pleased (−2).',
+        'Na razie zostawiamy tę sprawę. Komendanci policji są spokojni, a Centrum PPS jest zadowolone (−2).');
+    } else {
+      rules.commitMainAction(Q, 'party.police_union', {option: option});
+      payCash(S, e.cost || 0);
+      changePoliceTrust(Q, e.police, cause);
+      rightMove(Q, e.right, cause);
+      r.police_union = {founded: option, t: t, answers: ((r.police_union || {}).answers || []).concat([{t: t, option: option}])};
+      Q.pl_pu_result = option === 'allow' ? L('The policemen found their own trade union. The police clearly trust us more (+10), but the commanders protest and the right grows more agitated (+3).',
+        'Policjanci zakładają własny związek zawodowy. Policja wyraźnie bardziej nam ufa (+10), ale komendanci protestują, a wzburzenie prawicy wzrasta (+3).') :
+        L('With the help of our unions the policemen found their own trade union. The police trust us a little more (+4), and the right grows a little more agitated (+1).',
+          'Z pomocą naszych związków policjanci zakładają własny związek zawodowy. Policja trochę bardziej nam ufa (+4), a wzburzenie prawicy nieco wzrasta (+1).');
+    }
+    S.history.reasons.push({t: t, kind: 'police_union', option: option});
+    party.writeMirrors(Q);
+    return Q.pl_pu_result;
+  }
+
+
   return Object.freeze({
     ARMY: ARMY,
     // Z — 1.98: the plan on the crisis.
@@ -8566,6 +9103,16 @@
     chapterTwoNext: chapterTwoNext,
     // Z — 1.97: chapter III.
     chapterThreeRegime: chapterThreeRegime,
+    // Z — 2.04: the nationalist coup and the trust of the police.
+    NAT: NAT, NAT_ARMY: NAT_ARMY, NAT_EFFECTS: NAT_EFFECTS, POLICE_TRUST: POLICE_TRUST, POLICE_UNION: POLICE_UNION,
+    nationalClimate: nationalClimate, nationalSettle: nationalSettle, natShares: natShares, policeTrust: policeTrust, policeLevel: policeLevel,
+    changePoliceTrust: changePoliceTrust, policeWords: policeWords, policeSentence: policeSentence, policeTrustCounts: policeTrustCounts,
+    violenceDue: violenceDue, violenceStatus: violenceStatus, violenceView: violenceView, violenceChoose: violenceChoose,
+    ralliesDue: ralliesDue, ralliesStatus: ralliesStatus, ralliesView: ralliesView, ralliesChoose: ralliesChoose,
+    plotDue: plotDue, plotStatus: plotStatus, plotView: plotView, plotChoose: plotChoose,
+    natCoupDue: natCoupDue, natCoupView: natCoupView, natStanceStatus: natStanceStatus, natCoupStance: natCoupStance,
+    natCommitStatus: natCommitStatus, natCoupCommit: natCoupCommit, natCoupClose: natCoupClose,
+    policeUnionAvailable: policeUnionAvailable, policeUnionStatus: policeUnionStatus, policeUnionView: policeUnionView, policeUnionChoose: policeUnionChoose,
     chapterThreeEnter: chapterThreeEnter,
     chapterThreeNext: chapterThreeNext,
     chapterThreeMonthDue: chapterThreeMonthDue,

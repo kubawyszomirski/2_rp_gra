@@ -2319,8 +2319,13 @@
     Q.pl_off_has_offer = rec.offer ? 1 : 0;
     Q.pl_off_continue_line = L('The strike goes on; next month costs ' + strikePayWords(S).en + ' of strike pay for each branch',
       'Strajk trwa; kolejny miesiąc kosztuje ' + strikePayWords(S).acc + ' za każdą branżę') + (strikePayRest(S) ? ' (' + strikePayRest(S) + ')' : '') + '.' +
-      (rec.offer ? ' ' + L('The offer lapses.', 'Oferta przepada.') : '');
+      (rec.offer ? ' ' + L('The offer lapses.', 'Oferta przepada.') : '') +
+      (policeDefiance(Q, rec) ? ' ' + globalThis.PolishSecurity.policeSentence(POLICE_DEFIANCE) : '');
   }
+  // Z — 2.04 (13A): a strike that goes on against the police, from chapter III.
+  const POLICE_DEFIANCE = -3;
+  const policeDefiance = (Q, rec) => !rec.offer && !!rec.repression && !!globalThis.PolishSecurity && !!globalThis.PolishSecurity.policeTrustCounts &&
+    globalThis.PolishSecurity.policeTrustCounts(Q.S);
 
   function offerCardChoose(Q, choice) {
     party.syncMirrors(Q);
@@ -2335,7 +2340,9 @@
     }
     if (choice === 'continue') {
       if (rec.offer) return answerOffer(Q, rec.id, 'continue');
-      return result(Q, L('The strike goes on.', 'Strajk trwa dalej.'));
+      // Z — 2.04 (decision 13A of 20 XII 2026): striking on against the police costs their trust from chapter III.
+      const trust = policeDefiance(Q, rec) ? globalThis.PolishSecurity.changePoliceTrust(Q, POLICE_DEFIANCE, 'strike_defiance:' + rec.id + ':t' + t) : 0;
+      return result(Q, L('The strike goes on.', 'Strajk trwa dalej.') + (trust ? ' ' + globalThis.PolishSecurity.policeSentence(POLICE_DEFIANCE) : ''));
     }
     if (choice !== 'end') throw new Error('offerCardChoose: unknown choice ' + choice);
     if (rec.offer) { rec.offer.status = 'declined'; rec.offer = null; }

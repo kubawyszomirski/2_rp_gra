@@ -210,7 +210,9 @@ test('2.02 the right in the crisis under our government: +2 a month above 20%, +
   assert.equal(month(), 0);
   S.cabinet.pps_mode = 'opposition';
   S.cabinet.partner_ids = ['psl_wyzwolenie'];
-  assert.equal(month(), -3, 'in opposition only the decay');
+  // Z — 2.04 (decision 10A of 20 XII 2026): under another cabinet that is not of the right or of a strong camp the crisis stirs the right too
+  // (+2), without the lines of PPS, and the threat falls by 1: +1.
+  assert.equal(month(), 1, 'another cabinet: +2 −1');
 });
 
 test('2.02 the Polish page „Koalicjant mówi nie”', () => {

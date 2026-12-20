@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_right_violence.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Right-Wing Violence Grows": "title: Prawicowa przemoc rośnie",
+  "subtitle: The squads of the national democrats attack Jewish students and traders.": "subtitle: Bojówki narodowców napadają na żydowskich studentów i kupców.",
+  "= Right-Wing Violence Grows": "= Prawicowa przemoc rośnie",
+  "title: The Milicja guards the Jewish quarters": "title: Milicja chroni dzielnice żydowskie",
+  "title: The police pursue the attackers": "title: Policja ściga sprawców",
+  "title: We condemn the violence in the Sejm and in „Robotnik”": "title: Potępiamy przemoc w Sejmie i w „Robotniku”",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -1,0 +1,60 @@
+title: A Trade Union of Policemen
+subtitle: Policemen have no union of their own; PPS may help them found one.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.policeUnionAvailable(Q) !}
+on-arrival: {!
+// Z — 2.04 (decision 13A of 20 XII 2026 and the user's note that PPS may help through its unions outside the cabinet too): in chapter III until
+// a union is founded; after „Nie ruszamy tej sprawy” the card rests a year (PolishSecurity.policeUnionChoose; PL-CARDS-2.04). Alternate history:
+// the trade union of the militiamen of Warsaw of XII 1918 was dissolved in I 1919, and none came again before 1981 (Majer 2021).
+PolishSecurity.policeUnionView(Q);
+!}
+
+= A Trade Union of Policemen
+
+In December 1918 the city militiamen of Warsaw tried to found a trade union, but the authorities quickly dissolved it, and since then the police have had no union. Helping to found one would bring the rank-and-file policemen closer to us, but it would anger their commanders and the right.
+
+- @allow
+- @help
+- @leave
+- @easy_discard
+
+@allow
+title: We allow the policemen to found a union
+subtitle: [+ pl_pu_allow_line +]
+choose-if: {! return PolishSecurity.policeUnionStatus(Q, 'allow').available !}
+unavailable-subtitle: [+ pl_pu_allow_why +]
+on-arrival: {!
+PolishSecurity.policeUnionChoose(Q, 'allow');
+!}
+go-to: result
+
+@help
+title: Our unions help the policemen found a union
+subtitle: [+ pl_pu_help_line +]
+choose-if: {! return PolishSecurity.policeUnionStatus(Q, 'help').available !}
+unavailable-subtitle: [+ pl_pu_help_why +]
+on-arrival: {!
+PolishSecurity.policeUnionChoose(Q, 'help');
+!}
+go-to: result
+
+@leave
+title: We leave the matter for now
+subtitle: [+ pl_pu_leave_line +]
+choose-if: {! return PolishSecurity.policeUnionStatus(Q, 'leave').available !}
+unavailable-subtitle: [+ pl_pu_leave_why +]
+on-arrival: {!
+PolishSecurity.policeUnionChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Trade Union of Policemen
+
+[+ pl_pu_result +]
+
+- @root: Continue.

@@ -1,0 +1,42 @@
+title: A Nationalist Plot
+subtitle: The police report a coup prepared for next month.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.plotDue(Q) !}
+on-arrival: {!
+// Z — 2.04 (stage 5 of chapter III, the nationalist coup; decision 11B of 20 XII 2026): a month before the coup, only while PPS sits in the
+// cabinet and the police trust it at least moderately; the arrest works only with a high trust (PolishSecurity.plotChoose; PL-CARDS-2.04).
+PolishSecurity.plotView(Q);
+!}
+
+= A Nationalist Plot
+
+[+ pl_np_intro +]
+
+- @arrest
+- @wait
+
+@arrest
+title: We arrest the leaders of the plot
+subtitle: [+ pl_np_arrest_line +]
+on-arrival: {!
+PolishSecurity.plotChoose(Q, 'arrest');
+!}
+go-to: result
+
+@wait
+title: We do not risk arrests
+subtitle: [+ pl_np_wait_line +]
+on-arrival: {!
+PolishSecurity.plotChoose(Q, 'wait');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Nationalist Plot
+
+[+ pl_np_result +]
+
+- @root: Continue.

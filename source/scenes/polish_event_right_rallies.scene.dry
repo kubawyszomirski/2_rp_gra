@@ -1,0 +1,55 @@
+title: Squads Attack Our Rallies
+subtitle: The squads of the national democrats break up the meetings of PPS.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.ralliesDue(Q) !}
+on-arrival: {!
+// Z — 2.04 (stage 5 of chapter III, the nationalist coup; decision 12A of 20 XII 2026): from the agitation of the right at 22, at most twice in
+// the chapter and half a year apart (PolishSecurity.ralliesChoose; PL-CARDS-2.04).
+PolishSecurity.ralliesView(Q);
+!}
+
+= Squads Attack Our Rallies
+
+[+ pl_nr_intro +]
+
+- @militia
+- @police
+- @cancel
+
+@militia
+title: The Milicja guards our rallies
+subtitle: [+ pl_nr_militia_line +]
+choose-if: {! return PolishSecurity.ralliesStatus(Q, 'militia').available !}
+unavailable-subtitle: [+ pl_nr_militia_why +]
+on-arrival: {!
+PolishSecurity.ralliesChoose(Q, 'militia');
+!}
+go-to: result
+
+@police
+title: The police guard our rallies
+subtitle: [+ pl_nr_police_line +]
+choose-if: {! return PolishSecurity.ralliesStatus(Q, 'police').available !}
+unavailable-subtitle: [+ pl_nr_police_why +]
+on-arrival: {!
+PolishSecurity.ralliesChoose(Q, 'police');
+!}
+go-to: result
+
+@cancel
+title: We call off our rallies
+subtitle: [+ pl_nr_cancel_line +]
+on-arrival: {!
+PolishSecurity.ralliesChoose(Q, 'cancel');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Squads Attack Our Rallies
+
+[+ pl_nr_result +]
+
+- @root: Continue.

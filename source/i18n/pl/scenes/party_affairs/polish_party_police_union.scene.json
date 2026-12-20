@@ -1,0 +1,14 @@
+{
+ "source": "scenes/party_affairs/polish_party_police_union.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Trade Union of Policemen": "title: Związek zawodowy policjantów",
+  "subtitle: Policemen have no union of their own; PPS may help them found one.": "subtitle: Policjanci nie mają własnego związku; PPS może pomóc go założyć.",
+  "= A Trade Union of Policemen": "= Związek zawodowy policjantów",
+  "In December 1918 the city militiamen of Warsaw tried to found a trade union, but the authorities quickly dissolved it, and since then the police have had no union. Helping to found one would bring the rank-and-file policemen closer to us, but it would anger their commanders and the right.": "W grudniu 1918 roku milicjanci miejscy w Warszawie próbowali założyć związek zawodowy, ale władze szybko go rozwiązały i od tego czasu policja nie ma związku. Pomoc w jego założeniu zbliżyłaby do nas szeregowych policjantów, ale rozgniewałaby ich komendantów i prawicę.",
+  "title: We allow the policemen to found a union": "title: Pozwalamy policjantom założyć związek",
+  "title: Our unions help the policemen found a union": "title: Pomagamy policjantom założyć związek",
+  "title: We leave the matter for now": "title: Nie ruszamy tej sprawy",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

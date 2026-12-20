@@ -28,6 +28,7 @@ The state police answer to the minister of the interior, but many commanders sti
 
 - @prosecute
 - @protect
+- @training
 - @police_cuts
 - @nothing
 - @easy_discard
@@ -53,9 +54,21 @@ PolishProjects.chooseOption(Q, 'internal_security', 'protect');
 !}
 go-to: result
 
+@training
+title: Train and promote the police
+subtitle: Cost: 1 budget unit. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.
+view-if: pl_police_training_shown = 1
+choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'training').available !}
+unavailable-subtitle: [+ pl_internal_security_training_why +]
+on-arrival: {!
+// Z — 2.04 (decision 13A of 20 XII 2026): from chapter III, where the trust of the police decides the arrest of the plotters of a coup.
+PolishProjects.chooseOption(Q, 'internal_security', 'training');
+!}
+go-to: result
+
 @police_cuts
 title: Cut the police establishment
-subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).
+subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).[? if pl_police_training_shown = 1 :  The police trust us less (−5). ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'police_cuts').available !}
 unavailable-subtitle: [+ pl_internal_security_police_cuts_why +]
 on-arrival: {!

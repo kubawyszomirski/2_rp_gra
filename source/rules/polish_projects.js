@@ -1133,6 +1133,10 @@
   // 5 XII 2026): the training left the card, as the command and the lawfulness of the police it raised had no effect in the game; a
   // training already under way in an old save still ends as before (the project type police_training stays).
   const PROSECUTION_RELATION = -3, POLICE_ORDERS_MONTHS = 6, POLICE_ORDERS_BUSINESS = 3;
+  // Z — 2.04 (13A): the training and promotions in the police, from chapter III: 1 B, the trust of the police +5, three times in a chapter.
+  const POLICE_TRAINING = Object.freeze({price: 1, trust: 5, max: 3, rest: 6});
+  // Z — 2.04 (13A): the cut of the police costs their trust from chapter III.
+  const POLICE_CUT_TRUST = -5;
   // Civil liberties: easier rallies (campaigns ×1.10, violence +3 once), the squads of the far right and the communists dissolved
   // (violence −10; the national democrats −5, the communists −10).
   const ASSEMBLY_VIOLENCE = 3, SQUADS_VIOLENCE = -10, SQUADS_RELATIONS = Object.freeze({zln: -5, kpp: -10});
@@ -1148,6 +1152,15 @@
     if (option === 'prosecute') {
       if (projectsOf(S, 'police_investigation', p => p.variant === 'prosecution' && liveProject(p)).length) return no(L('The pursuit of political violence is under way.', 'Ściganie przemocy politycznej już trwa.'));
       return affordStatus(Q, 1);
+    }
+    if (option === 'training') {
+      // Z — 2.04 (13A): at most three times in the chapter, half a year apart.
+      if (rules.chapterNumber(S) < 3) return no('');
+      const done = (S.security.trainings || []).filter(x => x.chapter === rules.chapterNumber(S)), last = done[done.length - 1];
+      if (done.length >= POLICE_TRAINING.max) return no(L('The police have had three trainings in this chapter.', 'Policja przeszła już trzy szkolenia w tym rozdziale.'));
+      if (last && t - last.t < POLICE_TRAINING.rest) return no(L('The next training is possible from ' + rules.monthYear(last.t + POLICE_TRAINING.rest) + '.',
+        'Następne szkolenie będzie możliwe od ' + rules.monthYear(last.t + POLICE_TRAINING.rest, 'gen') + '.'));
+      return affordStatus(Q, POLICE_TRAINING.price);
     }
     if (option === 'protect') {
       if (policeOrders(S, t)) return no(L('The order is in force until ' + rules.monthYear(S.security.protect_until) + '.',
@@ -1168,6 +1181,14 @@
       return result(Q, L('The police pursue the perpetrators of political violence; it costs ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + '. The National Democrats and the communists protest (−' +
         Math.abs(PROSECUTION_RELATION) + ').', 'Policja ściga sprawców przemocy politycznej; kosztuje to ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + '. Endecja i komuniści protestują (−' +
         Math.abs(PROSECUTION_RELATION) + ').') + (c ? L(' The investigation takes up: ' + c.subject + '.', ' Śledztwo obejmuje sprawę: ' + rules.storedText(c.subject) + '.') : ''));
+    }
+    if (option === 'training') {
+      const id = 'police_training:t' + t, price = profilePrice(S, null, POLICE_TRAINING.price, 'pps');
+      economy.changePool(S, -price, t, id, 'Training and promotions in the police', 'Szkolenie i awanse w policji');
+      S.security.trainings = (S.security.trainings || []).concat([{t: t, chapter: rules.chapterNumber(S)}]);
+      securityModule().changePoliceTrust(Q, POLICE_TRAINING.trust, id);
+      return result(Q, L('The police train their officers and promote those loyal to the government; it costs ' + unitsText(price) + '. The police trust us more (+' + POLICE_TRAINING.trust + ').',
+        'Policja szkoli funkcjonariuszy i awansuje tych, którzy są wierni rządowi; kosztuje to ' + unitsText(price) + '. Policja bardziej nam ufa (+' + POLICE_TRAINING.trust + ').'));
     }
     S.security.protect_until = t + POLICE_ORDERS_MONTHS;
     economy.changeBusinessPressure(S, POLICE_ORDERS_BUSINESS, 'police_orders:t' + t, t, 'police_orders');
@@ -1315,8 +1336,9 @@
     if (cardId === 'internal_security') {
       // Z — 1.62 (decision P2A of 5 XII 2026): the cut no longer lowers the capacity of the police, which had no effect in the game.
       if (pol) pol.violenceEffect(Q, id, SAVING_EFFECTS.violence, 'police_cuts');
+      const security = securityModule(), trust = security && security.policeTrustCounts(S) ? security.changePoliceTrust(Q, POLICE_CUT_TRUST, id) : 0;
       return result(Q, gain + L('There is a little more violence in the country (+' + SAVING_EFFECTS.violence + ').',
-        'Przemocy w kraju trochę przybywa (+' + SAVING_EFFECTS.violence + ').'));
+        'Przemocy w kraju trochę przybywa (+' + SAVING_EFFECTS.violence + ').') + (trust ? ' ' + security.policeSentence(POLICE_CUT_TRUST) : ''));
     }
     if (cardId === 'industrial_policy') {
       economy.addShock(S.economy, {id: id + ':output', channel: 'output', value: SAVING_EFFECTS.output, starts_at: t, ends_at: t + SAVING_EFFECTS.output_months});
@@ -5638,7 +5660,8 @@
     // Stage 7: cards 12 and 14 of 17.11 (catalogue 8.12, 8.14); the agreement with Piłsudski (card 15) is PolishSecurity's.
     // Z — 0.99 (the sketch of 7 XI 2026): three permanent cards of the Interior with three permanent options each.
     // Z — 1.62 (decision P1A): the training of the police left the card.
-    internal_security: {portfolios: ['interior'], options: ['prosecute', 'protect', 'police_cuts']},
+    // Z — 2.04 (decision 13A of 20 XII 2026): the training and promotions in the police come back from chapter III, where the trust of the police counts.
+    internal_security: {portfolios: ['interior'], options: ['prosecute', 'protect', 'training', 'police_cuts']},
     minorities_kresy: {portfolios: ['interior'], options: ['official_languages', 'self_government', 'border']},
     civil_liberties: {portfolios: ['interior'], options: ['press_freedom', 'assembly', 'squads']},
     // Z — 1.02 (the user's decisions of 7 XI 2026, as the German Military Policy): three permanent options.
@@ -6728,6 +6751,11 @@
     for (const option of card.options) {
       const status = optionStatus(Q, cardId, option);
       Q['pl_' + cardId + '_' + option + '_why'] = status.reason;
+    }
+    // Z — 2.04 (13A): the trust of the police on the card „Policja” from chapter III.
+    if (cardId === 'internal_security') {
+      const security = securityModule(), counts = !!security && security.policeTrustCounts(S);
+      Q.pl_police_training_shown = counts ? 1 : 0;
     }
     const unions = unionsModule();
     // Z — 0.94: the state the cards name in their first sentences.

@@ -110,9 +110,10 @@ test('Policja 1.62 (decision P1A of 5 XII 2026): the training of the police left
   const engine = dendry.startGame();
   const Q = withPortfolios(quiet(engine), 'interior');
   const S = Q.S;
-  assert.deepEqual(PolishProjects.CARDS.internal_security.options, ['prosecute', 'protect', 'police_cuts']);
+  // Z — 2.04 (decision 13A of 20 XII 2026): the training comes back from chapter III; in chapters I and II it stays closed.
+  assert.deepEqual(PolishProjects.CARDS.internal_security.options, ['prosecute', 'protect', 'training', 'police_cuts']);
   assert.equal(PolishProjects.optionStatus(Q, 'internal_security', 'training').available, false, 'no training on the card');
-  assert.throws(() => PolishProjects.chooseOption(Q, 'internal_security', 'training'), /Unknown option/);
+  assert.throws(() => PolishProjects.chooseOption(Q, 'internal_security', 'training'));
   // An old save with a training under way: the project type stays, so it ends at the settlement as before.
   const project = PolishProjects.createProject(Q, 'police_training', 'training', {sponsor: 'pps', responsibility: {pps: 0.70}});
   PolishProjects.launchProject(Q, project, {sponsor: 'pps'});

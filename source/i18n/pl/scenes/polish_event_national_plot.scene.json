@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_national_plot.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Nationalist Plot": "title: Spisek narodowców",
+  "subtitle: The police report a coup prepared for next month.": "subtitle: Policja donosi o zamachu szykowanym na przyszły miesiąc.",
+  "= A Nationalist Plot": "= Spisek narodowców",
+  "title: We arrest the leaders of the plot": "title: Aresztujemy przywódców spisku",
+  "title: We do not risk arrests": "title: Nie ryzykujemy aresztowań",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

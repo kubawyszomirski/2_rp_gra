@@ -1,0 +1,124 @@
+title: The Nationalist Coup
+subtitle: The squads of the national democrats and some officers move against the government.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.natCoupDue(Q) !}
+on-arrival: {!
+// Z — 2.04 (stage 5 of chapter III, the nationalist coup; the user's decisions 1A, 3A, 4A, 5A, 6A and 10b of 20 XII 2026): the three pages of
+// the coup of May 1926 and one comparison of the forces (PolishSecurity.natCoupStance, natCoupCommit; PL-CARDS-2.04). With PPS in the
+// cabinet all its organisations stand by the government without a choice; otherwise PPS defends the government or stands aside, and then
+// decides which organisations it calls.
+PolishSecurity.natCoupView(Q);
+!}
+
+= The Nationalist Coup
+
+[+ pl_ncp_intro +]
+
+- @auto: Continue.
+- @stance: Decide where PPS stands.
+
+@auto
+view-if: pl_ncp_auto = 1
+on-arrival: {!
+PolishSecurity.natCoupStance(Q, 'auto');
+!}
+go-to: result
+
+@stance
+view-if: pl_ncp_auto = 0
+new-page: true
+
+= Where PPS stands
+
+[+ pl_ncp_stance_text +]
+
+- @defend
+- @aside
+
+@defend
+title: We defend the government
+subtitle: [+ pl_ncp_defend_line +]
+on-arrival: {!
+PolishSecurity.natCoupStance(Q, 'defend');
+PolishSecurity.natCoupView(Q);
+!}
+go-to: orgs
+
+@aside
+title: We stand aside
+subtitle: [+ pl_ncp_aside_line +]
+on-arrival: {!
+PolishSecurity.natCoupStance(Q, 'aside');
+!}
+go-to: result
+
+@orgs
+new-page: true
+
+= The organisations of PPS
+
+[+ pl_ncp_orgs_text +]
+
+- @commit_none
+- @commit_rail
+- @commit_militia
+- @commit_both
+
+@commit_none
+title: Do not engage our organisations
+subtitle: Cost: 0 resources.
+on-arrival: {!
+PolishSecurity.natCoupCommit(Q, 'none');
+!}
+go-to: result
+
+@commit_rail
+title: Call the railway workers to strike
+subtitle: Cost: 0 resources. A political strike of the railway workers.
+on-arrival: {!
+PolishSecurity.natCoupCommit(Q, 'rail');
+!}
+go-to: result
+
+@commit_militia
+title: Call the Milicja
+subtitle: Cost: 0 resources. The Milicja fights beside the army loyal to the government.
+choose-if: {! return PolishSecurity.natCommitStatus(Q, 'militia').available !}
+unavailable-subtitle: [+ pl_ncp_militia_why +]
+on-arrival: {!
+PolishSecurity.natCoupCommit(Q, 'militia');
+!}
+go-to: result
+
+@commit_both
+title: Call both the railway workers and the Milicja
+subtitle: Cost: 0 resources.
+choose-if: {! return PolishSecurity.natCommitStatus(Q, 'both').available !}
+unavailable-subtitle: [+ pl_ncp_both_why +]
+on-arrival: {!
+PolishSecurity.natCoupCommit(Q, 'both');
+!}
+go-to: result
+
+@result
+new-page: true
+on-arrival: {!
+PolishSecurity.natCoupView(Q);
+!}
+
+= The nationalist coup: how it ended
+
+**[+ pl_ncp_outcome +].**
+
+[+ pl_ncp_story +]
+
+[+ pl_ncp_effects +]
+
+- @close: Continue.
+
+@close
+on-arrival: {!
+PolishSecurity.natCoupClose(Q);
+!}
+go-to: root

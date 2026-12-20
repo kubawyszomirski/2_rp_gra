@@ -13,6 +13,8 @@
     "title: Do nothing now": "title: Nic nie robimy",
     "title: Cut the police establishment": "title: Zmniejsz etaty policji",
     "subtitle: Cost: 0 budget units. For half a year the police guard lawful rallies and strikes, even if PPS loses the ministry, so there are fewer clashes; the industrialists are more displeased (+3).": "subtitle: Koszt: 0 jednostek budżetu. Przez pół roku policja pilnuje legalnych wieców i strajków, nawet gdyby PPS straciła resort, więc starć jest mniej, ale niezadowolenie przemysłowców wzrasta (+3).",
-    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2)."
+    "title: Train and promote the police": "title: Szkol i awansuj policjantów",
+    "subtitle: Cost: 1 budget unit. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.": "subtitle: Koszt: 1 jednostka budżetu. Policja szkoli funkcjonariuszy i awansuje tych, którzy są wierni rządowi, a policja bardziej nam ufa (+5). Najwyżej trzy razy w rozdziale, co pół roku.",
+    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).[? if pl_police_training_shown = 1 :  The police trust us less (−5). ?]": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2).[? if pl_police_training_shown = 1 :  Policja mniej nam ufa (−5). ?]"
   }
 }

@@ -591,8 +591,12 @@
   // federation for the Slavic minorities), 1 less while the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” lasts. Game
   // values (P; PL-CARDS-2.02).
   const CRISIS_RIGHT = Object.freeze({unemployment: 20, base: 2, secular: 1, minorities: 1, faith: -1});
+  // Z — 2.04 (the user's decision 10A of 20 XII 2026): in chapter III the crisis stirs the right under every cabinet but its own and a strong
+  // camp (PolishSecurity.nationalClimate), and there the threat falls by 1 a month, as under PPS; the lines of PPS count only while it governs.
+  const nationalClimate = S => { const security = globalThis.PolishSecurity; return !!security && !!security.nationalClimate && security.nationalClimate(S); };
   function crisisRight(Q, S) {
-    if (rules.chapterNumber(S) !== 3 || !ppsGoverns(S) || !S.economy || !((S.economy.unemployment || 0) > CRISIS_RIGHT.unemployment)) return 0;
+    if (rules.chapterNumber(S) !== 3 || !S.economy || !((S.economy.unemployment || 0) > CRISIS_RIGHT.unemployment)) return 0;
+    if (!ppsGoverns(S)) return nationalClimate(S) ? rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis') : 0;
     const line = government.churchLine(S), strategy = (S.actors.pps && S.actors.pps.strategy) || {};
     let n = rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis');
     if (!line || (line.choice === 'secular')) n += rightMobilise(Q, CRISIS_RIGHT.secular, 'chapter_three:secular_line');
@@ -610,7 +614,7 @@
     crisisRight(Q, S);
     // Z — 1.94 (decision 4B): while PPS sits in the cabinet the threat falls by 1 a month, otherwise by 3 (5 before 1.94).
     if (R.mobilisation > 0) {
-      R.mobilisation = Math.max(0, R.mobilisation - (ppsGoverns(S) ? RIGHT.decay_governing : RIGHT.decay));
+      R.mobilisation = Math.max(0, R.mobilisation - (ppsGoverns(S) || nationalClimate(S) ? RIGHT.decay_governing : RIGHT.decay));
     }
     // After „Przeczekaj” at a growing threat, the card waits for the streets or for a new rise from calm.
     if (rightLevel(S) !== 1) R.waited_low = false;

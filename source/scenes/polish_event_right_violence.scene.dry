@@ -1,0 +1,55 @@
+title: Right-Wing Violence Grows
+subtitle: The squads of the national democrats attack Jewish students and traders.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.violenceDue(Q) !}
+on-arrival: {!
+// Z — 2.04 (stage 5 of chapter III, the nationalist coup; decision 12A of 20 XII 2026): from the agitation of the right at 15, at most twice in
+// the chapter and half a year apart, under a cabinet that is neither of the right nor of a strong camp (PolishSecurity.violenceChoose; PL-CARDS-2.04).
+PolishSecurity.violenceView(Q);
+!}
+
+= Right-Wing Violence Grows
+
+[+ pl_nv_intro +]
+
+- @militia
+- @police
+- @condemn
+
+@militia
+title: The Milicja guards the Jewish quarters
+subtitle: [+ pl_nv_militia_line +]
+choose-if: {! return PolishSecurity.violenceStatus(Q, 'militia').available !}
+unavailable-subtitle: [+ pl_nv_militia_why +]
+on-arrival: {!
+PolishSecurity.violenceChoose(Q, 'militia');
+!}
+go-to: result
+
+@police
+title: The police pursue the attackers
+subtitle: [+ pl_nv_police_line +]
+choose-if: {! return PolishSecurity.violenceStatus(Q, 'police').available !}
+unavailable-subtitle: [+ pl_nv_police_why +]
+on-arrival: {!
+PolishSecurity.violenceChoose(Q, 'police');
+!}
+go-to: result
+
+@condemn
+title: We condemn the violence in the Sejm and in „Robotnik”
+subtitle: [+ pl_nv_condemn_line +]
+on-arrival: {!
+PolishSecurity.violenceChoose(Q, 'condemn');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Right-Wing Violence Grows
+
+[+ pl_nv_result +]
+
+- @root: Continue.

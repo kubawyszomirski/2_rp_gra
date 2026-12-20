@@ -905,6 +905,8 @@
   // simplification after Tommasini (not directly bound to any party) and Kornat (a rather apolitical premier), although Kornat also
   // writes that he joined the Stronnictwo Prawicy Narodowej; the others stay „bezpartyjny”.
   const PM_LABELS = Object.freeze({nowak: ['non-party conservative', 'bezpartyjny konserwatysta']});
+  // Z — 2.04: a cabinet without a named premier (the cabinet of the nationalist coup) keeps its name in both languages.
+  const pmName = cabinet => (cabinet && cabinet.pm_name_pl ? L(cabinet.pm_name, cabinet.pm_name_pl) : cabinet ? cabinet.pm_name : '');
   function pmLabel(candidateId) {
     const label = PM_LABELS[candidateId];
     return label ? L(label[0], label[1]) : L('non-party', 'bezpartyjny');
@@ -3195,8 +3197,8 @@
   function beginPostElectionFormation(Q) {
     const S = Q.S;
     // Z — 1.51 (decision D6A): on the path of Sanacja the cabinet of the camp stays after the election; the Sejm forms no government.
-    if (sanacjaCabinet(S)) {
-      S.history.reasons.push({t: Q.time, kind: 'sanacja_cabinet_after_election', cabinet_id: S.cabinet.id});
+    if (sanacjaCabinet(S) || imposedCabinet(S)) {
+      S.history.reasons.push({t: Q.time, kind: sanacjaCabinet(S) ? 'sanacja_cabinet_after_election' : 'imposed_cabinet_after_election', cabinet_id: S.cabinet.id});
       if (Q.sejm_pending && Q.sejm_pending.phase === 'results') {
         Q.sejm_pending.phase = 'complete';
         Q.in_election = 0;
@@ -3393,7 +3395,7 @@
     Q.in_polish_left_coalition = member && (cabinet.configuration_id === 'left_minority' || cabinet.configuration_id === 'left_labour') ? 1 : 0;
     Q.in_polish_center_left_coalition = member && cabinet.configuration_id === 'centre_left' ? 1 : 0;
     Q.in_chjeno_piast = live && cabinet.configuration_id === 'chjeno_piast' ? 1 : 0;
-    Q.chancellor = cabinet.pm_name;
+    Q.chancellor = pmName(cabinet);
     Q.chancellor_party = cabinet.party || 'expert_cabinet';
     Q.polish_cabinet_id = cabinet.id;
     Q.polish_opening_government_active = cabinet.id === 'ponikowski_1' && cabinet.status === 'active' ? 1 : 0;
@@ -3414,7 +3416,7 @@
     const S = Q.S, cabinet = S.cabinet, crisis = S.cabinet_crisis;
     if (!cabinet) return null;
     const opening = cabinet.id === 'ponikowski_1';
-    const pm = cabinet.pm_name + (opening ? '' : cabinet.party ? ' (' + actorName(cabinet.party) + ')' : ' (' + pmLabel(cabinet.pm) + ')');
+    const pm = pmName(cabinet) + (opening ? '' : cabinet.party ? ' (' + actorName(cabinet.party) + ')' : ' (' + pmLabel(cabinet.pm) + ')');
     const status = cabinet.status === 'caretaker' ? L(' — caretaker cabinet', ' — gabinet tymczasowy') : '';
     const own = PORTFOLIOS.filter(key => cabinet.portfolios[key] === 'pps').map(portfolioShort);
     // The opening keeps its careful wording (2.4): a predominantly expert cabinet, toleration TBD.
@@ -3889,7 +3891,7 @@
     cabinet.supporter_ids.indexOf('pps') < 0;
   function oppositionMotionDue(Q, t) {
     const S = Q.S, cabinet = S.cabinet;
-    if (!cabinet || cabinet.status !== 'active' || formationPending(Q)) return false;
+    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || imposedCabinet(S)) return false;
     if (cabinet.partner_ids.indexOf('pps') < 0 && !outsiderMotionChapter(Q, cabinet)) return false;
     if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') return false;
     if (cabinet.opposition_motion_at !== undefined && cabinet.opposition_motion_at !== null && t - cabinet.opposition_motion_at < OPPOSITION_MOTION_REST) return false;
@@ -3920,6 +3922,8 @@
   // of the relation to the cabinet; the cabinet of the camp of Piłsudski does not answer to the Sejm.
   // Z — 1.97: the rules of the camp's cabinet go on in chapter III.
   const sanacjaCabinet = S => !!(S && S.cabinet && S.cabinet.sanacja && rules.chapterNumber(S) >= 2);
+  // Z — 2.04 (decision 5A): the cabinet imposed by the victors of the nationalist coup answers to no Sejm until the end of the chapter.
+  const imposedCabinet = S => !!(S && S.cabinet && S.cabinet.imposed && S.cabinet.status === 'active');
   function noConfidenceAvailable(Q) {
     const S = Q.S, m = oppositionMotion(S);
     return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended' && !sanacjaCabinet(S);
@@ -4205,6 +4209,11 @@
     // (the event of the reappointment is a card of PolishSecurity).
     if (cabinet && cabinet.sanacja && rules.chapterNumber(S) >= 2) {
       S.history.reasons.push({t: Q.time, kind: 'sanacja_cabinet_kept', cabinet_id: cabinet.id, reason: reason});
+      return;
+    }
+    // Z — 2.04 (decision 5A of 20 XII 2026): the cabinet of the victors of the nationalist coup governs until the end of the chapter.
+    if (imposedCabinet(S)) {
+      S.history.reasons.push({t: Q.time, kind: 'imposed_cabinet_kept', cabinet_id: cabinet.id, reason: reason});
       return;
     }
     cabinet.fell_at = Q.time;
@@ -5846,7 +5855,7 @@
     supportLeverageText: supportLeverageText, reassureTargets: reassureTargets, reassureStatus: reassureStatus, reassureCabinet: reassureCabinet,
     REASSURE_RELATION: REASSURE_RELATION,
     legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
-    sanacjaCabinet: sanacjaCabinet,
+    sanacjaCabinet: sanacjaCabinet, imposedCabinet: imposedCabinet, pmName: pmName,
     campName: campName,
     syncCampLabel: syncCampLabel,
     coalitionCardAvailable: coalitionCardAvailable,
