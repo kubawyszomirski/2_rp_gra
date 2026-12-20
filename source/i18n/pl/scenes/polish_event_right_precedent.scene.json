@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_event_right_precedent.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Our Precedent in the Hands of the Right": "title: Nasz precedens w rękach prawicy",
+  "subtitle: The cabinet of the right does to us what we did to others.": "subtitle: Rząd prawicy robi nam to, co my zrobiliśmy innym.",
+  "= Our precedent in the hands of the right": "= Nasz precedens w rękach prawicy",
+  "[+ pl_c3x_intro +]": "[+ pl_c3x_intro +]",
+  "title: Protest": "title: Protestujemy",
+  "subtitle: [+ pl_c3x_protest_line +]": "subtitle: [+ pl_c3x_protest_line +]",
+  "title: Call a strike": "title: Ogłaszamy strajk",
+  "subtitle: [+ pl_c3x_strike_line +]": "subtitle: [+ pl_c3x_strike_line +]",
+  "unavailable-subtitle: [+ pl_c3x_strike_why +]": "unavailable-subtitle: [+ pl_c3x_strike_why +]",
+  "title: Submit": "title: Podporządkowujemy się",
+  "subtitle: [+ pl_c3x_submit_line +]": "subtitle: [+ pl_c3x_submit_line +]",
+  "[+ pl_c3x_result +]": "[+ pl_c3x_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

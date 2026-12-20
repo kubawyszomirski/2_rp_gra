@@ -1,0 +1,54 @@
+title: Rising Antisemitism
+subtitle: The young activists of the national democrats demand a boycott of the Jewish shops.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.youngDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III, the rule of the right; decision 2A of 20 XII 2026): once from I 1932 to III 1934; the cabinet lets the
+// young into the ministries or cuts them off, and then they found the National Radical Camp (PolishSecurity.youngChoose; PL-CARDS-2.03).
+// The user's note of 20 XII 2026: the title is „Wzrost antysemityzmu”, not „Młodzi chcą więcej”, and the description names who stands behind it.
+PolishSecurity.youngView(Q);
+!}
+
+= Rising Antisemitism
+
+[+ pl_c3y_intro +]
+
+- @defend
+- @protest
+- @silent
+
+@defend
+title: We defend the Jewish shops with the Bund
+subtitle: [+ pl_c3y_defend_line +]
+choose-if: {! return PolishSecurity.youngStatus(Q, 'defend').available !}
+unavailable-subtitle: [+ pl_c3y_defend_why +]
+on-arrival: {!
+PolishSecurity.youngChoose(Q, 'defend');
+!}
+go-to: result
+
+@protest
+title: We protest in the Sejm and in the press
+subtitle: [+ pl_c3y_protest_line +]
+on-arrival: {!
+PolishSecurity.youngChoose(Q, 'protest');
+!}
+go-to: result
+
+@silent
+title: We keep silent
+subtitle: [+ pl_c3y_silent_line +]
+on-arrival: {!
+PolishSecurity.youngChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Rising Antisemitism
+
+[+ pl_c3y_result +]
+
+- @root: Continue.

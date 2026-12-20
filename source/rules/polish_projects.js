@@ -4540,8 +4540,17 @@
     return deal;
   }
   function billForecast(Q, law, index, sponsor, deal) {
-    const chance = initiativeChance(Q.S, initiativeCounts(Q, law, index, sponsor, deal));
-    return L(IF_TODAY[0] + 'the law ', IF_TODAY[1] + 'ustawa ') + chanceWords(chance) + '.';
+    const counts = initiativeCounts(Q, law, index, sponsor, deal), chance = initiativeChance(Q.S, counts);
+    return L(IF_TODAY[0] + 'the law ', IF_TODAY[1] + 'ustawa ') + chanceWords(chance) + '.' + senateWarning(Q, law, index, counts);
+  }
+  // Z — 2.03 (decision 8A): the card says beforehand that the Senate would return the law (senateReturn).
+  function senateWarning(Q, law, index, counts) {
+    const senate = senateReturn(Q, law, index, counts);
+    if (!senate) return '';
+    return ' ' + L('If the Sejm passes it, the Senate, where ' + senateClub(senate.largest) + ' has the most seats, will ' + (senate.kind === 'amend' ? 'return it with amendments' : 'reject it') +
+      ', and the Sejm can overrule it only by 11/20 of those voting, which this law does not have today.',
+    'Jeśli Sejm ją przyjmie, Senat, w którym najwięcej mandatów ma ' + senateClub(senate.largest) + ', ' + (senate.kind === 'amend' ? 'zwróci ją z poprawkami' : 'ją odrzuci') +
+      ', a Sejm może go przegłosować tylko większością 11/20 głosujących, której ta ustawa dziś nie ma.');
   }
   // Z — 1.78: the card of a matter — two sentences on top; filing the bill, the roads outside the Sejm and not taking the matter up.
   function billCardView(Q, id) {
@@ -5266,7 +5275,7 @@
       'Poza ' + (cabinetBill ? 'klubami rządu' : 'nami') + ' za projektem ' + (yes.length > 1 ? 'są ' : 'jest ') + clubsText(yes)) :
       (cabinetBill ? L('Only the clubs of the cabinet are for the bill', 'Za projektem są tylko kluby rządu') : L('Only we are for the bill', 'Za projektem jesteśmy tylko my'))) +
       (against.length ? L(', and ' + clubsText(against) + ' against it', ', a przeciw ' + clubsText(against)) : '') + '.';
-    const line = who + ' ' + lawChance(plain) + (path.note ? ' ' + T2(path.note) : '');
+    const line = who + ' ' + lawChance(plain) + (majority ? senateWarning(Q, law, pending.index || 0, plain) : '') + (path.note ? ' ' + T2(path.note) : '');
     const deals = forced || majority ? [] : debateDeals(Q, pending).map(deal => {
       const counts = debateCounts(Q, pending, deal);
       const why = S.party_orgs.cash + 1e-9 < COMPROMISE_COST ? L('Needs ' + rules.units(COMPROMISE_COST) + '.', 'Wymaga ' + rules.units(COMPROMISE_COST, 'resources', 'gen') + '.') : '';
@@ -5353,13 +5362,27 @@
     const raise = !deal && index === 0 && (pending.raise !== undefined ? pending.raise : pending.offer === 'full');
     const flags = (v.flags || []).filter(f => !(deal && deal.drop_flags && deal.drop_flags.indexOf(f) >= 0));
     const countsOf = c => ({yes: c.yes, no: c.no, abstain: c.abstain, present: c.present, eligible: c.eligible, club_votes: c.club_votes});
-    const bill = submitLaw(Q, {kind: 'initiative', title: law.name[0] + ' (' + v.name[0] + ')', sponsor: sponsor, pps_vote: 'yes', programme: v.programme,
-      flags: flags, variant: v.key, initiative: {id: law.id, raise: raise, deal: deal ? deal.key : null}, counts: countsOf(counts)});
-    record.history.push({t: t, kind: chosen ? 'compromise' : choice, key: deal ? deal.key : null, variant: v.key});
     const absent = c => (c.absent ? ' ' + (c.passed ? L('Some of its opponents (' + c.absent + ') did not come to the vote.', 'Część przeciwników (' + c.absent + ' posłów) nie przyszła na głosowanie.') :
       L('Some of its supporters (' + c.absent + ') did not come to the vote.', 'Część zwolenników (' + c.absent + ' posłów) nie przyszła na głosowanie.')) : '');
     const votes = c => L(c.yes + ' MPs for, ' + c.no + ' against, ' + c.abstain + ' abstaining', 'za ' + c.yes + ' posłów, przeciw ' + c.no + ', wstrzymało się ' + c.abstain);
     const cabinetBill = sponsor === 'cabinet';
+    // Z — 2.03 (decision 8A of 20 XII 2026): from chapter III the Senate may return one of our laws in a chapter; the law waits for the card
+    // „Senat zwraca ustawę” of the next month (senateReturn, senateView, senateChoose).
+    const senate = counts.passed ? senateReturn(Q, law, index, counts) : null;
+    if (senate) {
+      S.chapter.senate_review = {id: law.id, index: index, target: senate.target, kind: senate.kind, raise: raise, deal: deal ? deal.key : null,
+        flags: flags, sponsor: sponsor, counts: countsOf(counts), t: t, due_at: t + 1, largest: senate.largest,
+        senate_counts: {yes: senate.counts.yes, no: senate.counts.no, abstain: senate.counts.abstain}, status: 'pending'};
+      S.chapter.senate_returns = (S.chapter.senate_returns || 0) + 1;
+      record.history.push({t: t, kind: chosen ? 'compromise' : choice, key: deal ? deal.key : null, variant: v.key});
+      record.history.push({t: t, kind: 'senate_return', variant: v.key, senate: senate.kind});
+      state.after = null;
+      return (cabinetBill ? L('The Sejm passes the bill of the cabinet: ', 'Sejm przyjął projekt rządu: ') : L('The Sejm passes our bill: ', 'Sejm przyjął nasz projekt: ')) +
+        votes(counts) + '.' + absent(counts) + preText + ' ' + senateNews(Q, law, senate);
+    }
+    const bill = submitLaw(Q, {kind: 'initiative', title: law.name[0] + ' (' + v.name[0] + ')', sponsor: sponsor, pps_vote: 'yes', programme: v.programme,
+      flags: flags, variant: v.key, initiative: {id: law.id, raise: raise, deal: deal ? deal.key : null}, counts: countsOf(counts)});
+    record.history.push({t: t, kind: chosen ? 'compromise' : choice, key: deal ? deal.key : null, variant: v.key});
     if (bill.status !== 'enacted') {
       record.history.push({t: t, kind: 'rejected', law_id: bill.id});
       state.after = {id: law.id, t: t, passed: false};
@@ -5378,6 +5401,183 @@
       votes(counts) + '.' + absent(counts) + preText + ' ' + L('The law is in force from this month. ', 'Ustawa obowiązuje od tego miesiąca. ') + effect +
       (level === 'limited' ? ' ' + L('Its full version can come in a later chapter.', 'Jej pełna wersja może przyjść w następnym rozdziale.') : '') +
       (supportState(S).announce_t === t ? ' ' + consumeAnnouncement(S, t) : '');
+  }
+
+  // ---- Z — 2.03 (stage 5 of chapter III; the user's decision 8A of 20 XII 2026): the Senate that returns a law -------------------------
+  // Art. 35 of the constitution of 1921: the Senate may change or reject a bill passed by the Sejm within 30 days and return it within the
+  // next 30; the Sejm accepts its changes by a simple majority or rejects them by 11/20 of those voting, and the law is then promulgated in
+  // the text of the Sejm (PL-CARDS-2.03). In the game it is an episode, not an axis: from chapter III, at most twice in a chapter, a law of our
+  // initiative comes back the next month when the Sejm passed it with less than 11/20 of those voting (with more the Senate cannot stop it, so
+  // it does not try) and the right holds a majority of the whole Senate: the senators of the camp, the national democrats and the Christian
+  // democrats whose clubs did not vote for the law in the Sejm (the user's notes of 20 XII 2026). The Senate wants the limited version of a
+  // law passed in its full version and rejects a law passed in a limited one. The values are game values (P).
+  const SENATE_OVERRIDE = Object.freeze({num: 11, den: 20});
+  const SENATE_PER_CHAPTER = 2;
+  const SENATE_RIGHT = Object.freeze(['bbwr', 'zln', 'pschd']);
+  const SENATE_ACCEPT_EFFECTS = Object.freeze([BE.fac('lewica', 2)]);
+  const SENATE_DROP_EFFECTS = Object.freeze([BE.fac('lewica', 3)]);
+  const SENATE_LARGEST_RELATION = 3;
+  function senateEpisodeOpen(S) {
+    return rules.chapterNumber(S) >= 3 && !!S.senate && S.senate.status === 'constituted' && !senatePending(S) &&
+      (S.chapter.senate_returns || 0) < SENATE_PER_CHAPTER;
+  }
+  const senateTotal = S => Object.keys(S.senate.club_seats || {}).reduce((n, k) => n + (S.senate.club_seats[k] || 0), 0);
+  // 11/20 of those voting in the Sejm, abstentions included, as in senateOverride.
+  const overSenate = counts => counts.yes * SENATE_OVERRIDE.den >= SENATE_OVERRIDE.num * (counts.yes + counts.no + (counts.abstain || 0));
+  // The votes of the senators: each party of the Senate votes as its club voted in the Sejm.
+  function senateFromClubs(S, clubVotes) {
+    const seats = S.senate.club_seats || {};
+    let yes = 0, no = 0, abstain = 0;
+    for (const party of Object.keys(seats).sort()) {
+      const n = seats[party] || 0;
+      if (!n) continue;
+      const clubs = S.parliament.clubs.filter(club => (club.electoral_party_id || club.id) === party);
+      const shares = clubs.length > 1 && party === 'minorities_bloc' ? institutions.splitMinorities(n) : null;
+      for (const club of clubs.length ? clubs : [{id: party}]) {
+        const part = shares ? shares[club.id] || 0 : (clubs.length ? n / clubs.length : n);
+        const vote = clubVotes[club.id] ? clubVotes[club.id].vote : 'abstain';
+        if (vote === 'yes') yes += part; else if (vote === 'no') no += part; else abstain += part;
+      }
+    }
+    return {yes: Math.round(yes), no: Math.round(no), abstain: Math.round(abstain)};
+  }
+  // In the Senate the right that did not vote for the law in the Sejm votes against it; the other senators vote as their clubs did. `right`
+  // counts the senators of that right alone.
+  function senateRightCounts(S, clubVotes) {
+    const votes = {}, against = [];
+    for (const id of Object.keys(clubVotes)) {
+      const club = S.parliament.clubs.filter(c => c.id === id)[0], party = club ? (club.electoral_party_id || club.id) : id;
+      const turned = SENATE_RIGHT.indexOf(party) >= 0 && clubVotes[id].vote !== 'yes';
+      votes[id] = turned ? Object.assign({}, clubVotes[id], {vote: 'no'}) : clubVotes[id];
+      if (turned && against.indexOf(party) < 0) against.push(party);
+    }
+    const seats = S.senate.club_seats || {};
+    return Object.assign(senateFromClubs(S, votes), {right: against.reduce((n, p) => n + (seats[p] || 0), 0)});
+  }
+  function senateLargest(S) {
+    const seats = S.senate.club_seats || {};
+    return Object.keys(seats).sort((a, b) => seats[b] - seats[a] || (a < b ? -1 : 1))[0] || null;
+  }
+  function senateReturn(Q, law, index, counts) {
+    const S = Q.S;
+    if (!senateEpisodeOpen(S) || !counts.club_votes || overSenate(counts)) return null;
+    const senate = senateRightCounts(S, counts.club_votes);
+    if (!(senate.right * 2 > senateTotal(S))) return null;
+    const amend = variantLevel(law, law.variants[index].key) === 'full' && law.variants.length > 1 && index !== 1;
+    return {kind: amend ? 'amend' : 'reject', target: amend ? 1 : null, counts: senate, largest: senateLargest(S)};
+  }
+  const senateClub = id => (id === 'bbwr' && government.campName ? government.campName() : government.plainParties([id]));
+  const variantWords = (law, i) => '„' + L(law.variants[i].name[0], law.variants[i].name[1]) + '”';
+  function senateNews(Q, law, senate) {
+    const who = L('The Senate, where ' + senateClub(senate.largest) + ' has the most seats, ', 'Senat, w którym najwięcej mandatów ma ' + senateClub(senate.largest) + ', ');
+    return senate.kind === 'amend' ?
+      who + L('amends the law: it wants ' + variantWords(law, senate.target) + '. Next month the Sejm decides whether to reject the amendments.',
+        'poprawia ustawę: chce wersji ' + variantWords(law, senate.target) + '. W przyszłym miesiącu Sejm zdecyduje, czy odrzuci poprawki.') :
+      who + L('rejects the law. Next month the Sejm may pass it again.', 'odrzuca ustawę. W przyszłym miesiącu Sejm może ją uchwalić ponownie.');
+  }
+  const senatePending = S => (S && S.chapter && S.chapter.senate_review && S.chapter.senate_review.status === 'pending' ? S.chapter.senate_review : null);
+  function senateDue(Q) {
+    const S = Q.S, held = senatePending(S);
+    return !!held && S.chapter.status === 'active' && Q.time >= held.due_at;
+  }
+  // The counts of the Sejm on the law today and the chance of 11/20 of those voting.
+  function senateOverride(Q, held) {
+    const S = Q.S, law = INITIATIVE_BY_ID[held.id], deal = held.deal ? dealOf(law.id, held.deal) : null;
+    const c = initiativeCounts(Q, law, held.index, held.sponsor, deal);
+    const voting = c.yes + c.no + c.abstain;
+    const margin = c.yes - SENATE_OVERRIDE.num * voting / SENATE_OVERRIDE.den;
+    const chance = clip(0.5 + margin / 100 + PARLIAMENTARISM_CHANCE * rules.profileBonus(S, 'parliamentarism') / 0.25, INITIATIVE_CHANCE_MIN, INITIATIVE_CHANCE_MAX);
+    return {yes: c.yes, no: c.no, abstain: c.abstain, present: c.present, eligible: c.eligible, club_votes: c.club_votes, chance: chance};
+  }
+  function senateView(Q) {
+    const S = Q.S, held = senatePending(S);
+    for (const key of ['intro', 'override_title', 'override_line', 'accept_title', 'accept_line']) Q['pl_sen_' + key] = '';
+    if (!held) return null;
+    const law = INITIATIVE_BY_ID[held.id], name = '„' + lawName(law) + '”', who = senateClub(held.largest), o = senateOverride(Q, held);
+    const rule = L('the Sejm needs 11/20 of those voting', 'Sejm potrzebuje do tego 11/20 głosujących');
+    const largestGain = L(who + ' appreciates the concession (+' + SENATE_LARGEST_RELATION + ').', who + ' docenia ustępstwo (+' + SENATE_LARGEST_RELATION + ').');
+    if (held.kind === 'amend') {
+      Q.pl_sen_intro = L('The Senate, where ' + who + ' has the most seats, has returned our law ' + name + ' with amendments: it wants ' + variantWords(law, held.target) + '. The Sejm accepts the amendments by a simple majority or rejects them by 11/20 of those voting.',
+        'Senat, w którym najwięcej mandatów ma ' + who + ', zwrócił naszą ustawę ' + name + ' z poprawkami: chce wersji ' + variantWords(law, held.target) + '. Sejm przyjmuje poprawki zwykłą większością albo odrzuca je większością 11/20 głosujących.');
+      Q.pl_sen_override_title = L('We reject the amendments of the Senate', 'Odrzucamy poprawki Senatu');
+      Q.pl_sen_override_line = costLine(0) + L(IF_TODAY[0] + 'the law in our version ', IF_TODAY[1] + 'ustawa w naszej wersji ') + chanceWords(o.chance) + L('; ' + rule + '. ', '; ' + rule + '. ') +
+        L('If the vote fails, the law takes effect in the version of the Senate.', 'Jeśli głosowanie się nie uda, ustawa wejdzie w życie w wersji Senatu.');
+      Q.pl_sen_accept_title = L('We accept the amendments of the Senate', 'Przyjmujemy poprawki Senatu');
+      Q.pl_sen_accept_line = costLine(0) + L('The law takes effect at once in the version of the Senate, without the risk of a defeat in the Sejm. ', 'Ustawa wchodzi w życie od razu w wersji Senatu, bez ryzyka porażki w Sejmie. ') +
+        largestGain + effectsSentence(S, billAdjust(S, SENATE_ACCEPT_EFFECTS, null, 'senate'), ' ');
+    } else {
+      Q.pl_sen_intro = L('The Senate, where ' + who + ' has the most seats, has rejected our law ' + name + ', which the Sejm passed. The Sejm may pass it again, but it needs 11/20 of those voting.',
+        'Senat, w którym najwięcej mandatów ma ' + who + ', odrzucił naszą ustawę ' + name + ', uchwaloną przez Sejm. Sejm może ją uchwalić ponownie, ale potrzebuje do tego 11/20 głosujących.');
+      Q.pl_sen_override_title = L('We pass the law again in the Sejm', 'Uchwalamy ustawę ponownie w Sejmie');
+      Q.pl_sen_override_line = costLine(0) + L(IF_TODAY[0] + 'the law ', IF_TODAY[1] + 'ustawa ') + chanceWords(o.chance) + L('; ' + rule + '. ', '; ' + rule + '. ') +
+        L('If the vote fails, the law does not take effect.', 'Jeśli głosowanie się nie uda, ustawa nie wejdzie w życie.');
+      Q.pl_sen_accept_title = L('We give up the law', 'Rezygnujemy z ustawy');
+      Q.pl_sen_accept_line = costLine(0) + L('We do not risk a defeat in the Sejm, and the bill may come back in the next chapter. ', 'Nie ryzykujemy porażki w Sejmie, a projekt może wrócić w następnym rozdziale. ') +
+        largestGain + effectsSentence(S, billAdjust(S, SENATE_DROP_EFFECTS, null, 'senate'), ' ');
+    }
+    return held;
+  }
+  const senateStatus = (Q, choice) => (senateDue(Q) && ['override', 'accept'].indexOf(choice) >= 0 ? OK : no(''));
+  // The law takes effect in the variant i, as after the vote of the Sejm (initiativeResolve).
+  function senateEnact(Q, held, index, counts) {
+    const S = Q.S, law = INITIATIVE_BY_ID[held.id], v = law.variants[index], record = lawCardRecord(S, law.id), t = Q.time;
+    const full = index === held.index;
+    const flags = full ? held.flags.slice() : (v.flags || []).slice();
+    const bill = submitLaw(Q, {kind: 'initiative', title: law.name[0] + ' (' + v.name[0] + ')', sponsor: held.sponsor, pps_vote: 'yes', programme: v.programme,
+      flags: flags, variant: v.key, initiative: {id: law.id, raise: full && !!held.raise, deal: full ? held.deal : null}, counts: counts});
+    if (bill.status !== 'enacted') return '';
+    bill.senate = held.kind === 'amend' ? (full ? 'amendments_rejected' : 'amended') : 'overruled';
+    const level = full && held.raise ? 'full' : variantLevel(law, v.key);
+    record.level = record.level === 'full' ? 'full' : level;
+    record.history.push({t: t, kind: 'enacted', variant: v.key, law_id: bill.id, deal: full ? held.deal : null, senate: true});
+    rules.seedProfile(Q, 'parliamentarism', 2, 'enacted:' + law.id);
+    const effect = lastInitiativeText;
+    lastInitiativeText = '';
+    return L('The law is in force from this month. ', 'Ustawa obowiązuje od tego miesiąca. ') + effect +
+      (level === 'limited' ? ' ' + L('Its full version can come in a later chapter.', 'Jej pełna wersja może przyjść w następnym rozdziale.') : '');
+  }
+  function senateChoose(Q, choice) {
+    if (!senateStatus(Q, choice).available) throw new Error('senateChoose: ' + choice + ' is not open');
+    const S = Q.S, held = senatePending(S), law = INITIATIVE_BY_ID[held.id], t = Q.time, cause = 'senate:' + law.id + ':' + choice + ':t' + t;
+    const record = lawCardRecord(S, law.id), who = senateClub(held.largest);
+    // The counts of the first vote of the Sejm: the law passed the Sejm, only the Senate stood in the way.
+    const first = Object.assign({}, held.counts);
+    let text = '';
+    held.status = 'done';
+    held.choice = choice;
+    held.resolved_at = t;
+    if (choice === 'override') {
+      const o = senateOverride(Q, held);
+      const passed = rules.roll(S, cause) < o.chance;
+      held.overridden = passed;
+      const tally = L(o.yes + ' MPs for, ' + o.no + ' against, ' + o.abstain + ' abstaining', 'za ' + o.yes + ' posłów, przeciw ' + o.no + ', wstrzymało się ' + o.abstain);
+      if (passed) {
+        text = (held.kind === 'amend' ? L('The Sejm rejects the amendments of the Senate: ', 'Sejm odrzucił poprawki Senatu: ') : L('The Sejm passes the law again: ', 'Sejm ponownie uchwalił ustawę: ')) +
+          tally + '. ' + senateEnact(Q, held, held.index, first);
+      } else if (held.kind === 'amend') {
+        text = L('The Sejm does not reach 11/20 of those voting, so the amendments of the Senate stay: ', 'Sejm nie zebrał 11/20 głosujących, więc poprawki Senatu zostają: ') + tally + '. ' +
+          senateEnact(Q, held, held.target, first);
+      } else {
+        record.history.push({t: t, kind: 'rejected', senate: true});
+        text = L('The Sejm does not reach 11/20 of those voting, and the law does not take effect: ', 'Sejm nie zebrał 11/20 głosujących i ustawa nie wchodzi w życie: ') + tally + '. ' +
+          L('This bill does not come back in this chapter.', 'W tym rozdziale ta ustawa już nie wróci.');
+      }
+      text = text.trim();
+    } else {
+      const list = billAdjust(S, held.kind === 'amend' ? SENATE_ACCEPT_EFFECTS : SENATE_DROP_EFFECTS, null, 'senate');
+      billApply(Q, list, cause);
+      if (held.largest && held.largest !== 'pps') relation(Q, held.largest, SENATE_LARGEST_RELATION, cause);
+      const gain = held.largest && held.largest !== 'pps' ? ' ' + L(who + ' appreciates the concession (+' + SENATE_LARGEST_RELATION + ').', who + ' docenia ustępstwo (+' + SENATE_LARGEST_RELATION + ').') : '';
+      if (held.kind === 'amend') {
+        text = L('The Sejm accepts the amendments of the Senate. ', 'Sejm przyjął poprawki Senatu. ') + senateEnact(Q, held, held.target, first) + gain + effectsSentence(S, list, ' ');
+      } else {
+        record.history.push({t: t, kind: 'withdrawn', senate: true});
+        text = L('PPS gives up the law; the bill may come back in the next chapter.', 'PPS rezygnuje z ustawy; projekt może wrócić w następnym rozdziale.') + gain + effectsSentence(S, list, ' ');
+      }
+    }
+    S.history.actions.push({t: t, action_id: 'event.senate_return.' + choice, cost_t: 0});
+    Q.pl_sen_result = text;
+    return held;
   }
 
   // ---- The page „Poza Sejmem” after the vote (decision 1A): the roads of the card and „Nie robimy nic więcej”. ------------------------
@@ -7859,6 +8059,12 @@
     initiativeVoteActive: initiativeVoteActive,
     initiativeVoteView: initiativeVoteView,
     initiativeResolve: initiativeResolve,
+    senateReturn: (Q, law, index, counts) => senateReturn(Q, typeof law === 'string' ? INITIATIVE_BY_ID[law] : law, index, counts),
+    senateFromClubVotes: (Q, clubVotes) => Object.assign(senateFromClubs(Q.S, clubVotes), {present: Q.S.senate.total || 0, eligible: Q.S.senate.total || 0}),
+    senateDue: senateDue,
+    senateView: senateView,
+    senateStatus: senateStatus,
+    senateChoose: senateChoose,
     initiativeCounts: (Q, id, index, sponsor, deal) => initiativeCounts(Q, INITIATIVE_BY_ID[id], index, sponsor, typeof deal === 'string' ? dealOf(id, deal) : deal),
     programmeFilter: programmeFilter,
     programmeServes: programmeServes,

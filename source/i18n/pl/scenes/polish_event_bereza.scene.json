@@ -13,6 +13,12 @@
   "title: We protest and leave the cabinet": "title: Protestujemy i wychodzimy z rządu",
   "subtitle: Cost: 0 resources. Our ministers leave and PPS goes into opposition. The Left and the Centre of PPS approve, but our relations with Piłsudski worsen and the discontent of the Piłsudczycy rises.": "subtitle: Koszt: 0 jednostek środków. Nasi ministrowie odchodzą, a PPS przechodzi do opozycji. Lewica i Centrum PPS to popierają, ale stosunki z Piłsudskim się pogarszają, a niezadowolenie piłsudczyków wzrasta.",
   "[+ pl_c3b_result +]": "[+ pl_c3b_result +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: We defend all the prisoners of the camp": "title: Bronimy wszystkich więźniów obozu",
+  "subtitle: Cost: 0 resources. We demand a court for everyone locked up, the communists too. The other national minorities (+4) and the communists (+3) are closer to us and the Left of PPS is pleased (−3), but our relations with the national democrats worsen (−5), the discontent of the Piłsudczycy rises (+2) and the right gathers its forces against us. It is a precedent of the right.": "subtitle: Koszt: 0 jednostek środków. Żądamy sądu dla wszystkich zamkniętych, także dla komunistów. Pozostałe mniejszości narodowe (+4) i komuniści (+3) są nam bliżsi, a Lewica PPS jest zadowolona (−3), ale stosunki z endecją się pogarszają (−5), niezadowolenie piłsudczyków wzrasta (+2), a prawica gromadzi siły przeciw nam. To precedens prawicy.",
+  "title: We defend the law, but not the KPP": "title: Bronimy prawa, ale nie KPP",
+  "subtitle: Cost: 0 resources. We demand a court for the Ukrainian activists, but we do not stand up for the communists. The other national minorities are closer to us (+3), but our relations with the national democrats worsen (−3) and the discontent of the Left of PPS rises (+2). It is a precedent of the right.": "subtitle: Koszt: 0 jednostek środków. Żądamy sądu dla działaczy ukraińskich, ale nie stajemy w obronie komunistów. Pozostałe mniejszości narodowe są nam bliższe (+3), ale stosunki z endecją się pogarszają (−3), a niezadowolenie Lewicy PPS wzrasta (+2). To precedens prawicy.",
+  "title: We keep silent": "title: Milczymy",
+  "subtitle: Cost: 0 resources. The national democrats are a little less hostile to us (+1), but the other national minorities turn away from us (−4) and the discontent of the Left of PPS rises (+4). It is a precedent of the right.": "subtitle: Koszt: 0 jednostek środków. Endecja jest wobec nas trochę mniej wroga (+1), ale pozostałe mniejszości narodowe odwracają się od nas (−4), a niezadowolenie Lewicy PPS wzrasta (+4). To precedens prawicy."
  }
 }

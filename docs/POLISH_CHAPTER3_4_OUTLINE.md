@@ -288,10 +288,23 @@ Gdy skandal wybuchnie:
 ### Rządzi prawica
 
 - **Dmowski w cieniu [A].** Nie ma urzędu, ale rząd słucha jego rad. Kandydatem prawicy na prezydenta jest Adolf Bniński, a przy bardzo silnej prawicy sam Dmowski.
-- **Młodzi chcą więcej [A].** Radykałowie żądają bojkotu żydowskich sklepów i limitów na uczelniach. Rząd wpuszcza ich do ministerstw albo odcina, a wtedy powstaje partia na prawo od Stronnictwa Narodowego.
+- **Młodzi chcą więcej [A]** (od 2.03 karta „Wzrost antysemityzmu”). Radykałowie żądają bojkotu żydowskich sklepów i limitów na uczelniach. Rząd wpuszcza ich do ministerstw albo odcina, a wtedy powstaje partia na prawo od Stronnictwa Narodowego.
 - **Poprawka narodowa [A].** Zmiana konstytucji przeciw mniejszościom. Liczymy głosy z ludowcami, chadecją i klubami mniejszości.
 - **Aresztowania komunistów i Ukraińców.** Bronić wszystkich / bronić prawa, ale nie KPP / milczeć.
 - **Wybory 1933 na dnie kryzysu.** Największa szansa lewicy. Prawica może zmienić ordynację albo dopisać głosy; silne związki i obserwatorzy w komisjach to utrudniają.
+
+**Wdrożone w 2.03 [U]: rządy prawicy** (decyzje z 20 XII 2026). Działa w rozdziale III, gdy rząd tworzą narodowcy jako partia premiera albo jej partner, a PPS nie ma w nim ministrów. Zamach narodowców przyjdzie w 2.04. Wszystkie liczby to wartości gry.
+
+- **Dmowski w cieniu (1A).** Jedno zdanie na stronie otwarcia rozdziału i w wiadomościach miesiąca, gdy prawica obejmuje rząd: Dmowski nie ma urzędu, ale ministrowie słuchają jego rad.
+- **„Wzrost antysemityzmu” (2A).** Karta mówi, kto za tym stoi: młodzi działacze Obozu Wielkiej Polski, organizacji endecji, i nacjonalistyczni studenci (uwaga użytkownika z 20 XII 2026; wcześniej „Młodzi chcą więcej”). Raz między I 1932 a III 1934, co najmniej dwa miesiące po objęciu rządu przez prawicę. Gdy wzburzenie prawicy wynosi co najmniej 25, rząd wpuszcza młodych do ministerstw (demokracja −2), a w innym razie się od nich odcina i w IV 1934 powstaje Obóz Narodowo-Radykalny. Odpowiedzi: „Bronimy żydowskich sklepów razem z Bundem” (2 jednostki środków), protest albo milczenie.
+- **„Poprawka narodowa”.** Od I 1933, co najmniej trzy miesiące po objęciu rządu przez prawicę: rząd chce skreślić artykuły 109 i 110 konstytucji o prawach mniejszości. Kluby rządu głosują za, a lewica, kluby mniejszości, klub obozu i rozłamowcy z PPS przeciw; pozostałe kluby według programu (decyzja 3: bez wyjścia z sali). Karta mówi z góry, czy prawica ma dwie trzecie w Sejmie i w Senacie. Odpowiedzi: głosujemy przeciw albo dodatkowo prowadzimy protest (2 jednostki środków), a wtedy przeciw głosują też kluby, z którymi mamy stosunki co najmniej 50. Przyjęta poprawka obniża demokrację o 3 i jest precedensem prawicy.
+- **Sądy doraźne i obóz bez wyroku pod rządami prawicy (4A).** Karty „Sądy doraźne” i „Bereza” mają wersję prawicy: rząd aresztuje komunistów i działaczy ukraińskich. Odpowiedzi: „Bronimy wszystkich”, „Bronimy prawa, ale nie KPP” albo milczenie. Obie karty są precedensami prawicy. Zakaz Obozu Wielkiej Polski nie przychodzi pod rządami prawicy.
+- **„Prawica szykuje wybory” (5).** Trzy miesiące przed wyborami: bez naszych ludzi w komisjach liczenie zabiera lewicy około 2 punktów głosów na rzecz narodowców. Odpowiedzi: obserwatorzy w komisjach (2 jednostki środków), którzy ratują część głosów zależnie od zasięgu związków, albo nic.
+- **Nasz precedens w rękach prawicy (6A).** Każdy nasz precedens z etapu 4 wraca raz jako osobna karta, trzy miesiące po objęciu rządu przez prawicę i trzy miesiące po poprzedniej: zakaz rozporządzeniem rozwiązuje naszą Milicję (bez Milicji TUR), sądy doraźne sądzą przywódców strajków (związki −5 członków), a obóz bez wyroku zamyka naszych działaczy (gotowość związków −8). Odpowiedzi: protest (wiarygodność −3), strajk (2 jednostki środków; jeśli się utrzyma, rząd ustępuje) albo podporządkowanie się.
+- **Wybór prezydenta poza rządami obozu (7).** Ten sam mechanizm co w 1929 roku: wystawiamy kandydata najsilniejszej frakcji PPS albo od początku popieramy kandydata centrum (Maciej Rataj) lub, gdy klub obozu ma co najmniej dziesiątą część Zgromadzenia, Ignacego Mościckiego; w ostatnim głosowaniu decydujemy tylko wtedy, gdy nasz kandydat odpadł. Kandydatem prawicy jest Adolf Bniński, a gdy narodowcy mają co najmniej trzecią część Zgromadzenia, Roman Dmowski. Urzędujący prezydent staje ponownie ze swoją stroną, a kluby rządu dają drugie głosy kandydatowi partii premiera.
+- **Senat (8A).** Od rozdziału III Senat liczymy z premią dla największej listy (mandaty w Sejmie do potęgi 1,3, razem 111), jak w wynikach z 1922 i 1930 roku. Najwyżej dwa razy w rozdziale Senat zwraca ustawę z naszej inicjatywy, gdy Sejm przyjął ją mniej niż 11/20 głosujących, a prawica (obóz, endecja i chadecja), która jej nie poparła, ma ponad połowę Senatu: z poprawkami (słabsza wersja) albo odrzuconą. Gdy ustawa ma 11/20, Senat nie próbuje (uwagi użytkownika z 20 XII 2026). W następnym miesiącu Sejm odrzuca poprawki 11/20 głosujących (art. 35) albo je przyjmujemy. Karta ustawy mówi o tym z góry. Rozwiązany Senat nie jest już wybierany.
+- **Witos (9).** Po prawomocnym wyroku w procesie brzeskim (X 1933, pod rządami obozu) Witos wyjeżdża za granicę i nie może być premierem; wraca, gdy obóz już nie rządzi.
+- **Pomiar.** Prawica rządzi od I 1931 roku w Sejmie testowym (narodowcy 130 mandatów, obóz 120, PPS 60; rząd narodowców z chadecją i „Piastem”, obóz go popiera): sądy doraźne w IX 1931, „Wzrost antysemityzmu” w I 1932, „Poprawka narodowa” w I 1933 (przechodzi, bo obóz popiera rząd), wybór prezydenta w VI 1933 (przy poparciu Rataja od początku wygrywa on 347 do 204 z Bnińskim), „Prawica szykuje wybory” w VIII 1933, Obóz Narodowo-Radykalny w IV 1934; nasze trzy precedensy wracają w IV, VII i X 1931. Demokracja spada do około 28. Senat mógłby zwrócić 15 z 22 naszych ustaw, które przeszłyby przez Sejm z 1930 roku (obóz najczęściej wstrzymuje się od głosu, więc mają mniej niż 11/20), 16 z 24 w Sejmie, w którym obóz ma 180 mandatów, 1 z 9 w Sejmie wygranym przez prawicę i żadnej, gdy PPS ma największy klub albo prawica ma w Senacie 55 miejsc lub mniej; zwraca jednak najwyżej dwie w rozdziale.
 
 ### Rządzimy my
 
@@ -464,7 +477,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 2. Plan na kryzys, „Tracimy członków”, „Związki słabną”, związkowcy. **Zrobione w 1.98.**
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
-5. Rządy prawicy i zamach narodowców.
+5. Rządy prawicy i zamach narodowców. **Rządy prawicy zrobione w 2.03**; zamach narodowców w 2.04.
 6. Moskwa, skandal i rewolucja.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.

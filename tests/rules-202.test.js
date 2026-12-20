@@ -398,7 +398,8 @@ test('2.02 our amendment of the constitution: the Sejm regains its full power an
   assert.match(flat(choice(engine, 'polish_our_amendment.sejm_power').subtitle), /^Cost: 0 resources, the decision of the month\. We repeal the amendment of 1926.*In the Sejm \d+ would vote for it and \d+ against, in the Senate \d+ for and \d+ against: we lack two thirds, so it falls\.$/);
   // A weak camp: two thirds in both chambers.
   S.parliament.clubs.forEach(c => { if (c.id === 'bbwr') c.seats = 20; if (c.id === 'zln') c.seats = 10; });
-  Object.assign(S.senate.club_seats, {bbwr: 5, zln: 3});
+  // Z — 2.03: the whole Senate of a weak camp (the Senate of chapter III gives the largest list a bonus).
+  S.senate.club_seats = {bbwr: 5, zln: 3, pps: 50, psl_wyzwolenie: 25, npr: 6, psl_piast: 8, pschd: 4, minorities_bloc: 10, kpp: 0, other: 0};
   const counts = PolishSecurity.ourAmendmentCounts(Q, 'sejm_power');
   assert.equal(counts.sejm.club_votes.bbwr.vote, 'no', 'the camp votes against');
   assert.equal(counts.passed, true);

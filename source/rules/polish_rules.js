@@ -160,6 +160,16 @@
     // Z — 2.02: under our rule the National Radical Camp (VII 1934) and a minister of our cabinet shot (VI 1934).
     polish_event_onr_ban: Object.freeze({definition_id: 'chapter_three.onr_ban', category: 5}),
     polish_event_minister_shot: Object.freeze({definition_id: 'chapter_three.minister_shot', category: 5}),
+    // Z — 2.03: the Senate returns a law of our initiative, once in a chapter (PolishProjects.senateChoose).
+    polish_event_senate_return: Object.freeze({definition_id: 'chapter_three.senate_return', category: 5, keyed_by: 'chapter_year'}),
+    // Z — 2.03: under the rule of the right (PolishSecurity.youngChoose, nationalChoose, rightElectionChoose).
+    polish_event_young_nationalists: Object.freeze({definition_id: 'chapter_three.young_nationalists', category: 5}),
+    polish_event_national_amendment: Object.freeze({definition_id: 'chapter_three.national_amendment', category: 5}),
+    polish_event_right_election: Object.freeze({definition_id: 'chapter_three.right_election', category: 5, keyed_by: 'election_month'}),
+    // Z — 2.03 (note 7): the election of the President when the camp does not govern (PolishSecurity.openPresidentChoose).
+    polish_event_president_open: Object.freeze({definition_id: 'chapter_three.president_open', category: 5}),
+    // Z — 2.03 (6A): each precedent of our rule comes back once under the right, keyed by the precedent (PolishSecurity.precedentChoose).
+    polish_event_right_precedent: Object.freeze({definition_id: 'chapter_three.right_precedent', category: 5, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),

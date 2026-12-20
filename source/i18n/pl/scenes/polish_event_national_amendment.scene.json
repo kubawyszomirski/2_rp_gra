@@ -1,0 +1,17 @@
+{
+ "source": "scenes/polish_event_national_amendment.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The National Amendment": "title: Poprawka narodowa",
+  "subtitle: The right wants to take their rights from the national minorities.": "subtitle: Prawica chce odebrać prawa mniejszościom narodowym.",
+  "= The National Amendment": "= Poprawka narodowa",
+  "[+ pl_c3m_intro +]": "[+ pl_c3m_intro +]",
+  "title: We vote against": "title: Głosujemy przeciw",
+  "subtitle: [+ pl_c3m_against_line +]": "subtitle: [+ pl_c3m_against_line +]",
+  "unavailable-subtitle: [+ pl_c3m_protest_why +]": "unavailable-subtitle: [+ pl_c3m_protest_why +]",
+  "title: We vote against and go out into the streets": "title: Głosujemy przeciw i wychodzimy na ulice",
+  "subtitle: [+ pl_c3m_protest_line +]": "subtitle: [+ pl_c3m_protest_line +]",
+  "[+ pl_c3m_result +]": "[+ pl_c3m_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

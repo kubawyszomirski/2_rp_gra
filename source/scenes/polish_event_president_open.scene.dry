@@ -1,0 +1,88 @@
+title: The Election of the President
+subtitle: The National Assembly elects the President for seven years.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.openPresidentDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III; the user's note 7 of 20 XII 2026): when the seven years of the President end in chapter III and the camp
+// does not govern, the same election as in 1929: our candidate or another backed from the start, and the last vote only when the one we backed
+// has dropped out (PolishSecurity.openPresidentChoose; PL-CARDS-2.03).
+PolishSecurity.openPresidentView(Q);
+!}
+
+= The election of the President
+
+[+ pl_c3q_intro +]
+
+- @nominate
+- @centre
+- @camp
+
+@nominate
+title: [+ pl_c3q_ours +]
+subtitle: Cost: 0 resources. Our candidate needs the votes of the peasants and the minorities; if he drops out, we decide in the last vote. [+ pl_c3q_ours_effect +]
+on-arrival: {!
+PolishSecurity.openPresidentChoose(Q, 'nominate');
+!}
+go-to: last_vote if pl_c3q_last = 1; result if pl_c3q_last != 1
+
+@centre
+title: Back [+ pl_c3q_centre +] from the start
+subtitle: Cost: 0 resources. The candidate of the right has a smaller chance, and PSL Piast comes closer to us (+3), but the discontent of the Left of PPS rises (+2).
+on-arrival: {!
+PolishSecurity.openPresidentChoose(Q, 'centre');
+!}
+go-to: last_vote if pl_c3q_last = 1; result if pl_c3q_last != 1
+
+@camp
+title: Back Ignacy Mościcki, the candidate of the followers of Piłsudski
+subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Left of PPS rises (+3).
+view-if: pl_c3q_has_camp = 1
+on-arrival: {!
+PolishSecurity.openPresidentChoose(Q, 'camp');
+!}
+go-to: last_vote if pl_c3q_last = 1; result if pl_c3q_last != 1
+
+@last_vote
+new-page: true
+
+= The last vote
+
+[+ pl_c3q_last_intro +]
+
+- @last_a
+- @last_b
+- @last_blank
+
+@last_a
+title: [+ pl_c3q_last_a +]
+subtitle: Cost: 0 resources. [+ pl_c3q_last_a_effect +]
+on-arrival: {!
+PolishSecurity.openPresidentLast(Q, 'a');
+!}
+go-to: result
+
+@last_b
+title: [+ pl_c3q_last_b +]
+subtitle: Cost: 0 resources. [+ pl_c3q_last_b_effect +]
+on-arrival: {!
+PolishSecurity.openPresidentLast(Q, 'b');
+!}
+go-to: result
+
+@last_blank
+title: Cast blank ballots
+subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+on-arrival: {!
+PolishSecurity.openPresidentLast(Q, 'blank');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The election of the President
+
+[+ pl_c3q_result +]
+
+- @root: Continue.

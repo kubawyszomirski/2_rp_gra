@@ -1,0 +1,17 @@
+{
+ "source": "scenes/polish_event_right_election.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Right Prepares the Election": "title: Prawica szykuje wybory",
+  "subtitle: The officials of the cabinet sit in the electoral commissions.": "subtitle: Urzędnicy rządu zasiadają w komisjach wyborczych.",
+  "= The Right Prepares the Election": "= Prawica szykuje wybory",
+  "[+ pl_c3e_intro +]": "[+ pl_c3e_intro +]",
+  "unavailable-subtitle: [+ pl_c3e_observers_why +]": "unavailable-subtitle: [+ pl_c3e_observers_why +]",
+  "title: Our men in the electoral commissions": "title: Nasi ludzie w komisjach wyborczych",
+  "subtitle: [+ pl_c3e_observers_line +]": "subtitle: [+ pl_c3e_observers_line +]",
+  "title: We do nothing": "title: Nic nie robimy",
+  "subtitle: [+ pl_c3e_nothing_line +]": "subtitle: [+ pl_c3e_nothing_line +]",
+  "[+ pl_c3e_result +]": "[+ pl_c3e_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -1,0 +1,44 @@
+title: The Right Prepares the Election
+subtitle: The officials of the cabinet sit in the electoral commissions.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.rightElectionDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III, the rule of the right; decision 5 of 20 XII 2026, without a protest): three months before an election
+// under the right; our men in the commissions save part of the votes (PolishSecurity.rightElectionChoose, electionAbuse; PL-CARDS-2.03).
+PolishSecurity.rightElectionView(Q);
+!}
+
+= The Right Prepares the Election
+
+[+ pl_c3e_intro +]
+
+- @observers
+- @nothing
+
+@observers
+title: Our men in the electoral commissions
+subtitle: [+ pl_c3e_observers_line +]
+choose-if: {! return PolishSecurity.rightElectionStatus(Q, 'observers').available !}
+unavailable-subtitle: [+ pl_c3e_observers_why +]
+on-arrival: {!
+PolishSecurity.rightElectionChoose(Q, 'observers');
+!}
+go-to: result
+
+@nothing
+title: We do nothing
+subtitle: [+ pl_c3e_nothing_line +]
+on-arrival: {!
+PolishSecurity.rightElectionChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Right Prepares the Election
+
+[+ pl_c3e_result +]
+
+- @root: Continue.

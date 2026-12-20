@@ -252,7 +252,7 @@ test('1.99: the election of the President in V 1933 under a strong camp: Mościc
   assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['ours', 'rataj', 'camp', 'absent']);
   choose(engine, 'polish_event_president_1933.rataj');
   assert.equal(S.chapter_three.president.winner, 'ignacy_moscicki');
-  assert.match(page(engine), /Ignacy Mościcki zostaje ponownie wybrany prezydentem\. Głosowanie: Ignacy Mościcki — 306 głosów; Maciej Rataj — 92 głosy\./);
+  assert.match(page(engine), /Ignacy Mościcki zostaje ponownie wybrany prezydentem\. Głosowanie: Ignacy Mościcki — 327 głosów; Maciej Rataj — 82 głosy\./);
   assert.equal(Q.polish_presidency.current.since, '1933-05-01');
   assert.equal(PolishSecurity.c3PresidentDue(Q), false, 'once');
 });
@@ -290,12 +290,12 @@ test('1.99: our candidate comes from the strongest faction and strengthens it; n
   assert.ok(f.lewica.dissent < before || f.lewica.dissent === 0);
   assert.equal(S.chapter_three.president.faction, 'lewica');
   // The Left draws the communists and the minorities: 31 of PPS, 5 of the KPP and 46 of the minorities.
-  assert.match(Q.pl_c3p_result, /Ignacy Mościcki — 306 votes; Norbert Barlicki — 82 votes\./);
+  assert.match(Q.pl_c3p_result, /Ignacy Mościcki — 327 votes; Norbert Barlicki — 69 votes\./);
   // No part in the vote: Mościcki is the only candidate.
   Q.S = fresh;
   Q.polish_presidency = presidency;
   PolishSecurity.c3PresidentChoose(Q, 'absent');
-  assert.equal(Q.pl_c3p_result, 'Ignacy Mościcki is elected President again. The vote: Ignacy Mościcki — 306 votes. PPS does not take part in the vote.');
+  assert.equal(Q.pl_c3p_result, 'Ignacy Mościcki is elected President again. The vote: Ignacy Mościcki — 327 votes. PPS does not take part in the vote.');
 });
 
 test('1.99: the new constitution of I 1934: leaving the hall lets the strong camp pass it, in force from IV 1935', () => {

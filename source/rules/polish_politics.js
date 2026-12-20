@@ -2383,6 +2383,7 @@
     violenceEffect: violenceEffect,
     RIGHT: RIGHT,
     rightMobilise: rightMobilise,
+    rightState: rightState,
     rightLevel: rightLevel,
     rightWord: rightWord,
     rightPaused: rightPaused,

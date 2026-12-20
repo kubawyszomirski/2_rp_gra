@@ -255,6 +255,40 @@
     for (let index = 0; index < SENATE_SEATS - assigned; index++) seats[remainders[index].party] += 1;
     return seats;
   }
+  // Z — 2.03 (stage 5 of chapter III; the user's decision 8A of 20 XII 2026): from chapter III the Senate is no longer a copy of the Sejm. Its
+  // voters were 30 or older and each voivodeship was one district (art. 36 of the constitution of 1921), and the largest list won more there
+  // than in the Sejm: in 1922 ChZJN had 163 of 444 seats in the Sejm and 48 of 111 in the Senate, in 1930 BBWR 249 and 77, while the smaller
+  // lists won less (PL-CARDS-2.03). The game gives each party its seats of the Sejm to the power of 1.3, which gives 50 and 74 for those two
+  // elections, and divides the 111 seats by the largest remainders (P).
+  const SENATE_WEIGHT = 1.3, SENATE_WEIGHTED_METHOD = 'largest_list_bonus_v1';
+  function senateWeighted(partySeats, parties) {
+    const weight = {};
+    let sum = 0;
+    for (const party of parties) {
+      weight[party] = Math.pow(Math.max(0, partySeats[party] || 0), SENATE_WEIGHT);
+      sum += weight[party];
+    }
+    if (!(sum > 0)) return senateFromSejm(partySeats, parties, SEJM_SEATS);
+    const seats = {};
+    let assigned = 0;
+    const remainders = parties.map(party => {
+      const exact = SENATE_SEATS * weight[party] / sum;
+      seats[party] = Math.floor(exact);
+      assigned += seats[party];
+      return {party: party, remainder: exact - seats[party]};
+    });
+    remainders.sort((a, b) => b.remainder - a.remainder || compareId(a.party, b.party));
+    for (let index = 0; index < SENATE_SEATS - assigned; index++) seats[remainders[index].party] += 1;
+    return seats;
+  }
+  // At the entry of chapter III the Senate elected with the Sejm in office is counted again by the rule above (the same election, a closer count).
+  function recomposeSenate(Q) {
+    const S = Q.S;
+    if (!S.senate || S.senate.status !== 'constituted' || !Q.sejm_parliament || !Q.sejm_parliament.party_seats) return null;
+    S.senate.club_seats = senateWeighted(Q.sejm_parliament.party_seats, Q.parties);
+    S.senate.method = SENATE_WEIGHTED_METHOD;
+    return S.senate.club_seats;
+  }
 
   // The parliament and Senate domains of a new game (2.4): clubs of the opening Sejm, no Senate yet,
   // and the first election due in November 1922.
@@ -325,7 +359,9 @@
     const sequence = Q.sejm_results.length + 1;
     const basis = pending.first ? firstElectionBasis() : copy(S.parliament.next_election);
     if (!basis || !basis.validated) return {ok: false, error: 'The election has no validated legal basis.'};
-    const senateSeats = senateFromSejm(seats, parties, total);
+    const weighted = rules.chapterNumber(S) >= 3;
+    const senateSeats = weighted ? senateWeighted(seats, parties) : senateFromSejm(seats, parties, total);
+    const senateMethod = weighted ? SENATE_WEIGHTED_METHOD : SENATE_METHOD;
     const result = {
       id: pending.id, year: pending.year, month: pending.month,
       date: pending.year + '-' + String(pending.month).padStart(2, '0') + '-01',
@@ -359,10 +395,12 @@
     parliament.term = {sequence_after_opening: sequence, opened_at: opened, result_id: result.id};
     // The chapter ends with the next legal result (19.1); a following term belongs to the continuation.
     parliament.next_election = opened ? scheduleElection({kind: 'term_end', opened_at: opened}) : null;
-    S.senate = {status: 'constituted', total: SENATE_SEATS, club_seats: senateSeats, method: SENATE_METHOD,
+    // Z — 2.03: an abolished Senate (the constitutional debate of chapter I, the Chamber of Labour of 2.02) is not elected again.
+    if (S.senate.status === 'abolished') result.senate_result_id = null;
+    else S.senate = {status: 'constituted', total: SENATE_SEATS, club_seats: senateSeats, method: senateMethod,
       result_id: result.senate_result_id,
       records: S.senate.records.concat([{id: result.senate_result_id, election_id: result.id, date: result.ballot_date,
-        method: SENATE_METHOD, total: SENATE_SEATS, party_seats: copy(senateSeats)}])};
+        method: senateMethod, total: SENATE_SEATS, party_seats: copy(senateSeats)}])};
     Q.n_elections += 1;
     Q.sejm_first_election_completed = 1;
     // Stage 5: the extra turnout of mobilisation campaigns ends with the election (5.3).
@@ -1378,6 +1416,8 @@
     clubSeatsFromPartySeats: clubSeatsFromPartySeats,
     clubsFromSeats: clubsFromSeats,
     senateFromSejm: senateFromSejm,
+    senateWeighted: senateWeighted,
+    recomposeSenate: recomposeSenate,
     createInstitutionState: createInstitutionState,
     nextElection: nextElection,
     recordSejmElection: recordSejmElection,

@@ -1,0 +1,19 @@
+{
+ "source": "scenes/polish_event_young_nationalists.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Rising Antisemitism": "title: Wzrost antysemityzmu",
+  "subtitle: The young activists of the national democrats demand a boycott of the Jewish shops.": "subtitle: Młodzi działacze endecji żądają bojkotu żydowskich sklepów.",
+  "= Rising Antisemitism": "= Wzrost antysemityzmu",
+  "[+ pl_c3y_intro +]": "[+ pl_c3y_intro +]",
+  "unavailable-subtitle: [+ pl_c3y_defend_why +]": "unavailable-subtitle: [+ pl_c3y_defend_why +]",
+  "title: We defend the Jewish shops with the Bund": "title: Bronimy żydowskich sklepów razem z Bundem",
+  "subtitle: [+ pl_c3y_defend_line +]": "subtitle: [+ pl_c3y_defend_line +]",
+  "title: We protest in the Sejm and in the press": "title: Protestujemy w Sejmie i w prasie",
+  "subtitle: [+ pl_c3y_protest_line +]": "subtitle: [+ pl_c3y_protest_line +]",
+  "title: We keep silent": "title: Milczymy",
+  "subtitle: [+ pl_c3y_silent_line +]": "subtitle: [+ pl_c3y_silent_line +]",
+  "[+ pl_c3y_result +]": "[+ pl_c3y_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

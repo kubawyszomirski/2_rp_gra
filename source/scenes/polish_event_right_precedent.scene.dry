@@ -1,0 +1,53 @@
+title: Our Precedent in the Hands of the Right
+subtitle: The cabinet of the right does to us what we did to others.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.precedentDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III, decision 6A of 20 XII 2026): each precedent of our rule (the ban by regulation, the summary courts, the
+// camp without a verdict) comes back once under the right (PolishSecurity.precedentChoose; PL-CARDS-2.03).
+PolishSecurity.precedentView(Q);
+!}
+
+= Our precedent in the hands of the right
+
+[+ pl_c3x_intro +]
+
+- @protest
+- @strike
+- @submit
+
+@protest
+title: Protest
+subtitle: [+ pl_c3x_protest_line +]
+on-arrival: {!
+PolishSecurity.precedentChoose(Q, 'protest');
+!}
+go-to: result
+
+@strike
+title: Call a strike
+subtitle: [+ pl_c3x_strike_line +]
+unavailable-subtitle: [+ pl_c3x_strike_why +]
+choose-if: {! return PolishSecurity.precedentStatus(Q, 'strike').available !}
+on-arrival: {!
+PolishSecurity.precedentChoose(Q, 'strike');
+!}
+go-to: result
+
+@submit
+title: Submit
+subtitle: [+ pl_c3x_submit_line +]
+on-arrival: {!
+PolishSecurity.precedentChoose(Q, 'submit');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Our precedent in the hands of the right
+
+[+ pl_c3x_result +]
+
+- @root: Continue.

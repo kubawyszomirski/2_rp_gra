@@ -1157,6 +1157,10 @@
           'Premier z PPS wymaga co najmniej dwóch partii partnerskich w gabinecie.')};
       }
     }
+    // Z — 2.03 (decision 9): after the final verdict of the Brest trial Witos is abroad until the camp no longer governs (PolishSecurity.witosSettle).
+    if (candidateId === 'witos' && globalThis.PolishSecurity && globalThis.PolishSecurity.witosAbroad && globalThis.PolishSecurity.witosAbroad(Q)) {
+      return {available: false, reason: L('Wincenty Witos is abroad after the verdict of the Brest trial.', 'Wincenty Witos jest za granicą po wyroku w procesie brzeskim.')};
+    }
     if (candidateId === 'thugutt' && (relation(S, 'psl_wyzwolenie') < 60 || relation(S, 'psl_piast') < 55)) {
       return {available: false, reason: L('Needs relations of 60 with PSL Wyzwolenie and 55 with PSL Piast.',
         'Wymaga dobrych stosunków z oboma stronnictwami ludowymi.')};

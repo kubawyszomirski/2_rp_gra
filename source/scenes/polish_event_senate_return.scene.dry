@@ -1,0 +1,43 @@
+title: The Senate Returns a Law
+subtitle: The Senate stands against a law that the Sejm has passed.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishProjects.senateDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III; the user's decision 8A of 20 XII 2026): once in a chapter from chapter III the Senate returns a law of our
+// initiative with amendments or rejects it, and the Sejm overrules it by 11/20 of those voting (art. 35; PolishProjects.senateChoose;
+// PL-CARDS-2.03).
+PolishProjects.senateView(Q);
+!}
+
+= The Senate Returns a Law
+
+[+ pl_sen_intro +]
+
+- @override
+- @accept
+
+@override
+title: [+ pl_sen_override_title +]
+subtitle: [+ pl_sen_override_line +]
+on-arrival: {!
+PolishProjects.senateChoose(Q, 'override');
+!}
+go-to: result
+
+@accept
+title: [+ pl_sen_accept_title +]
+subtitle: [+ pl_sen_accept_line +]
+on-arrival: {!
+PolishProjects.senateChoose(Q, 'accept');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Senate Returns a Law
+
+[+ pl_sen_result +]
+
+- @root: Continue.

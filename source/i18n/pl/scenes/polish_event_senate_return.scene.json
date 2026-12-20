@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_senate_return.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Senate Returns a Law": "title: Senat zwraca ustawę",
+  "subtitle: The Senate stands against a law that the Sejm has passed.": "subtitle: Senat sprzeciwia się ustawie uchwalonej przez Sejm.",
+  "= The Senate Returns a Law": "= Senat zwraca ustawę",
+  "[+ pl_sen_intro +]": "[+ pl_sen_intro +]",
+  "title: [+ pl_sen_override_title +]": "title: [+ pl_sen_override_title +]",
+  "subtitle: [+ pl_sen_override_line +]": "subtitle: [+ pl_sen_override_line +]",
+  "title: [+ pl_sen_accept_title +]": "title: [+ pl_sen_accept_title +]",
+  "subtitle: [+ pl_sen_accept_line +]": "subtitle: [+ pl_sen_accept_line +]",
+  "[+ pl_sen_result +]": "[+ pl_sen_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

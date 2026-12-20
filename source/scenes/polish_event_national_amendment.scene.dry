@@ -1,0 +1,45 @@
+title: The National Amendment
+subtitle: The right wants to take their rights from the national minorities.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.nationalDue(Q) !}
+on-arrival: {!
+// Z — 2.03 (stage 5 of chapter III, the rule of the right; the user's note 3 of 20 XII 2026): a change of the constitution against the
+// minorities, voted by the clubs as a bill of the cabinet; PPS votes against, or against with meetings and a strike (PolishSecurity.nationalChoose;
+// PL-CARDS-2.03).
+PolishSecurity.nationalView(Q);
+!}
+
+= The National Amendment
+
+[+ pl_c3m_intro +]
+
+- @against
+- @protest
+
+@against
+title: We vote against
+subtitle: [+ pl_c3m_against_line +]
+on-arrival: {!
+PolishSecurity.nationalChoose(Q, 'against');
+!}
+go-to: result
+
+@protest
+title: We vote against and go out into the streets
+subtitle: [+ pl_c3m_protest_line +]
+choose-if: {! return PolishSecurity.nationalStatus(Q, 'protest').available !}
+unavailable-subtitle: [+ pl_c3m_protest_why +]
+on-arrival: {!
+PolishSecurity.nationalChoose(Q, 'protest');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The National Amendment
+
+[+ pl_c3m_result +]
+
+- @root: Continue.
