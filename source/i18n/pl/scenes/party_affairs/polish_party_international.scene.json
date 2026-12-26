@@ -1,0 +1,13 @@
+{
+ "source": "scenes/party_affairs/polish_party_international.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The International": "title: Międzynarodówka",
+  "subtitle: Our ties with the socialists of Europe.": "subtitle: Nasze więzi z socjalistami Europy.",
+  "= The International": "= Międzynarodówka",
+  "title: We pay our dues and send delegates": "title: Płacimy składki i wysyłamy delegatów",
+  "title: We do not deal with it now": "title: Nie zajmujemy się tym teraz",
+  "- @root: Continue.": "- @root: Dalej.",
+  "The Labour and Socialist International unites the socialist parties of Europe. Every year we can pay our dues and send delegates, or work with the socialists of one country and learn something useful at home. Each of these improves our standing among the socialists of Europe.": "Socjalistyczna Międzynarodówka Robotnicza łączy partie socjalistyczne Europy. Co roku możemy zapłacić składki i wysłać delegatów albo współpracować z socjalistami jednego kraju i nauczyć się czegoś, co przyda się nam w Polsce. Każda z tych spraw poprawia nasze stosunki z socjalistami Europy."
+ }
+}

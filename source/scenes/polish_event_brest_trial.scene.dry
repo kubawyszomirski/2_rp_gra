@@ -5,7 +5,8 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.brestTrialDue(Q) !}
 on-arrival: {!
 // Z — 1.99 (stage 3 of chapter III): X 1933, only when the arrests of 1930 hit PPS and our resistance did not free the prisoners; prison or
-// emigration (PolishSecurity.brestTrialChoose; PL-CARDS-1.99).
+// emigration (PolishSecurity.brestTrialChoose; PL-CARDS-1.99). Z — 2.07: the shelter of the Czechoslovak socialists (PL-CARDS-2.07).
+PolishSecurity.brestTrialView(Q);
 !}
 
 = The Verdict of the Brest Trial
@@ -25,7 +26,7 @@ go-to: result
 
 @emigration
 title: Our leaders leave the country
-subtitle: Cost: 0 resources. Our people are safe and the Centre of PPS is pleased (−2), but the camp speaks of flight: our credibility falls (−2) and the discontent of the Left of PPS rises (+2).
+subtitle: [+ pl_c3t_emigration_line +]
 on-arrival: {!
 PolishSecurity.brestTrialChoose(Q, 'emigration');
 !}

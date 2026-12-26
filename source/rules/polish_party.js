@@ -950,11 +950,13 @@
     const m = S.militia, o = options || {};
     const people = Math.max(0, m.strength - (o.committed || 0) - (o.unavailable || 0));
     return {people: people, level: militiaLevel(m), discipline: militiaDiscipline(S),
-      force: (people / 100) * m.militancy * (m.stage === 2 ? AS_FACTOR : 1) * (m.trained ? MILITIA_TRAINED : 1)};
+      force: (people / 100) * m.militancy * (m.stage === 2 ? AS_FACTOR : 1) * (m.trained ? MILITIA_TRAINED : 1) * (m.austrian ? MILITIA_AUSTRIAN : 1)};
   }
   // Z — 2.05 (decision 15A of 20 XII 2026): fighters trained in the USSR make the Milicja fight half as well again in every clash
   // (PolishSecurity.trainingChoose sets S.militia.trained). P: a game value.
   const MILITIA_TRAINED = 1.5;
+  // Z — 2.07 (M3): the lesson of the Austrian socialists makes the Milicja fight a tenth better (PolishSecurity.lsiCardChoose). P.
+  const MILITIA_AUSTRIAN = 1.1;
 
   // 13.4 (M15): each case receives force up to the full protection of 16.5 (40% at 4 F), the rest goes on, and the last case takes all
   // that is left. Z — 1.92 (the user's decision 4A of 13 XII 2026): the Milicja and Akcja Socjalistyczna protect any number of matters at

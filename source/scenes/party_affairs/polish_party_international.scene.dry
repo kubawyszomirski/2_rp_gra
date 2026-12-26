@@ -1,0 +1,58 @@
+title: The International
+subtitle: Our ties with the socialists of Europe.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishSecurity.lsiCardAvailable(Q) !}
+on-arrival: {!
+// Z — 2.07 (decision M3 of 26 XII 2026 with the user's notes): once a year from chapter III; the dues, one contact with the socialists of another
+// country, different each year, or nothing (PolishSecurity.lsiCardChoose; PL-CARDS-2.07). The relations with the International are hidden (M1B).
+PolishSecurity.lsiCardView(Q);
+!}
+
+= The International
+
+The Labour and Socialist International unites the socialist parties of Europe. Every year we can pay our dues and send delegates, or work with the socialists of one country and learn something useful at home. Each of these improves our standing among the socialists of Europe.
+
+- @dues
+- @c1
+- @none
+- @easy_discard
+
+@dues
+title: We pay our dues and send delegates
+subtitle: [+ pl_lsi_dues_line +]
+choose-if: {! return PolishSecurity.lsiCardStatus(Q, 'dues').available !}
+unavailable-subtitle: [+ pl_lsi_dues_why +]
+on-arrival: {!
+PolishSecurity.lsiCardChoose(Q, 'dues');
+!}
+go-to: result
+
+@c1
+title: [+ pl_lsi_c1_title +]
+subtitle: [+ pl_lsi_c1_line +]
+view-if: pl_lsi_c1_show = 1
+choose-if: {! return PolishSecurity.lsiCardStatus(Q, 'c1').available !}
+unavailable-subtitle: [+ pl_lsi_c1_why +]
+on-arrival: {!
+PolishSecurity.lsiCardChoose(Q, 'c1');
+!}
+go-to: result
+
+@none
+title: We do not deal with it now
+subtitle: [+ pl_lsi_none_line +]
+on-arrival: {!
+PolishSecurity.lsiCardChoose(Q, 'none');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The International
+
+[+ pl_lsi_result +]
+
+- @root: Continue.

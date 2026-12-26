@@ -254,6 +254,47 @@ Gdy skandal wybuchnie:
 - **„Szkolenie naszych bojowców w ZSRR” (15A).** Karta talii Partia po przyjęciu pieniędzy z Moskwy, gdy mamy Milicję. „Wysyłamy ludzi na szkolenie” zużywa decyzję miesiąca, nic nie kosztuje (płaci Moskwa), Centrum protestuje (+4), a ryzyko prasy rośnie o punkt. Wyszkolona Milicja walczy o połowę skuteczniej w każdym starciu. „Nie wysyłamy”: karta wraca po roku.
 - **Pomiar.** Gracz, który od I 1931 szuka kontaktu z KPP i co miesiąc współpracuje z komunistami, ma stosunki z KPP 40 w VIII 1931 (w naszym rządzie w X 1931). Oferty przychodzą w I 1932, VII 1932 i I 1933. Na 20 losowań: pod słabym obozem prasa dowiaduje się o 30 z 80 wpłat (z wliczonym szkoleniem), pod silnym obozem o 42 z 80, a w naszym rządzie o 30 z 80, ale policja zawsze zaciera ślady. Wiarygodność traci 2 za drugą ofertę i 3 za każdą kartę prasową poza rządem. Wynik zamachu narodowców pod słabym obozem jest taki sam jak bez drogi do Moskwy (9 na 20).
 
+### Międzynarodówka
+
+**Wdrożone w 2.07 [U]: Socjalistyczna Międzynarodówka Robotnicza** (decyzje z 21–26 XII 2026). Nowa sprawa spoza pierwotnego konspektu. Wszystkie liczby to wartości gry.
+
+- **Stosunki z Międzynarodówką (M1B)** są ukryte, od 0 do 100. Na początku rozdziału III wynoszą 50, po nazwaniu rządów Piłsudskiego faszyzmem w 1928 roku 55, a po obronie jego rządu 40.
+- **Kongres w Wiedniu (M2).** Wydarzenie w pierwszym miesiącu od VII do IX 1931, gdy rządzi obóz. Kongres obradował od 25 lipca do 1 sierpnia 1931 roku. Odpowiedzi:
+  - „Nazywamy rządy obozu dyktaturą”: +5, niezadowolenie Centrum −1;
+  - „Nazywamy je faszyzmem”: +10, niezadowolenie Lewicy −3, relacja z Piłsudskim −5;
+  - „Nie nazywamy ich wcale”: −3.
+- **Karta „Międzynarodówka” (M3)** w talii Partia, raz na rok od II 1931. Ma trzy opcje:
+  - „Płacimy składki i wysyłamy delegatów”: 1 jednostka środków i decyzja miesiąca, +8;
+  - jeden kontakt, za każdym razem inny i nigdy powtórzony (uwaga użytkownika z 26 XII 2026: jeden kontakt na kartę): 1 jednostka środków i decyzja miesiąca, +3 i własny skutek;
+  - „Nie zajmujemy się tym teraz”: bez kosztu i bez decyzji miesiąca, niezadowolenie Centrum −2.
+- **Kontakty:**
+  - „Uczymy się od socjalistów austriackich organizowania oddziałów robotniczych”: do I 1934, gdy mamy Milicję; Milicja walczy o jedną dziesiątą skuteczniej.
+  - „Przyjmujemy socjalistów uciekających z Austrii”: od II 1934 i tylko wtedy, gdy PPS jest w rządzie; Milicja +50, wzburzenie prawicy +2.
+  - „Uczymy się od skandynawskich socjaldemokratów porozumienia z partiami chłopskimi”: od 1933; PSL „Wyzwolenie” +5.
+  - „Belgijscy socjaliści doradzają w formułowaniu planu przeciw kryzysowi”: od I 1934; wiarygodność +3, niezadowolenie Centrum −2.
+  - „Brytyjscy związkowcy dzielą się doświadczeniem”: zasięg związku przemysłu +3.
+  - „Uzgadniamy z socjalistami czechosłowackimi wzajemną pomoc w wypadku prześladowań politycznych”: do IX 1933, gdy wyrok brzeski jest jeszcze przed nami; emigracja po wyroku nie kosztuje wiarygodności.
+  - „Pomagamy niemieckim socjalistom na wygnaniu”: od III 1933; gdy narodowcy rozbiją Milicję albo przegramy rewolucję, odchodzi o jedną czwartą mniej ludzi.
+- **Debata o jednolitym froncie** (uwaga użytkownika z 26 XII 2026). Wydarzenie „Międzynarodówka debatuje o jednolitym froncie” w pierwszym miesiącu od XI 1934 do I 1935. W listopadzie 1934 roku władze Międzynarodówki zostawiły decyzję o wspólnym froncie z komunistami partiom każdego kraju. Odpowiedzi:
+  - „Jesteśmy za”: stosunki z KPP +5, niezadowolenie Lewicy −3, niezadowolenie Centrum +3;
+  - „Sprzeciwiamy się”: niezadowolenie Centrum −3, niezadowolenie Lewicy +3, stosunki z KPP −5;
+  - „Wstrzymujemy się od głosu”: bez skutków.
+
+  Głos PPS nie zmienia stosunków z Międzynarodówką.
+- **Co jeszcze zmienia stosunki (M4A):**
+  - karta prasowa o pieniądzach z Moskwy: −5, tylko przed XI 1934;
+  - rewolucja z komunistami: −20, tylko przed XI 1934;
+  - potępienie modelu sowieckiego: +5, raz.
+
+  Od XI 1934 współpraca z komunistami nie zmienia stosunków z Międzynarodówką, także gdy karta debaty się nie pojawiła. Ochotnicy z Europy przyjdą w 2.08.
+- **Pomiar** od początku rozdziału III do V 1935:
+  - gracz, który co roku płaci składki i w Wiedniu mówi o faszyzmie: 89 w I 1934 i 100 w V 1935;
+  - gracz, który co roku nawiązuje kontakt i mówi o dyktaturze: 69 i 75;
+  - gracz, który nie zajmuje się Międzynarodówką: 60 i 60;
+  - gracz KPP z dwoma przeciekami o pieniądzach z Moskwy i rewolucją w II 1934: 42 i 22.
+
+  Progi ochotników z 2.08 (35, 60, 80) trzeba będzie sprawdzić na tych liczbach, bo już gracz bierny ma 60.
+
 ### Zamach na ministra
 
 - **Ukraińscy nacjonaliści** zabijają ministra spraw wewnętrznych w 1934 roku, gdy polityka wobec Ukraińców była zła: były pacyfikacje, nie ma szkół ani autonomii.
@@ -541,7 +582,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
-6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06**; zryw lewicy bez komunistów na tym samym silniku w 2.07. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
+6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07**; czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.

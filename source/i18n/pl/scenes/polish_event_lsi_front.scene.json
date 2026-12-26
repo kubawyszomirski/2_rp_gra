@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_lsi_front.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The International Debates the United Front": "title: Międzynarodówka debatuje o jednolitym froncie",
+  "subtitle: May the socialists make agreements with the communists?": "subtitle: Czy socjaliści mogą zawierać porozumienia z komunistami?",
+  "= The International Debates the United Front": "= Międzynarodówka debatuje o jednolitym froncie",
+  "title: We are for it": "title: Jesteśmy za",
+  "subtitle: Cost: 0 resources. Our relations with the KPP improve (+5) and the discontent of the Left falls (−3), but the discontent of the Centre rises (+3).": "subtitle: Koszt: 0 jednostek środków. Stosunki z KPP się poprawiają (+5), a niezadowolenie Lewicy spada (−3), ale niezadowolenie Centrum wzrasta (+3).",
+  "title: We oppose it": "title: Sprzeciwiamy się",
+  "subtitle: Cost: 0 resources. The discontent of the Centre falls (−3), but the discontent of the Left rises (+3) and our relations with the KPP worsen (−5).": "subtitle: Koszt: 0 jednostek środków. Niezadowolenie Centrum spada (−3), ale niezadowolenie Lewicy wzrasta (+3), a stosunki z KPP się pogarszają (−5).",
+  "title: We abstain": "title: Wstrzymujemy się od głosu",
+  "subtitle: Cost: 0 resources. We provoke neither the Centre nor the Left.": "subtitle: Koszt: 0 jednostek środków. Nie drażnimy ani Centrum, ani Lewicy.",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

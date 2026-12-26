@@ -202,6 +202,10 @@
     // Z — 2.00: the squads at the universities, once in XI 1931 (PolishSecurity.squadsChoose).
     polish_event_university_squads: Object.freeze({definition_id: 'chapter_three.university_squads', category: 5}),
     polish_event_lsi_congress: Object.freeze({definition_id: 'sanacja.lsi_congress', category: 6}),
+    // Z — 2.07: the congress of the International in Vienna, VII 1931, once (PolishSecurity.viennaChoose).
+    polish_event_lsi_vienna: Object.freeze({definition_id: 'chapter_three.lsi_vienna', category: 6}),
+    // Z — 2.07: the debate of the International on the united front with the communists, XI 1934, once (PolishSecurity.frontChoose).
+    polish_event_lsi_front: Object.freeze({definition_id: 'chapter_three.lsi_front', category: 6}),
     polish_event_sanacja_abuses: Object.freeze({definition_id: 'sanacja.abuses', category: 5}),
     polish_event_colonels: Object.freeze({definition_id: 'sanacja.colonels', category: 5}),
     // Z — 1.53: the events of the third stage of the path S; the demand of Piłsudski may come three times. The arrests and the congress come

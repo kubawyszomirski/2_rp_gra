@@ -1,0 +1,52 @@
+title: The International Debates the United Front
+subtitle: May the socialists make agreements with the communists?
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.frontDue(Q) !}
+on-arrival: {!
+// Z — 2.07 (the user's note of 26 XII 2026): in XI 1934 the bodies of the Labour and Socialist International debate the united front with the
+// communists, and PPS votes for, against or abstains; the majority lets each party decide, and from then on the dealings with the communists no
+// longer change the relations with the International (PolishSecurity.frontChoose; PL-CARDS-2.07).
+PolishSecurity.frontView(Q);
+!}
+
+= The International Debates the United Front
+
+[+ pl_lf_intro +]
+
+- @for
+- @against
+- @abstain
+
+@for
+title: We are for it
+subtitle: Cost: 0 resources. Our relations with the KPP improve (+5) and the discontent of the Left falls (−3), but the discontent of the Centre rises (+3).
+on-arrival: {!
+PolishSecurity.frontChoose(Q, 'for');
+!}
+go-to: result
+
+@against
+title: We oppose it
+subtitle: Cost: 0 resources. The discontent of the Centre falls (−3), but the discontent of the Left rises (+3) and our relations with the KPP worsen (−5).
+on-arrival: {!
+PolishSecurity.frontChoose(Q, 'against');
+!}
+go-to: result
+
+@abstain
+title: We abstain
+subtitle: Cost: 0 resources. We provoke neither the Centre nor the Left.
+on-arrival: {!
+PolishSecurity.frontChoose(Q, 'abstain');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The International Debates the United Front
+
+[+ pl_lf_result +]
+
+- @root: Continue.

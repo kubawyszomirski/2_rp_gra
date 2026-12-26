@@ -5351,6 +5351,7 @@
     nationalSettle(Q, t);
     moscowSettle(Q, t);
     revolutionSettle(Q, t);
+    lsiSettle(Q, t);
   }
   // Z — 2.03: the month in which the right takes power (the news of Dmowski, 1A) and the National Radical Camp after the young were cut off (2A).
   function rightSettle(Q, t) {
@@ -7098,10 +7099,19 @@
       ppsMode(S) !== 'member';
   }
   const brestTrialStatus = (Q, choice) => (brestTrialDue(Q) && BREST_TRIAL_EFFECTS[choice] ? OK : no(''));
+  function brestTrialView(Q) {
+    Q.pl_c3t_emigration_line = lsiHas(Q.S, 'czech') ?
+      L('Cost: 0 resources. The Czechoslovak socialists take our people in, and the Centre of PPS is pleased (−2), but the discontent of the Left of PPS rises (+2).',
+        'Koszt: 0 jednostek środków. Czechosłowaccy socjaliści przyjmują naszych ludzi, a Centrum PPS jest zadowolone (−2), ale niezadowolenie Lewicy PPS wzrasta (+2).') :
+      L('Cost: 0 resources. Our people are safe and the Centre of PPS is pleased (−2), but the camp speaks of flight: our credibility falls (−2) and the discontent of the Left of PPS rises (+2).',
+        'Koszt: 0 jednostek środków. Nasi ludzie są bezpieczni, a Centrum PPS jest zadowolone (−2), ale obóz mówi o ucieczce: nasza wiarygodność spada (−2), a niezadowolenie Lewicy PPS wzrasta (+2).');
+  }
   function brestTrialChoose(Q, choice) {
     if (!brestTrialStatus(Q, choice).available) throw new Error('brestTrialChoose: ' + choice);
     const S = Q.S, cause = 'chapter_three:brest_trial:' + choice;
-    react(Q, BREST_TRIAL_EFFECTS[choice], cause);
+    // Z — 2.07 (M3): with the shelter of the Czechoslovak socialists the emigration costs no credibility.
+    const shelter = choice === 'emigration' && lsiHas(S, 'czech');
+    react(Q, shelter ? Object.assign({}, BREST_TRIAL_EFFECTS.emigration, {credibility: 0}) : BREST_TRIAL_EFFECTS[choice], cause);
     if (choice === 'prison') {
       unionsTrust(S, BREST_PRISON_TRUST);
       party.addPressRestriction(Q, {id: 'brest_prison:t' + Q.time, event_id: cause, reach_penalty: BREST_PRISON_REACH, expires_at: Q.time + BREST_PRISON_MONTHS});
@@ -7112,8 +7122,11 @@
     Q.pl_c3t_result = ({
       prison: L('Our leaders report to prison. The workers respect them for it, but for a year the party works without them.',
         'Nasi przywódcy zgłaszają się do więzienia. Robotnicy ich za to szanują, ale przez rok partia działa bez nich.'),
-      emigration: L('Our leaders leave the country before the police come for them. They are safe and keep working from abroad, but the press of the camp writes of flight.',
-        'Nasi przywódcy wyjeżdżają z kraju, zanim przyjdzie po nich policja. Są bezpieczni i działają dalej z zagranicy, ale prasa obozu pisze o ucieczce.'),
+      emigration: shelter ?
+        L('Our leaders leave for Czechoslovakia before the police come for them, and the socialists there take them in. They are safe and keep working from abroad, and their departure does not harm our credibility.',
+          'Nasi przywódcy wyjeżdżają do Czechosłowacji, zanim przyjdzie po nich policja, a tamtejsi socjaliści ich przyjmują. Są bezpieczni i działają dalej z zagranicy, a ich wyjazd nie szkodzi naszej wiarygodności.') :
+        L('Our leaders leave the country before the police come for them. They are safe and keep working from abroad, but the press of the camp writes of flight.',
+          'Nasi przywódcy wyjeżdżają z kraju, zanim przyjdzie po nich policja. Są bezpieczni i działają dalej z zagranicy, ale prasa obozu pisze o ucieczce.'),
     })[choice];
     return c3Record(S).brest_trial;
   }
@@ -8943,7 +8956,7 @@
       out.push(L('democracy weakens (' + sign(E.democracy) + ')', 'demokracja słabnie (' + sign(E.democracy) + ')'));
       out.push(L('there is more violence in the country (+' + E.violence + ')', 'w kraju jest więcej przemocy (+' + E.violence + ')'));
       if (S.militia && (S.militia.strength > 0 || !S.militia.banned)) {
-        S.militia.strength = Math.round((S.militia.strength || 0) * E.militia);
+        S.militia.strength = Math.round((S.militia.strength || 0) * softerKeep(S, E.militia));
         S.militia.banned = true;
         out.push(L('the Milicja is broken and banned', 'Milicja zostaje rozbita i zdelegalizowana'));
       }
@@ -9196,6 +9209,8 @@
     p.answer = choice;
     p.answered_at = Q.time;
     if (choice === 'deny') government.changeCredibility(Q, cause, MOSCOW.press_credibility, 'moscow_press');
+    // Z — 2.07 (M4A): the socialists of Europe hear that the press found out about the money from Moscow.
+    lsiCommunist(Q, LSI.moscow_press, cause);
     Q.pl_mp_result = choice === 'police' ?
       L('The police quietly secure the documents, and without evidence the press drops the matter.', 'Policja po cichu zabezpiecza dokumenty, a bez dowodów prasa porzuca sprawę.') :
       L('PPS accuses the reactionary press of lies. The matter dies down, but not everyone believes us, and our credibility falls a little.',
@@ -9370,6 +9385,8 @@
     }
     // 5B: the Centre leaves the party at once (the split of 1.90).
     const split = party.factionSplit(Q, 'centrum', 'revolution', 'revolution:t' + t, {id: cause});
+    // Z — 2.07 (M4A): the International does not accept a common front with the communists.
+    lsiCommunist(Q, LSI.revolution, cause);
     const help = moscowPaid(S);
     const W = r.revolution = {status: 'war', t: t, started_at: t, strike_id: rec ? rec.id : null, help: help, kpp_path: true, month: 0, front: 'even',
       history: [], mods: 0, influence: help ? 2 : 0, cards: {}, sentences: null, talks: [], outcome: null, closed: false, end_text: null};
@@ -9404,7 +9421,7 @@
     const S = Q.S, W = revOf(S), D = REV.defeat;
     if (S.militia) { S.militia.strength = 0; S.militia.banned = true; S.militia.people_army = false; S.militia.trained = null; }
     const keep = W.sentences === 'harsh' ? D.members_harsh : W.sentences === 'mild' ? D.members_mild : D.members;
-    membersLeave(S, keep);
+    membersLeave(S, softerKeep(S, keep));
     for (const b of ['industry', 'rail', 'farm_labour']) {
       if (!S.unions[b]) continue;
       S.unions[b].reach = clip(S.unions[b].reach - D.unions, 0, 100);
@@ -9711,8 +9728,279 @@
   }
   const warMirrors = Q => { Q.pl_war_active = Q.S && warActive(Q.S) ? 1 : 0; return Q.pl_war_active; };
 
+  // ---- Z — 2.07 (the Socialist International in chapter III; the user's decisions of 21–26 XII 2026: M1B, M2 with the third option „Nie
+  // nazywamy ich wcale”, M3 with the user's notes on the contacts, M4A) ---------------------------------------------------------------------
+  // The relations of PPS with the Labour and Socialist International are a hidden value (M1B), 0–100: 50 at the start of chapter III, +5 after
+  // calling the rule of Piłsudski fascism at the congress of 1928 and −10 after defending his cabinet there. The congress of Vienna (25 VII –
+  // 1 VIII 1931) asks what the rule of the camp is; the yearly card „Międzynarodówka” of the Party deck pays the dues or builds a contact with
+  // the socialists of one country, each giving PPS something of its own. The money from Moscow found out by the press (−5), the condemnation of
+  // the Soviet model (+5, once), the revolution with the communists (−20) and, from 2.08, the squads of the KPP taken in during a war (−10)
+  // change it too (M4A). All values are game values (P; PL-CARDS-2.07).
+  const LSI = Object.freeze({start: 50, congress_1928: Object.freeze({fascism: 5, dictatorship: 0, defend: -10}), ussr: 5, moscow_press: -5,
+    revolution: -20, kpp_units: -10, dues: 8, contact: 3, cost: 1, rest: 12, from: C3_START + 1, none_centrum: -2, underground: 0.75, austrian: 1.1, refugees: 50,
+    refugees_right: 2, nordic: 5, belgium: {credibility: 3, centrum: -2}, britain: 3,
+    vienna: Object.freeze({from: rules.timeOf(1931, 7), to: rules.timeOf(1931, 9)}),
+    // The debate on the united front, XI 1934; from then on the dealings with the communists no longer change the relations.
+    front: Object.freeze({from: rules.timeOf(1934, 11), to: rules.timeOf(1935, 1)})});
+  function lsiState(S) {
+    if (!S || !S.actors) return null;
+    if (!S.actors.lsi) {
+      const c28 = S.chapter_two && S.chapter_two.events && S.chapter_two.events.lsi;
+      const start = LSI.start + (c28 && LSI.congress_1928[c28.choice] !== undefined ? LSI.congress_1928[c28.choice] : 0);
+      S.actors.lsi = {relation: start, start: start, log: [], ussr_bonus: false, vienna: null, contacts: [], card: {cycle: 0, rest_until: 0, offer: null}};
+    }
+    return S.actors.lsi;
+  }
+  const lsiRelation = S => { const X = S && S.actors && S.actors.lsi; return X ? X.relation : LSI.start; };
+  const lsiHas = (S, id) => { const X = S && S.actors && S.actors.lsi; return !!X && X.contacts.some(c => c.id === id); };
+  function lsiChange(Q, delta, cause) {
+    const X = lsiState(Q.S);
+    if (!X || !delta) return X ? X.relation : null;
+    const before = X.relation;
+    X.relation = clip(X.relation + delta, 0, 100);
+    X.log.push({t: Q.time, delta: round(X.relation - before, 2), cause: cause});
+    return X.relation;
+  }
+  // Z — 2.07 (the user's note of 26 XII 2026): from the debate of XI 1934 the International lets each party decide on a united front with the
+  // communists, so the dealings with them (the money from Moscow, the revolution, the squads of the KPP) no longer change the relations.
+  const frontOpen = (S, t) => t >= LSI.front.from;
+  const lsiCommunist = (Q, delta, cause) => (frontOpen(Q.S, Q.time) ? lsiRelation(Q.S) : lsiChange(Q, delta, cause));
+  // Fewer people leave a broken Milicja or a party after a lost revolution when the German socialists in exile taught us to work underground.
+  const softerKeep = (S, keep) => (lsiHas(S, 'germany') ? 1 - (1 - keep) * LSI.underground : keep);
+  // The month: the condemnation of the Soviet model counts once, also when it came before chapter III.
+  function lsiSettle(Q, t) {
+    const S = Q.S;
+    if (!S.chapter || rules.chapterNumber(S) < 3 || !c3Record(S)) return null;
+    const X = lsiState(S);
+    if (!X.ussr_bonus && ussrCondemned(S)) { X.ussr_bonus = true; lsiChange(Q, LSI.ussr, 'ussr_condemned:t' + t); }
+    return X;
+  }
+
+  // M2: the congress of Vienna, VII 1931 (the first month from VII to IX 1931 while the camp governs).
+  const VIENNA = Object.freeze({
+    dictatorship: {lsi: 5, factions: {centrum: -1}},
+    fascism: {lsi: 10, relation: -5, factions: {lewica: -3}},
+    silent: {lsi: -3},
+  });
+  function viennaDue(Q) {
+    const S = Q && Q.S;
+    if (!S || !campRuleThree(Q) || Q.time < LSI.vienna.from || Q.time > LSI.vienna.to) return false;
+    const X = S.actors && S.actors.lsi;
+    return !(X && X.vienna);
+  }
+  const viennaStatus = (Q, choice) => (viennaDue(Q) && VIENNA[choice] ? OK : no(''));
+  const brestHappened = S => { const a = S.chapter_two && S.chapter_two.events && S.chapter_two.events.arrests; return !!a && !!a.happened; };
+  function viennaView(Q) {
+    Q.pl_lv_intro = brestHappened(Q.S) ?
+      L('In July 1931 the Labour and Socialist International meets at its congress in Vienna. The socialists of other countries ask whether the rule of the camp of Piłsudski, which locked up the deputies of the opposition in Brest, is already fascism. The delegates of PPS must answer.',
+        'W lipcu 1931 roku Socjalistyczna Międzynarodówka Robotnicza obraduje na kongresie w Wiedniu. Socjaliści z innych krajów pytają, czy rządy obozu Piłsudskiego, który uwięził posłów opozycji w Brześciu, to już faszyzm. Delegaci PPS muszą odpowiedzieć.') :
+      L('In July 1931 the Labour and Socialist International meets at its congress in Vienna. The socialists of other countries ask whether the rule of the camp of Piłsudski is already fascism. The delegates of PPS must answer.',
+        'W lipcu 1931 roku Socjalistyczna Międzynarodówka Robotnicza obraduje na kongresie w Wiedniu. Socjaliści z innych krajów pytają, czy rządy obozu Piłsudskiego to już faszyzm. Delegaci PPS muszą odpowiedzieć.');
+  }
+  function viennaChoose(Q, choice) {
+    if (!viennaStatus(Q, choice).available) throw new Error('viennaChoose: ' + choice);
+    const S = Q.S, e = VIENNA[choice], cause = 'chapter_three:lsi_vienna:' + choice;
+    const X = lsiState(S);
+    react(Q, {relation: e.relation, factions: e.factions}, cause);
+    lsiChange(Q, e.lsi, cause);
+    X.vienna = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'lsi_vienna', choice: choice});
+    Q.pl_lv_result = ({
+      dictatorship: L('The delegates of PPS say that Poland is ruled by a dictatorship. The socialists of Europe hear a clear answer.',
+        'Delegaci PPS mówią, że w Polsce rządzi dyktatura. Socjaliści Europy słyszą jasną odpowiedź.'),
+      fascism: L('The delegates of PPS call the rule of the camp fascism. The socialists of Europe stand by us, and the camp will not forget it.',
+        'Delegaci PPS nazywają rządy obozu faszyzmem. Socjaliści Europy stają po naszej stronie, a obóz tego nie zapomni.'),
+      silent: L('The delegates of PPS give no name to the rule of the camp. The camp has no reason to attack us, but the socialists of Europe are disappointed.',
+        'Delegaci PPS nie nazywają rządów obozu wcale. Obóz nie ma powodu, żeby nas atakować, ale socjaliści Europy są rozczarowani.'),
+    })[choice];
+    party.writeMirrors(Q);
+    return X.vienna;
+  }
+
+  // The debate on the united front (the user's note of 26 XII 2026): in XI 1934 the bodies of the International debate whether its parties may
+  // make united fronts with the communists; PPS votes for, against or abstains. The majority lets each party decide (as in November 1934), so
+  // the vote of PPS changes only its own relations, and from then on the dealings with the communists no longer count.
+  const FRONT_VOTE = Object.freeze({
+    for: {relations: {kpp: 5}, factions: {lewica: -3, centrum: 3}},
+    against: {relations: {kpp: -5}, factions: {centrum: -3, lewica: 3}},
+    abstain: {},
+  });
+  function frontDue(Q) {
+    const S = Q && Q.S, r = c3Record(S);
+    if (!S || !thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || government.formationPending(Q)) return false;
+    if (Q.time < LSI.front.from || Q.time > LSI.front.to) return false;
+    const X = S.actors && S.actors.lsi;
+    return !(X && X.front);
+  }
+  const frontStatus = (Q, choice) => (frontDue(Q) && FRONT_VOTE[choice] ? OK : no(''));
+  function frontView(Q) {
+    Q.pl_lf_intro = L('In November 1934 the bodies of the Labour and Socialist International debate the united front with the communists. Until now the International advised its parties against such agreements, but in July the French socialists signed a pact of unity of action with the communists. The delegates of PPS must vote.',
+      'W listopadzie 1934 roku władze Socjalistycznej Międzynarodówki Robotniczej debatują o jednolitym froncie z komunistami. Dotąd Międzynarodówka odradzała swoim partiom takie porozumienia, ale w lipcu francuscy socjaliści podpisali z komunistami pakt o jedności działania. Delegaci PPS muszą zagłosować.');
+  }
+  function frontChoose(Q, choice) {
+    if (!frontStatus(Q, choice).available) throw new Error('frontChoose: ' + choice);
+    const S = Q.S, X = lsiState(S), cause = 'chapter_three:lsi_front:' + choice;
+    react(Q, FRONT_VOTE[choice], cause);
+    X.front = {choice: choice, t: Q.time};
+    S.history.reasons.push({t: Q.time, kind: 'lsi_front', choice: choice});
+    Q.pl_lf_result = ({
+      for: L('The delegates of PPS vote for the united front. The Left is pleased, the Centre protests, and the KPP takes it kindly.',
+        'Delegaci PPS głosują za jednolitym frontem. Lewica jest zadowolona, Centrum protestuje, a KPP przyjmuje to życzliwie.'),
+      against: L('The delegates of PPS vote against the united front. The Centre is pleased, the Left protests, and the KPP accuses us of splitting the working class.',
+        'Delegaci PPS głosują przeciw jednolitemu frontowi. Centrum jest zadowolone, Lewica protestuje, a KPP oskarża nas o rozbijanie klasy robotniczej.'),
+      abstain: L('The delegates of PPS abstain. The party does not have to quarrel over it.', 'Delegaci PPS wstrzymują się od głosu. Partia nie musi się o to spierać.'),
+    })[choice] + ' ' + L('The majority of the International decides that each party will decide for itself on a common front with the communists. From now on our cooperation with the communists does not harm our standing among the socialists of Europe.',
+      'Większość Międzynarodówki postanawia, że każda partia sama zdecyduje o wspólnym froncie z komunistami. Od teraz nasza współpraca z komunistami nie psuje stosunków z socjalistami Europy.');
+    party.writeMirrors(Q);
+    return X.front;
+  }
+
+  // M3: the yearly card „Międzynarodówka” of the Party deck: the dues, one contact with the socialists of another country (different each year,
+  // never repeated, some only from or until a date; the user's note of 26 XII 2026: one contact a card) or nothing. Each paid option costs a
+  // resource and the decision of the month.
+  const brestAhead = S => {
+    const r = c3Record(S), a = S.chapter_two && S.chapter_two.events && S.chapter_two.events.arrests;
+    return !!r && !r.brest_trial && !r.amnesty && !!a && !!a.happened && a.pps_mode === 'opposition' && !a.freed;
+  };
+  const LSI_CONTACTS = Object.freeze([
+    {id: 'austria_learn', ok: (S, t) => t < rules.timeOf(1934, 2) && militiaAlive(S)},
+    {id: 'austria_refugees', ok: (S, t) => t >= rules.timeOf(1934, 2) && militiaAlive(S) && ppsMember(S),
+      why: L('Only while PPS sits in the cabinet.', 'Tylko gdy PPS jest w rządzie.')},
+    {id: 'nordic', ok: (S, t) => t >= rules.timeOf(1933, 1)},
+    {id: 'belgium', ok: (S, t) => t >= rules.timeOf(1934, 1)},
+    {id: 'britain', ok: S => !!S.unions && !!S.unions.industry},
+    {id: 'czech', ok: (S, t) => t < rules.timeOf(1933, 10) && brestAhead(S)},
+    {id: 'germany', ok: (S, t) => t >= rules.timeOf(1933, 3)},
+  ]);
+  const LSI_CONTACT_TEXT = Object.freeze({
+    austria_learn: [['We learn from the Austrian socialists how to organise workers’ squads', 'Uczymy się od socjalistów austriackich organizowania oddziałów robotniczych'],
+      ['The Austrian socialists have workers’ squads of their own, the Republican Defence League. After this lesson the Milicja fights a little more effectively in every clash.',
+        'Socjaliści austriaccy mają własne oddziały robotnicze, Republikański Związek Obrony. Po tej nauce Milicja walczy trochę skuteczniej w każdym starciu.'],
+      ['Our instructors come back from Vienna, and the Milicja fights a little more effectively.', 'Nasi instruktorzy wracają z Wiednia, a Milicja walczy trochę skuteczniej.']],
+    austria_refugees: [['We take in the socialists fleeing Austria', 'Przyjmujemy socjalistów uciekających z Austrii'],
+      ['About 50 people who fought in Austria in February 1934 join the Milicja; the agitation of the right grows (+2).',
+        'Do Milicji dołącza około 50 ludzi, którzy walczyli w Austrii w lutym 1934 roku; wzburzenie prawicy rośnie (+2).'],
+      ['Austrian socialists who fought in February 1934 find shelter with us and join the Milicja. The right protests against the foreigners.',
+        'Austriaccy socjaliści, którzy walczyli w lutym 1934 roku, znajdują u nas schronienie i wstępują do Milicji. Prawica protestuje przeciw obcym.']],
+    nordic: [['We learn from the Scandinavian social democrats how to reach agreement with the peasant parties', 'Uczymy się od skandynawskich socjaldemokratów porozumienia z partiami chłopskimi'],
+      ['In 1933 the social democrats of Denmark and Sweden made agreements with the peasant parties against the crisis. Our relations with PSL „Wyzwolenie” improve (+5).',
+        'W 1933 roku socjaldemokraci w Danii i Szwecji zawarli umowy z partiami chłopskimi przeciw kryzysowi. Nasze stosunki z PSL „Wyzwolenie” się poprawiają (+5).'],
+      ['We propose to the peasant parties a common programme against the crisis on the Scandinavian model, and PSL „Wyzwolenie” listens to us more willingly.',
+        'Proponujemy ludowcom wspólny program przeciw kryzysowi na wzór skandynawski, a PSL „Wyzwolenie” chętniej nas słucha.']],
+    belgium: [['The Belgian socialists advise us on drawing up a plan against the crisis', 'Belgijscy socjaliści doradzają w formułowaniu planu przeciw kryzysowi'],
+      ['In December 1933 the Belgian socialists adopted their Labour Plan. Our plan sounds more serious, so our credibility grows (+3) and the discontent of the Centre falls (−2).',
+        'W grudniu 1933 roku socjaliści belgijscy przyjęli swój Plan Pracy. Nasz plan brzmi poważniej, więc wiarygodność rośnie (+3), a niezadowolenie Centrum spada (−2).'],
+      ['With the advice of the Belgian socialists PPS draws up its own plan against the crisis. More people take our programme seriously.',
+        'Z pomocą belgijskich socjalistów PPS przygotowuje własny plan walki z kryzysem. Więcej ludzi traktuje nasz program poważnie.']],
+    britain: [['The British trade unionists share their experience', 'Brytyjscy związkowcy dzielą się doświadczeniem'],
+      ['Our union in industry reaches more workers (reach +3).', 'Nasz związek w przemyśle dociera do większej liczby robotników (zasięg +3).'],
+      ['Our organisers learn from the British trade unionists, and our union in industry reaches more workers.',
+        'Nasi organizatorzy uczą się od brytyjskich związkowców, a nasz związek w przemyśle dociera do większej liczby robotników.']],
+    czech: [['We agree with the Czechoslovak socialists on mutual help in case of political persecution', 'Uzgadniamy z socjalistami czechosłowackimi wzajemną pomoc w wypadku prześladowań politycznych'],
+      ['If our leaders leave the country after the verdict of the Brest trial, the Czechoslovak socialists will take them in, and we will lose no credibility for it.',
+        'Jeśli po wyroku w procesie brzeskim nasi przywódcy wyjadą z kraju, przyjmą ich czechosłowaccy socjaliści, a my nie stracimy za to wiarygodności.'],
+      ['We agree with the Czechoslovak socialists to help each other in case of persecution. If our leaders have to leave the country, they will find shelter in Czechoslovakia.',
+        'Uzgadniamy z czechosłowackimi socjalistami, że w razie prześladowań pomożemy sobie nawzajem. Gdyby nasi przywódcy musieli wyjechać z kraju, znajdą schronienie w Czechosłowacji.']],
+    germany: [['We help the German socialists in exile', 'Pomagamy niemieckim socjalistom na wygnaniu'],
+      ['They teach us to work underground: when the Milicja is broken or we lose a revolution, fewer people leave us.',
+        'Uczą nas pracy w podziemiu: gdy Milicja zostanie rozbita albo przegramy rewolucję, mniej ludzi od nas odejdzie.'],
+      ['We help the German socialists who fled Hitler, and they teach our people how to work underground.',
+        'Pomagamy niemieckim socjalistom, którzy uciekli przed Hitlerem, a oni uczą naszych ludzi pracy w podziemiu.']],
+  });
+  const contactSpec = id => LSI_CONTACTS.find(c => c.id === id) || null;
+  function lsiCardAvailable(Q) {
+    const S = Q && Q.S;
+    if (!S || !S.chapter || S.chapter.status !== 'active' || rules.chapterNumber(S) < 3 || government.formationPending(Q)) return false;
+    const r = c3Record(S);
+    if (rules.chapterNumber(S) === 3 && (!r || !r.opening_seen)) return false;
+    const X = S.actors && S.actors.lsi;
+    return Q.time >= Math.max(LSI.from, X ? X.card.rest_until || 0 : 0);
+  }
+  // The contact of this year: drawn once per cycle from those not yet made and possible now.
+  function lsiOffer(Q) {
+    const S = Q.S, X = lsiState(S), C = X.card, t = Q.time;
+    if (C.offer && C.offer.cycle === C.cycle) return C.offer.ids;
+    const pool = LSI_CONTACTS.filter(c => !lsiHas(S, c.id) && c.ok(S, t)).map(c => c.id);
+    const ids = [];
+    while (pool.length && ids.length < 1) ids.push(pool.splice(Math.floor(rules.roll(S, 'lsi_contact:' + C.cycle + ':' + ids.length) * pool.length), 1)[0]);
+    C.offer = {cycle: C.cycle, ids: ids, t: t};
+    return ids;
+  }
+  function lsiCardStatus(Q, option) {
+    if (!lsiCardAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    if (option === 'none') return OK;
+    if (option !== 'dues' && option !== 'c1') return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (option !== 'dues') {
+      const id = lsiOffer(Q)[0], spec = id ? contactSpec(id) : null;
+      if (!spec) return no('');
+      if (!spec.ok(Q.S, Q.time)) return no(spec.why || L('Not possible now.', 'Teraz to niemożliwe.'));
+    }
+    if (Q.S.party_orgs.cash + 1e-9 < LSI.cost) return no(needsCash(LSI.cost));
+    return rules.mainActionAvailable(Q) ? OK : no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+  }
+  function lsiCardView(Q) {
+    const ids = lsiOffer(Q);
+    Q.pl_lsi_dues_line = costLine(LSI.cost) + L('The socialists of Europe are clearly more friendly to us.', 'Socjaliści Europy są nam wyraźnie przychylniejsi.');
+    Q.pl_lsi_dues_why = lsiCardStatus(Q, 'dues').reason;
+    ['c1'].forEach((slot, i) => {
+      const id = ids[i], T = id ? LSI_CONTACT_TEXT[id] : null;
+      Q['pl_lsi_' + slot + '_show'] = T ? 1 : 0;
+      Q['pl_lsi_' + slot + '_title'] = T ? L(T[0][0], T[0][1]) : '';
+      Q['pl_lsi_' + slot + '_line'] = T ? costLine(LSI.cost) + L(T[1][0], T[1][1]) : '';
+      Q['pl_lsi_' + slot + '_why'] = T ? lsiCardStatus(Q, slot).reason : '';
+    });
+    Q.pl_lsi_none_line = costLine(0) + L('We spend no money abroad, so the discontent of the Centre falls (−2). The card comes back in a year.',
+      'Nie wydajemy pieniędzy za granicą, więc niezadowolenie Centrum spada (−2). Karta wraca za rok.');
+  }
+  function lsiContactApply(Q, id, cause) {
+    const S = Q.S;
+    if (id === 'austria_learn') S.militia.austrian = {t: Q.time};
+    else if (id === 'austria_refugees') { S.militia.strength += LSI.refugees; rightMove(Q, LSI.refugees_right, cause); }
+    else if (id === 'nordic') government.changeRelation(Q, 'psl_wyzwolenie', LSI.nordic, cause);
+    else if (id === 'belgium') {
+      government.changeCredibility(Q, cause, LSI.belgium.credibility, 'lsi');
+      party.factionReaction(Q, 'centrum', {dissent: LSI.belgium.centrum}, {id: cause + ':centrum', kind: 'lsi', reverse: null});
+    } else if (id === 'britain') S.unions.industry.reach = clip((S.unions.industry.reach || 0) + LSI.britain, 0, 100);
+  }
+  function lsiCardChoose(Q, option) {
+    const status = lsiCardStatus(Q, option);
+    if (!status.available) throw new Error('lsiCardChoose: ' + option + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, X = lsiState(S), t = Q.time, cause = 'chapter_three:lsi_card:' + option + ':t' + t;
+    let text;
+    if (option === 'none') {
+      party.factionReaction(Q, 'centrum', {dissent: LSI.none_centrum}, {id: cause + ':centrum', kind: 'lsi', reverse: null});
+      text = L('This year we do not deal with the International. The Centre is glad that the money stays at home.',
+        'W tym roku nie zajmujemy się Międzynarodówką. Centrum cieszy się, że pieniądze zostają w kraju.');
+    } else {
+      rules.commitMainAction(Q, 'party.international', {option: option});
+      payCash(S, LSI.cost);
+      if (option === 'dues') {
+        lsiChange(Q, LSI.dues, cause);
+        text = L('We pay our dues to the International and send our delegates to its meetings. The socialists of Europe count on us more.',
+          'Płacimy składki Międzynarodówce i wysyłamy delegatów na jej posiedzenia. Socjaliści Europy bardziej na nas liczą.');
+      } else {
+        const id = lsiOffer(Q)[0];
+        lsiContactApply(Q, id, cause);
+        lsiChange(Q, LSI.contact, cause);
+        X.contacts.push({id: id, t: t});
+        text = L(LSI_CONTACT_TEXT[id][2][0], LSI_CONTACT_TEXT[id][2][1]);
+      }
+    }
+    X.card = {cycle: X.card.cycle + 1, rest_until: t + LSI.rest, offer: null, last: {option: option, t: t}};
+    S.history.reasons.push({t: t, kind: 'lsi_card', option: option});
+    party.writeMirrors(Q);
+    Q.pl_lsi_result = text;
+    return text;
+  }
+
   return Object.freeze({
     ARMY: ARMY,
+    // Z — 2.07: the Socialist International.
+    LSI: LSI, lsiState: lsiState, lsiRelation: lsiRelation, lsiHas: lsiHas, lsiChange: lsiChange, lsiSettle: lsiSettle, softerKeep: softerKeep,
+    viennaDue: viennaDue, viennaStatus: viennaStatus, viennaView: viennaView, viennaChoose: viennaChoose,
+    frontDue: frontDue, frontStatus: frontStatus, frontView: frontView, frontChoose: frontChoose, frontOpen: frontOpen, lsiCommunist: lsiCommunist,
+    lsiCardAvailable: lsiCardAvailable, lsiOffer: lsiOffer, lsiCardStatus: lsiCardStatus, lsiCardView: lsiCardView, lsiCardChoose: lsiCardChoose,
+    brestTrialView: brestTrialView,
     // Z — 2.05: the money from Moscow, the press and the training in the USSR.
     REV: REV, WAR_PARTY_CARDS: WAR_PARTY_CARDS, revolutionReady: revolutionReady, revolutionSettle: revolutionSettle, revolutionOfferDue: revolutionOfferDue,
     revolutionOfferStatus: revolutionOfferStatus, revolutionOfferView: revolutionOfferView, revolutionChoose: revolutionChoose, warChance: warChance,

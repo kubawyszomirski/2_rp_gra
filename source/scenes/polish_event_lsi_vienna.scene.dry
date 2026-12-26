@@ -1,0 +1,51 @@
+title: The Congress of the International in Vienna
+subtitle: The socialists of Europe ask what the rule of the camp is.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.viennaDue(Q) !}
+on-arrival: {!
+// Z — 2.07 (decision M2 of 26 XII 2026): the IV congress of the Labour and Socialist International, Vienna, 25 VII – 1 VIII 1931, while the
+// camp governs; the answer changes the hidden relations of PPS with the International (PolishSecurity.viennaChoose; PL-CARDS-2.07).
+PolishSecurity.viennaView(Q);
+!}
+
+= The Congress of the International in Vienna
+
+[+ pl_lv_intro +]
+
+- @dictatorship
+- @fascism
+- @silent
+
+@dictatorship
+title: We call the rule of the camp a dictatorship
+subtitle: Cost: 0 resources. The socialists of Europe are more friendly to us, and the discontent of the Centre falls (−1).
+on-arrival: {!
+PolishSecurity.viennaChoose(Q, 'dictatorship');
+!}
+go-to: result
+
+@fascism
+title: We call it fascism
+subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left falls (−3), but the relation with Piłsudski worsens (−5).
+on-arrival: {!
+PolishSecurity.viennaChoose(Q, 'fascism');
+!}
+go-to: result
+
+@silent
+title: We give it no name
+subtitle: Cost: 0 resources. We do not provoke the camp, but the socialists of Europe are a little less friendly to us.
+on-arrival: {!
+PolishSecurity.viennaChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Congress of the International in Vienna
+
+[+ pl_lv_result +]
+
+- @root: Continue.
