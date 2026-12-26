@@ -307,8 +307,8 @@
     Q.pps_militia_strength = militia.strength;
     Q.pps_militia_militancy = round(militia.militancy, 4);
     Q.pps_militia_stage = militia.stage;
-    // Z — 2.06: during the civil war the Milicja is the Armia Ludowa.
-    Q.pps_militia_name = militia.people_army ? 'Armia Ludowa' : militia.stage === 2 ? 'Akcja Socjalistyczna' : 'Milicja PPS';
+    // Z — 2.06: during the civil war the Milicja is the Gwardia Ludowa.
+    Q.pps_militia_name = militia.people_army ? 'Gwardia Ludowa' : militia.stage === 2 ? 'Akcja Socjalistyczna' : 'Milicja PPS';
     Q.akcja_socjalistyczna_formed = militia.stage === 2 ? 1 : 0;
     Q.pps_militia_banned = militia.banned ? 1 : 0;
     Q.rb_strength = militia.strength;
@@ -884,7 +884,7 @@
       const politics = globalThis.PolishPolitics;
       if (politics && politics.rightMobilise) politics.rightMobilise(Q, RED_GUARD.right, 'militia_communists');
       text = L('Communist fighters join the Milicja: ' + gain + ' members more. Our relations with the KPP improve, but the Centre of PPS is outraged and the right is restless.',
-        'Komunistyczni bojowcy wstępują do Milicji: ' + gain + ' ' + rules.plural(gain, 'członek', 'członków', 'członków') +
+        'Członkowie oddziałów KPP wstępują do Milicji: ' + gain + ' ' + rules.plural(gain, 'członek', 'członków', 'członków') +
         ' więcej. Stosunki z KPP się poprawiają, ale Centrum PPS jest oburzone, a prawica się niepokoi.');
     } else if (option === 'strzelec') {
       rules.commitMainAction(Q, 'militia.strzelec', {resource_cost: {R: STRZELEC.cost}});
@@ -4067,7 +4067,7 @@
     if (r.kind === 'leave_cabinet') return L('end PPS’s participation in, or support for, the present cabinet',
       'zakończenie udziału PPS w obecnym gabinecie albo poparcia dla niego');
     if (r.kind === 'kpp_agreement') return L('end the agreement with the KPP', 'zerwanie porozumienia z KPP');
-    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparcie rządu obozu Piłsudskiego');
+    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparcie rządu sanacji');
     if (r.kind === 'pils_amnesty') return L('a call of PPS for an amnesty for Piłsudski', 'wezwanie PPS do amnestii dla Piłsudskiego');
     if (r.kind === 'znr_list') return L('a joint list with the Union for the Repair of the Republic', 'wspólna lista ze Związkiem Naprawy Rzeczypospolitej');
     return L('change the line', 'zmiana linii');
@@ -4124,7 +4124,7 @@
     if (r.kind === 'press_format') return L('publish its press as a party journal again', 'znów wydawała swoją prasę jako pismo partyjne');
     if (r.kind === 'leave_cabinet') return L('leave the present cabinet or stop supporting it', 'wyszła z obecnego rządu albo przestała go popierać');
     if (r.kind === 'kpp_agreement') return L('break its agreement with the KPP', 'zerwała porozumienie z KPP');
-    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparła rząd obozu Piłsudskiego');
+    if (r.kind === 'sanacja_support') return L('back the cabinet of the camp of Piłsudski', 'poparła rząd sanacji');
     if (r.kind === 'pils_amnesty') return L('call for an amnesty for Piłsudski', 'wezwała do amnestii dla Piłsudskiego');
     if (r.kind === 'znr_list') return L('go to the elections on a joint list with the Union for the Repair of the Republic', 'poszła do wyborów na wspólnej liście ze Związkiem Naprawy Rzeczypospolitej');
     return L('change its line', 'zmieniła linię');
@@ -4261,7 +4261,7 @@
     // Z — 1.90 (the user's note of 13 XII 2026): the first split founds the party of the faction, the second joins it.
     const second = splitCount(S, c.faction) >= 1, party = splinterPartyName(c.faction), partyGen = splinterPartyName(c.faction, 'gen');
     const voters = L(preview.recipient === 'kpp' ? 'the KPP' : preview.recipient === 'bbwr' ? 'the camp of Piłsudski' : 'other lists',
-      preview.recipient === 'kpp' ? 'KPP' : preview.recipient === 'bbwr' ? 'obozu Piłsudskiego' : 'innych list');
+      preview.recipient === 'kpp' ? 'KPP' : preview.recipient === 'bbwr' ? 'sanacji' : 'innych list');
     const where = second ? L('more of the faction leave for ' + party, 'kolejni ' + FACTION_PEOPLE_PL[c.faction] + ' odejdą do ' + partyGen) :
       L('part of the faction leaves and founds a new party, ' + party, 'część frakcji odejdzie i założy nową partię: ' + party);
     Q.pl_e3_preview = (sejmDissolved(S) ?

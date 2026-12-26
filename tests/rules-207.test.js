@@ -132,10 +132,10 @@ test('2.07 (M2) the congress of Vienna in Polish', () => {
   c.engine.goToScene('polish_event_lsi_vienna');
   assert.match(page(c.engine), /W lipcu 1931 roku Socjalistyczna Międzynarodówka Robotnicza obraduje na kongresie w Wiedniu\./);
   assert.deepEqual(['@dictatorship', '@fascism', '@silent'].map(id => flat(choice(c.engine, id).title)),
-    ['Nazywamy rządy obozu dyktaturą', 'Nazywamy je faszyzmem', 'Nie nazywamy ich wcale']);
+    ['Nazywamy rządy sanacji dyktaturą', 'Nazywamy je faszyzmem', 'Nie nazywamy ich wcale']);
   for (const id of ['@dictatorship', '@fascism', '@silent']) assert.match(flat(choice(c.engine, id).subtitle), /^Koszt: 0 jednostek środków\. /);
   choose(c.engine, '@silent');
-  assert.match(page(c.engine), /Delegaci PPS nie nazywają rządów obozu wcale\./);
+  assert.match(page(c.engine), /Delegaci PPS nie nazywają rządów sanacji wcale\./);
 });
 
 test('2.07 (M3) the card „Międzynarodówka”: the dues cost a resource and the month, +8, and the card comes back a year later with one other contact', () => {

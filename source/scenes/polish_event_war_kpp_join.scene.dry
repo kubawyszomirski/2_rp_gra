@@ -1,0 +1,45 @@
+title: The Communists Want to Join the Fight
+subtitle: The squads of the KPP offer to fight beside us.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'kpp_join') !}
+on-arrival: {!
+// Z — 2.08 (decision W2A of 21 XII 2026): on the path without the communists, in the second month of the war (PolishSecurity.warCardChoose; PL-CARDS-2.08).
+PolishSecurity.warCardView(Q, 'kpp_join');
+!}
+
+= The Communists Want to Join the Fight
+
+[+ pl_wc_intro +]
+
+- @accept
+- @refuse
+
+@accept
+title: We take in the squads of the KPP
+subtitle: [+ pl_wc_accept_line +]
+unavailable-subtitle: [+ pl_wc_accept_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'kpp_join', 'accept').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'kpp_join', 'accept');
+!}
+go-to: result
+
+@refuse
+title: We fight without the communists
+subtitle: [+ pl_wc_refuse_line +]
+unavailable-subtitle: [+ pl_wc_refuse_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'kpp_join', 'refuse').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'kpp_join', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Communists Want to Join the Fight
+
+[+ pl_wc_result +]
+
+- @root: Continue.

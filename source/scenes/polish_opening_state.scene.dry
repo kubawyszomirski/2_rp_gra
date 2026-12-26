@@ -103,6 +103,15 @@ try {
         if (currentHead.status === 'acting') {
             // C9: the Marshal of the Sejm acts for a vacant presidency.
             Q.head_of_state_display = currentHead.holder_name + ' — acting President (Marshal of the Sejm)';
+        } else if (currentHead.status === 'premier_acting') {
+            // Z — 2.08 (P5A): after a win of the czyn rewolucyjny the premier acts as President until the end of the chapter, also the premier
+            // of a cabinet formed after the election.
+            Q.head_of_state_display = (Q.S && Q.S.cabinet ? PolishGovernment.pmName(Q.S.cabinet) : currentHead.holder_name) + ' — acting President (Prime Minister)';
+        } else if (currentHead.status === 'trl' && Q.S && Q.S.cabinet && Q.S.cabinet.trl && Q.S.cabinet.status === 'active') {
+            // Z — 2.08 (U4A): a people's republic has no President until the constituent assembly.
+            Q.head_of_state_display = 'No President — power is held by the Tymczasowy Rząd Ludowy';
+        } else if (currentHead.status === 'trl') {
+            Q.head_of_state_display = 'No President — the constituent assembly will decide the system of Poland';
         } else {
             Q.head_of_state_display = currentHead.holder_name +
                 (currentHead.office_id === 'prezydent_rp' ? ' — Prezydent Rzeczypospolitej' : ' — Naczelnik Państwa');

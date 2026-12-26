@@ -264,7 +264,7 @@ test('2.01 (3A): ścieżka S — wotum nieufności przy silnym obozie oddaje rz�
   PolishSecurity.dissolveSejm(Q, T(1930, 8));
   const d = Q.S.chapter_two.dissolution;
   assert.deepEqual([d.pils_premier, d.premier_before, Q.S.cabinet.pm, Q.S.cabinet.pm_name], [true, 'Walery Sławek', 'pilsudski', 'Józef Piłsudski']);
-  assert.ok(Q.S.chapter_two.notices.some(n => n.t === T(1930, 8) && n.text[1] === 'Przed rozwiązaniem Sejmu rząd obejmuje sam Piłsudski, żeby poprowadzić swój obóz do wyborów.'));
+  assert.ok(Q.S.chapter_two.notices.some(n => n.t === T(1930, 8) && n.text[1] === 'Przed rozwiązaniem Sejmu rząd obejmuje sam Piłsudski, żeby poprowadzić sanację do wyborów.'));
   // Under him the arrests of a weak camp cost three quarters of the full losses (rules-187).
   army(Q.S).loyalty_pils = 0;
   delete Q.S.chapter_two.centrolew;

@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_volunteers.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Socialists from Europe Want to Fight beside Us": "title: Socjaliści z Europy chcą walczyć z nami",
+  "subtitle: Volunteers from other countries come to the Gwardia Ludowa.": "subtitle: Do Gwardii Ludowej zgłaszają się ochotnicy z innych krajów.",
+  "= Socialists from Europe Want to Fight beside Us": "= Socjaliści z Europy chcą walczyć z nami",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: We take in the volunteers": "title: Przyjmujemy ochotników",
+  "title: We thank them and fight alone": "title: Dziękujemy, walczymy sami"
+ }
+}

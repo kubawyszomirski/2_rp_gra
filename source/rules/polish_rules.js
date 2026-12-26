@@ -192,6 +192,11 @@
     polish_event_war_moscow: Object.freeze({definition_id: 'chapter_three.war_moscow', category: 4, keyed_by: 'politics'}),
     polish_event_war_amnesty: Object.freeze({definition_id: 'chapter_three.war_amnesty', category: 4, keyed_by: 'politics'}),
     polish_event_war_hunger: Object.freeze({definition_id: 'chapter_three.war_hunger', category: 4, keyed_by: 'politics'}),
+    // Z — 2.08: the czyn rewolucyjny without the communists (W2A, W3A), the volunteers from Europe (M5) and the people of the sanacja (P6A).
+    polish_event_war_kpp_join: Object.freeze({definition_id: 'chapter_three.war_kpp_join', category: 4, keyed_by: 'politics'}),
+    polish_event_war_ask_moscow: Object.freeze({definition_id: 'chapter_three.war_ask_moscow', category: 4, keyed_by: 'politics'}),
+    polish_event_war_volunteers: Object.freeze({definition_id: 'chapter_three.war_volunteers', category: 4, keyed_by: 'politics'}),
+    polish_event_sanacja_people: Object.freeze({definition_id: 'chapter_three.sanacja_people', category: 2, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),
@@ -1372,14 +1377,14 @@
   const MILITIA_NAME_PL = Object.freeze({'Milicja': 'Akcja Socjalistyczna', 'Milicji': 'Akcji Socjalistycznej', 'Milicję': 'Akcję Socjalistyczną',
     'Milicją': 'Akcją Socjalistyczną'});
   const MILITIA_WORD = /(the |The |our |Our )?(Milicj[aiąę])( PPS)?(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g;
-  // Z — 2.06 (the user's note „to już nie powinna być milicja, tylko Armia Ludowa, podczas rewolucji”): during the civil war the Milicja and
-  // Akcja Socjalistyczna are called Armia Ludowa.
-  const PEOPLE_ARMY_PL = Object.freeze({'Milicja': 'Armia Ludowa', 'Milicji': 'Armii Ludowej', 'Milicję': 'Armię Ludową', 'Milicją': 'Armią Ludową',
-    'Akcja Socjalistyczna': 'Armia Ludowa', 'Akcji Socjalistycznej': 'Armii Ludowej', 'Akcję Socjalistyczną': 'Armię Ludową', 'Akcją Socjalistyczną': 'Armią Ludową'});
+  // Z — 2.06 (the user's note „to już nie powinna być milicja, tylko Gwardia Ludowa, podczas rewolucji”): during the civil war the Milicja and
+  // Akcja Socjalistyczna are called Gwardia Ludowa.
+  const PEOPLE_ARMY_PL = Object.freeze({'Milicja': 'Gwardia Ludowa', 'Milicji': 'Gwardii Ludowej', 'Milicję': 'Gwardię Ludową', 'Milicją': 'Gwardią Ludową',
+    'Akcja Socjalistyczna': 'Gwardia Ludowa', 'Akcji Socjalistycznej': 'Gwardii Ludowej', 'Akcję Socjalistyczną': 'Gwardię Ludową', 'Akcją Socjalistyczną': 'Gwardią Ludową'});
   const PEOPLE_ARMY_WORD = /(the |The |our |Our )?(Milicj[aiąę]|Akcj[aiąę] Socjalistyczn(?:a|ej|ą))( PPS)?(?![A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż])/g;
   function militiaWords(text, S) {
     if (typeof text === 'string' && S && S.militia && S.militia.people_army) {
-      return text.replace(PEOPLE_ARMY_WORD, (m, article, word) => (language !== 'pl' ? (article === 'our ' || article === 'Our ' ? article : '') + 'Armia Ludowa' :
+      return text.replace(PEOPLE_ARMY_WORD, (m, article, word) => (language !== 'pl' ? (article === 'our ' || article === 'Our ' ? article : '') + 'Gwardia Ludowa' :
         (article || '') + (PEOPLE_ARMY_PL[word] || word)));
     }
     if (typeof text !== 'string' || !S || !S.militia || S.militia.stage !== 2 || /Akcj[aiąę] Socjalistyczn/.test(text)) return text;

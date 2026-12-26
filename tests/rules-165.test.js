@@ -24,7 +24,7 @@ test('1.65 (1B, 3A, 8): „Zgłoś własnego kandydata”, ponowne powołanie rz
   assert.match(flat(own.subtitle), /^Koszt: 0 jednostek środków\. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; jeśli odpadnie, zdecydujemy w ostatnim głosowaniu\. Centrum jest zadowolone \(−1\), a nasze stosunki z Piłsudskim trochę się psują \(−1\)\.$/);
   engine.goToScene('polish_event_sanacja_confidence');
   const text = flat(engine.ui.paragraphs);
-  assert.match(text, /Po zamachu majowym rządzi gabinet obozu Piłsudskiego, który nie ma większości w Sejmie\./);
+  assert.match(text, /Po zamachu majowym rządzi gabinet sanacji, który nie ma większości w Sejmie\./);
   // Z — 1.76 (the user's note of 10 XII 2026): the sentence on the Constitution in the user's words.
   assert.match(text, /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.ok(choices(engine).every(c => !/relacja/.test(c.subtitle)), 'stosunki, not relacja');
@@ -106,13 +106,13 @@ test('1.65 (7, 7b, 7c): rozmowy z lewicą parlamentarną, PSL Piast, prawicą, m
   // The party of the camp of Piłsudski: the talks improve the relations with Piłsudski.
   Q.month_actions = 0;
   if (S.turn.pending) { S.turn.pending.phase = 'settled'; S.turn.pending = null; }
-  assert.equal(PolishGovernment.groupTalkStatus(Q, 'camp').reason, 'Obóz Piłsudskiego nie ma jeszcze własnego ugrupowania.');
+  assert.equal(PolishGovernment.groupTalkStatus(Q, 'camp').reason, 'Sanacja nie ma jeszcze własnego ugrupowania.');
   Q.parties.push('bbwr');
   Q.pl_camp_name = 'BBWR';
   engine.goToScene('inter_party_relationships');
   const camp = choices(engine).find(c => c.id === 'inter_party_relationships.camp');
   assert.equal(camp.title, 'Rozmowy z BBWR');
-  assert.match(camp.subtitle, /^Koszt: 0 jednostek środków\. BBWR to ugrupowanie obozu Piłsudskiego\. Nasze stosunki z Piłsudskim: \S+( \S+)?; rozmowy je poprawią\.$/);
+  assert.match(camp.subtitle, /^Koszt: 0 jednostek środków\. BBWR to ugrupowanie sanacji\. Nasze stosunki z Piłsudskim: \S+( \S+)?; rozmowy je poprawią\.$/);
   const pils = R.pilsudski;
   PolishGovernment.groupTalk(Q, 'camp');
   assert.equal(R.pilsudski, Math.min(100, pils + (pils >= 70 ? 2 : 4)));

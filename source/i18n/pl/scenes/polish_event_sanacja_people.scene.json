@@ -1,0 +1,11 @@
+{
+ "source": "scenes/polish_event_sanacja_people.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: What about the People of the Sanacja?": "title: Co z ludźmi sanacji?",
+  "subtitle: The ministers and officials of the old government await our decision.": "subtitle: Ministrowie i urzędnicy dawnego rządu czekają na naszą decyzję.",
+  "= What about the People of the Sanacja?": "= Co z ludźmi sanacji?",
+  "title: We announce an amnesty": "title: Ogłaszamy amnestię",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

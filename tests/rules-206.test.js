@@ -4,7 +4,7 @@
 // of the right break up our strikes (1A); from I 1934, once in the chapter, the communists propose a revolution when PPS, outside the cabinet,
 // is close to the KPP, has a strong Milicja, a strong union and a working radicalism and does not condemn the Soviet model (7A, 13B); the Centre
 // leaves at once (5B); the revolution may be crushed in its first days (W2A), otherwise a civil war of three to nine months follows (F1A), with
-// talks (F2A), its events (W1), the Armia Ludowa, closed decks and the outcome: victory, truce or defeat (6B, 7A, 10, W4A, W5A).
+// talks (F2A), its events (W1), the Gwardia Ludowa, closed decks and the outcome: victory, truce or defeat (6B, 7A, 10, W4A, W5A).
 const assert = require('node:assert/strict');
 const { test, beforeEach, afterEach } = require('node:test');
 const fs = require('node:fs');
@@ -86,7 +86,7 @@ function revReady(c, {strike = true} = {}) {
   S.actors.pps.strategy.ussr_stance = 'none';
   if (strike) {
     S.strikes.records['strike-206'] = {id: 'strike-206', kind: 'own', status: 'active', branches: ['rail'], participants: {rail: 0.5},
-      started_at: Q.time - 1, offer: null, repression: {since: Q.time, decided: false}, response_phase: 1, response_answered: 0, awaiting_rejection: null,
+      started_at: Q.time, offer: null, repression: {since: Q.time, decided: false}, response_phase: 1, response_answered: 0, awaiting_rejection: null,
       parliament_responses: [], steps: null, state_response: null, clashes: [], settlements: [], history: []};
     S.unions.rail.strike = 'strike-206';
   }
@@ -101,7 +101,7 @@ function atWar(lang, {help = false} = {}) {
   if (help) c.S.chapter_three.moscow = {accepted: [{n: 1, t: c.Q.time - 20, cash: 2}], refused: [], pending: null, leaks: [], training: null};
   assert.equal(offerDue(c), true);
   c.S.rng.rolls['revolution:crush'] = 0.99;
-  PolishSecurity.revolutionChoose(c.Q, 'go');
+  PolishSecurity.revolutionChoose(c.Q, 'kpp');
   assert.equal(war(c.S).status, 'war');
   settle(c);
   return c;
@@ -123,18 +123,18 @@ test('2.06 (1A) in chapter III the police of the camp and of the right break up 
   assert.equal(PolishUnions.cabinetProfile(d.S), 'settle');
 });
 
-test('2.06 (7A, 13B) the offer from I 1934 after a strike broken up by the police, only with every condition, and once', () => {
+// Z — 2.08 (N1B, N3A, D1A): the card comes after any strike of ours called in the month; the relations with the KPP and the Soviet model only
+// decide whether the option with the communists is open (rules-208).
+test('2.06/2.08 (7A, 13B, N3A) the card from I 1934 after a strike of ours, only with every condition', () => {
   assert.equal(offerDue(revReady(weakCamp('en'))), true);
   const early = revReady(weakCamp('en'));
   early.Q.time = T(1933, 11);
   assert.equal(offerDue(early), false, 'before 1934');
-  assert.equal(offerDue(revReady(weakCamp('en'), {strike: false})), false, 'no strike broken up');
+  assert.equal(offerDue(revReady(weakCamp('en'), {strike: false})), false, 'no strike');
   const cases = {
-    kpp: c => { c.S.actors.relations.kpp = 65; },
     militia: c => { c.S.militia.strength = 300; },
     unions: c => { c.S.unions.rail.readiness = 30; c.S.unions.industry.readiness = 30; },
     radicalism: c => { PolishRules.profileState(c.S).adopted = PolishRules.profileState(c.S).adopted.filter(a => a.id !== 'radicalism'); },
-    ussr: c => { c.S.actors.pps.strategy.ussr_stance = 'critical'; },
   };
   for (const id of Object.keys(cases)) {
     const c = revReady(weakCamp('en'));
@@ -151,23 +151,27 @@ test('2.06 (7A, 13B) the offer from I 1934 after a strike broken up by the polic
   assert.equal(offerDue(ours), false);
 });
 
-test('2.06 the card in Polish: two options with „Koszt: 0”; the strike stays a strike: KPP −10, the Left +5, and the offer never returns', () => {
+test('2.08 the card in Polish: three options with „Koszt: 0”; the strike stays a strike: KPP −10, the Left +5, and the card returns with the next strike (D2A)', () => {
   const c = revReady(weakCamp('pl'));
   assert.equal(offerDue(c), true);
   c.engine.goToScene('polish_event_revolution');
-  assert.match(page(c.engine), /^Komuniści chcą zamienić strajk w rewolucję\nPolicja rozbiła nasz strajk, a komuniści proponują, żeby zamienić go w rewolucję: razem z KPP chwycić za broń i obalić rząd\. Bez pomocy Moskwy będzie bardzo trudno\./);
-  assert.deepEqual(['@go', '@stay'].map(id => flat(choice(c.engine, id).title)), ['Idziemy z komunistami', 'Strajk zostaje strajkiem']);
-  assert.equal(flat(choice(c.engine, '@go').subtitle), 'Koszt: 0 jednostek środków. Wzywamy robotników do walki, a Milicja staje się Armią Ludową. Centrum PPS się na to nie godzi i odchodzi z partii.');
+  assert.match(page(c.engine), /^Robotnicy chcą chwycić za broń\nPolicja rozbiła nasz strajk, a robotnicy są wzburzeni\. Wielu z nich mówi, że płace to za mało i że czas obalić rząd sanacji; Milicja jest gotowa do walki\. Komuniści wzywają do czynu rewolucyjnego i chcą walczyć razem z nami\./);
+  assert.deepEqual(['@kpp', '@alone', '@stay'].map(id => flat(choice(c.engine, id).title)),
+    ['Wzniecamy czyn rewolucyjny razem z komunistami', 'Wzniecamy czyn rewolucyjny', 'Strajk zostaje strajkiem']);
+  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Teraz albo nigdy, niech żyje Polska Ludowa! Koszt: 0 jednostek środków. Razem z KPP tworzymy Tymczasowy Rząd Ludowy. Centrum PPS się na to nie godzi i odchodzi z partii.');
+  assert.match(flat(choice(c.engine, '@alone').subtitle), /^Teraz albo nigdy, niech żyje Polska Ludowa! Koszt: 0 jednostek środków\. Ludowcy z PSL „Wyzwolenie” stają po naszej stronie\. Centrum PPS/);
   assert.equal(flat(choice(c.engine, '@stay').subtitle), 'Koszt: 0 jednostek środków. Nasze stosunki z KPP się pogarszają (−10), a niezadowolenie Lewicy PPS wzrasta (+5).');
   const kpp = c.S.actors.relations.kpp, lewica = c.S.actors.pps.factions.lewica.dissent;
   choose(c.engine, '@stay');
-  assert.match(page(c.engine), /Nie idziemy z komunistami i strajk zostaje strajkiem/);
+  assert.match(page(c.engine), /Nie chwytamy za broń i strajk zostaje strajkiem\. KPP oskarża nas o zdradę robotników \(−10\)/);
   assert.equal(c.S.actors.relations.kpp, kpp - 10);
   assert.equal(c.S.actors.pps.factions.lewica.dissent, lewica + 5);
   assert.equal(c.S.strikes.records['strike-206'].status, 'active', 'the strike goes on');
-  c.S.strikes.records['strike-206'].repression.since = c.Q.time;
   c.S.actors.relations.kpp = 80;
-  assert.equal(offerDue(c), false, 'once in the chapter');
+  assert.equal(offerDue(c), false, 'once a strike');
+  // D2A: the next strike of ours brings the card again.
+  c.S.strikes.records['strike-207'] = Object.assign({}, c.S.strikes.records['strike-206'], {id: 'strike-207', started_at: c.Q.time});
+  assert.equal(offerDue(c), true, 'again with the next strike');
 });
 
 test('2.06 (5B, W2A, 6B) the Centre leaves at once; a revolution crushed in its first days breaks PPS until the end of the chapter', () => {
@@ -176,7 +180,7 @@ test('2.06 (5B, W2A, 6B) the Centre leaves at once; a revolution crushed in its 
   const S = c.S, members = S.party_orgs.apparatus.member_index, democracy = S.politics.democracy;
   const rail = S.unions.rail.reach, lewica = S.actors.pps.factions.lewica.strength;
   S.rng.rolls['revolution:crush'] = 0.30;
-  PolishSecurity.revolutionChoose(c.Q, 'go');
+  PolishSecurity.revolutionChoose(c.Q, 'kpp');
   assert.equal(war(S).crush_chance.toFixed(4), (1 / 3).toFixed(4), 'one in three without Moscow');
   assert.equal(war(S).outcome, 'defeat');
   assert.ok(S.faction_cases.splinters.centrum, 'the Centre has split');
@@ -199,16 +203,16 @@ test('2.06 (5B, W2A, 6B) the Centre leaves at once; a revolution crushed in its 
   d.S.chapter_three.moscow = {accepted: [{n: 1, t: d.Q.time - 20, cash: 2}], refused: [], pending: null, leaks: [], training: null};
   offerDue(d);
   d.S.rng.rolls['revolution:crush'] = 0.20;
-  PolishSecurity.revolutionChoose(d.Q, 'go');
+  PolishSecurity.revolutionChoose(d.Q, 'kpp');
   assert.equal(war(d.S).status, 'war', 'with Moscow one in six');
 });
 
-test('2.06 (W1, R A) during the war: the Armia Ludowa, the Tymczasowy Rząd Ludowy on the bar, four Party cards, closed decks, only war events', () => {
+test('2.06 (W1, R A) during the war: the Gwardia Ludowa, the Tymczasowy Rząd Ludowy on the bar, four Party cards, closed decks, only war events', () => {
   const c = atWar('pl');
   const {Q, S} = c;
   PolishParty.writeMirrors(Q);
-  assert.equal(Q.pps_militia_name, 'Armia Ludowa');
-  assert.equal(PolishRules.militiaWords('Milicja PPS ochrania wiec, a Milicją dowodzą nasi ludzie.', S), 'Armia Ludowa ochrania wiec, a Armią Ludową dowodzą nasi ludzie.');
+  assert.equal(Q.pps_militia_name, 'Gwardia Ludowa');
+  assert.equal(PolishRules.militiaWords('Milicja PPS ochrania wiec, a Milicją dowodzą nasi ludzie.', S), 'Gwardia Ludowa ochrania wiec, a Gwardią Ludową dowodzą nasi ludzie.');
   PolishTopbar.overviewView(Q);
   assert.equal(Q.pl_top_pm, 'Tymczasowy Rząd Ludowy');
   assert.equal(Q.pl_top_pps_stamp, 'w Rządzie Ludowym');
@@ -258,7 +262,7 @@ test('2.06 (F1A, 6B) two months of collapse from the third month lose the war; n
   fightMonths(c, [0.99, 0.34, 0.34]);
   assert.deepEqual(war(c.S).history.map(h => h.front), ['even', 'collapse', 'collapse']);
   assert.equal(war(c.S).outcome, 'defeat');
-  assert.match(war(c.S).end_text, /^The government’s army breaks the Armia Ludowa/);
+  assert.match(war(c.S).end_text, /^The government’s army breaks the Gwardia Ludowa/);
   assert.equal(c.S.militia.banned, true);
   assert.equal(c.S.militia.people_army, false);
   const d = atWar('en');
@@ -301,7 +305,7 @@ test('2.06 (W1) the events of the war: one or two a month, each once, with „Ko
   const {Q, S} = c;
   assert.equal(PolishSecurity.warCardDue(Q, 'vision'), true);
   c.engine.goToScene('polish_event_war_vision');
-  assert.match(page(c.engine), /^Jaka Polska po rewolucji\nTymczasowy Rząd Ludowy musi powiedzieć, jaka będzie Polska po rewolucji\./);
+  assert.match(page(c.engine), /^Jaka Polska po zwycięstwie\nTymczasowy Rząd Ludowy musi powiedzieć, jaka będzie Polska po zwycięstwie\./);
   assert.deepEqual(['@councils', '@people'].map(id => flat(choice(c.engine, id).title)), ['Republika rad', 'Republika ludowa z konstytuantą']);
   assert.match(flat(choice(c.engine, '@councils').subtitle), /^Koszt: 0 jednostek środków\. KPP jest zadowolona \(\+5\)/);
   choose(c.engine, '@councils');
@@ -314,7 +318,7 @@ test('2.06 (W1) the events of the war: one or two a month, each once, with „Ko
   fightMonths(c, [0.99]);
   assert.deepEqual(['moscow', 'amnesty', 'hunger'].filter(id => PolishSecurity.warCardDue(Q, id)), ['moscow', 'amnesty']);
   PolishSecurity.warCardView(Q, 'moscow');
-  assert.match(Q.pl_wc_intro, /Armią Ludową dowodzili ludzie KPP/);
+  assert.match(Q.pl_wc_intro, /Gwardią Ludową dowodzili ludzie KPP/);
   PolishSecurity.warCardChoose(Q, 'moscow', 'accept');
   assert.equal(war(S).help, true, 'the help of Moscow from now on');
   assert.equal(war(S).influence, 3);

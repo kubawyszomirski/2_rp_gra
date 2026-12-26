@@ -54,7 +54,7 @@ test('1.85 (1): a game started from chapter II opens with the years before, the 
     'oddziały ruszyły na Warszawę, a PPS stanęła po jego stronie: ogłosiła strajk generalny, a kolejarze wstrzymali transporty wojsk idących ' +
     'rządowi z pomocą. Po trzech dniach walk, w których zginęło kilkaset osób, prezydent i rząd ustąpili. Nowy rząd utworzył Kazimierz Bartel, ' +
     'z Piłsudskim jako ministrem spraw wojskowych. Teraz Zgromadzenie Narodowe ma wybrać nowego prezydenta, a PPS musi zdecydować, jak stanąć ' +
-    'wobec obozu, który pomogła wynieść do władzy.');
+    'wobec sanacji, czyli ludzi Piłsudskiego, których pomogła wynieść do władzy.');
 });
 
 test('1.85 (2): in 1922 PPS puts forward Daszyński or backs Narutowicz or Wojciechowski from the start; the backed candidate in the last vote needs no page', () => pl(() => {

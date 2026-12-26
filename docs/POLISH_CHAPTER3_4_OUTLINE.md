@@ -505,6 +505,50 @@ Przychodzi po strajkach 1936 albo po strajku chłopskim 1937, jeśli wybraliśmy
 
   Sprawdziliśmy też gracza, który od 1931 roku współpracuje z KPP, rozbudowuje Milicję w Akcję Socjalistyczną, bierze pieniądze z Moskwy, wysyła bojowców do ZSRR i organizuje przemysł. Spełnia on wszystkie warunki od stycznia 1934 roku (10 losowań, ten sam wynik pod słabym i silnym obozem). Policja rozbiła strajk ze stycznia 1934 roku w 6 losowaniach na 10. Te sześć wojen skończyło się 2 zwycięstwami (w sierpniu i grudniu 1934 roku) i 4 klęskami.
 
+**Wdrożone w 2.08 [A]: czyn rewolucyjny** (decyzje z 21–26 XII 2026). Zastępuje kartę z 2.06 i dodaje drogę bez komunistów; reszta opisu z 2.06 zostaje. Wszystkie liczby to wartości gry.
+
+- **Słowa (O1A, O2A, P8A, S A).** W całej grze zamiast „obozu” jest „sanacja”; obóz w Berezie oraz nazwy OWP i ONR zostają. Zamiast „bojowców” są ludzie Milicji, żołnierze Gwardii Ludowej albo członkowie oddziałów KPP. W czasie czynu Milicja nazywa się Gwardią Ludową, a karta szkolenia w ZSRR to „Szkolenie Milicji w ZSRR”.
+- **Karta „Robotnicy chcą chwycić za broń” (N1B z uwagą użytkownika, N2B, N3A, D1A, D2A, R1A, R2A).** Przychodzi od stycznia 1934 roku w miesiącu po każdym naszym strajku, raz na strajk, gdy strajk jeszcze trwa albo rozbiła go policja (nie po porozumieniu). Warunki:
+  - PPS nie jest w rządzie, a rządzić może ktokolwiek inny;
+  - Milicja jest silna;
+  - silny jest związek kolejarzy (zasięg 70, gotowość 40) albo przemysłu (zasięg 60, gotowość 40);
+  - działa radykalizm albo militaryzm.
+
+  Opcje:
+  - „Wzniecamy czyn rewolucyjny razem z komunistami”: jest szara z powodem, gdy stosunki z KPP są niższe niż 70 albo PPS potępia model sowiecki; dalej wszystko jak w 2.06, a Międzynarodówka −20 przed listopadem 1934 roku;
+  - „Wzniecamy czyn rewolucyjny”: bez komunistów; ludowcy z PSL „Wyzwolenie” przyłączają się sami, gdy stosunki z nimi wynoszą co najmniej 60, ale nigdy razem z KPP;
+  - „Strajk zostaje strajkiem”: niezadowolenie Lewicy +5, a stosunki z KPP −10, jeśli komuniści wzywali do walki; karta wraca przy następnym strajku.
+
+  Podtytuł obu opcji walki zaczyna się od słów „Teraz albo nigdy, niech żyje Polska Ludowa!”. Na każdej drodze Centrum od razu odchodzi z partii.
+- **Czyn przeciw rządowi z większością w Sejmie (D3A).** Gdy rząd nie jest rządem sanacji ani prawicy, na początku demokracja spada o 5, a stosunki z Międzynarodówką o 10. Po zwycięstwie nie ma wtedy karty „Co z ludźmi sanacji?”.
+- **Szanse bez komunistów (R3).** W pierwszych dniach czyn zostaje stłumiony w 1 przypadku na 3, a z ludowcami w 28%. Front porusza się wolniej niż na drodze z KPP, więc częściej kończy się rozejmem. Pomoc Moskwy, o którą można poprosić w trzecim miesiącu, mocno wzmacnia front.
+- **Karty wojny bez komunistów (P3A, P4A, W2A, W3A).**
+  - 1. miesiąc: „Jaka Polska po zwycięstwie” z trzema odpowiedziami: „Na wzór Związku Sowieckiego” (front słabnie, KPP +5, PSL „Wyzwolenie” −5, Międzynarodówka −10), „Republika ludowa z konstytuantą” (front silniejszy, PSL „Wyzwolenie” +5) albo „Przywracamy zasady demokracji parlamentarnej oraz instytucje państwa demokratycznego” (front silniejszy, Międzynarodówka +5, niezadowolenie Lewicy +3).
+  - 2. miesiąc: „Komuniści chcą się włączyć do walki” (przyjęcie: front silniejszy, KPP +5, PSL „Wyzwolenie” −5, KPP zyskuje głos w Tymczasowym Rządzie Ludowym, z ludowcami część chłopów odchodzi z frontu, a przed listopadem 1934 roku Międzynarodówka −10; odmowa: KPP −5) i „Socjaliści z Europy chcą walczyć z nami”.
+  - 3. miesiąc: „Prosimy Moskwę o pomoc” (szara po potępieniu modelu sowieckiego; warunkiem Moskwy są oddziały KPP; „Walczymy bez Moskwy” daje PSL „Wyzwolenie” +3) i „Fabryki”.
+  - 4. miesiąc: „Terror rewolucyjny” i „Rząd obiecuje amnestię”.
+  - 5. miesiąc: „Głód w miastach”; żywność z Moskwy tylko wtedy, gdy Moskwa nam pomaga.
+
+  Na drodze z komunistami karty wojny przychodzą jak w 2.06, a „Jaka Polska po zwycięstwie” ma dwie odpowiedzi jak dotąd.
+- **Ochotnicy z Europy (M5, P2).** Na obu drogach w drugim miesiącu. Przy stosunkach z Międzynarodówką poniżej 60 przyjeżdża mała grupa, od 60 do 84 duża, od 85 bardzo duża. Przyjęcie wzmacnia front (do około 5 punktów procentowych szansy zwycięstwa), a PSL „Wyzwolenie” −3; gdy pomaga Moskwa, komuniści tracą trochę wpływu, a pomoc trochę słabnie. Odmowa: Międzynarodówka −3.
+- **Zwycięstwo (U4A, U5A, U6A, P5A, P6A).**
+  - Gdy przewagę mają komuniści albo Polska ma być republiką rad lub państwem na wzór Związku Sowieckiego, rozdział kończy się od razu, jak w 2.06.
+  - Republika ludowa: rozdział trwa dalej. Rządzi Tymczasowy Rząd Ludowy z Kazimierzem Czapińskim na czele, prezydenta nie ma, a wybory do zgromadzenia ustawodawczego odbywają się w ciągu 90 dni.
+  - Demokracja parlamentarna: prezydent ustępuje, powstaje rząd PPS z sojusznikami, a premier do końca rozdziału pełni obowiązki prezydenta; wybory do Sejmu w ciągu 90 dni, demokracja +5.
+  - Do wyborów Sejm nie może obalić tego rządu; po wyborach rząd tworzy się jak zwykle. Rozdział kończy się w maju 1935 roku albo po tych wyborach.
+  - Po zwycięstwie nad rządem sanacji Piłsudski, jeśli żyje, odchodzi do Sulejówka, a przychodzi karta „Co z ludźmi sanacji?”: „Sądzimy ich za Brześć i Berezę” (tytuł zależy od tego, co się wydarzyło, a bez Brześcia i Berezy „…za łamanie konstytucji”; niezadowolenie Lewicy −3, lista sanacji traci połowę wyborców) albo „Ogłaszamy amnestię” (niezadowolenie Centrum −3, demokracja +3).
+- **Klęska z ludowcami (P7A).** Jak w 2.06, a do tego przywódcy PSL „Wyzwolenie” trafiają do więzień, a ich partia traci jedną trzecią wyborców.
+- **Rozdział IV.** Ta sama karta i ta sama wojna mają działać także w rozdziale IV, gdy powstanie.
+- **Pomiar.** Stan z początku rozdziału III przeniesiony na styczeń 1934 roku, z bezrobociem 25% i przywiązaniem do demokracji 20, 1500 losowań dla każdego przypadku, przy wyborach wzmacniających front (bez przyjęcia oddziałów KPP i bez prośby do Moskwy, chyba że napisano inaczej; ochotnicy przyjęci):
+  - razem z komunistami, bez Moskwy: zwycięstwo 14,0%, rozejm 11,3%, klęska w wojnie 42,2%, stłumienie w pierwszych dniach 32,5%;
+  - razem z komunistami, z pieniędzmi Moskwy: 35,5%, 14,5%, 32,9% i 17,1%;
+  - sami: 10,1%, 17,9%, 38,4% i 33,6%;
+  - z ludowcami: 11,3%, 21,0%, 39,8% i 27,9%;
+  - sami, z prośbą do Moskwy w trzecim miesiącu: 20,7%, 20,5%, 24,3% i 34,5%;
+  - z ludowcami i z prośbą do Moskwy: 26,5%, 20,8%, 25,4% i 27,3%.
+
+  Przejście gry losowymi wyborami od zwycięstwa z republiką ludową, z demokracją parlamentarną, ze wzorem sowieckim i bez odpowiedzi na kartę wizji do końca rozdziału III nie dało żadnego błędu silnika; po zwycięstwie, po którym rozdział trwa, wybory odbyły się w czerwcu 1934 roku, a rozdział skończył się w maju 1935 roku.
+
 ### Jak się gra
 
 - **Talia Parlament jest wyłączona**, bo Sejmu nie ma. Karty Moskwy przychodzą w taliach **Rząd** i **Partia**.
@@ -582,7 +626,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
-6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07**; czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
+6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07, czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08**. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.

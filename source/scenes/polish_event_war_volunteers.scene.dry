@@ -1,0 +1,45 @@
+title: Socialists from Europe Want to Fight beside Us
+subtitle: Volunteers from other countries come to the Gwardia Ludowa.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'volunteers') !}
+on-arrival: {!
+// Z — 2.08 (decisions M5 and P2 of 21–26 XII 2026): in the second month of the war on both paths; the size of the group follows the relations with the International (PL-CARDS-2.08).
+PolishSecurity.warCardView(Q, 'volunteers');
+!}
+
+= Socialists from Europe Want to Fight beside Us
+
+[+ pl_wc_intro +]
+
+- @accept
+- @refuse
+
+@accept
+title: We take in the volunteers
+subtitle: [+ pl_wc_accept_line +]
+unavailable-subtitle: [+ pl_wc_accept_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'volunteers', 'accept').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'volunteers', 'accept');
+!}
+go-to: result
+
+@refuse
+title: We thank them and fight alone
+subtitle: [+ pl_wc_refuse_line +]
+unavailable-subtitle: [+ pl_wc_refuse_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'volunteers', 'refuse').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'volunteers', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Socialists from Europe Want to Fight beside Us
+
+[+ pl_wc_result +]
+
+- @root: Continue.

@@ -43,8 +43,8 @@
   "unavailable-subtitle: [+ pl_out_right_reason +]": "unavailable-subtitle: [+ pl_out_right_reason +]",
   "PPS holds careful parliamentary talks with the Christian Democrats and the National Democrats. They create no coalition.": "PPS prowadzi ostrożne rozmowy parlamentarne z chadecją i endecją. Nie tworzą one koalicji.",
   "title: Talk to [+ pl_camp_name +]": "title: Rozmowy z [+ pl_camp_name +]",
-  "subtitle: Cost: 0 resources. [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them.": "subtitle: Koszt: 0 jednostek środków. [+ pl_camp_name +] to ugrupowanie obozu Piłsudskiego. Nasze stosunki z Piłsudskim: [+ pl_out_pilsudski_relation : relationships +]; rozmowy je poprawią.",
+  "subtitle: Cost: 0 resources. [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them.": "subtitle: Koszt: 0 jednostek środków. [+ pl_camp_name +] to ugrupowanie sanacji. Nasze stosunki z Piłsudskim: [+ pl_out_pilsudski_relation : relationships +]; rozmowy je poprawią.",
   "unavailable-subtitle: [+ pl_out_camp_reason +]": "unavailable-subtitle: [+ pl_out_camp_reason +]",
-  "PPS meets the activists of the camp of Piłsudski.": "PPS spotyka się z działaczami obozu Piłsudskiego."
+  "PPS meets the activists of the camp of Piłsudski.": "PPS spotyka się z działaczami sanacji."
  }
 }

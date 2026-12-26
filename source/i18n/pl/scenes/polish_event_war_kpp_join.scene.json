@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_kpp_join.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Communists Want to Join the Fight": "title: Komuniści chcą się włączyć do walki",
+  "subtitle: The squads of the KPP offer to fight beside us.": "subtitle: Oddziały KPP chcą walczyć razem z nami.",
+  "= The Communists Want to Join the Fight": "= Komuniści chcą się włączyć do walki",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: We take in the squads of the KPP": "title: Przyjmujemy oddziały KPP",
+  "title: We fight without the communists": "title: Walczymy bez komunistów"
+ }
+}

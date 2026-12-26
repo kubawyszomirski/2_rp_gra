@@ -1,0 +1,44 @@
+title: What about the People of the Sanacja?
+subtitle: The ministers and officials of the old government await our decision.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaPeopleDue(Q) !}
+on-arrival: {!
+// Z — 2.08 (decisions U5A and P6A of 26 XII 2026): after a win of the czyn rewolucyjny over the cabinet of the sanacja that leaves the chapter
+// going on (PolishSecurity.sanacjaPeopleChoose; PL-CARDS-2.08). Alternate history.
+PolishSecurity.sanacjaPeopleView(Q);
+!}
+
+= What about the People of the Sanacja?
+
+[+ pl_sp_intro +]
+
+- @trial
+- @amnesty
+
+@trial
+title: [+ pl_sp_trial_title +]
+subtitle: [+ pl_sp_trial_line +]
+choose-if: {! return PolishSecurity.sanacjaPeopleStatus(Q, 'trial').available !}
+on-arrival: {!
+PolishSecurity.sanacjaPeopleChoose(Q, 'trial');
+!}
+go-to: result
+
+@amnesty
+title: We announce an amnesty
+subtitle: [+ pl_sp_amnesty_line +]
+choose-if: {! return PolishSecurity.sanacjaPeopleStatus(Q, 'amnesty').available !}
+on-arrival: {!
+PolishSecurity.sanacjaPeopleChoose(Q, 'amnesty');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= What about the People of the Sanacja?
+
+[+ pl_sp_result +]
+
+- @root: Continue.

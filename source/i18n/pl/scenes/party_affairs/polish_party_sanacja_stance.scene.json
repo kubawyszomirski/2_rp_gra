@@ -3,9 +3,9 @@
  "status": "complete",
  "lines": {
   "title: Towards the Rule of Piłsudski": "title: Stosunek do rządów Piłsudskiego",
-  "subtitle: Joining the cabinet of his camp, backing it from outside or opposition.": "subtitle: Wejście do rządu obozu Piłsudskiego, poparcie z zewnątrz albo opozycja.",
+  "subtitle: Joining the cabinet of his camp, backing it from outside or opposition.": "subtitle: Wejście do rządu sanacji, poparcie z zewnątrz albo opozycja.",
   "= Towards the rule of Piłsudski": "= Stosunek do rządów Piłsudskiego",
-  "[+ pl_c2_s_intro +] In the party some want to work with the cabinet, and others see the camp as a danger to democracy.": "[+ pl_c2_s_intro +] W partii jedni chcą współpracować z rządem, a inni widzą w obozie rządowym zagrożenie dla demokracji.",
+  "[+ pl_c2_s_intro +] In the party some want to work with the cabinet, and others see the camp as a danger to democracy.": "[+ pl_c2_s_intro +] W partii jedni chcą współpracować z rządem, a inni widzą w sanacji zagrożenie dla demokracji.",
   "title: [? if pl_c2_s_opposition = 1 : Stay in opposition ?][? if pl_c2_s_opposition = 0 : Go into opposition ?]": "title: [? if pl_c2_s_opposition = 1 : Pozostań w opozycji ?][? if pl_c2_s_opposition = 0 : Przejdź do opozycji ?]",
   "subtitle: Cost: 0 resources. [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]": "subtitle: Koszt: 0 jednostek środków. [? if pl_c2_s_opposition = 1 : PPS trzyma się swojego kursu; piłsudczycy są trochę niezadowoleni (+2). ?][? if pl_c2_s_opposition = 0 : Relacja z Piłsudskim spada (−6), a niezadowolenie piłsudczyków wzrasta (+8). ?]",
   "[+ pl_c2_s_result +]": "[+ pl_c2_s_result +]",

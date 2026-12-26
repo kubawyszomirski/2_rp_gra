@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_war_ask_moscow.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: We Ask Moscow for Help": "title: Prosimy Moskwę o pomoc",
+  "subtitle: Weapons from abroad could decide the war.": "subtitle: Broń z zagranicy mogłaby rozstrzygnąć wojnę.",
+  "= We Ask Moscow for Help": "= Prosimy Moskwę o pomoc",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: We ask Moscow for help": "title: Prosimy Moskwę o pomoc",
+  "title: We fight without Moscow": "title: Walczymy bez Moskwy"
+ }
+}

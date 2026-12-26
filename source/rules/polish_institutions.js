@@ -1102,7 +1102,8 @@
     if (S.chapter.status === 'ended') return S.chapter;
     const security = globalThis.PolishSecurity;
     // Z — 2.06 (W4A, 7A): the chapter waits for the outcome of the civil war, and a victory of the revolution ends it at once.
-    if (security && security.revolutionHoldsChapter && security.revolutionHoldsChapter(S)) return null;
+    // Z — 2.08 (U6A): after a win that leaves the chapter going on, it waits for the election the new government called.
+    if (security && security.revolutionHoldsChapter && security.revolutionHoldsChapter(S, Q.time)) return null;
     const won = !!(security && security.revolutionWon && security.revolutionWon(S));
     if (!won && (Q.time < CHAPTER_THREE_END || Q.sejm_election_in_progress)) return null;
     S.chapter.status = 'ended';

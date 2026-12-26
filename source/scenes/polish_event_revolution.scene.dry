@@ -1,28 +1,40 @@
-title: The Communists Want to Turn the Strike into a Revolution
-subtitle: The KPP proposes to take up arms together.
+title: The Workers Want to Take Up Arms
+subtitle: The strike may turn into a czyn rewolucyjny.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.revolutionOfferDue(Q) !}
 on-arrival: {!
-// Z — 2.06 (stage 6 of chapter III; the user's decisions 1A, 2A, 5B, 7A and 13B of 20 XII 2026): from I 1934, once in the chapter, when the
-// police of a cabinet of the camp or of the right break up our strike and PPS, outside the cabinet, is close to the KPP, has a strong Milicja
-// and a strong union and its radicalism works (PolishSecurity.revolutionChoose; PL-CARDS-2.06). Alternate history.
+// Z — 2.06 (stage 6 of chapter III; 2A, 5B, 7A, 13B of 20 XII 2026) and 2.08 (R1A, R2A, N1B with the user's note, N2B, N3A, D1A, D2A, D3A of
+// 21–26 XII 2026): from I 1934, in the month after we call a strike, while it lasts or after the police broke it up, when PPS is not in the
+// cabinet, has a strong Milicja and a strong union and its radicalism or militarism works; with the communists only when they are close to
+// us and PPS does not condemn the Soviet model (PolishSecurity.revolutionChoose; PL-CARDS-2.06, PL-CARDS-2.08). Alternate history.
 PolishSecurity.revolutionOfferView(Q);
 !}
 
-= The Communists Want to Turn the Strike into a Revolution
+= The Workers Want to Take Up Arms
 
 [+ pl_rv_intro +]
 
-- @go
+- @kpp
+- @alone
 - @stay
 
-@go
-title: We go with the communists
-subtitle: [+ pl_rv_go_line +]
-choose-if: {! return PolishSecurity.revolutionOfferStatus(Q, 'go').available !}
+@kpp
+title: We start the czyn rewolucyjny together with the communists
+subtitle: [+ pl_rv_kpp_line +]
+unavailable-subtitle: [+ pl_rv_kpp_why +]
+choose-if: {! return PolishSecurity.revolutionOfferStatus(Q, 'kpp').available !}
 on-arrival: {!
-PolishSecurity.revolutionChoose(Q, 'go');
+PolishSecurity.revolutionChoose(Q, 'kpp');
+!}
+go-to: result
+
+@alone
+title: We start the czyn rewolucyjny
+subtitle: [+ pl_rv_alone_line +]
+choose-if: {! return PolishSecurity.revolutionOfferStatus(Q, 'alone').available !}
+on-arrival: {!
+PolishSecurity.revolutionChoose(Q, 'alone');
 !}
 go-to: result
 
@@ -38,7 +50,7 @@ go-to: result
 @result
 new-page: true
 
-= The Communists Want to Turn the Strike into a Revolution
+= The Workers Want to Take Up Arms
 
 [+ pl_rv_result +]
 

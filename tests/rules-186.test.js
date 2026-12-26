@@ -102,7 +102,7 @@ test('1.86 (2A): when the camp governs, the card answers the government against 
   assert.deepEqual(list.map(c => c.id.split('.').pop()), ['camp_defend', 'camp_support', 'reform']);
   assert.deepEqual(list.map(c => c.title), ['Broń praw Sejmu wobec rządu', 'Stań po stronie rządu w sporze z Sejmem', 'Nie wchodź w spór: parlament trzeba usprawnić']);
   assert.ok(list.every(c => /^Koszt: 0 jednostek środków\./.test(c.subtitle)));
-  assert.match(page(engine), /Od zamachu majowego rządzi obóz Piłsudskiego, a Józef Piłsudski znów atakuje Sejm, tym razem w sprawie władzy partii nad rządami\. PPS musi zdecydować, czy stanąć po stronie Sejmu, czy rządu\./);
+  assert.match(page(engine), /Od zamachu majowego rządzi sanacja, a Józef Piłsudski znów atakuje Sejm, tym razem w sprawie władzy partii nad rządami\. PPS musi zdecydować, czy stanąć po stronie Sejmu, czy rządu\./);
   const f = S.actors.pps.factions;
   const before = [S.actors.relations.pilsudski, f.lewica.dissent, f.centrum.dissent, f.pilsudczycy.dissent];
   choose(engine, 'polish_event_pils_criticism.camp_support');

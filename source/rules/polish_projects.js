@@ -3906,7 +3906,7 @@
         // Z — 1.59 (decision 3A of 4 XII 2026): in chapter II the coup itself, or Piłsudski waiting outside the government, is the dispute
         // about the army on the paths L and C; on the path S the camp of Piłsudski commands the army and the bill does not come.
         if (rules.chapterNumber(Q.S) > 1) return Q.S.chapter_two && Q.S.chapter_two.path === 'S' ?
-          L('The camp of Piłsudski commands the army.', 'Wojskiem dowodzi obóz Piłsudskiego.') : '';
+          L('The camp of Piłsudski commands the army.', 'Wojskiem dowodzi sanacja.') : '';
         return pol && pol.openMilitaryCase(Q.S) ? '' : L('There is no open dispute about the army.', 'Nie ma otwartego sporu o wojsko.');
       },
       filing: [{type: 'faction', faction: 'pilsudczycy', dissent: 8}, {type: 'relation', actor: 'pilsudski', value: -10}],

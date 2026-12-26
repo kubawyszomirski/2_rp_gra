@@ -650,7 +650,7 @@
     if (!TALK_GROUPS[group]) return {available: false, reason: L('Not a partner for talks.', 'To nie jest partner do rozmów.')};
     if (group === 'camp' ? !campFounded(Q) : !talkMembers(S, group).length) {
       return {available: false, reason: group === 'minorities' ? L('The minorities have no clubs in the current parliament.', 'Mniejszości nie mają klubów w obecnym Sejmie.') :
-        group === 'camp' ? L('The camp of Piłsudski has no party of its own yet.', 'Obóz Piłsudskiego nie ma jeszcze własnego ugrupowania.') :
+        group === 'camp' ? L('The camp of Piłsudski has no party of its own yet.', 'Sanacja nie ma jeszcze własnego ugrupowania.') :
           L('None of these parties is in the current parliament.', 'Żadnej z tych partii nie ma w obecnym Sejmie.')};
     }
     const wait = rules.cooldownRemaining(Q, 'outreach.' + group);
@@ -3894,7 +3894,7 @@
     cabinet.supporter_ids.indexOf('pps') < 0;
   function oppositionMotionDue(Q, t) {
     const S = Q.S, cabinet = S.cabinet;
-    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || imposedCabinet(S)) return false;
+    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || imposedCabinet(S) || revolutionCabinet(S)) return false;
     if (cabinet.partner_ids.indexOf('pps') < 0 && !outsiderMotionChapter(Q, cabinet)) return false;
     if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') return false;
     if (cabinet.opposition_motion_at !== undefined && cabinet.opposition_motion_at !== null && t - cabinet.opposition_motion_at < OPPOSITION_MOTION_REST) return false;
@@ -3927,6 +3927,9 @@
   const sanacjaCabinet = S => !!(S && S.cabinet && S.cabinet.sanacja && rules.chapterNumber(S) >= 2);
   // Z — 2.04 (decision 5A): the cabinet imposed by the victors of the nationalist coup answers to no Sejm until the end of the chapter.
   const imposedCabinet = S => !!(S && S.cabinet && S.cabinet.imposed && S.cabinet.status === 'active');
+  // Z — 2.08 (U4A, P5A): the government that a win of the czyn rewolucyjny brought to power governs until the election it called; after the
+  // election the Sejm forms a cabinet as usual.
+  const revolutionCabinet = S => !!(S && S.cabinet && S.cabinet.revolution && S.cabinet.status === 'active');
   function noConfidenceAvailable(Q) {
     const S = Q.S, m = oppositionMotion(S);
     return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended' && !sanacjaCabinet(S);
@@ -4215,7 +4218,7 @@
       return;
     }
     // Z — 2.04 (decision 5A of 20 XII 2026): the cabinet of the victors of the nationalist coup governs until the end of the chapter.
-    if (imposedCabinet(S)) {
+    if (imposedCabinet(S) || revolutionCabinet(S)) {
       S.history.reasons.push({t: Q.time, kind: 'imposed_cabinet_kept', cabinet_id: cabinet.id, reason: reason});
       return;
     }
@@ -5316,7 +5319,7 @@
     peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)'});
   // Z — 1.95 (the user's screenshot of the election of 1930): the joint lists of chapter II too, also for the results saved before 1.95.
   const LIST_NAME_BY_ENGLISH = Object.freeze(Object.assign(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])),
-    {'The Left in Defence of the Republic': 'Lewica w obronie Republiki', 'PPS and the camp of Piłsudski': 'PPS i obóz Piłsudskiego', 'PPS and ZNR': 'PPS i ZNR'}));
+    {'The Left in Defence of the Republic': 'Lewica w obronie Republiki', 'PPS and the camp of Piłsudski': 'PPS i sanacja', 'PPS and ZNR': 'PPS i ZNR'}));
   const listNameText = name => L(name, LIST_NAME_BY_ENGLISH[name] || name);
 
   // The window: the two full months before the month of the vote (decision 7).
@@ -5863,7 +5866,7 @@
     supportLeverageText: supportLeverageText, reassureTargets: reassureTargets, reassureStatus: reassureStatus, reassureCabinet: reassureCabinet,
     REASSURE_RELATION: REASSURE_RELATION,
     legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
-    sanacjaCabinet: sanacjaCabinet, imposedCabinet: imposedCabinet, pmName: pmName,
+    sanacjaCabinet: sanacjaCabinet, imposedCabinet: imposedCabinet, revolutionCabinet: revolutionCabinet, pmName: pmName,
     campName: campName,
     syncCampLabel: syncCampLabel,
     coalitionCardAvailable: coalitionCardAvailable,

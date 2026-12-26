@@ -2289,7 +2289,7 @@
     // Z — 1.60 (audit of chapter II): the cabinet of the camp of Piłsudski is called so, not a cabinet of experts.
     const camp = !!(S.cabinet && S.cabinet.sanacja);
     if (target.experts && camp) return L('This is the cabinet of the camp of Piłsudski: the clubs that support it, ' + names + ', will lose a little support, and the authority of the Sejm will grow.',
-      'To rząd obozu Piłsudskiego: popierające go kluby (' + names + ') stracą nieco poparcia, a autorytet Sejmu wzrośnie.');
+      'To rząd sanacji: popierające go kluby (' + names + ') stracą nieco poparcia, a autorytet Sejmu wzrośnie.');
     return target.experts ?
       L('This is a cabinet of experts: the clubs that support it, ' + names + ', will lose a little support, and the authority of the Sejm will grow.',
         'To rząd fachowców: popierające go kluby (' + names + ') stracą nieco poparcia, a autorytet Sejmu wzrośnie.') :
@@ -2319,7 +2319,7 @@
     Q.pl_inq_result = target.experts ?
       L('The Sejm appoints a committee of inquiry into the cabinet of experts. The clubs that support it, ' + names + ', lose a little support, and the authority of the Sejm grows; our relations with ' + (one ? 'it' : 'them') + ' worsen a little.',
         // Z — 1.60 (audit of chapter II): the cabinet of the camp under its name, and one supporting club in the singular.
-        'Sejm powołuje komisję śledczą w sprawie ' + (S.cabinet && S.cabinet.sanacja ? 'rządu obozu Piłsudskiego' : 'rządu fachowców') + '. ' +
+        'Sejm powołuje komisję śledczą w sprawie ' + (S.cabinet && S.cabinet.sanacja ? 'rządu sanacji' : 'rządu fachowców') + '. ' +
         (one ? 'Popierający go klub (' + names + ') traci' : 'Popierające go kluby (' + names + ') tracą') + ' nieco poparcia, a autorytet Sejmu rośnie; nasze stosunki z ' + (one ? 'nim' : 'nimi') + ' trochę się pogarszają.') :
       L('The Sejm appoints a committee of inquiry into the government. ' + Names + (one ? ' loses' : ' lose') +
         ' some support, and the authority of the Sejm grows; our relations with ' + (one ? 'it' : 'them') + ' worsen.',

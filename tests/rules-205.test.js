@@ -4,7 +4,7 @@
 // the winter of 1931/32 (1A); from I 1932, with the contact open, the KPP at 40 and no condemnation of the Soviet model, three offers of money
 // from Moscow (2A, 3B, 14A); a risk that the press finds out, small, medium or large, and the press card two to four months later, with the
 // police always covering the traces in the cabinet and the accusation of lies always costing a little credibility (5, 6a A); and the card
-// „Szkolenie naszych bojowców w ZSRR” (15A).
+// „Szkolenie Milicji w ZSRR” (15A).
 const assert = require('node:assert/strict');
 const { test, beforeEach, afterEach } = require('node:test');
 const fs = require('node:fs');
@@ -267,10 +267,10 @@ test('2.05 the card of the training in Polish: the titles and the „Koszt” li
   PolishSecurity.moscowOfferChoose(c.Q, 'accept');
   nextMonth(c.Q);
   c.engine.goToScene('polish_party_militia_training');
-  assert.match(page(c.engine), /Skoro wzięliśmy pieniądze z Moskwy, komuniści proponują też wyszkolenie grupy naszych bojowców/);
+  assert.match(page(c.engine), /Skoro wzięliśmy pieniądze z Moskwy, komuniści proponują też wyszkolenie grupy ludzi z naszej Milicji/);
   assert.deepEqual(['@send', '@stay'].map(id => flat(choice(c.engine, id).title)), ['Wysyłamy ludzi na szkolenie', 'Nie wysyłamy']);
   assert.match(flat(choice(c.engine, '@send').subtitle), /^Koszt: 0 jednostek środków\. Płaci Moskwa\. .*Ryzyko, że prasa się o tym dowie, jest średnie\.$/);
   assert.match(flat(choice(c.engine, '@stay').subtitle), /^Koszt: 0 jednostek środków\. /);
   choose(c.engine, '@send');
-  assert.match(page(c.engine), /Grupa naszych bojowców wyjeżdża potajemnie do Związku Radzieckiego/);
+  assert.match(page(c.engine), /Grupa ludzi z naszej Milicji wyjeżdża potajemnie do Związku Radzieckiego/);
 });

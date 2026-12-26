@@ -1,27 +1,53 @@
-title: What Poland after the Revolution
+title: What Poland after the Victory
 subtitle: The Tymczasowy Rząd Ludowy has to say what it is fighting for.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'vision') !}
 on-arrival: {!
 // Z — 2.06 (decision W1 of 20 XII 2026): an event of the civil war, once (PolishSecurity.warCardChoose; PL-CARDS-2.06).
+// Z — 2.08 (W1B, P4A): without the communists three answers: the Soviet model, a people's republic or parliamentary democracy (PL-CARDS-2.08).
 PolishSecurity.warCardView(Q, 'vision');
 !}
 
-= What Poland after the Revolution
+= What Poland after the Victory
 
 [+ pl_wc_intro +]
 
 - @councils
+- @soviet
 - @people
+- @democracy
 
 @councils
 title: A republic of councils
+view-if: pl_wc_free = 0
 subtitle: [+ pl_wc_councils_line +]
 unavailable-subtitle: [+ pl_wc_councils_why +]
 choose-if: {! return PolishSecurity.warCardStatus(Q, 'vision', 'councils').available !}
 on-arrival: {!
 PolishSecurity.warCardChoose(Q, 'vision', 'councils');
+!}
+go-to: result
+
+@soviet
+title: Following the Soviet Union
+view-if: pl_wc_free = 1
+subtitle: [+ pl_wc_soviet_line +]
+unavailable-subtitle: [+ pl_wc_soviet_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'vision', 'soviet').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'vision', 'soviet');
+!}
+go-to: result
+
+@democracy
+title: We restore the principles of parliamentary democracy and the institutions of the democratic state
+view-if: pl_wc_free = 1
+subtitle: [+ pl_wc_democracy_line +]
+unavailable-subtitle: [+ pl_wc_democracy_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'vision', 'democracy').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'vision', 'democracy');
 !}
 go-to: result
 
@@ -38,7 +64,7 @@ go-to: result
 @result
 new-page: true
 
-= What Poland after the Revolution
+= What Poland after the Victory
 
 [+ pl_wc_result +]
 

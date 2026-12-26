@@ -270,6 +270,6 @@ test('1.97 the Polish pages of the entry and the start menu', () => {
   engine.goToScene('polish_chapter_three');
   assert.match(page(engine), /Styczeń 1931/);
   assert.match(page(engine), /Światowy kryzys dotarł do Polski/);
-  assert.match(page(engine), /Obóz Piłsudskiego rządzi, mając w Sejmie większość BBWR, a PPS jest w opozycji\./);
+  assert.match(page(engine), /Sanacja rządzi, mając w Sejmie większość BBWR, a PPS jest w opozycji\./);
   PolishRules.setLanguage('en');
 });

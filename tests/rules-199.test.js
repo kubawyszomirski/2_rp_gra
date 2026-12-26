@@ -84,7 +84,7 @@ test('1.99: the prime ministers of the camp change as in history, each with one 
   assert.deepEqual(changes, [['1931-05', 'prystor'], ['1933-05', 'jedrzejewicz'], ['1934-05', 'kozlowski'], ['1935-03', 'slawek']]);
   const notes = S.chapter_three.notices.filter(n => /urząd premiera/.test(n.text[1])).map(n => [H.ym(n.t), n.text[1]]);
   assert.equal(notes.length, 4);
-  assert.deepEqual(notes[0], ['1931-05', 'Piłsudski powierza urząd premiera Aleksandrowi Prystorowi. Rząd obozu prowadzi tę samą politykę.']);
+  assert.deepEqual(notes[0], ['1931-05', 'Piłsudski powierza urząd premiera Aleksandrowi Prystorowi. Rząd sanacji prowadzi tę samą politykę.']);
   assert.equal(S.cabinet.pm_name, 'Walery Sławek');
 });
 
@@ -118,7 +118,7 @@ test('1.99: the Polish texts of the name day', () => {
   playUntil(engine, q => q.time >= T(1932, 2));
   Q.time = T(1932, 3);
   PolishSecurity.namedayView(Q);
-  assert.match(Q.pl_c3n_intro, /^19 marca obóz obchodzi imieniny Marszałka jak święto państwowe/);
+  assert.match(Q.pl_c3n_intro, /^19 marca sanacja obchodzi imieniny Marszałka jak święto państwowe/);
   assert.match(Q.pl_c3n_intro, /może posłać Marszałkowi kwiaty\.$/);
 });
 
@@ -247,7 +247,7 @@ test('1.99: the election of the President in V 1933 under a strong camp: Mościc
   playToEvent(engine, 'polish_event_president_1933', T(1933, 8));
   assert.equal(H.ym(Q.time), '1933-05');
   assert.match(page(engine), /^.*Prezydent Ignacy Mościcki kończy siedmioletnią kadencję/m);
-  assert.match(page(engine), /Obóz ponownie zgłasza Ignacego Mościckiego i ma w Zgromadzeniu większość, więc go wybierze\./);
+  assert.match(page(engine), /Sanacja ponownie zgłasza Ignacego Mościckiego i ma w Zgromadzeniu większość, więc go wybierze\./);
   assert.match(page(engine), /Kandydatem PPS byłby [A-ZŻ]/);
   assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['ours', 'rataj', 'camp', 'absent']);
   choose(engine, 'polish_event_president_1933.rataj');
@@ -306,7 +306,7 @@ test('1.99: the new constitution of I 1934: leaving the hall lets the strong cam
   assert.match(page(engine), /Jeśli zostaniemy na sali, /);
   assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['walkout', 'against']);
   choose(engine, 'polish_event_constitution.walkout');
-  assert.match(page(engine), /Obóz sam od razu przyjmuje swoją konstytucję\. Wejdzie w życie w kwietniu 1935 roku\./);
+  assert.match(page(engine), /Sanacja sama od razu przyjmuje swoją konstytucję\. Wejdzie w życie w kwietniu 1935 roku\./);
   const c = S.chapter_three.constitution;
   assert.equal(c.status, 'passed');
   assert.equal(c.in_force, T(1935, 4));
@@ -370,9 +370,9 @@ test('1.99: the card „Warunki poparcia”: a weak camp that needs us gives pub
   assert.equal(PolishSecurity.termsAvailable(Q), true);
   assert.equal(PolishSecurity.termsStatus(Q, 'amnesty').available, true, 'the prisoners of 1930 are still in prison');
   PolishSecurity.termsChoose(Q, 'works');
-  assert.equal(Q.pl_c3w_result, 'Obóz ustępuje: przez dwa lata państwo zatrudnia bezrobotnych przy robotach publicznych.');
+  assert.equal(Q.pl_c3w_result, 'Sanacja ustępuje: przez dwa lata państwo zatrudnia bezrobotnych przy robotach publicznych.');
   assert.equal(PolishSecurity.termsStatus(Q, 'works').available, false);
-  assert.equal(PolishSecurity.termsStatus(Q, 'works').reason, 'Obóz już się na to zgodził.');
+  assert.equal(PolishSecurity.termsStatus(Q, 'works').reason, 'Sanacja już się na to zgodziła.');
   const psl = S.actors.relations.psl_piast;
   PolishSecurity.termsChoose(Q, 'amnesty');
   assert.match(Q.pl_c3w_result, /amnestia uwalnia więźniów z 1930 roku\. Sprawa brzeska zostaje zamknięta przed ostatecznym wyrokiem\.$/);
@@ -456,7 +456,7 @@ test('1.99: the reform of the schools is an option of „Polityka oświatowa” 
   S.cabinet.portfolios = Object.assign({}, S.cabinet.portfolios || {}, {education: 'pps'});
   assert.equal(PolishSecurity.schoolReformShown(Q), true);
   PolishSecurity.schoolReformView(Q);
-  assert.match(Q.pl_c3r_line, /^Koszt: 2 jednostki budżetu\. Obóz reformuje szkoły, a nasz minister pilnuje/);
+  assert.match(Q.pl_c3r_line, /^Koszt: 2 jednostki budżetu\. Sanacja reformuje szkoły, a nasz minister pilnuje/);
   const budget = S.economy.budget, rel = S.actors.relations.pilsudski;
   PolishSecurity.schoolReformChoose(Q);
   assert.equal(S.economy.budget, budget - 2);

@@ -380,7 +380,7 @@ test('2.02 the Polish texts of our versions of the summary courts and of the ban
   const Q = ourCabinet(engine);
   at(Q, 1931, 9);
   engine.goToScene('polish_event_summary_courts');
-  assert.match(page(engine), /^Sądy doraźne\n29 sierpnia 1931 roku ukraińscy nacjonaliści zastrzelili Tadeusza Hołówkę, posła obozu, który szukał porozumienia z Ukraińcami\. Prawica i obóz żądają, żeby nasz rząd wprowadził sądy doraźne\. Sądy doraźne sądzą bez śledztwa: akt oskarżenia musi być gotowy w ciągu 21 dni od aresztowania, orzeka trzech sędziów, odwołania nie ma, a jednomyślny wyrok oznacza z zasady karę śmierci, wykonywaną w ciągu doby\./);
+  assert.match(page(engine), /^Sądy doraźne\n29 sierpnia 1931 roku ukraińscy nacjonaliści zastrzelili Tadeusza Hołówkę, posła BBWR, który szukał porozumienia z Ukraińcami\. Prawica i sanacja żądają, żeby nasz rząd wprowadził sądy doraźne\. Sądy doraźne sądzą bez śledztwa: akt oskarżenia musi być gotowy w ciągu 21 dni od aresztowania, orzeka trzech sędziów, odwołania nie ma, a jednomyślny wyrok oznacza z zasady karę śmierci, wykonywaną w ciągu doby\./);
   assert.equal(flat(choice(engine, 'polish_event_summary_courts.introduce').title), 'Wprowadzamy sądy doraźne');
   assert.equal(flat(choice(engine, 'polish_event_summary_courts.ordinary').title), 'Zwykłe sądy i rozmowy z Ukraińcami');
   at(Q, 1933, 3);

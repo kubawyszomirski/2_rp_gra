@@ -1,0 +1,45 @@
+title: We Ask Moscow for Help
+subtitle: Weapons from abroad could decide the war.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.warCardDue(Q, 'ask_moscow') !}
+on-arrival: {!
+// Z — 2.08 (decision W3A of 21 XII 2026): on the path without the communists, in the third month of the war; not after condemning the Soviet model (PL-CARDS-2.08).
+PolishSecurity.warCardView(Q, 'ask_moscow');
+!}
+
+= We Ask Moscow for Help
+
+[+ pl_wc_intro +]
+
+- @ask
+- @alone
+
+@ask
+title: We ask Moscow for help
+subtitle: [+ pl_wc_ask_line +]
+unavailable-subtitle: [+ pl_wc_ask_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'ask_moscow', 'ask').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'ask_moscow', 'ask');
+!}
+go-to: result
+
+@alone
+title: We fight without Moscow
+subtitle: [+ pl_wc_alone_line +]
+unavailable-subtitle: [+ pl_wc_alone_why +]
+choose-if: {! return PolishSecurity.warCardStatus(Q, 'ask_moscow', 'alone').available !}
+on-arrival: {!
+PolishSecurity.warCardChoose(Q, 'ask_moscow', 'alone');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= We Ask Moscow for Help
+
+[+ pl_wc_result +]
+
+- @root: Continue.

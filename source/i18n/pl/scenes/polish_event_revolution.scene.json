@@ -2,10 +2,11 @@
  "source": "scenes/polish_event_revolution.scene.dry",
  "status": "complete",
  "lines": {
-  "title: The Communists Want to Turn the Strike into a Revolution": "title: Komuniści chcą zamienić strajk w rewolucję",
-  "subtitle: The KPP proposes to take up arms together.": "subtitle: KPP proponuje, żebyśmy razem chwycili za broń.",
-  "= The Communists Want to Turn the Strike into a Revolution": "= Komuniści chcą zamienić strajk w rewolucję",
-  "title: We go with the communists": "title: Idziemy z komunistami",
+  "title: The Workers Want to Take Up Arms": "title: Robotnicy chcą chwycić za broń",
+  "subtitle: The strike may turn into a czyn rewolucyjny.": "subtitle: Strajk może zamienić się w czyn rewolucyjny.",
+  "= The Workers Want to Take Up Arms": "= Robotnicy chcą chwycić za broń",
+  "title: We start the czyn rewolucyjny together with the communists": "title: Wzniecamy czyn rewolucyjny razem z komunistami",
+  "title: We start the czyn rewolucyjny": "title: Wzniecamy czyn rewolucyjny",
   "title: The strike stays a strike": "title: Strajk zostaje strajkiem",
   "- @root: Continue.": "- @root: Dalej."
  }

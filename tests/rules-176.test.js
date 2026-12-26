@@ -50,7 +50,7 @@ test('1.76 (1–3): nowela mówi, co znaczą jej trzy zmiany; ten sam rząd to j
   assert.match(page(engine), /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.doesNotMatch(page(engine), /marcowa|obchodzi/);
   engine.goToScene('polish_party_sanacja_orgs');
-  assert.match(page(engine), /Obóz Piłsudskiego zakłada własne organizacje robotnicze i proponuje naszym związkom wspólne działanie\. Związki, które współpracują, mogą liczyć na życzliwość urzędów i łatwiej zdobywają członków, ale ludzie obozu zyskują wtedy wpływ w naszych organizacjach\./);
+  assert.match(page(engine), /Sanacja zakłada własne organizacje robotnicze i proponuje naszym związkom wspólne działanie\. Związki, które współpracują, mogą liczyć na życzliwość urzędów i łatwiej zdobywają członków, ale ludzie sanacji zyskują wtedy wpływ w naszych organizacjach\./);
 }));
 
 test('1.76 (4): karta „Jedność i kierownictwo” mówi o jednej frakcji naraz; „Nie reaguj” dotyczy tylko jej', () => pl(() => {
@@ -91,7 +91,7 @@ test('1.76 (5A): wejście do rządu Bartla to wybór dwóch z sześciu resortów
   assert.match(find(engine, 'polish_chapter_two_government.enter').subtitle, /PPS wybiera dwa resorty/);
   choose(engine, 'polish_chapter_two_government.enter');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_portfolios');
-  assert.match(page(engine), /Obóz Piłsudskiego zatrzymuje dla siebie ministerstwa Spraw Wojskowych, Spraw Wewnętrznych i Spraw Zagranicznych\. Z pozostałych sześciu PPS obejmuje dwa/);
+  assert.match(page(engine), /Sanacja zatrzymuje dla siebie ministerstwa Spraw Wojskowych, Spraw Wewnętrznych i Spraw Zagranicznych\. Z pozostałych sześciu PPS obejmuje dwa/);
   assert.deepEqual(choices(engine).map(c => c.title), ['Praca i Opieka Społeczna', 'Skarb', 'Przemysł i Handel', 'Sprawiedliwość', 'Rolnictwo', 'Oświata']);
   assert.equal(find(engine, 'polish_chapter_two_portfolios.agriculture').subtitle, 'Koszt: 0 jednostek środków. Przynosi karty „Reforma rolna” oraz „Modernizacja rolnictwa”.');
   assert.deepEqual([S.cabinet.pps_mode, S.cabinet.portfolios.labor], ['member', 'expert'], 'no portfolio is given before the choice');
@@ -102,7 +102,7 @@ test('1.76 (5A): wejście do rządu Bartla to wybór dwóch z sześciu resortów
   assert.equal(find(engine, 'polish_chapter_two_portfolios.labor').subtitle, 'Ten resort już jest nasz.');
   choose(engine, 'polish_chapter_two_portfolios.agriculture');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_portfolios.done');
-  assert.match(page(engine), /PPS weszła do rządu obozu Piłsudskiego\. Nasze resorty to Praca i Opieka Społeczna oraz Rolnictwo\./);
+  assert.match(page(engine), /PPS weszła do rządu sanacji\. Nasze resorty to Praca i Opieka Społeczna oraz Rolnictwo\./);
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_chapter_two_portfolios.to_chapter']);
   const own = Object.keys(S.cabinet.portfolios).filter(key => S.cabinet.portfolios[key] === 'pps').sort();
   assert.deepEqual(own, ['agriculture', 'labor']);
@@ -133,7 +133,7 @@ test('1.76 (5A): karta „Stosunek do rządów Piłsudskiego” — zostać w rz
   };
   card();
   assert.match(page(engine), /a PPS w nim zasiada i kieruje resortami: Skarb oraz Oświata;/);
-  assert.match(page(engine), /W partii jedni chcą współpracować z rządem, a inni widzą w obozie rządowym zagrożenie dla demokracji\./);
+  assert.match(page(engine), /W partii jedni chcą współpracować z rządem, a inni widzą w sanacji zagrożenie dla demokracji\./);
   assert.deepEqual(choices(engine).filter(c => !/easy_discard/.test(c.id)).map(c => c.title),
     ['Zostań w rządzie', 'Wyjdź z rządu i popieraj go z zewnątrz', 'Przejdź do opozycji']);
   const relation = S.actors.relations.pilsudski;
