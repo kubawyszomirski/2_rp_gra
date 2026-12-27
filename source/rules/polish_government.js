@@ -2402,6 +2402,7 @@
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'],
     jewish_rep: ['the Jewish deputies', 'posłowie żydowscy'], other_minorities_rep: ['the deputies of the other minorities', 'posłowie innych mniejszości'],
     bbwr: ['BBWR', 'BBWR'], pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna'],
+    zpd: ['the Union of Labour and Democracy', 'Zjednoczenie Pracy i Demokracji'],
   });
   // Z — 1.56: the party of the camp is called ZNR when it was founded on the path C (PolishSecurity.foundBBWR); the tables of names have no
   // access to the state, so the name follows Q.party_names at each write of the mirrors of the cabinet.
@@ -3836,7 +3837,9 @@
     npr: ['the National Workers’ Party', 'Narodowa Partia Robotnicza'], pschd: ['the Christian Democrats', 'chadecja'],
     zln: ['the National Democrats', 'endecja'], kpp: ['the communists', 'komuniści'], jewish_rep: ['the Jewish representation', 'reprezentacja żydowska'],
     other_minorities_rep: ['the other national minorities', 'pozostałe mniejszości'], bbwr: ['BBWR', 'BBWR'],
-    pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna']});
+    pps_dfr: ['PPS – the former Revolutionary Faction', 'PPS – dawna Frakcja Rewolucyjna'],
+    // Z — 2.14: the club of the President's people after the split of the sanacja.
+    zpd: ['the Union of Labour and Democracy', 'Zjednoczenie Pracy i Demokracji']});
   const partyWords = id => id === 'bbwr' ? campLabel : PARTY_WORDS[id] ? L(PARTY_WORDS[id][0], PARTY_WORDS[id][1]) : describeParty(id);
   const capitalise1 = text => text.charAt(0).toUpperCase() + text.slice(1);
 

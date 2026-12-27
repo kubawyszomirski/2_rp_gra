@@ -1,0 +1,24 @@
+title: The Successors of the Marshal
+subtitle: The struggle for power after the death of Piłsudski.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.successorsDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (the user's text of 27 XII 2026 with the date corrected: Walery Sławek left the government in X 1935; one option): once in
+// X–XII 1935 while the sanacja governs (PolishSecurity.successorsDone; PL-CARDS-2.14).
+PolishSecurity.successorsView(Q);
+!}
+
+= The Successors of the Marshal
+
+[+ pl_c4n_intro +]
+
+- @wait
+
+@wait
+title: We wait to see how things develop
+subtitle: [+ pl_c4n_wait_line +]
+on-arrival: {!
+PolishSecurity.successorsDone(Q);
+!}
+go-to: root

@@ -1,0 +1,14 @@
+{
+  "source": "scenes/polish_event_c4_contact.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The President’s Camp Seeks Contact with PPS": "title: Obóz prezydencki szuka kontaktu z PPS",
+    "subtitle: The President’s people are looking for allies.": "subtitle: Ludzie prezydenta szukają sojuszników.",
+    "= The President’s Camp Seeks Contact with PPS": "= Obóz prezydencki szuka kontaktu z PPS",
+    "[+ pl_c4k_intro +]": "[+ pl_c4k_intro +]",
+    "title: We open talks": "title: Podejmujemy rozmowy",
+    "subtitle: [+ pl_c4k_talks_line +]": "subtitle: [+ pl_c4k_talks_line +]",
+    "title: We stay out of the dispute in the sanacja": "title: Nie mieszamy się w spór w sanacji",
+    "subtitle: [+ pl_c4k_aside_line +]": "subtitle: [+ pl_c4k_aside_line +]"
+  }
+}

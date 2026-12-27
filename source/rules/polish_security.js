@@ -5989,7 +5989,7 @@
     // Z — 1.99: the prime minister of the camp for the next month (decision 2A).
     campPremier(Q, t + 1);
     // Z — 2.10: in chapter IV the name of the party of the sanacja (5A) and the elections under the new constitution (6A).
-    if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); chapterFourMonth(Q, t + 1); chapterFourLate(Q, t + 1); }
+    if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); chapterFourMonth(Q, t + 1); chapterFourLate(Q, t + 1); splitMonth(Q, t + 1); }
     // Z — 2.12: the investments of a cabinet of the right and the works slowed down by our unions („Wielkie budowy”, „Wielkie inwestycje”).
     buildsInputs(S, t, inputs);
     // Z — 2.13: the district founded by our cabinet and the dearer food after a peasant strike left to die out.
@@ -6023,7 +6023,8 @@
   }
   function chapterThreeWeights(Q) {
     const S = Q.S, economy = globalThis.PolishEconomy, w = economy.responsibilityWeights(S, Q.parties);
-    if (S.cabinet && S.cabinet.sanacja && Q.parties.indexOf('bbwr') >= 0) w.bbwr = 1;
+    // Z — 2.14: after the split of the sanacja OZN is in opposition, and the cabinet of the President answers with PPS.
+    if (S.cabinet && S.cabinet.sanacja && !S.cabinet.president_camp && Q.parties.indexOf('bbwr') >= 0) w.bbwr = 1;
     return w;
   }
   function chapterThreeVoters(Q, t) {
@@ -6271,7 +6272,8 @@
       key = 'znr';
       text = ['In opposition the Nonpartisan Bloc for Cooperation with the Government takes the name of the Union for the Repair of the Republic (ZNR).',
         'W opozycji Bezpartyjny Blok Współpracy z Rządem przyjmuje nazwę Związek Naprawy Rzeczypospolitej (ZNR).'];
-    } else if (governs && t >= C4_OZN_AT && name !== 'OZN') {
+    } else if (governs && t >= C4_OZN_AT && name !== 'OZN' && t > C4D.ozn.to && !c4Card(S, 'ozn')) {
+      // Z — 2.14: the card „Obóz Zjednoczenia Narodowego” gives the name in II–IV 1937 (oznDone); this notice only when it could not come.
       key = 'ozn';
       text = ['The sanacja founds the Camp of National Unity (OZN), which is to gather the supporters of the government around the army.',
         'Sanacja zakłada Obóz Zjednoczenia Narodowego (OZN), który ma skupić zwolenników rządu wokół armii.'];
@@ -6305,13 +6307,16 @@
       if (e.camp && !(S.cabinet && S.cabinet.status === 'active' && S.cabinet.sanacja)) continue;
       if (next && next.time <= time) continue;
       // Z — 2.11 (W1A, W4A): an election set while the sanacja governs is held under its electoral law of 1935.
-      const law = S.cabinet && S.cabinet.status === 'active' && S.cabinet.sanacja ? 'sanacja' : null;
+      // Z — 2.14 (O2A): the cabinet of the President's people after the split of the sanacja holds the election with real votes.
+      const law = S.cabinet && S.cabinet.status === 'active' && S.cabinet.sanacja && !presidentCamp(S) ? 'sanacja' : null;
       S.parliament.next_election = {id: 'dissolution_' + e.vote, kind: 'dissolution', act_ref: 'Constitution of 23 IV 1935, art. 13', method: 'historical_date_v1',
         dissolved_at: e.announced, announced_at: e.announced, latest_vote: e.vote, earliest_vote: e.vote, vote_date: e.vote, time: time, basis: e.basis, validated: true,
         law: law};
       done[e.key] = {t: t, vote: e.vote};
       S.history.reasons.push({t: t, kind: 'chapter_four_election', vote: e.vote, basis: e.basis});
-      S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: e.camp ?
+      S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: e.camp && presidentCamp(S) ?
+        ['The President dissolves the Sejm, in which OZN has the majority; the new Sejm will be elected on 6 November 1938. The cabinet changes the electoral law: the parties put up the candidates again, and the votes of the voters will decide the seats.',
+          'Prezydent rozwiązuje Sejm, w którym większość ma OZN; nowy Sejm zostanie wybrany 6 listopada 1938 roku. Rząd zmienia ordynację: kandydatów znów zgłaszają partie, a o mandatach zdecydują głosy wyborców.'] : e.camp ?
         ['The President dissolves the Sejm and the Senate a year before the end of their term; the new Sejm will be elected on 6 November 1938.',
           'Prezydent rozwiązuje Sejm i Senat na rok przed końcem kadencji; nowy Sejm zostanie wybrany 6 listopada 1938 roku.'] :
         ['Under the new constitution the President sets the election of the Sejm for 8 September 1935.',
@@ -6349,6 +6354,9 @@
       initiatives: projects.chapterInitiatives(S.chapter_three_closed)};
     const record = {number: 4, entered_at: now, started_at: Math.max(now, C4_START), regime: chapterThreeRegime(S), opening_seen: false};
     S.chapter_four = record;
+    // Z — 2.14 (P1A): the relation with Piłsudski at his death and whether he died out of power, for the card of the Piłsudczycy (heirsCase).
+    record.pils_relation = typeof S.actors.relations.pilsudski === 'number' ? S.actors.relations.pilsudski : null;
+    record.pils_outside = record.regime !== 'camp' && !(S.cabinet && S.cabinet.pm === 'pilsudski');
     record.pilsudski = pilsudskiDies(Q);
     installRecoveryFour(S, now);
     // Decision 3 with the user's answer: the Piłsudczycy stay in the party and lose half of their strength to the Centre.
@@ -6469,7 +6477,7 @@
   // The premier of the camp for the month `when`; set on the cabinet of the camp, with a notice for that month once the chapter is open.
   function campPremier(Q, when) {
     const S = Q.S, record = c3Record(S), c = S.cabinet;
-    if (!record || !c || !c.sanacja || c.status !== 'active') return null;
+    if (!record || !c || !c.sanacja || c.status !== 'active' || c.imposed) return null;
     const a = pilsAgreement(S);
     if (a && a.status === 'active' && a.variant === 'pils_premier') return null;
     const due = C3_PREMIERS.filter(p => p.t <= when).pop();
@@ -12372,6 +12380,698 @@
     debtRelieved: debtRelieved, peasantsContent: peasantsContent, oursInputs: oursInputs,
     rodOursDue: rodOursDue, rodOursStatus: rodOursStatus, rodOursView: rodOursView, rodOursChoose: rodOursChoose, rodOpposition: rodOpposition, kppInCabinet: kppInCabinet,
   };
+  // ---- Z — 2.14 (stage 8, part 1; the user's answers of 27 XII 2026 on the plan of 2.14): the dispute in the sanacja after Piłsudski -------
+  // History (PL-CARDS-2.14): Walery Sławek resigned as premier on 12 X 1935 and dissolved BBWR on 30 X 1935; a circular of the premier of VII 1936
+  // made General Edward Rydz-Śmigły, the General Inspector of the Armed Forces, the second person in the state after the President; the President
+  // named him Marshal of Poland on 10 XI 1936; on 21 II 1937 Colonel Adam Koc announced the declaration of the Camp of National Unity (OZN). The
+  // rest is alternate history (P): the President's people seek PPS, part of the MPs of the sanacja leave with them as the club „Zjednoczenie Pracy
+  // i Demokracji” (the user's name of 27 XII 2026), and the military answer with a coup. The hidden scale of the advantage of the military over
+  // the President's people (0–100, `edge`) is never shown as a number. All the numbers are game values (P).
+  const C4D = Object.freeze({
+    successors: Object.freeze({from: rules.timeOf(1935, 10), to: rules.timeOf(1935, 12)}),
+    circular: rules.timeOf(1936, 7), baton: rules.timeOf(1936, 11),
+    contact: Object.freeze({from: rules.timeOf(1936, 7), to: rules.timeOf(1936, 12)}),
+    ozn: Object.freeze({from: rules.timeOf(1937, 2), to: rules.timeOf(1937, 4)}),
+    heirs: Object.freeze({from: rules.timeOf(1935, 6), to: rules.timeOf(1935, 8)}),
+    coup_ours: Object.freeze({from: rules.timeOf(1937, 5), to: rules.timeOf(1939, 6)}),
+  });
+  const EDGE = Object.freeze({start: 50, circular: 10, baton: 10, high: 60, aside: 5, join: -20, outside: -10, stay: 5, reconciled: 10});
+  const ZPD = 'zpd', ZPD_COLOR = '#7D8B99';
+  const zpdName = () => L('Union of Labour and Democracy', 'Zjednoczenie Pracy i Demokracji');
+  const edgeOf = S => { const r = c4Record(S); return r && typeof r.edge === 'number' ? r.edge : EDGE.start; };
+  function edgeMove(Q, delta, cause) {
+    const S = Q.S, r = c4Record(S);
+    if (!r || !delta) return edgeOf(S);
+    r.edge = clip(edgeOf(S) + delta, 0, 100);
+    S.history.reasons.push({t: Q.time, kind: 'army_edge', delta: delta, edge: r.edge, cause: cause});
+    return r.edge;
+  }
+  // The cabinet of the President with PPS after the split of the sanacja: still a cabinet of the sanacja under the constitution of 1935.
+  const presidentCamp = S => !!S && !!S.cabinet && S.cabinet.status === 'active' && !!S.cabinet.sanacja && !!S.cabinet.president_camp;
+  const rydz = S => { const r = c4Record(S); return r && r.baton ? L('Marshal Rydz-Śmigły', 'marszałka Rydza-Śmigłego') : L('General Rydz-Śmigły', 'generała Rydza-Śmigłego'); };
+  function nameZpd(Q) {
+    Q.party_names = Object.assign({}, Q.party_names, {[ZPD]: zpdName()});
+    Q.party_colors = Object.assign({}, Q.party_colors, {[ZPD]: ZPD_COLOR});
+  }
+  // PPS in the cabinet or behind it, the other partners of the cabinet kept (setPpsMode would drop them).
+  function pactMode(Q, mode) {
+    const c = Q.S.cabinet;
+    c.pps_mode = mode;
+    c.partner_ids = (c.partner_ids || []).filter(id => id !== 'pps').concat(mode === 'member' ? ['pps'] : []);
+    c.supporter_ids = (c.supporter_ids || []).filter(id => id !== 'pps').concat(mode === 'external_support' ? ['pps'] : []);
+    for (const key of Object.keys(c.portfolios)) if (mode !== 'member' && c.portfolios[key] === 'pps') c.portfolios[key] = 'expert';
+    if (mode === 'member') c.portfolios.labor = 'pps';
+  }
+
+  // The month `t`: the circular of VII 1936 and the baton of XI 1936 strengthen the military, while the sanacja governs.
+  function splitMonth(Q, t) {
+    const S = Q.S, r = c4Record(S);
+    if (!r || !fourthChapter(S) || S.chapter.status !== 'active' || warActive(S) || revolutionWon(S) || !sanacjaGoverns(S)) return null;
+    if (t === C4D.circular && !r.circular) {
+      r.circular = t;
+      edgeMove(Q, EDGE.circular, 'chapter_four:circular');
+      notice(S, t, 'A circular of the premier orders that the General Inspector of the Armed Forces, General Edward Rydz-Śmigły, be treated as the second person in the state after the President.',
+        'Okólnik premiera nakazuje traktować generalnego inspektora sił zbrojnych, generała Edwarda Rydza-Śmigłego, jako drugą osobę w państwie po prezydencie.');
+      return 'circular';
+    }
+    if (t === C4D.baton && !r.baton) {
+      r.baton = t;
+      edgeMove(Q, EDGE.baton, 'chapter_four:baton');
+      notice(S, t, 'The President names General Edward Rydz-Śmigły Marshal of Poland.', 'Prezydent mianuje generała Edwarda Rydza-Śmigłego marszałkiem Polski.');
+      return 'baton';
+    }
+    return null;
+  }
+
+  // 1 (the user's text with the correction of the date: Sławek, not Składkowski, left in X 1935; one option of 27 XII 2026): once in X–XII 1935.
+  const successorsDue = Q => c4Open(Q) && Q.time >= C4D.successors.from && Q.time <= C4D.successors.to && sanacjaGoverns(Q.S) && !c4Card(Q.S, 'successors');
+  function successorsView(Q) {
+    Q.pl_c4n_intro = L('After the death of Piłsudski the dispute over who leads the camp of power remains open. The most faithful man of the Marshal, Walery Sławek, leaves the government, and the President and the military gathered around the General Inspector of the army fight for power.',
+      'Po śmierci Piłsudskiego spór o przewodnictwo w obozie władzy pozostaje otwarty. Z rządu odchodzi najwierniejszy człowiek Marszałka, Walery Sławek, a o władzę walczą prezydent oraz wojskowi skupieni wokół generalnego inspektora armii.');
+    Q.pl_c4n_wait_line = costLine(0) + L('PPS does not take part in the dispute until it is clear who has the upper hand.', 'PPS nie angażuje się w spór, dopóki nie wiadomo, kto w nim przeważy.');
+  }
+  function successorsDone(Q) {
+    if (!successorsDue(Q)) throw new Error('successorsDone: the card is not due');
+    const S = Q.S, r = c4Record(S);
+    if (typeof r.edge !== 'number') r.edge = EDGE.start;
+    c4CardSet(S, 'successors', {t: Q.time});
+    S.history.reasons.push({t: Q.time, kind: 'chapter_four_successors'});
+    return 'wait';
+  }
+
+  // 2a (W1A with the user's note: PPS has no front with the communists and more than low support): once in VII–XII 1936, while the sanacja
+  // governs, PPS has no ministers, our relations with the sanacja are at least cool (20), the military have the upper hand (60) and PPS has at
+  // least 12% in the polls.
+  const CONTACT = Object.freeze({relation: 20, poll: 0.12, aside: Object.freeze({factions: Object.freeze({lewica: -2})})});
+  const ppsPoll = Q => { const e = globalThis.PolishElectorate; return e && e.hasCells(Q.S) ? e.votes(Q.S).pps || 0 : Q.pps_normalized || 0; };
+  const contactDue = Q => c4Open(Q) && Q.time >= C4D.contact.from && Q.time <= C4D.contact.to && sanacjaGoverns(Q.S) && !c4Card(Q.S, 'contact') &&
+    Q.S.cabinet.pps_mode !== 'member' && edgeOf(Q.S) >= EDGE.high && (Q.S.actors.relations.bbwr || 0) >= CONTACT.relation && !frontLasts(Q.S) &&
+    ppsPoll(Q) >= CONTACT.poll;
+  const contactStatus = (Q, choice) => (contactDue(Q) && (choice === 'talks' || choice === 'aside') ? OK : no(''));
+  function contactView(Q) {
+    Q.pl_c4k_intro = L('The President’s people ask whether PPS and our unions would back the President in his dispute with the military. In return they promise concessions in the laws, and perhaps a share in government as well.',
+      'Ludzie prezydenta pytają, czy PPS i nasze związki poparłyby prezydenta w sporze z wojskowymi. W zamian obiecują ustępstwa w ustawach, a może także udział w rządzeniu.');
+    Q.pl_c4k_talks_line = costLine(0) + L('Next month the President’s people will put their offer to us.', 'W przyszłym miesiącu ludzie prezydenta przedstawią nam swoją ofertę.');
+    Q.pl_c4k_aside_line = costLine(0) + L('The discontent of the Left of PPS falls (' + signed(CONTACT.aside.factions.lewica) + '), and the military strengthen their hold on the sanacja.',
+      'Niezadowolenie Lewicy PPS spada (' + signed(CONTACT.aside.factions.lewica) + '), a wojskowi umacniają swoją przewagę w sanacji.');
+  }
+  function contactChoose(Q, choice) {
+    if (!contactStatus(Q, choice).available) throw new Error('contactChoose: ' + choice);
+    const S = Q.S, cause = 'chapter_four:contact:' + choice;
+    if (choice === 'aside') {
+      react(Q, {factions: factionsHere(S, CONTACT.aside.factions)}, cause);
+      edgeMove(Q, EDGE.aside, cause);
+    }
+    c4CardSet(S, 'contact', {choice: choice, t: Q.time});
+    S.history.reasons.push({t: Q.time, kind: 'chapter_four_contact', choice: choice});
+    party.writeMirrors(Q);
+    return choice;
+  }
+
+  // 2b (W2A with the user's words: an amnesty for our political prisoners and less persecution): the month after the talks. PPS enters the
+  // cabinet with Labour and one portfolio of its choice, backs the President from outside, or stays out of the dispute.
+  const OFFER = Object.freeze({
+    join: Object.freeze({edge: EDGE.join, relations: Object.freeze({bbwr: 5}), factions: Object.freeze({lewica: 6, centrum: -2})}),
+    outside: Object.freeze({edge: EDGE.outside, relations: Object.freeze({bbwr: 3}), factions: Object.freeze({lewica: 2})}),
+    stay: Object.freeze({edge: EDGE.stay, relations: Object.freeze({}), factions: Object.freeze({lewica: -3})}),
+  });
+  const offerDue = Q => {
+    const S = Q.S, k = c4Card(S, 'contact');
+    return c4Open(Q) && sanacjaGoverns(S) && !!k && k.choice === 'talks' && Q.time > k.t && !c4Card(S, 'offer') && S.cabinet.pps_mode !== 'member';
+  };
+  const offerStatus = (Q, choice) => (offerDue(Q) && OFFER[choice] ? OK : no(''));
+  // The prisoners of 1930 still in prison (the trial of Brest under the sanacja), as on the card „Warunki poparcia”.
+  const prisonersHeld = S => {
+    const a = S.chapter_two ? stageEvents(S).arrests : null, r = c3Record(S);
+    return !!a && !!a.happened && !a.freed && !(r && r.amnesty);
+  };
+  function offerView(Q) {
+    const S = Q.S, O = OFFER, held = prisonersHeld(S);
+    Q.pl_c4f_intro = L('The President’s people offer PPS a share in government in return for its support in the dispute against the generals.',
+      'Ludzie prezydenta proponują PPS współuczestnictwo w rządzeniu w zamian za poparcie w sporze przeciw generałom.');
+    Q.pl_c4f_join_line = costLine(0) + L('We take Labour and one more portfolio of our choice, and the military lose much of their advantage. Relations with the sanacja improve (' + signed(O.join.relations.bbwr) + '), the discontent of the Left of PPS rises (' + signed(O.join.factions.lewica) + '), and that of the Centre falls (' + signed(O.join.factions.centrum) + ').',
+      'Obejmujemy ministerstwo pracy i jeszcze jeden resort do wyboru, a wojskowi tracą sporą część przewagi. Stosunki z sanacją się poprawiają (' + signed(O.join.relations.bbwr) + '), niezadowolenie Lewicy PPS wzrasta (' + signed(O.join.factions.lewica) + '), a Centrum spada (' + signed(O.join.factions.centrum) + ').');
+    Q.pl_c4f_outside_line = costLine(0) + (held ? L('Our political prisoners leave the prisons, and the police stop breaking up our strikes while we back the cabinet. ',
+      'Nasi więźniowie polityczni wychodzą na wolność, a policja przestaje rozbijać nasze strajki, dopóki popieramy rząd. ') :
+      L('None of our people is in prison today, but the police stop breaking up our strikes while we back the cabinet. ',
+        'Nikt z naszych nie siedzi dziś w więzieniu, ale policja przestaje rozbijać nasze strajki, dopóki popieramy rząd. ')) +
+      L('The military lose part of their advantage, relations with the sanacja improve (' + signed(O.outside.relations.bbwr) + '), and the discontent of the Left of PPS rises (' + signed(O.outside.factions.lewica) + ').',
+        'Wojskowi tracą część przewagi, stosunki z sanacją się poprawiają (' + signed(O.outside.relations.bbwr) + '), a niezadowolenie Lewicy PPS wzrasta (' + signed(O.outside.factions.lewica) + ').');
+    Q.pl_c4f_stay_line = costLine(0) + L('We do not tie ourselves to either side. The military strengthen their advantage, and the discontent of the Left of PPS falls (' + signed(O.stay.factions.lewica) + ').',
+      'Nie wiążemy się z żadną ze stron. Wojskowi umacniają przewagę, a niezadowolenie Lewicy PPS spada (' + signed(O.stay.factions.lewica) + ').');
+    offerPickView(Q);
+  }
+  // The amnesty of the President for the prisoners of 1930 (as on the card „Warunki poparcia”, termsChoose).
+  function presidentAmnesty(Q) {
+    const S = Q.S;
+    if (!prisonersHeld(S)) return false;
+    const r = c3Record(S);
+    r.amnesty = {t: Q.time, by: 'president'};
+    const trial = r.brest_trial;
+    if (trial && trial.choice === 'prison') party.liftPressRestriction(Q, 'brest_prison:t' + trial.t);
+    S.history.reasons.push({t: Q.time, kind: 'president_amnesty'});
+    return true;
+  }
+  // Returns 'pick' when PPS enters the cabinet and chooses its second portfolio on the next page.
+  function offerChoose(Q, choice) {
+    if (!offerStatus(Q, choice).available) throw new Error('offerChoose: ' + choice);
+    const S = Q.S, t = Q.time, O = OFFER[choice], cause = 'chapter_four:offer:' + choice;
+    edgeMove(Q, O.edge, cause);
+    react(Q, {relations: O.relations, factions: factionsHere(S, O.factions)}, cause);
+    let freed = false;
+    if (choice === 'join') {
+      pactMode(Q, 'member');
+      S.cabinet.president_pact = 'member';
+    } else if (choice === 'outside') {
+      pactMode(Q, 'external_support');
+      S.cabinet.president_pact = 'outside';
+      freed = presidentAmnesty(Q);
+    }
+    c4CardSet(S, 'offer', {choice: choice, t: t, freed: freed, portfolio: null});
+    S.history.reasons.push({t: t, kind: 'chapter_four_offer', choice: choice, freed: freed});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c4f_result = choice === 'outside' ? L('PPS announces that it backs the President in his dispute with the generals. ', 'PPS ogłasza, że popiera prezydenta w sporze z generałami. ') +
+      (freed ? L('An amnesty frees our political prisoners, and the police leave our strikes alone.', 'Amnestia uwalnia naszych więźniów politycznych, a policja zostawia nasze strajki w spokoju.') :
+        L('The police leave our strikes alone.', 'Policja zostawia nasze strajki w spokoju.')) :
+      choice === 'stay' ? L('PPS answers that it will not take sides in a dispute within the sanacja.', 'PPS odpowiada, że nie stanie po żadnej stronie sporu w sanacji.') : '';
+    offerPickView(Q);
+    return choice === 'join' ? 'pick' : 'result';
+  }
+  const offerPickPending = S => { const x = c4Card(S, 'offer'); return !!x && x.choice === 'join' && !x.portfolio; };
+  function offerPickStatus(Q, key) {
+    const S = Q.S;
+    if (!offerPickPending(S) || ROD4.portfolios.indexOf(key) < 0) return no('');
+    return S.cabinet.portfolios[key] === 'pps' ? no(L('This portfolio is already ours.', 'Ten resort już jest nasz.')) : OK;
+  }
+  function offerPickView(Q) {
+    for (const key of ROD4.portfolios) Q['pl_c4f_' + key + '_why'] = Q.S && c4Record(Q.S) ? offerPickStatus(Q, key).reason || '' : '';
+  }
+  function offerPickChoose(Q, key) {
+    const status = offerPickStatus(Q, key);
+    if (!status.available) throw new Error('offerPickChoose: ' + key + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S;
+    S.cabinet.portfolios[key] = 'pps';
+    c4CardSet(S, 'offer', Object.assign({}, c4Card(S, 'offer'), {portfolio: key}));
+    S.history.reasons.push({t: Q.time, kind: 'chapter_four_offer_portfolio', portfolio: key});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c4f_result = L('PPS enters the cabinet of the President’s people. Our portfolios are ' + portfolioList(['labor', key]) + '.',
+      'PPS wchodzi do rządu razem z ludźmi prezydenta. Nasze resorty to ' + portfolioList(['labor', key]) + '.');
+    return key;
+  }
+  // While PPS backs the President from outside, the police of his cabinet leave our strikes alone (PolishUnions.cabinetProfile).
+  const presidentShield = S => fourthChapter(S) && !!S.cabinet && S.cabinet.status === 'active' && !!S.cabinet.sanacja &&
+    S.cabinet.president_pact === 'outside' && S.cabinet.pps_mode === 'external_support';
+
+  // 3 (the user's text and one option; O1A, O2A with the name of the club): in II–IV 1937, while the sanacja governs, the military found OZN.
+  // With PPS in the cabinet of the President's people the President either breaks with the military and his people leave the sanacja with us,
+  // or he comes to terms with them and PPS leaves the cabinet. The chance grows with our conciliation (relations with the sanacja) and strength
+  // (the reach of our unions and the polls) and falls with the advantage of the military; a strike of ours or a front with the communists after
+  // we entered the cabinet ends it. The share of the MPs who leave is larger when the advantage of the military is smaller.
+  const OZN4 = Object.freeze({base: 0.35, relation: 0.01, relation_mid: 40, unions: 0.004, unions_mid: 50, poll: 2, poll_mid: 0.12, edge: 0.01, edge_mid: 50,
+    min: 0.1, max: 0.8, share: Object.freeze({base: 0.25, per: 0.005, mid: 70, min: 0.2, max: 0.5}), zpd: 15, ozn: -10,
+    reconciled: Object.freeze({relations: Object.freeze({bbwr: -5}), factions: Object.freeze({lewica: -3})})});
+  const oznDue = Q => c4Open(Q) && Q.time >= C4D.ozn.from && Q.time <= C4D.ozn.to && sanacjaGoverns(Q.S) && !c4Card(Q.S, 'ozn');
+  const presidentMember = S => !!S.cabinet && S.cabinet.president_pact === 'member' && S.cabinet.pps_mode === 'member';
+  // A strike of ours or a front with the communists after PPS entered the cabinet.
+  function oznBroken(S) {
+    const x = c4Card(S, 'offer'), since = x ? x.t : 0;
+    const strike = unions.records(S).some(rec => rec.started_at !== null && rec.started_at >= since && rec.pps_support !== false);
+    return strike || frontLasts(S);
+  }
+  function oznChance(Q) {
+    const S = Q.S, X = OZN4;
+    if (oznBroken(S)) return 0;
+    const reach = ['industry', 'rail'].filter(b => S.unions && S.unions[b]).map(b => S.unions[b].reach);
+    const avg = reach.length ? reach.reduce((n, x) => n + x, 0) / reach.length : X.unions_mid;
+    const chance = X.base + X.relation * ((S.actors.relations.bbwr || 0) - X.relation_mid) + X.unions * (avg - X.unions_mid) +
+      X.poll * (ppsPoll(Q) - X.poll_mid) - X.edge * (edgeOf(S) - X.edge_mid);
+    return round(clip(chance, X.min, X.max), 4);
+  }
+  const splitShare = S => round(clip(OZN4.share.base + OZN4.share.per * (OZN4.share.mid - edgeOf(S)), OZN4.share.min, OZN4.share.max), 4);
+  function oznView(Q) {
+    const S = Q.S, member = presidentMember(S);
+    Q.pl_c4z_intro = L('The military gathered around ' + rydz(S) + ' found the Camp of National Unity. Its declaration puts the defence of the country and the army at the centre and stresses the bond of the Polish nation with the Catholic Church, and people of the extreme right join its youth organisation.',
+      'Wojskowi skupieni wokół ' + rydz(S) + ' zakładają Obóz Zjednoczenia Narodowego. Jego deklaracja stawia w centrum obronność kraju i armię oraz podkreśla związek narodu polskiego z Kościołem katolickim, a do młodzieżówki OZN trafiają ludzie ze skrajnej prawicy.') +
+      (member ? ' ' + L('OZN is a rival to the camp of the President, with whom we govern. Now we shall see whether the President’s people break with the military or come to terms with them.',
+        'OZN to przedsięwzięcie konkurencyjne wobec obozu prezydenckiego, z którym współrządzimy. Teraz okaże się, czy ludzie prezydenta zerwą z wojskowymi, czy się z nimi porozumieją.') : '');
+    Q.pl_c4z_note_line = costLine(0) + (member ? L('Whether the President’s people go with us depends on our strength and conciliation and on the advantage of the military.',
+      'To, czy ludzie prezydenta pójdą z nami, zależy od naszej siły i ugodowości oraz od przewagi wojskowych.') :
+      L('The sanacja governs as before, now as OZN.', 'Sanacja rządzi jak dotąd, teraz jako OZN.'));
+  }
+  // Part of the MPs of the sanacja form the club of the President's people, which governs with PPS.
+  function presidentSplit(Q) {
+    const S = Q.S, t = Q.time, share = splitShare(S), camp = S.parliament.clubs.find(c => c.id === 'bbwr');
+    const seats = camp ? Math.round(camp.seats * share) : 0;
+    if (camp) camp.seats -= seats;
+    let club = S.parliament.clubs.find(c => c.id === ZPD);
+    if (!club) {
+      club = {id: ZPD, electoral_party_id: ZPD, seats: 0, members_profile: 'splinter_v1', discipline: 1, issue_positions: {}, government_commitment: null};
+      S.parliament.clubs.push(club);
+    }
+    club.seats += seats;
+    S.parliament.transfers.push({t: t, from: 'bbwr', to: ZPD, seats: seats, reason: 'president_split', case_id: null});
+    S.actors.relations[ZPD] = clip((S.actors.relations.bbwr || 0) + OZN4.zpd, 0, 100);
+    react(Q, {relations: {bbwr: OZN4.ozn}}, 'chapter_four:ozn:split');
+    const c = S.cabinet;
+    c.president_camp = true;
+    c.partner_ids = (c.partner_ids || []).filter(id => id !== ZPD).concat([ZPD]);
+    c.supporter_ids = (c.supporter_ids || []).filter(id => id !== 'bbwr');
+    nameZpd(Q);
+    c4Record(S).president_split = {t: t, share: share, seats: seats};
+    S.history.reasons.push({t: t, kind: 'president_split', share: share, seats: seats});
+    return seats;
+  }
+  function presidentReconciled(Q) {
+    const S = Q.S, cause = 'chapter_four:ozn:reconciled';
+    pactMode(Q, 'opposition');
+    S.cabinet.president_pact = null;
+    edgeMove(Q, EDGE.reconciled, cause);
+    react(Q, {relations: OZN4.reconciled.relations, factions: factionsHere(S, OZN4.reconciled.factions)}, cause);
+    S.history.reasons.push({t: Q.time, kind: 'president_reconciled'});
+  }
+  function oznDone(Q) {
+    if (!oznDue(Q)) throw new Error('oznDone: the card is not due');
+    const S = Q.S, t = Q.time, member = presidentMember(S);
+    if (campName(S) !== 'OZN') setCampName(Q, 'ozn');
+    let outcome = null, chance = null, seats = 0;
+    if (member) {
+      chance = oznChance(Q);
+      outcome = rules.roll(S, 'chapter_four:ozn:split') < chance ? 'split' : 'reconciled';
+      if (outcome === 'split') seats = presidentSplit(Q); else presidentReconciled(Q);
+    }
+    c4CardSet(S, 'ozn', {t: t, member: member, outcome: outcome, chance: chance, seats: seats});
+    S.history.reasons.push({t: t, kind: 'chapter_four_ozn', outcome: outcome, chance: chance});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c4z_result = outcome === 'split' ?
+      L('The President’s people break with the military. ' + mpsWord(seats) + ' leave the club of the sanacja and found the club ' + zpdName() + '. It governs together with us and will stand with PPS on a joint list against OZN at the election. OZN is now more hostile to us (' + signed(OZN4.ozn) + ').',
+        'Ludzie prezydenta zrywają z wojskowymi. Z klubu sanacji odchodzi ' + mpsWord(seats) + ', którzy zakładają klub ' + zpdName() + '. Klub rządzi razem z nami, a w wyborach pójdzie z PPS na wspólnej liście przeciw OZN. OZN jest nam teraz bardziej wrogi (' + signed(OZN4.ozn) + ').') :
+      outcome === 'reconciled' ?
+        L('The President and the Marshal have come to terms. The President’s people join OZN, and our ministers have to leave the cabinet. Relations with the sanacja worsen (' + signed(OZN4.reconciled.relations.bbwr) + '), and the discontent of the Left of PPS falls (' + signed(OZN4.reconciled.factions.lewica) + ').',
+          'Prezydent i marszałek się porozumieli. Ludzie prezydenta wchodzą do OZN, a nasi ministrowie muszą odejść z rządu. Stosunki z sanacją się pogarszają (' + signed(OZN4.reconciled.relations.bbwr) + '), a niezadowolenie Lewicy PPS spada (' + signed(OZN4.reconciled.factions.lewica) + ').') :
+        L('From now on the sanacja calls itself OZN.', 'Odtąd sanacja występuje jako OZN.');
+    return outcome || 'noted';
+  }
+  const mpsWord = n => L(n + (n === 1 ? ' MP' : ' MPs'), n + ' ' + rules.plural(n, 'poseł', 'posłów', 'posłów'));
+
+  // At the election after the split (PolishInstitutions.recordSejmElection) the club of the President's people stands with its share of the
+  // votes of the sanacja, on a joint list with PPS (O2A); the cabinet of the President brings back an election with real votes (c4Elections).
+  function presidentVotes(Q, votes, parties) {
+    const S = Q.S, r = c4Record(S), x = r && r.president_split;
+    if (!x || !fourthChapter(S) || !presidentCamp(S) || parties.indexOf('bbwr') < 0 || parties.indexOf(ZPD) >= 0 || typeof votes.bbwr !== 'number') return 0;
+    const moved = votes.bbwr * x.share;
+    votes.bbwr -= moved;
+    votes[ZPD] = moved;
+    parties.push(ZPD);
+    nameZpd(Q);
+    x.votes = round(moved, 4);
+    return moved;
+  }
+  function presidentAlliance(S, electionId, alliances, parties) {
+    if (parties.indexOf(ZPD) < 0 || alliances.some(a => a.members.indexOf(ZPD) >= 0)) return null;
+    const ours = alliances.find(a => a.members.indexOf('pps') >= 0);
+    if (ours) {
+      ours.members.push(ZPD);
+      return ours;
+    }
+    const list = {id: 'president_' + electionId, name: 'PPS and the Union of Labour and Democracy', name_pl: 'PPS i Zjednoczenie Pracy i Demokracji', members: ['pps', ZPD]};
+    alliances.push(list);
+    return list;
+  }
+
+  // 4 (Z1A after the split of the sanacja; Z2A against a cabinet with PPS ministers, with a chance set by the relation of the army with PPS, after
+  // the user's answers on the report of 2.14): first the warning „Wojskowi szykują zamach” with one option (the user's text), the next month the
+  // coup, on the comparison of the forces of the nationalist coup: PPS in the cabinet defends it with its organisations at once (armyCoupAuto);
+  // otherwise it defends the President or stands aside and then chooses its organisations.
+  const ARMY_COUP = Object.freeze({rebels: 0.40, per_edge: 0.004, rebels_min: 0.30, rebels_max: 0.50, after: 3,
+    win: Object.freeze({democracy: -12, violence: 8, militia: 0.3, members: 0.95}),
+    defeat: Object.freeze({democracy: 5, democracy_ours: 3, credibility: 5, zpd: 5, violence: 5}),
+    defend: Object.freeze({credibility: 3}), aside: Object.freeze({zpd: -5})});
+  const ARMY_CABINET = Object.freeze({pm: 'army_coup', name: ['the Military Government', 'Rząd wojskowy']});
+  const armyCoupOf = S => (c4Record(S) && c4Record(S).army_coup) || null;
+  // Z — 2.14 (the user's answers on the report of 2.14: a hidden scale, its factors, „Szansa i siła” and every cabinet with PPS ministers):
+  // the relation of the army with PPS, 0–100, never shown, counted from the decisions of the game and not stored. It starts at 40 (cool);
+  // armaments raise it (backing the great building works of the sanacja, the Central Industrial District of our cabinet, the Government of
+  // National Defence), the communists lower it (the KPP in the cabinet, the front with the communists), and so do a strong or armed Milicja,
+  // a revolution or a czyn rewolucyjny, the political strikes (the spring of 1936 widened, the solidarity strike with the peasants) and the
+  // law on the civilian control of the army, which irritates the officers but leaves fewer of them with the plotters (armyShares).
+  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, kpp_cabinet: -20, front: -15, militia: -10, revolution: -15, strikes: -5,
+    peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
+  function armyRelation(S) {
+    const X = ARMY4, card = key => c4Card(S, key) || {}, rod = card('rod');
+    let n = X.start;
+    if (card('builds').choice === 'support') n += X.builds;
+    if (card('cop').choice) n += X.cop;
+    if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
+    if (kppInCabinet(S)) n += X.kpp_cabinet;
+    if (frontLasts(S)) n += X.front;
+    if (S.militia && !S.militia.banned && (militiaStrong(S) || S.militia.armed)) n += X.militia;
+    if (revOf(S)) n += X.revolution;
+    if (card('strikes').choice === 'wide') n += X.strikes;
+    if (card('peasants').choice === 'strike') n += X.peasants;
+    if (controlSteps(S).indexOf('oversight') >= 0) n += X.oversight;
+    return clip(n, 0, 100);
+  }
+  // The chance of the month that the military prepare a coup against a cabinet with PPS ministers: none at a relation of 50 or more,
+  // 0.002 for each point below 50, at most 0.08.
+  function armyChance(S) {
+    const rel = armyRelation(S);
+    return rel >= ARMY4.calm ? 0 : round(Math.min(ARMY4.chance_max, ARMY4.per_point * (ARMY4.calm - rel)), 4);
+  }
+  function armyCoupCase(Q) {
+    const S = Q.S, r = c4Record(S), c = S.cabinet;
+    if (!r || armyCoupOf(S) || !c) return null;
+    if (r.president_split && presidentCamp(S) && Q.time >= r.president_split.t + ARMY_COUP.after) return 'president';
+    if (ourCabinet(S) && Q.time >= C4D.coup_ours.from && Q.time <= C4D.coup_ours.to &&
+      rules.roll(S, 'chapter_four:army_coup:t' + Q.time) < armyChance(S)) return 'ours';
+    return null;
+  }
+  const armyWarningDue = Q => c4Open(Q) && !!armyCoupCase(Q);
+  function armyWarningView(Q) {
+    const S = Q.S, kind = armyCoupCase(Q);
+    Q.pl_c4w4_intro = kind === 'ours' ?
+      L('The military gathered around the General Inspector of the Armed Forces are preparing a coup. They believe that socialists must not sit in the government when war threatens the country, and they want to bring back the rule of a strong hand that, in their view, the Marshal would have wanted.',
+        'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych szykują zamach. Uważają, że gdy Polsce grozi wojna, socjaliści nie mogą zasiadać w rządzie, i chcą przywrócić rządy silnej ręki, jakich ich zdaniem chciałby Marszałek.') :
+      L('The military led by ' + rydz(S) + ' are preparing a coup. They believe that the President, who allied himself with the socialists, has betrayed the legacy of Piłsudski, and they want to bring back the rule of a strong hand that, in their view, the Marshal would have wanted.',
+        'Wojskowi pod wodzą ' + rydz(S) + ' szykują zamach. Uważają, że prezydent, który sprzymierzył się z socjalistami, zdradził dziedzictwo Piłsudskiego, i chcą przywrócić rządy silnej ręki, jakich ich zdaniem chciałby Marszałek.');
+    Q.pl_c4w4_line = costLine(0) + L('Next month the military will strike. The army, the railway workers and the Milicja will decide the outcome.',
+      'W przyszłym miesiącu wojskowi uderzą. O wyniku zdecydują wojsko, kolejarze i Milicja.');
+  }
+  function armyWarningDone(Q) {
+    const kind = armyCoupCase(Q);
+    if (!c4Open(Q) || !kind) throw new Error('armyWarningDone: the card is not due');
+    const S = Q.S, r = c4Record(S);
+    r.army_coup = {case: kind, warned_at: Q.time, n: 1, stance: null, commitment: null, resolution: null, outcome: null, closed: false};
+    S.history.reasons.push({t: Q.time, kind: 'army_coup_warning', case: kind});
+    return kind;
+  }
+  // The coup goes on against the cabinet it was prepared against.
+  function armyTarget(S, C) {
+    return C.case === 'president' ? presidentCamp(S) : ourCabinet(S);
+  }
+  const armyCoupDue = Q => { const S = Q.S, C = armyCoupOf(S); return !!C && !C.closed && (C.resolution ? true : c4Open(Q) && Q.time > C.warned_at && armyTarget(S, C)); };
+  const armyMember = S => !!S.cabinet && S.cabinet.pps_mode === 'member';
+  function armyShares(S, C) {
+    const army = forceOf(S, ARMY), legal = army ? army.loyalty_legal : NAT_ARMY.legal_base;
+    // Against a cabinet with PPS ministers (B and „Szansa i siła”): 34% of the army, and more the worse the relation of the army with PPS.
+    let rebels = C.case === 'ours' ? clip(ARMY4.rebels + ARMY4.rebels_per * (ARMY4.calm - armyRelation(S)), ARMY4.rebels_min, ARMY4.rebels_max) :
+      clip(ARMY_COUP.rebels + ARMY_COUP.per_edge * (edgeOf(S) - EDGE.start), ARMY_COUP.rebels_min, ARMY_COUP.rebels_max);
+    if (controlSteps(S).indexOf('oversight') >= 0) rebels *= NAT_ARMY.oversight;
+    const government = clip(NAT_ARMY.government + NAT_ARMY.legal * (legal - NAT_ARMY.legal_base), NAT_ARMY.min, NAT_ARMY.max);
+    return {rebels: round(rebels, 6), government: round(government, 6)};
+  }
+  function armyCoupView(Q) {
+    const S = Q.S, C = armyCoupOf(S);
+    if (!C) return;
+    const member = armyMember(S), shares = C.shares || armyShares(S, C);
+    Q.pl_c4m_member = member ? 1 : 0;
+    Q.pl_c4m_intro = (C.case === 'ours' ?
+      L('Units loyal to the General Inspector of the Armed Forces occupy railway stations and offices in several towns and march on Warsaw. The military demand that our cabinet step down, and the cabinet refuses. ',
+        'Oddziały wierne generalnemu inspektorowi sił zbrojnych zajmują dworce i urzędy w kilku miastach i maszerują na Warszawę. Wojskowi żądają ustąpienia naszego rządu, a rząd odmawia. ') :
+      L('Units loyal to ' + rydz(S) + ' occupy railway stations and offices in several towns and march on Warsaw. The military demand that the President dismiss the cabinet and hand the power to them, and the President refuses. ',
+        'Oddziały wierne ' + (c4Record(S).baton ? 'marszałkowi Rydzowi-Śmigłemu' : 'generałowi Rydzowi-Śmigłemu') + ' zajmują dworce i urzędy w kilku miastach i maszerują na Warszawę. Wojskowi żądają, żeby prezydent odwołał rząd i oddał im władzę, a prezydent odmawia. ')) +
+      (shares.government >= 1.25 * shares.rebels ? L('Most of the officers who leave their barracks stand by the government.', 'Większość oficerów, którzy wychodzą z koszar, staje po stronie rządu.') :
+        shares.rebels >= 1.25 * shares.government ? L('Most of the officers go with the plotters.', 'Większość oficerów idzie za zamachowcami.') :
+          L('The army is divided, and nobody knows who will prevail.', 'Wojsko jest podzielone i nie wiadomo, kto przeważy.')) +
+      (member ? ' ' + armyAutoText(S) : '');
+    Q.pl_c4m_stance_text = L('It is not our cabinet, but the rule of the military threatens us too. If we defend the President, our organisations can help the army loyal to him.',
+      'To nie jest nasz rząd, ale rządy wojskowych zagrażają także nam. Jeśli bronimy prezydenta, nasze organizacje mogą wesprzeć wierne mu wojsko.');
+    Q.pl_c4m_defend_line = costLine(0) + L('If the coup fails, our credibility grows (' + signed(ARMY_COUP.defend.credibility) + '); if the military win, they will not forget it.',
+      'Jeśli zamach upadnie, wzrośnie nasza wiarygodność (' + signed(ARMY_COUP.defend.credibility) + '); jeśli wygrają wojskowi, nie zapomną nam tego.');
+    Q.pl_c4m_aside_line = costLine(0) + L('Our organisations stay at home. If the coup fails, the President’s people will not forget that we stood aside (' + signed(ARMY_COUP.aside.zpd) + ').',
+      'Nasze organizacje zostają w domu. Jeśli zamach upadnie, ludzie prezydenta nie zapomną, że staliśmy z boku (' + signed(ARMY_COUP.aside.zpd) + ').');
+    const militia = militiaCall(S, 'defend_legal'), rail = railCall(S, 'defend_legal');
+    Q.pl_c4m_orgs_text = (militia.available > 0 ? L('The Milicja has ' + militia.available + ' people at hand.', 'Milicja ma do dyspozycji ' + people(militia.available) + '.') :
+      L('The Milicja has no free people.', 'Milicja nie ma wolnych ludzi.')) + ' ' +
+      (rail.base >= 30 ? L('The railway workers are well organised and ready to strike.', 'Kolejarze są dobrze zorganizowani i gotowi do strajku.') :
+        rail.base >= 15 ? L('Part of the railway workers will follow the call.', 'Część kolejarzy pójdzie za wezwaniem.') :
+          L('Few railway workers will answer the call.', 'Niewielu kolejarzy odpowie na wezwanie.')) + ' ' +
+      L('A strike of the railway workers holds back the trains with the troops of the plotters, and the Milicja fights beside the army loyal to the government. A declaration alone, without the railway workers or the Milicja, does not change the course of the fighting.',
+        'Strajk kolejarzy zatrzymuje pociągi z oddziałami zamachowców, a Milicja walczy u boku wojska wiernego rządowi. Sama deklaracja, bez kolejarzy albo Milicji, nie zmienia przebiegu walk.');
+    for (const c of COMMITMENTS) Q['pl_c4m_' + c + '_why'] = armyCommitStatus(Q, c).reason;
+    Q.pl_c4m_outcome = C.outcome === 'military' ? L('The military take power', 'Wojskowi przejmują władzę') :
+      C.outcome === 'government' ? L('The coup of the military fails', 'Zamach wojskowych upada') : '';
+    Q.pl_c4m_story = C.story || '';
+    Q.pl_c4m_effects = C.effects_text || '';
+  }
+  // Z — 2.14 (the user's note on the report: the coup is against our cabinet, so our organisations defend it at once): PPS in the cabinet calls
+  // the railway workers and, when it has free people, the Milicja, without a page of choices.
+  const armyAutoCommitment = S => (militiaPeopleFree(S) > 0 ? 'both' : 'rail');
+  function armyAutoText(S) {
+    const militia = militiaCall(S, 'defend_legal'), rail = railCall(S, 'defend_legal'), both = armyAutoCommitment(S) === 'both';
+    return L('PPS sits in the cabinet, so it defends it: it calls the railway workers to strike' + (both ? ' and the Milicja to fight' : '') + '.',
+      'PPS jest w rządzie, więc go broni: wzywa kolejarzy do strajku' + (both ? ', a Milicję do walki' : '') + '.') + ' ' +
+      (both ? L('The Milicja has ' + militia.available + ' people at hand.', 'Milicja ma do dyspozycji ' + people(militia.available) + '.') + ' ' :
+        L('The Milicja has no free people.', 'Milicja nie ma wolnych ludzi.') + ' ') +
+      (rail.base >= 30 ? L('The railway workers are well organised and ready to strike.', 'Kolejarze są dobrze zorganizowani i gotowi do strajku.') :
+        rail.base >= 15 ? L('Part of the railway workers will follow the call.', 'Część kolejarzy pójdzie za wezwaniem.') :
+          L('Few railway workers will answer the call.', 'Niewielu kolejarzy odpowie na wezwanie.'));
+  }
+  function armyCoupAuto(Q) {
+    const S = Q.S, C = armyCoupOf(S);
+    if (!C || C.resolution || !armyCoupDue(Q) || !armyMember(S)) throw new Error('armyCoupAuto: not a coup against a cabinet with PPS');
+    return armyCoupCommit(Q, armyAutoCommitment(S));
+  }
+  function armyStanceStatus(Q, stance) {
+    const S = Q.S, C = armyCoupOf(S);
+    if (!armyCoupDue(Q) || !C || C.stance || C.resolution || ['defend', 'aside'].indexOf(stance) < 0 || armyMember(S)) return no('');
+    return OK;
+  }
+  function armyCoupStance(Q, stance) {
+    if (!armyStanceStatus(Q, stance).available) throw new Error('armyCoupStance: ' + stance);
+    const S = Q.S, C = armyCoupOf(S);
+    C.stance = stance;
+    S.history.actions.push({t: Q.time, action_id: 'army_coup.stance.' + stance, cost_t: 0});
+    if (stance === 'aside') return armyResolve(Q, 'none');
+    return C;
+  }
+  function armyCommitStatus(Q, commitment) {
+    const S = Q.S, C = armyCoupOf(S);
+    if (!C || C.resolution || COMMITMENTS.indexOf(commitment) < 0 || !armyCoupDue(Q)) return no('');
+    if (!armyMember(S) && C.stance !== 'defend') return no('');
+    if ((commitment === 'militia' || commitment === 'both') && militiaPeopleFree(S) <= 0) {
+      return no(L('The Milicja has no free people: it is banned, empty or already assigned to another matter.', 'Milicja nie ma wolnych ludzi: jest objęta zakazem, pusta albo już przydzielona do innej sprawy.'));
+    }
+    return OK;
+  }
+  function armyCoupCommit(Q, commitment) {
+    const status = armyCommitStatus(Q, commitment);
+    if (!status.available) throw new Error('armyCoupCommit: ' + commitment + (status.reason ? ': ' + status.reason : ''));
+    const C = armyCoupOf(Q.S);
+    if (!C.stance) C.stance = 'member';
+    Q.S.history.actions.push({t: Q.time, action_id: 'army_coup.commitment.' + commitment, cost_t: 0});
+    return armyResolve(Q, commitment);
+  }
+  function armyResolve(Q, commitment) {
+    const S = Q.S, C = armyCoupOf(S), t = Q.time, army = forceOf(S, ARMY);
+    const side = C.stance === 'aside' ? 'neutral' : 'legal';
+    const useRail = side === 'legal' && (commitment === 'rail' || commitment === 'both');
+    const useMilitia = side === 'legal' && (commitment === 'militia' || commitment === 'both') && militiaPeopleFree(S) > 0;
+    const militia = useMilitia ? militiaCall(S, 'defend_legal') : null, rail = useRail ? railCall(S, 'defend_legal') : null;
+    if (useMilitia) rules.seedProfile(Q, 'militarism', 2, 'army_coup_militia');
+    const turnout = {};
+    for (const s of ['pils', 'legal']) turnout[s] = round(COUP_TURNOUT.low + COUP_TURNOUT.span * rules.roll(S, 'army_coup:' + C.n + ':' + s + ':turnout'), 6);
+    const shares = armyShares(S, C);
+    const cfg = {strength: Math.max(0, army.base_strength_F - army.losses_F), readiness: readinessOf(army, t), command: army.command,
+      loyalty: {pils: shares.rebels, legal: shares.government}, turnout: turnout, stance: side,
+      militia_F: militia && militiaStrong(S) ? militia.force * rules.profileFactor(S, 'militarism') * workersGuard(S, militia, rail) : 0,
+      rail_base: rail ? rail.base * workersGuard(S, militia, rail) : 0, rail_strong: !!rail && railStrong(S),
+      settlement: false, offers: [], sejm_defence: 1, objective: {pils: true, legal: true}};
+    C.commitment = commitment;
+    C.shares = shares;
+    C.organisations = {militia: militia, rail: rail};
+    C.resolution = resolveCoup(cfg);
+    C.contribution = contributionOf(C.resolution, resolveCoup(Object.assign({}, cfg, {no_pps: true})));
+    C.outcome = C.resolution.outcome === 'pils_victory' ? 'military' : 'government';
+    armyApply(Q);
+    return C;
+  }
+  // Against a cabinet with PPS: Military Affairs, or the Interior when Military Affairs is already ours.
+  function armyPrizeOurs(S) {
+    const p = S.cabinet.portfolios, key = p.reichswehr !== 'pps' ? 'reichswehr' : p.interior !== 'pps' ? 'interior' : null;
+    if (key) p[key] = 'pps';
+    return key;
+  }
+  // PPS takes the Interior after a defeated coup, or Military Affairs when the Interior is already ours.
+  function armyPrize(S) {
+    const p = S.cabinet.portfolios;
+    if (S.cabinet.pps_mode !== 'member') return null;
+    const key = p.interior !== 'pps' ? 'interior' : p.reichswehr !== 'pps' ? 'reichswehr' : null;
+    if (key) p[key] = 'pps';
+    return key;
+  }
+  function armyApply(Q) {
+    const S = Q.S, C = armyCoupOf(S), res = C.resolution, t = Q.time, r = c4Record(S), cause = 'chapter_four:army_coup:' + C.outcome;
+    const defended = C.stance !== 'aside', out = [], sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
+    const story = [res.long ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
+      'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, zarówno wojskowych, jak i cywilnych.') :
+      L('The fighting lasted several days and cost hundreds of victims, soldiers and civilians alike.',
+        'Walki trwały kilka dni i pochłonęły setki ofiar, zarówno wojskowych, jak i cywilnych.')];
+    if (C.outcome === 'government') {
+      const D = ARMY_COUP.defeat, democracy = C.case === 'ours' ? D.democracy_ours : D.democracy;
+      r.edge = 0;
+      const prize = C.case === 'ours' ? armyPrizeOurs(S) : armyPrize(S);
+      story.push(C.case === 'ours' ?
+        L('The units loyal to the government broke the plotters, and the General Inspector of the Armed Forces loses his post.',
+          'Oddziały wierne rządowi rozbiły zamachowców, a generalny inspektor sił zbrojnych traci stanowisko.') +
+          (prize ? ' ' + L('Our minister takes over ' + PRIZE_NAME[prize][0] + '.', 'Nasz minister obejmuje ' + PRIZE_NAME[prize][1] + '.') : '') :
+        L('The units loyal to the President broke the plotters, and ' + rydz(S) + ' loses the post of the General Inspector of the Armed Forces.',
+          'Oddziały wierne prezydentowi rozbiły zamachowców, a ' + (r.baton ? 'marszałek Rydz-Śmigły' : 'generał Rydz-Śmigły') + ' traci stanowisko generalnego inspektora sił zbrojnych.') +
+          (prize ? ' ' + L('Our minister takes over ' + PRIZE_NAME[prize][0] + '.', 'Nasz minister obejmuje ' + PRIZE_NAME[prize][1] + '.') : ''));
+      react(Q, {democracy: democracy}, cause);
+      politics.violenceEffect(Q, cause + ':violence', D.violence, 'army_coup');
+      out.push(L('democracy grows stronger (' + sign(democracy) + ')', 'demokracja się umacnia (' + sign(democracy) + ')'));
+      out.push(L('there is more violence in the country (+' + D.violence + ')', 'w kraju jest więcej przemocy (+' + D.violence + ')'));
+      if (defended) {
+        const credibility = C.stance === 'member' || C.contribution === 'decisive' ? D.credibility : ARMY_COUP.defend.credibility;
+        react(Q, {credibility: credibility, relations: C.case === 'president' ? {[ZPD]: D.zpd} : {}}, cause + ':defend');
+        out.push(L('our credibility grows (+' + credibility + ')', 'nasza wiarygodność rośnie (+' + credibility + ')'));
+        if (C.case === 'president') out.push(L('the President’s people are closer to us (+' + D.zpd + ')', 'ludzie prezydenta są nam bliżsi (+' + D.zpd + ')'));
+      } else {
+        react(Q, {relations: {[ZPD]: ARMY_COUP.aside.zpd}}, cause + ':aside');
+        out.push(L('the President’s people turn from us (' + sign(ARMY_COUP.aside.zpd) + ')', 'ludzie prezydenta odwracają się od nas (' + sign(ARMY_COUP.aside.zpd) + ')'));
+      }
+    } else {
+      const W = ARMY_COUP.win;
+      story.push(C.case === 'ours' ?
+        L('Our cabinet had to step down, and the people of the General Inspector of the Armed Forces form the new one.',
+          'Nasz rząd musiał ustąpić, a nowy tworzą ludzie generalnego inspektora sił zbrojnych.') :
+        L('The President stays in the Castle, but the people of ' + rydz(S) + ' form the cabinet, and the club ' + zpdName() + ' falls apart.',
+          'Prezydent zostaje na Zamku, ale rząd tworzą ludzie ' + rydz(S) + ', a klub ' + zpdName() + ' się rozpada.'));
+      story.push(L('PPS is in opposition, and the police arrest our activists.', 'PPS jest w opozycji, a policja aresztuje naszych działaczy.'));
+      armyTakeover(Q);
+      react(Q, {democracy: W.democracy}, cause);
+      politics.violenceEffect(Q, cause + ':violence', W.violence, 'army_coup');
+      S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * W.members, 4);
+      out.push(L('democracy weakens (' + sign(W.democracy) + ')', 'demokracja słabnie (' + sign(W.democracy) + ')'));
+      out.push(L('there is more violence in the country (+' + W.violence + ')', 'w kraju jest więcej przemocy (+' + W.violence + ')'));
+      out.push(L('the party loses some of its members', 'partia traci część członków'));
+      if (S.militia && (S.militia.strength > 0 || !S.militia.banned)) {
+        S.militia.strength = Math.round((S.militia.strength || 0) * softerKeep(S, W.militia));
+        S.militia.banned = true;
+        out.push(L('the Milicja is broken and banned', 'Milicja zostaje rozbita i zdelegalizowana'));
+      }
+    }
+    story.push(natOrganisationsSentence(C, res));
+    C.story = story.join(' ');
+    C.effects_text = L('What follows: ', 'Skutki: ') + out.join('; ') + '.';
+    C.resolved_at = t;
+    S.history.reasons.push({t: t, kind: 'army_coup_resolved', case: C.case, outcome: C.outcome, stance: C.stance, commitment: C.commitment, contribution: C.contribution, long: !!res.long});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return C;
+  }
+  const PRIZE_NAME = Object.freeze({interior: ['the Interior', 'resort spraw wewnętrznych'], reichswehr: ['Military Affairs', 'resort spraw wojskowych']});
+  // The cabinet of the military governs until the end of the chapter and answers to no Sejm (government.cabinetFalls keeps it, as the cabinet of
+  // the nationalist coup); the club of the President's people goes back to the club of the sanacja.
+  function armyTakeover(Q) {
+    const S = Q.S, camp = Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0;
+    government.historicalCabinet(Q, {id: 'military', pm: ARMY_CABINET.pm, pm_name: ARMY_CABINET.name[0], pps_mode: 'opposition', supporters: camp ? ['bbwr'] : [],
+      basis: 'coup', end_reason: 'army_coup'});
+    Object.assign(S.cabinet, {party: camp ? 'bbwr' : null, sanacja: true, imposed: 'army_coup', pm_name_pl: ARMY_CABINET.name[1]});
+    // An open crisis of the cabinets ends with the coup, so that no formation replaces the cabinet of the military (as shadowNonparty).
+    if (S.cabinet_crisis) {
+      S.history.reasons.push({t: Q.time, kind: 'cabinet_crisis_resolved', crisis_id: S.cabinet_crisis.id, cabinet_id: S.cabinet.id, by: 'army_coup'});
+      S.cabinet_crisis = null;
+    }
+    const club = S.parliament.clubs.find(c => c.id === ZPD), home = S.parliament.clubs.find(c => c.id === 'bbwr');
+    if (club && club.seats > 0) {
+      if (home) home.seats += club.seats;
+      S.parliament.transfers.push({t: Q.time, from: ZPD, to: home ? 'bbwr' : null, seats: club.seats, reason: 'army_coup', case_id: null});
+      club.seats = 0;
+    }
+    S.parliament.clubs = S.parliament.clubs.filter(c => c.id !== ZPD || c.seats > 0);
+  }
+  function armyCoupClose(Q) {
+    const C = armyCoupOf(Q.S);
+    if (C) C.closed = true;
+    return C;
+  }
+
+  // 5 (P1A): the Piłsudczycy of PPS after the death of the Marshal, once in VI–VIII 1935 while the faction is still in the party. Under the sanacja
+  // they want to go over to it; when Piłsudski died outside the government and our relations with him were good (60 or more), his people outside
+  // PPS look for a new home (alternate history).
+  const HEIRS = Object.freeze({good: 60,
+    keep: Object.freeze({factions: Object.freeze({lewica: 3})}),
+    accept: Object.freeze({voters: 0.1, faction: 5, factions: Object.freeze({lewica: 5})}),
+    part: Object.freeze({factions: Object.freeze({lewica: -3, pilsudczycy: 5})})});
+  const pilsHere = S => { const f = S.actors.pps.factions && S.actors.pps.factions.pilsudczycy; return !!f && !f.spent && f.strength > 0.5; };
+  function heirsCase(S) {
+    const r = c4Record(S);
+    if (!r || !pilsHere(S)) return null;
+    if (sanacjaGoverns(S)) return 'sanacja';
+    return r.pils_outside && typeof r.pils_relation === 'number' && r.pils_relation >= HEIRS.good ? 'heirs' : null;
+  }
+  const heirsDue = Q => c4Open(Q) && Q.time >= C4D.heirs.from && Q.time <= C4D.heirs.to && !c4Card(Q.S, 'heirs') && !!heirsCase(Q.S);
+  const HEIRS_CHOICES = Object.freeze({sanacja: ['leave', 'keep'], heirs: ['accept', 'part']});
+  const heirsStatus = (Q, choice) => (heirsDue(Q) && HEIRS_CHOICES[heirsCase(Q.S)].indexOf(choice) >= 0 ? OK : no(''));
+  function heirsView(Q) {
+    const S = Q.S, kind = heirsCase(S), H = HEIRS;
+    Q.pl_c4h_sanacja = kind === 'sanacja' ? 1 : 0;
+    Q.pl_c4h_intro = kind === 'heirs' ?
+      L('Piłsudski died out of power, and his followers outside PPS are looking for a place in politics. They remember that in his last years the Marshal was close to our party.',
+        'Piłsudski zmarł, nie sprawując władzy, a jego zwolennicy spoza PPS szukają dla siebie miejsca w polityce. Pamiętają, że w ostatnich latach Marszałek był blisko naszej partii.') :
+      L('After the death of the Marshal the Piłsudczycy who stayed in PPS want to go over to the sanacja. They believe that their place is now with the people of Piłsudski.',
+        'Po śmierci Marszałka piłsudczycy, którzy zostali w PPS, chcą przejść do sanacji. Uważają, że ich miejsce jest teraz przy ludziach Piłsudskiego.');
+    Q.pl_c4h_leave_line = costLine(0) + L('The Piłsudczycy go over to the sanacja with their MPs and part of their voters, and the faction disappears. We lose members, but the Centre counts for more in the party.',
+      'Piłsudczycy przechodzą do sanacji razem ze swoimi posłami i częścią wyborców, a frakcja znika. Ubywa nam członków, ale w partii wzrasta znaczenie Centrum.');
+    Q.pl_c4h_keep_line = costLine(0) + L('We persuade the Piłsudczycy that their place is in PPS. The faction stays, but the discontent of the Left of PPS rises (' + signed(H.keep.factions.lewica) + ').',
+      'Przekonujemy piłsudczyków, że ich miejsce jest w PPS. Frakcja zostaje, ale niezadowolenie Lewicy PPS wzrasta (' + signed(H.keep.factions.lewica) + ').');
+    Q.pl_c4h_accept_line = costLine(0) + L('Former legionaries and officials of the Marshal join PPS, and part of his voters come with them. Support for PPS grows, the Piłsudczycy grow stronger, and the discontent of the Left of PPS rises (' + signed(H.accept.factions.lewica) + ').',
+      'Do PPS przychodzą dawni legioniści i urzędnicy Marszałka, a z nimi część jego wyborców. Poparcie PPS rośnie, piłsudczycy się wzmacniają, a niezadowolenie Lewicy PPS wzrasta (' + signed(H.accept.factions.lewica) + ').');
+    Q.pl_c4h_part_line = costLine(0) + L('We honour the memory of the Marshal, but we do not take his slogans. The discontent of the Left of PPS falls (' + signed(H.part.factions.lewica) + '), and that of the Piłsudczycy rises (' + signed(H.part.factions.pilsudczycy) + ').',
+      'Oddajemy cześć pamięci Marszałka, ale nie przejmujemy jego haseł. Niezadowolenie Lewicy PPS spada (' + signed(H.part.factions.lewica) + '), a piłsudczyków wzrasta (' + signed(H.part.factions.pilsudczycy) + ').');
+  }
+  function heirsChoose(Q, choice) {
+    if (!heirsStatus(Q, choice).available) throw new Error('heirsChoose: ' + choice);
+    const S = Q.S, t = Q.time, cause = 'chapter_four:heirs:' + choice, kind = heirsCase(S), H = HEIRS;
+    let text = '';
+    if (choice === 'leave') {
+      const m = party.applyDeparture(Q, 'pilsudczycy', 1, 0, 'departure', 'chapter_four:heirs');
+      S.actors.pps.factions.pilsudczycy.spent = true;
+      text = L('The Piłsudczycy leave PPS' + (m && m.mps > 0 ? ', and ' + m.mps + (m.mps === 1 ? ' MP goes' : ' MPs go') + ' with them' : '') + '.',
+        'Piłsudczycy odchodzą z PPS' + (m && m.mps > 0 ? ', a z nimi ' + mpsWord(m.mps) : '') + '.');
+    } else if (choice === 'keep') {
+      react(Q, {factions: factionsHere(S, H.keep.factions)}, cause);
+      text = L('The Piłsudczycy stay in PPS.', 'Piłsudczycy zostają w PPS.');
+    } else if (choice === 'accept') {
+      const electorate = globalThis.PolishElectorate, from = Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 ? 'bbwr' : 'other';
+      if (electorate && electorate.hasCells(S)) {
+        for (const cell of S.society.cells) if (typeof cell.propensity[from] === 'number') electorate.transfer(cell, from, 'pps', cell.propensity[from] * H.accept.voters);
+        electorate.writeClassMirrors(Q);
+        electorate.recomputeSupport(Q);
+      }
+      party.factionDrift(Q, 'pilsudczycy', H.accept.faction, cause);
+      react(Q, {factions: factionsHere(S, H.accept.factions)}, cause);
+      text = L('The people of the Marshal join PPS.', 'Ludzie Marszałka wstępują do PPS.');
+    } else {
+      react(Q, {factions: factionsHere(S, H.part.factions)}, cause);
+      text = L('PPS goes its own way.', 'PPS idzie swoją drogą.');
+    }
+    c4CardSet(S, 'heirs', {choice: choice, t: t, kind: kind});
+    S.history.reasons.push({t: t, kind: 'chapter_four_heirs', choice: choice, case: kind});
+    party.writeMirrors(Q);
+    Q.pl_c4h_result = text;
+    return choice;
+  }
+
+  const C4D_EXPORTS = {
+    C4D: C4D, EDGE: EDGE, CONTACT: CONTACT, OFFER: OFFER, OZN4: OZN4, ARMY_COUP: ARMY_COUP, HEIRS: HEIRS,
+    edgeOf: edgeOf, presidentCamp: presidentCamp, splitMonth: splitMonth, presidentShield: presidentShield,
+    successorsDue: successorsDue, successorsView: successorsView, successorsDone: successorsDone,
+    contactDue: contactDue, contactStatus: contactStatus, contactView: contactView, contactChoose: contactChoose,
+    offerDue: offerDue, offerStatus: offerStatus, offerView: offerView, offerChoose: offerChoose,
+    offerPickStatus: offerPickStatus, offerPickView: offerPickView, offerPickChoose: offerPickChoose,
+    oznDue: oznDue, oznView: oznView, oznDone: oznDone, oznChance: oznChance, splitShare: splitShare,
+    presidentVotes: presidentVotes, presidentAlliance: presidentAlliance,
+    armyWarningDue: armyWarningDue, armyWarningView: armyWarningView, armyWarningDone: armyWarningDone, armyCoupCase: armyCoupCase,
+    armyCoupDue: armyCoupDue, armyCoupView: armyCoupView, armyStanceStatus: armyStanceStatus, armyCoupStance: armyCoupStance,
+    armyCommitStatus: armyCommitStatus, armyCoupCommit: armyCoupCommit, armyCoupClose: armyCoupClose, armyShares: armyShares,
+    ARMY4: ARMY4, armyRelation: armyRelation, armyChance: armyChance, armyCoupAuto: armyCoupAuto,
+    heirsDue: heirsDue, heirsStatus: heirsStatus, heirsView: heirsView, heirsChoose: heirsChoose,
+  };
   const C4_EXPORTS = {
     C4_WINDOWS: C4_WINDOWS, LAW4: LAW4, RIGHT_LAW: RIGHT_LAW, FRONT4: FRONT4, TRIAL4: TRIAL4, STRIKES4: STRIKES4,
     front4Due: front4Due, front4Status: front4Status, front4View: front4View, front4Choose: front4Choose, frontLasts: frontLasts, frontVeto: frontVeto,
@@ -12383,7 +13083,7 @@
     lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach,
   };
 
-  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, {
+  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, {
     ARMY: ARMY,
     // Z — 2.09: civil marriage and divorce.
     marriageDue: marriageDue, marriageView: marriageView, marriageStatus: marriageStatus, marriageChoose: marriageChoose,

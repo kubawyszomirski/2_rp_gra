@@ -349,6 +349,8 @@
     }
     if (!(voteSum > 0)) return {ok: false, error: 'All voting intentions are zero.'};
     for (const party of parties) votes[party] = votes[party] * 100 / voteSum;
+    // Z — 2.14 (O2A): after the split of the sanacja the club of the President's people stands with its share of the votes of the sanacja.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.presidentVotes) globalThis.PolishSecurity.presidentVotes(Q, votes, parties);
     // Z — 1.51: the abuses of the camp of Piłsudski at the count (chapter II, path S).
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.electionAbuse) globalThis.PolishSecurity.electionAbuse(Q, votes);
     // Z — 2.11 (W1A, W2A): under the electoral law of the sanacja of 1935 the seats do not follow the votes (PolishSecurity.lawSeats).
@@ -363,6 +365,8 @@
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.peasantsAlliances) {
       for (const a of globalThis.PolishSecurity.peasantsAlliances(S, pending.id, alliances)) if (a.members.every(m => parties.indexOf(m) >= 0)) alliances.push(a);
     }
+    // Z — 2.14 (O2A): ... and on a joint list with PPS.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.presidentAlliance) globalThis.PolishSecurity.presidentAlliance(S, pending.id, alliances, parties);
     const allocation = law ? {lists: law.lists, party_seats: law.party_seats} :
       allocateSeats({parties: parties, votes: votes, total: total, alliances: alliances, party_names: Q.party_names});
     if (allocation.error) return {ok: false, error: allocation.error};

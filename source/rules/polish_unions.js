@@ -517,6 +517,8 @@
     if (!cabinet || cabinet.status === 'ended') return 'protect';
     if (cabinet.configuration_id === 'chjeno_piast') return 'repress';
     if ((cabinet.partner_ids || []).indexOf('pps') >= 0) return 'settle';
+    // Z — 2.14 (W2A): while PPS backs the President from outside, his police leave our strikes alone (PolishSecurity.presidentShield).
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.presidentShield && globalThis.PolishSecurity.presidentShield(S)) return 'protect';
     // Z — 2.06 (decision 1A of 20 XII 2026): in chapter III the police of a cabinet of the camp or of the right break up our strikes, as the
     // police of Chjeno-Piast did in chapter I (a gameplay simplification, PL-CARDS-2.06).
     // Z — 2.10 (decision 2A): also in chapter IV.

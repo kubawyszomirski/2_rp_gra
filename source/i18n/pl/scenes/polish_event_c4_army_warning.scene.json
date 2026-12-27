@@ -1,0 +1,12 @@
+{
+  "source": "scenes/polish_event_c4_army_warning.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Military Prepare a Coup": "title: Wojskowi szykują zamach",
+    "subtitle: A plot is growing in the army.": "subtitle: W wojsku dojrzewa spisek.",
+    "= The Military Prepare a Coup": "= Wojskowi szykują zamach",
+    "[+ pl_c4w4_intro +]": "[+ pl_c4w4_intro +]",
+    "title: We prepare for the worst": "title: Przygotowujemy się na najgorsze",
+    "subtitle: [+ pl_c4w4_line +]": "subtitle: [+ pl_c4w4_line +]"
+  }
+}

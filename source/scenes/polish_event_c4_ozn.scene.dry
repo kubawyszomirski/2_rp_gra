@@ -1,0 +1,33 @@
+title: The Camp of National Unity
+subtitle: The military found an organisation of their own.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.oznDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (the user's text and one option; O1A, O2A): once in II–IV 1937 while the sanacja governs; with PPS in the cabinet of the President's
+// people the result page tells whether they break with the military or come to terms with them (PolishSecurity.oznDone; PL-CARDS-2.14).
+PolishSecurity.oznView(Q);
+!}
+
+= The Camp of National Unity
+
+[+ pl_c4z_intro +]
+
+- @note
+
+@note
+title: We take note of it
+subtitle: [+ pl_c4z_note_line +]
+on-arrival: {!
+PolishSecurity.oznDone(Q);
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Camp of National Unity
+
+[+ pl_c4z_result +]
+
+- @root: Continue.

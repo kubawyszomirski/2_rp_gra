@@ -143,7 +143,10 @@ test('2.10: the party of the sanacja is „Sanacja” from XI 1935 and OZN from 
   PolishSecurity.campNameMonth(Q, T(1935, 11));
   assert.equal(Q.party_names.bbwr, 'Sanacja');
   assert.equal(Q.pl_sanacja_desc, 1);
+  // Z — 2.14: the card „Obóz Zjednoczenia Narodowego” gives the name in II–IV 1937; the notice of the month only when the card could not come.
   PolishSecurity.campNameMonth(Q, T(1937, 2));
+  assert.equal(Q.party_names.bbwr, 'Sanacja');
+  PolishSecurity.campNameMonth(Q, T(1937, 5));
   assert.equal(Q.party_names.bbwr, 'OZN');
   assert.equal(Q.pl_ozn_desc, 1);
   assert.equal(S.chapter_two.camp_name, 'ozn');

@@ -1,0 +1,122 @@
+title: The Coup of the Military
+subtitle: The military move against the government.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.armyCoupDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (Z1A, Z2A): the comparison of the forces of the nationalist coup (PolishSecurity.armyCoupAuto, armyCoupStance, armyCoupCommit;
+// PL-CARDS-2.14). PPS in the cabinet defends it with its organisations at once; otherwise it defends the President or stands aside first.
+PolishSecurity.armyCoupView(Q);
+!}
+
+= The Coup of the Military
+
+[+ pl_c4m_intro +]
+
+- @auto: Continue.
+- @stance: Decide where PPS stands.
+
+@auto
+view-if: pl_c4m_member = 1
+on-arrival: {!
+PolishSecurity.armyCoupAuto(Q);
+!}
+go-to: result
+
+@stance
+view-if: pl_c4m_member = 0
+new-page: true
+
+= Where PPS stands
+
+[+ pl_c4m_stance_text +]
+
+- @defend
+- @aside
+
+@defend
+title: We defend the President
+subtitle: [+ pl_c4m_defend_line +]
+on-arrival: {!
+PolishSecurity.armyCoupStance(Q, 'defend');
+PolishSecurity.armyCoupView(Q);
+!}
+go-to: orgs
+
+@aside
+title: We stand aside
+subtitle: [+ pl_c4m_aside_line +]
+on-arrival: {!
+PolishSecurity.armyCoupStance(Q, 'aside');
+!}
+go-to: result
+
+@orgs
+new-page: true
+
+= The organisations of PPS
+
+[+ pl_c4m_orgs_text +]
+
+- @commit_none
+- @commit_rail
+- @commit_militia
+- @commit_both
+
+@commit_none
+title: Do not engage our organisations
+subtitle: Cost: 0 resources. We leave the fighting to the army.
+on-arrival: {!
+PolishSecurity.armyCoupCommit(Q, 'none');
+!}
+go-to: result
+
+@commit_rail
+title: Call the railway workers to strike
+subtitle: Cost: 0 resources. A political strike of the railway workers.
+on-arrival: {!
+PolishSecurity.armyCoupCommit(Q, 'rail');
+!}
+go-to: result
+
+@commit_militia
+title: Call the Milicja
+subtitle: Cost: 0 resources. The Milicja fights beside the army loyal to the government.
+choose-if: {! return PolishSecurity.armyCommitStatus(Q, 'militia').available !}
+unavailable-subtitle: [+ pl_c4m_militia_why +]
+on-arrival: {!
+PolishSecurity.armyCoupCommit(Q, 'militia');
+!}
+go-to: result
+
+@commit_both
+title: Call both the railway workers and the Milicja
+subtitle: Cost: 0 resources. The strike holds back the trains, and the Milicja fights beside the loyal army.
+choose-if: {! return PolishSecurity.armyCommitStatus(Q, 'both').available !}
+unavailable-subtitle: [+ pl_c4m_both_why +]
+on-arrival: {!
+PolishSecurity.armyCoupCommit(Q, 'both');
+!}
+go-to: result
+
+@result
+new-page: true
+on-arrival: {!
+PolishSecurity.armyCoupView(Q);
+!}
+
+= The coup of the military: how it ended
+
+**[+ pl_c4m_outcome +].**
+
+[+ pl_c4m_story +]
+
+[+ pl_c4m_effects +]
+
+- @close: Continue.
+
+@close
+on-arrival: {!
+PolishSecurity.armyCoupClose(Q);
+!}
+go-to: root

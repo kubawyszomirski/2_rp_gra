@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_event_c4_heirs.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Piłsudczycy after the Death of the Marshal": "title: Piłsudczycy po śmierci Marszałka",
+    "subtitle: What becomes of the Piłsudczycy in PPS.": "subtitle: Co dalej z piłsudczykami w PPS.",
+    "= The Piłsudczycy after the Death of the Marshal": "= Piłsudczycy po śmierci Marszałka",
+    "[+ pl_c4h_intro +]": "[+ pl_c4h_intro +]",
+    "title: We let them go": "title: Pozwalamy im odejść",
+    "subtitle: [+ pl_c4h_leave_line +]": "subtitle: [+ pl_c4h_leave_line +]",
+    "title: We keep them": "title: Zatrzymujemy ich",
+    "subtitle: [+ pl_c4h_keep_line +]": "subtitle: [+ pl_c4h_keep_line +]",
+    "title: We take in his people and his slogans": "title: Przyjmujemy jego ludzi i hasła",
+    "subtitle: [+ pl_c4h_accept_line +]": "subtitle: [+ pl_c4h_accept_line +]",
+    "title: We bid the Marshal farewell and go our own way": "title: Żegnamy Marszałka i idziemy swoją drogą",
+    "subtitle: [+ pl_c4h_part_line +]": "subtitle: [+ pl_c4h_part_line +]",
+    "[+ pl_c4h_result +]": "[+ pl_c4h_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

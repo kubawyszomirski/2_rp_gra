@@ -114,6 +114,8 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if pl_bbwr : **[+ pl_camp_name +]:** {!<i class="pl-rel" data-q="bbwr_relation"></i>!}[+ bbwr_relation : relationships +] ?]
 
+[? if pl_zpd : **Union of Labour and Democracy:** {!<i class="pl-rel" data-q="zpd_relation"></i>!}[+ zpd_relation : relationships +] ?]
+
 # Z — 1.61 (decision 3C of 5 XII 2026): the relation of PPS with Piłsudski, in the words of the other relations; it left the Overview.
 [? if pl_pils_relation_shown : **Józef Piłsudski:** {!<i class="pl-rel" data-q="pl_pils_relation"></i>!}[+ pl_pils_relation : relationships +] ?]
 

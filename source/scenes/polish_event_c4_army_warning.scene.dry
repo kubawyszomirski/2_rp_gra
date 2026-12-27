@@ -1,0 +1,24 @@
+title: The Military Prepare a Coup
+subtitle: A plot is growing in the army.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.armyWarningDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (Z1A, Z2A, the user's text and one option of 27 XII 2026): three months after the split of the sanacja, or against a cabinet led
+// by PPS without our Military Affairs and the oversight of the army; the coup comes the month after (PolishSecurity.armyWarningDone).
+PolishSecurity.armyWarningView(Q);
+!}
+
+= The Military Prepare a Coup
+
+[+ pl_c4w4_intro +]
+
+- @ready
+
+@ready
+title: We prepare for the worst
+subtitle: [+ pl_c4w4_line +]
+on-arrival: {!
+PolishSecurity.armyWarningDone(Q);
+!}
+go-to: root

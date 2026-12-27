@@ -1,0 +1,33 @@
+title: The President’s Camp Seeks Contact with PPS
+subtitle: The President’s people are looking for allies.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.contactDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (W1A with the user's note of 27 XII 2026): once in VII–XII 1936 while the sanacja governs and the military have the upper hand
+// (PolishSecurity.contactChoose; PL-CARDS-2.14).
+PolishSecurity.contactView(Q);
+!}
+
+= The President’s Camp Seeks Contact with PPS
+
+[+ pl_c4k_intro +]
+
+- @talks
+- @aside
+
+@talks
+title: We open talks
+subtitle: [+ pl_c4k_talks_line +]
+on-arrival: {!
+PolishSecurity.contactChoose(Q, 'talks');
+!}
+go-to: root
+
+@aside
+title: We stay out of the dispute in the sanacja
+subtitle: [+ pl_c4k_aside_line +]
+on-arrival: {!
+PolishSecurity.contactChoose(Q, 'aside');
+!}
+go-to: root

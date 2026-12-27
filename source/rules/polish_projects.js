@@ -1699,6 +1699,8 @@
     // Z — 1.89 (decision 3B of 13 XII 2026; P): while our contact with the KPP is open, the communist deputies vote for the bills of PPS;
     // otherwise they abstain, as before.
     if (clubId === 'kpp') return bill.sponsor === 'pps' && S.actors && S.actors.kpp_channel && S.actors.kpp_channel.contact_open ? 'yes' : 'abstain';
+    // Z — 2.14: the club of the President's people votes for the bills of its cabinet and of PPS while it governs with us.
+    if (clubId === 'zpd') return bound.indexOf('zpd') >= 0 && (bill.sponsor === 'cabinet' || bill.sponsor === 'pps') ? 'yes' : 'abstain';
     if (!government.ACTOR_PROFILES[clubId]) return 'abstain';
     if (government.redLineViolations(clubId, offer).length) return 'no';
     // Z — 1.78: a compromise of the debate names the clubs that vote for it or against it.

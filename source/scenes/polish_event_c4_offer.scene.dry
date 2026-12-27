@@ -1,0 +1,114 @@
+title: The President Proposes Cooperation
+subtitle: The President’s people put forward their offer.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.offerDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (the user's text and W2A with his words of 27 XII 2026): the month after the talks; when PPS enters the cabinet it takes Labour
+// and chooses one portfolio more (PolishSecurity.offerChoose, offerPickChoose; PL-CARDS-2.14).
+PolishSecurity.offerView(Q);
+!}
+
+= The President Proposes Cooperation
+
+[+ pl_c4f_intro +]
+
+- @join
+- @outside
+- @stay
+
+@join
+title: We enter the government
+subtitle: [+ pl_c4f_join_line +]
+on-arrival: {!
+PolishSecurity.offerChoose(Q, 'join');
+!}
+go-to: pick
+
+@outside
+title: We back the President from outside in return for an amnesty for our political prisoners and an end to the persecution
+subtitle: [+ pl_c4f_outside_line +]
+on-arrival: {!
+PolishSecurity.offerChoose(Q, 'outside');
+!}
+go-to: result
+
+@stay
+title: We stay out of it
+subtitle: [+ pl_c4f_stay_line +]
+on-arrival: {!
+PolishSecurity.offerChoose(Q, 'stay');
+!}
+go-to: result
+
+@pick
+new-page: true
+
+= The Portfolios of PPS
+
+Labour is ours. Which portfolio do we take as well?
+
+- @pf_finance
+- @pf_economic
+- @pf_justice
+- @pf_agriculture
+- @pf_education
+
+@pf_finance
+title: Treasury
+subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.offerPickStatus(Q, 'finance').available !}
+unavailable-subtitle: [+ pl_c4f_finance_why +]
+on-arrival: {!
+PolishSecurity.offerPickChoose(Q, 'finance');
+!}
+go-to: result
+
+@pf_economic
+title: Industry and Trade
+subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.offerPickStatus(Q, 'economic').available !}
+unavailable-subtitle: [+ pl_c4f_economic_why +]
+on-arrival: {!
+PolishSecurity.offerPickChoose(Q, 'economic');
+!}
+go-to: result
+
+@pf_justice
+title: Justice
+subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.
+choose-if: {! return PolishSecurity.offerPickStatus(Q, 'justice').available !}
+unavailable-subtitle: [+ pl_c4f_justice_why +]
+on-arrival: {!
+PolishSecurity.offerPickChoose(Q, 'justice');
+!}
+go-to: result
+
+@pf_agriculture
+title: Agriculture
+subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.
+choose-if: {! return PolishSecurity.offerPickStatus(Q, 'agriculture').available !}
+unavailable-subtitle: [+ pl_c4f_agriculture_why +]
+on-arrival: {!
+PolishSecurity.offerPickChoose(Q, 'agriculture');
+!}
+go-to: result
+
+@pf_education
+title: Education
+subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.
+choose-if: {! return PolishSecurity.offerPickStatus(Q, 'education').available !}
+unavailable-subtitle: [+ pl_c4f_education_why +]
+on-arrival: {!
+PolishSecurity.offerPickChoose(Q, 'education');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The President Proposes Cooperation
+
+[+ pl_c4f_result +]
+
+- @root: Continue.

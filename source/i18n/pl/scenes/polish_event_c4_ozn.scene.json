@@ -1,0 +1,14 @@
+{
+  "source": "scenes/polish_event_c4_ozn.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Camp of National Unity": "title: Obóz Zjednoczenia Narodowego",
+    "subtitle: The military found an organisation of their own.": "subtitle: Wojskowi zakładają własną organizację.",
+    "= The Camp of National Unity": "= Obóz Zjednoczenia Narodowego",
+    "[+ pl_c4z_intro +]": "[+ pl_c4z_intro +]",
+    "title: We take note of it": "title: Przyjmujemy to do wiadomości",
+    "subtitle: [+ pl_c4z_note_line +]": "subtitle: [+ pl_c4z_note_line +]",
+    "[+ pl_c4z_result +]": "[+ pl_c4z_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

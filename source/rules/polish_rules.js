@@ -181,6 +181,14 @@
     polish_event_c4_cop: Object.freeze({definition_id: 'chapter_four.cop', category: 5}),
     polish_event_c4_peasants_ours: Object.freeze({definition_id: 'chapter_four.peasants_ours', category: 5}),
     polish_event_c4_rod_ours: Object.freeze({definition_id: 'chapter_four.rod_ours', category: 4}),
+    // Z — 2.14: the dispute in the sanacja after Piłsudski, the military coup and the Piłsudczycy (PL-CARDS-2.14).
+    polish_event_c4_heirs: Object.freeze({definition_id: 'chapter_four.heirs', category: 5}),
+    polish_event_c4_successors: Object.freeze({definition_id: 'chapter_four.successors', category: 6}),
+    polish_event_c4_contact: Object.freeze({definition_id: 'chapter_four.contact', category: 5}),
+    polish_event_c4_offer: Object.freeze({definition_id: 'chapter_four.offer', category: 5}),
+    polish_event_c4_ozn: Object.freeze({definition_id: 'chapter_four.ozn', category: 5}),
+    polish_event_c4_army_warning: Object.freeze({definition_id: 'chapter_four.army_warning', category: 5}),
+    polish_event_c4_army_coup: Object.freeze({definition_id: 'chapter_four.army_coup', category: 2}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).

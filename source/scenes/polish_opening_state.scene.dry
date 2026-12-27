@@ -448,6 +448,9 @@ Q.pl_opp_motion = S && typeof PolishGovernment !== 'undefined' && PolishGovernme
 Q.pl_sup_army_card = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.supportCardCause && PolishGovernment.supportCardCause(Q) === 'army' ? 1 : 0;
 Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
 if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
+// Z — 2.14: the relation with the club of the President's people after the split of the sanacja (the State tab).
+Q.pl_zpd = S && S.actors && typeof S.actors.relations.zpd === 'number' ? 1 : 0;
+if (Q.pl_zpd) Q.zpd_relation = Math.round(S.actors.relations.zpd);
 // Z — 1.97 (decision 5B of 17 XII 2026): the turnout of the last election, when its result recorded it (the State tab and the results).
 var pl_last_result = Q.sejm_results && Q.sejm_results.length ? Q.sejm_results[Q.sejm_results.length - 1] : null;
 Q.pl_last_turnout = pl_last_result && typeof pl_last_result.turnout === 'number' && typeof PolishRules !== 'undefined' ?

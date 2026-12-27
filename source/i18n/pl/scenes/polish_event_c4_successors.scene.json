@@ -1,0 +1,12 @@
+{
+  "source": "scenes/polish_event_c4_successors.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Successors of the Marshal": "title: Następcy Marszałka",
+    "subtitle: The struggle for power after the death of Piłsudski.": "subtitle: Walka o władzę po śmierci Piłsudskiego.",
+    "= The Successors of the Marshal": "= Następcy Marszałka",
+    "[+ pl_c4n_intro +]": "[+ pl_c4n_intro +]",
+    "title: We wait to see how things develop": "title: Czekamy na rozwój wypadków",
+    "subtitle: [+ pl_c4n_wait_line +]": "subtitle: [+ pl_c4n_wait_line +]"
+  }
+}

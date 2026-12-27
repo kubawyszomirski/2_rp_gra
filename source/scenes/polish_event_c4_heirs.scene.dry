@@ -1,0 +1,64 @@
+title: The Piłsudczycy after the Death of the Marshal
+subtitle: What becomes of the Piłsudczycy in PPS.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.heirsDue(Q) !}
+on-arrival: {!
+// Z — 2.14 (P1A of 27 XII 2026): once in VI–VIII 1935 while the faction is in the party: under the sanacja the Piłsudczycy want to go over to
+// it; when Piłsudski died out of power and our relations with him were good, his people look for a new home (PolishSecurity.heirsChoose).
+PolishSecurity.heirsView(Q);
+!}
+
+= The Piłsudczycy after the Death of the Marshal
+
+[+ pl_c4h_intro +]
+
+- @leave
+- @keep
+- @accept
+- @part
+
+@leave
+view-if: pl_c4h_sanacja = 1
+title: We let them go
+subtitle: [+ pl_c4h_leave_line +]
+on-arrival: {!
+PolishSecurity.heirsChoose(Q, 'leave');
+!}
+go-to: result
+
+@keep
+view-if: pl_c4h_sanacja = 1
+title: We keep them
+subtitle: [+ pl_c4h_keep_line +]
+on-arrival: {!
+PolishSecurity.heirsChoose(Q, 'keep');
+!}
+go-to: result
+
+@accept
+view-if: pl_c4h_sanacja = 0
+title: We take in his people and his slogans
+subtitle: [+ pl_c4h_accept_line +]
+on-arrival: {!
+PolishSecurity.heirsChoose(Q, 'accept');
+!}
+go-to: result
+
+@part
+view-if: pl_c4h_sanacja = 0
+title: We bid the Marshal farewell and go our own way
+subtitle: [+ pl_c4h_part_line +]
+on-arrival: {!
+PolishSecurity.heirsChoose(Q, 'part');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Piłsudczycy after the Death of the Marshal
+
+[+ pl_c4h_result +]
+
+- @root: Continue.

@@ -311,10 +311,16 @@ test('2.13 a whole chapter IV under our cabinet: our cards come in their months 
   const {engine, Q, S} = opened('pl');
   Object.assign(S.cabinet, {party: 'pps', partner_ids: ['pps', 'npr', 'psl_wyzwolenie'], supporter_ids: [], sanacja: false, pps_mode: 'member', status: 'active', pm: null, pm_name: 'Mieczysław Niedziałkowski'});
   Object.assign(S.cabinet.portfolios, {labor: 'pps', interior: 'pps', economic: 'pps', education: 'pps', agriculture: 'psl_wyzwolenie'});
-  const seen = play(engine, ['send', 'ban', 'public', 'relief', 'all', 'run', 'refuse', 'wide', 'condemn', 'accept'], (Q, S, id) => S.chapter.status !== 'active');
+  // Z — 2.14 (Z2A after the user's answers on its report): the military may strike at a cabinet with PPS ministers in a month of V 1937 – VI 1939;
+  // if they do, here the units loyal to the government win.
+  S.rng.rolls['army_coup:1:pils:turnout'] = 0.2;
+  S.rng.rolls['army_coup:1:legal:turnout'] = 0.9;
+  const seen = play(engine, ['send', 'ban', 'public', 'relief', 'all', 'run', 'refuse', 'wide', 'condemn', 'accept', 'ready', 'auto', 'close'],
+    (Q, S, id) => S.chapter.status !== 'active');
   const when = scene => (seen.find(s => s[1] === scene) || [null])[0];
   assert.equal(when('polish_event_c4_pogroms_ours'), '1936-5');
   assert.equal(when('polish_event_c4_cop'), '1936-6');
+  if (S.chapter_four.army_coup) assert.equal(S.chapter_four.army_coup.outcome, 'government');
   assert.equal(when('polish_event_c4_benches_ours'), '1937-10');
   assert.equal(when('polish_event_c4_rod_ours'), '1939-3');
   for (const scene of ['polish_event_c4_pogroms', 'polish_event_c4_benches', 'polish_event_c4_builds', 'polish_event_c4_investments', 'polish_event_c4_rod'])
