@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_right_law.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Government Changes the Electoral Law": "title: Rząd zmienia ordynację",
+    "subtitle: The districts are cut against the minorities and the left.": "subtitle: Okręgi wykrojono przeciw mniejszościom i lewicy.",
+    "= The Government Changes the Electoral Law": "= Rząd zmienia ordynację",
+    "[+ pl_c4r_intro +]": "[+ pl_c4r_intro +]",
+    "title: We call for a boycott": "title: Wzywamy do bojkotu",
+    "subtitle: [+ pl_c4r_boycott_line +]": "subtitle: [+ pl_c4r_boycott_line +]",
+    "title: We call a political strike against the law": "title: Ogłaszamy strajk polityczny przeciw ordynacji",
+    "subtitle: [+ pl_c4r_strike_line +]": "subtitle: [+ pl_c4r_strike_line +]",
+    "unavailable-subtitle: [+ pl_c4r_strike_why +]": "unavailable-subtitle: [+ pl_c4r_strike_why +]",
+    "title: We do nothing": "title: Nic nie robimy",
+    "subtitle: [+ pl_c4r_nothing_line +]": "subtitle: [+ pl_c4r_nothing_line +]",
+    "[+ pl_c4r_result +]": "[+ pl_c4r_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

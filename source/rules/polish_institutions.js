@@ -333,7 +333,10 @@
     const S = Q.S;
     if (!pending || pending.phase !== 'pending') return {ok: false, error: '', skipped: true};
     if (Q.sejm_results.some(result => result.id === pending.id)) return {ok: false, error: '', skipped: true};
-    const total = Q.sejm_total_seats;
+    let total = Q.sejm_total_seats;
+    // Z — 2.11: after a Sejm of the law of the sanacja (208 MPs) an election without that law fills the 444 seats of the old law again.
+    const lastResult = Q.sejm_results[Q.sejm_results.length - 1];
+    if (lastResult && lastResult.law === 'sanacja') total = SEJM_SEATS;
     if (!Number.isSafeInteger(total) || total <= 0) return {ok: false, error: 'The chamber size must be a positive integer.'};
     const parties = Q.parties.slice();
     const votes = {};
@@ -348,6 +351,9 @@
     for (const party of parties) votes[party] = votes[party] * 100 / voteSum;
     // Z — 1.51: the abuses of the camp of Piłsudski at the count (chapter II, path S).
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.electionAbuse) globalThis.PolishSecurity.electionAbuse(Q, votes);
+    // Z — 2.11 (W1A, W2A): under the electoral law of the sanacja of 1935 the seats do not follow the votes (PolishSecurity.lawSeats).
+    const law = globalThis.PolishSecurity && globalThis.PolishSecurity.lawSeats ? globalThis.PolishSecurity.lawSeats(Q, pending, votes, parties) : null;
+    if (law) total = law.total;
     const basisId = pending.first ? firstElectionBasis().id : (S.parliament.next_election && S.parliament.next_election.id);
     // ChZJN of the first election (6.1), then the joint lists agreed in the list window (6.2, 6.5).
     const alliances = (pending.first && parties.indexOf('zln') >= 0 && parties.indexOf('pschd') >= 0 ? [CHZJN] : [])
@@ -357,8 +363,11 @@
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.peasantsAlliances) {
       for (const a of globalThis.PolishSecurity.peasantsAlliances(S, pending.id, alliances)) if (a.members.every(m => parties.indexOf(m) >= 0)) alliances.push(a);
     }
-    const allocation = allocateSeats({parties: parties, votes: votes, total: total, alliances: alliances, party_names: Q.party_names});
+    const allocation = law ? {lists: law.lists, party_seats: law.party_seats} :
+      allocateSeats({parties: parties, votes: votes, total: total, alliances: alliances, party_names: Q.party_names});
     if (allocation.error) return {ok: false, error: allocation.error};
+    // Z — 2.11: under the electoral law of the right the minorities lose half of their seats to the national democrats.
+    if (!law && globalThis.PolishSecurity && globalThis.PolishSecurity.lawAdjust) globalThis.PolishSecurity.lawAdjust(Q, pending, allocation);
     const seats = allocation.party_seats;
     if (sumValues(seats) !== total) return {ok: false, error: 'The seats do not add up to the chamber.'};
 
@@ -373,7 +382,7 @@
       date: pending.year + '-' + String(pending.month).padStart(2, '0') + '-01',
       kind: pending.first ? 'november_1922' : 'next_legal_election',
       method: SEAT_METHOD, total_seats: total,
-      party_names: copy(Q.party_names), party_votes: votes, party_seats: seats,
+      party_names: copy(Q.party_names), party_votes: law ? law.votes : votes, party_seats: seats,
       lists: allocation.lists, previous_parliament: copy(Q.sejm_parliament),
       sequence_after_opening: sequence, legal_basis: basis, status: 'certified',
       ballot_date: basis.vote_date, senate_result_id: 'senate_' + pending.id,
@@ -381,8 +390,21 @@
     // Z — 1.97 (decision 5B of 17 XII 2026): the turnout of the election is recorded with its result; from chapter III it moves the voters of the
     // governing parties (PolishSecurity.chapterThreeTurnout).
     const electorate = globalThis.PolishElectorate;
-    if (electorate && electorate.turnout && electorate.hasCells(S)) result.turnout = Math.round(electorate.turnout(S) * 10000) / 10000;
-    if (globalThis.PolishSecurity && globalThis.PolishSecurity.chapterThreeTurnout) globalThis.PolishSecurity.chapterThreeTurnout(Q, result);
+    if (law) {
+      // Z — 2.11: the law of the sanacja: the turnout of the boycott (about 46% in 1935, 67% in 1938; P), without the turnout effect on the voters.
+      result.law = 'sanacja';
+      result.law_choice = law.choice;
+      result.turnout = law.turnout;
+    } else {
+      if (electorate && electorate.turnout && electorate.hasCells(S)) result.turnout = Math.round(electorate.turnout(S) * 10000) / 10000;
+      if (globalThis.PolishSecurity && globalThis.PolishSecurity.chapterThreeTurnout) globalThis.PolishSecurity.chapterThreeTurnout(Q, result);
+      if (basis.law === 'right') result.law = 'right';
+      // Z — 2.11: a boycott of the law of the right keeps the voters of PPS at home.
+      if (globalThis.PolishSecurity && globalThis.PolishSecurity.lawTurnout) globalThis.PolishSecurity.lawTurnout(Q, result);
+    }
+    Q.pl_law_election = result.law === 'sanacja' ? 1 : 0;
+    Q.pl_law_result = globalThis.PolishSecurity && globalThis.PolishSecurity.lawResultText ? globalThis.PolishSecurity.lawResultText(Q, result) : '';
+    Q.sejm_total_seats = total;
     // Publish. The previous parliament stays a shallow snapshot: seats and identity only.
     Q.sejm_results.push(result);
     Q.sejm_parliament = {id: result.id, kind: 'elected', total_seats: total,
@@ -444,10 +466,12 @@
     const eligible = counts.eligible === undefined ? (rule.chamber === 'senate' ? SENATE_SEATS : SEJM_SEATS) : counts.eligible;
     if (yes + no + abstain + invalid > present || present > eligible) throw new Error('resolveBallot: votes exceed those present or present exceed the eligible');
     const valid = yes + no + abstain;
+    // Z — 2.11: a smaller Sejm (208 MPs under the law of 1935) has its quorum in the same proportion (P).
+    const quorum = rule.chamber === 'sejm' && eligible < SEJM_SEATS ? Math.ceil(rule.quorum * eligible / SEJM_SEATS) : rule.quorum;
     const ballot = {id: counts.id || '', issue_id: counts.issue_id || '', chamber: rule.chamber, law_id: counts.law_id || null,
       rule: ruleId, eligible: eligible, present: present, yes: yes, no: no, abstain: abstain, invalid: invalid,
-      quorum: rule.quorum, denominator: null, threshold: null, result: 'failed', club_votes: counts.club_votes || {}};
-    if (present < rule.quorum) {
+      quorum: quorum, denominator: null, threshold: null, result: 'failed', club_votes: counts.club_votes || {}};
+    if (present < quorum) {
       ballot.result = 'no_quorum';
       return ballot;
     }
@@ -838,8 +862,10 @@
   function speakerOptions(Q) {
     // Z — 2.10: in chapter IV the candidate of PPS has no name and can always be put forward.
     if (rules.chapterNumber(Q.S) >= 4) {
-      return {daszynski: {available: true, reason: ''}, bartel: {available: campClub(Q.S), reason: ''},
-        rataj: {available: !campClub(Q.S), reason: ''}, smiarowski: {available: false, reason: ''}};
+      // Z — 2.11: after a boycott of the election PPS has no MPs and takes no part in the vote.
+      const none = !(Q.S.parliament.clubs || []).some(c => c.id === 'pps' && c.seats > 0);
+      return {daszynski: {available: !none, reason: ''}, bartel: {available: !none && campClub(Q.S), reason: ''},
+        rataj: {available: !none && !campClub(Q.S), reason: ''}, smiarowski: {available: false, reason: ''}, none: {available: none, reason: ''}};
     }
     // Z — 1.51: in chapter II the three options of the user's table. Z — 1.97: in chapter III Daszyński or the candidate of the camp.
     if (rules.chapterNumber(Q.S) >= 2) {
@@ -959,6 +985,20 @@
     if (!parliament.replacements.some(item => item.id === id)) {
       parliament.replacements.push({id: id, date: date, club_id: club, person_out: personId,
         reason: 'elected_president', method: 'next_on_list_v1'});
+    }
+    return true;
+  }
+
+  // Z — 2.11 (D1A): a Marshal who dies leaves the office; the mandate goes to the next person on the same list (P, as above), and the Sejm
+  // elects a new Marshal.
+  function vacateSpeaker(Q, personId, date, reason) {
+    const parliament = Q.S.parliament;
+    if (!parliament.speaker || parliament.speaker.person_id !== personId) return false;
+    const club = parliament.speaker.club_id;
+    parliament.speaker = null;
+    const id = 'mandate_' + personId + '_' + (reason || 'vacated');
+    if (!parliament.replacements.some(item => item.id === id)) {
+      parliament.replacements.push({id: id, date: date, club_id: club, person_out: personId, reason: reason || 'vacated', method: 'next_on_list_v1'});
     }
     return true;
   }
@@ -1514,6 +1554,7 @@
     recordOfficeBallot: recordOfficeBallot,
     assemblyQuorum: assemblyQuorum,
     speakerOptions: speakerOptions,
+    vacateSpeaker: vacateSpeaker,
     speakerCampName: speakerCampName,
     speakerDue: speakerDue,
     speakerInProgress: speakerInProgress,

@@ -1,0 +1,55 @@
+title: The Strikes of the Spring of 1936
+subtitle: The workers stay in the factories and demand higher pay.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.strikes4Due(Q) !}
+on-arrival: {!
+// Z — 2.11 (decision S1A, the user's notes and his answer on Lwów of 27 XII 2026): once in III or IV 1936 while PPS has no ministers; the
+// first two options lead to the page of a strike (PolishSecurity.strikes4Choose, PolishUnions.springCase; PL-CARDS-2.11).
+PolishSecurity.strikes4View(Q);
+!}
+
+= The Strikes of the Spring of 1936
+
+[+ pl_c4s_intro +]
+
+- @wide
+- @small
+- @restrain
+
+@wide
+title: We lead the strikes and extend them to other branches
+subtitle: [+ pl_c4s_wide_line +]
+choose-if: {! return PolishSecurity.strikes4Status(Q, 'wide').available !}
+unavailable-subtitle: [+ pl_c4s_wide_why +]
+on-arrival: {!
+PolishSecurity.strikes4Choose(Q, 'wide');
+!}
+go-to: polish_union_agenda.setup
+
+@small
+title: We back the wage demands only
+subtitle: [+ pl_c4s_small_line +]
+choose-if: {! return PolishSecurity.strikes4Status(Q, 'small').available !}
+unavailable-subtitle: [+ pl_c4s_small_why +]
+on-arrival: {!
+PolishSecurity.strikes4Choose(Q, 'small');
+!}
+go-to: polish_union_agenda.setup
+
+@restrain
+title: We restrain the strikes
+subtitle: [+ pl_c4s_restrain_line +]
+on-arrival: {!
+PolishSecurity.strikes4Choose(Q, 'restrain');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Strikes of the Spring of 1936
+
+[+ pl_c4s_result +]
+
+- @root: Continue.

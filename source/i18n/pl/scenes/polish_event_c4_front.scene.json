@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_front.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Communists Propose a United Front": "title: Komuniści proponują zjednoczony front",
+    "subtitle: After the congress in Moscow the KPP seeks an agreement with us.": "subtitle: Po kongresie w Moskwie KPP szuka z nami porozumienia.",
+    "= The Communists Propose a United Front": "= Komuniści proponują zjednoczony front",
+    "[+ pl_c4f_intro +]": "[+ pl_c4f_intro +]",
+    "title: We form a united popular front with the communists": "title: Zawieramy z komunistami jednolity front ludowy",
+    "subtitle: [+ pl_c4f_front_line +]": "subtitle: [+ pl_c4f_front_line +]",
+    "unavailable-subtitle: [+ pl_c4f_front_why +]": "unavailable-subtitle: [+ pl_c4f_front_why +]",
+    "title: We conclude a pact of non-aggression but do not cooperate more closely": "title: Zawieramy pakt o nieagresji, ale nie wchodzimy w bliższą współpracę",
+    "subtitle: [+ pl_c4f_pact_line +]": "subtitle: [+ pl_c4f_pact_line +]",
+    "title: We refuse": "title: Odmawiamy",
+    "subtitle: [+ pl_c4f_refuse_line +]": "subtitle: [+ pl_c4f_refuse_line +]",
+    "[+ pl_c4f_result +]": "[+ pl_c4f_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -148,9 +148,9 @@ if (report) {
 
 [? if pl_report_ready and pl_report_compare and pl_report_four : **Since the end of the third chapter.** [+ pl_report_compare +] ?]
 
-[? if pl_report_ready and not pl_report_sejm_end : **The new Sejm (444 MPs).** [+ pl_report_seats +]. ?]
+[? if pl_report_ready and not pl_report_sejm_end : **The new Sejm ([+ sejm_total_seats +] MPs).** [+ pl_report_seats +]. ?]
 
-[? if pl_report_ready and pl_report_sejm_end : **The Sejm at the end of the chapter (444 MPs).** [+ pl_report_seats +]. ?]
+[? if pl_report_ready and pl_report_sejm_end : **The Sejm at the end of the chapter ([+ sejm_total_seats +] MPs).** [+ pl_report_seats +]. ?]
 
 [? if pl_report_ready : **PPS.** [+ pl_report_pps +]. Factions: [+ pl_report_factions +]. ?]
 

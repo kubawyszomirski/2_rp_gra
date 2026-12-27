@@ -1,0 +1,42 @@
+title: An Election without a Real Choice
+subtitle: The candidates are put forward by district assemblies of the sanacja.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.law4Due(Q) !}
+on-arrival: {!
+// Z — 2.11 (decisions W1A–W4A of 27 XII 2026): the electoral law of the sanacja of 1935, once, in the month the election is set; the choice
+// holds for the next election under the same law (PolishSecurity.law4Choose, lawSeats; PL-CARDS-2.11).
+PolishSecurity.law4View(Q);
+!}
+
+= An Election without a Real Choice
+
+[+ pl_c4w_intro +]
+
+- @boycott
+- @run
+
+@boycott
+title: We call for a boycott
+subtitle: [+ pl_c4w_boycott_line +]
+on-arrival: {!
+PolishSecurity.law4Choose(Q, 'boycott');
+!}
+go-to: result
+
+@run
+title: Our people stand where the assemblies admit them
+subtitle: [+ pl_c4w_run_line +]
+on-arrival: {!
+PolishSecurity.law4Choose(Q, 'run');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= An Election without a Real Choice
+
+[+ pl_c4w_result +]
+
+- @root: Continue.

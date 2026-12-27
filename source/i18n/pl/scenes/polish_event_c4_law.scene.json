@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_c4_law.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: An Election without a Real Choice": "title: Wybory bez prawdziwego wyboru",
+    "subtitle: The candidates are put forward by district assemblies of the sanacja.": "subtitle: Kandydatów wyznaczają zgromadzenia okręgowe sanacji.",
+    "= An Election without a Real Choice": "= Wybory bez prawdziwego wyboru",
+    "[+ pl_c4w_intro +]": "[+ pl_c4w_intro +]",
+    "title: We call for a boycott": "title: Wzywamy do bojkotu",
+    "subtitle: [+ pl_c4w_boycott_line +]": "subtitle: [+ pl_c4w_boycott_line +]",
+    "title: Our people stand where the assemblies admit them": "title: Nasi ludzie kandydują tam, gdzie zgromadzenia ich dopuszczą",
+    "subtitle: [+ pl_c4w_run_line +]": "subtitle: [+ pl_c4w_run_line +]",
+    "[+ pl_c4w_result +]": "[+ pl_c4w_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

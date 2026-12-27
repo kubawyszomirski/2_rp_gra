@@ -79,7 +79,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
         var tr = body.append('tr').classed('pl-pps', row.id === 'pps');
         tr.append('td').append('span').attr('class', 'box').style('background-color', Q.sejm_chart_colors[row.id]);
         tr.append('td').text(row.name);
-        tr.append('td').text(row.votes.toFixed(1));
+        tr.append('td').text(Q.pl_law_election ? '\u2014' : row.votes.toFixed(1));
         tr.append('td').text(row.seats);
         tr.append('td').text(change === null || change === undefined ? '—' : change > 0 ? '+' + change : change < 0 ? '\u2212' + (-change) : '0');
         // Z — 1.76 (the user's note of 10 XII 2026): under a joint list, each of its parties with its votes and MPs.
@@ -103,7 +103,9 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
 
 = Sejm election result — [+ sejm_result_date +]
 
-The most votes went to [+ sejm_largest_lists +].
+[? if not pl_law_election : The most votes went to [+ sejm_largest_lists +]. ?]
+
+[? if pl_law_result : [+ pl_law_result +] ?]
 
 [? if pl_last_turnout : The turnout was [+ pl_last_turnout +]. ?]
 

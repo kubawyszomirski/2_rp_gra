@@ -158,6 +158,14 @@
     polish_event_peasant_unity: Object.freeze({definition_id: 'chapter_three.peasant_unity', category: 5}),
     // Z — 2.09: the pact with the industrialists (PolishSecurity.pactChoose).
     polish_event_industrial_pact: Object.freeze({definition_id: 'chapter_three.industrial_pact', category: 6}),
+    // Z — 2.11: the five common cards of chapter IV, 1935–1936, and the electoral laws (PolishSecurity.front4Choose, law4Choose, rightLawChoose,
+    // strikes4Choose, trial4Choose, funeral4Done). The laws come before the other events of their month.
+    polish_event_c4_front: Object.freeze({definition_id: 'chapter_four.front', category: 5}),
+    polish_event_c4_law: Object.freeze({definition_id: 'chapter_four.law', category: 4, keyed_by: 'election_month'}),
+    polish_event_c4_right_law: Object.freeze({definition_id: 'chapter_four.right_law', category: 4, keyed_by: 'election_month'}),
+    polish_event_c4_strikes: Object.freeze({definition_id: 'chapter_four.strikes', category: 5}),
+    polish_event_c4_trial: Object.freeze({definition_id: 'chapter_four.trial', category: 5}),
+    polish_event_c4_funeral: Object.freeze({definition_id: 'chapter_four.funeral', category: 4}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).
@@ -1095,7 +1103,9 @@
         // Z — 1.97: an event that comes once in chapter II and every year from chapter III (May Day).
         definition.keyed_by === 'chapter_year' ? (chapterNumber(Q.S) >= 3 ? sceneId + ':' + Q.year : sceneId) :
         // Z — 2.10: an event of chapter III that may come once more in chapter IV (the election of the President).
-        definition.keyed_by === 'chapter_four' ? (chapterNumber(Q.S) >= 4 ? sceneId + ':c4' : sceneId) :
+        // Z — 2.11 (D1A): after the death of a President the election of chapter IV comes again, keyed by its round.
+        definition.keyed_by === 'chapter_four' ? (chapterNumber(Q.S) >= 4 ? sceneId + ':c4' + (Q.S.chapter_four && Q.S.chapter_four.president_round ?
+          ':' + Q.S.chapter_four.president_round : '') : sceneId) :
         sceneId;
       if (events.resolved[key]) continue;
       candidates.push({id: sceneId, key: key, definition: definition});

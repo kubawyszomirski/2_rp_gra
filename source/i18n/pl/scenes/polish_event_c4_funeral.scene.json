@@ -1,0 +1,11 @@
+{
+  "source": "scenes/polish_event_c4_funeral.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Funeral of Daszyński": "title: Pogrzeb Daszyńskiego",
+    "subtitle: Ignacy Daszyński has died.": "subtitle: Zmarł Ignacy Daszyński.",
+    "= The Funeral of Daszyński": "= Pogrzeb Daszyńskiego",
+    "[+ pl_c4d_intro +]": "[+ pl_c4d_intro +]",
+    "title: May he rest in peace": "title: Pokój jego duszy"
+  }
+}

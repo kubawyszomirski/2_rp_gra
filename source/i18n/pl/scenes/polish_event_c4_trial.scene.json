@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_c4_trial.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Trial in Moscow": "title: Proces w Moskwie",
+    "subtitle: The communists demand that we back the verdict.": "subtitle: Komuniści żądają, żebyśmy poparli wyrok.",
+    "= The Trial in Moscow": "= Proces w Moskwie",
+    "[+ pl_c4m_intro +]": "[+ pl_c4m_intro +]",
+    "title: We condemn the trial in „Robotnik”": "title: Potępiamy proces w „Robotniku”",
+    "subtitle: [+ pl_c4m_condemn_line +]": "subtitle: [+ pl_c4m_condemn_line +]",
+    "title: It is not our business": "title: To nie nasza sprawa",
+    "subtitle: [+ pl_c4m_aside_line +]": "subtitle: [+ pl_c4m_aside_line +]",
+    "title: We defend the verdict": "title: Bronimy wyroku",
+    "subtitle: [+ pl_c4m_defend_line +]": "subtitle: [+ pl_c4m_defend_line +]",
+    "[+ pl_c4m_result +]": "[+ pl_c4m_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,52 @@
+title: The Trial in Moscow
+subtitle: The communists demand that we back the verdict.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.trial4Due(Q) !}
+on-arrival: {!
+// Z — 2.11 (decisions M1B, M2A and the user's wording of 27 XII 2026): once between VIII and X 1936 (PolishSecurity.trial4Choose;
+// PL-CARDS-2.11).
+PolishSecurity.trial4View(Q);
+!}
+
+= The Trial in Moscow
+
+[+ pl_c4m_intro +]
+
+- @condemn
+- @aside
+- @defend
+
+@condemn
+title: We condemn the trial in „Robotnik”
+subtitle: [+ pl_c4m_condemn_line +]
+on-arrival: {!
+PolishSecurity.trial4Choose(Q, 'condemn');
+!}
+go-to: result
+
+@aside
+title: It is not our business
+subtitle: [+ pl_c4m_aside_line +]
+on-arrival: {!
+PolishSecurity.trial4Choose(Q, 'aside');
+!}
+go-to: result
+
+@defend
+title: We defend the verdict
+subtitle: [+ pl_c4m_defend_line +]
+view-if: pl_c4m_defend_shown = 1
+on-arrival: {!
+PolishSecurity.trial4Choose(Q, 'defend');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Trial in Moscow
+
+[+ pl_c4m_result +]
+
+- @root: Continue.

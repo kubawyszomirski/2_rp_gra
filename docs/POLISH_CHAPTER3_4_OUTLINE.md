@@ -415,15 +415,25 @@ Gdy skandal wybuchnie:
 - **Co działa dalej (2A).** Odpływ i powrót wyborców, frekwencja, pierwszy maja co roku, związkowcy i spór w związkach, kroki planu na kryzys, karty rządów sanacji, prawicy i naszych, zamach narodowców i zaufanie policji, pieniądze z Moskwy, rewolucja i czyn rewolucyjny (limit dwóch starć liczy się od nowa), coroczna karta Międzynarodówki, wybory prezydenta (karta rozdziału III, raz w rozdziale IV) i pakt z Lewiatanem. W rozdziale III zostają: imieniny, Bereza, Brześć, konstytucja, Wiedeń 1931, spór o front 1934, „Kryzys finansowy”, reforma szkolna, „Tracimy członków”, „Związki słabną”, zjednoczenie ludowców, nowa oferta Lewiatana i śluby cywilne. Karty, które mówiły o żyjącym Piłsudskim, mówią w rozdziale IV o sanacji.
 - **Koniec.** Po sierpniu 1939 przychodzi bilans rozdziału IV porównany z końcem rozdziału III i strona „Epilog”, a epilog września 1939 jest w przygotowaniu; po zwycięskiej rewolucji w rozdziale III albo IV w przygotowaniu jest gra w Polsce radzieckiej.
 
+**Wdrożone w 2.11 [U]: pięć wspólnych kart lat 1935–1936 i ordynacje** (odpowiedzi użytkownika z 27 XII 2026 na plan 2.11: F1A, F2A, W1A–W3A, W4A z uwagą o prawicowym autorytaryzmie i wyborem „Ordynacja prawicy”, S1A z pytaniem o czyn i wyborem „Lwów w karcie czynu”, M1B, M2A, karta pogrzebu z jednym wyborem i D1A; PL-CARDS-2.11). Wszystkie liczby to uproszczenia gry [P].
+- **„Komuniści proponują zjednoczony front”** (raz w VIII–X 1935, gdy PPS nie ma ministrów). „Zawieramy z komunistami jednolity front ludowy” (1 jednostka środków): od razu porozumienie z KPP jak w talii partii, stosunki z KPP +10, z ludowcami −10, z sanacją i endecją −5, niezadowolenie Lewicy −4, Centrum +6, związkowców i chłopów z PPS +8; dopóki front trwa, ludowcy nie zawierają z nami wspólnej listy ani rządu. „Zawieramy pakt o nieagresji, ale nie wchodzimy w bliższą współpracę”: stosunki z KPP +5. „Odmawiamy”: stosunki z KPP −5.
+- **„Wybory bez prawdziwego wyboru”** (raz, w miesiącu zarządzenia wyborów, gdy rządzi sanacja). Sejm ma 208 posłów bez względu na głosy: około 85% sanacji, 25 posłów mniejszości i 6 innych; PPS ma 5 posłów, gdy startuje, i żadnego przy bojkocie. Frekwencja 46% w 1935 i 67% w 1938 przy bojkocie PPS, o 9 punktów wyższa przy starcie. Bojkot wyprowadza PPS z rządu albo poparcia sanacji; do następnych wyborów PPS bez posłów nie ma talii „Parlament” i nie bierze udziału w wyborze marszałka. Wspólnych list nie ma. Wybór obowiązuje też w 1938 roku. Wybory bez tej ordynacji po Sejmie 208 posłów obsadzają znów 444 mandaty, a kworum mniejszego Sejmu liczy się proporcjonalnie.
+- **„Rząd zmienia ordynację”** (rozdział IV, rząd prawicy z własną większością, trzy miesiące przed wyborami, zamiast „Prawica szykuje wybory”). Mniejszości tracą połowę mandatów na rzecz endecji, a urzędnicy w komisjach odbierają lewicy około 5 punktów zamiast 2. Bojkot (PPS bez głosów i posłów), strajk polityczny (2 jednostki, szansa jak przy strajku przeciw precedensowi: gdy się utrzyma, rząd wycofuje ordynację; strajk zrywa pakt z Lewiatanem) albo „Nic nie robimy” (bez kosztu, zostają nasze listy i posłowie, ale też ordynacja i fałszerstwa). Tytuł i opcje według uwagi użytkownika do raportu z 27 XII 2026.
+- **„Strajki wiosny 1936”** (raz w III–IV 1936, gdy PPS nie ma ministrów). „Prowadzimy strajki i rozszerzamy je na inne branże” (przemysł i kolej, o płace, warunki pracy i rady zakładowe) i „Wspieramy tylko żądania płacowe” (przemysł) prowadzą na stronę strajku z wybranym celem; „Hamujemy strajki”: zaufanie związków −5, część robotników odchodzi, rząd +3, niezadowolenie przemysłowców −3. Gdy PPS jest w rządzie, robotnicy strajkują i tak, a rząd odpowiada na swojej karcie strajku; przy naszym ministrze spraw wewnętrznych przemysłowcy żądają od rządu zachowania porządku. W IV 1936 strona miesiąca mówi o Lwowie, jeśli policja nie jest nasza, a karta „Robotnicy chcą chwycić za broń” w dwóch następnych miesiącach zaczyna się od Lwowa.
+- **„Proces w Moskwie”** (raz w VIII–X 1936). „Potępiamy proces w „Robotniku”” kończy od razu porozumienie albo pakt z KPP; „To nie nasza sprawa” zostawia je za cenę wiarygodności; „Bronimy wyroku” tylko, gdy trwa front. Stosunki z Międzynarodówką zmieniają się bez liczb na karcie.
+- **„Pogrzeb Daszyńskiego”** (raz w XI 1936 – I 1937), jeden wybór „Pokój jego duszy” bez kosztu. Gdy Daszyński jest w grze prezydentem, marszałek Sejmu pełni obowiązki, a wybór prezydenta przychodzi od razu; gdy jest marszałkiem, Sejm wybiera nowego.
+- **Wstęp do wyborów** rozdziałów III i IV mówi, jak doszło do wyborów i według jakiej ordynacji, zamiast tekstu wyborów 1928.
+- **Pomiar** od VI 1935 w opozycji: przy bojkocie Sejm 1935 i 1938 ma sanację 177, mniejszości 25 i innych 6, frekwencja 46% i 67%; przy starcie PPS ma 5 posłów, sanacja 172, frekwencja 55% i 76%. 26 kampanii rozdziału I bez zmian.
+
 ### Wydarzenia wspólne
 
 | Kiedy | Karta | Wybór |
 |---|---|---|
-| lato 1935 | **Komuniści proponują front** [F] | Front ludowy / tylko umowa, że się nie zwalczamy / odmowa. Zbliżenie do KPP zamyka sojusz z SL. |
-| IX 1935 | **Wybory bez prawdziwego wyboru** [F] | Bojkot / start. Tylko pod rządami obozu albo prawicy. |
-| III–IV 1936 | **Strajki wiosny 1936** [F] | Prowadzić i rozszerzać / trzymać się płac / hamować. Policja strzela, gdy rząd nie jest nasz. Możliwy zapalnik zrywu lub rewolucji. |
-| VIII 1936 | **Proces w Moskwie** [F] | Potępić / milczeć / bronić. |
-| X 1936 | **Pogrzeb Daszyńskiego** [F] | Manifestacja / cichy pogrzeb. |
+| VIII–X 1935 | **Komuniści proponują zjednoczony front** [U, 2.11] | Jednolity front ludowy / pakt o nieagresji / odmowa. Front zamyka wspólną listę i rząd z ludowcami. |
+| VII 1935 | **Wybory bez prawdziwego wyboru** [U, 2.11] | Bojkot / start. Tylko pod rządami sanacji; pod rządami prawicy z własną większością karta „Rząd zmienia ordynację”. |
+| III–IV 1936 | **Strajki wiosny 1936** [U, 2.11] | Prowadzić i rozszerzać / trzymać się płac / hamować. Policja strzela, gdy rząd nie jest nasz. Po naszym strajku karta czynu, w IV 1936 z Lwowem. |
+| VIII 1936 | **Proces w Moskwie** [U, 2.11] | Potępić / to nie nasza sprawa / bronić (tylko przy froncie). |
+| XI 1936 | **Pogrzeb Daszyńskiego** [U, 2.11] | Jeden wybór: „Pokój jego duszy”. |
 | XII 1936 | **Wybory prezydenta** [A] | Kandydat najsilniejszej frakcji albo poparcie innego (rozdział 3.6). Tylko bez rządów obozu. |
 | 1936–1937 | **Pogromy i getto ławkowe** [F] | Strajk protestacyjny / Milicja na straży / protest w prasie / milczeć. |
 | 1937 | **Komuniści znikają w Moskwie** [F] | Przyjąć uciekinierów / ogłosić prawdę w „Robotniku” / milczeć. |
@@ -651,7 +661,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
 6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07, czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08, a ludowcy, pakt z Lewiatanem i śluby cywilne w 2.09**. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
-7. Szkielet rozdziału IV i wydarzenia wspólne. **Szkielet zrobiony w 2.10**; pięć wspólnych kart lat 1935–1936 w 2.11 i siedem kart lat 1936–1939 w 2.12, każda wersja z planem kart najpierw.
+7. Szkielet rozdziału IV i wydarzenia wspólne. **Szkielet zrobiony w 2.10**; pięć wspólnych kart lat 1935–1936 **zrobione w 2.11** i siedem kart lat 1936–1939 w 2.12, każda wersja z planem kart najpierw.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.
 10. Polska radziecka i czystka.
@@ -782,7 +792,7 @@ Oznaczenia źródeł:
   - Zaremba, z lewicy partyjnej, przeciwny jednolitemu frontowi z KPP; https://pl.wikipedia.org/wiki/Zygmunt_Zaremba
 - **Daszyński:** w sanatorium od I 1931, honorowy przewodniczący od 1934, zmarł w nocy 30/31 X 1936.
   - Źródło: [W] https://pl.wikipedia.org/wiki/Ignacy_Daszyński
-- **PPS i KPP:** rozmowy latem 1935, umowy o nieagresji nie podpisano; Rada Naczelna PPS zakończyła ją 7–8 XI 1936, po procesie moskiewskim. SL nie chciało bliskich związków z komunistami.
+- **PPS i KPP:** latem 1935 rozmowy zakończyły się paktem o nieagresji bez wspólnego frontu (poprawka z 2.11: wcześniej stało tu, że umowy nie podpisano; czy była to umowa na piśmie — TBD — historical research required); Rada Naczelna PPS uznała go za zakończony 7–8 XI 1936, po procesie moskiewskim. SL nie chciało bliskich związków z komunistami.
   - Źródła: [S] J. Żarnowski (wyżej); [W] https://pl.wikipedia.org/wiki/Front_Ludowy
 - **Koniec KPP:** przywódcy w ZSRR aresztowani do IX 1937, partię rozwiązano 16 VIII 1938.
   - Źródło: [W] https://pl.wikipedia.org/wiki/Komunistyczna_Partia_Polski

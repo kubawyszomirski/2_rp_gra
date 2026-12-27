@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_event_c4_strikes.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Strikes of the Spring of 1936": "title: Strajki wiosny 1936",
+    "subtitle: The workers stay in the factories and demand higher pay.": "subtitle: Robotnicy nie wychodzą z fabryk i żądają podwyżek.",
+    "= The Strikes of the Spring of 1936": "= Strajki wiosny 1936",
+    "[+ pl_c4s_intro +]": "[+ pl_c4s_intro +]",
+    "title: We lead the strikes and extend them to other branches": "title: Prowadzimy strajki i rozszerzamy je na inne branże",
+    "subtitle: [+ pl_c4s_wide_line +]": "subtitle: [+ pl_c4s_wide_line +]",
+    "unavailable-subtitle: [+ pl_c4s_wide_why +]": "unavailable-subtitle: [+ pl_c4s_wide_why +]",
+    "title: We back the wage demands only": "title: Wspieramy tylko żądania płacowe",
+    "subtitle: [+ pl_c4s_small_line +]": "subtitle: [+ pl_c4s_small_line +]",
+    "unavailable-subtitle: [+ pl_c4s_small_why +]": "unavailable-subtitle: [+ pl_c4s_small_why +]",
+    "title: We restrain the strikes": "title: Hamujemy strajki",
+    "subtitle: [+ pl_c4s_restrain_line +]": "subtitle: [+ pl_c4s_restrain_line +]",
+    "[+ pl_c4s_result +]": "[+ pl_c4s_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

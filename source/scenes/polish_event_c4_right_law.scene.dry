@@ -1,0 +1,54 @@
+title: The Government Changes the Electoral Law
+subtitle: The districts are cut against the minorities and the left.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.rightLawDue(Q) !}
+on-arrival: {!
+// Z — 2.11 (decision W4A with the user's note and his choice of 27 XII 2026, and his note on the report: no observers, „możemy też nic nie
+// robić”): three months before an election in chapter IV under a cabinet of the right with a majority of its own; it replaces the card
+// „Prawica szykuje wybory” (PolishSecurity.rightLawChoose; PL-CARDS-2.11).
+PolishSecurity.rightLawView(Q);
+!}
+
+= The Government Changes the Electoral Law
+
+[+ pl_c4r_intro +]
+
+- @boycott
+- @strike
+- @nothing
+
+@boycott
+title: We call for a boycott
+subtitle: [+ pl_c4r_boycott_line +]
+on-arrival: {!
+PolishSecurity.rightLawChoose(Q, 'boycott');
+!}
+go-to: result
+
+@strike
+title: We call a political strike against the law
+subtitle: [+ pl_c4r_strike_line +]
+choose-if: {! return PolishSecurity.rightLawStatus(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_c4r_strike_why +]
+on-arrival: {!
+PolishSecurity.rightLawChoose(Q, 'strike');
+!}
+go-to: result
+
+@nothing
+title: We do nothing
+subtitle: [+ pl_c4r_nothing_line +]
+on-arrival: {!
+PolishSecurity.rightLawChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Government Changes the Electoral Law
+
+[+ pl_c4r_result +]
+
+- @root: Continue.

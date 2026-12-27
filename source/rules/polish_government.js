@@ -574,16 +574,23 @@
     return clip(100 - (bestAlternative || 0) + (crisisCooperation || 0), 0, 100);
   }
 
+  // Z — 2.11 (decision F2A): while our front with the communists lasts in chapter IV the ludowcy refuse a joint list and a cabinet with PPS.
+  const ppsOffer = offer => offer.by === 'pps' || (offer.members || []).indexOf('pps') >= 0 || (offer.supporters || []).indexOf('pps') >= 0;
+  const frontVetoes = (S, actorId, offer) => ppsOffer(offer) && !!globalThis.PolishSecurity && !!globalThis.PolishSecurity.frontVeto &&
+    globalThis.PolishSecurity.frontVeto(S, actorId);
+
   function evaluatePartner(S, actorId, offer, need) {
     const violations = redLineViolations(actorId, offer);
     const score = offerScore(S, actorId, offer, need);
     const gates = (offer.gates || []).filter(gate => gate.actor === actorId && relation(S, actorId) < gate.min);
+    const front = offer.kind === 'electoral_list' && frontVetoes(S, actorId, offer);
     const reasons = [];
     for (const line of violations) reasons.push('red line: ' + line.replace(/_/g, ' '));
     for (const gate of gates) reasons.push('relation below ' + gate.min);
-    if (!violations.length && !gates.length && score < 60) reasons.push('score ' + score.toFixed(1) + ' is below 60');
-    return {actor: actorId, score: Math.round(score * 100) / 100, need: need, accept: !violations.length && !gates.length && score >= 60,
-      red_lines: violations, reasons: reasons};
+    if (front) reasons.push('our front with the communists');
+    if (!violations.length && !gates.length && !front && score < 60) reasons.push('score ' + score.toFixed(1) + ' is below 60');
+    return {actor: actorId, score: Math.round(score * 100) / 100, need: need, accept: !violations.length && !gates.length && !front && score >= 60,
+      red_lines: violations, reasons: reasons, front: front};
   }
 
   // Z — 0.61 (decision 1B, simplified; P): a club deciding on a cabinet scores it in four visible parts, without the
@@ -617,13 +624,15 @@
     const opponent = offer.by !== 'pps' && expertOffer(offer) && !!CANDIDATES[offer.candidate_id] && expertStance(actorId, offer.candidate_id) === 'against';
     // Z — 0.88 (decision 2A): self-government in the east secures the support of a minority club whatever its score.
     const assured = !!(concessionOf(offer, actorId) || {}).assured;
+    const front = frontVetoes(S, actorId, offer);
     const reasons = [];
     for (const line of violations) reasons.push('red line: ' + line.replace(/_/g, ' '));
     for (const gate of gates) reasons.push('relation below ' + gate.min);
     if (opponent) reasons.push('an opponent of the prime minister');
-    if (!violations.length && !gates.length && !opponent && !assured && score < FORMATION_THRESHOLD) reasons.push('score ' + shownScore(score) + ' is below 60');
-    return {actor: actorId, score: Math.round(score * 100) / 100, need: null, parts: parts, opponent: opponent,
-      accept: !violations.length && !gates.length && !opponent && (assured || score >= FORMATION_THRESHOLD), red_lines: violations, reasons: reasons};
+    if (front) reasons.push('our front with the communists');
+    if (!violations.length && !gates.length && !opponent && !front && !assured && score < FORMATION_THRESHOLD) reasons.push('score ' + shownScore(score) + ' is below 60');
+    return {actor: actorId, score: Math.round(score * 100) / 100, need: null, parts: parts, opponent: opponent, front: front,
+      accept: !violations.length && !gates.length && !opponent && !front && (assured || score >= FORMATION_THRESHOLD), red_lines: violations, reasons: reasons};
   }
 
   // Leverage of PPS in one conversation (8.2): a diagnostic result, never an extra bonus.
@@ -2298,6 +2307,9 @@
         head = name + ' — ' + no;
         body = L('It needs a relation of ' + gate.min + ' with PPS; now ' + Math.floor(relation(S, id)) + '.',
           'Nasze stosunki są zbyt chłodne.');
+      } else if (evaluation.front) {
+        head = name + ' — ' + no;
+        body = L('While our front with the communists lasts, the ludowcy refuse any cooperation with PPS.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy odmawiają współpracy z PPS.');
       } else if (evaluation.opponent) {
         head = name + ' — ' + no;
         body = L('An opponent of this prime minister: it votes against his cabinet whatever the score (' + score + ': ',
@@ -2321,6 +2333,7 @@
       if (e.red_lines.length) return L('a red line: ', 'czerwona linia: ') + redLineText(e.red_lines.join(', ').replace(/_/g, ' '));
       if ((offer.gates || []).some(g => g.actor === e.actor && relation(S, e.actor) < g.min)) return L('our relations are too cool', 'nasze stosunki są zbyt chłodne');
       if (e.opponent) return L('it opposes this prime minister', 'sprzeciw wobec tego premiera');
+      if (e.front) return L('our popular front with the communists lasts', 'trwa nasz front ludowy z komunistami');
       return L('the offer gives too little', 'oferta daje za mało');
     };
     const yes = evaluations.filter(e => e.accept), no = evaluations.filter(e => !e.accept);
@@ -5390,6 +5403,10 @@
   function listWindow(Q) {
     const S = Q.S, next = S && S.parliament.next_election;
     if (!next) return {open: false, election_id: null};
+    // Z — 2.11: no joint lists under the electoral law of the sanacja, nor for a PPS that boycotts the law of the right.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.listsClosed && globalThis.PolishSecurity.listsClosed(S, next)) {
+      return {open: false, election_id: next.id, vote_time: next.time, closed: true};
+    }
     return {open: Q.time >= next.time - 2 && Q.time <= next.time - 1, election_id: next.id, vote_time: next.time};
   }
 
@@ -5550,6 +5567,10 @@
     if (Q.pl_war_active) {
       Q.pl_deck_govt_why = Q.pl_deck_parliament_why = L('PPS is fighting a civil war against the government, so the Government Affairs and Parliament decks are closed.',
         'PPS toczy wojnę domową z rządem, więc talie „Sprawy rządu” i „Parlament” są zamknięte.');
+    } else if (Q.pl_no_mps) {
+      // Z — 2.11: after a boycott of the election PPS has no MPs until the next one.
+      Q.pl_deck_parliament_why = L('PPS has no MPs in the Sejm, so the Parliament deck is closed until the next election.',
+        'PPS nie ma posłów w Sejmie, więc talia „Parlament” jest zamknięta do następnych wyborów.');
     }
   }
 

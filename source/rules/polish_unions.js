@@ -2298,6 +2298,60 @@
         capitalFirst(SOLIDARITY_WORDS[rec.solidarity][1]) + ' strajkują solidarnie razem z nimi.') : ''));
   }
 
+  // ---- Z — 2.11 (S1A): the strikes of the spring of 1936 (PolishSecurity.strikes4Choose, chapterFourMonth) ----------------------------------
+  // The workers present their demands in industry, or in industry and on the railways; a wage dispute that waits already takes the new
+  // branches. The card leads to the page of the strike with its goal chosen (works councils for the wide strike, while some branch has none);
+  // while PPS governs, the dispute waits for the answer of the government on its card.
+  const SPRING_BRANCHES = Object.freeze({wide: Object.freeze(['industry', 'rail']), small: Object.freeze(['industry']), government: Object.freeze(['industry', 'rail'])});
+  function springFree(S, scope) {
+    const rec = disputeRecord(S);
+    if (rec && rec.kind !== 'wage_case') return [];
+    return SPRING_BRANCHES[scope].filter(b => S.unions[b] && (!branchRecord(S, b) || (!!rec && rec.branches.indexOf(b) >= 0)));
+  }
+  function springStatus(Q, scope) {
+    const S = Q.S;
+    if (!ready(Q) || !SPRING_BRANCHES[scope]) return no('');
+    const rec = disputeRecord(S);
+    if (rec && rec.kind !== 'wage_case') return no(L('Another dispute waits for our answer.', 'Na naszą odpowiedź czeka już inny spór.'));
+    if (!springFree(S, scope).length) return no(L('These unions are already on strike.', 'Te związki już strajkują.'));
+    return rules.mainActionAvailable(Q) ? OK : no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+  }
+  function springLine(Q, scope) {
+    const pay = strikePayWords(Q.S);
+    if (scope === 'wide') {
+      return L('Cost: ' + pay.en + ' for each branch every month of the strike. Industry and the railways strike for wages, working conditions and works councils; on the next page we choose whether the communists, the Milicja and other branches go with us.',
+        'Koszt: ' + pay.nom + ' za każdą branżę co miesiąc strajku. Strajkują przemysł i kolej, o płace, warunki pracy i rady zakładowe; na następnej stronie wybierzemy, czy idą z nami komuniści, Milicja i inne branże.');
+    }
+    return L('Cost: ' + pay.en + ' every month of the strike. Industry strikes for wages and working conditions only; on the next page we choose whether the communists and the Milicja go with us.',
+      'Koszt: ' + pay.nom + ' co miesiąc strajku. Strajkuje przemysł, tylko o płace i warunki pracy; na następnej stronie wybierzemy, czy idą z nami komuniści i Milicja.');
+  }
+  function springCase(Q, scope) {
+    const S = Q.S, t = Q.time, free = SPRING_BRANCHES[scope] ? springFree(S, scope) : [];
+    if (!free.length) return null;
+    let rec = disputeRecord(S);
+    if (rec) {
+      for (const b of free) {
+        if (rec.branches.indexOf(b) >= 0) continue;
+        rec.branches.push(b);
+        S.unions[b].strike = rec.id;
+      }
+      rec.history.push({t: t, kind: 'spring_1936', branches: free.slice()});
+    } else {
+      rec = newRecord(Q, {kind: 'wage_case', branches: free, demands: [{kind: 'wages'}], level: 'limited', threshold: THRESHOLDS.limited,
+        status: 'negotiating', rejected: true, pps_answered: false, case_opened_at: t});
+      S.strikes.wage_watch.last_case_at = t;
+      S.strikes.wage_watch.latched = true;
+      rec.history.push({t: t, kind: 'spring_1936'});
+    }
+    rec.spring_1936 = scope;
+    if (scope !== 'government') {
+      const goal = scope === 'wide' && goalStatus(Q, 'big').available ? 'big' : 'small';
+      S.strikes.setup = {record_id: rec.id, goal: goal, communists: false, protection: false, solidarity: false};
+    }
+    S.history.reasons.push({t: t, kind: 'spring_1936', strike_id: rec.id, scope: scope});
+    return rec;
+  }
+
   // ---- The urgent card "The Government's Offer" (Z — 0.87, decision 5A) ----
 
   const offerCardActive = Q => ready(Q) && Q.S.chapter.status !== 'ended' && !!responseRecord(Q.S) && !government.formationPending(Q);
@@ -2658,6 +2712,7 @@
     STATE_PROFILE_ID: STATE_PROFILE_ID,
     PARTNER_CONTRIBUTION: PARTNER_CONTRIBUTION,
     ready: ready,
+    springStatus: springStatus, springLine: springLine, springCase: springCase,
     attachUnionState: attachUnionState,
     recordOf: recordOf,
     records: records,

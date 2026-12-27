@@ -1,0 +1,23 @@
+title: The Funeral of Daszyński
+subtitle: Ignacy Daszyński has died.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.funeral4Due(Q) !}
+on-arrival: {!
+// Z — 2.11 (decision D1A and the user's note of 27 XII 2026: one choice): once from XI 1936 to I 1937 (PolishSecurity.funeral4Done;
+// PL-CARDS-2.11).
+PolishSecurity.funeral4View(Q);
+!}
+
+= The Funeral of Daszyński
+
+[+ pl_c4d_intro +]
+
+- @peace
+
+@peace
+title: May he rest in peace
+on-arrival: {!
+PolishSecurity.funeral4Done(Q);
+!}
+go-to: root

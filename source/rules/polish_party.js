@@ -2149,6 +2149,28 @@
       (peasants ? ' ' + L('The discontent of the peasants of PPS rises (+' + UNIONISTS.kpp_agreement + ').', 'Niezadowolenie chłopów z PPS wzrasta (+' + UNIONISTS.kpp_agreement + ').') : ''));
   }
 
+  // Z — 2.11 (F, the card „Komuniści proponują front”): the united popular front is the broader agreement of 9.5 made at once, without the
+  // steps of the party agenda: the channel opens, the rules are taken as agreed, and the trade unionists and the peasants of PPS protest as
+  // after the agreement of the agenda. The cost and the relations are paid by the card (PolishSecurity.front4Choose).
+  const kppFrontWho = S => ({zwiazkowcy: unionistsHere(S), chlopi: peasantsHere(S), dissent: UNIONISTS.kpp_agreement});
+  function kppFront(Q, extra) {
+    const S = Q.S, cc = S.actors.communist_cooperation, t = Q.time;
+    if (!(S.actors.kpp_channel && S.actors.kpp_channel.contact_open)) {
+      S.actors.kpp_channel = Object.assign({}, S.actors.kpp_channel, {contact_open: true, opened_at: t});
+    }
+    if (!cc.rules_agreed) {
+      cc.rules = {legal_vote: true, no_forced_merger: true, agreed_strike_end: true};
+      cc.rules_agreed = true;
+    }
+    cc.active_agreement = Object.assign({agreed_at: t, goal: 'joint_workers_action'}, extra || {});
+    const who = kppFrontWho(S);
+    if (who.zwiazkowcy) government.factionReaction(Q, 'zwiazkowcy', {dissent: who.dissent}, {id: 'kpp.front:zwiazkowcy:t' + t, kind: 'kpp_agreement',
+      reverse: {kind: 'kpp_agreement'}});
+    if (who.chlopi) government.factionReaction(Q, 'chlopi', {dissent: who.dissent}, {id: 'kpp.front:chlopi:t' + t, kind: 'kpp_agreement',
+      reverse: {kind: 'kpp_agreement'}});
+    return who;
+  }
+
   // The Bund is an organisation, not a party (5.5): its trust changes only by an executed joint action,
   // once per action (P: +5 when it ended as agreed, −5 when a side broke the rules).
   function bundJointAction(Q, action) {
@@ -5547,6 +5569,7 @@
     kppJointAction: kppJointAction,
     kppKeepContact: kppKeepContact,
     kppBreakContact: kppBreakContact,
+    kppFront: kppFront, kppFrontWho: kppFrontWho,
     kppStep: kppStep,
     kppView: kppView,
     kppLetterDue: kppLetterDue,

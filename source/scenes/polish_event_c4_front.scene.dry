@@ -1,0 +1,53 @@
+title: The Communists Propose a United Front
+subtitle: After the congress in Moscow the KPP seeks an agreement with us.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.front4Due(Q) !}
+on-arrival: {!
+// Z — 2.11 (decisions F1A, F2A and the user's wording of 27 XII 2026): once between VIII and X 1935, while PPS has no ministers
+// (PolishSecurity.front4Choose; PL-CARDS-2.11).
+PolishSecurity.front4View(Q);
+!}
+
+= The Communists Propose a United Front
+
+[+ pl_c4f_intro +]
+
+- @front
+- @pact
+- @refuse
+
+@front
+title: We form a united popular front with the communists
+subtitle: [+ pl_c4f_front_line +]
+choose-if: {! return PolishSecurity.front4Status(Q, 'front').available !}
+unavailable-subtitle: [+ pl_c4f_front_why +]
+on-arrival: {!
+PolishSecurity.front4Choose(Q, 'front');
+!}
+go-to: result
+
+@pact
+title: We conclude a pact of non-aggression but do not cooperate more closely
+subtitle: [+ pl_c4f_pact_line +]
+on-arrival: {!
+PolishSecurity.front4Choose(Q, 'pact');
+!}
+go-to: result
+
+@refuse
+title: We refuse
+subtitle: [+ pl_c4f_refuse_line +]
+on-arrival: {!
+PolishSecurity.front4Choose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Communists Propose a United Front
+
+[+ pl_c4f_result +]
+
+- @root: Continue.

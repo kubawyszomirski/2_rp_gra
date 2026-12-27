@@ -20,6 +20,8 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     if (PolishRules.chapterNumber(Q.S) === 3) Q.pl_speaker_c2 = campClub ? 3 : 2;
     // Z — 2.10: in chapter IV the candidate of PPS without a name against the candidate of the sanacja, or against Rataj without its club.
     if (PolishRules.chapterNumber(Q.S) >= 4) Q.pl_speaker_c2 = campClub ? 4 : 5;
+    // Z — 2.11: after a boycott of the election PPS has no MPs and takes no part in the vote.
+    if (PolishRules.chapterNumber(Q.S) >= 4 && PolishInstitutions.speakerOptions(Q).none.available) Q.pl_speaker_c2 = 6;
     Q.pl_speaker_camp = PolishInstitutions.speakerCampName(Q, false);
     Q.pl_speaker_camp_acc = PolishInstitutions.speakerCampName(Q, true);
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
@@ -39,7 +41,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     }
 }
 !}
-go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice_c3 if pl_speaker_phase = "choice" and pl_speaker_c2 = 3; choice_c4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 4; choice_l4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 5; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
+go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice_c3 if pl_speaker_phase = "choice" and pl_speaker_c2 = 3; choice_c4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 4; choice_l4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 5; choice_n4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 6; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
 
 @choice
 new-page: true
@@ -179,6 +181,22 @@ title: Support the candidate of [+ pl_camp_name +]
 subtitle: Cost: 0 resources. The candidate is [+ pl_speaker_camp +]. Relations with the sanacja improve (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
+!}
+go-to: polish_speaker_election
+
+@choice_n4
+new-page: true
+
+= The Marshal of the new Sejm
+
+PPS has no MPs in the new Sejm, so it takes no part in the election of the Marshal.
+
+- @none_n4
+
+@none_n4
+title: Continue
+on-arrival: {!
+PolishInstitutions.chooseSpeakerStance(Q, 'none');
 !}
 go-to: polish_speaker_election
 

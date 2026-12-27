@@ -49,7 +49,8 @@ const opened = (lang = 'en') => {
 };
 
 // The answers of a PPS in opposition: the press and the organising every month, the own way on the cards.
-const PREFER = ['begin', 'opposition', 'own', 'own_c4', 'reject', 'protest', 'refuse', 'condemn'];
+// Z — 2.11: PPS stands under the law of the sanacja (so it keeps its MPs) and restrains the strikes of the spring of 1936.
+const PREFER = ['begin', 'opposition', 'own', 'own_c4', 'reject', 'protest', 'refuse', 'condemn', 'run', 'restrain'];
 function play(engine, until) {
   const Q = engine.state.qualities, S = Q.S, seen = [];
   quietly(() => {
