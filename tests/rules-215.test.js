@@ -319,6 +319,8 @@ test('2.15 the Rząd Obrony Narodowej with the democratic bloc: invited with rel
   assert.equal(S.cabinet.pps_mode, 'member');
   assert.ok(['psl_piast', 'psl_wyzwolenie'].indexOf(S.cabinet.portfolios.agriculture) >= 0);
   assert.ok(Object.values(S.cabinet.portfolios).some(v => v === 'npr' || v === 'pschd'));
+  assert.ok(['interior', 'reichswehr', 'foreign'].every(k => S.cabinet.portfolios[k] === 'expert'), 'the sanacja keeps the Interior, Military and Foreign Affairs');
+  assert.ok(['npr', 'pschd'].indexOf(S.cabinet.portfolios.finance) >= 0, 'the first free portfolio of the offer');
   assert.equal(PolishSecurity.rodPickStatus(Q, 'agriculture').available, false);
   choose(engine, '@pf_education');
   assert.match(page(engine), /Razem z nami do rządu wchodzą /);
@@ -327,6 +329,28 @@ test('2.15 the Rząd Obrony Narodowej with the democratic bloc: invited with rel
   o.Q.time = T(1939, 3);
   o.S.actors.relations.bbwr = 25;
   assert.equal(PolishSecurity.rodInvited(o.S), false);
+});
+
+test('2.16 the Rząd Obrony Narodowej with the democratic bloc: the sanacja invites us down to a relation of 12 („Obniż próg”, then 5 and 10 were too low)', () => {
+  const b = allied('bloc');
+  b.Q.time = T(1939, 3);
+  b.S.actors.relations.bbwr = 14;
+  assert.equal(PolishSecurity.rodInvited(b.S), true, 'a bloc after the solidarity strike without the demonstration and the front');
+  b.S.actors.relations.bbwr = 11;
+  assert.equal(PolishSecurity.rodInvited(b.S), false);
+  const p = allied('peasants');
+  p.Q.time = T(1939, 3);
+  p.S.actors.relations.bbwr = 15;
+  assert.equal(PolishSecurity.rodInvited(p.S), false, 'the alliance with the ludowcy alone keeps the old conditions');
+  // Under the right the bloc keeps the general floor of 20.
+  const r = opened('pl');
+  r.Q.time = T(1939, 3);
+  nationalGovernment(r.S);
+  r.S.chapter_four.alliance = {kind: 'bloc', t: T(1937, 4), regime: 'right', people: ['psl_piast', 'psl_wyzwolenie'], centre: ['npr'], ended: null};
+  r.S.actors.relations.zln = 15;
+  assert.equal(PolishSecurity.rodInvited(r.S), false);
+  r.S.actors.relations.zln = 20;
+  assert.equal(PolishSecurity.rodInvited(r.S), true);
 });
 
 test('2.15 a front with the communists or a czyn rewolucyjny breaks the bloc (6)', () => {

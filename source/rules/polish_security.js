@@ -11987,14 +11987,16 @@
   // more), under the right or another cabinet always and under the sanacja when the turnout of the boycotted election of 1938 was below 60%
   // (the user's note of 27 XII 2026 on the report of 2.12: good relations are enough even without a low turnout, and the scenario of unity is for
   // the right too); PPS then takes Labour and one portfolio of its choice.
-  const ROD4 = Object.freeze({hostile: 20, good: 60, turnout: LAW38.invite, refused: Object.freeze({credibility: 3}),
+  // Z — 2.16 (the user's decisions of 27 XII 2026, „Obniż próg”, then 5 and 10 were too low): with the democratic bloc the sanacja invites us down to a relation of 12.
+  const ROD4 = Object.freeze({hostile: 20, bloc: 12, good: 60, turnout: LAW38.invite, refused: Object.freeze({credibility: 3}),
     joined: Object.freeze({factions: Object.freeze({lewica: 3, centrum: -2})}), refuse: Object.freeze({government: -5, factions: Object.freeze({lewica: -3})}),
     portfolios: Object.freeze(['finance', 'economic', 'justice', 'agriculture', 'education'])});
   const rodCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party !== 'pps' && !ppsMember(S);
   const rod4Due = Q => c4Open(Q) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && rodCabinet(Q.S);
   function rodInvited(S) {
     const actor = govActor(S), r = c4Record(S), relation = actor ? S.actors.relations[actor] || 0 : 0;
-    if (!actor || relation < ROD4.hostile) return false;
+    const bloc = !!S.cabinet.sanacja && allianceKind(S) === 'bloc';
+    if (!actor || relation < (bloc ? ROD4.bloc : ROD4.hostile)) return false;
     // Z — 2.15 (R1A): with the democratic bloc relations that are not hostile are enough under the sanacja too.
     if (relation >= ROD4.good || !S.cabinet.sanacja || allianceKind(S) === 'bloc') return true;
     return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout;
@@ -13388,7 +13390,8 @@
     const largest = list => list.slice().sort((a, b) => clubOf(S, b) - clubOf(S, a))[0];
     if (x.people.length && c.portfolios.agriculture !== undefined) c.portfolios.agriculture = largest(x.people);
     if (x.centre.length) {
-      const free = expertPortfolios(S).filter(k => k !== 'agriculture' && k !== 'labor');
+      // Z — 2.16: one of the portfolios the sanacja offers PPS, never the Interior, Military or Foreign Affairs.
+      const free = ROD4.portfolios.filter(k => k !== 'agriculture' && c.portfolios[k] === 'expert');
       if (free.length) c.portfolios[free[0]] = largest(x.centre);
     }
     S.history.reasons.push({t: Q.time, kind: 'chapter_four_rod_allies', parties: ids.slice()});
