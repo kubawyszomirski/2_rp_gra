@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_pogroms.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Pogroms in the Small Towns": "title: Pogromy w miasteczkach",
+    "subtitle: The Bund asks us to support its protest strike.": "subtitle: Bund prosi nas o poparcie strajku protestacyjnego.",
+    "= Pogroms in the Small Towns": "= Pogromy w miasteczkach",
+    "[+ pl_c4p_intro +]": "[+ pl_c4p_intro +]",
+    "title: We support the strike of the Bund": "title: Popieramy strajk Bundu",
+    "subtitle: [+ pl_c4p_strike_line +]": "subtitle: [+ pl_c4p_strike_line +]",
+    "unavailable-subtitle: [+ pl_c4p_strike_why +]": "unavailable-subtitle: [+ pl_c4p_strike_why +]",
+    "title: It is not our business": "title: To nie nasza sprawa",
+    "subtitle: [+ pl_c4p_aside_line +]": "subtitle: [+ pl_c4p_aside_line +]",
+    "[+ pl_c4p_result +]": "[+ pl_c4p_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

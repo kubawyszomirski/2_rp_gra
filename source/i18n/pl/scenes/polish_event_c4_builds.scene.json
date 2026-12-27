@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_builds.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Building Works": "title: Wielkie budowy",
+    "subtitle: The cabinet builds the Central Industrial District.": "subtitle: Rząd buduje Centralny Okręg Przemysłowy.",
+    "= The Great Building Works": "= Wielkie budowy",
+    "[+ pl_c4b_intro +]": "[+ pl_c4b_intro +]",
+    "title: The building of the COP is strategic for our security and development: our unions do not stand in the cabinet’s way": "title: Budowa COP jest strategiczna dla naszego bezpieczeństwa i rozwoju: nasze związki nie wchodzą rządowi w drogę",
+    "subtitle: [+ pl_c4b_support_line +]": "subtitle: [+ pl_c4b_support_line +]",
+    "title: The unions rouse the workers against the building works": "title: Związki buntują robotników przeciw budowom",
+    "subtitle: [+ pl_c4b_rebel_line +]": "subtitle: [+ pl_c4b_rebel_line +]",
+    "unavailable-subtitle: [+ pl_c4b_rebel_why +]": "unavailable-subtitle: [+ pl_c4b_rebel_why +]",
+    "[+ pl_c4b_result +]": "[+ pl_c4b_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

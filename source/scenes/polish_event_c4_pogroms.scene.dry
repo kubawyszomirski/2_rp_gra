@@ -1,0 +1,44 @@
+title: Pogroms in the Small Towns
+subtitle: The Bund asks us to support its protest strike.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.pogroms4Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (P1C, P2 without the Milicja, P3A and the user's notes of 27 XII 2026): once from V 1936 to XII 1937 while PPS does not lead the
+// cabinet; not tied to one incident (PolishSecurity.pogroms4Choose; PL-CARDS-2.12).
+PolishSecurity.pogroms4View(Q);
+!}
+
+= Pogroms in the Small Towns
+
+[+ pl_c4p_intro +]
+
+- @strike
+- @aside
+
+@strike
+title: We support the strike of the Bund
+subtitle: [+ pl_c4p_strike_line +]
+choose-if: {! return PolishSecurity.pogroms4Status(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_c4p_strike_why +]
+on-arrival: {!
+PolishSecurity.pogroms4Choose(Q, 'strike');
+!}
+go-to: result
+
+@aside
+title: It is not our business
+subtitle: [+ pl_c4p_aside_line +]
+on-arrival: {!
+PolishSecurity.pogroms4Choose(Q, 'aside');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Pogroms in the Small Towns
+
+[+ pl_c4p_result +]
+
+- @root: Continue.

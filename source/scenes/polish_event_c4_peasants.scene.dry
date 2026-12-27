@@ -1,0 +1,44 @@
+title: The Great Peasant Strike
+subtitle: The ludowcy ask the workers for help.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.peasants4Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (the user's note of 27 XII 2026: no option of help and protest; C1A for a cabinet of PPS in 2.13): once in VIII–IX 1937 while PPS
+// has no ministers (PolishSecurity.peasants4Choose; PL-CARDS-2.12).
+PolishSecurity.peasants4View(Q);
+!}
+
+= The Great Peasant Strike
+
+[+ pl_c4c_intro +]
+
+- @strike
+- @aside
+
+@strike
+title: We call a solidarity strike in the towns
+subtitle: [+ pl_c4c_strike_line +]
+choose-if: {! return PolishSecurity.peasants4Status(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_c4c_strike_why +]
+on-arrival: {!
+PolishSecurity.peasants4Choose(Q, 'strike');
+!}
+go-to: result
+
+@aside
+title: We stay aside
+subtitle: [+ pl_c4c_aside_line +]
+on-arrival: {!
+PolishSecurity.peasants4Choose(Q, 'aside');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Peasant Strike
+
+[+ pl_c4c_result +]
+
+- @root: Continue.

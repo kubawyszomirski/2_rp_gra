@@ -1,0 +1,107 @@
+title: The Government of National Defence
+subtitle: The pressure grows to widen the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.rod4Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (the user's text and options of 27 XII 2026, W1A with his note: relations that are not hostile): once in III–IV 1939 while PPS has
+// no ministers and does not lead the cabinet; when the cabinet takes us in, PPS gets Labour and chooses one portfolio more
+// (PolishSecurity.rod4Choose, rodPickChoose; PL-CARDS-2.12).
+PolishSecurity.rod4View(Q);
+!}
+
+= The Government of National Defence
+
+[+ pl_c4o_intro +]
+
+- @appeal
+- @refuse
+
+@appeal
+title: We join the appeal and demand a Government of National Defence
+subtitle: [+ pl_c4o_appeal_line +]
+on-arrival: {!
+Q.pl_c4o_pick = PolishSecurity.rod4Choose(Q, 'appeal') === 'pick' ? 1 : 0;
+!}
+go-to: pick if pl_c4o_pick = 1; result if pl_c4o_pick = 0
+
+@refuse
+title: We will not cooperate with the cabinet
+subtitle: [+ pl_c4o_refuse_line +]
+on-arrival: {!
+Q.pl_c4o_pick = 0;
+PolishSecurity.rod4Choose(Q, 'refuse');
+!}
+go-to: result
+
+@pick
+new-page: true
+
+= The Portfolios of PPS
+
+Labour is ours. Which portfolio do we take as well?
+
+- @pf_finance
+- @pf_economic
+- @pf_justice
+- @pf_agriculture
+- @pf_education
+
+@pf_finance
+title: Treasury
+subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.rodPickStatus(Q, 'finance').available !}
+unavailable-subtitle: [+ pl_c4o_finance_why +]
+on-arrival: {!
+PolishSecurity.rodPickChoose(Q, 'finance');
+!}
+go-to: result
+
+@pf_economic
+title: Industry and Trade
+subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.
+choose-if: {! return PolishSecurity.rodPickStatus(Q, 'economic').available !}
+unavailable-subtitle: [+ pl_c4o_economic_why +]
+on-arrival: {!
+PolishSecurity.rodPickChoose(Q, 'economic');
+!}
+go-to: result
+
+@pf_justice
+title: Justice
+subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.
+choose-if: {! return PolishSecurity.rodPickStatus(Q, 'justice').available !}
+unavailable-subtitle: [+ pl_c4o_justice_why +]
+on-arrival: {!
+PolishSecurity.rodPickChoose(Q, 'justice');
+!}
+go-to: result
+
+@pf_agriculture
+title: Agriculture
+subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.
+choose-if: {! return PolishSecurity.rodPickStatus(Q, 'agriculture').available !}
+unavailable-subtitle: [+ pl_c4o_agriculture_why +]
+on-arrival: {!
+PolishSecurity.rodPickChoose(Q, 'agriculture');
+!}
+go-to: result
+
+@pf_education
+title: Education
+subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.
+choose-if: {! return PolishSecurity.rodPickStatus(Q, 'education').available !}
+unavailable-subtitle: [+ pl_c4o_education_why +]
+on-arrival: {!
+PolishSecurity.rodPickChoose(Q, 'education');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Government of National Defence
+
+[+ pl_c4o_result +]
+
+- @root: Continue.

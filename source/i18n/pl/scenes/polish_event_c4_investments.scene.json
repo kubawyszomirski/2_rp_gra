@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_investments.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Investments": "title: Wielkie inwestycje",
+    "subtitle: The cabinet builds steelworks and arms factories in the centre of the country.": "subtitle: Rząd buduje huty i fabryki broni w centrum kraju.",
+    "= The Great Investments": "= Wielkie inwestycje",
+    "[+ pl_c4b_intro +]": "[+ pl_c4b_intro +]",
+    "title: The building works are strategic for our security and development: our unions do not stand in the cabinet’s way": "title: Budowy są strategiczne dla naszego bezpieczeństwa i rozwoju: nasze związki nie wchodzą rządowi w drogę",
+    "subtitle: [+ pl_c4b_support_line +]": "subtitle: [+ pl_c4b_support_line +]",
+    "title: The unions rouse the workers against the building works": "title: Związki buntują robotników przeciw budowom",
+    "subtitle: [+ pl_c4b_rebel_line +]": "subtitle: [+ pl_c4b_rebel_line +]",
+    "unavailable-subtitle: [+ pl_c4b_rebel_why +]": "unavailable-subtitle: [+ pl_c4b_rebel_why +]",
+    "[+ pl_c4b_result +]": "[+ pl_c4b_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,42 @@
+title: The KPP Dissolved
+subtitle: Moscow dissolves the Communist Party of Poland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kpp4Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (K1A, K2A and the user's notes of 27 XII 2026): once from VIII to X 1938, whoever governs; after it the KPP is gone
+// (PolishSecurity.kpp4Choose; PL-CARDS-2.12).
+PolishSecurity.kpp4View(Q);
+!}
+
+= The KPP Dissolved
+
+[+ pl_c4k_intro +]
+
+- @accept
+- @close
+
+@accept
+title: We take them into PPS
+subtitle: [+ pl_c4k_accept_line +]
+on-arrival: {!
+PolishSecurity.kpp4Choose(Q, 'accept');
+!}
+go-to: result
+
+@close
+title: We close the door
+subtitle: [+ pl_c4k_close_line +]
+on-arrival: {!
+PolishSecurity.kpp4Choose(Q, 'close');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The KPP Dissolved
+
+[+ pl_c4k_result +]
+
+- @root: Continue.

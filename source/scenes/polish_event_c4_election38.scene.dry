@@ -1,0 +1,64 @@
+title: The Election of 1938
+subtitle: The Sejm is elected again under the law of 1935.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.law38Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (W1A and W2A with the user's notes of 27 XII 2026): once, in the month the election of 1938 is set under the law of the sanacja;
+// it may change the choice of 1935 (PolishSecurity.law38Choose; PL-CARDS-2.12).
+PolishSecurity.law38View(Q);
+!}
+
+= The Election of 1938
+
+[+ pl_c4e_intro +]
+
+- @boycott_again
+- @boycott_now
+- @run_now
+- @run_again
+
+@boycott_again
+title: We boycott the election again
+subtitle: [+ pl_c4e_boycott_line +]
+view-if: pl_c4e_ran = 0
+on-arrival: {!
+PolishSecurity.law38Choose(Q, 'boycott');
+!}
+go-to: result
+
+@boycott_now
+title: This time we boycott the election
+subtitle: [+ pl_c4e_boycott_line +]
+view-if: pl_c4e_ran = 1
+on-arrival: {!
+PolishSecurity.law38Choose(Q, 'boycott');
+!}
+go-to: result
+
+@run_now
+title: This time we stand
+subtitle: [+ pl_c4e_run_line +]
+view-if: pl_c4e_ran = 0
+on-arrival: {!
+PolishSecurity.law38Choose(Q, 'run');
+!}
+go-to: result
+
+@run_again
+title: We stand again
+subtitle: [+ pl_c4e_run_line +]
+view-if: pl_c4e_ran = 1
+on-arrival: {!
+PolishSecurity.law38Choose(Q, 'run');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Election of 1938
+
+[+ pl_c4e_result +]
+
+- @root: Continue.

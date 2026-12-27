@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_benches.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Ghetto Benches": "title: Getto ławkowe",
+    "subtitle: Separate benches for the Jewish students at the universities.": "subtitle: Osobne ławki dla studentów Żydów na uczelniach.",
+    "= The Ghetto Benches": "= Getto ławkowe",
+    "[+ pl_c4g_intro +]": "[+ pl_c4g_intro +]",
+    "title: The young people of TUR stand in the halls together with the Jewish students": "title: Młodzież TUR staje w salach razem ze studentami żydowskimi",
+    "subtitle: [+ pl_c4g_tur_line +]": "subtitle: [+ pl_c4g_tur_line +]",
+    "unavailable-subtitle: [+ pl_c4g_tur_why +]": "unavailable-subtitle: [+ pl_c4g_tur_why +]",
+    "title: It is not our business": "title: To nie nasza sprawa",
+    "subtitle: [+ pl_c4g_aside_line +]": "subtitle: [+ pl_c4g_aside_line +]",
+    "[+ pl_c4g_result +]": "[+ pl_c4g_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

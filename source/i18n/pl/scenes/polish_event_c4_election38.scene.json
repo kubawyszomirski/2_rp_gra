@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_c4_election38.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Election of 1938": "title: Wybory 1938",
+    "subtitle: The Sejm is elected again under the law of 1935.": "subtitle: Sejm jest znów wybierany według ordynacji z 1935 roku.",
+    "= The Election of 1938": "= Wybory 1938",
+    "[+ pl_c4e_intro +]": "[+ pl_c4e_intro +]",
+    "title: We boycott the election again": "title: Znów bojkotujemy wybory",
+    "subtitle: [+ pl_c4e_boycott_line +]": "subtitle: [+ pl_c4e_boycott_line +]",
+    "title: This time we boycott the election": "title: Tym razem bojkotujemy wybory",
+    "title: This time we stand": "title: Tym razem startujemy",
+    "subtitle: [+ pl_c4e_run_line +]": "subtitle: [+ pl_c4e_run_line +]",
+    "title: We stand again": "title: Znów startujemy",
+    "[+ pl_c4e_result +]": "[+ pl_c4e_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

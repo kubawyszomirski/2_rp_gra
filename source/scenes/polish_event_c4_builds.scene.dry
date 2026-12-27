@@ -1,0 +1,43 @@
+title: The Great Building Works
+subtitle: The cabinet builds the Central Industrial District.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.builds4Due(Q, 'camp') !}
+on-arrival: {!
+// Z — 2.12 (the user's options of 27 XII 2026 and B1B): under the sanacja once from II to IX 1937 (PolishSecurity.builds4Choose; PL-CARDS-2.12).
+PolishSecurity.builds4View(Q);
+!}
+
+= The Great Building Works
+
+[+ pl_c4b_intro +]
+
+- @support
+- @rebel
+
+@support
+title: The building of the COP is strategic for our security and development: our unions do not stand in the cabinet’s way
+subtitle: [+ pl_c4b_support_line +]
+on-arrival: {!
+PolishSecurity.builds4Choose(Q, 'support');
+!}
+go-to: result
+
+@rebel
+title: The unions rouse the workers against the building works
+subtitle: [+ pl_c4b_rebel_line +]
+choose-if: {! return PolishSecurity.builds4Status(Q, 'rebel').available !}
+unavailable-subtitle: [+ pl_c4b_rebel_why +]
+on-arrival: {!
+PolishSecurity.builds4Choose(Q, 'rebel');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Building Works
+
+[+ pl_c4b_result +]
+
+- @root: Continue.

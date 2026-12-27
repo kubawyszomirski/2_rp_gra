@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_peasants.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Peasant Strike": "title: Wielki strajk chłopski",
+    "subtitle: The ludowcy ask the workers for help.": "subtitle: Ludowcy proszą robotników o pomoc.",
+    "= The Great Peasant Strike": "= Wielki strajk chłopski",
+    "[+ pl_c4c_intro +]": "[+ pl_c4c_intro +]",
+    "title: We call a solidarity strike in the towns": "title: Ogłaszamy strajk solidarnościowy w miastach",
+    "subtitle: [+ pl_c4c_strike_line +]": "subtitle: [+ pl_c4c_strike_line +]",
+    "unavailable-subtitle: [+ pl_c4c_strike_why +]": "unavailable-subtitle: [+ pl_c4c_strike_why +]",
+    "title: We stay aside": "title: Zostajemy z boku",
+    "subtitle: [+ pl_c4c_aside_line +]": "subtitle: [+ pl_c4c_aside_line +]",
+    "[+ pl_c4c_result +]": "[+ pl_c4c_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

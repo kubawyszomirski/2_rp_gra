@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_c4_kpp.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The KPP Dissolved": "title: KPP rozwiązana",
+    "subtitle: Moscow dissolves the Communist Party of Poland.": "subtitle: Moskwa rozwiązuje Komunistyczną Partię Polski.",
+    "= The KPP Dissolved": "= KPP rozwiązana",
+    "[+ pl_c4k_intro +]": "[+ pl_c4k_intro +]",
+    "title: We take them into PPS": "title: Przyjmujemy ich do PPS",
+    "subtitle: [+ pl_c4k_accept_line +]": "subtitle: [+ pl_c4k_accept_line +]",
+    "title: We close the door": "title: Zamykamy drzwi",
+    "subtitle: [+ pl_c4k_close_line +]": "subtitle: [+ pl_c4k_close_line +]",
+    "[+ pl_c4k_result +]": "[+ pl_c4k_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

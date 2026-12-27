@@ -1,0 +1,44 @@
+title: The Ghetto Benches
+subtitle: Separate benches for the Jewish students at the universities.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.benches4Due(Q) !}
+on-arrival: {!
+// Z — 2.12 (P1C, G1A, G2A and the user's note of 27 XII 2026): under the sanacja once in X–XII 1937, under the right in the first October to
+// December of its rule in chapter IV; we act through TUR (PolishSecurity.benches4Choose; PL-CARDS-2.12).
+PolishSecurity.benches4View(Q);
+!}
+
+= The Ghetto Benches
+
+[+ pl_c4g_intro +]
+
+- @tur
+- @aside
+
+@tur
+title: The young people of TUR stand in the halls together with the Jewish students
+subtitle: [+ pl_c4g_tur_line +]
+choose-if: {! return PolishSecurity.benches4Status(Q, 'tur').available !}
+unavailable-subtitle: [+ pl_c4g_tur_why +]
+on-arrival: {!
+PolishSecurity.benches4Choose(Q, 'tur');
+!}
+go-to: result
+
+@aside
+title: It is not our business
+subtitle: [+ pl_c4g_aside_line +]
+on-arrival: {!
+PolishSecurity.benches4Choose(Q, 'aside');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Ghetto Benches
+
+[+ pl_c4g_result +]
+
+- @root: Continue.

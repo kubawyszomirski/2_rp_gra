@@ -290,12 +290,16 @@ test('2.11 the law of the sanacja (W1A–W4A): a boycott leaves PPS without MPs 
   assert.equal(Q.sejm_total_seats, 208);
   assert.equal(Q.pl_no_mps, 1);
   assert.equal(Q.pl_deck_parliament_why, 'PPS nie ma posłów w Sejmie, więc talia „Parlament” jest zamknięta do następnych wyborów.');
-  play(engine, ['boycott', 'refuse', 'restrain', 'condemn'], (Q, S, id) => Q.sejm_results.some(r => r.ballot_date === '1938-11-06') && id === 'main');
+  const later = play(engine, ['boycott_again', 'boycott', 'refuse', 'restrain', 'condemn'], (Q, S, id) => Q.sejm_results.some(r => r.ballot_date === '1938-11-06') && id === 'main');
   const r38 = Q.sejm_results.find(r => r.ballot_date === '1938-11-06');
   assert.equal(r38.total_seats, 208);
   assert.equal(r38.party_seats.pps, 0);
-  assert.equal(r38.turnout, 0.67);
-  assert.ok(S.chapter_three.notices.some(n => n.text[1] === 'Tak jak w 1935 roku, PPS wzywa do bojkotu wyborów.'));
+  // Z — 2.12 (W1A, W2A): the election of 1938 has a card of its own, and the turnout of a boycott depends on our unions and our support.
+  assert.ok(later.some(s => s[1] === 'polish_event_c4_election38'), 'the card „Wybory 1938”');
+  assert.equal(S.chapter_four.law38.choice, 'boycott');
+  assert.ok(r38.turnout <= 0.67 && r38.turnout >= 0.58, String(r38.turnout));
+  assert.equal(r38.turnout, S.chapter_four.turnout_1938);
+  assert.ok(!S.chapter_three.notices.some(n => n.text[1] === 'Tak jak w 1935 roku, PPS wzywa do bojkotu wyborów.'));
 });
 
 test('2.11 the law of the sanacja: standing gives PPS 5 MPs and a higher turnout; the page of the result says so', () => {

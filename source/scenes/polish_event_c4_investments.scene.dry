@@ -1,0 +1,44 @@
+title: The Great Investments
+subtitle: The cabinet builds steelworks and arms factories in the centre of the country.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.builds4Due(Q, 'right') !}
+on-arrival: {!
+// Z — 2.12 (B2A with the user's note of 27 XII 2026: another name, and „rząd”, not „prawica”): under the right once from II to IX 1937; its
+// investments begin in the month of the card (PolishSecurity.builds4Choose, buildsInputs; PL-CARDS-2.12).
+PolishSecurity.builds4View(Q);
+!}
+
+= The Great Investments
+
+[+ pl_c4b_intro +]
+
+- @support
+- @rebel
+
+@support
+title: The building works are strategic for our security and development: our unions do not stand in the cabinet’s way
+subtitle: [+ pl_c4b_support_line +]
+on-arrival: {!
+PolishSecurity.builds4Choose(Q, 'support');
+!}
+go-to: result
+
+@rebel
+title: The unions rouse the workers against the building works
+subtitle: [+ pl_c4b_rebel_line +]
+choose-if: {! return PolishSecurity.builds4Status(Q, 'rebel').available !}
+unavailable-subtitle: [+ pl_c4b_rebel_why +]
+on-arrival: {!
+PolishSecurity.builds4Choose(Q, 'rebel');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Investments
+
+[+ pl_c4b_result +]
+
+- @root: Continue.
