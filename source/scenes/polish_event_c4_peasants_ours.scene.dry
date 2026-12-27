@@ -1,0 +1,52 @@
+title: The Great Peasant Strike
+subtitle: The ludowcy strike against our cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.peasantsOursDue(Q) !}
+on-arrival: {!
+// Z — 2.13 (C1A, C2B with the user's note, C3A): against our cabinet once in VIII–IX 1937 (PolishSecurity.peasantsOursChoose; PL-CARDS-2.13).
+PolishSecurity.peasantsOursView(Q);
+!}
+
+= The Great Peasant Strike
+
+[+ pl_c4c_intro +]
+
+- @relief
+- @police
+- @wait
+
+@relief
+title: We accept the demands: we relieve the debts of the countryside
+subtitle: [+ pl_c4c_relief_line +]
+choose-if: {! return PolishSecurity.peasantsOursStatus(Q, 'relief').available !}
+unavailable-subtitle: [+ pl_c4c_relief_why +]
+on-arrival: {!
+PolishSecurity.peasantsOursChoose(Q, 'relief');
+!}
+go-to: result
+
+@police
+title: The police break up the blockades of the roads
+subtitle: [+ pl_c4c_police_line +]
+on-arrival: {!
+PolishSecurity.peasantsOursChoose(Q, 'police');
+!}
+go-to: result
+
+@wait
+title: We wait for the strike to die out
+subtitle: [+ pl_c4c_wait_line +]
+on-arrival: {!
+PolishSecurity.peasantsOursChoose(Q, 'wait');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Peasant Strike
+
+[+ pl_c4c_result +]
+
+- @root: Continue.

@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_peasants_ours.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Peasant Strike": "title: Wielki strajk chłopski",
+    "subtitle: The ludowcy strike against our cabinet.": "subtitle: Ludowcy strajkują przeciw naszemu rządowi.",
+    "= The Great Peasant Strike": "= Wielki strajk chłopski",
+    "[+ pl_c4c_intro +]": "[+ pl_c4c_intro +]",
+    "title: We accept the demands: we relieve the debts of the countryside": "title: Przyjmujemy żądania: oddłużamy wieś",
+    "subtitle: [+ pl_c4c_relief_line +]": "subtitle: [+ pl_c4c_relief_line +]",
+    "unavailable-subtitle: [+ pl_c4c_relief_why +]": "unavailable-subtitle: [+ pl_c4c_relief_why +]",
+    "title: The police break up the blockades of the roads": "title: Policja rozbija blokady dróg",
+    "subtitle: [+ pl_c4c_police_line +]": "subtitle: [+ pl_c4c_police_line +]",
+    "title: We wait for the strike to die out": "title: Czekamy, aż strajk wygaśnie",
+    "subtitle: [+ pl_c4c_wait_line +]": "subtitle: [+ pl_c4c_wait_line +]",
+    "[+ pl_c4c_result +]": "[+ pl_c4c_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

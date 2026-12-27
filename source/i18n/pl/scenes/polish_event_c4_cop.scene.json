@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_cop.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Central Industrial District": "title: Centralny Okręg Przemysłowy",
+    "= The Central Industrial District": "= Centralny Okręg Przemysłowy",
+    "[+ pl_c4d_intro +]": "[+ pl_c4d_intro +]",
+    "title: We build the district with public money: the plants belong to the state": "title: Budujemy okręg ze środków publicznych: zakłady należą do państwa",
+    "subtitle: [+ pl_c4d_public_line +]": "subtitle: [+ pl_c4d_public_line +]",
+    "unavailable-subtitle: [+ pl_c4d_public_why +]": "unavailable-subtitle: [+ pl_c4d_public_why +]",
+    "title: We build the district with private capital: the state builds the roads and power stations, and private companies build the factories with orders guaranteed by the state": "title: Budujemy okręg z prywatnym kapitałem: państwo stawia drogi i elektrownie, a fabryki budują spółki prywatne z gwarancją zamówień państwa",
+    "subtitle: [+ pl_c4d_private_line +]": "subtitle: [+ pl_c4d_private_line +]",
+    "unavailable-subtitle: [+ pl_c4d_private_why +]": "unavailable-subtitle: [+ pl_c4d_private_why +]",
+    "[+ pl_c4d_result +]": "[+ pl_c4d_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

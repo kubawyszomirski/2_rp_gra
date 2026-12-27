@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_rod_ours.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Government of National Defence": "title: Rząd Obrony Narodowej",
+    "subtitle: The pressure grows to widen the cabinet.": "subtitle: Rośnie presja na poszerzenie rządu.",
+    "= The Government of National Defence": "= Rząd Obrony Narodowej",
+    "[+ pl_c4o_intro +]": "[+ pl_c4o_intro +]",
+    "title: We form a Government of National Defence with all the parties": "title: Tworzymy Rząd Obrony Narodowej ze wszystkimi stronnictwami",
+    "subtitle: [+ pl_c4o_all_line +]": "subtitle: [+ pl_c4o_all_line +]",
+    "unavailable-subtitle: [+ pl_c4o_all_why +]": "unavailable-subtitle: [+ pl_c4o_all_why +]",
+    "title: [+ pl_c4o_dem_title +]": "title: [+ pl_c4o_dem_title +]",
+    "subtitle: [+ pl_c4o_dem_line +]": "subtitle: [+ pl_c4o_dem_line +]",
+    "title: The cabinet stays as it is": "title: Rząd zostaje, jaki jest",
+    "subtitle: [+ pl_c4o_stay_line +]": "subtitle: [+ pl_c4o_stay_line +]",
+    "[+ pl_c4o_result +]": "[+ pl_c4o_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

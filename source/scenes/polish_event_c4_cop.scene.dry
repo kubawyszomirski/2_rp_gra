@@ -1,0 +1,45 @@
+title: The Central Industrial District
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.copDue(Q) !}
+on-arrival: {!
+// Z — 2.13 (B1B and the user's note: who pays and who gains, public or with business): our cabinet once from VI 1936 to XII 1937
+// (PolishSecurity.copChoose, oursInputs; PL-CARDS-2.13).
+PolishSecurity.copView(Q);
+!}
+
+= The Central Industrial District
+
+[+ pl_c4d_intro +]
+
+- @public
+- @private
+
+@public
+title: We build the district with public money: the plants belong to the state
+subtitle: [+ pl_c4d_public_line +]
+choose-if: {! return PolishSecurity.copStatus(Q, 'public').available !}
+unavailable-subtitle: [+ pl_c4d_public_why +]
+on-arrival: {!
+PolishSecurity.copChoose(Q, 'public');
+!}
+go-to: result
+
+@private
+title: We build the district with private capital: the state builds the roads and power stations, and private companies build the factories with orders guaranteed by the state
+subtitle: [+ pl_c4d_private_line +]
+choose-if: {! return PolishSecurity.copStatus(Q, 'private').available !}
+unavailable-subtitle: [+ pl_c4d_private_why +]
+on-arrival: {!
+PolishSecurity.copChoose(Q, 'private');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Central Industrial District
+
+[+ pl_c4d_result +]
+
+- @root: Continue.

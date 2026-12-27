@@ -1,0 +1,54 @@
+title: The Government of National Defence
+subtitle: The pressure grows to widen the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.rodOursDue(Q) !}
+on-arrival: {!
+// Z — 2.13 (R1A, R2A, R3A, the user's text and his note on the parties): our cabinet once in III–IV 1939 (PolishSecurity.rodOursChoose;
+// PL-CARDS-2.13).
+PolishSecurity.rodOursView(Q);
+!}
+
+= The Government of National Defence
+
+[+ pl_c4o_intro +]
+
+- @all
+- @democrats
+- @stay
+
+@all
+title: We form a Government of National Defence with all the parties
+subtitle: [+ pl_c4o_all_line +]
+choose-if: {! return PolishSecurity.rodOursStatus(Q, 'all').available !}
+unavailable-subtitle: [+ pl_c4o_all_why +]
+on-arrival: {!
+PolishSecurity.rodOursChoose(Q, 'all');
+!}
+go-to: result
+
+@democrats
+title: [+ pl_c4o_dem_title +]
+subtitle: [+ pl_c4o_dem_line +]
+view-if: {! return PolishSecurity.rodOursStatus(Q, 'democrats').available !}
+on-arrival: {!
+PolishSecurity.rodOursChoose(Q, 'democrats');
+!}
+go-to: result
+
+@stay
+title: The cabinet stays as it is
+subtitle: [+ pl_c4o_stay_line +]
+on-arrival: {!
+PolishSecurity.rodOursChoose(Q, 'stay');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Government of National Defence
+
+[+ pl_c4o_result +]
+
+- @root: Continue.

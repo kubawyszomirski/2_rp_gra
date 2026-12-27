@@ -175,6 +175,12 @@
     polish_event_c4_kpp: Object.freeze({definition_id: 'chapter_four.kpp', category: 5}),
     polish_event_c4_election38: Object.freeze({definition_id: 'chapter_four.election38', category: 4, keyed_by: 'election_month'}),
     polish_event_c4_rod: Object.freeze({definition_id: 'chapter_four.rod', category: 4}),
+    // Z — 2.13: the common cards of chapter IV under our rule (PL-CARDS-2.13).
+    polish_event_c4_pogroms_ours: Object.freeze({definition_id: 'chapter_four.pogroms_ours', category: 5}),
+    polish_event_c4_benches_ours: Object.freeze({definition_id: 'chapter_four.benches_ours', category: 5}),
+    polish_event_c4_cop: Object.freeze({definition_id: 'chapter_four.cop', category: 5}),
+    polish_event_c4_peasants_ours: Object.freeze({definition_id: 'chapter_four.peasants_ours', category: 5}),
+    polish_event_c4_rod_ours: Object.freeze({definition_id: 'chapter_four.rod_ours', category: 4}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).

@@ -1,0 +1,43 @@
+title: Pogroms in the Small Towns
+subtitle: The Bund and the Jewish deputies demand protection.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.pogromsOursDue(Q) !}
+on-arrival: {!
+// Z — 2.13 (the user's options, P1A, P2B): under our rule once from V 1936 to XII 1937 (PolishSecurity.pogromsOursChoose; PL-CARDS-2.13).
+PolishSecurity.pogromsOursView(Q);
+!}
+
+= Pogroms in the Small Towns
+
+[+ pl_c4p_intro +]
+
+- @local
+- @send
+
+@local
+title: It is a matter for the local authorities and the courts
+subtitle: [+ pl_c4p_local_line +]
+on-arrival: {!
+PolishSecurity.pogromsOursChoose(Q, 'local');
+!}
+go-to: result
+
+@send
+title: We send the police and the army
+subtitle: [+ pl_c4p_send_line +]
+choose-if: {! return PolishSecurity.pogromsOursStatus(Q, 'send').available !}
+unavailable-subtitle: [+ pl_c4p_send_why +]
+on-arrival: {!
+PolishSecurity.pogromsOursChoose(Q, 'send');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Pogroms in the Small Towns
+
+[+ pl_c4p_result +]
+
+- @root: Continue.

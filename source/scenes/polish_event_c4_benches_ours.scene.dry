@@ -1,0 +1,41 @@
+title: Nationalist Circles Demand the Ghetto Benches
+subtitle: The rectors ask the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.benchesOursDue(Q) !}
+on-arrival: {!
+// Z — 2.13 (the user's title and options): under our rule once in X–XII 1937 (PolishSecurity.benchesOursChoose; PL-CARDS-2.13).
+PolishSecurity.benchesOursView(Q);
+!}
+
+= Nationalist Circles Demand the Ghetto Benches
+
+[+ pl_c4g_intro +]
+
+- @rectors
+- @ban
+
+@rectors
+title: We leave the decision to the rectors
+subtitle: [+ pl_c4g_rectors_line +]
+on-arrival: {!
+PolishSecurity.benchesOursChoose(Q, 'rectors');
+!}
+go-to: result
+
+@ban
+title: We ban the ghetto benches: universities where anti-Jewish incidents occur are closed
+subtitle: [+ pl_c4g_ban_line +]
+on-arrival: {!
+PolishSecurity.benchesOursChoose(Q, 'ban');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Nationalist Circles Demand the Ghetto Benches
+
+[+ pl_c4g_result +]
+
+- @root: Continue.

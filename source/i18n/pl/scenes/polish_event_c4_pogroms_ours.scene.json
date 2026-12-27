@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_pogroms_ours.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Pogroms in the Small Towns": "title: Pogromy w miasteczkach",
+    "subtitle: The Bund and the Jewish deputies demand protection.": "subtitle: Bund i posłowie żydowscy żądają ochrony.",
+    "= Pogroms in the Small Towns": "= Pogromy w miasteczkach",
+    "[+ pl_c4p_intro +]": "[+ pl_c4p_intro +]",
+    "title: It is a matter for the local authorities and the courts": "title: To sprawa lokalnych władz i sądów",
+    "subtitle: [+ pl_c4p_local_line +]": "subtitle: [+ pl_c4p_local_line +]",
+    "title: We send the police and the army": "title: Wysyłamy policję oraz wojsko",
+    "subtitle: [+ pl_c4p_send_line +]": "subtitle: [+ pl_c4p_send_line +]",
+    "unavailable-subtitle: [+ pl_c4p_send_why +]": "unavailable-subtitle: [+ pl_c4p_send_why +]",
+    "[+ pl_c4p_result +]": "[+ pl_c4p_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
