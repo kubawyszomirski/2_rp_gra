@@ -222,6 +222,11 @@ try {
         Q.pl_sl_sejm_seats_display = Q.pl_sl_seats + PolishRules.L(Q.pl_sl_seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(Q.pl_sl_seats, 'poseł', 'posłów', 'posłów'));
         Q.pl_hide_wyz = united || (!Q.psl_wyzwolenie_seats && S && PolishSecurity.wyzwolenieJoined(S)) ? 1 : 0;
         Q.pl_hide_piast = united ? 1 : 0;
+        // Z — 2.15 (S1A): the Stronnictwo Pracy, NPR and the Christian Democrats together, is one club on the State tab.
+        var labour = !!(S && PolishGovernment.spUnited && PolishGovernment.spUnited(S));
+        Q.pl_sp = labour ? 1 : 0;
+        Q.pl_sp_seats = Q.npr_seats + Q.pschd_seats;
+        Q.pl_sp_sejm_seats_display = Q.pl_sp_seats + PolishRules.L(Q.pl_sp_seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(Q.pl_sp_seats, 'poseł', 'posłów', 'posłów'));
         var dfr = splinters.filter(function(c) { return c.id === 'pps_dfr'; })[0];
         Q.pl_dfr_seats = dfr && dfr.seats > 0 ? dfr.seats + PolishRules.L(dfr.seats === 1 ? ' MP' : ' MPs', ' ' + PolishRules.plural(dfr.seats, 'poseł', 'posłów', 'posłów')) : '';
         Q.polish_left_seats = Q.pps_seats + Q.psl_wyzwolenie_seats + Q.minorities_bloc_seats;
@@ -259,7 +264,7 @@ try {
             return {id: party, name: Q.parliament_names[party], seats: Q[party + '_seats'], share: Q[party + '_r']};
         });
         Q.sejm_chart_colors = Object.assign({chzjn: '#3F7BC1', pps_dfr: '#B4505A', pps_split_centrum: '#F08A8A', pps_split_lewica: '#F08A8A',
-            pps_split_pilsudczycy: '#F08A8A', pps_split_zwiazkowcy: '#F08A8A', sl: Q.party_colors.psl_piast}, Q.party_colors);
+            pps_split_pilsudczycy: '#F08A8A', pps_split_zwiazkowcy: '#F08A8A', sl: Q.party_colors.psl_piast, sp: Q.party_colors.pschd}, Q.party_colors);
         // Z — 1.76 (the user's note of 10 XII 2026): the hemicycle of the top bar and the chart of the Sejm in the Library show the clubs of
         // the Sejm as it sits now — PPS apart from the partners of a joint list and from a club that left it — not the electoral lists.
         Q.sejm_club_rows = S && S.parliament && S.parliament.clubs && S.parliament.clubs.length ? (function() {
@@ -268,17 +273,20 @@ try {
                 var id = club.splinter_of ? club.id : (club.electoral_party_id || club.id);
                 // Z — 2.09 (L1A): the clubs of the two peasant parties sit as one club of the Stronnictwo Ludowe.
                 if (united && (id === 'psl_wyzwolenie' || id === 'psl_piast')) id = 'sl';
+                // Z — 2.15 (S1A): and the clubs of NPR and the Christian Democrats as one club of the Stronnictwo Pracy.
+                if (labour && (id === 'npr' || id === 'pschd')) id = 'sp';
                 if (!(id in seats)) { seats[id] = 0; order.push(id); }
                 if (club.splinter_of) splinter[id] = club.splinter_of;
                 seats[id] += club.seats || 0;
             });
             var rank = function(id) {
-                var base = Q.parties.indexOf(splinter[id] || (id === 'sl' ? 'psl_wyzwolenie' : id));
+                var base = Q.parties.indexOf(splinter[id] || (id === 'sl' ? 'psl_wyzwolenie' : id === 'sp' ? 'pschd' : id));
                 return (base < 0 ? Q.parties.length : base) * 2 + (splinter[id] ? 1 : 0);
             };
             return order.filter(function(id) { return seats[id] > 0; }).sort(function(a, b) { return rank(a) - rank(b); }).map(function(id) {
                 // Z — 1.90: a club of the splitters carries the name of their party (PolishParty.splinterClubName).
-                var name = splinter[id] ? PolishParty.splinterClubName(S, id) : id === 'sl' ? PolishRules.L('The People’s Party', 'Stronnictwo Ludowe') : Q.parliament_names[id] || id;
+                var name = splinter[id] ? PolishParty.splinterClubName(S, id) : id === 'sl' ? PolishRules.L('The People’s Party', 'Stronnictwo Ludowe') :
+                    id === 'sp' ? PolishRules.L('The Labour Party', 'Stronnictwo Pracy') : Q.parliament_names[id] || id;
                 return {id: id, name: name, seats: seats[id], share: 100 * seats[id] / parliament.total_seats};
             });
         })() : Q.sejm_display_rows;

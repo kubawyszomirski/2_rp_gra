@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_protest.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Opposition and OZN": "title: Opozycja wobec OZN",
+    "subtitle: The opposition proposes a joint demonstration.": "subtitle: Opozycja proponuje wspólną manifestację.",
+    "= The Opposition and OZN": "= Opozycja wobec OZN",
+    "[+ pl_c4u_intro +]": "[+ pl_c4u_intro +]",
+    "title: We agree": "title: Zgadzamy się",
+    "subtitle: [+ pl_c4u_join_line +]": "subtitle: [+ pl_c4u_join_line +]",
+    "unavailable-subtitle: [+ pl_c4u_join_why +]": "unavailable-subtitle: [+ pl_c4u_join_why +]",
+    "title: We do not join the demonstration": "title: Nie przystępujemy do manifestacji",
+    "subtitle: [+ pl_c4u_stay_line +]": "subtitle: [+ pl_c4u_stay_line +]",
+    "[+ pl_c4u_result +]": "[+ pl_c4u_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

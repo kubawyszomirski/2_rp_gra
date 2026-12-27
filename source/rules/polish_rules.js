@@ -189,6 +189,10 @@
     polish_event_c4_ozn: Object.freeze({definition_id: 'chapter_four.ozn', category: 5}),
     polish_event_c4_army_warning: Object.freeze({definition_id: 'chapter_four.army_warning', category: 5}),
     polish_event_c4_army_coup: Object.freeze({definition_id: 'chapter_four.army_coup', category: 2}),
+    // Z — 2.15: the alliances of the opposition (PL-CARDS-2.15).
+    polish_event_c4_protest: Object.freeze({definition_id: 'chapter_four.protest', category: 5}),
+    polish_event_c4_allies: Object.freeze({definition_id: 'chapter_four.allies', category: 5}),
+    polish_event_c4_defence: Object.freeze({definition_id: 'chapter_four.defence', category: 5}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).

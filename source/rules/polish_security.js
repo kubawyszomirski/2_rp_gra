@@ -5989,7 +5989,7 @@
     // Z — 1.99: the prime minister of the camp for the next month (decision 2A).
     campPremier(Q, t + 1);
     // Z — 2.10: in chapter IV the name of the party of the sanacja (5A) and the elections under the new constitution (6A).
-    if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); chapterFourMonth(Q, t + 1); chapterFourLate(Q, t + 1); splitMonth(Q, t + 1); }
+    if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); chapterFourMonth(Q, t + 1); chapterFourLate(Q, t + 1); splitMonth(Q, t + 1); allianceMonth(Q, t + 1); }
     // Z — 2.12: the investments of a cabinet of the right and the works slowed down by our unions („Wielkie budowy”, „Wielkie inwestycje”).
     buildsInputs(S, t, inputs);
     // Z — 2.13: the district founded by our cabinet and the dearer food after a peasant strike left to die out.
@@ -10852,8 +10852,10 @@
   }
   // L1A: at an election the Stronnictwo Ludowe stands on one list, unless its parties are on a joint list with PPS (PolishInstitutions).
   function peasantsAlliances(S, electionId, alliances) {
-    if (!slFormed(S) || (alliances || []).some(a => a.members.some(m => SL_PARTIES.indexOf(m) >= 0))) return [];
-    return [{id: 'sl_' + electionId, name: 'The People’s Party', name_pl: 'Stronnictwo Ludowe', members: SL_PARTIES.slice(), merged: true}];
+    // Z — 2.15 (S1A): and the Stronnictwo Pracy on one list of its own unless it is on a joint list.
+    const labour = labourAlliances(S, electionId, alliances);
+    if (!slFormed(S) || (alliances || []).some(a => a.members.some(m => SL_PARTIES.indexOf(m) >= 0))) return labour;
+    return [{id: 'sl_' + electionId, name: 'The People’s Party', name_pl: 'Stronnictwo Ludowe', members: SL_PARTIES.slice(), merged: true}].concat(labour);
   }
 
   // ---- Z — 2.09 (the user's decisions P1A with the note, P2, P3B and P4A of 26 XII 2026): the industrialists offer a pact -------------------
@@ -11744,8 +11746,9 @@
   });
   const peopleBest = S => peopleParties(S).reduce((m, id) => Math.max(m, S.actors.relations[id] || 0), 0);
   const peasantsGood = S => peopleBest(S) >= PEASANTS4.good;
-  const peasantsCost = S => (peasantsGood(S) ? PEASANTS4.cost_good : PEASANTS4.cost);
-  const peasantsChance = S => round(Math.min(PEASANTS4.max, precedentStrikeChance(S) + (peasantsGood(S) ? PEASANTS4.bonus : 0)), 2);
+  // Z — 2.15 (Z1A): an alliance with the ludowcy or the democratic bloc counts as good relations (peasantsAllied).
+  const peasantsCost = S => (peasantsGood(S) || peasantsAllied(S) ? PEASANTS4.cost_good : PEASANTS4.cost);
+  const peasantsChance = S => round(Math.min(PEASANTS4.max, precedentStrikeChance(S) + (peasantsGood(S) || peasantsAllied(S) ? PEASANTS4.bonus : 0)), 2);
   const peasants4Due = Q => c4Open(Q) && c4bIn(Q, 'peasants') && !c4Card(Q.S, 'peasants') && !!Q.S.cabinet && notOurs(Q.S) && !ppsMember(Q.S);
   function peasants4Status(Q, choice) {
     const S = Q.S;
@@ -11764,11 +11767,18 @@
       L(' a ten-day strike: the peasants bring no food to the towns, demanding the return of democracy and an amnesty. The police break up the blockades of the roads, and the ludowcy ask the workers for help.',
         ' dziesięciodniowy strajk: chłopi nie wożą żywności do miast, żądając przywrócenia demokracji i amnestii. Policja rozbija blokady dróg, a ludowcy proszą robotników o pomoc.');
     const odds = chance >= 0.45 ? L('an even chance', 'równe szanse') : chance >= 0.3 ? L('some chance', 'pewne szanse') : L('a small chance', 'małe szanse');
-    Q.pl_c4c_strike_line = costLine(peasantsCost(S)) + L('The workers in the towns stop work together with the peasants. The strike has ' + odds + ' today. If it holds, the cabinet releases the arrested peasants, the ludowcy are much closer to us (' + signed(X.won.people) + ') and the unions trust us more (' + signed(X.won.trust) + '); if not, the police break it up, and the unions lose part of their members (−' + X.lost.reach + ') and trust us less (' + signed(X.lost.trust) + '), but the ludowcy are closer to us anyway (' + signed(X.lost.people) + '). Either way the cabinet grows more hostile (' + signed(X.won.government) + ').',
+    const ally = peasantsAllied(S), helped = ally && !peasantsGood(S);
+    Q.pl_c4c_strike_line = costLine(peasantsCost(S)) + (helped ? L('As allies of the ludowcy we pay less, and the strike has better chances. ', 'Jako sojusznicy ludowców płacimy mniej, a strajk ma większe szanse. ') : '') + L('The workers in the towns stop work together with the peasants. The strike has ' + odds + ' today. If it holds, the cabinet releases the arrested peasants, the ludowcy are much closer to us (' + signed(X.won.people) + ') and the unions trust us more (' + signed(X.won.trust) + '); if not, the police break it up, and the unions lose part of their members (−' + X.lost.reach + ') and trust us less (' + signed(X.lost.trust) + '), but the ludowcy are closer to us anyway (' + signed(X.lost.people) + '). Either way the cabinet grows more hostile (' + signed(X.won.government) + ').',
       'Robotnicy w miastach przerywają pracę razem z chłopami. Strajk ma dziś ' + odds + '. Jeśli się utrzyma, rząd zwolni aresztowanych chłopów, ludowcy będą nam znacznie bliżsi (' + signed(X.won.people) + '), a związki bardziej nam zaufają (' + signed(X.won.trust) + '); jeśli nie, policja rozbije strajk, a związki stracą część członków (−' + X.lost.reach + ') i będą nam mniej ufać (' + signed(X.lost.trust) + '), ale ludowcy i tak będą nam bliżsi (' + signed(X.lost.people) + '). W obu przypadkach rząd będzie nam bardziej wrogi (' + signed(X.won.government) + ').') + pactWarning(S);
     Q.pl_c4c_strike_why = peasants4Status(Q, 'strike').reason;
-    Q.pl_c4c_aside_line = costLine(0) + L('The ludowcy hold it against us that we left them alone (' + signed(X.aside.people) + ')' + (chlopi ? ', and the discontent of the faction of the Peasants rises (' + signed(X.aside.factions.chlopi) + ')' : '') + '. The cabinet is better disposed to us (' + signed(X.aside.government) + '), and the industrialists are pleased.',
-      'Ludowcy mają nam za złe, że zostawiliśmy ich samych (' + signed(X.aside.people) + ')' + (chlopi ? ', a niezadowolenie frakcji Chłopi wzrasta (' + signed(X.aside.factions.chlopi) + ')' : '') + '. Rząd jest nam życzliwszy (' + signed(X.aside.government) + '), a przemysłowcy są zadowoleni.');
+    const aside = ally ? ALLIES.aside : X.aside.people;
+    // Z — 2.15: with the bloc the whole bloc falls apart, not only the alliance with the ludowcy.
+    const a = allianceOf(S), bloc = !!a && a.kind === 'bloc', right = !!a && a.regime === 'right';
+    const endWords = bloc ? [(right ? 'The Bloc in Defence of the Constitution' : 'The Democratic Bloc') + ' falls apart, because we left the ludowcy alone (',
+      (right ? 'Blok obrony konstytucji' : 'Blok demokratyczny') + ' się rozpada, bo zostawiliśmy ludowców samych ('] :
+      ['Our alliance with the ludowcy ends, because we left them alone (', 'Sojusz z ludowcami się kończy, bo zostawiliśmy ich samych ('];
+    Q.pl_c4c_aside_line = costLine(0) + L((ally ? endWords[0] : 'The ludowcy hold it against us that we left them alone (') + signed(aside) + ')' + (chlopi ? ', and the discontent of the faction of the Peasants rises (' + signed(X.aside.factions.chlopi) + ')' : '') + '. The cabinet is better disposed to us (' + signed(X.aside.government) + '), and the industrialists are pleased.',
+      (ally ? endWords[1] : 'Ludowcy mają nam za złe, że zostawiliśmy ich samych (') + signed(aside) + ')' + (chlopi ? ', a niezadowolenie frakcji Chłopi wzrasta (' + signed(X.aside.factions.chlopi) + ')' : '') + '. Rząd jest nam życzliwszy (' + signed(X.aside.government) + '), a przemysłowcy są zadowoleni.');
   }
   function peasants4Choose(Q, choice) {
     const status = peasants4Status(Q, choice);
@@ -11791,7 +11801,10 @@
         S.politics.due[REV_SCENES.offer] = r.rev_pending.key;
       }
     } else {
-      react(Q, {relations: Object.assign(peopleRelations(S, X.aside.people), actor ? {[actor]: X.aside.government} : {}), factions: factionsHere(S, X.aside.factions)}, cause);
+      // Z — 2.15 (Z1A): staying aside ends the alliance with the ludowcy or the democratic bloc, and they are angrier.
+      const ally = peasantsAllied(S);
+      react(Q, {relations: Object.assign(peopleRelations(S, ally ? ALLIES.aside : X.aside.people), actor ? {[actor]: X.aside.government} : {}), factions: factionsHere(S, X.aside.factions)}, cause);
+      if (ally) allianceEnd(Q, 'peasant_strike');
       if (globalThis.PolishEconomy) globalThis.PolishEconomy.changeBusinessPressure(S, X.aside.business, cause, t, 'chapter_four_peasants');
     }
     c4CardSet(S, 'peasants', {choice: choice, t: t, won: won});
@@ -11905,7 +11918,8 @@
     const part = (v, [a, b]) => clip((v - a) / (b - a), 0, 1);
     return round(LAW38.drop * (0.5 * part(unionMean(S, 'reach'), LAW38.reach) + 0.5 * part(poll, LAW38.poll)), 3);
   }
-  const law38Turnout = (S, choice) => round(LAW4.turnout.y1938 + (choice === 'run' ? LAW4.run_turnout : -law38Drop(S)), 3);
+  // Z — 2.15: a boycott together with our allies lowers the turnout by 2 more points with the ludowcy and by 4 with the democratic bloc.
+  const law38Turnout = (S, choice) => round(LAW4.turnout.y1938 + (choice === 'run' ? LAW4.run_turnout : -law38Drop(S) - allianceBoycott(S)), 3);
   function law38Due(Q) {
     const S = Q && Q.S, n = S && S.parliament.next_election, r = S && c4Record(S);
     return c4Open(Q) && !!n && n.law === 'sanacja' && !!r.law && r.law.election_id !== n.id && !r.law38 && Q.time < n.time && !Q.sejm_election_in_progress;
@@ -11936,8 +11950,10 @@
       if (X.sanacja) parts.push(X.sanacja > 0 ? L('our relations with the sanacja improve (' + signed(X.sanacja) + ')', 'stosunki z sanacją się poprawiają (' + signed(X.sanacja) + ')') : L('our relations with the sanacja worsen (' + signed(X.sanacja) + ')', 'stosunki z sanacją się pogarszają (' + signed(X.sanacja) + ')'));
       return parts.length ? ' ' + capital(parts.slice(0, -1).join(', ') + (parts.length > 1 ? L(' and ', ' i ') : '') + parts[parts.length - 1]) + '.' : '';
     };
-    Q.pl_c4e_boycott_line = costLine(0) + leave + L('Until the next election PPS will have no MPs. The stronger our unions and the larger our support, the fewer people go to the polls: today the turnout would be about ' + pct(law38Turnout(S, 'boycott')) + '. If fewer than ' + pct(LAW38.invite) + ' of the voters go and our relations with the sanacja are not hostile, the cabinet will have to reckon with us.',
-      'Do następnych wyborów PPS nie będzie miała posłów. Im silniejsze nasze związki i im większe nasze poparcie, tym mniej ludzi pójdzie do urn: dziś frekwencja wyniosłaby około ' + pct(law38Turnout(S, 'boycott')) + '. Jeśli do urn pójdzie mniej niż ' + pct(LAW38.invite) + ' wyborców, a nasze stosunki z sanacją nie będą wrogie, rząd będzie musiał się z nami liczyć.') + effects(B);
+    Q.pl_c4e_boycott_line = costLine(0) + leave + L((allianceBoycott(S) ? 'We boycott the election together with ' + (allianceKind(S) === 'bloc' ? 'the whole democratic bloc' : 'the ludowcy') +
+      ', which lowers the turnout by ' + Math.round(100 * allianceBoycott(S)) + ' more points. ' : '') + 'Until the next election PPS will have no MPs. The stronger our unions and the larger our support, the fewer people go to the polls: today the turnout would be about ' + pct(law38Turnout(S, 'boycott')) + '. If fewer than ' + pct(LAW38.invite) + ' of the voters go and our relations with the sanacja are not hostile, the cabinet will have to reckon with us.',
+      (allianceBoycott(S) ? (allianceKind(S) === 'bloc' ? 'Bojkotujemy wybory razem z całym blokiem demokratycznym' : 'Bojkotujemy wybory razem z ludowcami') +
+        ', co obniża frekwencję o dodatkowe ' + Math.round(100 * allianceBoycott(S)) + ' punkty. ' : '') + 'Do następnych wyborów PPS nie będzie miała posłów. Im silniejsze nasze związki i im większe nasze poparcie, tym mniej ludzi pójdzie do urn: dziś frekwencja wyniosłaby około ' + pct(law38Turnout(S, 'boycott')) + '. Jeśli do urn pójdzie mniej niż ' + pct(LAW38.invite) + ' wyborców, a nasze stosunki z sanacją nie będą wrogie, rząd będzie musiał się z nami liczyć.') + effects(B);
     Q.pl_c4e_run_line = costLine(0) + L('The assemblies will admit only a few of our candidates, so PPS will have about ' + LAW4.pps + ' MPs, and about ' + pct(law38Turnout(S, 'run')) + ' of the voters will go to the polls.',
       'Zgromadzenia dopuszczą tylko kilku naszych kandydatów, więc PPS będzie miała około ' + LAW4.pps + ' posłów, a do urn pójdzie około ' + pct(law38Turnout(S, 'run')) + ' wyborców.') + effects(R);
   }
@@ -11979,7 +11995,8 @@
   function rodInvited(S) {
     const actor = govActor(S), r = c4Record(S), relation = actor ? S.actors.relations[actor] || 0 : 0;
     if (!actor || relation < ROD4.hostile) return false;
-    if (relation >= ROD4.good || !S.cabinet.sanacja) return true;
+    // Z — 2.15 (R1A): with the democratic bloc relations that are not hostile are enough under the sanacja too.
+    if (relation >= ROD4.good || !S.cabinet.sanacja || allianceKind(S) === 'bloc') return true;
     return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout;
   }
   const rod4Status = (Q, choice) => (rod4Due(Q) && (choice === 'appeal' || choice === 'refuse') ? OK : no(''));
@@ -11989,7 +12006,7 @@
       'Niemcy zajęły Czechy i żądają od Polski Gdańska. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną.');
     Q.pl_c4o_appeal_line = costLine(0) + (rodInvited(S) ?
       L('The cabinet is ready to widen itself: we enter the Rząd Obrony Narodowej with Labour and one more portfolio of our choice. The discontent of the Left of PPS rises (' + signed(D.joined.factions.lewica) + '), and that of the Centre falls (' + signed(D.joined.factions.centrum) + ').',
-        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') :
+        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodAlliesWords(S) :
       L('The cabinet will reject our demand, but our credibility rises (' + signed(D.refused.credibility) + '), because the country sees who wants unity in the face of the danger.',
         'Rząd odrzuci nasze żądanie, ale nasza wiarygodność rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
     Q.pl_c4o_refuse_line = costLine(0) + L('The cabinet grows more hostile (' + signed(D.refuse.government) + '), and the discontent of the Left of PPS falls (' + signed(D.refuse.factions.lewica) + ').',
@@ -12000,6 +12017,7 @@
   function rod4Choose(Q, choice) {
     if (!rod4Status(Q, choice).available) throw new Error('rod4Choose: ' + choice);
     const S = Q.S, t = Q.time, D = ROD4, cause = 'chapter_four:rod:' + choice, actor = govActor(S), invited = rodInvited(S);
+    let allies = [];
     if (choice === 'refuse') react(Q, {relations: actor ? {[actor]: D.refuse.government} : {}, factions: factionsHere(S, D.refuse.factions)}, cause);
     else if (!invited) react(Q, {credibility: D.refused.credibility}, cause);
     else {
@@ -12009,9 +12027,11 @@
       cabinet.partner_ids = (cabinet.partner_ids || []).filter(id => id !== 'pps').concat(['pps']);
       cabinet.portfolios.labor = 'pps';
       react(Q, {factions: factionsHere(S, D.joined.factions)}, cause);
+      // Z — 2.15 (R1A): with the democratic bloc the ludowcy and the centre enter with us.
+      allies = rodAlliesJoin(Q);
       government.writeGovernmentMirrors(Q);
     }
-    c4CardSet(S, 'rod', {choice: choice, t: t, invited: invited, joined: choice === 'appeal' && invited, portfolio: null});
+    c4CardSet(S, 'rod', {choice: choice, t: t, invited: invited, joined: choice === 'appeal' && invited, portfolio: null, allies: allies});
     S.history.reasons.push({t: t, kind: 'chapter_four_rod', choice: choice, invited: invited});
     party.writeMirrors(Q);
     Q.pl_c4o_result = choice === 'refuse' ?
@@ -12025,6 +12045,9 @@
   function rodPickStatus(Q, key) {
     const S = Q.S;
     if (!rodPickPending(S) || ROD4.portfolios.indexOf(key) < 0) return no('');
+    // Z — 2.15 (R1A): the portfolios of our allies in the bloc.
+    const x = c4Card(S, 'rod');
+    if (x.allies && x.allies.indexOf(S.cabinet.portfolios[key]) >= 0) return no(L('Our allies take this portfolio.', 'Ten resort obejmują nasi sojusznicy.'));
     return S.cabinet.portfolios[key] === 'pps' ? no(L('This portfolio is already ours.', 'Ten resort już jest nasz.')) : OK;
   }
   function rodPickView(Q) {
@@ -12039,8 +12062,10 @@
     S.history.reasons.push({t: Q.time, kind: 'chapter_four_rod_portfolio', portfolio: key});
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
+    const allies = c4Card(S, 'rod').allies || [];
     Q.pl_c4o_result = L('PPS enters the Rząd Obrony Narodowej. Our portfolios are ' + portfolioList(['labor', key]) + '.',
-      'PPS wchodzi do Rządu Obrony Narodowej. Nasze resorty to ' + portfolioList(['labor', key]) + '.');
+      'PPS wchodzi do Rządu Obrony Narodowej. Nasze resorty to ' + portfolioList(['labor', key]) + '.') +
+      (allies.length ? L(' ' + capital(rodNames(S, allies)) + ' enter the cabinet with us.', ' Razem z nami do rządu ' + (rodMany(S, allies) ? 'wchodzą ' : 'wchodzi ') + rodNames(S, allies) + '.') : '');
     return key;
   }
 
@@ -12291,10 +12316,13 @@
   function rodOpposition(S) {
     const c = S.cabinet, inside = [c.party].concat(c.partner_ids || []);
     const slInside = slFormed(S) && ['psl_piast', 'psl_wyzwolenie'].some(id => inside.indexOf(id) >= 0);
-    return ROD_OURS.parties.filter(id => clubOf(S, id) > 0 && inside.indexOf(id) < 0 && !(id === 'psl_wyzwolenie' && wyzwolenieJoined(S)) && !(slInside && peopleClub(id)));
+    const spInside = labourFormed(S) && ['npr', 'pschd'].some(id => inside.indexOf(id) >= 0);
+    return ROD_OURS.parties.filter(id => clubOf(S, id) > 0 && inside.indexOf(id) < 0 && !(id === 'psl_wyzwolenie' && wyzwolenieJoined(S)) && !(slInside && peopleClub(id)) &&
+      !(spInside && (id === 'npr' || id === 'pschd')));
   }
   const rodDemocrats = S => rodOpposition(S).filter(id => ROD_OURS.right.indexOf(id) < 0);
-  const rodName = (S, id) => (id === 'bbwr' ? L('the sanacja', 'sanacja') : slFormed(S) && peopleClub(id) ? L('the People’s Party', 'Stronnictwo Ludowe') : government.partyWords(id));
+  const rodName = (S, id) => (id === 'bbwr' ? L('the sanacja', 'sanacja') : slFormed(S) && peopleClub(id) ? L('the People’s Party', 'Stronnictwo Ludowe') :
+    labourFormed(S) && (id === 'npr' || id === 'pschd') ? L('the Labour Party', 'Stronnictwo Pracy') : government.partyWords(id));
   const rodUnique = list => list.filter((x, i) => list.indexOf(x) === i);
   const rodNames = (S, ids) => listWords(rodUnique(ids.map(id => rodName(S, id))));
   const rodMany = (S, ids) => rodUnique(ids.map(id => rodName(S, id))).length > 1;
@@ -12330,8 +12358,8 @@
   // The genitive and accusative of the names on the option of the democrats.
   const RODGEN = {zln: 'endecji', bbwr: 'sanacji', pschd: 'chadecji', npr: 'Narodowej Partii Robotniczej'};
   const RODACC = {zln: 'endecję', bbwr: 'sanację', pschd: 'chadecję', npr: 'Narodową Partię Robotniczą'};
-  const rodGen = (S, id) => RODGEN[id] || (slFormed(S) && peopleClub(id) ? 'Stronnictwa Ludowego' : government.partyWords(id));
-  const rodAcc = (S, id) => RODACC[id] || (slFormed(S) && peopleClub(id) ? 'Stronnictwo Ludowe' : government.partyWords(id));
+  const rodGen = (S, id) => (labourFormed(S) && (id === 'npr' || id === 'pschd') ? 'Stronnictwa Pracy' : RODGEN[id] || (slFormed(S) && peopleClub(id) ? 'Stronnictwa Ludowego' : government.partyWords(id)));
+  const rodAcc = (S, id) => (labourFormed(S) && (id === 'npr' || id === 'pschd') ? 'Stronnictwo Pracy' : RODACC[id] || (slFormed(S) && peopleClub(id) ? 'Stronnictwo Ludowe' : government.partyWords(id)));
   function rodWiden(Q, ids, cause) {
     const S = Q.S, c = S.cabinet, free = expertPortfolios(S);
     c.partner_ids = (c.partner_ids || []).concat(ids.filter(id => (c.partner_ids || []).indexOf(id) < 0));
@@ -13072,6 +13100,350 @@
     ARMY4: ARMY4, armyRelation: armyRelation, armyChance: armyChance, armyCoupAuto: armyCoupAuto,
     heirsDue: heirsDue, heirsStatus: heirsStatus, heirsView: heirsView, heirsChoose: heirsChoose,
   };
+  // ---- Z — 2.15 (stage 8, part 2; the user's answers of 27 XII 2026 on the plan of 2.15): the alliances of the opposition -----------------
+  // History (PL-CARDS-2.15): the Front Morges was agreed in II 1936 in the villa of Paderewski in Morges; on 10 X 1937 NPR, the Christian
+  // Democrats and the hallerczycy founded the Stronnictwo Pracy; the first Democratic Club was founded in Warsaw on 16 X 1937, and on 15 IV 1939
+  // the Democratic Clubs formed the Stronnictwo Demokratyczne. A joint demonstration of the opposition against OZN, an alliance of PPS with the
+  // ludowcy and a democratic bloc are alternate history (P). The front with the communists exists since 2.11 and the alliance with the President's
+  // people since 2.14. All the numbers are game values (P).
+  const C4E = Object.freeze({allies: Object.freeze({from: rules.timeOf(1937, 4), to: rules.timeOf(1937, 6)}),
+    labour: rules.timeOf(1937, 10), democrats: rules.timeOf(1939, 4)});
+  // O1A with the user's words: the demonstration against OZN.
+  const PROTEST = Object.freeze({
+    join: Object.freeze({cost: 1, people: 5, centre: 5, relations: Object.freeze({bbwr: -5}), factions: Object.freeze({centrum: -2})}),
+    stay: Object.freeze({cost: 0, relations: Object.freeze({bbwr: 3}), factions: Object.freeze({lewica: 3})}),
+  });
+  // K1A with the user's words, K2A (softer conditions only under the right that governs in an authoritarian way, the user's answers 1 and 2).
+  const ALLIES = Object.freeze({
+    peasants: Object.freeze({people: 10, government: -3, factions: Object.freeze({lewica: -2, centrum: -2}), pilsudczycy: 3, min: 40, min_right: 30}),
+    bloc: Object.freeze({people: 5, centre: 10, government: -5, factions: Object.freeze({centrum: -4, lewica: 3}), min: 40, min_right: 30,
+      centre_min: 30, centre_min_right: 20}),
+    alone: Object.freeze({government: 2}),
+    // Z1A: leaving the ludowcy alone in the peasant strike; R1A and the joint boycott of 1938.
+    aside: -10, boycott: Object.freeze({peasants: 0.02, bloc: 0.04}),
+  });
+  const CENTRE = Object.freeze(['npr', 'pschd']);
+  // Question 3 (A): PPS is too radical for the politicians of the centre while its characteristic Radicalism works.
+  const tooRadical = S => rules.profileActive(S, 'radicalism');
+  const centreHere = S => CENTRE.filter(id => S.actors.relations[id] !== undefined);
+  // A party united with another (the Stronnictwo Ludowe, the Stronnictwo Pracy) is outside the cabinet only as a whole.
+  function outsideCabinet(S, ids, united) {
+    const whole = united && ids.some(id => backsCabinet(S, id));
+    return ids.filter(id => !backsCabinet(S, id) && !whole);
+  }
+  const alliesPeople = S => outsideCabinet(S, peopleParties(S), slFormed(S));
+  const alliesCentre = S => outsideCabinet(S, centreHere(S), labourFormed(S));
+  const bestOf = (S, ids) => ids.reduce((m, id) => Math.max(m, S.actors.relations[id] || 0), 0);
+  const byDelta = (ids, delta) => ids.reduce((m, id) => Object.assign(m, {[id]: delta}), {});
+  const labourFormed = S => { const r = c4Record(S); return !!r && !!r.labour_party && r.labour_party.status === 'sp'; };
+  function centreName(S, ids) {
+    if (labourFormed(S) && ids.some(id => CENTRE.indexOf(id) >= 0)) return L('the Labour Party', 'Stronnictwo Pracy');
+    return listWords(ids.map(id => (id === 'npr' ? 'NPR' : L('the Christian Democrats', 'chadecja'))));
+  }
+  // The right that governs in an authoritarian way (the user's answer 2): the National Government after a victorious coup, or a cabinet of the
+  // right after the summary courts, the camp of isolation, the striking of the rights of the minorities from the constitution or its own
+  // electoral law.
+  const RIGHT_HARSH = Object.freeze(['summary_courts', 'isolation_camp', 'national_amendment']);
+  function rightAuthoritarian(S) {
+    if (chapterThreeRegime(S) !== 'right' || !S.cabinet || S.cabinet.status !== 'active') return false;
+    if (S.cabinet.imposed === 'national_coup') return true;
+    const r3 = c3Record(S), r4 = c4Record(S);
+    if (r3 && (r3.right_precedents || []).some(p => RIGHT_HARSH.indexOf(p.id) >= 0)) return true;
+    return !!r4 && !!r4.right_law && r4.right_law.won !== true;
+  }
+  // The discontent of the factions that are still in the party, grouped by the size of the change.
+  const MOOD = Object.freeze({lewica: ['the Left', 'Lewicy', true], centrum: ['the Centre', 'Centrum', true], pilsudczycy: ['the Piłsudczycy', 'piłsudczyków', false],
+    zwiazkowcy: ['the trade unionists', 'związkowców', false], chlopi: ['the faction of the Peasants', 'frakcji Chłopi', false]});
+  function moodWords(S, spec) {
+    const here = factionsHere(S, spec), groups = [];
+    for (const id of Object.keys(here)) {
+      if (!MOOD[id]) continue;
+      const g = groups.find(x => x.v === here[id]);
+      if (g) g.ids.push(id); else groups.push({v: here[id], ids: [id]});
+    }
+    if (!groups.length) return '';
+    const first = groups[0].ids.every(id => MOOD[id][2]);
+    const parts = groups.map((g, i) => {
+      const pps = g.ids.every(id => MOOD[id][2]) && !(i && first) ? ' PPS' : '';
+      const en = g.ids.map(id => MOOD[id][0]).join(' and ') + (pps ? ' of PPS' : ''), pl = g.ids.map(id => MOOD[id][1]).join(' i ') + pps;
+      return L((i ? 'that of ' : 'the discontent of ') + en + (g.v < 0 ? ' falls (' : ' rises (') + signed(g.v) + ')',
+        (i ? '' : 'niezadowolenie ') + pl + (g.v < 0 ? ' spada (' : ' wzrasta (') + signed(g.v) + ')');
+    });
+    return parts.length > 1 ? parts.slice(0, -1).join(', ') + L(', and ', ', a ') + parts[parts.length - 1] : parts[0];
+  }
+  // Question 5 (A): taking part in the opposition ends the support of PPS for a cabinet of the sanacja from outside.
+  const backsFromOutside = S => !!S.cabinet && S.cabinet.status === 'active' && !!S.cabinet.sanacja && S.cabinet.pps_mode === 'external_support';
+  const LEAVE_WORDS = () => L('We stop backing the cabinet of the sanacja. ', 'Przestajemy popierać rząd sanacji. ');
+  function leaveSupport(Q) {
+    pactMode(Q, 'opposition');
+    Q.S.cabinet.president_pact = null;
+    government.writeGovernmentMirrors(Q);
+  }
+
+  // 1 (O1A with the user's words; answers 3A, 4A and 5A): „Opozycja wobec OZN”, once, the month after the card „Obóz Zjednoczenia Narodowego”,
+  // while the sanacja governs and PPS has no ministers. With PPS too radical only the ludowcy propose the demonstration.
+  const protestDue = Q => {
+    const S = Q.S, z = c4Card(S, 'ozn');
+    return c4Open(Q) && sanacjaGoverns(S) && !!z && Q.time > z.t && Q.time <= z.t + 2 && !c4Card(S, 'protest') && !ppsMember(S);
+  };
+  function protestStatus(Q, choice) {
+    if (!protestDue(Q) || !PROTEST[choice]) return no('');
+    return Q.S.party_orgs.cash + 1e-9 < PROTEST[choice].cost ? no(needsCash(PROTEST[choice].cost)) : OK;
+  }
+  function protestView(Q) {
+    const S = Q.S, X = PROTEST, radical = tooRadical(S), many = !slFormed(S) && !wyzwolenieJoined(S), caller = peasantsCaller(S);
+    const declaration = L('The declaration of the Camp of National Unity has been announced; it puts the defence of the country and the army at the centre and stresses the bond of the Polish nation with the Catholic Church. ',
+      'Ogłoszono deklarację Obozu Zjednoczenia Narodowego, która stawia w centrum obronność kraju i armię oraz podkreśla związek narodu polskiego z Kościołem katolickim. ');
+    Q.pl_c4u_intro = declaration + (radical ?
+      caller + L(many ? ' propose' : ' proposes', many ? ' proponują' : ' proponuje') + L(' a joint demonstration against OZN to us, but the politicians of NPR and the Christian Democrats linked with the centrist opposition party of the Front Morges do not want to appear together with a party as radical as PPS.',
+        ' nam wspólną manifestację przeciw OZN, ale politycy NPR i chadecji związani z centrowym opozycyjnym stronnictwem Frontu Morges nie chcą występować razem z tak radykalną partią jak PPS.') :
+      caller + L(' and the politicians of NPR and the Christian Democrats linked with the centrist opposition party of the Front Morges propose a joint demonstration against OZN to us.',
+        ' oraz politycy NPR i chadecji związani z centrowym opozycyjnym stronnictwem Frontu Morges proponują nam wspólną manifestację przeciw OZN.'));
+    const leave = backsFromOutside(S) ? LEAVE_WORDS() : '', mood = moodWords(S, X.join.factions);
+    Q.pl_c4u_join_line = costLine(X.join.cost) + leave + (radical ?
+      L('The ludowcy are closer to us (' + signed(X.join.people) + '), and our relations with the sanacja worsen (' + signed(X.join.relations.bbwr) + ').',
+        'Ludowcy są nam bliżsi (' + signed(X.join.people) + '), a stosunki z sanacją się pogarszają (' + signed(X.join.relations.bbwr) + ').') + (mood ? ' ' + capital(mood) + '.' : '') :
+      L('The ludowcy (' + signed(X.join.people) + ') and NPR and the Christian Democrats (' + signed(X.join.centre) + ') are closer to us, and our relations with the sanacja worsen (' + signed(X.join.relations.bbwr) + '). ',
+        'Ludowcy (' + signed(X.join.people) + ') oraz NPR i chadecja (' + signed(X.join.centre) + ') są nam bliżsi, a stosunki z sanacją się pogarszają (' + signed(X.join.relations.bbwr) + '). ') +
+      (mood ? capital(mood) + L(', and appearing together will make a later agreement with the politicians of the Front Morges easier.', ', a wspólny występ ułatwi nam późniejsze porozumienie z politykami Frontu Morges.') :
+        L('Appearing together will make a later agreement with the politicians of the Front Morges easier.', 'Wspólny występ ułatwi nam późniejsze porozumienie z politykami Frontu Morges.')));
+    Q.pl_c4u_join_why = protestStatus(Q, 'join').reason;
+    const stay = moodWords(S, X.stay.factions);
+    Q.pl_c4u_stay_line = costLine(0) + L('Our relations with the sanacja improve (' + signed(X.stay.relations.bbwr) + ')', 'Stosunki z sanacją się poprawiają (' + signed(X.stay.relations.bbwr) + ')') +
+      (stay ? L(', and ', ', a ') + stay : '') + '.';
+  }
+  function protestChoose(Q, choice) {
+    const status = protestStatus(Q, choice);
+    if (!status.available) throw new Error('protestChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, t = Q.time, X = PROTEST[choice], cause = 'chapter_four:protest:' + choice, radical = tooRadical(S);
+    let left = false;
+    payCash(S, X.cost);
+    if (choice === 'join') {
+      if (backsFromOutside(S)) { leaveSupport(Q); left = true; }
+      react(Q, {relations: Object.assign({}, X.relations, byDelta(peopleParties(S), X.people), radical ? {} : byDelta(centreHere(S), X.centre)),
+        factions: factionsHere(S, X.factions)}, cause);
+    } else react(Q, {relations: X.relations, factions: factionsHere(S, X.factions)}, cause);
+    c4CardSet(S, 'protest', {choice: choice, t: t, morges: choice === 'join' && !radical, left: left});
+    S.history.reasons.push({t: t, kind: 'chapter_four_protest', choice: choice, morges: choice === 'join' && !radical});
+    party.writeMirrors(Q);
+    Q.pl_c4u_result = choice === 'stay' ? L('PPS does not take part in the demonstration against OZN.', 'PPS nie bierze udziału w manifestacji przeciw OZN.') :
+      (left ? L('PPS stops backing the cabinet of the sanacja. ', 'PPS przestaje popierać rząd sanacji. ') : '') + (radical ?
+        L('PPS and the ludowcy take to the streets together against OZN.', 'PPS i ludowcy wychodzą razem na ulice przeciw OZN.') :
+        L('PPS, the ludowcy and the politicians linked with the Front Morges take to the streets together against OZN.', 'PPS, ludowcy i politycy związani z Frontem Morges wychodzą razem na ulice przeciw OZN.'));
+    return choice;
+  }
+
+  // 2 (K1A with the user's words; K2A only under the right that governs in an authoritarian way, the user's answers 1 and 2; 3A): once in
+  // IV–VI 1937, after the card of the demonstration, while PPS has no ministers, under the sanacja (also the Military Government of 2.14) as
+  // „Z kim idziemy?” and under such a right as „Wspólna obrona konstytucji”. The front with the communists greys both alliances, the pact of
+  // non-aggression only the bloc. An alliance ends the support of PPS for a cabinet of the sanacja from outside.
+  const alliesRegime = S => (sanacjaGoverns(S) ? 'camp' : rightAuthoritarian(S) ? 'right' : null);
+  const alliesDue = Q => {
+    const S = Q.S, p = c4Card(S, 'protest');
+    return c4Open(Q) && Q.time >= C4E.allies.from && Q.time <= C4E.allies.to && !c4Card(S, 'allies') && !ppsMember(S) && !!alliesRegime(S) &&
+      !protestDue(Q) && !(p && p.t === Q.time);
+  };
+  const protestMorges = S => { const p = c4Card(S, 'protest'); return !!p && !!p.morges; };
+  function alliesStatus(Q, choice) {
+    if (!alliesDue(Q) || !ALLIES[choice]) return no('');
+    if (choice === 'alone') return OK;
+    const S = Q.S, X = ALLIES[choice], right = alliesRegime(S) === 'right';
+    if (frontLasts(S)) return no(L('Not while the front with the communists lasts.', 'Nie, dopóki trwa front z komunistami.'));
+    if (!alliesPeople(S).length) return no(L('The ludowcy sit in the cabinet or support it.', 'Ludowcy zasiadają w rządzie albo go popierają.'));
+    const min = right ? X.min_right : X.min;
+    if (bestOf(S, alliesPeople(S)) < min) return no(L('Needs a relation of at least ' + min + ' with the ludowcy.', 'Wymaga stosunków co najmniej ' + min + ' z ludowcami.'));
+    if (choice === 'bloc') {
+      if (pactLasts(S)) return no(L('Not while the pact of non-aggression with the KPP lasts.', 'Nie, dopóki obowiązuje pakt o nieagresji z KPP.'));
+      if (tooRadical(S)) return no(right ? L('The parties of the centre think PPS too radical.', 'Stronnictwa centrum uważają PPS za zbyt radykalną.') :
+        L('The politicians of the Front Morges think PPS too radical.', 'Politycy Frontu Morges uważają PPS za zbyt radykalną.'));
+      if (!alliesCentre(S).length) return no(L('NPR and the Christian Democrats sit in the cabinet or support it.', 'NPR i chadecja zasiadają w rządzie albo go popierają.'));
+      const cmin = right ? X.centre_min_right : X.centre_min;
+      if (!protestMorges(S) && bestOf(S, alliesCentre(S)) < cmin) return no(L('Needs a relation of at least ' + cmin + ' with NPR or the Christian Democrats.',
+        'Wymaga stosunków co najmniej ' + cmin + ' z NPR albo z chadecją.'));
+    }
+    return OK;
+  }
+  function alliesView(Q) {
+    const S = Q.S, X = ALLIES, regime = alliesRegime(S), leave = backsFromOutside(S) ? LEAVE_WORDS() : '';
+    const centre = centreName(S, alliesCentre(S).length ? alliesCentre(S) : centreHere(S));
+    Q.pl_c4a_intro = regime === 'right' ?
+      L('The cabinet restricts the rights of the opposition and of the national minorities ever more. The ludowcy propose to us an alliance of the workers and the peasants, and the parties of the centre want a broad bloc in defence of the constitution.',
+        'Rząd coraz mocniej ogranicza prawa opozycji i mniejszości narodowych. Ludowcy proponują nam sojusz robotników i chłopów, a stronnictwa centrum chcą szerokiego bloku w obronie konstytucji.') :
+      L('After OZN was founded the parties of the opposition seek allies. The ludowcy propose to us an alliance of the workers and the peasants, and the politicians linked with the Front Morges want a broader bloc of all the democratic parties.',
+        'Po powstaniu OZN stronnictwa opozycji szukają sojuszników. Ludowcy proponują nam sojusz robotników i chłopów, a politycy związani z Frontem Morges chcą szerszego bloku wszystkich stronnictw demokratycznych.');
+    const pMood = moodWords(S, Object.assign({}, X.peasants.factions, regime === 'camp' ? {pilsudczycy: X.peasants.pilsudczycy} : {}));
+    Q.pl_c4a_peasants_line = costLine(0) + leave + L('From now on we act together with the ludowcy at elections, in strikes and in boycotts; they are much closer to us (' + signed(X.peasants.people) + '), and the cabinet grows more hostile (' + signed(X.peasants.government) + ').',
+      'W wyborach, strajkach i bojkotach działamy odtąd razem z ludowcami, którzy są nam znacznie bliżsi (' + signed(X.peasants.people) + '), a rząd jest nam bardziej wrogi (' + signed(X.peasants.government) + ').') +
+      (pMood ? ' ' + capital(pMood) + '.' : '');
+    Q.pl_c4a_peasants_why = alliesStatus(Q, 'peasants').reason;
+    const bMood = moodWords(S, X.bloc.factions);
+    Q.pl_c4a_bloc_line = costLine(0) + leave + L('From now on we act as a whole bloc at elections and in boycotts: the ludowcy (' + signed(X.bloc.people) + ') and ' + centre + ' (' + signed(X.bloc.centre) + ') are closer to us, and the cabinet grows more hostile (' + signed(X.bloc.government) + ').',
+      'W wyborach i bojkotach działamy odtąd całym blokiem: ludowcy (' + signed(X.bloc.people) + ') oraz ' + centre + ' (' + signed(X.bloc.centre) + ') są nam bliżsi, a rząd jest nam bardziej wrogi (' + signed(X.bloc.government) + ').') +
+      (bMood ? ' ' + capital(bMood) + '.' : '');
+    Q.pl_c4a_bloc_why = alliesStatus(Q, 'bloc').reason;
+    Q.pl_c4a_alone_line = costLine(0) + L('We keep a free hand in strikes and at elections, and our relations with the cabinet improve (' + signed(X.alone.government) + ').',
+      'Zachowujemy wolną rękę w strajkach i wyborach, a stosunki z rządem się poprawiają (' + signed(X.alone.government) + ').');
+  }
+  function alliesChoose(Q, choice) {
+    const status = alliesStatus(Q, choice);
+    if (!status.available) throw new Error('alliesChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, t = Q.time, X = ALLIES[choice], regime = alliesRegime(S), cause = 'chapter_four:allies:' + choice, actor = govActor(S), r = c4Record(S);
+    const people = alliesPeople(S), centre = choice === 'bloc' ? alliesCentre(S) : [];
+    let left = false;
+    if (choice !== 'alone' && backsFromOutside(S)) { leaveSupport(Q); left = true; }
+    if (choice === 'alone') react(Q, {relations: actor ? {[actor]: X.government} : {}}, cause);
+    else {
+      const factions = Object.assign({}, X.factions, choice === 'peasants' && regime === 'camp' ? {pilsudczycy: X.pilsudczycy} : {});
+      react(Q, {relations: Object.assign(byDelta(people, X.people), byDelta(centre, X.centre || 0), actor ? {[actor]: X.government} : {}), factions: factionsHere(S, factions)}, cause);
+      r.alliance = {kind: choice, t: t, regime: regime, people: people, centre: centre, ended: null};
+    }
+    c4CardSet(S, 'allies', {choice: choice, t: t, regime: regime, left: left});
+    S.history.reasons.push({t: t, kind: 'chapter_four_allies', choice: choice, regime: regime});
+    party.writeMirrors(Q);
+    const lead = left ? L('PPS stops backing the cabinet of the sanacja. ', 'PPS przestaje popierać rząd sanacji. ') : '';
+    Q.pl_c4a_result = choice === 'alone' ? L('PPS goes its own way.', 'PPS idzie własną drogą.') :
+      lead + (choice === 'peasants' ? L('PPS and the ludowcy conclude an alliance of the workers and the peasants.', 'PPS i ludowcy zawierają sojusz robotników i chłopów.') :
+        regime === 'right' ? capital(blocMembers(S, centre)) + L(' form a bloc in defence of the constitution.', ' tworzą blok obrony konstytucji.') :
+          L('PPS, the ludowcy and the politicians linked with the Front Morges form a broad democratic bloc.', 'PPS, ludowcy i politycy związani z Frontem Morges tworzą szeroki blok demokratyczny.'));
+    return choice;
+  }
+  // PPS, the ludowcy and the parties of the centre in one list of names.
+  const blocMembers = (S, centre) => listWords(['PPS', L('the ludowcy', 'ludowcy')].concat(labourFormed(S) ? [centreName(S, centre)] :
+    centre.map(id => (id === 'npr' ? 'NPR' : L('the Christian Democrats', 'chadecja')))));
+  const allianceOf = S => { const r = c4Record(S); return r && r.alliance && !r.alliance.ended ? r.alliance : null; };
+  const allianceKind = S => { const a = fourthChapter(S) ? allianceOf(S) : null; return a ? a.kind : null; };
+  function allianceEnd(Q, cause) {
+    const a = allianceOf(Q.S);
+    if (!a) return null;
+    a.ended = {t: Q.time, cause: cause};
+    Q.S.history.reasons.push({t: Q.time, kind: 'chapter_four_alliance_end', alliance: a.kind, cause: cause});
+    return a;
+  }
+  // The parties of the alliance; after a union both parties of the Stronnictwo Ludowe or the Stronnictwo Pracy.
+  function allianceParties(S) {
+    const a = allianceOf(S);
+    if (!a) return [];
+    let ids = a.people.concat(a.centre || []);
+    if (slFormed(S) && ids.some(id => SL_PARTIES.indexOf(id) >= 0)) ids = ids.concat(SL_PARTIES);
+    if (labourFormed(S) && ids.some(id => CENTRE.indexOf(id) >= 0)) ids = ids.concat(CENTRE);
+    return ids.filter((id, i) => ids.indexOf(id) === i && !(id === 'psl_wyzwolenie' && wyzwolenieJoined(S)));
+  }
+  const allianceListName = S => {
+    const a = allianceOf(S);
+    if (a.kind === 'bloc') return a.regime === 'right' ? ['The Bloc in Defence of the Constitution', 'Blok obrony konstytucji'] : ['The Democratic Bloc', 'Blok demokratyczny'];
+    return slFormed(S) ? ['PPS and the People’s Party', 'PPS i Stronnictwo Ludowe'] : wyzwolenieJoined(S) ? ['PPS and PSL “Piast”', 'PPS i PSL „Piast”'] : ['PPS and the ludowcy', 'PPS i ludowcy'];
+  };
+  // 3: at an election under any other law (PolishInstitutions.recordSejmElection) PPS and its allies stand on one joint list, formed by itself.
+  // While a front with the communists lasts the ludowcy keep away from it (frontVeto).
+  function allianceList(S, electionId, alliances, parties) {
+    if (!fourthChapter(S) || !allianceOf(S) || parties.indexOf('pps') < 0 || listsClosed(S, S.parliament.next_election)) return null;
+    const ours = alliances.find(a => a.members.indexOf('pps') >= 0) || null;
+    const taken = alliances.filter(a => a !== ours).reduce((m, a) => m.concat(a.members), []);
+    const add = allianceParties(S).filter(id => parties.indexOf(id) >= 0 && taken.indexOf(id) < 0 && !frontVeto(S, id) && !(ours && ours.members.indexOf(id) >= 0));
+    if (!add.length) return ours;
+    const name = allianceListName(S);
+    if (ours) {
+      ours.members = ours.members.concat(add);
+      ours.name = name[0];
+      ours.name_pl = name[1];
+      return ours;
+    }
+    const list = {id: 'alliance_' + electionId, name: name[0], name_pl: name[1], members: ['pps'].concat(add)};
+    alliances.push(list);
+    return list;
+  }
+  // The Stronnictwo Pracy stands on one list of its own unless it is on a joint list (PolishInstitutions, after the joint lists).
+  function labourAlliances(S, electionId, alliances) {
+    if (!labourFormed(S) || (alliances || []).some(a => a.members.some(m => CENTRE.indexOf(m) >= 0))) return [];
+    return [{id: 'sp_' + electionId, name: 'The Labour Party', name_pl: 'Stronnictwo Pracy', members: CENTRE.slice(), merged: true}];
+  }
+  // 1: the peasant strike of 1937 (peasants4View): an alliance makes the solidarity strike cheaper and stronger, and staying aside ends it.
+  const peasantsAllied = S => !!allianceKind(S) && alliesPeople(S).length > 0;
+  // 2: the joint boycott of the election of 1938 under the law of the sanacja lowers the turnout further.
+  const allianceBoycott = S => { const k = allianceKind(S); return k ? ALLIES.boycott[k] : 0; };
+  // 4 (R1A): the Rząd Obrony Narodowej with the bloc: the ludowcy take Agriculture and the centre one portfolio of the experts.
+  function rodAllies(S) {
+    if (allianceKind(S) !== 'bloc') return {people: [], centre: []};
+    const c = S.cabinet, inside = [c.party].concat(c.partner_ids || [], c.supporter_ids || []);
+    const ids = allianceParties(S).filter(id => inside.indexOf(id) < 0);
+    return {people: ids.filter(id => SL_PARTIES.indexOf(id) >= 0), centre: ids.filter(id => CENTRE.indexOf(id) >= 0)};
+  }
+  function rodAlliesWords(S) {
+    const x = rodAllies(S);
+    if (!x.people.length && !x.centre.length) return '';
+    const centre = x.centre.length ? centreName(S, x.centre) : '';
+    const many = !labourFormed(S) && x.centre.length > 1;
+    return x.people.length && x.centre.length ?
+      L(' The ludowcy enter with us and take Agriculture, and ' + centre + ' take' + (many ? '' : 's') + ' one of the portfolios of the experts.',
+        ' Razem z nami wchodzą ludowcy, którzy obejmują ministerstwo rolnictwa, i ' + centre + ', ' + (many ? 'które dostają' : 'które dostaje') + ' jeden z resortów fachowców.') :
+      x.people.length ? L(' The ludowcy enter with us and take Agriculture.', ' Razem z nami wchodzą ludowcy, którzy obejmują ministerstwo rolnictwa.') :
+        L(' ' + capital(centre) + ' enter' + (many ? '' : 's') + ' with us and take one of the portfolios of the experts.',
+          ' Razem z nami ' + (many ? 'wchodzą ' : 'wchodzi ') + centre + ', ' + (many ? 'które dostają' : 'które dostaje') + ' jeden z resortów fachowców.');
+  }
+  function rodAlliesJoin(Q) {
+    const S = Q.S, c = S.cabinet, x = rodAllies(S), ids = x.people.concat(x.centre);
+    if (!ids.length) return [];
+    c.partner_ids = (c.partner_ids || []).concat(ids.filter(id => (c.partner_ids || []).indexOf(id) < 0));
+    c.supporter_ids = (c.supporter_ids || []).filter(id => ids.indexOf(id) < 0);
+    const largest = list => list.slice().sort((a, b) => clubOf(S, b) - clubOf(S, a))[0];
+    if (x.people.length && c.portfolios.agriculture !== undefined) c.portfolios.agriculture = largest(x.people);
+    if (x.centre.length) {
+      const free = expertPortfolios(S).filter(k => k !== 'agriculture' && k !== 'labor');
+      if (free.length) c.portfolios[free[0]] = largest(x.centre);
+    }
+    S.history.reasons.push({t: Q.time, kind: 'chapter_four_rod_allies', parties: ids.slice()});
+    return ids;
+  }
+
+  // The month `t`: the union into the Stronnictwo Pracy and the first Democratic Club in X 1937 (S1A), the Stronnictwo Demokratyczne in
+  // IV 1939, and the end of the bloc after a front with the communists or a czyn rewolucyjny (6).
+  function formLabour(Q, t) {
+    const S = Q.S, r = c4Record(S), R = S.actors.relations, n = clubOf(S, 'npr'), p = clubOf(S, 'pschd');
+    const value = n + p > 0 ? (R.npr * n + R.pschd * p) / (n + p) : (R.npr + R.pschd) / 2;
+    r.labour_party = {status: 'sp', t: t};
+    government.labourUnite(Q, round(value, 2));
+    government.writeGovernmentMirrors(Q);
+    S.history.reasons.push({t: t, kind: 'labour_party_united', relation: round(value, 2)});
+    return r.labour_party;
+  }
+  function allianceMonth(Q, t) {
+    const S = Q.S, r = c4Record(S);
+    if (!r || !fourthChapter(S) || S.chapter.status !== 'active' || revolutionWon(S)) return null;
+    const a = allianceOf(S), W = revOf(S);
+    if (a && a.kind === 'bloc' && (frontLasts(S) || (W && W.started_at >= a.t))) {
+      const czyn = !!W && W.started_at >= a.t, name = a.regime === 'right' ? ['The Bloc in Defence of the Constitution', 'Blok obrony konstytucji'] : ['The Democratic Bloc', 'Blok demokratyczny'];
+      allianceEnd(Q, czyn ? 'czyn' : 'front');
+      notice(S, t, name[0] + ' falls apart: the ludowcy and the parties of the centre will not go together with a party that ' + (czyn ? 'has taken up arms.' : 'has come to terms with the communists.'),
+        name[1] + ' się rozpada: ludowcy i stronnictwa centrum nie chcą iść razem z partią, która ' + (czyn ? 'chwyciła za broń.' : 'porozumiała się z komunistami.'));
+    }
+    if (warActive(S)) return null;
+    if (t === C4E.labour && !r.labour_party && !r.democrats) {
+      const camp = sanacjaGoverns(S), unite = centreHere(S).length === CENTRE.length && CENTRE.every(id => !backsCabinet(S, id));
+      if (unite) formLabour(Q, t);
+      if (camp) r.democrats = {t: t};
+      const bloc = allianceKind(S) === 'bloc';
+      const en = (unite ? 'NPR, the Christian Democrats and the hallerczycy unite into the Labour Party (Stronnictwo Pracy).' : '') +
+        (camp ? (unite ? ' ' : '') + 'The first Democratic Club is founded in Warsaw.' + (bloc ? ' The club joins the Democratic Bloc.' : '') : '');
+      const pl = (unite ? 'NPR, chadecja i hallerczycy łączą się w Stronnictwo Pracy.' : '') +
+        (camp ? (unite ? ' ' : '') + 'W Warszawie powstaje pierwszy Klub Demokratyczny.' + (bloc ? ' Klub przystępuje do bloku demokratycznego.' : '') : '');
+      if (pl) notice(S, t, en, pl);
+      return unite ? 'labour' : camp ? 'democrats' : null;
+    }
+    if (t === C4E.democrats && r.democrats && !r.democrats.party) {
+      r.democrats.party = t;
+      notice(S, t, 'The Democratic Clubs form the Democratic Party (Stronnictwo Demokratyczne).', 'Kluby Demokratyczne tworzą Stronnictwo Demokratyczne.');
+      return 'democratic_party';
+    }
+    return null;
+  }
+
+  const C4E_EXPORTS = {
+    C4E: C4E, PROTEST: PROTEST, ALLIES: ALLIES, tooRadical: tooRadical, rightAuthoritarian: rightAuthoritarian, labourFormed: labourFormed,
+    protestDue: protestDue, protestStatus: protestStatus, protestView: protestView, protestChoose: protestChoose,
+    alliesRegime: alliesRegime, alliesDue: alliesDue, alliesStatus: alliesStatus, alliesView: alliesView, alliesChoose: alliesChoose,
+    allianceOf: allianceOf, allianceKind: allianceKind, allianceParties: allianceParties, allianceList: allianceList, labourAlliances: labourAlliances,
+    allianceBoycott: allianceBoycott, rodAllies: rodAllies, allianceMonth: allianceMonth,
+  };
   const C4_EXPORTS = {
     C4_WINDOWS: C4_WINDOWS, LAW4: LAW4, RIGHT_LAW: RIGHT_LAW, FRONT4: FRONT4, TRIAL4: TRIAL4, STRIKES4: STRIKES4,
     front4Due: front4Due, front4Status: front4Status, front4View: front4View, front4Choose: front4Choose, frontLasts: frontLasts, frontVeto: frontVeto,
@@ -13083,7 +13455,7 @@
     lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach,
   };
 
-  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, {
+  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, {
     ARMY: ARMY,
     // Z — 2.09: civil marriage and divorce.
     marriageDue: marriageDue, marriageView: marriageView, marriageStatus: marriageStatus, marriageChoose: marriageChoose,

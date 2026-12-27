@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_event_c4_defence.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Joint Defence of the Constitution": "title: Wspólna obrona konstytucji",
+    "subtitle: The opposition seeks allies against the cabinet of the right.": "subtitle: Opozycja szuka sojuszników przeciw rządowi prawicy.",
+    "= A Joint Defence of the Constitution": "= Wspólna obrona konstytucji",
+    "[+ pl_c4a_intro +]": "[+ pl_c4a_intro +]",
+    "title: We conclude an alliance with the ludowcy": "title: Zawieramy sojusz z ludowcami",
+    "subtitle: [+ pl_c4a_peasants_line +]": "subtitle: [+ pl_c4a_peasants_line +]",
+    "unavailable-subtitle: [+ pl_c4a_peasants_why +]": "unavailable-subtitle: [+ pl_c4a_peasants_why +]",
+    "title: We form a bloc in defence of the constitution with the ludowcy and the centre": "title: Tworzymy blok obrony konstytucji z ludowcami i centrum",
+    "subtitle: [+ pl_c4a_bloc_line +]": "subtitle: [+ pl_c4a_bloc_line +]",
+    "unavailable-subtitle: [+ pl_c4a_bloc_why +]": "unavailable-subtitle: [+ pl_c4a_bloc_why +]",
+    "title: We go our own way": "title: Idziemy własną drogą",
+    "subtitle: [+ pl_c4a_alone_line +]": "subtitle: [+ pl_c4a_alone_line +]",
+    "[+ pl_c4a_result +]": "[+ pl_c4a_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_event_c4_allies.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Whom Do We Go With?": "title: Z kim idziemy?",
+    "subtitle: The parties of the opposition seek allies.": "subtitle: Stronnictwa opozycji szukają sojuszników.",
+    "= Whom Do We Go With?": "= Z kim idziemy?",
+    "[+ pl_c4a_intro +]": "[+ pl_c4a_intro +]",
+    "title: We conclude an alliance with the ludowcy": "title: Zawieramy sojusz z ludowcami",
+    "subtitle: [+ pl_c4a_peasants_line +]": "subtitle: [+ pl_c4a_peasants_line +]",
+    "unavailable-subtitle: [+ pl_c4a_peasants_why +]": "unavailable-subtitle: [+ pl_c4a_peasants_why +]",
+    "title: We form a broad democratic bloc with the ludowcy and the Front Morges": "title: Tworzymy szeroki blok demokratyczny z ludowcami i Frontem Morges",
+    "subtitle: [+ pl_c4a_bloc_line +]": "subtitle: [+ pl_c4a_bloc_line +]",
+    "unavailable-subtitle: [+ pl_c4a_bloc_why +]": "unavailable-subtitle: [+ pl_c4a_bloc_why +]",
+    "title: We go our own way": "title: Idziemy własną drogą",
+    "subtitle: [+ pl_c4a_alone_line +]": "subtitle: [+ pl_c4a_alone_line +]",
+    "[+ pl_c4a_result +]": "[+ pl_c4a_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

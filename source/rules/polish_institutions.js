@@ -361,6 +361,8 @@
     const alliances = (pending.first && parties.indexOf('zln') >= 0 && parties.indexOf('pschd') >= 0 ? [CHZJN] : [])
       .concat((S.parliament.alliances || []).filter(a => a.election_id === basisId && a.status === 'accepted' &&
         a.members.every(m => parties.indexOf(m) >= 0)).map(a => Object.assign({id: a.id, name: a.name, members: a.members.slice()}, a.name_pl ? {name_pl: a.name_pl} : {})));
+    // Z — 2.15: PPS and its allies of chapter IV stand on one joint list, formed by itself.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.allianceList) globalThis.PolishSecurity.allianceList(S, pending.id, alliances, parties);
     // Z — 2.09 (L1A): the Stronnictwo Ludowe stands on one list of its own unless it is on a joint list with PPS.
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.peasantsAlliances) {
       for (const a of globalThis.PolishSecurity.peasantsAlliances(S, pending.id, alliances)) if (a.members.every(m => parties.indexOf(m) >= 0)) alliances.push(a);

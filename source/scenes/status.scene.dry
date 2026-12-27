@@ -104,9 +104,11 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if not pl_hide_piast : **PSL Piast:** {!<i class="pl-rel" data-q="psl_piast_relation"></i>!}[+ psl_piast_relation : relationships +] ?]
 
-**NPR:** {!<i class="pl-rel" data-q="npr_relation"></i>!}[+ npr_relation : relationships +]
+[? if not pl_sp : **NPR:** {!<i class="pl-rel" data-q="npr_relation"></i>!}[+ npr_relation : relationships +] ?]
 
-**PSChD:** {!<i class="pl-rel" data-q="pschd_relation"></i>!}[+ pschd_relation : relationships +]
+[? if not pl_sp : **PSChD:** {!<i class="pl-rel" data-q="pschd_relation"></i>!}[+ pschd_relation : relationships +] ?]
+
+[? if pl_sp : **Stronnictwo Pracy:** {!<i class="pl-rel" data-q="npr_relation"></i>!}[+ npr_relation : relationships +] ?]
 
 **KPP:** {!<i class="pl-rel" data-q="kpp_relation"></i>!}[+ kpp_relation : relationships +]
 
@@ -257,7 +259,7 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 [? if pl_dfr_seats : **PPS – dawna Frakcja Rewolucyjna:** [+ pl_dfr_seats +] ?]
 
-**NPR:** [+ npr_sejm_seats_display +]
+[? if not pl_sp : **NPR:** [+ npr_sejm_seats_display +] ?]
 
 [? if not pl_hide_wyz : **PSL Wyzwolenie:** [+ psl_wyzwolenie_sejm_seats_display +] ?]
 
@@ -265,7 +267,9 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 [? if pl_sl : **Stronnictwo Ludowe:** [+ pl_sl_sejm_seats_display +] ?]
 
-[? if not sejm_has_chzjn : **PSChD:** [+ pschd_sejm_seats_display +] ?]
+[? if not sejm_has_chzjn and not pl_sp : **PSChD:** [+ pschd_sejm_seats_display +] ?]
+
+[? if pl_sp : **Stronnictwo Pracy:** [+ pl_sp_sejm_seats_display +] ?]
 
 [? if not sejm_has_chzjn : **[+ zln_name +]:** [+ zln_sejm_seats_display +] ?]
 
@@ -436,7 +440,7 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 **PPS:** {!<i class="pl-bar" data-k="pps"></i>!}[+ pps_votes +]% [? if pl_top_pps_poll_trend : {!<span class="pl-trend">!}[+ pl_top_pps_poll_trend +]{!</span>!} ?]
 
-**NPR:** {!<i class="pl-bar" data-k="npr"></i>!}[+ npr_votes +]%
+[? if not pl_sp : **NPR:** {!<i class="pl-bar" data-k="npr"></i>!}[+ npr_votes +]% ?]
 
 [? if not pl_hide_wyz : **PSL Wyzwolenie:** {!<i class="pl-bar" data-k="psl_wyzwolenie"></i>!}[+ psl_wyzwolenie_votes +]% ?]
 
@@ -444,7 +448,9 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if pl_sl : **Stronnictwo Ludowe:** {!<i class="pl-bar" data-k="sl"></i>!}[+ pl_sl_votes +]% ?]
 
-**PSChD:** {!<i class="pl-bar" data-k="pschd"></i>!}[+ pschd_votes +]%
+[? if not pl_sp : **PSChD:** {!<i class="pl-bar" data-k="pschd"></i>!}[+ pschd_votes +]% ?]
+
+[? if pl_sp : **Stronnictwo Pracy:** {!<i class="pl-bar" data-k="sp"></i>!}[+ pl_sp_votes +]% ?]
 
 **ZLN:** {!<i class="pl-bar" data-k="zln"></i>!}[+ zln_votes +]%
 

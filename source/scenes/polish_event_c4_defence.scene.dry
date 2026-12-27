@@ -1,0 +1,55 @@
+title: A Joint Defence of the Constitution
+subtitle: The opposition seeks allies against the cabinet of the right.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.alliesDue(Q) && PolishSecurity.alliesRegime(Q.S) === 'right' !}
+on-arrival: {!
+// Z — 2.15 (K1A with the user's words, K2A and 3A of 27 XII 2026): once in IV–VI 1937 while PPS has no ministers, under the right that governs in an authoritarian way (the answers 1 and 2: softer conditions)
+// (PolishSecurity.alliesChoose; PL-CARDS-2.15).
+PolishSecurity.alliesView(Q);
+!}
+
+= A Joint Defence of the Constitution
+
+[+ pl_c4a_intro +]
+
+- @peasants
+- @bloc
+- @alone
+
+@peasants
+title: We conclude an alliance with the ludowcy
+subtitle: [+ pl_c4a_peasants_line +]
+choose-if: {! return PolishSecurity.alliesStatus(Q, 'peasants').available !}
+unavailable-subtitle: [+ pl_c4a_peasants_why +]
+on-arrival: {!
+PolishSecurity.alliesChoose(Q, 'peasants');
+!}
+go-to: result
+
+@bloc
+title: We form a bloc in defence of the constitution with the ludowcy and the centre
+subtitle: [+ pl_c4a_bloc_line +]
+choose-if: {! return PolishSecurity.alliesStatus(Q, 'bloc').available !}
+unavailable-subtitle: [+ pl_c4a_bloc_why +]
+on-arrival: {!
+PolishSecurity.alliesChoose(Q, 'bloc');
+!}
+go-to: result
+
+@alone
+title: We go our own way
+subtitle: [+ pl_c4a_alone_line +]
+on-arrival: {!
+PolishSecurity.alliesChoose(Q, 'alone');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Joint Defence of the Constitution
+
+[+ pl_c4a_result +]
+
+- @root: Continue.

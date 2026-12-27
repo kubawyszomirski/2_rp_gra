@@ -89,6 +89,9 @@ for (var party of Q.parties) {
 // Z — 2.09: the poll of the Stronnictwo Ludowe on the State tab, its two parties together.
 Q.pl_sl_votes = Q.use_decimals ? Math.round(((Q.psl_wyzwolenie_normalized || 0) + (Q.psl_piast_normalized || 0)) * 1000) / 10 :
     Math.round(((Q.psl_wyzwolenie_normalized || 0) + (Q.psl_piast_normalized || 0)) * 100);
+// Z — 2.15: the poll of the Stronnictwo Pracy on the State tab, NPR and the Christian Democrats together.
+Q.pl_sp_votes = Q.use_decimals ? Math.round(((Q.npr_normalized || 0) + (Q.pschd_normalized || 0)) * 1000) / 10 :
+    Math.round(((Q.npr_normalized || 0) + (Q.pschd_normalized || 0)) * 100);
 // Read-only aliases keep inherited conditions functional without putting the
 // German IDs back into Q.parties.
 for (var legacy_party in Q.legacy_party_map) {

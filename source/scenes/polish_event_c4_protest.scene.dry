@@ -1,0 +1,44 @@
+title: The Opposition and OZN
+subtitle: The opposition proposes a joint demonstration.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.protestDue(Q) !}
+on-arrival: {!
+// Z — 2.15 (O1A with the user's words; the answers 3A, 4A and 5A of 27 XII 2026): once, the month after the card „Obóz Zjednoczenia
+// Narodowego”, while the sanacja governs and PPS has no ministers (PolishSecurity.protestChoose; PL-CARDS-2.15).
+PolishSecurity.protestView(Q);
+!}
+
+= The Opposition and OZN
+
+[+ pl_c4u_intro +]
+
+- @join
+- @stay
+
+@join
+title: We agree
+subtitle: [+ pl_c4u_join_line +]
+choose-if: {! return PolishSecurity.protestStatus(Q, 'join').available !}
+unavailable-subtitle: [+ pl_c4u_join_why +]
+on-arrival: {!
+PolishSecurity.protestChoose(Q, 'join');
+!}
+go-to: result
+
+@stay
+title: We do not join the demonstration
+subtitle: [+ pl_c4u_stay_line +]
+on-arrival: {!
+PolishSecurity.protestChoose(Q, 'stay');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Opposition and OZN
+
+[+ pl_c4u_result +]
+
+- @root: Continue.
