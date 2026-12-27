@@ -79,6 +79,7 @@ Choose what kind of cabinet we want and what PPS does in it. A majority in the S
 - @var_united_left
 - @var_workers_front
 - @var_expert
+- @var_sl_left
 - @var_opposition
 - @back_intro
 
@@ -209,6 +210,19 @@ subtitle: [+ pl_cfg_expert_line +]
 view-if: {! return PolishGovernment.variantStatus(Q, 'expert').available !}
 on-arrival: {!
 PolishGovernment.chooseVariant(Q, 'expert');
+var st = PolishGovernment.formationSteps(Q);
+Q.pl_form_need_premier = st.premier ? 1 : 0;
+Q.pl_form_need_ports = st.portfolios ? 1 : 0;
+!}
+go-to: premier if pl_form_need_premier; portfolio_menu if pl_form_need_ports and not pl_form_need_premier; summary if not pl_form_need_premier and not pl_form_need_ports
+
+@var_sl_left
+title: We enter a cabinet with the People’s Party
+subtitle: [+ pl_cfg_sl_left_line +]
+view-if: {! return PolishGovernment.variantStatus(Q, 'sl_left').available !}
+on-arrival: {!
+// Z — 2.09 (L1A): after the union of the peasant parties, a cabinet of PPS with the whole Stronnictwo Ludowe.
+PolishGovernment.chooseVariant(Q, 'sl_left');
 var st = PolishGovernment.formationSteps(Q);
 Q.pl_form_need_premier = st.premier ? 1 : 0;
 Q.pl_form_need_ports = st.portfolios ? 1 : 0;

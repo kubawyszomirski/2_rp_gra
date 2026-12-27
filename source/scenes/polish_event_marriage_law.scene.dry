@@ -1,0 +1,51 @@
+title: Civil Marriage and Divorce
+subtitle: A new marriage law for all citizens divides the country.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.marriageDue(Q) !}
+on-arrival: {!
+// Z — 2.09 (decisions S1A, S2, S3B and S4A of 26 XII 2026): once, between X and XII 1931, under any government, unless PPS holds the
+// Ministry of Justice (PolishSecurity.marriageChoose; PL-CARDS-2.09).
+PolishSecurity.marriageView(Q);
+!}
+
+= Civil Marriage and Divorce
+
+[+ pl_c3m_intro +]
+
+- @full
+- @civil
+- @silent
+
+@full
+title: We back the whole reform
+subtitle: [+ pl_c3m_full_line +]
+on-arrival: {!
+PolishSecurity.marriageChoose(Q, 'full');
+!}
+go-to: result
+
+@civil
+title: We back civil marriage only, without divorce
+subtitle: [+ pl_c3m_civil_line +]
+on-arrival: {!
+PolishSecurity.marriageChoose(Q, 'civil');
+!}
+go-to: result
+
+@silent
+title: We say nothing
+subtitle: [+ pl_c3m_silent_line +]
+on-arrival: {!
+PolishSecurity.marriageChoose(Q, 'silent');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Civil Marriage and Divorce
+
+[+ pl_c3m_result +]
+
+- @root: Continue.

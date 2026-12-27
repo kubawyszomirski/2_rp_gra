@@ -1,0 +1,42 @@
+title: The Peasant Parties Unite
+subtitle: PSL “Piast”, PSL “Wyzwolenie” and the Peasant Party agree to form one party.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.peasantsCardDue(Q) !}
+on-arrival: {!
+// Z — 2.09 (decisions L1A–L4 and F1A–F6A of 26 XII 2026): only for a weak PPS in opposition that went to the last election with „Wyzwolenie”
+// and has relations of 75 or more with it; otherwise the union is a sentence of the month page (PolishSecurity.peasantsSettle; PL-CARDS-2.09).
+PolishSecurity.peasantsView(Q);
+!}
+
+= The Peasant Parties Unite
+
+[+ pl_c3u_intro +]
+
+- @sl
+- @join
+
+@join
+title: We offer “Wyzwolenie” to join PPS
+subtitle: Cost: 0 resources. The MPs of “Wyzwolenie” join our club and form the faction of the peasants in the party, and we gain two thirds of its voters. In return some of our workers go over to the KPP (−15%), and “Piast” goes on alone.
+on-arrival: {!
+PolishSecurity.peasantsChoose(Q, 'join');
+!}
+go-to: result
+
+@sl
+title: We do not stand in the way of the union
+subtitle: Cost: 0 resources. The peasant parties form the People’s Party, with which we have one relation; PPS stays a workers’ party and keeps its workers, and the Left of PPS is pleased (−2).
+on-arrival: {!
+PolishSecurity.peasantsChoose(Q, 'sl');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Peasant Parties Unite
+
+[+ pl_c3u_result +]
+
+- @root: Continue.

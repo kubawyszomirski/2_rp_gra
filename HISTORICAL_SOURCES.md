@@ -1,5 +1,107 @@
 # Historical Source Register
 
+## PL-CARDS-2.09 — the ludowcy, the pact with the Lewiatan and civil marriage in chapter III: the Stronnictwo Ludowe as one party, PSL „Wyzwolenie” joining PPS with the faction „Chłopi”, the card „Lewiatan proponuje pakt” and the card „Śluby cywilne i rozwody”
+
+- **Authority:** the user's decisions of 26 December 2026:
+  - L1A: the Stronnictwo Ludowe is one club, one list and one relation, while the game keeps the two parties in its code.
+  - L2A: it forms when both peasant parties are in opposition, from March 1931.
+  - L3A with the user's note: instead of the PPLP, PSL „Wyzwolenie” joins PPS, the Stronnictwo Ludowe does not form, PSL „Piast” goes on alone, and PPS gets a new faction of peasants.
+  - L4: the Stronnictwo joins a czyn rewolucyjny from relations of 70.
+  - F1A–F6A: the faction „Chłopi”. Its strength is its share of the MPs. It has likes and dislikes, a split of it recreates PSL „Wyzwolenie”, it pushes the scale of the base towards the party of workers and peasants, and in the czyn the countryside always goes with us.
+  - P1A with the user's note: the pact also needs good relations with the industrialists and a soft line of PPS towards capital.
+  - P2.
+  - P3B: 2 resources every half year.
+  - P4A: a political strike or a strike of many branches, a takeover of factories or the czyn rewolucyjny breaks the pact.
+  - S1A: once, from October to December 1931, under any government.
+  - S2.
+  - S3B: the same effects under every line towards the Church.
+  - S4A: not when PPS holds Justice.
+  - The decision 11A of 20 December 2026 on a separate small version with these three events.
+  - The user's decisions of 27 December 2026: an anti-capital initiative of ours after the pact breaks it, and the strength of the faction „Chłopi” is capped.
+  - The user's notes of 27 December 2026 on the pact:
+    - the card can come in the whole chapter, and once more at least a year after a refusal;
+    - the union „Lewiatan” makes the offer instead of the industrialists in general;
+    - P5A with the note: a tax on the rich counts only when PPS stands behind it, and only in the last 5 years;
+    - P6A with the note: the mood of the industrialists is no condition, but the anti-capital initiatives of PPS in the Sejm or in a cabinet are.
+- **Sources (accessed 26–27 December 2026):**
+  - The Stronnictwo Ludowe of 15 March 1931, formed from PSL „Piast”, PSL „Wyzwolenie” and the Peasant Party: PL-CARDS-1.97 and the [Polish Wikipedia](https://pl.wikipedia.org/wiki/Stronnictwo_Ludowe). Since 1.97 the game counts the 18 MPs of the Peasant Party with PSL „Wyzwolenie”.
+  - The project of the marriage law adopted by the Codification Commission on 28 May 1929: the catalogue record [Projekt prawa małżeńskiego uchwalony przez Komisję Kodyfikacyjną w dniu 28 maja 1929](https://bibliotekacyfrowa.pl/en/dlibra/publication/29355/edition/35389), seen only as a title.
+  - Further details, all seen in search results (medium confidence):
+    - the choice between a civil and a religious wedding;
+    - divorce in the project;
+    - the printing of its reasons in 1931;
+    - the message of the Polish Episcopate against it, „W sprawie projektu ustawy o małżeństwie. Orędzie Episkopatu Polski” (Miesięcznik Kościelny 1931, pp. 206–208);
+    - the fact that the Sejm never enacted it.
+
+    The two articles are [an article in Kościół i Prawo, 2020](https://ojs.tnkul.pl/index.php/kip/article/download/13330/13086) and [„Attempts to codify personal matrimony law in the Second Polish Republic: a fiasco or perhaps a success?”](https://ejournals.eu/en/journal/kshpp/article/attempts-to-codify-personal-matrimony-law-in-the-second-polish-republic-a-fiasco-or-perhaps-a-success) (Krakowskie Studia z Historii Państwa i Prawa).
+  - The Lewiatan, seen in search results (medium confidence):
+    - founded on 15 December 1919 as the central union of Polish industry, mining, trade and finance;
+    - directed by Andrzej Wierzbicki;
+    - its name first a mockery of its socialist critics, later used by the industrialists themselves;
+    - merged on 8 May 1932 with the Upper Silesian union of mining and steel industrialists into the Centralny Związek Przemysłu Polskiego.
+
+    The sources are [Rzeczpospolita, „Lobbyści II RP”](https://www.rp.pl/plus-minus/art5076281-lobbysci-ii-rp), [U. Zagóra-Jonszta, „Optimum” 2021](https://repozytorium.uwb.edu.pl/jspui/bitstream/11320/10508/1/Optimum_1_2021_U_Zagora_Jonszta_Wielki_kryzys_gospodarczy.pdf) and [Wprost on Andrzej Wierzbicki](https://www.wprost.pl/10475).
+- **Historical fact (medium-high):** the Stronnictwo Ludowe was formed on 15 March 1931.
+- **Historical fact (medium):** the Lewiatan was the union of the great industrialists from 1919 and was merged into the Centralny Związek Przemysłu Polskiego on 8 May 1932.
+- **Historical fact (medium):** the project of 28 May 1929 provided a civil or a religious wedding by choice and divorce. The bishops opposed it in 1931, and the Sejm never enacted it.
+- **Gameplay simplification (P):**
+  - **The Stronnictwo Ludowe (L1A, L2A, L4).** It forms by itself, with a notice on the month page, in the first month from March 1931 in which neither peasant party governs or backs the cabinet. In the game it has:
+    - one club on the top bar, in the hemicycle and on the State tab;
+    - one list at an election;
+    - one relation with PPS, at first the average of the two relations weighted by seats;
+    - a place in a cabinet only as a whole.
+
+    The cabinet variant and the joint list „PPS i Stronnictwo Ludowe” become available (the relation gate is 50 for the cabinet and 75 for the list). The Chjeno-Piast can no longer form. The Stronnictwo joins a czyn rewolucyjny from relations of 70 instead of the 60 of PSL „Wyzwolenie”.
+  - **The card „Ludowcy się jednoczą” (L3A).** It comes from March 1931 when all of these hold:
+    - neither peasant party governs or backs the cabinet;
+    - PPS has fewer than 50 MPs and is in opposition;
+    - PPS went to the last election with PSL „Wyzwolenie” and has relations of at least 75 with it.
+
+    It has two options, both with Koszt: 0:
+    - „Nie przeszkadzamy ludowcom w zjednoczeniu”: the Stronnictwo forms, and the discontent of the Left falls by 2.
+    - „Proponujemy „Wyzwoleniu” wejście do PPS”: its MPs join our club. PPS takes two thirds of its voters and PSL „Piast” the rest, 15% of our voters among the workers leave for the KPP, and „Piast” goes on alone.
+  - **The faction „Chłopi” (F1A–F6A).**
+    - Its strength is the share of the former MPs of „Wyzwolenie” in our club, at most 40 (the user's decision of 27 December 2026): the share is 33 of 56 at the start of chapter III, so the strength is 40. Its discontent starts at 10.
+    - It has no seat in the CKW and no candidate for President.
+    - Its discontent rises with the agreement with the KPP (+8), with a change of the line to the councils, sympathy for the USSR or a party of the workers (+3), with the pact (+5) and with the vision of a Poland of councils or on the Soviet model in the czyn (+8).
+    - Its discontent falls with the land reform (−5, or −8 for expropriation without compensation), with a land campaign (−2) and with the vision of a people's republic (−3).
+    - Every month the working pole „Partia robotników i chłopów” lowers its discontent by 1 and „Partia miast” raises it by 1. Relations with „Piast” of 60 or more lower it by 0.5, and below 30 raise it by 0.5. The faction also pushes the scale of the base by 0.5 towards the party of workers and peasants.
+    - A split or an expulsion recreates PSL „Wyzwolenie” with its MPs and voters in proportion to the part that leaves, and the relations with it fall by 15. There is only one split of the peasants, and it is whole.
+  - **The card „Lewiatan proponuje pakt” (P1A, P2, P3B, P4A, P5A, P6A).**
+    - When it comes: in any month of chapter III, to PPS in opposition, and after a refusal once more, at least a year later. Reformism must work, and no strike of ours may have started for 12 months. The user's notes on P1, P5 and P6 are read as further conditions:
+      - the main opponent of PPS is not capital and the large landowners;
+      - the crisis plan of PPS is not „Gospodarka planowa”;
+      - PPS brought no anti-capital initiative in the last 5 years. The initiatives that count are a tax on the rich that PPS stands behind (its bill, its financial plan or a cabinet with its ministers), our bills on the progressive tax, on the expropriation of the estates without compensation and on the public control of a plant, whatever the vote, and our works councils and socialisation of coal mining.
+
+      Taxes and laws of other cabinets do not count, and neither does the mood of the industrialists.
+    - Signing it brings 2 resources every half year. The relations with the national right and „Piast” rise by 5, the discontent of the Left and of the peasants of PPS rises by 5, and 0.5% of our voters among the workers leave for the KPP every month.
+    - The pact breaks, with a notice, after any of these:
+      - a political, solidarity or general strike of ours, or one of many branches;
+      - the plan „Gospodarka planowa” or its step „Rady robotnicze w przejętych zakładach”;
+      - the takeover of failing plants in the financial crisis;
+      - a new anti-capital initiative of ours, as listed above (the user's decision of 27 December 2026);
+      - a czyn rewolucyjny.
+
+      While the pact lasts, the cards of such initiatives say that the Lewiatan will break it.
+    - Refusing it lowers the discontent of the Left by 3, and 5% of the voters of the KPP among the workers come back.
+  - **The card „Śluby cywilne i rozwody” (S1A, S2, S3B, S4A).** It comes once from October to December 1931, under any government, unless PPS holds Justice. The effects are the same under every line towards the Church:
+    - „Popieramy całą reformę”: Church −5, Christian Democrats −5, the discontent of the Left −3.
+    - „Popieramy tylko śluby cywilne, bez rozwodów”: Church −2, Christian Democrats −1, the discontent of the Centre −2.
+    - „Nie zabieramy głosu”: the discontent of the Left +3.
+
+    The months are a game choice: the sources date the printed reasons and the message of the bishops only to 1931.
+  - **Measurement.** From January 1931 in opposition with press work every month, in two cases:
+    - With the Stronnictwo Ludowe, PPS polls 8% in January 1931, 9% in January 1932 and 11% in January 1935, and keeps 23 MPs.
+    - After „Wyzwolenie” joins, PPS has 56 MPs and polls 14% in January 1932 and 18% in January 1935, the KPP 7% and „Piast” 10–11%. The strength of the peasants falls from 40 to 33 in four years, without a split.
+
+    With reformism forced, the card comes in March 1931, when 5 years have passed since the wealth tax of 1926 that PPS answered for. The pact signed then pays 8 times, 16 resources by May 1935, and PPS polls 10% instead of 11% and the KPP 8% instead of 6%.
+- **Gameplay simplification (P), the name:** the card calls the union of the industrialists the Lewiatan in the whole chapter, also after its merger of May 1932.
+- **Alternate-history outcome:** PSL „Wyzwolenie” joining PPS, the faction of the peasants in PPS and a pact of PPS with the Lewiatan; none of this happened.
+- **Superseded:** the note of PL-CARDS-2.08 that PSL „Wyzwolenie” stays a party of its own in 1934–1935; from 2.09 it can be part of the Stronnictwo Ludowe or of PPS.
+- **Unresolved:**
+  - the stance of PPS on the marriage project of 1929–1931: TBD — historical research required (also PL-GOV-CARDS-1.00);
+  - whether the name Lewiatan stayed in common use for the Centralny Związek Przemysłu Polskiego after May 1932: TBD — historical research required.
+
 ## PL-CARDS-2.08 — the czyn rewolucyjny in chapter III: „sanacja” instead of „obóz”, the card „Robotnicy chcą chwycić za broń” after any strike of ours, the czyn without the communists, alone or with the ludowcy, its own cards of the war, the volunteers from Europe and a win that leaves the chapter going on
 
 - **Authority:** the user's decisions of 21–26 December 2026: R1A, R2A, R3 (the chances of the czyn without the communists: about one win in ten alone and one in eight with the ludowcy, a truce about one time in six and one in five, and with the help of Moscow up to about one win in four), W1B, W2A, W3A, M5, U4A, U5A, U6A, P2 (the volunteers by the relations with the International: below 60 a small group, 60–84 a large one, from 85 a very large one), P3A, P4A, P5A, P6A with the user's note not to use the word „obóz”, P7A, P8A, O1A, O2A, S A, the user's redesign of the start (N1B with the note that the czyn may start from any strike of ours, not only a broken one; N2B; N3A), D1A, D2A and D3A.
@@ -3636,6 +3738,7 @@ Add one row whenever an entry above is assigned a stable Source ID.
 | PL-CARDS-1.99 | Chapter III / gameplay / events / Sejm | The rule of the camp of Piłsudski: the prime ministers of 1930–1935, the name day of the Marshal, the summary courts, the ban of the Camp of Great Poland, the camp in Bereza Kartuska, the Brest trial, the insurance in one office, the election of the President of 1933, the new constitution, the card „Warunki poparcia”, the financial crisis of 1931 and the reform of the schools | Wikipedia [W], przystanekhistoria.pl and dzieje.pl [E], Kwartalnik Kresowy 2022, Klimiuk and Musiał [S], Wiadomości Banku Polskiego 1931 and Dz.U. [P]; gameplay simplifications; the behaviour of PPS at the election of 1933 and its reaction to the ban TBD | 1.99, 18 December 2026 |
 | PL-CARDS-2.00 | Chapter III / gameplay / events / elections | The path with the minorities: its condition, the trust of the Bund, the squads at the universities of 1931 with the joint self-defence, and the joint list with the Bund and the worker and peasant parties of the minorities | Wierzcholska (2013), Aleksiun and Srebrakowski [S], Wikipedia [W]; gameplay simplifications; a joint self-defence and the minority parties of such a list TBD | 2.00, 18 December 2026 |
 | PL-CARDS-2.02 | Cards / chapter III / our rule | The partner that rejects a step of the crisis plan with four answers, the dissolution by our premier, Niedziałkowski as our premier and the death of Skrzyński in IX 1931, the right growing in the crisis, our versions of the summary courts, of the bans of the Camp of Great Poland and of the National Radical Camp and of a minister shot, the state insurance unlocked, and our amendment of the constitution (the Sejm regains its full power, a Chamber of Labour in place of the Senate) | Wikipedia on Skrzyński, Niedziałkowski, Arciszewski and the National Radical Camp; Dz.U. 1928 nr 33 poz. 315 and Dz.U. 1931 nr 79 poz. 622; gameplay simplifications; alternative course | 2.02, 20 December 2026 |
+| PL-CARDS-2.09 | Cards / chapter III / ludowcy / pact / marriage | The Stronnictwo Ludowe as one club, list and relation from III 1931, PSL „Wyzwolenie” joining PPS with the faction „Chłopi”, the card „Lewiatan proponuje pakt” in the whole chapter III without anti-capital initiatives of PPS for 5 years and the card „Śluby cywilne i rozwody” of X–XII 1931 | PL-CARDS-1.97, Wikipedia, the record of the project of 28 V 1929, two articles and three pages on the Lewiatan seen in search results; gameplay simplifications; alternative course; the stance of PPS on the marriage project and the name Lewiatan after 1932 TBD | 2.09, 27 December 2026 |
 | PL-CARDS-2.08 | Cards / chapter III / czyn rewolucyjny | „Sanacja” instead of „obóz”, the card „Robotnicy chcą chwycić za broń” after any strike of ours under any government but ours, the czyn without the communists alone or with the ludowcy, its cards of the war, the volunteers from Europe, a win with a people's republic or parliamentary democracy that leaves the chapter going on, the card „Co z ludźmi sanacji?” and the defeat of the ludowcy | Wikipedia, IPN (seen in search results); gameplay simplifications; alternative course; the answer of the ludowcy to a rising TBD | 2.08, 26 December 2026 |
 | PL-CARDS-2.07 | Cards / chapter III / International | The hidden relations of PPS with the Labour and Socialist International, the congress of Vienna of VII 1931 with three answers, the debate on the united front of XI 1934 with three votes, the yearly card „Międzynarodówka” with the dues and one of seven contacts with the socialists of Austria, Scandinavia, Belgium, Britain, Czechoslovakia and Germany | Wikipedia, HathiTrust, lex.dk, Sveriges Radio, AMSAB, DÖW, IPN, Assemblée nationale, Larousse; gameplay simplifications; alternative course; what PPS said in Vienna and the wording of the decision of 1934 TBD | 2.07, 26 December 2026 |
 | PL-CARDS-2.06 | Cards / chapter III / KPP / revolution | The police breaking up our strikes under the camp and the right in chapter III, the yearly wage demands from 1934, the card „Komuniści chcą zamienić strajk w rewolucję”, the civil war with the monthly card „Wojna domowa”, six events of the war, the Armia Ludowa and the three outcomes | PL-PPS-CKW-BIOS-2026-10-08 (the Lublin government of 1918); gameplay simplifications; alternative course; the answer of the police to the strikes of 1934–1935 TBD | 2.06, 20 December 2026 |

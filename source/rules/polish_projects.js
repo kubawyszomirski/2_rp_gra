@@ -545,6 +545,8 @@
     const id = 'pol-' + kind + '-' + (E.policies.length + 1) + '-t' + m;
     const policy = {id: id, kind: kind, variant: ctx.variant || null, authorization_id: ctx.law_id || null, starts_at: m, ends_at: null,
       budget_schedule: [], emission_points: 0, beneficiaries: [], effects_applied: [], sponsor: ctx.sponsor || 'cabinet', status: 'active'};
+    // Z — 2.09 (P5A of 27 XII 2026): PPS answers for the instrument (its Treasury, its bill or its vote in a cabinet with its ministers).
+    if (ctx.pps_answers) policy.pps = true;
     if (spec.tax) {
       E.tax_level = clip(E.tax_level + spec.tax, -3, 3);
       E.tax_incidence = spec.incidence;
@@ -1992,6 +1994,12 @@
         });
       }
       if (project.type === 'education_program' && project.variant === 'secular') checkConstraints(Q, 'church', 1, {instrument: 'secular_school'});
+      // Z — 2.09 (F3A): the peasants of PPS are pleased with the land reform, most of all with the expropriation without compensation.
+      const partyRules = globalThis.PolishParty;
+      if (project.type === 'land_program' && partyRules && partyRules.peasantsHere && partyRules.peasantsHere(S)) {
+        applyOnce(project, 'faction:chlopi', () => government.factionReaction(Q, 'chlopi', {dissent: project.variant === 'expropriation' ? -8 : -5},
+          {id: 'land:' + project.id + ':chlopi', kind: 'law', reverse: null}));
+      }
       // The law of a reform is enacted once, but its hooks may be reached again in the same decision: each reaction once.
       if (variant.relations && project.sponsor === 'pps' && project.type !== 'minority_schools') {
         applyOnce(project, 'relations', () => {
@@ -4583,6 +4591,10 @@
     const crisis = law.costs_budget && S.economy.budget < 0 && !partners ? L(' The budget is below zero, so the clubs outside the cabinet will vote against it.',
       ' Budżet jest poniżej zera, więc kluby spoza rządu zagłosują przeciw.') : '';
     const effects = filingNow(filing) + (TRUCE_BILLS.indexOf(id) >= 0 ? government.truceWarning(S) : '');
+    // Z — 2.09 (the user's decision of 27 XII 2026): a bill against capital breaks the pact with the Lewiatan, and the card says so.
+    const security = securityModule();
+    const pactLine = variant => (security && security.pactWarning && (id === 'progressive_tax' || (id === 'land_reform' && variant === 'expropriation')) ?
+      security.pactWarning(S) : '');
     // Z — 1.79 (D): after the deal of the church land the card of the land reform says what it changes.
     Q.pl_bill_intro = T2(path.card) + (id === 'land_reform' && churchLand(S) ? L(' The church land above the norms of the concordat goes to parcellation too, and PSL Piast no longer rejects our bill on principle.',
       ' Do parcelacji pójdzie też ziemia kościelna ponad normy konkordatu, a PSL „Piast” nie odrzuca już z zasady naszego projektu.') : '');
@@ -4592,14 +4604,14 @@
       Q.pl_bill_file_title = L('We propose the bill to our partners', 'Proponujemy ustawę partnerom');
       Q.pl_bill_file_line = cost + what + ' ' + (ministry ? L('PPS sits in the cabinet, but ' + ministry + ' is not ours: when all our partners agree, the cabinet files the bill.',
         'PPS jest w rządzie, ale ' + ministry + ' nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.') :
-        L('When all our partners agree, the cabinet files the bill.', 'Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.')) + ' ' + billForecast(Q, law, 0, 'cabinet') + effects;
+        L('When all our partners agree, the cabinet files the bill.', 'Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.')) + ' ' + billForecast(Q, law, 0, 'cabinet') + effects + pactLine(raise ? 'expropriation' : law.variants[0].key);
     } else {
       // Z — 1.79 (B): the Christian Democrats and our social bills.
       const church = CHURCH_SOCIAL_BILLS.indexOf(id) >= 0 && government.churchFriendly(S) ? L('Thanks to our good relations with the Church, the Christian Democrats view this bill more kindly.',
         'Dzięki dobrym stosunkom z Kościołem chadecja ocenia ten projekt życzliwiej.') : '';
       const pairs = [billPairsLine(S), church].filter(Boolean).join(' ');
       Q.pl_bill_file_title = path.file_title ? T2(path.file_title) : L('We file the bill in the Sejm', 'Wnosimy projekt do Sejmu');
-      Q.pl_bill_file_line = cost + what + ' ' + billForecast(Q, law, 0, 'pps') + crisis + (pairs ? ' ' + pairs : '') + effects;
+      Q.pl_bill_file_line = cost + what + ' ' + billForecast(Q, law, 0, 'pps') + crisis + (pairs ? ' ' + pairs : '') + effects + pactLine(raise ? 'expropriation' : law.variants[0].key);
     }
     Q.pl_bill_file_why = billFileStatus(Q, id, 'file').reason || '';
     for (const key of ['c0', 'c1']) {
@@ -4607,7 +4619,7 @@
       Q['pl_bill_' + key + '_show'] = deal ? 1 : 0;
       Q['pl_bill_' + key + '_title'] = deal ? L('We propose to our partners: ' + deal.short[0], 'Proponujemy partnerom: ' + deal.short[1]) : '';
       Q['pl_bill_' + key + '_line'] = deal ? cost + T2(deal.lead) + ' ' + billForecast(Q, law, variantIndex(law, deal.variant), 'cabinet', deal) + effects +
-        effectsSentence(S, billAdjust(S, deal.effects, null, 'compromise'), ' ') : '';
+        effectsSentence(S, billAdjust(S, deal.effects, null, 'compromise'), ' ') + pactLine(deal.variant) : '';
       Q['pl_bill_' + key + '_why'] = deal ? billFileStatus(Q, id, key).reason || '' : '';
     }
     // The old slots of the limited version stay empty (Z — 1.78).
@@ -6738,11 +6750,18 @@
     return L(' A decision below zero is paid by printing money, and a ministry can spend down to −3 B', ' Wydatek poniżej zera państwo pokryje dodrukiem pieniędzy, a resort może zejść najwyżej trzy jednostki pod kreskę') +
       (pool < 1 ? L('; deep below zero the programmes run at half strength.', '; głęboko pod kreską programy działają w połowie.') : '.');
   }
+  const PACT_CARD_WORDS = Object.freeze({
+    finance_package: ['A tax on the rich would break the pact with the Lewiatan.', 'Podatek od bogatych zerwie pakt z Lewiatanem.'],
+    industrial_policy: ['The public control of a plant would break the pact with the Lewiatan.', 'Kontrola publiczna zakładu zerwie pakt z Lewiatanem.'],
+    economic_democracy: ['Works councils or the socialisation of coal mining would break the pact with the Lewiatan.', 'Rady zakładowe albo uspołecznienie górnictwa zerwą pakt z Lewiatanem.']});
   function cardView(Q, cardId) {
     costWords(Q);
     const S = Q.S, card = CARDS[cardId];
     // Z — 1.01: the same reading as the top bar — the budget pool from which the options pay.
     Q.pl_gc_budget = L('Budget: ', 'Budżet: ') + economy.poolText(S.economy.budget) + '.' + deficitWarning(S.economy.budget);
+    // Z — 2.09 (the user's decision of 27 XII 2026): the options of these cards against capital break the pact with the Lewiatan.
+    const pactCard = PACT_CARD_WORDS[cardId], pactSecurity = securityModule();
+    if (pactCard && pactSecurity && pactSecurity.pactActive && pactSecurity.pactActive(S)) Q.pl_gc_budget += ' ' + L(pactCard[0], pactCard[1]);
     const types = Object.keys(PROJECT_TYPES).filter(id => PROJECT_TYPES[id].card === cardId || (cardId === 'finance_package' && id === 'collection') ||
       (cardId === 'social_welfare' && id === 'old_age_insurance'));
     const lines = mergeSameLines(projectsOf(S, null, p => types.indexOf(p.type) >= 0).map(p => describeProject(p, S)));

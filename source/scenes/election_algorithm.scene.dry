@@ -86,6 +86,9 @@ for (var party of Q.parties) {
     //Q[party+'_votes'] = Q[party+'_votes_dec'];
     // display
 }
+// Z — 2.09: the poll of the Stronnictwo Ludowe on the State tab, its two parties together.
+Q.pl_sl_votes = Q.use_decimals ? Math.round(((Q.psl_wyzwolenie_normalized || 0) + (Q.psl_piast_normalized || 0)) * 1000) / 10 :
+    Math.round(((Q.psl_wyzwolenie_normalized || 0) + (Q.psl_piast_normalized || 0)) * 100);
 // Read-only aliases keep inherited conditions functional without putting the
 // German IDs back into Q.parties.
 for (var legacy_party in Q.legacy_party_map) {

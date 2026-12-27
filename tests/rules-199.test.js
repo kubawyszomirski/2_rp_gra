@@ -327,7 +327,8 @@ test('1.99: staying with the clubs close to us can stop the constitution; then i
   assert.equal(t.no, 23 + 33 + 15 + 8 + 14 + 7 + 26);
   assert.equal(t.passes, false);
   PolishSecurity.constitutionView(Q);
-  assert.match(Q.pl_c3k_intro, /If we stay in the hall, PSL Wyzwolenie, PSL Piast, the NPR, the Christian democrats, the Jewish deputies and the deputies of the other minorities will stay with us: 126 votes against\./);
+  // Z — 2.09: the peasant parties united into the Stronnictwo Ludowe in III 1931, so it is named once.
+  assert.match(Q.pl_c3k_intro, /If we stay in the hall, the People’s Party, the NPR, the Christian democrats, the Jewish deputies and the deputies of the other minorities will stay with us: 126 votes against\./);
   PolishSecurity.constitutionChoose(Q, 'against');
   assert.equal(S.chapter_three.constitution.status, 'rejected');
   assert.match(Q.pl_c3k_result, /^The constitution falls: 251 for and 126 against\. The camp announces that it will bring the constitution again\.$/);

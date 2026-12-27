@@ -482,6 +482,14 @@ Dissent: [+ pilsudczycy_dissent : dissent +]
 
 [? if zwiazkowcy_present : Dissent: [+ zwiazkowcy_dissent : dissent +] ?]
 
+[? if chlopi_present : **Chłopi** ?]
+
+[? if chlopi_present : The activists and MPs of PSL “Wyzwolenie” who joined PPS in chapter III form a faction of their own. They want land for the peasants, above all without compensation, the worker-peasant alliance and good terms with PSL “Piast”, and they want no communists, no councils or Soviet model, no pact with the Lewiatan and no party of the towns. While they are in the party, they push it towards the worker-peasant alliance; when they leave it, they restore PSL “Wyzwolenie”. Historically PSL “Wyzwolenie” joined the Stronnictwo Ludowe in 1931; its union with PPS is alternate history. ?]
+
+[? if chlopi_present : Strength: [+ chlopi_strength : strength +] ?]
+
+[? if chlopi_present : Dissent: [+ chlopi_dissent : dissent +] ?]
+
 [? if polish_party_rules : **Trade unions close to PPS.** They are not a faction: three branches with their own reach; the party pays the strike pay of a strike, and the workers’ consumer cooperative of PPS pays half of it. [+ pl_party_unions +]. ?]
 
 [? if polish_party_rules : Faction strength and dissent change with the decisions of PPS, its line on the stance cards and the actions of the Central Executive Committee. A faction with dissent of 60 and a live cause opens a case: PPS accepts its demand or accepts a split. ?]

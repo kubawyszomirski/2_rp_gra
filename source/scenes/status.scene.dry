@@ -96,11 +96,13 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 = Inter-party Relations
 
-**PSL Wyzwolenie:** {!<i class="pl-rel" data-q="psl_wyzwolenie_relation"></i>!}[+ psl_wyzwolenie_relation : relationships +]
+[? if not pl_hide_wyz : **PSL Wyzwolenie:** {!<i class="pl-rel" data-q="psl_wyzwolenie_relation"></i>!}[+ psl_wyzwolenie_relation : relationships +] ?]
+
+[? if pl_sl : **Stronnictwo Ludowe:** {!<i class="pl-rel" data-q="psl_piast_relation"></i>!}[+ psl_piast_relation : relationships +] ?]
 
 **Blok Mniejszości Narodowych:** {!<i class="pl-rel" data-q="minorities_bloc_relation"></i>!}[+ minorities_bloc_relation : relationships +]
 
-**PSL Piast:** {!<i class="pl-rel" data-q="psl_piast_relation"></i>!}[+ psl_piast_relation : relationships +]
+[? if not pl_hide_piast : **PSL Piast:** {!<i class="pl-rel" data-q="psl_piast_relation"></i>!}[+ psl_piast_relation : relationships +] ?]
 
 **NPR:** {!<i class="pl-rel" data-q="npr_relation"></i>!}[+ npr_relation : relationships +]
 
@@ -133,6 +135,8 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 {!<strong><span class="tooltip-text" title="The independence and Piłsudski-oriented current: a strong state, anti-communism and state-led social reform.">Piłsudczycy</span></strong>!} — strength: [+ pilsudczycy_strength : strength +], dissent: [+ pilsudczycy_dissent : dissent +]
 
 [? if zwiazkowcy_present : {!<strong><span class="tooltip-text" title="The leaders of the trade unions of PPS in the crisis: work and benefits now, and no cuts, no revolution and no communists in the leadership of the unions.">Związkowcy</span></strong>!} — strength: [+ zwiazkowcy_strength : strength +], dissent: [+ zwiazkowcy_dissent : dissent +] ?]
+
+[? if chlopi_present : {!<strong><span class="tooltip-text" title="The activists and MPs of PSL Wyzwolenie who joined PPS: land for the peasants, the worker-peasant alliance and good terms with the peasant movement, and no communists, no councils and no pact with the Lewiatan.">Chłopi</span></strong>!} — strength: [+ chlopi_strength : strength +], dissent: [+ chlopi_dissent : dissent +] ?]
 
 [? if not polish_party_rules : Affiliated trade unions — labor strength: [+ labor_strength : strength +], dissent: [+ labor_dissent : dissent +]. Labor remains a temporary inherited measure for the affiliated trade-union power centre. It is not normalized as a PPS faction and does not directly enter overall party dissent. ?]
 
@@ -253,9 +257,11 @@ if (Q.polish_politics_rules && typeof PolishPolitics !== 'undefined') {
 
 **NPR:** [+ npr_sejm_seats_display +]
 
-**PSL Wyzwolenie:** [+ psl_wyzwolenie_sejm_seats_display +]
+[? if not pl_hide_wyz : **PSL Wyzwolenie:** [+ psl_wyzwolenie_sejm_seats_display +] ?]
 
-**PSL Piast:** [+ psl_piast_sejm_seats_display +]
+[? if not pl_hide_piast : **PSL Piast:** [+ psl_piast_sejm_seats_display +] ?]
+
+[? if pl_sl : **Stronnictwo Ludowe:** [+ pl_sl_sejm_seats_display +] ?]
 
 [? if not sejm_has_chzjn : **PSChD:** [+ pschd_sejm_seats_display +] ?]
 
@@ -430,9 +436,11 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 **NPR:** {!<i class="pl-bar" data-k="npr"></i>!}[+ npr_votes +]%
 
-**PSL Wyzwolenie:** {!<i class="pl-bar" data-k="psl_wyzwolenie"></i>!}[+ psl_wyzwolenie_votes +]%
+[? if not pl_hide_wyz : **PSL Wyzwolenie:** {!<i class="pl-bar" data-k="psl_wyzwolenie"></i>!}[+ psl_wyzwolenie_votes +]% ?]
 
-**PSL Piast:** {!<i class="pl-bar" data-k="psl_piast"></i>!}[+ psl_piast_votes +]%
+[? if not pl_hide_piast : **PSL Piast:** {!<i class="pl-bar" data-k="psl_piast"></i>!}[+ psl_piast_votes +]% ?]
+
+[? if pl_sl : **Stronnictwo Ludowe:** {!<i class="pl-bar" data-k="sl"></i>!}[+ pl_sl_votes +]% ?]
 
 **PSChD:** {!<i class="pl-bar" data-k="pschd"></i>!}[+ pschd_votes +]%
 

@@ -1056,6 +1056,8 @@
         ['Piłsudczycy', Q.pilsudczycy_strength, 'pl-f3']];
       // Z — 1.98: the trade unionists of chapter III, a fourth current once they exist (PolishParty.createUnionists).
       if (Q.zwiazkowcy_present) currents.push(['Związkowcy', Q.zwiazkowcy_strength, 'pl-f4']);
+      // Z — 2.09: the peasants of PPS, a fifth current once PSL „Wyzwolenie” has joined the party (PolishParty.createPeasants).
+      if (Q.chlopi_present) currents.push(['Chłopi', Q.chlopi_strength, 'pl-f5']);
       var $bar = $('<span>').addClass('pl-facbar'), $legend = $('<span>').addClass('pl-faclegend');
       currents.forEach(function(c) {
         var value = Math.max(0, Number(c[1]) || 0);

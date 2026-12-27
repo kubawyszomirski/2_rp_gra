@@ -31,6 +31,10 @@
     "subtitle: Cost: 1 resource. The faction calms down (−8).": "subtitle: Koszt: 1 jednostka środków. Frakcja się uspokaja (−8).",
     "title: A concession to the trade unionists": "title: Ustępstwo wobec związkowców",
     "title: Persuade the trade unionists": "title: Przekonaj związkowców",
-    "title: Expel part of the trade unionists": "title: Usuń z partii część związkowców"
+    "title: Expel part of the trade unionists": "title: Usuń z partii część związkowców",
+    "title: A concession to the peasants of PPS": "title: Ustępstwo wobec chłopów z PPS",
+    "title: Persuade the peasants of PPS": "title: Przekonaj chłopów z PPS",
+    "title: Expel part of the peasants of PPS": "title: Usuń z partii część chłopów z PPS",
+    "subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs and restores PSL “Wyzwolenie”, and the rest fall silent. The next purge is possible in a year.": "subtitle: Koszt: 1 jednostka środków. Co czwarty jej działacz odchodzi z partii razem z wyborcami i posłami i odtwarza PSL „Wyzwolenie”, a reszta milknie. Następna czystka możliwa za rok."
   }
 }

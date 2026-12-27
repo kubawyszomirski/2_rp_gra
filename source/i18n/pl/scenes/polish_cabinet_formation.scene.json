@@ -70,6 +70,7 @@
     "subtitle: [+ pl_form_stay_out_line +]": "subtitle: [+ pl_form_stay_out_line +]",
     "title: [? if pl_form_next_submits = 0 : Next: the summary ?][? if pl_form_next_submits = 1 : Submit the offer ?]": "title: [? if pl_form_next_submits = 0 : Dalej: podsumowanie ?][? if pl_form_next_submits = 1 : Złóż ofertę ?]",
     "[? if pl_form_show_votes : **Partners:** [+ pl_form_partners +] ?]": "[? if pl_form_show_votes : **Partnerzy:** [+ pl_form_partners +] ?]",
-    "[? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]": "[? if pl_form_show_votes : **Głosy w Sejmie:** [+ pl_form_votes +] ?]"
+    "[? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]": "[? if pl_form_show_votes : **Głosy w Sejmie:** [+ pl_form_votes +] ?]",
+    "title: We enter a cabinet with the People’s Party": "title: Wchodzimy do rządu ze Stronnictwem Ludowym"
   }
 }

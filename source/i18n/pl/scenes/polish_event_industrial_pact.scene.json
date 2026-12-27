@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_industrial_pact.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Lewiatan Offers a Pact": "title: Lewiatan proponuje pakt",
+    "subtitle: The union of the great industrialists wants peace in the plants and offers PPS money for it.": "subtitle: Związek wielkich przemysłowców chce spokoju w zakładach i oferuje za to PPS pieniądze.",
+    "= The Lewiatan Offers a Pact": "= Lewiatan proponuje pakt",
+    "[+ pl_c3i_intro +]": "[+ pl_c3i_intro +]",
+    "title: We make the pact with the Lewiatan": "title: Zawieramy pakt z Lewiatanem",
+    "subtitle: [+ pl_c3i_sign_line +]": "subtitle: [+ pl_c3i_sign_line +]",
+    "title: We refuse the pact": "title: Odrzucamy pakt",
+    "subtitle: [+ pl_c3i_refuse_line +]": "subtitle: [+ pl_c3i_refuse_line +]",
+    "[+ pl_c3i_result +]": "[+ pl_c3i_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

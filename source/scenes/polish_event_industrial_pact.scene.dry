@@ -1,0 +1,43 @@
+title: The Lewiatan Offers a Pact
+subtitle: The union of the great industrialists wants peace in the plants and offers PPS money for it.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.pactDue(Q) !}
+on-arrival: {!
+// Z — 2.09 (decisions P1A with the note, P2, P3B and P4A of 26 XII 2026, the note of 27 XII 2026): in the whole chapter III, after a
+// refusal once more at least a year later, to a reformist PPS in opposition without a strike for a year (PolishSecurity.pactDue;
+// alternate history, PL-CARDS-2.09).
+PolishSecurity.pactView(Q);
+!}
+
+= The Lewiatan Offers a Pact
+
+[+ pl_c3i_intro +]
+
+- @sign
+- @refuse
+
+@sign
+title: We make the pact with the Lewiatan
+subtitle: [+ pl_c3i_sign_line +]
+on-arrival: {!
+PolishSecurity.pactChoose(Q, 'sign');
+!}
+go-to: result
+
+@refuse
+title: We refuse the pact
+subtitle: [+ pl_c3i_refuse_line +]
+on-arrival: {!
+PolishSecurity.pactChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Lewiatan Offers a Pact
+
+[+ pl_c3i_result +]
+
+- @root: Continue.

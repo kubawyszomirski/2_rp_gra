@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_peasant_unity.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Peasant Parties Unite": "title: Ludowcy się jednoczą",
+    "subtitle: PSL “Piast”, PSL “Wyzwolenie” and the Peasant Party agree to form one party.": "subtitle: PSL „Piast”, PSL „Wyzwolenie” i Stronnictwo Chłopskie uzgadniają utworzenie jednej partii.",
+    "= The Peasant Parties Unite": "= Ludowcy się jednoczą",
+    "[+ pl_c3u_intro +]": "[+ pl_c3u_intro +]",
+    "title: We offer “Wyzwolenie” to join PPS": "title: Proponujemy „Wyzwoleniu” wejście do PPS",
+    "subtitle: Cost: 0 resources. The MPs of “Wyzwolenie” join our club and form the faction of the peasants in the party, and we gain two thirds of its voters. In return some of our workers go over to the KPP (−15%), and “Piast” goes on alone.": "subtitle: Koszt: 0 jednostek środków. Posłowie „Wyzwolenia” przechodzą do naszego klubu i tworzą w partii frakcję chłopów, a my zyskujemy dwie trzecie jego wyborców. W zamian część naszych robotników przechodzi do KPP (−15%), a „Piast” działa dalej sam.",
+    "title: We do not stand in the way of the union": "title: Nie przeszkadzamy ludowcom w zjednoczeniu",
+    "subtitle: Cost: 0 resources. The peasant parties form the People’s Party, with which we have one relation; PPS stays a workers’ party and keeps its workers, and the Left of PPS is pleased (−2).": "subtitle: Koszt: 0 jednostek środków. Ludowcy tworzą Stronnictwo Ludowe, z którym mamy jedne stosunki; PPS zostaje partią robotniczą i zachowuje swoich robotników, a Lewica PPS jest zadowolona (−2).",
+    "[+ pl_c3u_result +]": "[+ pl_c3u_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

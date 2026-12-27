@@ -127,16 +127,60 @@
     const S = Q.S;
     if (!S || !S.actors) return;
     const base = S.actors.mirror_base;
+    const united = slUnited(S), shared = [];
     for (const party of MIRRORED) {
       if (!Object.prototype.hasOwnProperty.call(base, party)) continue;
       const delta = Number(Q[party + '_relation']) - base[party];
       if (!Number.isFinite(delta) || Math.abs(delta) < 1e-9) continue;
+      S.history.reasons.push({t: Q.time, kind: 'relation_legacy_write', actor: party, delta: delta});
+      // Z — 2.09: with the Stronnictwo Ludowe the writes to its two parties are one change of its relation (slCombine).
+      if (united && SL_PAIR[party]) { shared.push(delta); continue; }
       const ids = party === 'minorities_bloc' ? ['jewish_rep', 'other_minorities_rep'] : [party];
       for (const id of ids) S.actors.relations[id] = clip(S.actors.relations[id] + delta, 0, 100);
-      S.history.reasons.push({t: Q.time, kind: 'relation_legacy_write', actor: party, delta: delta});
+    }
+    if (shared.length) {
+      const delta = shared.length > 1 ? slCombine(shared[0], shared[1]) : shared[0];
+      const value = clip(S.actors.relations.psl_piast + delta, 0, 100);
+      S.actors.relations.psl_piast = value;
+      S.actors.relations.psl_wyzwolenie = value;
     }
     writeRelationMirrors(Q);
   }
+
+  // ---- Z — 2.09 (decision L1A of 26 XII 2026): the Stronnictwo Ludowe has one relation with PPS ------------------------------------------
+  // Once PSL „Piast” and PSL „Wyzwolenie” have united (PolishSecurity.peasantsSettle), both relations have the same value, and every change of
+  // the relation with one is a change with both. A decision that names both parties (a reaction with the same cause in the same month) counts
+  // once, by the larger change when both go the same way, and by their sum when they go opposite ways (P).
+  const SL_PAIR = Object.freeze({psl_piast: 'psl_wyzwolenie', psl_wyzwolenie: 'psl_piast'});
+  const slUnited = S => !!(S && S.chapter_three && S.chapter_three.peasants && S.chapter_three.peasants.status === 'sl');
+  const slCombine = (a, b) => (Math.sign(a) === Math.sign(b) ? (Math.abs(a) >= Math.abs(b) ? a : b) : a + b);
+  function slDelta(S, t, reason, delta) {
+    if (!reason) return delta;
+    const p = S.chapter_three.peasants;
+    if (!p.applied || p.applied.t !== t) p.applied = {t: t, causes: {}};
+    const done = p.applied.causes[reason] || 0;
+    let apply = delta;
+    if (done && Math.sign(done) === Math.sign(delta)) apply = Math.abs(delta) > Math.abs(done) ? delta - done : 0;
+    p.applied.causes[reason] = done + apply;
+    return apply;
+  }
+  // The union: both relations take their average weighted by the seats, and the values the relations drift back to become one.
+  function peasantsUnite(Q, value) {
+    const S = Q.S, base = relationBase(S);
+    syncRelations(Q);
+    S.actors.relations.psl_piast = clip(value, 0, 100);
+    S.actors.relations.psl_wyzwolenie = clip(value, 0, 100);
+    const middle = (base.psl_piast + base.psl_wyzwolenie) / 2;
+    base.psl_piast = middle;
+    base.psl_wyzwolenie = middle;
+    writeRelationMirrors(Q);
+    return S.actors.relations.psl_piast;
+  }
+  // A cabinet or a list names one of the two parties without the other.
+  const slSplit = (S, members) => slUnited(S) && members.filter(m => SL_PAIR[m]).length === 1;
+  // L3A: after „Wyzwolenie” joined PPS it is part of our club until some of its peasants leave PPS again.
+  const wyzwolenieInPps = S => { const p = S && S.chapter_three && S.chapter_three.peasants; return !!p && p.status === 'pplp' && !p.restored_at; };
+  const IN_PPS_REASON = () => L('PSL “Wyzwolenie” is now part of PPS.', 'PSL „Wyzwolenie” jest teraz częścią PPS.');
 
   function relation(S, id) {
     const value = S.actors.relations[id];
@@ -160,7 +204,12 @@
     syncRelations(Q);
     if (id === 'church') ensureChurch(S);
     if (!Object.prototype.hasOwnProperty.call(S.actors.relations, id)) throw new Error('changeRelation: unknown actor ' + id);
-    S.actors.relations[id] = clip(S.actors.relations[id] + delta, 0, 100);
+    if (SL_PAIR[id] && slUnited(S)) {
+      // Z — 2.09 (L1A): the Stronnictwo Ludowe has one relation.
+      const value = clip(S.actors.relations[id] + slDelta(S, Q.time, reason, delta), 0, 100);
+      S.actors.relations[id] = value;
+      S.actors.relations[SL_PAIR[id]] = value;
+    } else S.actors.relations[id] = clip(S.actors.relations[id] + delta, 0, 100);
     S.history.reasons.push({t: Q.time, kind: 'relation', actor: id, delta: delta, reason: reason || ''});
     writeRelationMirrors(Q);
     const value = S.actors.relations[id];
@@ -290,7 +339,8 @@
 
   const FACTION_IDS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
   // Z — 1.98: the trade unionists of chapter III (PolishParty.createUnionists) count in the normalization only once they exist.
-  const factionIdsOf = factions => FACTION_IDS.concat(['zwiazkowcy'].filter(id => !!factions[id]));
+  // Z — 2.09: the peasants of PPS are a faction too once „Wyzwolenie” joined PPS.
+  const factionIdsOf = factions => FACTION_IDS.concat(['zwiazkowcy', 'chlopi'].filter(id => !!factions[id]));
 
   // One political reaction of a faction with its cause (10.1, 10.2): the raw strength and dissent change once,
   // strengths are normalized once, and the cause is kept for the faction's case (decision 3 of stage 5). Since
@@ -814,7 +864,7 @@
   const CONFIGURATION_NAMES_PL = Object.freeze({pps_majority: 'Rząd większościowy PPS', left_minority: 'PPS i PSL Wyzwolenie',
     left_labour: 'PPS, PSL Wyzwolenie i NPR', centre_left: 'Centrolew', centre: 'Centrum', broad_centre: 'Szerokie centrum',
     skrzynski_broad: 'Szeroki gabinet Skrzyńskiego', national_unity: 'Jedność narodowa', united_left: 'Zjednoczona lewica z komunistami',
-    workers_front: 'Front robotniczy z komunistami', expert: 'Gabinet fachowców', chjeno_piast: 'Chjeno-Piast'});
+    workers_front: 'Front robotniczy z komunistami', expert: 'Gabinet fachowców', chjeno_piast: 'Chjeno-Piast', sl_left: 'PPS i Stronnictwo Ludowe'});
   const configName = id => (CONFIGURATIONS[id] ? L(CONFIGURATIONS[id].name, CONFIGURATION_NAMES_PL[id]) : L('Cabinet', 'Gabinet'));
   const CONFIGURATIONS = Object.freeze({
     pps_majority: {name: 'PPS majority government', members: ['pps'], programme: {land: 1, fiscal: 2, institution: 2},
@@ -846,13 +896,16 @@
     workers_front: {name: 'Workers’ front with the communists', members: ['pps', 'kpp'], programme: {land: 2, fiscal: 2, institution: 2},
       requires: 'kpp_preparation', minority_support: false, gates: [{actor: 'kpp', min: 70}]},
     expert: {name: 'Cabinet of experts', members: [], programme: null, gates: [], expert: true, minority_support: false},
+    // Z — 2.09 (L1A): once the peasant parties have united, PPS can form a cabinet with the whole Stronnictwo Ludowe (P).
+    sl_left: {name: 'PPS and the People’s Party', members: ['pps', 'psl_wyzwolenie', 'psl_piast'], programme: {land: 1, fiscal: 1, institution: 1},
+      gates: [{actor: 'psl_wyzwolenie', min: 50}], minority_support: true, requires: 'sl'},
     // Formed by other parties only; PPS is outside (8.6).
     chjeno_piast: {name: 'Chjeno-Piast', members: ['zln', 'pschd', 'psl_piast'], programme: {land: 0, fiscal: -1}, gates: [],
       npc: true, lead_party: 'psl_piast', candidate: 'witos'},
   });
   const COMMUNIST_CONFIGURATIONS = Object.freeze(['united_left', 'workers_front']);
   const PPS_CONFIGURATIONS = Object.freeze(['left_minority', 'centre_left', 'centre', 'left_labour', 'pps_majority', 'broad_centre',
-    'skrzynski_broad', 'national_unity', 'united_left', 'workers_front', 'expert']);
+    'skrzynski_broad', 'national_unity', 'united_left', 'workers_front', 'expert', 'sl_left']);
 
   // Candidates of decision 3 (P): a party leader has the profile of his party; an expert has a
   // neutral profile, except Grabski and Skrzyński (8.9). Windows are the historical themes of 8.7
@@ -1592,6 +1645,10 @@
     const S = Q.S, config = CONFIGURATIONS[configId];
     if (!config) return {available: false, reason: L('Unknown cabinet.', 'Nieznany gabinet.')};
     if (config.npc) return {available: false, reason: L('Formed by other parties.', 'Tworzą go inne partie.')};
+    // Z — 2.09 (L1A): the Stronnictwo Ludowe enters a cabinet only as a whole; the cabinet with it only after the union.
+    if (config.requires === 'sl' && !slUnited(S)) return {available: false, reason: L('Only once the peasant parties have united.', 'Dopiero gdy ludowcy się zjednoczą.')};
+    if (slSplit(S, config.members)) return {available: false, reason: L('The People’s Party enters a cabinet only as a whole.', 'Stronnictwo Ludowe wchodzi do rządu tylko w całości.')};
+    if (wyzwolenieInPps(S) && config.members.indexOf('psl_wyzwolenie') >= 0) return {available: false, reason: IN_PPS_REASON()};
     // Z — 2.06 (6B): during the civil war, and while our leaders are in prison after a defeat, PPS enters no cabinet.
     const security = globalThis.PolishSecurity;
     if (security && security.ppsBarred && security.ppsBarred(S)) return {available: false, reason: security.barredWhy(S)};
@@ -1669,7 +1726,8 @@
         seek_minority_support: false, portfolio_claim: ['labor']}, context);
       consider(alt, forecast(Q, alt, alt.members).viable);
     }
-    if (CONFIGURATIONS.chjeno_piast.members.indexOf(actorId) >= 0 && offer.configuration_id !== 'chjeno_piast' && !rightBarred(Q)) {
+    if (CONFIGURATIONS.chjeno_piast.members.indexOf(actorId) >= 0 && offer.configuration_id !== 'chjeno_piast' && !rightBarred(Q) &&
+      !slSplit(S, CONFIGURATIONS.chjeno_piast.members)) {
       const alt = npcOffer(Q, 'chjeno_piast', 'witos');
       consider(alt, forecast(Q, alt, alt.members).viable);
     }
@@ -1721,7 +1779,7 @@
     const entries = [];
     const against = bound.concat(ppsAgainst ? ['pps'] : []);
     const chjeno = npcOffer(Q, 'chjeno_piast', 'witos');
-    if (!rightBarred(Q) && chjeno.members.every(m => seatsOf(S, m) > 0 && bound.indexOf(m) < 0)) {
+    if (!rightBarred(Q) && !slSplit(S, chjeno.members) && chjeno.members.every(m => seatsOf(S, m) > 0 && bound.indexOf(m) < 0)) {
       const evaluations = evaluateOffer(Q, chjeno, {});
       if (evaluations.every(e => e.accept)) {
         const fc = forecast(Q, chjeno, chjeno.members, against);
@@ -2363,6 +2421,7 @@
     united_left: ['the united left: PPS, PSL Wyzwolenie, the National Workers’ Party and the communists',
       'zjednoczonej lewicy: PPS, PSL „Wyzwolenie”, Narodowej Partii Robotniczej i komunistów'],
     workers_front: ['a workers’ front of PPS and the communists', 'frontu robotniczego PPS i komunistów'],
+    sl_left: ['PPS and the People’s Party', 'PPS i Stronnictwa Ludowego'],
   });
   // A programme in plain words (Z — 0.80); a position without words of its own falls back to describeProgramme.
   const PLAIN_POSITIONS = Object.freeze({
@@ -5308,15 +5367,18 @@
       profile: 'A lawful change of government, a social minimum and a land and religious compromise; an alternative early bloc, not the historical Centrolew.'},
     peasant: {name: 'Peasant bloc (PSL Wyzwolenie and PSL Piast)', members: ['psl_wyzwolenie', 'psl_piast'], without_pps: true, gates: [],
       programme: {land: 0}, profile: 'Agriculture and credit; two separate clubs after the election. PPS supports the rapprochement but is not on the list.'},
+    // Z — 2.09 (L1A): after the union of the peasant parties, a joint list of PPS and the whole Stronnictwo Ludowe (P).
+    sl_left: {name: 'PPS and the People’s Party', members: ['pps', 'psl_wyzwolenie', 'psl_piast'], gates: [{actor: 'psl_wyzwolenie', min: LIST_GATE}],
+      programme: {land: 1, fiscal: 0}, requires: 'sl', profile: 'Land reform and protection of labour; seats shared in proportion to votes.'},
   });
   // Z — 1.87: the democratic left is offered, but it is no alternative in the partners' evaluation of the other lists (LIST_ALTERNATIVES).
-  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'dem_left', 'centrolew_early']);
+  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'dem_left', 'centrolew_early', 'sl_left']);
   const LIST_ALTERNATIVES = Object.freeze(['left_peasant', 'labour', 'centrolew_early', 'peasant']);
   // The names of joint lists are stored in English in the records of S (decision 5A of the Polish version); the
   // displays translate them here.
   const LIST_NAMES_PL = Object.freeze({left_peasant: 'PPS i PSL Wyzwolenie', labour: 'PPS i NPR', centrolew_early: 'Wczesny Centrolew',
     dem_left: 'Lewica demokratyczna (PPS, PSL Wyzwolenie i NPR)',
-    peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)'});
+    peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)', sl_left: 'PPS i Stronnictwo Ludowe'});
   // Z — 1.95 (the user's screenshot of the election of 1930): the joint lists of chapter II too, also for the results saved before 1.95.
   const LIST_NAME_BY_ENGLISH = Object.freeze(Object.assign(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])),
     {'The Left in Defence of the Republic': 'Lewica w obronie Republiki', 'PPS and the camp of Piłsudski': 'PPS i sanacja', 'PPS and ZNR': 'PPS i ZNR'}));
@@ -5403,6 +5465,10 @@
     const S = Q.S, option = LIST_OPTIONS[optionId], window = listWindow(Q);
     if (!option) return {available: false, reason: L('Unknown list.', 'Nieznana lista.')};
     if (!window.open) return {available: false, reason: L('The list window is closed.', 'Okres zgłaszania list jest zamknięty.')};
+    // Z — 2.09 (L1A): the Stronnictwo Ludowe stands on one list, whole.
+    if (option.requires === 'sl' && !slUnited(S)) return {available: false, reason: L('Only once the peasant parties have united.', 'Dopiero gdy ludowcy się zjednoczą.')};
+    if (slSplit(S, option.members)) return {available: false, reason: L('The People’s Party stands on one list, as a whole.', 'Stronnictwo Ludowe idzie do wyborów w całości, na jednej liście.')};
+    if (wyzwolenieInPps(S) && option.members.indexOf('psl_wyzwolenie') >= 0) return {available: false, reason: IN_PPS_REASON()};
     const own = S.history.negotiations.filter(n => n.kind === 'electoral_list' && n.election_id === window.election_id && n.accepted);
     if (own.length) return {available: false, reason: L('PPS already has its list agreement for this election.', 'PPS ma już porozumienie listowe na te wybory.')};
     const taken = alliancesFor(S, window.election_id).concat(window.election_id === 'first_election_1922' ? [institutions.CHZJN] : []);
@@ -5917,6 +5983,7 @@
     PROGRAMME_ONLY_TOPICS: PROGRAMME_ONLY_TOPICS,
     CONFIGURATIONS: CONFIGURATIONS,
     PPS_CONFIGURATIONS: PPS_CONFIGURATIONS,
+    slUnited: slUnited, slSplit: slSplit, peasantsUnite: peasantsUnite,
     CANDIDATES: CANDIDATES,
     pilsudskiPremierAgreed: pilsudskiPremierAgreed,
     beginCrisisFormation: beginCrisisFormation,

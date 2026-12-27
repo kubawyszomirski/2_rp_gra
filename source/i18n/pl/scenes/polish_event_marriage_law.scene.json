@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_marriage_law.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Civil Marriage and Divorce": "title: Śluby cywilne i rozwody",
+    "subtitle: A new marriage law for all citizens divides the country.": "subtitle: Nowe prawo małżeńskie dla wszystkich obywateli dzieli kraj.",
+    "= Civil Marriage and Divorce": "= Śluby cywilne i rozwody",
+    "[+ pl_c3m_intro +]": "[+ pl_c3m_intro +]",
+    "title: We back the whole reform": "title: Popieramy całą reformę",
+    "subtitle: [+ pl_c3m_full_line +]": "subtitle: [+ pl_c3m_full_line +]",
+    "title: We back civil marriage only, without divorce": "title: Popieramy tylko śluby cywilne, bez rozwodów",
+    "subtitle: [+ pl_c3m_civil_line +]": "subtitle: [+ pl_c3m_civil_line +]",
+    "title: We say nothing": "title: Nie zabieramy głosu",
+    "subtitle: [+ pl_c3m_silent_line +]": "subtitle: [+ pl_c3m_silent_line +]",
+    "[+ pl_c3m_result +]": "[+ pl_c3m_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

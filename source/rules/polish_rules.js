@@ -154,6 +154,12 @@
     polish_event_mayday: Object.freeze({definition_id: 'chapter_two.mayday', category: 6, keyed_by: 'chapter_year'}),
     // Z — 1.99: the name day of the Marshal, once in chapter III (PolishSecurity.namedayChoose).
     polish_event_nameday: Object.freeze({definition_id: 'chapter_three.nameday', category: 6}),
+    // Z — 2.09: the union of the peasant parties, a decision of PPS only when „Wyzwolenie” may join it (PolishSecurity.peasantsChoose).
+    polish_event_peasant_unity: Object.freeze({definition_id: 'chapter_three.peasant_unity', category: 5}),
+    // Z — 2.09: the pact with the industrialists (PolishSecurity.pactChoose).
+    polish_event_industrial_pact: Object.freeze({definition_id: 'chapter_three.industrial_pact', category: 6}),
+    // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
+    polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).
     polish_event_summary_courts: Object.freeze({definition_id: 'chapter_three.summary_courts', category: 5}),
     polish_event_owp_ban: Object.freeze({definition_id: 'chapter_three.owp_ban', category: 5}),

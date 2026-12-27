@@ -161,6 +161,8 @@
           members: members, vote_share: members.reduce((n, id) => n + votes[id], 0), eligible: true, anonymous: false});
         // Z — 1.95 (the user's screenshot of the election of 1930): a joint list keeps its Polish name for the Polish pages.
         if (alliance && alliance.name_pl) lists[lists.length - 1].name_pl = alliance.name_pl;
+        // Z — 2.09: the list of the Stronnictwo Ludowe is one party, shown without its two parts.
+        if (alliance && alliance.merged) lists[lists.length - 1].merged = true;
       }
     }
     for (const list of lists) {
@@ -351,6 +353,10 @@
     const alliances = (pending.first && parties.indexOf('zln') >= 0 && parties.indexOf('pschd') >= 0 ? [CHZJN] : [])
       .concat((S.parliament.alliances || []).filter(a => a.election_id === basisId && a.status === 'accepted' &&
         a.members.every(m => parties.indexOf(m) >= 0)).map(a => Object.assign({id: a.id, name: a.name, members: a.members.slice()}, a.name_pl ? {name_pl: a.name_pl} : {})));
+    // Z — 2.09 (L1A): the Stronnictwo Ludowe stands on one list of its own unless it is on a joint list with PPS.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.peasantsAlliances) {
+      for (const a of globalThis.PolishSecurity.peasantsAlliances(S, pending.id, alliances)) if (a.members.every(m => parties.indexOf(m) >= 0)) alliances.push(a);
+    }
     const allocation = allocateSeats({parties: parties, votes: votes, total: total, alliances: alliances, party_names: Q.party_names});
     if (allocation.error) return {ok: false, error: allocation.error};
     const seats = allocation.party_seats;
@@ -1265,7 +1271,10 @@
             pilsudczycy: {strength: Q.pilsudczycy_strength, dissent: Q.pilsudczycy_dissent, split: !!Q.pilsudczycy_split}},
             // Z — 1.98: the trade unionists of chapter III, once they exist.
             S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.zwiazkowcy ? {zwiazkowcy: {strength: Q.zwiazkowcy_strength, dissent: Q.zwiazkowcy_dissent,
-              split: !!(S.faction_cases && S.faction_cases.splinters && S.faction_cases.splinters.zwiazkowcy)}} : {}),
+              split: !!(S.faction_cases && S.faction_cases.splinters && S.faction_cases.splinters.zwiazkowcy)}} : {},
+            // Z — 2.09: the peasants of PPS, once „Wyzwolenie” joined PPS.
+            S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.chlopi ? {chlopi: {strength: Q.chlopi_strength, dissent: Q.chlopi_dissent,
+              split: !!S.actors.pps.factions.chlopi.spent}} : {}),
           resources: Q.resources,
           // Stage 5: the party's own record (13, 10.5): the declared line is a programme, kept apart from laws.
           strategy: S.actors.pps && S.actors.pps.strategy ? copy(S.actors.pps.strategy) : null,

@@ -24,14 +24,17 @@ PolishParty.unityView(Q);
 - @concession_lewica
 - @concession_pilsudczycy
 - @concession_zwiazkowcy
+- @concession_chlopi
 - @persuade_centrum
 - @persuade_lewica
 - @persuade_pilsudczycy
 - @persuade_zwiazkowcy
+- @persuade_chlopi
 - @expel_centrum
 - @expel_lewica
 - @expel_pilsudczycy
 - @expel_zwiazkowcy
+- @expel_chlopi
 - @silent
 - @easy_discard
 
@@ -79,6 +82,17 @@ PolishParty.unityChoose(Q, 'concession', 'zwiazkowcy');
 !}
 go-to: result
 
+@concession_chlopi
+title: A concession to the peasants of PPS
+view-if: pl_unity_concession_chlopi_show = 1
+subtitle: Cost: 0 resources. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'concession', 'chlopi').available !}
+unavailable-subtitle: [+ pl_unity_concession_chlopi_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'concession', 'chlopi');
+!}
+go-to: result
+
 @persuade_centrum
 title: Persuade Centrum PPS
 view-if: pl_unity_persuade_centrum_show = 1
@@ -123,10 +137,21 @@ PolishParty.unityChoose(Q, 'persuade', 'zwiazkowcy');
 !}
 go-to: result
 
+@persuade_chlopi
+title: Persuade the peasants of PPS
+view-if: pl_unity_persuade_chlopi_show = 1
+subtitle: Cost: 1 resource. The faction calms down (−8).
+choose-if: {! return PolishParty.unityStatus(Q, 'persuade', 'chlopi').available !}
+unavailable-subtitle: [+ pl_unity_persuade_chlopi_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'persuade', 'chlopi');
+!}
+go-to: result
+
 @expel_centrum
 title: Expel part of Centrum PPS
 view-if: pl_unity_expel_centrum_show = 1
-subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs and restores PSL “Wyzwolenie”, and the rest fall silent. The next purge is possible in a year.
 choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'centrum').available !}
 unavailable-subtitle: [+ pl_unity_expel_centrum_why +]
 on-arrival: {!
@@ -164,6 +189,17 @@ choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'zwiazkowcy').available
 unavailable-subtitle: [+ pl_unity_expel_zwiazkowcy_why +]
 on-arrival: {!
 PolishParty.unityChoose(Q, 'expel', 'zwiazkowcy');
+!}
+go-to: result
+
+@expel_chlopi
+title: Expel part of the peasants of PPS
+view-if: pl_unity_expel_chlopi_show = 1
+subtitle: Cost: 1 resource. One in four of its activists leaves the party with voters and MPs, and the rest fall silent. The next purge is possible in a year.
+choose-if: {! return PolishParty.unityStatus(Q, 'expel', 'chlopi').available !}
+unavailable-subtitle: [+ pl_unity_expel_chlopi_why +]
+on-arrival: {!
+PolishParty.unityChoose(Q, 'expel', 'chlopi');
 !}
 go-to: result
 

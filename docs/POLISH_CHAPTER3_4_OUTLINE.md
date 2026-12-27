@@ -192,13 +192,13 @@ Załogi przejmujące fabryki to dawny piąty plan, połączony z robotami public
 |---|---|---|
 | 1931 | **Ludowcy się jednoczą** [F, A] | Patrz niżej: SL, PPLP albo nic. |
 | wiosna 1931 | **Nasza odpowiedź na kryzys** [U] | Cztery plany. |
-| 1931–1932 | **Śluby cywilne i rozwody** [F] | Poprzeć projekt / poprzeć tylko śluby cywilne / milczeć. Zmienia stosunki z Kościołem, chadecją i Lewicą PPS. |
+| 1931–1932 | **Śluby cywilne i rozwody** [F] | Poprzeć projekt / poprzeć tylko śluby cywilne / milczeć. Zmienia stosunki z Kościołem, chadecją i Lewicą PPS. **Działa od 2.09:** raz od X do XII 1931 pod każdym rządem, chyba że PPS ma ministerstwo Sprawiedliwości; „Popieramy całą reformę” (Kościół i chadecja −5, niezadowolenie Lewicy −3), „Popieramy tylko śluby cywilne, bez rozwodów” (Kościół −2, chadecja −1, niezadowolenie Centrum −2), „Nie zabieramy głosu” (niezadowolenie Lewicy +3), te same skutki przy każdej linii wobec Kościoła. |
 | 1931–1933 | **Tracimy członków** [F] | Obniżyć składki / otworzyć kuchnie i pomoc dla bezrobotnych / zaostrzyć kurs / nic nie robimy. |
 | 1931–1933 | **Związki słabną** [F] | Bronić płac strajkiem / przyjąć bezrobotnych bez składek / oszczędzać siły / nic nie robimy. Pod rządami obozu ludzi zabiera nam też rządowa centrala związków. |
 | zima 1932 | **Komitety bezrobotnych** [U] | Zakładamy własne / wspólnie z KPP / zostawiamy komunistom. Od 2.05 wraca karta z rozdziału I (XII 1931 – III 1932). |
 | IX 1931 | **Sądy doraźne** [F] | Po zamachach ukraińskich nacjonalistów rząd wprowadza szybkie sądy z karą śmierci. Potępić / żądać rozmów z Ukraińcami / milczeć. W rządzie: wprowadzić albo odmówić. |
 | XI 1931 | **Bojówki na uniwersytetach** [F] | Wspólna samoobrona z Bundem / wspólny wiec z organizacjami żydowskimi / milczymy. Bez interpelacji w Sejmie. Działa od 2.00. |
-| 1932–1933 | **Przemysłowcy proponują pakt** [A] | Tak / nie. Tylko dla umiarkowanej PPS. |
+| 1932–1933 | **Przemysłowcy proponują pakt** [A] | Tak / nie. Tylko dla umiarkowanej PPS. **Działa od 2.09** jako „Lewiatan proponuje pakt”, w każdym miesiącu rozdziału III, a po odmowie jeszcze raz, najwcześniej po roku (niżej, „Wdrożone w 2.09”). |
 | od 1932 | **Pieniądze z Moskwy** [A] | Kilka ofert, patrz niżej. |
 | III 1933 | **Zakaz Obozu Wielkiej Polski** [F] | Poprzeć / poprzeć, ale żądać tego samego prawa dla wszystkich / potępić zakazywanie organizacji. W rządzie: zakazać ustawą, dekretem albo wcale. W 1934 to samo pytanie wraca z Obozem Narodowo-Radykalnym. |
 | 1933 | **Ubezpieczenia w jednym urzędzie** [F] | Minister łączy kasy, dodaje emerytury robotnicze, obniża zasiłek chorobowy. Poprzeć / walczyć o robotników rolnych / odrzucić. Gdy Praca jest nasza, sami układamy ustawę. |
@@ -222,11 +222,25 @@ Od 1.97 (decyzja z 17 XII 2026) Daszyński nie ma karty ani wiadomości: od I 19
 - **Stronnictwo Ludowe [F]** powstaje, gdy „Piast” i „Wyzwolenie” są razem w opozycji: w 1931, jeśli był szeroki Centrolew, a w innym razie od 1933. Gdy choć jedna z partii rządzi, zjednoczenia nie ma.
 - **Polska Partia Ludu Pracującego [A]** to droga dla słabej PPS w opozycji, która szła do wyborów razem z „Wyzwoleniem” i ma z nim znakomite stosunki. Zyskujemy wieś, ale tracimy część robotników na rzecz KPP. SL powstaje wtedy bez „Wyzwolenia” i jest słabsze.
 
+**Wdrożone w 2.09 [F, A]: ludowcy** (decyzje L1A, L2A, L3A z uwagą użytkownika, L4 i F1A–F6A z 26 XII 2026). Zastępuje opis wyżej. Wszystkie liczby to wartości gry.
+
+- **Stronnictwo Ludowe [F]** powstaje od III 1931 w pierwszym miesiącu, w którym ani „Piast”, ani „Wyzwolenie” nie rządzi i nie popiera rządu. Obie partie zostają w kodzie, ale działają jako jedna: jeden klub na górnym pasku, w półkolu Sejmu i w zakładce Państwo, jedna lista w wyborach, jedne stosunki z PPS (na starcie średnia ważona mandatami) i wejście do rządu tylko w całości. Dochodzą wariant rządu i wspólna lista „PPS i Stronnictwo Ludowe”; Chjeno-Piast nie może już powstać. Do czynu rewolucyjnego Stronnictwo przyłącza się przy stosunkach co najmniej 70.
+- **Wejście „Wyzwolenia” do PPS [A]** zastępuje PPLP: karta „Ludowcy się jednoczą” przychodzi, gdy PPS ma mniej niż 50 posłów, jest w opozycji, szła do ostatnich wyborów z „Wyzwoleniem” i ma z nim stosunki co najmniej 75. Partia dalej nazywa się PPS, posłowie „Wyzwolenia” przechodzą do naszego klubu, a PPS przejmuje dwie trzecie jego wyborców (resztę „Piast”). 15% naszych wyborców wśród robotników odchodzi do KPP. Stronnictwo Ludowe nie powstaje, „Piast” działa dalej sam.
+- **Frakcja „Chłopi”:** siła to udział dawnych posłów „Wyzwolenia” w klubie, najwyżej 40 (decyzja z 27 XII 2026; przy starcie rozdziału III udział wynosi 33 z 56, czyli 59, więc siła 40), niezadowolenie zaczyna od 10. Cieszą ją reforma rolna, kampanie o ziemię, biegun „Partia robotników i chłopów” i dobre stosunki z „Piastem”; złości ją porozumienie z KPP, rady, sympatia do ZSRR, linia partii robotników, pakt z Lewiatanem i biegun „Partia miast”. Co miesiąc przesuwa skalę „Podstawa” w stronę „Partii robotników i chłopów”. Rozłam albo usunięcie odtwarza PSL „Wyzwolenie” z jego posłami i wyborcami. W czynie rewolucyjnym wieś zawsze idzie z nami.
+- **Pomiar gracza** (od I 1931 w opozycji, co miesiąc praca prasowa): przy Stronnictwie Ludowym PPS ma w sondażach 8% w I 1931, 9% w I 1932 i 11% w I 1935, KPP 6%, a PPS 23 posłów. Po wejściu „Wyzwolenia” PPS ma 56 posłów oraz 14% w I 1932 i 18% w I 1935, KPP 7%, a „Piast” 10–11%. Siła chłopów spada z 40 do 33 w ciągu czterech lat, a ich niezadowolenie z 10 do 1, gdy zaczyna działać „Partia robotników i chłopów”; do rozłamu nie dochodzi.
+
 ### Pakt z przemysłowcami
 
 - Jedna karta: tak albo nie. Przychodzi do umiarkowanej PPS, która nie prowadzi dużych strajków.
 - **Tak:** stałe pieniądze co pół roku i łatwiejsze koalicje z prawicą i „Piastem”. PPS staje się opozycją, którą władza toleruje, a KPP szybciej zabiera nam robotników.
 - Pakt zrywa się sam, gdy poprzemy duży strajk albo przejęcie fabryk.
+
+**Wdrożone w 2.09 [A]: pakt z Lewiatanem** (decyzje P1A z uwagą użytkownika, P2, P3B i P4A z 26 XII 2026 oraz P5A i P6A z uwagami użytkownika z 27 XII 2026). Pakt proponuje Lewiatan, związek wielkich przemysłowców. Wszystkie liczby to wartości gry.
+
+- **Kiedy:** w każdym miesiącu rozdziału III, gdy PPS jest w opozycji, działa reformizm, od 12 miesięcy nie zaczęliśmy strajku, naszym głównym przeciwnikiem nie są obrońcy kapitału i wielkiej własności ziemskiej, nasz plan na kryzys to nie „Gospodarka planowa” i w ostatnich 5 latach PPS nie wniosła antykapitalistycznej inicjatywy. Liczą się: podatek od bogatych, za którym stoimy (nasz projekt ustawy, nasz plan finansowy albo rząd z naszymi ministrami), nasze projekty ustaw o podatku progresywnym, wywłaszczeniu ziemi bez odszkodowania i kontroli publicznej zakładu, niezależnie od wyniku głosowania, oraz nasze rady zakładowe i uspołecznienie górnictwa. Podatki i ustawy innych rządów się nie liczą, a sam niepokój przemysłowców nie ma znaczenia. Po odmowie karta wraca jeszcze raz, najwcześniej po roku, ze zdaniem „Lewiatan wraca z propozycją, którą odrzuciliśmy.”.
+- **„Zawieramy pakt z Lewiatanem”:** co pół roku 2 jednostki środków, stosunki z narodowcami i „Piastem” (albo Stronnictwem Ludowym) +5, niezadowolenie Lewicy PPS i chłopów z PPS +5, co miesiąc 0,5% naszych wyborców wśród robotników odchodzi do KPP. Pakt zrywa się z wiadomością na stronie miesiąca po naszym strajku politycznym, solidarnościowym, powszechnym albo strajku wielu branż, po przejmowaniu fabryk (plan „Gospodarka planowa” albo jego krok „Rady robotnicze w przejętych zakładach”, przejęcie upadających zakładów w kryzysie finansowym), po każdej naszej nowej antykapitalistycznej inicjatywie z listy wyżej (decyzja z 27 XII 2026) i po czynie rewolucyjnym. Póki pakt trwa, karty takich inicjatyw mówią „Lewiatan zerwie z nami pakt.”: karta ustawy o podatku progresywnym, wywłaszczenie bez odszkodowania na karcie reformy rolnej oraz karty Skarbu, Przemysłu i Demokracji gospodarczej.
+- **„Odrzucamy pakt”:** niezadowolenie Lewicy PPS −3, 5% wyborców KPP wśród robotników wraca do nas.
+- **Pomiar gracza** (reformizm od I 1931, co miesiąc praca prasowa): karta przychodzi w III 1931, gdy mija 5 lat od podatku majątkowego z 1926 roku, za który PPS odpowiadała; do V 1935 osiem wypłat, razem 16 jednostek środków; PPS ma w I 1935 w sondażach 10% zamiast 11%, a KPP 8% zamiast 6%. Bez wymuszonego reformizmu karta nie przychodzi w żadnej z prób, bo boty go nie przyjmują.
 
 ### Pieniądze z Moskwy i skandal
 
@@ -626,7 +640,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 3. Rządy obozu Piłsudskiego. **Zrobione w 1.99.**
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
-6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07, czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08**. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
+6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07, czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08, a ludowcy, pakt z Lewiatanem i śluby cywilne w 2.09**. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
 7. Szkielet rozdziału IV i wydarzenia wspólne.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.
@@ -737,6 +751,8 @@ Oznaczenia źródeł:
 
 - **Stronnictwo Ludowe:** 15 III 1931 z „Piasta”, „Wyzwolenia” i Stronnictwa Chłopskiego.
   - Źródło: [W] https://pl.wikipedia.org/wiki/Stronnictwo_Ludowe
+- **Prawo małżeńskie (dodane 27 XII 2026):** Komisja Kodyfikacyjna przyjęła projekt prawa małżeńskiego 28 V 1929, z wyborem ślubu cywilnego albo wyznaniowego i z rozwodami; jego zasady i uzasadnienie wydano w 1931 roku, biskupi ogłosili w 1931 roku orędzie przeciw projektowi, a Sejm go nie uchwalił. Stanowisko PPS: TBD — historical research required.
+  - Źródła: https://bibliotekacyfrowa.pl/en/dlibra/publication/29355/edition/35389 ; [S] artykuły w „Kościele i Prawie” 2020, https://ojs.tnkul.pl/index.php/kip/article/download/13330/13086 ; szczegóły w PL-CARDS-2.09
 - **Członkowie PPS:** 19 tys. na początku 1933, z tego 12 tys. płaciło składki.
   - Źródło: [S] A. Friszke, „Przegląd Historyczny” 2025, https://przegladhistoryczny.uw.edu.pl/wp-content/uploads/sites/213/2025/09/PH_2025_2_Friszke.pdf
 - **Związki klasowe:** 272 tys. członków w 1928, 206 tys. w 1933, 394 tys. w 1938.

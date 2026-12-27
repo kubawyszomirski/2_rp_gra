@@ -34,6 +34,7 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 - @labour
 - @dem_left
 - @centrolew_early
+- @sl_left
 - @centrolew_list
 - @centrolew_left
 - @minority_left
@@ -111,6 +112,24 @@ if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
 Q.pl_list_accepted = record.accepted ? 1 : 0;
 Q.pl_list_answers = PolishGovernment.describeAnswers(record);
 Q.pl_list_name = PolishGovernment.LIST_OPTIONS.centrolew_early.name;
+Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 : 0;
+!}
+go-to: result
+
+@sl_left
+title: A joint list of PPS and the People’s Party
+subtitle: Cost: 0 resources. Land reform and protection of labour; seats shared in proportion to votes.
+view-if: {! return !Q.pl_list_agreement_lists && PolishGovernment.slUnited(Q.S) !}
+choose-if: {! return PolishGovernment.listStatus(Q, 'sl_left').available !}
+unavailable-subtitle: [+ pl_list_sl_left_reason +]
+on-arrival: {!
+// Z — 2.09 (L1A): after the union of the peasant parties, one joint list with the whole Stronnictwo Ludowe.
+var znrOpen = PolishSecurity.campListStatus(Q, 'znr_joint').available;
+var record = PolishGovernment.proposeList(Q, 'sl_left');
+if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
+Q.pl_list_accepted = record.accepted ? 1 : 0;
+Q.pl_list_answers = PolishGovernment.describeAnswers(record);
+Q.pl_list_name = PolishGovernment.LIST_OPTIONS.sl_left.name;
 Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 : 0;
 !}
 go-to: result
