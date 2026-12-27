@@ -2911,7 +2911,8 @@
       const budget = economy.budgetAt(S, t);
       const inputs = processProjects(Q, t, budget);
       // Z — 1.97: in chapter III the policy of the government and the stronger projects (PolishSecurity.chapterThreeInputs).
-      if (rules.chapterNumber(S) === 3 && securityModule() && securityModule().chapterThreeInputs) securityModule().chapterThreeInputs(Q, t, inputs);
+      // Z — 2.10 (decision 2A): the rules of chapter III also in chapter IV.
+      if (rules.chapterNumber(S) >= 3 && securityModule() && securityModule().chapterThreeInputs) securityModule().chapterThreeInputs(Q, t, inputs);
       // Stage 6: strikes and wage agreements of the period, recorded by the union rules before the economy (17.4, 11.4).
       const labour = S.strikes && S.strikes.inputs;
       if (labour && labour.t === t) {
@@ -2924,7 +2925,7 @@
       economy.settleLivingConditions(Q, t);
       // Z — 1.43 (G1A): the times weigh on the parties of the cabinet, or help them.
       // Z — 1.97: in chapter III the voters leave the governing parties in the crisis and come back when it eases (PolishSecurity).
-      if (rules.chapterNumber(S) === 3 && securityModule() && securityModule().chapterThreeVoters) securityModule().chapterThreeVoters(Q, t);
+      if (rules.chapterNumber(S) >= 3 && securityModule() && securityModule().chapterThreeVoters) securityModule().chapterThreeVoters(Q, t);
       else economy.settleGovernmentClimate(Q, t);
       economy.settleDisappointment(Q, t, ppsOverdueWeight(Q, t + 1), ppsResponsibility(S));
       updateObligations(Q, t);
@@ -5690,7 +5691,7 @@
     militarism: ['Militarism', 'Militaryzm'], worker_peasant: ['The worker-peasant alliance', 'Sojusz robotniczo-włościański'], radicalism: ['Radicalism', 'Radykalizm']});
   // Z — 2.02 (the user's decision of 20 XII 2026): in chapter III our cabinet may bring one state institution of social insurance without the
   // pair of etatism and reformism (PL-CARDS-2.02).
-  const stateInsuranceOurs = S => !!S && rules.chapterNumber(S) === 3 && !!S.cabinet && !S.cabinet.sanacja && S.cabinet.pps_mode === 'member' &&
+  const stateInsuranceOurs = S => !!S && rules.chapterNumber(S) >= 3 && !!S.cabinet && !S.cabinet.sanacja && S.cabinet.pps_mode === 'member' &&
     !rules.pairActive(S, 'etatism', 'reformism');
   function pairOptionStatus(S, cardId, option) {
     const pair = PAIR_OPTIONS[cardId + '.' + option];

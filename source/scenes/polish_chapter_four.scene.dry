@@ -1,0 +1,64 @@
+title: Chapter IV
+new-page: true
+on-arrival: {!
+// Z — 2.10 (stage 7 of chapters III–IV; the user's decisions of 27 XII 2026): the entry of chapter IV, June 1935 – August 1939. The first visit
+// after the balance of chapter III enters the chapter (PolishSecurity.chapterFourEnter). May 1935 passes without a decision of the month: the
+// page commits an empty action and goes to the settlement of the month. Then the opening page, then month-by-month play; after the balance of
+// chapter IV the epilogue of September 1939 is in preparation, and after a victorious revolution Soviet Poland is.
+Q.pl_c4_next = typeof PolishSecurity === 'undefined' || !Q.S || Q.polish_save_incompatible ? 'wait' : PolishSecurity.chapterFourNext(Q);
+if (Q.pl_c4_next === 'month') PolishSecurity.chapterFourPassMonth(Q);
+if (Q.pl_c4_next === 'opening') PolishSecurity.chapterFourOpeningView(Q);
+!}
+go-to: post_event if pl_c4_next = "month"; opening if pl_c4_next = "opening"; main if pl_c4_next = "play"; epilog if pl_c4_next = "epilog"; soviet if pl_c4_next = "soviet"; wait if pl_c4_next = "wait"
+
+@opening
+title: Chapter IV
+new-page: true
+
+= [+ pl_c4_date +]
+
+[? if pl_c4_intro : [+ pl_c4_intro +] ?]
+
+[? if pl_c4_government : [+ pl_c4_government +] [+ pl_c4_voters +] ?]
+
+[? if pl_c4_camp : [+ pl_c4_camp +] ?]
+
+[? if pl_c4_pilsudczycy : [+ pl_c4_pilsudczycy +] ?]
+
+- @begin: Continue.
+
+@begin
+on-arrival: {!
+PolishSecurity.chapterFourOpeningDone(Q);
+!}
+go-to: main
+
+@epilog
+title: Epilogue
+new-page: true
+
+= September 1939
+
+The epilogue of September 1939 is in preparation. You can read the balance of the fourth chapter again, look at the state of the country and the Library, or save the game.
+
+- @polish_chapter_report: The balance of the fourth chapter.
+
+@soviet
+title: Soviet Poland
+new-page: true
+
+= Soviet Poland
+
+The game in Soviet Poland is in preparation. You can read the balance of the chapter again, look at the state of the country and the Library, or save the game.
+
+- @polish_chapter_report: The balance of the chapter.
+
+@wait
+title: Chapter IV
+new-page: true
+
+= Chapter IV
+
+The fourth chapter begins after the balance of the third chapter.
+
+- @root: Continue.

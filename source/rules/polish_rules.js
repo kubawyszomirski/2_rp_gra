@@ -174,7 +174,7 @@
     polish_event_national_amendment: Object.freeze({definition_id: 'chapter_three.national_amendment', category: 5}),
     polish_event_right_election: Object.freeze({definition_id: 'chapter_three.right_election', category: 5, keyed_by: 'election_month'}),
     // Z — 2.03 (note 7): the election of the President when the camp does not govern (PolishSecurity.openPresidentChoose).
-    polish_event_president_open: Object.freeze({definition_id: 'chapter_three.president_open', category: 5}),
+    polish_event_president_open: Object.freeze({definition_id: 'chapter_three.president_open', category: 5, keyed_by: 'chapter_four'}),
     // Z — 2.03 (6A): each precedent of our rule comes back once under the right, keyed by the precedent (PolishSecurity.precedentChoose).
     polish_event_right_precedent: Object.freeze({definition_id: 'chapter_three.right_precedent', category: 5, keyed_by: 'politics'}),
     // Z — 2.04: the violence of the right, the plot and the nationalist coup (PolishSecurity.violenceChoose, ralliesChoose, plotChoose,
@@ -205,7 +205,7 @@
     polish_event_sanacja_people: Object.freeze({definition_id: 'chapter_three.sanacja_people', category: 2, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
-    polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5}),
+    polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5, keyed_by: 'chapter_four'}),
     // The constitution comes twice at most (I 1934 and III 1935), so it is keyed by the year of the chapter.
     polish_event_constitution: Object.freeze({definition_id: 'chapter_three.constitution', category: 5, keyed_by: 'chapter_year'}),
     // At most twice, at least a year apart, so keyed by the year of the chapter.
@@ -1094,6 +1094,8 @@
         definition.keyed_by === 'election_month' ? sceneId + ':' + ((Q.S.parliament && Q.S.parliament.next_election && Q.S.parliament.next_election.id) || '') + ':' + t :
         // Z — 1.97: an event that comes once in chapter II and every year from chapter III (May Day).
         definition.keyed_by === 'chapter_year' ? (chapterNumber(Q.S) >= 3 ? sceneId + ':' + Q.year : sceneId) :
+        // Z — 2.10: an event of chapter III that may come once more in chapter IV (the election of the President).
+        definition.keyed_by === 'chapter_four' ? (chapterNumber(Q.S) >= 4 ? sceneId + ':c4' : sceneId) :
         sceneId;
       if (events.resolved[key]) continue;
       candidates.push({id: sceneId, key: key, definition: definition});

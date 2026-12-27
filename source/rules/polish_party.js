@@ -276,6 +276,29 @@
     writeMirrors(Q);
     return f.chlopi;
   }
+  // ---- Z — 2.10 (decision 3 of 27 XII 2026, the user's answer: they stay and only weaken): the Piłsudczycy after the death of the Marshal --
+  // At the entry of chapter IV half of the strength of the Piłsudczycy goes to the Centre, with half of their MPs in the club (rounded down);
+  // the faction stays in the party. Nothing when it is spent or empty. Game values (P; PL-CARDS-2.10).
+  const PILSUDCZYCY_AFTER_DEATH = 0.5;
+  function weakenPilsudczycy(Q) {
+    syncMirrors(Q);
+    const S = Q.S, f = factionsOf(S), p = f.pilsudczycy;
+    if (!p || p.spent || !(p.strength > 0) || !f.centrum) return null;
+    const moved = p.strength * PILSUDCZYCY_AFTER_DEATH;
+    p.strength -= moved;
+    f.centrum.strength += moved;
+    normalizeFactions(f);
+    const club = ppsClub(S);
+    let seats = 0;
+    if (club && club.faction_seats && club.faction_seats.pilsudczycy > 0) {
+      seats = Math.floor(club.faction_seats.pilsudczycy * PILSUDCZYCY_AFTER_DEATH);
+      club.faction_seats.pilsudczycy -= seats;
+      club.faction_seats.centrum = (club.faction_seats.centrum || 0) + seats;
+    }
+    S.history.reasons.push({t: Q.time, kind: 'pilsudczycy_after_death', strength: round(moved, 4), seats: seats});
+    writeMirrors(Q);
+    return {strength: round(moved, 4), seats: seats};
+  }
   const peasantsHere = S => {
     const f = S && S.actors && S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.chlopi;
     return !!f && !f.spent;
@@ -397,7 +420,7 @@
     const ratio = (ppsWorkerSupport(Q) / support0 + 1) / 2;
     // Z — 1.98 (stage 2 of chapter III): in the crisis the unemployed stop paying their dues and leave the party: in chapter III the target
     // falls by 3 for each point of unemployment above 12%, by 45 at most (P; PL-CARDS-1.98).
-    const crisis = rules.chapterNumber(S) === 3 ? clip(3 * ((S.economy.unemployment || 0) - 12), 0, 45) : 0;
+    const crisis = rules.chapterNumber(S) >= 3 ? clip(3 * ((S.economy.unemployment || 0) - 12), 0, 45) : 0;
     return clip(100 * ratio * (1 - 0.05 * (S.party_orgs.dues - 2)) - crisis, 50, 150);
   }
 
@@ -2277,7 +2300,7 @@
   // the same answers (P); it is recorded apart from the card of chapter I. In the great crisis the KPP again organised the unemployed, with
   // street demonstrations and hunger marches (Wachowska 1986, PL-CARDS-2.05).
   const UNEMPLOYED_COMMITTEES_C3 = Object.freeze({from: T(1931, 12), until: T(1932, 3)});
-  const committeesKey = S => (rules.chapterNumber(S) === 3 ? 'unemployed_committees_c3' : 'unemployed_committees');
+  const committeesKey = S => (rules.chapterNumber(S) >= 3 ? 'unemployed_committees_c3' : 'unemployed_committees');
   function unemployedCommitteesDue(Q) {
     const S = Q && Q.S;
     if (!partyReady(Q) || !S.politics || !S.actors.communist_cooperation || !S.economy || S.chapter.status !== 'active') return false;
@@ -5364,7 +5387,7 @@
   return Object.freeze({
     PARTY_PROFILE_ID: PARTY_PROFILE_ID,
     FACTIONS: FACTIONS, EXTRA_FACTIONS: EXTRA_FACTIONS, factionIds: factionIds, UNIONISTS: UNIONISTS, unionistsHere: unionistsHere,
-    createPeasants: createPeasants, peasantsHere: peasantsHere,
+    createPeasants: createPeasants, peasantsHere: peasantsHere, weakenPilsudczycy: weakenPilsudczycy,
     unionistsDue: unionistsDue, createUnionists: createUnionists, factionDrift: factionDrift,
     FACTION_NAMES: FACTION_NAMES,
     BRANCHES: BRANCHES,

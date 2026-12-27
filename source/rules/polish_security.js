@@ -1138,7 +1138,8 @@
     if (!GOVERNMENT_CHOICES[choice]) return no(L('Unknown choice.', 'Nieznany wybór.'));
     if (!S.cabinet || S.cabinet.status !== 'active') return no(L('There is no cabinet.', 'Nie ma rządu.'));
     if (choice === 'enter' && !sanacjaNeedsPPS(Q)) {
-      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo sanacja może się obejść bez naszych głosów.'));
+      return no(fourthChapter(Q.S) ? L('The sanacja offers us no portfolio: it can do without our votes.', 'Sanacja nie proponuje nam resortów, bo może się obejść bez naszych głosów.') :
+        L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo sanacja może się obejść bez naszych głosów.'));
     }
     return OK;
   }
@@ -1666,7 +1667,8 @@
     if (!sanacjaStanceAvailable(Q) || STANCE_CHOICES.indexOf(choice) < 0) return no('');
     if (!rules.mainActionAvailable(Q)) return ACTION_USED();
     if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && !sanacjaNeedsPPS(Q)) {
-      return no(L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo sanacja może się obejść bez naszych głosów.'));
+      return no(fourthChapter(Q.S) ? L('The sanacja offers us no portfolio: it can do without our votes.', 'Sanacja nie proponuje nam resortów, bo może się obejść bez naszych głosów.') :
+        L('Piłsudski offers us no portfolio: his camp can do without our votes.', 'Piłsudski nie proponuje nam resortów, bo sanacja może się obejść bez naszych głosów.'));
     }
     // Z — 2.06 (6B): while our leaders are in prison after the revolution, PPS enters no cabinet.
     if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && ppsBarred(Q.S)) return no(barredWhy(Q.S));
@@ -1679,7 +1681,7 @@
     Q.pl_c2_s_intro = L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs, and PPS ', 'Rządzi gabinet sanacji, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + ', a PPS ') +
       (mode === 'member' ? (own.length ? L('sits in it and holds ' + portfolioList(own), 'w nim zasiada i kieruje resortami: ' + portfolioList(own)) : L('sits in it', 'w nim zasiada')) :
         mode === 'external_support' ? L('backs it from outside', 'popiera go z zewnątrz') : L('is in opposition', 'jest w opozycji')) +
-      '; ' + (sanacjaNeedsPPS(Q) ? L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.') : L('the camp of Piłsudski can do without our votes.', 'sanacja może się obejść bez naszych głosów.'));
+      '; ' + (sanacjaNeedsPPS(Q) ? (fourthChapter(S) ? L('the sanacja needs our votes.', 'sanacja potrzebuje naszych głosów.') : L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.')) : L('the camp of Piłsudski can do without our votes.', 'sanacja może się obejść bez naszych głosów.'));
     for (const c of STANCE_CHOICES) Q['pl_c2_s_' + c + '_why'] = sanacjaStanceStatus(Q, c).reason;
     Q.pl_c2_s_mode = mode === 'member' ? 2 : mode === 'external_support' ? 1 : 0;
     Q.pl_c2_s_opposition = mode === 'opposition' ? 1 : 0;
@@ -1808,7 +1810,8 @@
   ]);
   function countryNotice(Q) {
     // Z — 1.98: the news of chapter III written by the game (the trade unionists form).
-    if (thirdChapter(Q.S)) {
+    // Z — 2.10 (decision 2A): the notices of chapter IV are written to the same record.
+    if (lateChapter(Q.S)) {
       const record = c3Record(Q.S);
       return (record && record.notices || []).filter(n => n.t === Q.time).map(n => L(n.text[0], n.text[1])).join(' ');
     }
@@ -1847,13 +1850,18 @@
   const BBWR_COLOR = '#4A5560';
   const bbwrFounded = Q => !!(Q && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0);
   // Z — 1.56: the name of the party of the camp in the texts — ZNR when it was founded on the path C, BBWR otherwise.
-  const campName = S => (S && S.chapter_two && S.chapter_two.camp_name === 'znr' ? 'ZNR' : 'BBWR');
+  // Z — 2.10 (decision 5A): „Sanacja” and OZN while the sanacja governs in chapter IV (campNameMonth).
+  const CAMP_NAMES = Object.freeze({znr: 'ZNR', sanacja: 'Sanacja', ozn: 'OZN'});
+  const campName = S => (S && S.chapter_two && CAMP_NAMES[S.chapter_two.camp_name]) || 'BBWR';
   // The name in the tabs and the Library (polish_opening_state): pl_camp_name, and which description of the party the Library shows.
   function writeCampMirrors(Q) {
     const founded = bbwrFounded(Q);
     Q.pl_camp_name = campName(Q.S);
     Q.pl_znr = founded && Q.pl_camp_name === 'ZNR' ? 1 : 0;
-    Q.pl_bbwr_desc = founded && !Q.pl_znr ? 1 : 0;
+    // Z — 2.10: the descriptions of the Library for the names of chapter IV.
+    Q.pl_sanacja_desc = founded && Q.pl_camp_name === 'Sanacja' ? 1 : 0;
+    Q.pl_ozn_desc = founded && Q.pl_camp_name === 'OZN' ? 1 : 0;
+    Q.pl_bbwr_desc = founded && Q.pl_camp_name === 'BBWR' ? 1 : 0;
   }
 
   // Z — 1.56 (the user's answer to 5): on the path C the list of Piłsudski stands from outside the power as the Związek Naprawy Rzeczypospolitej
@@ -1908,7 +1916,7 @@
   // strong and democracy weak (P). Called by PolishInstitutions.recordSejmElection on the votes in %.
   function electionAbuse(Q, votes) {
     // Z — 2.03 (decision 5): the count of an election prepared by the cabinet of the right in chapter III.
-    if (thirdChapter(Q.S) && c3Record(Q.S) && c3Record(Q.S).right_election) {
+    if (lateChapter(Q.S) && c3Record(Q.S) && c3Record(Q.S).right_election) {
       const amount = rightElectionAbuse(Q, votes);
       if (amount) return amount;
     }
@@ -2174,11 +2182,11 @@
   });
   function speaker1928Effects(Q, run) {
     // Z — 1.97: in chapter III without the club of the camp the contest is the one of the path L.
-    const noCamp = thirdChapter(Q.S) && !(Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0);
+    const noCamp = lateChapter(Q.S) && !(Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0);
     const table = legalRule(Q) || noCamp ? SPEAKER_1928_LEGAL_EFFECTS : SPEAKER_1928_EFFECTS;
     if (!run || !table[run.pps_decision] || (run.effects_applied || []).indexOf('c2_speaker') >= 0) return null;
     react(Q, table[run.pps_decision], 'chapter_two:speaker:' + run.pps_decision);
-    if (run.pps_decision === 'daszynski' && run.winner_id === 'ignacy_daszynski') {
+    if (run.pps_decision === 'daszynski' && (run.winner_id === 'ignacy_daszynski' || run.winner_id === 'pps_candidate')) {
       react(Q, {authority: 1, credibility: 3}, 'chapter_two:speaker:daszynski_won');
       Q.S.chapter_two.daszynski_marshal = Q.time;
     }
@@ -2208,13 +2216,14 @@
   // Z — 1.54 (decision 9A): on the path L too, in April after the election, also while the new cabinet is being formed.
   const stage2L = Q => legalRule(Q) && Q.S.chapter.status === 'active' && !legalPauseDue(Q) && !!latestChapterTwoElection(Q) && !!Q.S.parliament.speaker;
   // Z — 1.97: in chapter III May Day comes every year, in April, after the opening of the chapter; in a deep crisis the marches clash more often.
-  const maydayThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+  // Z — 2.10 (decision 2A): May Day every year also in chapter IV, after its opening page.
+  const maydayThree = Q => lateOpen(Q.S) &&
     Q.month === 4 && !(Q.S.chapter_three.mayday || {})[Q.year];
   const maydayDue = Q => ((stage2(Q) || stage2L(Q)) && !stageEvents(Q.S).mayday && Q.month === 4) || maydayThree(Q);
   const MAYDAY_CRISIS = Object.freeze({unemployment: 15, chance: 0.1});
   function maydayChoose(Q, choice) {
     if (!maydayDue(Q) || !MAYDAY_EFFECTS[choice]) throw new Error('maydayChoose: ' + choice);
-    const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned, three = thirdChapter(S);
+    const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned, three = lateChapter(S);
     const tag = three ? 'chapter_three:mayday:' + Q.year : 'chapter_two:mayday';
     react(Q, MAYDAY_EFFECTS[choice], tag + ':' + choice);
     const crisis = three && S.economy && S.economy.unemployment >= MAYDAY_CRISIS.unemployment ? MAYDAY_CRISIS.chance : 0;
@@ -2444,7 +2453,7 @@
   const addHeat = (S, n) => { stageEvents(S).heat = heat(S) + n; };
   function notice(S, t, en, pl) {
     // Z — 2.03: in chapter III the news of the month reads the notices of chapter III (countryNotice), so they are written there.
-    if (S.chapter_three && thirdChapter(S)) S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: [en, pl]}]);
+    if (S.chapter_three && lateChapter(S)) S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: [en, pl]}]);
     else S.chapter_two.notices = (S.chapter_two.notices || []).concat([{t: t, text: [en, pl]}]);
   }
   function sejmConflict(Q) {
@@ -5359,7 +5368,7 @@
   // Z — 2.03: the month in which the right takes power (the news of Dmowski, 1A) and the National Radical Camp after the young were cut off (2A).
   function rightSettle(Q, t) {
     const S = Q.S, r = c3Record(S);
-    if (!r || !thirdChapter(S)) return null;
+    if (!r || !lateChapter(S)) return null;
     if (rightRuleThree(Q) && !r.right_since) {
       r.right_since = t;
       if (r.opening_seen && t > r.opening_seen) notice(S, t + 1, 'The right forms the cabinet. ' + DMOWSKI_TEXT[0], 'Rząd tworzy prawica. ' + DMOWSKI_TEXT[1]);
@@ -5940,11 +5949,12 @@
   const C3_WORKS_BOOST = 2, C3_ORDERS_BOOST = 1.5;
   function chapterThreeInputs(Q, t, inputs) {
     const S = Q.S;
-    if (!thirdChapter(S) || !inputs) return inputs;
+    if (!lateChapter(S) || !inputs) return inputs;
     inputs.works_units = (inputs.works_units || 0) * C3_WORKS_BOOST;
     inputs.orders_output_pp = (inputs.orders_output_pp || 0) * C3_ORDERS_BOOST;
     const regime = chapterThreeRegime(S);
-    for (const row of C3_POLICY[regime] || []) {
+    // Z — 2.10 (decision 7A): in chapter IV also the investments of the sanacja (C4_POLICY).
+    for (const row of (C3_POLICY[regime] || []).concat(fourthChapter(S) ? C4_POLICY[regime] || [] : [])) {
       if (t < row.from || (row.to !== null && t >= row.to)) continue;
       inputs.orders_output_pp += row.orders || 0;
       inputs.works_units = (inputs.works_units || 0) + (row.units || 0);
@@ -5954,6 +5964,8 @@
     settleCrisisOrganisations(Q, t);
     // Z — 1.99: the prime minister of the camp for the next month (decision 2A).
     campPremier(Q, t + 1);
+    // Z — 2.10: in chapter IV the name of the party of the sanacja (5A) and the elections under the new constitution (6A).
+    if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); }
     planInputs(S, t, inputs);
     unionInputs(S, t, inputs);
     // Z — 1.99: the public works won on the card „Warunki poparcia” and the plants of the event „Kryzys finansowy”.
@@ -5988,7 +6000,7 @@
   }
   function chapterThreeVoters(Q, t) {
     const S = Q.S, E = S.economy, electorate = globalThis.PolishElectorate;
-    if (!thirdChapter(S) || !electorate || !electorate.hasCells(S) || !E || !E.history || !E.history.length) return null;
+    if (!lateChapter(S) || !electorate || !electorate.hasCells(S) || !E || !E.history || !E.history.length) return null;
     const trend = chapterThreeTrend(E), f = trend.fraction, w = chapterThreeWeights(Q);
     const ps = S.society.parties, gov = ps.filter(p => w[p] > 0), opp = ps.filter(p => !(w[p] > 0));
     const ours = w.pps > 0, kppGoverns = w.kpp > 0, strong = unionsStrong(S), a = trend.unemployment, down = trend.down;
@@ -6067,7 +6079,7 @@
   const C3_TURNOUT = Object.freeze({low: 0.55, high: 0.75, per_point: 0.01, max_loss: 0.15, max_gain: 0.10});
   function chapterThreeTurnout(Q, result) {
     const S = Q.S, electorate = globalThis.PolishElectorate;
-    if (!thirdChapter(S) || !result || typeof result.turnout !== 'number' || !electorate || !electorate.hasCells(S)) return null;
+    if (!lateChapter(S) || !result || typeof result.turnout !== 'number' || !electorate || !electorate.hasCells(S)) return null;
     const x = result.turnout, T3 = C3_TURNOUT;
     const fraction = x < T3.low ? Math.min(T3.max_loss, (T3.low - x) * 100 * T3.per_point) :
       x > T3.high ? -Math.min(T3.max_gain, (x - T3.high) * 100 * T3.per_point) : 0;
@@ -6121,6 +6133,8 @@
     const S = Q.S;
     if (!S || !S.chapter) return 'wait';
     if (rules.chapterNumber(S) === 2 && S.chapter.status === 'ended') chapterThreeEnter(Q);
+    // Z — 2.10: after the balance of chapter III comes chapter IV (chapterFourNext).
+    if (rules.chapterNumber(S) >= 4) return 'four';
     if (!thirdChapter(S)) return 'wait';
     if (S.chapter.status === 'ended') return 'four';
     if (chapterThreeMonthDue(Q)) return 'month';
@@ -6168,6 +6182,230 @@
     if (record && !record.opening_seen) record.opening_seen = Q.time;
     return record;
   }
+
+  // ---- Z — 2.10 (stage 7 of chapters III–IV; the user's decisions 1A–7A of 27 XII 2026): chapter IV, June 1935 – August 1939 --------------
+  // The skeleton of the chapter: the entry from the balance of chapter III (the month of May 1935 passes without a decision of the month, as the
+  // months of 1930 before chapter III), the opening page, and the end after August 1939 with its balance and the epilogue in preparation
+  // (PolishInstitutions.endChapterFourIfDue). After a victorious revolution Soviet Poland is in preparation instead. The rules of chapter III
+  // that are not tied to the years of the crisis go on (decision 2A: lateChapter, lateOpen); their records stay in S.chapter_three.
+  const C4_START = rules.timeOf(1935, 6);
+  const C4_END = rules.timeOf(1939, 9);
+  const fourthChapter = S => !!(S && S.chapter && rules.chapterNumber(S) === 4);
+  // The cards of chapter III that go on in chapter IV speak of the sanacja instead of Piłsudski (the instrumental case in Polish).
+  const withPils = S => (fourthChapter(S) ? L('the sanacja', 'sanacją') : L('Piłsudski', 'Piłsudskim'));
+  const c4Record = S => (S && S.chapter_four && S.chapter_four.number === 4 ? S.chapter_four : null);
+  const lateChapter = S => thirdChapter(S) || fourthChapter(S);
+  // The cards of chapter III wait in chapter IV for its opening page.
+  const lateOpen = S => lateChapter(S) && S.chapter.status === 'active' && !!c3Record(S) && !!S.chapter_three.opening_seen &&
+    (!fourthChapter(S) || (!!c4Record(S) && !!S.chapter_four.opening_seen));
+  // Assumption of the plan of 27 XII 2026: the agreements made with Piłsudski himself end with his death; those with the cabinet of the
+  // sanacja go on. A cabinet that he led himself under such an agreement falls, unless it is a cabinet of the sanacja, whose next premier
+  // follows (campPremier).
+  function pilsudskiDies(Q) {
+    const S = Q.S, a = pilsAgreement(S), out = {agreement: null, cabinet: null};
+    if (S.actors.pilsudski) S.actors.pilsudski.died_at = rules.timeOf(1935, 5);
+    if (a && a.status === 'active') {
+      a.status = 'expired';
+      a.ended_at = Q.time;
+      a.history.push({t: Q.time, kind: 'pilsudski_death'});
+      out.agreement = a.variant;
+    }
+    const c = S.cabinet;
+    if (c && c.status === 'active' && c.pm === 'pilsudski' && !c.sanacja) {
+      government.cabinetFalls(Q, 'pilsudski_death');
+      out.cabinet = 'fell';
+    }
+    return out;
+  }
+  // Decision 5A with the user's note: in opposition the party of the sanacja is called ZNR, as in chapter II; while the sanacja governs it is
+  // „Sanacja” from November 1935, after BBWR was dissolved on 30 X 1935, and OZN from February 1937, after the declaration of 21 II 1937
+  // (PL-CARDS-2.10). The code of the party stays bbwr.
+  const C4_SANACJA_NAME_AT = rules.timeOf(1935, 11);
+  const C4_OZN_AT = rules.timeOf(1937, 2);
+  function setCampName(Q, key) {
+    const S = Q.S;
+    if (!S.chapter_two) return null;
+    S.chapter_two.camp_name = key;
+    Q.party_names = Object.assign({}, Q.party_names, {bbwr: campName(S)});
+    writeCampMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    S.history.reasons.push({t: Q.time, kind: 'camp_name', name: campName(S)});
+    return campName(S);
+  }
+  // The name of the month `t` (the settlement of the month before), with a notice of the month when it changes.
+  function campNameMonth(Q, t) {
+    const S = Q.S, record = c4Record(S);
+    if (!record || !bbwrFounded(Q)) return null;
+    const governs = !!S.cabinet && S.cabinet.status === 'active' && !!S.cabinet.sanacja, name = campName(S);
+    let key = null, text = null;
+    if (!governs && name === 'BBWR') {
+      key = 'znr';
+      text = ['In opposition the Nonpartisan Bloc for Cooperation with the Government takes the name of the Union for the Repair of the Republic (ZNR).',
+        'W opozycji Bezpartyjny Blok Współpracy z Rządem przyjmuje nazwę Związek Naprawy Rzeczypospolitej (ZNR).'];
+    } else if (governs && t >= C4_OZN_AT && name !== 'OZN') {
+      key = 'ozn';
+      text = ['The sanacja founds the Camp of National Unity (OZN), which is to gather the supporters of the government around the army.',
+        'Sanacja zakłada Obóz Zjednoczenia Narodowego (OZN), który ma skupić zwolenników rządu wokół armii.'];
+    } else if (governs && t >= C4_SANACJA_NAME_AT && name === 'BBWR') {
+      key = 'sanacja';
+      text = ['Walery Sławek dissolves the Nonpartisan Bloc for Cooperation with the Government; the MPs of the sanacja stay together without a party.',
+        'Walery Sławek rozwiązuje Bezpartyjny Blok Współpracy z Rządem; posłowie sanacji trzymają się razem bez partii.'];
+    }
+    if (!key) return null;
+    setCampName(Q, key);
+    if (record.opening_seen) S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: text}]);
+    else record.camp_renamed = {key: key, text: text};
+    return key;
+  }
+  // Decision 6A: under the constitution of 1935 (passed in chapter III) the elections are held on the historical dates (PL-CARDS-2.10): the order
+  // of the President of 15 VII 1935 set the vote for 8 IX 1935, and on 13 IX 1938 the President dissolved the Sejm and set the vote for 6 XI 1938.
+  // The first comes when the Sejm elected before it still sits, the second while the sanacja governs; otherwise the term of five years counts.
+  // In this release both votes have the lists of every election; the new electoral law and the boycott come with the card of 2.11.
+  const C4_ELECTIONS = Object.freeze([
+    Object.freeze({key: 'y1935', at: rules.timeOf(1935, 7), announced: '1935-07-15', vote: '1935-09-08', basis: 'electoral_order_1935', camp: false}),
+    Object.freeze({key: 'y1938', at: rules.timeOf(1938, 9), announced: '1938-09-13', vote: '1938-11-06', basis: 'presidential_dissolution_1938', camp: true}),
+  ]);
+  const newConstitution = S => { const c = c3Record(S) && S.chapter_three.constitution; return !!c && c.status === 'passed' && c.in_force !== null; };
+  function c4Elections(Q, t) {
+    const S = Q.S, record = c4Record(S), next = S.parliament.next_election;
+    if (!record || !newConstitution(S) || Q.sejm_election_in_progress) return null;
+    const done = record.elections || (record.elections = {});
+    for (const e of C4_ELECTIONS) {
+      const time = rules.timeOf(+e.vote.slice(0, 4), +e.vote.slice(5, 7));
+      if (done[e.key] || t < e.at || t >= time) continue;
+      if (e.camp && !(S.cabinet && S.cabinet.status === 'active' && S.cabinet.sanacja)) continue;
+      if (next && next.time <= time) continue;
+      S.parliament.next_election = {id: 'dissolution_' + e.vote, kind: 'dissolution', act_ref: 'Constitution of 23 IV 1935, art. 13', method: 'historical_date_v1',
+        dissolved_at: e.announced, announced_at: e.announced, latest_vote: e.vote, earliest_vote: e.vote, vote_date: e.vote, time: time, basis: e.basis, validated: true};
+      done[e.key] = {t: t, vote: e.vote};
+      S.history.reasons.push({t: t, kind: 'chapter_four_election', vote: e.vote, basis: e.basis});
+      S.chapter_three.notices = (S.chapter_three.notices || []).concat([{t: t, text: e.camp ?
+        ['The President dissolves the Sejm and the Senate a year before the end of their term; the new Sejm will be elected on 6 November 1938.',
+          'Prezydent rozwiązuje Sejm i Senat na rok przed końcem kadencji; nowy Sejm zostanie wybrany 6 listopada 1938 roku.'] :
+        ['Under the new constitution the President sets the election of the Sejm for 8 September 1935.',
+          'Na podstawie nowej konstytucji prezydent wyznacza wybory do Sejmu na 8 września 1935 roku.']}]);
+      return e.key;
+    }
+    return null;
+  }
+  // Decision 7A: the recovery goes on for every government, faster until the middle of 1936 and slower after it (the pressure of the revival
+  // of chapter III ends in June 1936 and a weaker one follows); while the sanacja governs, the investment plan of 1 VII 1936 adds public orders
+  // and the Central Industrial District announced on 5 II 1937 adds public works (PL-CARDS-2.10). Game values (P), measured on the start of
+  // chapter IV: unemployment under the sanacja falls from about 24% in 1935 to about 15% in 1939.
+  const C4_GROWTH_VALUE = 0.1, C4_PLAN_ORDERS = 0.3, C4_COP_UNITS = 2;
+  const C4_REVIVAL = Object.freeze({until: rules.timeOf(1936, 6), value: C4_GROWTH_VALUE});
+  const C4_POLICY = Object.freeze({
+    camp: [{from: rules.timeOf(1936, 7), to: null, orders: C4_PLAN_ORDERS}, {from: rules.timeOf(1937, 2), to: null, units: C4_COP_UNITS, output: 0.3}],
+  });
+  function installRecoveryFour(S, now) {
+    const E = S.economy;
+    if (!E || !Array.isArray(E.shocks) || E.shocks.some(s => s.id === 'chapter_four:growth_1936_39')) return;
+    for (const s of E.shocks) if (s.id === 'chapter_three:revival_1934_35' && (s.ends_at === null || s.ends_at > C4_REVIVAL.until)) s.ends_at = Math.max(now, C4_REVIVAL.until);
+    E.shocks.push({condition: null, source_status: 'P', id: 'chapter_four:growth_1936_39', channel: 'output', value: C4_REVIVAL.value,
+      starts_at: Math.max(now, C4_REVIVAL.until), ends_at: null});
+  }
+  function chapterFourEnter(Q) {
+    const S = Q.S;
+    if (c4Record(S)) return S.chapter_four;
+    if (!S.chapter || rules.chapterNumber(S) !== 3 || S.chapter.status !== 'ended') throw new Error('chapterFourEnter: chapter III has not ended');
+    if (S.chapter.reason === 'revolution') throw new Error('chapterFourEnter: after the revolution Soviet Poland is in preparation');
+    const now = Q.time;
+    S.chapter_three_closed = S.chapter;
+    S.chapter = {status: 'active', reason: null, trigger_id: null, report: null, unemployment_bill: null, number: 4,
+      initiatives: projects.chapterInitiatives(S.chapter_three_closed)};
+    const record = {number: 4, entered_at: now, started_at: Math.max(now, C4_START), regime: chapterThreeRegime(S), opening_seen: false};
+    S.chapter_four = record;
+    record.pilsudski = pilsudskiDies(Q);
+    installRecoveryFour(S, now);
+    // Decision 3 with the user's answer: the Piłsudczycy stay in the party and lose half of their strength to the Centre.
+    record.pilsudczycy = party.weakenPilsudczycy(Q);
+    campNameMonth(Q, now);
+    campPremier(Q, now);
+    S.history.reasons.push({t: now, kind: 'chapter_four', regime: record.regime});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return record;
+  }
+  function chapterFourMonthDue(Q) {
+    const S = Q.S;
+    return fourthChapter(S) && S.chapter.status === 'active' && !!c4Record(S) && Q.time < C4_START;
+  }
+  function chapterFourPassMonth(Q) {
+    if (!chapterFourMonthDue(Q)) throw new Error('chapterFourPassMonth: no month to pass');
+    const pending = Q.S.turn.pending;
+    if (pending && pending.phase === 'committed') return pending;
+    if ((Q.month_actions || 0) >= 1) return null;
+    return rules.commitMainAction(Q, 'chapter_four.month', {resource_cost: {R: 0}});
+  }
+  // The pages of the entry: May 1935, the opening, then month-by-month play; after the balance, the epilogue or Soviet Poland in preparation.
+  function chapterFourNext(Q) {
+    const S = Q.S;
+    if (!S || !S.chapter) return 'wait';
+    if (rules.chapterNumber(S) === 3 && S.chapter.status === 'ended') {
+      if (S.chapter.reason === 'revolution') return 'soviet';
+      chapterFourEnter(Q);
+    }
+    if (!fourthChapter(S)) return 'wait';
+    if (S.chapter.status === 'ended') return S.chapter.reason === 'revolution' ? 'soviet' : 'epilog';
+    if (chapterFourMonthDue(Q)) return 'month';
+    if (!S.chapter_four.opening_seen) return 'opening';
+    return 'play';
+  }
+  function chapterFourEntryDue(Q) {
+    const S = Q.S, record = c4Record(S);
+    return fourthChapter(S) && S.chapter.status === 'active' && !!record && (!record.opening_seen || Q.time < C4_START);
+  }
+  function chapterFourOpeningView(Q) {
+    const S = Q.S, record = c4Record(S), regime = chapterThreeRegime(S), c = S.cabinet;
+    if (record) record.regime = regime;
+    // The month of the opening: June 1935, or later when chapter III waited for the end of a civil war or of an election.
+    const month = rules.monthYear(Q.time);
+    Q.pl_c4_date = month.charAt(0).toUpperCase() + month.slice(1);
+    const mode = c ? c.pps_mode : 'opposition', pm = c ? (c.pm_name || '') : '';
+    Q.pl_c4_intro = L('After the death of Piłsudski the struggle begins over who will lead Poland. The crisis is easing slowly, but many people are still out of work. The fourth chapter lasts until August 1939.',
+      'Po śmierci Piłsudskiego zaczyna się walka o to, kto pokieruje Polską. Kryzys powoli słabnie, ale wielu ludzi wciąż jest bez pracy. Czwarty rozdział trwa do sierpnia 1939 roku.');
+    let gov;
+    if (regime === 'camp') {
+      gov = (campStrong(S) ? L('The sanacja governs on with a majority of its own in the Sejm', 'Sanacja rządzi dalej, mając w Sejmie własną większość') :
+        L('The sanacja governs on without a majority of its own in the Sejm', 'Sanacja rządzi dalej bez własnej większości w Sejmie')) +
+        (mode === 'member' ? L(', and PPS sits in its cabinet.', ', a PPS zasiada w jej rządzie.') : mode === 'external_support' ? L(', and PPS backs it from outside.', ', a PPS popiera ją z zewnątrz.') :
+          L(', and PPS is in opposition.', ', a PPS jest w opozycji.')) +
+        (pm ? L(' The prime minister is ' + pm + '.', ' Premierem jest ' + pm + '.') : '') +
+        // PL-CARDS-2.10: General Edward Rydz-Śmigły, named General Inspector of the Armed Forces on 13 V 1935.
+        L(' The army is led by General Edward Rydz-Śmigły, the General Inspector of the Armed Forces.', ' Armią dowodzi generał Edward Rydz-Śmigły, generalny inspektor sił zbrojnych.');
+    } else if (regime === 'pps') {
+      gov = c && c.party === 'pps' ? L('PPS governs, and its premier is ' + pm + '.', 'PPS rządzi, a jej premierem jest ' + pm + '.') :
+        mode === 'member' ? L('PPS sits in the cabinet of ' + pm + '.', 'PPS zasiada w rządzie, na którego czele stoi ' + pm + '.') :
+          L('PPS backs the cabinet of ' + pm + ' from outside.', 'PPS popiera z zewnątrz rząd, na którego czele stoi ' + pm + '.');
+    } else if (regime === 'right') {
+      gov = L('The right governs, and PPS is in opposition.', 'Rządzi prawica, a PPS jest w opozycji.');
+    } else {
+      gov = pm ? L('The cabinet of ' + pm + ' governs, and PPS is in opposition.', 'Rządzi gabinet, na którego czele stoi ' + pm + ', a PPS jest w opozycji.') :
+        L('A new cabinet is being formed.', 'Trwa tworzenie nowego rządu.');
+    }
+    Q.pl_c4_government = gov;
+    const w = record && record.pilsudczycy;
+    Q.pl_c4_pilsudczycy = w ? L('The Piłsudczycy of PPS have lost the man they looked to, and half of them go over to the Centre: the faction is weaker, the Centre stronger.',
+      'Piłsudczycy z PPS stracili człowieka, do którego się odwoływali, i połowa z nich przechodzi do Centrum: frakcja słabnie, a Centrum rośnie.') : '';
+    Q.pl_c4_camp = record && record.camp_renamed ? L(record.camp_renamed.text[0], record.camp_renamed.text[1]) : '';
+    Q.pl_c4_voters = L('Voters turn away from the governing parties while unemployment grows and come back to them while it falls.',
+      'Wyborcy odwracają się od partii rządzących, gdy bezrobocie rośnie, i wracają do nich, gdy spada.');
+  }
+  function chapterFourOpeningDone(Q) {
+    const record = c4Record(Q.S);
+    if (record && !record.opening_seen) record.opening_seen = Q.time;
+    return record;
+  }
+  // The turning point of the balance of chapter IV.
+  function chapterFourEndText(S, state) {
+    if (state && state.revolution) {
+      return L('The revolution has won, and the Tymczasowy Rząd Ludowy governs Poland. ', 'Rewolucja zwyciężyła, a Polską rządzi Tymczasowy Rząd Ludowy. ') +
+        (state.revolution.kpp_leads ? L('The communists have the upper hand in it.', 'Przewagę mają w nim komuniści.') : L('PPS leads it.', 'Kieruje nim PPS.'));
+    }
+    const W = revOf(S);
+    return L('August 1939 is over.', 'Skończył się sierpień 1939 roku.') + (W && W.status === 'war' ?
+      L(' The civil war is still going on.', ' Wojna domowa wciąż trwa.') : '');
+  }
   // Z — 1.98: the trade unionists in one sentence for the opening page and for the news of the month in which they form.
   const UNIONISTS_TEXT = Object.freeze(['A new faction has grown in the party, the trade unionists: the leaders of our trade unions. They want work and benefits now, and they want ' +
     'no cuts, no revolution and no communists in the leadership of the unions. While they are content, we organise the unions more easily and win strikes more often.',
@@ -6175,7 +6413,8 @@
     'we władzach związków. Gdy są zadowoleni, łatwiej organizujemy związki i częściej wygrywamy strajki.']);
   const UNIONISTS_SENTENCE = () => L(UNIONISTS_TEXT[0], UNIONISTS_TEXT[1]);
   // The rules of the camp's government go on in chapter III: the card „Stosunek do rządów Piłsudskiego” while its cabinet governs.
-  const campRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+  // Z — 2.10 (decision 2A): the rules of the governments of chapter III go on in chapter IV, after its opening page.
+  const campRuleThree = Q => lateOpen(Q.S) &&
     !!Q.S.cabinet && !!Q.S.cabinet.sanacja && !government.formationPending(Q);
 
   // ---- Z — 1.99 (stage 3 of chapter III, the rule of the camp; the user's decisions of 18 XII 2026) ----------------------------------------
@@ -6188,6 +6427,10 @@
     {t: rules.timeOf(1933, 5), pm: 'jedrzejewicz', name: 'Janusz Jędrzejewicz', dat: 'Januszowi Jędrzejewiczowi'},
     {t: rules.timeOf(1934, 5), pm: 'kozlowski', name: 'Leon Kozłowski', dat: 'Leonowi Kozłowskiemu'},
     {t: rules.timeOf(1935, 3), pm: 'slawek', name: 'Walery Sławek', dat: 'Waleremu Sławkowi'},
+    // Z — 2.10 (decision 4A of 27 XII 2026): the premiers of the sanacja in chapter IV (PL-CARDS-2.10): Marian Zyndram-Kościałkowski from
+    // 13 X 1935 and Felicjan Sławoj Składkowski from 15 V 1936; the President appoints them.
+    {t: rules.timeOf(1935, 10), pm: 'koscialkowski', name: 'Marian Zyndram-Kościałkowski', dat: 'Marianowi Zyndramowi-Kościałkowskiemu'},
+    {t: rules.timeOf(1936, 5), pm: 'skladkowski', name: 'Felicjan Sławoj Składkowski', dat: 'Felicjanowi Sławojowi Składkowskiemu'},
   ]);
   // The premier of the camp for the month `when`; set on the cabinet of the camp, with a notice for that month once the chapter is open.
   function campPremier(Q, when) {
@@ -6202,10 +6445,10 @@
     record.premiers = (record.premiers || []).concat([{t: when, pm: due.pm}]);
     S.history.reasons.push({t: when, kind: 'camp_premier', pm: due.pm});
     if (when >= C3_START) {
-      const member = c.pps_mode === 'member';
+      const member = c.pps_mode === 'member', dead = when >= C3_END;
       record.notices = (record.notices || []).concat([{t: when, text: [
-        'Piłsudski entrusts the office of prime minister to ' + due.name + '. The cabinet of the camp keeps the same policy' + (member ? ', and our ministers stay in it.' : '.'),
-        'Piłsudski powierza urząd premiera ' + due.dat + '. Rząd sanacji prowadzi tę samą politykę' + (member ? ', a nasi ministrowie zostają w rządzie.' : '.')]}]);
+        (dead ? 'The President' : 'Piłsudski') + ' entrusts the office of prime minister to ' + due.name + '. The cabinet of the camp keeps the same policy' + (member ? ', and our ministers stay in it.' : '.'),
+        (dead ? 'Prezydent' : 'Piłsudski') + ' powierza urząd premiera ' + due.dat + '. Rząd sanacji prowadzi tę samą politykę' + (member ? ', a nasi ministrowie zostają w rządzie.' : '.')]}]);
     }
     government.writeGovernmentMirrors(Q);
     return due;
@@ -6460,7 +6703,7 @@
 
   // ---- Z — 2.02 (stage 4 of chapter III, our rule; the user's decisions 4A, 5A, 6A and 10A of 20 XII 2026; PL-CARDS-2.02) ---------------
   // PPS sits in a cabinet that is not of the camp. The effects are game values (P).
-  const ourRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+  const ourRuleThree = Q => lateOpen(Q.S) &&
     !!Q.S.cabinet && !Q.S.cabinet.sanacja && Q.S.cabinet.status === 'active' && Q.S.cabinet.pps_mode === 'member' && !government.formationPending(Q);
   // Our precedents (10A): each lowers democracy by 1 now and is kept, so that a later government of the right may use it against us (stage 5).
   const OUR_PRECEDENT = 1;
@@ -6672,8 +6915,8 @@
     const S = Q.S;
     Q.pl_c3a_intro = L('As the government we can propose a change of the constitution. It needs two thirds of the votes in the Sejm and in the Senate, with at least half of their members present, and each change comes to a vote once in this chapter.',
       'Jako rząd możemy zaproponować zmianę konstytucji. Potrzebuje ona dwóch trzecich głosów w Sejmie i w Senacie przy obecności co najmniej połowy ich członków, a nad każdą zmianą głosujemy w tym rozdziale tylko raz.');
-    Q.pl_c3a_sejm_power_line = L('Cost: 0 resources, the decision of the month. We repeal the amendment of 1926: the President can no longer dissolve the Sejm on a motion of the cabinet or issue decrees, and our premier loses that power too. Democracy grows stronger (+3), the Left (−3) and the Centre of PPS (−2) are pleased, but our relations with Piłsudski worsen (−5). ',
-      'Koszt: 0 jednostek środków, decyzja miesiąca. Uchylamy nowelę z 1926 roku: Prezydent nie może już rozwiązać Sejmu na wniosek rządu ani wydawać dekretów, a nasz premier też traci tę możliwość. Demokracja się umacnia (+3), Lewica (−3) i Centrum PPS (−2) są zadowolone, ale stosunki z Piłsudskim się pogarszają (−5). ') +
+    Q.pl_c3a_sejm_power_line = L('Cost: 0 resources, the decision of the month. We repeal the amendment of 1926: the President can no longer dissolve the Sejm on a motion of the cabinet or issue decrees, and our premier loses that power too. Democracy grows stronger (+3), the Left (−3) and the Centre of PPS (−2) are pleased, but our relations with ' + withPils(S) + ' worsen (−5). ',
+      'Koszt: 0 jednostek środków, decyzja miesiąca. Uchylamy nowelę z 1926 roku: Prezydent nie może już rozwiązać Sejmu na wniosek rządu ani wydawać dekretów, a nasz premier też traci tę możliwość. Demokracja się umacnia (+3), Lewica (−3) i Centrum PPS (−2) są zadowolone, ale stosunki z ' + withPils(S) + ' się pogarszają (−5). ') +
       (amendmentDissolution(S) ? ourAmendmentProspect(Q, 'sejm_power') : '');
     Q.pl_c3a_labour_chamber_line = L('Cost: 0 resources, the decision of the month. In place of the Senate a chamber of the representatives of labour, elected at the next election, so the unions get a voice in the state: the trust of the unions grows (+5), the Left of PPS is pleased (−3), but our relations with the national democrats worsen (−3) and the industrialists are angry. The Senate must vote for its own end. ',
       'Koszt: 0 jednostek środków, decyzja miesiąca. W miejsce Senatu izba przedstawicieli pracy, wybrana w następnych wyborach, więc związki dostają głos w państwie: zaufanie związków rośnie (+5), Lewica PPS jest zadowolona (−3), ale stosunki z endecją się pogarszają (−3), a przemysłowcy są oburzeni. Senat musi sam zagłosować za swoim końcem. ') +
@@ -6719,7 +6962,7 @@
 
   // ---- Z — 2.03 (stage 5 of chapter III, the rule of the right; the user's decisions 1A, 2A, 3, 4A and 5 of 20 XII 2026; PL-CARDS-2.03) -----
   // A cabinet led by the national democrats or with them in it, and PPS in opposition. The values are game values (P).
-  const rightRuleThree = Q => thirdChapter(Q.S) && Q.S.chapter.status === 'active' && !!c3Record(Q.S) && !!Q.S.chapter_three.opening_seen &&
+  const rightRuleThree = Q => lateOpen(Q.S) &&
     !!Q.S.cabinet && Q.S.cabinet.status === 'active' && chapterThreeRegime(Q.S) === 'right' && !government.formationPending(Q);
   // The precedents of the right: each lowers democracy and is kept for chapter IV.
   function rightPrecedent(Q, id, democracy) {
@@ -7207,8 +7450,12 @@
     return Object.keys(C3_PRESIDENT_CANDIDATES).filter(id => f[id] && !f[id].spent).sort((a, b) => f[b].strength - f[a].strength || (a < b ? -1 : 1))[0];
   }
   const presidentHolder = Q => (Q.polish_presidency && Q.polish_presidency.current) || null;
+  // Z — 2.10 (decision 2A): the election of the President of chapter IV is recorded in the record of chapter IV, so that a term that ends in
+  // chapter IV (e.g. XII 1936 after an election of XII 1929) has its election even after one in chapter III.
+  const presRec = S => (fourthChapter(S) ? c4Record(S) : c3Record(S));
+  const presSuffix = S => (fourthChapter(S) ? '_c4' : '');
   function c3PresidentDue(Q) {
-    if (!campRuleThree(Q) || c3Record(Q.S).president || !presidentHolder(Q)) return false;
+    if (!campRuleThree(Q) || !presRec(Q.S) || presRec(Q.S).president || !presidentHolder(Q)) return false;
     const end = presidentTermEnd(Q);
     return Q.time >= end && Q.time <= end + 2;
   }
@@ -7219,10 +7466,10 @@
     const again = head.holder_id === PRESIDENT_CANDIDATES.sanacja.id;
     Q.pl_c3p_ours = L('Put forward ' + cand.name, 'Wystawiamy ' + cand.acc);
     const nom = FACTION_NOM[faction][0], Nom = nom.charAt(0).toUpperCase() + nom.slice(1);
-    Q.pl_c3p_ours_effect = L(Nom + ' grow stronger (+5) and are pleased (−5), but the discontent of the other factions rises (+3) and our relations with Piłsudski worsen (−2).',
+    Q.pl_c3p_ours_effect = L(Nom + ' grow stronger (+5) and are pleased (−5), but the discontent of the other factions rises (+3) and our relations with ' + withPils(S) + ' worsen (−2).',
       ({centrum: 'Centrum PPS rośnie w siłę (+5) i jest zadowolone (−5)', lewica: 'Lewica PPS rośnie w siłę (+5) i jest zadowolona (−5)',
         zwiazkowcy: 'Związkowcy rosną w siłę (+5) i są zadowoleni (−5)', pilsudczycy: 'Piłsudczycy rosną w siłę (+5) i są zadowoleni (−5)'})[faction] +
-      ', ale niezadowolenie pozostałych frakcji wzrasta (+3), a stosunki z Piłsudskim się pogarszają (−2).');
+      ', ale niezadowolenie pozostałych frakcji wzrasta (+3), a stosunki z ' + withPils(S) + ' się pogarszają (−2).');
     Q.pl_c3p_rataj = presidentHolder(Q).holder_id !== RATAJ.id ? 1 : 0;
     Q.pl_c3p_intro = L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
       'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ') +
@@ -7265,7 +7512,7 @@
       const profile = {id: 'chapter_three:president_1933', office: 'president', chamber: 'national_assembly', procedure: 'elimination', quorum: 0,
         candidates: [{id: M.id, name: M.name, party: 'bbwr'}, plan.other], preferences: plan.preferences,
         acting_holder: S.parliament.speaker ? {id: S.parliament.speaker.person_id, name: S.parliament.speaker.name} : {id: 'marszalek_senior', name: 'Marszałek Senior'}};
-      const run = institutions.resolveOfficeElection(S, 'president_1933', profile, voters);
+      const run = institutions.resolveOfficeElection(S, 'president_1933' + presSuffix(S), profile, voters);
       institutions.recordOfficeBallot(S, run, isoDay(t));
       if (run.status === 'elected' && run.winner_id !== M.id) winner = plan.other;
       lines = run.final_ballot ? run.final_ballot.candidates.map(r => [r.candidate_name, r.votes]) : [[M.name, 0]];
@@ -7275,11 +7522,11 @@
     const head = presidentHolder(Q), again = head.holder_id === winner.id;
     Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: winner.id, holder_name: winner.name, status: 'incumbent', since: isoDay(t)};
     Q.head_of_state_name = winner.name;
-    Q.polish_presidency.elections.push({id: 'president_1933', date: isoDay(t), body: 'national_assembly', method: 'chapter_three_v1', rounds: [],
+    Q.polish_presidency.elections.push({id: 'president_1933' + presSuffix(S), date: isoDay(t), body: 'national_assembly', method: 'chapter_three_v1', rounds: [],
       final_ballot: lines.map(l => ({candidate_name: l[0], votes: l[1]})), winner_id: winner.id, winner_name: winner.name, status: 'elected',
       pps_candidate: choice === 'ours' ? plan.other.id : '', effects_applied: []});
     if (winner.id !== M.id) react(Q, {democracy: 2, credibility: choice === 'ours' ? 4 : 2}, cause + ':won');
-    c3Record(S).president = {choice: choice, t: t, winner: winner.id, faction: choice === 'ours' ? faction : null, votes: lines};
+    presRec(S).president = {choice: choice, t: t, winner: winner.id, faction: choice === 'ours' ? faction : null, votes: lines};
     S.history.reasons.push({t: t, kind: 'president_1933', winner: winner.id, pps: choice});
     party.writeMirrors(Q);
     government.writeGovernmentMirrors(Q);
@@ -7288,7 +7535,7 @@
       L(winner.name + ' is elected President.', winner.name + ' zostaje wybrany prezydentem.')) + ' ' + L('The vote: ', 'Głosowanie: ') + tally + '.' +
       (choice === 'absent' ? ' ' + L('PPS does not take part in the vote.', 'PPS nie bierze udziału w głosowaniu.') : '') +
       (winner.id !== M.id ? ' ' + L('For the first time since 1926 the President does not come from the camp of Piłsudski.', 'Po raz pierwszy od 1926 roku prezydent nie pochodzi z sanacji.') : '');
-    return c3Record(S).president;
+    return presRec(S).president;
   }
 
 
@@ -7327,7 +7574,8 @@
   }
   function openPresidentDue(Q) {
     const S = Q.S, r = c3Record(S);
-    if (!thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || r.president || r.president_last || campRuleThree(Q) || !presidentHolder(Q)) return false;
+    const p = presRec(S);
+    if (!lateOpen(S) || !r || !p || p.president || p.president_last || campRuleThree(Q) || !presidentHolder(Q)) return false;
     if (!S.cabinet || S.cabinet.status !== 'active' || government.formationPending(Q)) return false;
     const end = presidentTermEnd(Q);
     return Q.time >= end && Q.time <= end + 2;
@@ -7349,7 +7597,8 @@
     Q.pl_c3q_intro = L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
       'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ') +
       L('The right puts forward ' + c.right.name + ', and the centre ' + c.centre.name + '.', 'Kandydatem prawicy jest ' + c.right.name + ', a kandydatem centrum ' + c.centre.name + '.') +
-      (c.camp ? L(' The followers of Piłsudski put forward ' + c.camp.name + '.', ' Zwolennicy Piłsudskiego wysuwają Ignacego Mościckiego.') : '') + ' ' +
+      (c.camp ? (fourthChapter(S) ? L(' The sanacja puts forward ' + c.camp.name + '.', ' Sanacja wysuwa Ignacego Mościckiego.') :
+        L(' The followers of Piłsudski put forward ' + c.camp.name + '.', ' Zwolennicy Piłsudskiego wysuwają Ignacego Mościckiego.')) : '') + ' ' +
       (c.incumbent === 'ours' ? L('The left backs the re-election of ' + c.ours.name + '.', 'Lewica popiera ponowny wybór ' + personGen(c.ours.id, c.ours.name) + '.') :
         candidateWhy(S, c.faction, c.ours.name));
   }
@@ -7385,7 +7634,7 @@
     }
     const preview = institutions.lastVotePreview(S, 'president_open_1933', profile, institutions.electorate(S, 'national_assembly'));
     if (preview) {
-      c3Record(S).president_last = {choice: choice, t: Q.time, profile: profile, preview: preview};
+      presRec(S).president_last = {choice: choice, t: Q.time, profile: profile, preview: preview};
       const view = institutions.lastVoteView(Q, preview);
       Object.assign(Q, {pl_c3q_last: 1, pl_c3q_last_intro: view.intro, pl_c3q_last_a: view.a_title, pl_c3q_last_b: view.b_title,
         pl_c3q_last_a_effect: view.a_effect, pl_c3q_last_b_effect: view.b_effect});
@@ -7395,22 +7644,22 @@
     return openPresidentFinish(Q, choice, profile);
   }
   function openPresidentLast(Q, slot) {
-    const S = Q.S, pending = c3Record(S).president_last;
-    if (!pending || c3Record(S).president || ['a', 'b', 'blank'].indexOf(slot) < 0) throw new Error('openPresidentLast: ' + slot);
+    const S = Q.S, pending = presRec(S).president_last;
+    if (!pending || presRec(S).president || ['a', 'b', 'blank'].indexOf(slot) < 0) throw new Error('openPresidentLast: ' + slot);
     const finalists = pending.preview.finalists, pick = slot === 'a' ? finalists[0].id : slot === 'b' ? finalists[1].id : '';
-    globalThis.PolishInstitutions.applyLastVote(Q, 'president_open_1933', finalists, pick);
+    globalThis.PolishInstitutions.applyLastVote(Q, 'president_open_1933' + presSuffix(Q.S), finalists, pick);
     Q.pl_c3q_last = 0;
     return openPresidentFinish(Q, pending.choice, pending.profile, pick);
   }
   function openPresidentFinish(Q, choice, profile, pick) {
     const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, c = openPresidentCandidates(Q);
     const options = pick === undefined ? undefined : {final_pick: {club: 'pps', pick: pick}};
-    const run = institutions.resolveOfficeElection(S, 'president_open_1933', profile, institutions.electorate(S, 'national_assembly'), options);
+    const run = institutions.resolveOfficeElection(S, 'president_open_1933' + presSuffix(S), profile, institutions.electorate(S, 'national_assembly'), options);
     institutions.recordOfficeBallot(S, run, isoDay(t));
     const finals = run.final_ballot ? run.final_ballot.candidates.map(r => [r.candidate_name, r.votes]) : [];
     const record = {choice: choice, t: t, winner: run.winner_id, status: run.status, regime: chapterThreeRegime(S), last_vote: pick === undefined ? null : (pick || 'blank'),
       faction: choice === 'nominate' ? c.faction : null, votes: finals};
-    c3Record(S).president = record;
+    presRec(S).president = record;
     const tally = finals.map(l => l[0] + ' — ' + l[1] + L(' votes', ' ' + rules.plural(l[1], 'głos', 'głosy', 'głosów'))).join('; ');
     if (run.status !== 'elected') {
       Q.pl_c3q_result = L('The Assembly does not elect a President; the President in office stays until the next vote.', 'Zgromadzenie nie wybiera prezydenta; urzędujący prezydent zostaje do następnego głosowania.');
@@ -7419,7 +7668,7 @@
     const head = presidentHolder(Q), again = !!head && head.holder_id === run.winner_id;
     Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: run.winner_id, holder_name: run.winner_name, status: 'incumbent', since: isoDay(t)};
     Q.head_of_state_name = run.winner_name;
-    Q.polish_presidency.elections.push({id: 'president_open_1933', date: isoDay(t), body: 'national_assembly', method: 'chapter_three_open_v1',
+    Q.polish_presidency.elections.push({id: 'president_open_1933' + presSuffix(S), date: isoDay(t), body: 'national_assembly', method: 'chapter_three_open_v1',
       rounds: run.rounds, final_ballot: run.final_ballot ? run.final_ballot.candidates : [], winner_id: run.winner_id, winner_name: run.winner_name,
       status: run.status, pps_candidate: choice === 'nominate' ? c.ours.id : '', effects_applied: []});
     S.history.reasons.push({t: t, kind: 'president_1933', winner: run.winner_id, pps: choice, open: true});
@@ -7878,8 +8127,10 @@
         'Józef Piłsudski zmarł 12 maja 1935 roku jako przywódca opozycji wobec rządu. Sanacja straciła przywódcę, zanim zdążyła wrócić do władzy.')})[version];
   }
   // The balance compared with the start of chapter III: unemployment, the support of PPS and of the communists, and democracy.
+  // Z — 2.10: the balance of chapter IV compared with the end of chapter III, the same way.
   function chapterThreeComparison(Q) {
-    const S = Q.S, start = S.chapter_two_closed && S.chapter_two_closed.report ? S.chapter_two_closed.report.state : null, electorate = globalThis.PolishElectorate;
+    const S = Q.S, closed = fourthChapter(S) ? S.chapter_three_closed : S.chapter_two_closed, electorate = globalThis.PolishElectorate;
+    const start = closed && closed.report ? closed.report.state : null;
     if (!start || !electorate) return '';
     const poll = electorate.poll(S), pps = 100 * (poll.pps || 0), kpp = 100 * (poll.kpp || 0);
     const u0 = start.economy ? start.economy.unemployment : null, u1 = S.economy.unemployment;
@@ -8051,7 +8302,7 @@
   // The campaign of the plan works ×1.25 while PPS is in opposition (PolishParty.issueFactor).
   function crisisPlanCampaign(S, issueId) {
     const plan = c3Plan(S);
-    if (!plan || !thirdChapter(S) || ppsGoverns(S)) return 1;
+    if (!plan || !lateChapter(S) || ppsGoverns(S)) return 1;
     return C3_PLAN[plan.id].campaigns.indexOf(issueId) >= 0 ? C3_PLAN_LINE : 1;
   }
   const crisisPlanName = S => { const plan = c3Plan(S); return plan ? L(C3_PLAN[plan.id].name[0], C3_PLAN[plan.id].name[1]) : ''; };
@@ -8066,7 +8317,7 @@
   const stepScale = (S, planId) => (planId === 'alliance' && !peasantsInCabinet(S) ? 0.5 : 1);
   // Due on its card, whatever else the card offers now (PolishProjects.cardAvailable keeps the card „Kapitał na inwestycje” in the hand for it).
   function crisisStepDue(Q, cardId) {
-    const S = Q && Q.S, next = S && thirdChapter(S) && S.chapter.status === 'active' ? nextStep(S) : null;
+    const S = Q && Q.S, next = S && lateOpen(S) ? nextStep(S) : null;
     return !!next && next.spec.card === cardId && Q.time >= next.due;
   }
   const crisisStepShown = (Q, cardId) => crisisStepDue(Q, cardId) && projects.cardAvailable(Q, cardId);
@@ -8565,7 +8816,7 @@
   // 10A: the crisis stirs the right under every cabinet but its own and a strong camp.
   function nationalClimate(S) {
     const r = c3Record(S);
-    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || !S.cabinet) return false;
+    if (!lateOpen(S) || !r || !S.cabinet) return false;
     const regime = chapterThreeRegime(S);
     return regime !== 'right' && !(regime === 'camp' && campStrong(S));
   }
@@ -8584,7 +8835,7 @@
   // The month: the news, the two cards and the plot. A plot whose cabinet changed to one of the right or of a strong camp is dropped.
   function nationalSettle(Q, t) {
     const S = Q.S, r = c3Record(S);
-    if (!r || !thirdChapter(S)) return null;
+    if (!r || !lateChapter(S)) return null;
     const climate = nationalClimate(S), old = natOf(S);
     if (!climate) {
       if (old && old.plot && !old.coup) { old.dropped = (old.dropped || []).concat([{n: old.plot.n, t: t}]); old.plot = null; }
@@ -8797,7 +9048,7 @@
     return {rebels: round(rebels, 6), government: round(government, 6)};
   }
   const natCoupOf = S => { const N = natOf(S); return N && N.coup ? N.coup : null; };
-  const natCoupDue = Q => { const C = natCoupOf(Q.S); return !!C && !C.closed && rules.chapterNumber(Q.S) === 3; };
+  const natCoupDue = Q => { const C = natCoupOf(Q.S); return !!C && !C.closed && lateChapter(Q.S); };
   const natAutomatic = S => { const C = natCoupOf(S); return C && C.stance ? C.stance === 'auto' : ppsMember(S); };
   // The parties of the attacked cabinet, PPS aside.
   function natCabinetParties(S) {
@@ -8830,7 +9081,8 @@
     Q.pl_ncp_defend_line = costLine(0) + L('If the coup fails, our credibility grows (+3) and the parties of the government remember that we stood by them (+3); if the national democrats win, they will not forget it (−5).',
       'Jeśli zamach upadnie, wzrośnie nasza wiarygodność (+3), a partie rządu zapamiętają, że stanęliśmy przy nich (+3); jeśli wygrają narodowcy, tego nie zapomną (−5).');
     Q.pl_ncp_aside_line = costLine(0) + L('Our organisations stay at home. ', 'Nasze organizacje zostają w domu. ') + (camp ?
-      L('If the coup fails, the camp and Piłsudski will not forget that we stood aside (−5).', 'Jeśli zamach upadnie, sanacja i Piłsudski nie zapomną, że staliśmy z boku (−5).') :
+      (fourthChapter(Q.S) ? L('If the coup fails, the sanacja will not forget that we stood aside (−5).', 'Jeśli zamach upadnie, sanacja nie zapomni, że staliśmy z boku (−5).') :
+        L('If the coup fails, the camp and Piłsudski will not forget that we stood aside (−5).', 'Jeśli zamach upadnie, sanacja i Piłsudski nie zapomną, że staliśmy z boku (−5).')) :
       L('If the coup fails, the parties of the government will not forget that we stood aside (−3).', 'Jeśli zamach upadnie, partie rządu nie zapomną, że staliśmy z boku (−3).'));
     const militia = militiaCall(S, 'defend_legal'), rail = railCall(S, 'defend_legal');
     Q.pl_ncp_orgs_text = (militia.available > 0 ? L('The Milicja has ' + militia.available + ' people at hand.', 'Milicja ma do dyspozycji ' + people(militia.available) + '.') :
@@ -8946,7 +9198,8 @@
         if (Object.keys(relations).length) out.push(L('the parties of the government are closer to us (+' + NAT_EFFECTS.defend.relation + ')', 'partie rządu są nam bliższe (+' + NAT_EFFECTS.defend.relation + ')'));
       } else if (C.regime === 'camp') {
         react(Q, {relation: NAT_EFFECTS.aside.camp, relations: {bbwr: NAT_EFFECTS.aside.camp}}, cause + ':aside');
-        out.push(L('relations with the camp and with Piłsudski worsen (' + sign(NAT_EFFECTS.aside.camp) + ')', 'stosunki z sanacją i z Piłsudskim się pogarszają (' + sign(NAT_EFFECTS.aside.camp) + ')'));
+        out.push(fourthChapter(Q.S) ? L('relations with the sanacja worsen (' + sign(NAT_EFFECTS.aside.camp) + ')', 'stosunki z sanacją się pogarszają (' + sign(NAT_EFFECTS.aside.camp) + ')') :
+          L('relations with the camp and with Piłsudski worsen (' + sign(NAT_EFFECTS.aside.camp) + ')', 'stosunki z sanacją i z Piłsudskim się pogarszają (' + sign(NAT_EFFECTS.aside.camp) + ')'));
       } else {
         const relations = {};
         for (const p of natCabinetParties(S)) relations[p] = NAT_EFFECTS.aside.government;
@@ -9014,7 +9267,7 @@
   const POLICE_UNION = Object.freeze({allow: {police: 10, right: 3}, help: {police: 4, right: 1, cost: 1}, leave: {centrum: -2}, rest: 12});
   function policeUnionAvailable(Q) {
     const S = Q && Q.S, r = c3Record(S);
-    if (!S || !thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || government.formationPending(Q)) return false;
+    if (!S || !lateOpen(S) || !r || government.formationPending(Q)) return false;
     const U = r.police_union;
     return !U || (!U.founded && Q.time >= (U.rest_until || 0));
   }
@@ -9090,7 +9343,7 @@
   // The next offer: the first not yet accepted, if the conditions hold (the third needs a Milicja that can take in the squads of the KPP).
   function moscowNext(S, t) {
     const r = c3Record(S), M = moscowOf(S) || {accepted: [], refused: []};
-    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || t < MOSCOW.from) return null;
+    if (!S.chapter || !lateOpen(S) || !r || t < MOSCOW.from) return null;
     if (!kppContactOpen(S) || S.actors.relations.kpp < MOSCOW.kpp || ussrCondemned(S)) return null;
     const offer = MOSCOW.offers[M.accepted.length];
     if (!offer || (offer.militia && !militiaAlive(S))) return null;
@@ -9123,7 +9376,7 @@
   // The month: the next offer is scheduled for the next month, the press card when its month comes.
   function moscowSettle(Q, t) {
     const S = Q.S, r = c3Record(S);
-    if (!r || !thirdChapter(S)) return null;
+    if (!r || !lateChapter(S)) return null;
     const next = t + 1, M = moscowOf(S);
     if (M && M.pending && !moscowNext(S, next)) M.pending = null;
     const offer = moscowNext(S, next);
@@ -9206,7 +9459,7 @@
   const pressOf = S => { const M = moscowOf(S); return M ? M.leaks.filter(x => x.leaked && !x.answer && x.key)[0] || null : null; };
   function moscowPressDue(Q) {
     const S = Q.S, p = pressOf(S);
-    return !!p && thirdChapter(S) && S.chapter.status === 'active' && Q.time >= p.due_at && !government.formationPending(Q) &&
+    return !!p && lateOpen(S) && Q.time >= p.due_at && !government.formationPending(Q) &&
       !!S.politics.due && S.politics.due[MOSCOW_SCENES.press] === p.key;
   }
   function moscowPressStatus(Q, choice) {
@@ -9244,7 +9497,7 @@
   const TRAINING = Object.freeze({centrum: 4, rest: 12});
   function trainingAvailable(Q) {
     const S = Q && Q.S, r = c3Record(S), M = moscowOf(S);
-    if (!S || !thirdChapter(S) || S.chapter.status !== 'active' || !r || !r.opening_seen || government.formationPending(Q)) return false;
+    if (!S || !lateOpen(S) || !r || government.formationPending(Q)) return false;
     if (!M || !M.accepted.length || !militiaAlive(S)) return false;
     return !M.training || (!M.training.sent && Q.time >= (M.training.rest_until || 0));
   }
@@ -9373,7 +9626,7 @@
   const revOf = S => { const r = c3Record(S); return r && r.revolution ? r.revolution : null; };
   const warActive = S => { const W = revOf(S); return !!W && W.status === 'war'; };
   // 6B: after a defeat our leaders stay in prison until the end of the chapter, and PPS can enter no cabinet.
-  const leadersJailed = S => { const W = revOf(S); return !!W && W.outcome === 'defeat' && thirdChapter(S); };
+  const leadersJailed = S => { const W = revOf(S); return !!W && W.outcome === 'defeat' && lateChapter(S); };
   const ppsBarred = S => warActive(S) || leadersJailed(S);
   const barredWhy = S => (warActive(S) ? L('PPS is fighting a civil war against the government.', 'PPS toczy wojnę domową z rządem.') :
     L('Our leaders are in prison.', 'Nasi przywódcy siedzą w więzieniu.'));
@@ -9387,7 +9640,7 @@
   // option with the communists needs the relations with the KPP of 2.06 and a party that does not condemn the Soviet model (7A, 13B).
   function revolutionReady(Q, t) {
     const S = Q.S, r = c3Record(S);
-    if (!thirdChapter(S) || !S.chapter || S.chapter.status !== 'active' || !r || !r.opening_seen || t < REV.from) return false;
+    if (!S.chapter || !lateOpen(S) || !r || t < REV.from) return false;
     if (r.revolution && r.revolution.status !== 'refused') return false;
     if (!S.cabinet || S.cabinet.status !== 'active' || ppsMember(S) || chapterThreeRegime(S) === 'pps') return false;
     if (!militiaAlive(S) || !militiaStrong(S) || !revUnionsStrong(S)) return false;
@@ -9666,7 +9919,7 @@
   // decide, and the ninth month decides by the state of the front (a balanced fight ends in a truce).
   function revolutionSettle(Q, t) {
     const S = Q.S, r = c3Record(S);
-    if (!r || !thirdChapter(S)) return null;
+    if (!r || !lateChapter(S)) return null;
     const next = t + 1;
     if (!r.revolution || r.revolution.status === 'refused') {
       if (r.rev_pending && r.rev_pending.from <= t) r.rev_pending = null;
@@ -10076,7 +10329,7 @@
   // Z — 2.08 (U5A, P6A): „Co z ludźmi sanacji?” in the month after a win over the cabinet of the sanacja that leaves the chapter going on.
   function sanacjaPeopleDue(Q) {
     const S = Q.S, W = revOf(S);
-    return !!W && !!W.continues && W.target === 'camp' && !W.cards.sanacja_people && thirdChapter(S) && S.chapter.status === 'active' &&
+    return !!W && !!W.continues && W.target === 'camp' && !W.cards.sanacja_people && lateOpen(S) &&
       !!S.politics.due && S.politics.due[REV_SCENES.sanacja_people] === 'sanacja_people';
   }
   const sanacjaPeopleStatus = (Q, choice) => (sanacjaPeopleDue(Q) && (choice === 'trial' || choice === 'amnesty') ? OK : no(''));
@@ -10300,7 +10553,7 @@
     const S = Q && Q.S;
     if (!S || !S.chapter || S.chapter.status !== 'active' || rules.chapterNumber(S) < 3 || government.formationPending(Q)) return false;
     const r = c3Record(S);
-    if (rules.chapterNumber(S) === 3 && (!r || !r.opening_seen)) return false;
+    if (lateChapter(S) && !lateOpen(S)) return false;
     const X = S.actors && S.actors.lsi;
     return Q.time >= Math.max(LSI.from, X ? X.card.rest_until || 0 : 0);
   }
@@ -10853,6 +11106,11 @@
     natCommitStatus: natCommitStatus, natCoupCommit: natCoupCommit, natCoupClose: natCoupClose,
     policeUnionAvailable: policeUnionAvailable, policeUnionStatus: policeUnionStatus, policeUnionView: policeUnionView, policeUnionChoose: policeUnionChoose,
     chapterThreeEnter: chapterThreeEnter,
+    // Z — 2.10: chapter IV.
+    C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
+    chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,
     chapterThreeMonthDue: chapterThreeMonthDue,
     chapterThreePassMonth: chapterThreePassMonth,

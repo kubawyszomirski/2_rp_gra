@@ -57,13 +57,18 @@
   "[? if not pl_report_chapter2 and not pl_report_two : This report describes the state of the country and the party at the end of the first chapter. ?]": "[? if not pl_report_chapter2 and not pl_report_two : Bilans opisuje stan kraju i partii na koniec pierwszego rozdziału. ?]",
   "title: Chapter III": "title: Rozdział III",
   "subtitle: The Republic after the end of the second chapter.": "subtitle: Rzeczpospolita po końcu drugiego rozdziału.",
-  "if (two) Q.pl_report_heading = three ? 'The end of the third chapter' : 'The end of the second chapter';": "if (two) Q.pl_report_heading = three ? 'Koniec trzeciego rozdziału' : 'Koniec drugiego rozdziału';",
   "[? if pl_report_ready and pl_report_three and pl_report_death : **Turning point.** [+ pl_report_death +] The third chapter ends here. ?]": "[? if pl_report_ready and pl_report_three and pl_report_death : **Punkt zwrotny.** [+ pl_report_death +] Tu kończy się trzeci rozdział. ?]",
   "[? if pl_report_ready and pl_report_compare and not pl_report_three : **Since the end of the first chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and not pl_report_three : **Od końca pierwszego rozdziału.** [+ pl_report_compare +] ?]",
-  "[? if pl_report_ready and pl_report_compare and pl_report_three : **Since the end of the second chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and pl_report_three : **Od końca drugiego rozdziału.** [+ pl_report_compare +] ?]",
   "[? if pl_report_two and not pl_report_three : This report describes the state of the country and the party at the end of the second chapter. ?]": "[? if pl_report_two and not pl_report_three : Bilans opisuje stan kraju i partii na koniec drugiego rozdziału. ?]",
-  "[? if pl_report_three : This report describes the state of the country and the party at the end of the third chapter. ?]": "[? if pl_report_three : Bilans opisuje stan kraju i partii na koniec trzeciego rozdziału. ?]",
   "title: Chapter IV": "title: Rozdział IV",
-  "subtitle: The Republic after the death of Piłsudski.": "subtitle: Rzeczpospolita po śmierci Piłsudskiego."
+  "subtitle: The Republic after the death of Piłsudski.": "subtitle: Rzeczpospolita po śmierci Piłsudskiego.",
+  "if (two) Q.pl_report_heading = four ? 'The end of the fourth chapter' : three ? 'The end of the third chapter' : 'The end of the second chapter';": "if (two) Q.pl_report_heading = four ? 'Koniec czwartego rozdziału' : three ? 'Koniec trzeciego rozdziału' : 'Koniec drugiego rozdziału';",
+  "[? if pl_report_ready and pl_report_four : **Turning point.** [+ pl_report_four_end +] The fourth chapter ends here. ?]": "[? if pl_report_ready and pl_report_four : **Punkt zwrotny.** [+ pl_report_four_end +] Tu kończy się czwarty rozdział. ?]",
+  "[? if pl_report_ready and pl_report_compare and pl_report_three and not pl_report_four : **Since the end of the second chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and pl_report_three and not pl_report_four : **Od końca drugiego rozdziału.** [+ pl_report_compare +] ?]",
+  "[? if pl_report_ready and pl_report_compare and pl_report_four : **Since the end of the third chapter.** [+ pl_report_compare +] ?]": "[? if pl_report_ready and pl_report_compare and pl_report_four : **Od końca trzeciego rozdziału.** [+ pl_report_compare +] ?]",
+  "[? if pl_report_three and not pl_report_four : This report describes the state of the country and the party at the end of the third chapter. ?]": "[? if pl_report_three and not pl_report_four : Bilans opisuje stan kraju i partii na koniec trzeciego rozdziału. ?]",
+  "[? if pl_report_four : This report describes the state of the country and the party at the end of the fourth chapter. ?]": "[? if pl_report_four : Bilans opisuje stan kraju i partii na koniec czwartego rozdziału. ?]",
+  "title: Epilogue": "title: Epilog",
+  "subtitle: September 1939.": "subtitle: Wrzesień 1939."
  }
 }

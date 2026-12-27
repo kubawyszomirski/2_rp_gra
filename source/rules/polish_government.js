@@ -2393,7 +2393,9 @@
   // Z — 1.56: the party of the camp is called ZNR when it was founded on the path C (PolishSecurity.foundBBWR); the tables of names have no
   // access to the state, so the name follows Q.party_names at each write of the mirrors of the cabinet.
   let campLabel = 'BBWR';
-  const syncCampLabel = Q => { campLabel = Q && Q.party_names && Q.party_names.bbwr === 'ZNR' ? 'ZNR' : 'BBWR'; };
+  // Z — 2.10: also „Sanacja” and OZN of chapter IV (PolishSecurity.campNameMonth).
+  const CAMP_LABELS = Object.freeze(['ZNR', 'Sanacja', 'OZN']);
+  const syncCampLabel = Q => { campLabel = Q && Q.party_names && CAMP_LABELS.indexOf(Q.party_names.bbwr) >= 0 ? Q.party_names.bbwr : 'BBWR'; };
   const campName = () => campLabel;
   function plainParties(ids) {
     let list = ids.slice();

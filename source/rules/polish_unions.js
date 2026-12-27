@@ -519,7 +519,8 @@
     if ((cabinet.partner_ids || []).indexOf('pps') >= 0) return 'settle';
     // Z — 2.06 (decision 1A of 20 XII 2026): in chapter III the police of a cabinet of the camp or of the right break up our strikes, as the
     // police of Chjeno-Piast did in chapter I (a gameplay simplification, PL-CARDS-2.06).
-    if (rules.chapterNumber(S) === 3 && (cabinet.sanacja || cabinet.party === 'zln' || (cabinet.partner_ids || []).indexOf('zln') >= 0)) return 'repress';
+    // Z — 2.10 (decision 2A): also in chapter IV.
+    if (rules.chapterNumber(S) >= 3 && (cabinet.sanacja || cabinet.party === 'zln' || (cabinet.partner_ids || []).indexOf('zln') >= 0)) return 'repress';
     return 'protect';
   }
 
@@ -994,7 +995,7 @@
     if (watch.latched && S.economy.real_wage >= WAGE_CASE_LIMIT && !aggrieved) watch.latched = false;
     // Z — 2.06 (the outline of chapter III: „Zapalnikiem jest strajk, najwcześniej w 1934 roku”): in chapter III, from January 1934, the
     // workers present new wage demands once a year while wages are low or their grievance is high, so that a strike can be called again.
-    if (watch.latched && rules.chapterNumber(S) === 3 && t + 1 >= WAGE_CASE_C3_FROM &&
+    if (watch.latched && rules.chapterNumber(S) >= 3 && t + 1 >= WAGE_CASE_C3_FROM &&
       (!Number.isFinite(watch.last_case_at) || rules.yearOf(watch.last_case_at + 1) < rules.yearOf(t + 1))) watch.latched = false;
     if (watch.latched) return null;
     if (watch.months_below < WAGE_CASE_MONTHS && !aggrieved) return null;

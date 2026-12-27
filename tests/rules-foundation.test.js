@@ -176,8 +176,8 @@ test('the page and the engine tests load the same built copy of the rules', () =
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   // Since the Polish version (decision 1A) the Polish game is built after the rules are copied. Z — 1.48 (P4A): the build then writes
   // the state of a game started from chapter II, which needs the compiled game. Z — 1.97 (6A): then the state of a game started from chapter III,
-  // which plays on from the state of chapter II.
-  assert.ok(pkg.scripts.build.endsWith('&& cp source/rules/*.js out/html/ && node tools/i18n/build.cjs && node tools/scenarios/chapter2.cjs && node tools/scenarios/chapter3.cjs'));
+  // which plays on from the state of chapter II. Z — 2.10: then the state of June 1935 at the opening of chapter IV, played on from chapter III.
+  assert.ok(pkg.scripts.build.endsWith('&& cp source/rules/*.js out/html/ && node tools/i18n/build.cjs && node tools/scenarios/chapter2.cjs && node tools/scenarios/chapter3.cjs && node tools/scenarios/chapter4.cjs'));
 });
 
 // Z — 0.54: game_pl.json is always fetched fresh, so the stylesheet and every local script carry one version. A cached

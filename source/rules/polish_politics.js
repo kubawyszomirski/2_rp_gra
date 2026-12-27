@@ -595,7 +595,7 @@
   // camp (PolishSecurity.nationalClimate), and there the threat falls by 1 a month, as under PPS; the lines of PPS count only while it governs.
   const nationalClimate = S => { const security = globalThis.PolishSecurity; return !!security && !!security.nationalClimate && security.nationalClimate(S); };
   function crisisRight(Q, S) {
-    if (rules.chapterNumber(S) !== 3 || !S.economy || !((S.economy.unemployment || 0) > CRISIS_RIGHT.unemployment)) return 0;
+    if (rules.chapterNumber(S) < 3 || !S.economy || !((S.economy.unemployment || 0) > CRISIS_RIGHT.unemployment)) return 0;
     if (!ppsGoverns(S)) return nationalClimate(S) ? rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis') : 0;
     const line = government.churchLine(S), strategy = (S.actors.pps && S.actors.pps.strategy) || {};
     let n = rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis');

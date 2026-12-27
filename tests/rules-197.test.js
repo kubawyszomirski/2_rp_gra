@@ -250,9 +250,11 @@ test('1.97 the whole chapter: May Day every April, Daszyński out of the leaders
   assert.match(page(engine), /Józef Piłsudski died on 12 May 1935 as the master of the state/);
   assert.match(page(engine), /Since the end of the second chapter\. Unemployment/);
   assert.ok(ids(engine).includes('polish_chapter_report.chapter4') && !ids(engine).includes('polish_chapter_report.chapter3'));
+  // Z — 2.10: chapter IV follows; May 1935 passes without a decision and its opening page comes in June 1935.
   choose(engine, 'polish_chapter_report.chapter4');
-  assert.equal(engine.state.sceneId, 'polish_chapter_three.four');
-  assert.match(page(engine), /The fourth chapter is in preparation/);
+  assert.equal(engine.state.sceneId, 'polish_chapter_four.opening');
+  assert.equal(Q.time, T(1935, 6));
+  assert.match(page(engine), /After the death of Piłsudski the struggle begins over who will lead Poland/);
 });
 
 test('1.97 the death of Piłsudski in three versions: as the master of the state, in seclusion, or in opposition', () => {

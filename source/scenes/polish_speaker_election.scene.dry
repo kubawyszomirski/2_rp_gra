@@ -18,6 +18,10 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     // the path L.
     var campClub = (Q.S.parliament.clubs || []).some(function(c) { return c.id === 'bbwr' && c.seats > 0; });
     if (PolishRules.chapterNumber(Q.S) === 3) Q.pl_speaker_c2 = campClub ? 3 : 2;
+    // Z — 2.10: in chapter IV the candidate of PPS without a name against the candidate of the sanacja, or against Rataj without its club.
+    if (PolishRules.chapterNumber(Q.S) >= 4) Q.pl_speaker_c2 = campClub ? 4 : 5;
+    Q.pl_speaker_camp = PolishInstitutions.speakerCampName(Q, false);
+    Q.pl_speaker_camp_acc = PolishInstitutions.speakerCampName(Q, true);
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
     var options = PolishInstitutions.speakerOptions(Q);
     Q.pl_speaker_rataj_reason = options.rataj.reason;
@@ -35,7 +39,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     }
 }
 !}
-go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice_c3 if pl_speaker_phase = "choice" and pl_speaker_c2 = 3; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
+go-to: choice_c2 if pl_speaker_phase = "choice" and pl_speaker_c2 = 1; choice_l if pl_speaker_phase = "choice" and pl_speaker_c2 = 2; choice_c3 if pl_speaker_phase = "choice" and pl_speaker_c2 = 3; choice_c4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 4; choice_l4 if pl_speaker_phase = "choice" and pl_speaker_c2 = 5; choice if pl_speaker_phase = "choice" and pl_speaker_c2 = 0; result if pl_speaker_phase = "result"; main if pl_speaker_phase = ""
 
 @choice
 new-page: true
@@ -149,6 +153,58 @@ title: Support the candidate of [+ pl_camp_name +]
 subtitle: Cost: 0 resources. The candidate is Kazimierz Świtalski. A concession to Piłsudski: better relations with the camp (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
+!}
+go-to: polish_speaker_election
+
+@choice_c4
+new-page: true
+
+= The Marshal of the new Sejm
+
+The newly elected Sejm chooses its Marshal. [+ pl_camp_name +] puts forward [+ pl_speaker_camp_acc +]; PPS can put forward its own candidate as the candidate of the opposition or back the candidate of the government.
+
+- @own_c4
+- @camp_c4
+
+@own_c4
+title: Put forward a candidate of our own
+subtitle: Cost: 0 resources. A victory raises the authority of the Sejm and the prestige of PPS, but the relation with the sanacja worsens (−4).
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
+!}
+go-to: polish_speaker_election
+
+@camp_c4
+title: Support the candidate of [+ pl_camp_name +]
+subtitle: Cost: 0 resources. The candidate is [+ pl_speaker_camp +]. Relations with the sanacja improve (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
+!}
+go-to: polish_speaker_election
+
+@choice_l4
+new-page: true
+
+= The Marshal of the new Sejm
+
+The newly elected Sejm chooses its Marshal. PPS can put forward its own candidate against Maciej Rataj of PSL Piast, whom the centre and the right back, or back Rataj.
+
+- @own_l4
+- @rataj_l4
+
+@own_l4
+title: Put forward a candidate of our own
+subtitle: Cost: 0 resources. A victory raises the authority of the Sejm and the prestige of PPS, but PSL Piast and the Christian Democrats take the contest badly (−3 and −2).
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
+!}
+go-to: polish_speaker_election
+
+@rataj_l4
+title: Support the candidate of PSL Piast
+subtitle: Cost: 0 resources. The candidate is Maciej Rataj, who will surely win; PSL Piast and the Christian Democrats are closer (+4 and +2), but the more determined socialists are displeased (+2).
+on-arrival: {!
+PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
 !}
 go-to: polish_speaker_election
 

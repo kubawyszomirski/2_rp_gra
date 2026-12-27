@@ -29,6 +29,7 @@ out/html/polish_engine_hooks.js
 out/i18n/
 out/html/game_pl.json
 # The state of a game started from chapter II (tools/scenarios/chapter2.cjs) and, for the tests only, the state of January 1931
-# (tools/scenarios/chapter3.cjs), both written by npm run build.
+# (tools/scenarios/chapter3.cjs), both written by npm run build; Z — 2.10: also the state of June 1935 (tools/scenarios/chapter4.cjs).
 out/html/chapter2_start.js
 out/chapter3_start.js
+out/chapter4_start.js

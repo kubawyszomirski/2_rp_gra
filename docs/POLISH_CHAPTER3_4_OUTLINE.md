@@ -405,6 +405,16 @@ Gdy skandal wybuchnie:
 
 ## 7. Rozdział IV: lata 1935–1939
 
+**Wdrożone w 2.10 [U]: szkielet rozdziału IV** (decyzje z 27 XII 2026: 1A, 2A, 3 z uwagą „mogą zostać, tylko osłabnąć”, 4A, 5A z uwagą o ZNR w opozycji, 6A i 7A; PL-CARDS-2.10). Wszystkie liczby to uproszczenia gry [P].
+- **Wejście.** Bilans rozdziału III prowadzi do rozdziału IV. Maj 1935 mija bez decyzji miesiąca, a w czerwcu 1935 (albo później, jeśli rozdział III czekał na koniec wojny domowej lub wyborów) przychodzi strona otwarcia: kto rządzi, że rozdział trwa do sierpnia 1939, a przy rządach sanacji, że armią dowodzi generał Rydz-Śmigły. Gry nie można zacząć od rozdziału IV; do testów służy stan z czerwca 1935 budowany przez `tools/scenarios/chapter4.cjs`.
+- **Śmierć Piłsudskiego.** Porozumienie z samym Piłsudskim wygasa, porozumienia z rządem sanacji trwają dalej, a rząd Piłsudskiego poza sanacją upada. Piłsudczycy zostają w PPS, ale tracą połowę siły i połowę miejsc w klubie na rzecz Centrum; frakcja wyczerpana rozłamami zostaje bez zmian. Ich dalszy los należy do etapu 8.
+- **Premierzy i nazwy.** Gdy rządzi sanacja, prezydent powierza urząd premiera Kościałkowskiemu w X 1935 i Składkowskiemu w V 1936. Partia sanacji nazywa się „Sanacja” od XI 1935 i OZN od II 1937; w opozycji BBWR staje się ZNR, jak w rozdziale II. W Bibliotece są opisy „Sanacji” i OZN.
+- **Wybory.** Przy konstytucji uchwalonej w rozdziale III Sejm jest wybierany 8 IX 1935 (zarządzenie w VII 1935, gdy siedzi jeszcze Sejm wybrany wcześniej) i 6 XI 1938 (rozwiązanie w IX 1938, gdy rządzi sanacja), na razie ze zwykłymi listami; nowa ordynacja i bojkot przyjdą z kartą „Wybory bez prawdziwego wyboru” w 2.11. Bez nowej konstytucji liczy się pięcioletnia kadencja.
+- **Marszałek Sejmu.** Sanacja wysuwa Stanisława Cara, a od połowy 1938 Wacława Makowskiego; PPS wysuwa kandydata bez nazwiska albo popiera kandydata rządu. Bez klubu sanacji kandydat PPS staje przeciw Ratajowi.
+- **Gospodarka.** Ożywienie z rozdziału III kończy się w VI 1936, potem trwa słabszy wzrost dla każdego rządu; pod rządami sanacji plan inwestycyjny dodaje zamówienia od VII 1936, a COP roboty publiczne od II 1937. Pomiar w opozycji: bezrobocie 23,6% w VII 1935 i 14,5% w VII 1939 (bez inwestycji 18,8%).
+- **Co działa dalej (2A).** Odpływ i powrót wyborców, frekwencja, pierwszy maja co roku, związkowcy i spór w związkach, kroki planu na kryzys, karty rządów sanacji, prawicy i naszych, zamach narodowców i zaufanie policji, pieniądze z Moskwy, rewolucja i czyn rewolucyjny (limit dwóch starć liczy się od nowa), coroczna karta Międzynarodówki, wybory prezydenta (karta rozdziału III, raz w rozdziale IV) i pakt z Lewiatanem. W rozdziale III zostają: imieniny, Bereza, Brześć, konstytucja, Wiedeń 1931, spór o front 1934, „Kryzys finansowy”, reforma szkolna, „Tracimy członków”, „Związki słabną”, zjednoczenie ludowców, nowa oferta Lewiatana i śluby cywilne. Karty, które mówiły o żyjącym Piłsudskim, mówią w rozdziale IV o sanacji.
+- **Koniec.** Po sierpniu 1939 przychodzi bilans rozdziału IV porównany z końcem rozdziału III i strona „Epilog”, a epilog września 1939 jest w przygotowaniu; po zwycięskiej rewolucji w rozdziale III albo IV w przygotowaniu jest gra w Polsce radzieckiej.
+
 ### Wydarzenia wspólne
 
 | Kiedy | Karta | Wybór |
@@ -641,7 +651,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 4. Nasze rządy. **Zrobione w 2.02.**
 5. Rządy prawicy i zamach narodowców. **Zrobione w 2.03 (rządy prawicy) i 2.04 (zamach narodowców).**
 6. Moskwa, skandal i rewolucja. **Pieniądze z Moskwy zrobione w 2.05, rewolucja z komunistami w 2.06, Międzynarodówka w 2.07, czyn rewolucyjny bez komunistów, z ochotnikami z Europy, na tym samym silniku w 2.08, a ludowcy, pakt z Lewiatanem i śluby cywilne w 2.09**. Po etapie 6 osobna mała wersja z wydarzeniami „Ludowcy się jednoczą”, „Przemysłowcy proponują pakt” i „Śluby cywilne” w rozdziale III (decyzja 11A z 20 XII 2026); „Komitety bezrobotnych” weszły już do 2.05.
-7. Szkielet rozdziału IV i wydarzenia wspólne.
+7. Szkielet rozdziału IV i wydarzenia wspólne. **Szkielet zrobiony w 2.10**; pięć wspólnych kart lat 1935–1936 w 2.11 i siedem kart lat 1936–1939 w 2.12, każda wersja z planem kart najpierw.
 8. Walka o spadek po Marszałku i sojusze.
 9. Zryw lewicy i chłopów.
 10. Polska radziecka i czystka.
