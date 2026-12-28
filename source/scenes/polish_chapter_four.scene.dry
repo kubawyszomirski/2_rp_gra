@@ -58,11 +58,11 @@ The revolution has won, and the story of this game ends here. You can read the b
 title: The End
 new-page: true
 
-= The End of the Party
+= The End of the Game
 
-[+ pl_c4_purge_text +] You can read the balance of the fourth chapter again, look at the state of the country and the Library, or save the game.
+[+ pl_c4_purge_text +]
 
-- @polish_chapter_report: The balance of the fourth chapter.
+- @polish_chapter_report: The balance of the chapter.
 
 @wait
 title: Chapter IV

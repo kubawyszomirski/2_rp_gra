@@ -1,11 +1,12 @@
 title: Enemies of the People
-subtitle: Moscow wants arrests in the old parties.
+subtitle: A demand for arrests in the old parties.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowDue(Q, 'enemies') !}
 on-arrival: {!
-// Z — 2.20 (stage 10, 3A, 4A, 5A of 28 XII 2026): a demand of Moscow in Soviet Poland; playing for time brings it back after three months, and a
-// refusal beyond the patience of Moscow brings the purge (PolishSecurity.moscowChoose; PL-CARDS-2.20).
+// Z — 2.20 (stage 10, 3A, 4A, 5A of 28 XII 2026): a demand of Moscow in Soviet Poland; a refusal beyond the patience of Moscow brings the purge
+// (PolishSecurity.moscowChoose; PL-CARDS-2.20). Z — 2.21: no playing for time, the texts in the user's words, and the card also comes in
+// the people's republic (D4A; PL-CARDS-2.21).
 PolishSecurity.moscowView(Q, 'enemies');
 !}
 
@@ -14,29 +15,18 @@ PolishSecurity.moscowView(Q, 'enemies');
 [+ pl_mo_intro +]
 
 - @yield
-- @delay
 - @refuse
 
 @yield
-title: We arrest the leaders of the old parties
+title: We agree to the arrests
 subtitle: [+ pl_mo_yield_line +]
 on-arrival: {!
 PolishSecurity.moscowChoose(Q, 'enemies', 'yield');
 !}
 go-to: result
 
-@delay
-title: We ask for time to think
-subtitle: [+ pl_mo_delay_line +]
-choose-if: {! return PolishSecurity.moscowStatus(Q, 'enemies', 'delay').available !}
-unavailable-subtitle: [+ pl_mo_delay_why +]
-on-arrival: {!
-PolishSecurity.moscowChoose(Q, 'enemies', 'delay');
-!}
-go-to: result
-
 @refuse
-title: We do not arrest people for their views
+title: We do not agree to the arrests
 subtitle: [+ pl_mo_refuse_line +]
 on-arrival: {!
 PolishSecurity.moscowChoose(Q, 'enemies', 'refuse');

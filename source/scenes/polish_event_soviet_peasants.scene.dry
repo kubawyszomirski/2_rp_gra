@@ -1,5 +1,5 @@
 title: The Great Peasant Strike
-subtitle: The countryside defends itself against the kolkhozes.
+subtitle: The countryside defends itself against the collectivisation.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sovPeasantsDue(Q) !}

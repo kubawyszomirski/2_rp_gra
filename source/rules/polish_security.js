@@ -6391,6 +6391,8 @@
     if (!S || !S.chapter) return 'wait';
     if (rules.chapterNumber(S) === 3 && S.chapter.status === 'ended') {
       if (S.chapter.reason === 'revolution') return 'soviet';
+      // Z — 2.21: the purge can end the game already in chapter III.
+      if (S.chapter.reason === 'purge') return 'purge';
       chapterFourEnter(Q);
     }
     if (!fourthChapter(S)) return 'wait';
@@ -10095,10 +10097,12 @@
     if (goes === 'soviet') {
       sovietBegin(Q, W, red);
       parts.push(L('There is no President, and the Sejm no longer passes laws. Poland is governed by the Tymczasowy Rząd Ludowy, led by ' + (red ? 'a communist' : REV.win.premier_name) +
-        '. An election with a single list is called' + when + '. From now on Moscow will put its demands to us.',
+        '. An election with a single list is called' + when + '. From now on the communists and the Soviet Union will press for further changes.',
         'Prezydenta nie ma, a Sejm nie uchwala już ustaw. Polską rządzi Tymczasowy Rząd Ludowy, na którego czele stoi ' + (red ? 'komunista' : REV.win.premier_name) +
-        '. Wybory z jedną listą wyznaczono' + when + '. Odtąd Moskwa będzie stawiać nam swoje żądania.'));
+        '. Wybory z jedną listą wyznaczono' + when + '. Odtąd komuniści i Związek Sowiecki będą naciskać na dalsze zmiany.'));
     } else if (goes === 'people') {
+      // Z — 2.21 (D4A): the card of the arrests and the card of the land come in the people's republic too.
+      peopleBegin(Q);
       parts.push(L('Until the election of a constituent assembly' + when + ' Poland is governed by the Tymczasowy Rząd Ludowy, led by ' + REV.win.premier_name + '; there is no President.',
         'Do wyborów do zgromadzenia ustawodawczego, wyznaczonych' + when + ', Polską rządzi Tymczasowy Rząd Ludowy, na którego czele stoi ' + REV.win.premier_name + '; prezydenta nie ma.'));
     } else {
@@ -13824,7 +13828,7 @@
     return sovietGovText(S) + (s && s.purge ? ' ' + purgeEndText(s.purge.outcome) : '');
   }
   const sovietReport = S => { const s = sovietRec(S); return s ? {since: s.since, kpp_leads: s.kpp_leads, merged: s.merged, refusals: s.refusals,
-    purge: s.purge ? s.purge.outcome : null, purged: !!(s.purge && s.purge.outcome === 'end')} : null; };
+    purge: s.purge ? s.purge.outcome : null, purged: !!(s.purge && purgeEnds(s.purge.outcome))} : null; };
   // A later election in Soviet Poland has a single list too.
   function sovietElectionLaw(S) {
     const n = S.parliament.next_election;
@@ -13850,13 +13854,17 @@
 
   // ---- 10b (3A, 4A, 5A, 6A): the demands of Moscow ----------------------------------------------------------------------------------------
   // Seven cards come by themselves, the first two months after the win and each next one three months after the previous answer, in this order,
-  // and none after the purge. Each has three answers: we give way, we play for time (once a card, which comes back after three months) or we
-  // refuse (the relation with the KPP −10); after any answer the next demand comes three months later. Moscow bears one refusal, a second with strong unions, a third with a strong Milicja in our hands and
+  // and none after the purge. Each has two answers: we give way, or we refuse (the relation with the KPP −10, or the discontent of the Left of PPS
+  // +5 once the KPP has merged into PPS). Moscow bears one refusal, a second with strong unions, a third with a strong Milicja in our hands and
   // one more with unemployment below 15%, at most three; one fewer when the communists lead, but at least one. A refusal beyond that brings the
-  // purge in the next month, without the option to defend our people. The concessions take away our workers, the countryside and members.
-  const MOSCOW4 = Object.freeze({first: 2, gap: 3, delay: 3, kpp: -10,
+  // purge in the next month, in which we can no longer resist. The concessions take away our workers, the countryside and members.
+  // Z — 2.21 (the user's notes of 28 XII 2026): no playing for time (a card delayed in an older save still comes back once), no sentence on the
+  // patience of Moscow, the texts of the cards in the user's words, and the card of the arrests and the card of the land also in the people's
+  // republic, where nobody counts the refusals (D4A).
+  const MOSCOW4 = Object.freeze({first: 2, gap: 3, delay: 3, kpp: -10, lewica: 5,
     patience: Object.freeze({base: 1, max: 3, unemployment: 15}),
     order: Object.freeze(['councils', 'advisers', 'enemies', 'one_party', 'kolkhozes', 'centre', 'east']),
+    people_order: Object.freeze(['kolkhozes', 'enemies']),
     councils: Object.freeze({democracy: -10, voters: 0.10, lsi: -10, factions: Object.freeze({lewica: -3})}),
     advisers: Object.freeze({factions: Object.freeze({lewica: -3, zwiazkowcy: 4})}),
     enemies: Object.freeze({democracy: -10, others: -20, voters: 0.05, lsi: -10}),
@@ -13868,80 +13876,98 @@
   const DEMAND_SCENES = Object.freeze({councils: 'polish_event_moscow_councils', advisers: 'polish_event_moscow_advisers', enemies: 'polish_event_moscow_enemies',
     one_party: 'polish_event_moscow_one_party', kolkhozes: 'polish_event_moscow_kolkhozes', centre: 'polish_event_moscow_centre', east: 'polish_event_moscow_east'});
   const sovietOpen = Q => { const S = Q && Q.S; return !!S && sovietRule(S) && S.chapter.status === 'active' && lateOpen(S) && !government.formationPending(Q); };
+  // Z — 2.21 (D4A): the people's republic after a win without Soviet Poland, while PPS leads the government. The Tymczasowy Rząd Ludowy
+  // governs only in the month of the win, before the election of the constituent assembly, so both cards come then, one after the other.
+  const peopleRec = S => { const r = S && c3Record(S); return r && r.people_demands ? r.people_demands : null; };
+  const peopleRule = S => { const W = revOf(S); return !!W && W.continues === 'people' && !!peopleRec(S) && !sovietRec(S) && !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party === 'pps'; };
+  const peopleOpen = Q => { const S = Q && Q.S; return !!S && peopleRule(S) && S.chapter.status === 'active' && lateOpen(S) && !government.formationPending(Q) && Q.time < C4_END; };
+  function peopleBegin(Q) {
+    const r = c3Record(Q.S);
+    r.people_demands = {since: Q.time, refusals: 0, cards: {}, next_at: Q.time, kolkhozes: null, peasants: null};
+    return r.people_demands;
+  }
+  // The record of the demands: Soviet Poland or the people's republic.
+  const demandsOf = S => sovietRec(S) || (peopleRule(S) ? peopleRec(S) : null);
+  // The communists demand in the people's republic only when they rose with us and still exist.
+  const peopleReds = S => { const W = revOf(S); return !!W && kppIn(W) && !kppGone(S); };
   const militiaOurs = S => militiaAlive(S) && militiaStrong(S) && !(sovietRec(S) && sovietRec(S).advisers);
   const moscowApplies = (S, id) => (id === 'advisers' ? militiaAlive(S) : id === 'one_party' ? !kppGone(S) : true);
   function moscowCurrent(S, t) {
-    const s = sovietRec(S);
-    if (!s || s.own_path || s.purge || s.purge_due || s.last_at === t) return null;
-    const back = MOSCOW4.order.find(id => s.cards[id] && s.cards[id].choice === 'delay' && !s.cards[id].again && t >= s.cards[id].back_at);
+    const soviet = !!sovietRec(S), s = demandsOf(S);
+    if (!s || s.own_path || s.purge || s.purge_due || (soviet && s.last_at === t)) return null;
+    // A card delayed in a game saved before 2.21 comes back once.
+    const back = soviet && MOSCOW4.order.find(id => s.cards[id] && s.cards[id].choice === 'delay' && !s.cards[id].again && t >= s.cards[id].back_at);
     if (back) return back;
     if (t < s.next_at) return null;
-    return MOSCOW4.order.find(id => !s.cards[id] && moscowApplies(S, id)) || null;
+    return (soviet ? MOSCOW4.order : MOSCOW4.people_order).find(id => !s.cards[id] && (!soviet || moscowApplies(S, id))) || null;
   }
-  const moscowDue = (Q, id) => sovietOpen(Q) && moscowCurrent(Q.S, Q.time) === id;
+  const moscowDue = (Q, id) => (sovietOpen(Q) || peopleOpen(Q)) && moscowCurrent(Q.S, Q.time) === id;
   function moscowPatience(S) {
     const s = sovietRec(S), P = MOSCOW4.patience;
     const n = Math.min(P.max, P.base + (revUnionsStrong(S) ? 1 : 0) + (militiaOurs(S) ? 1 : 0) + ((S.economy.unemployment || 0) < P.unemployment ? 1 : 0));
     return Math.max(1, n - (s && s.kpp_leads ? 1 : 0));
   }
-  function refuseWords(S) {
-    const s = sovietRec(S), left = moscowPatience(S) - s.refusals;
-    if (left <= 0) return L('Moscow has lost its patience: after this refusal the purge will come.', 'Moskwa straciła cierpliwość: po tej odmowie przyjdzie czystka.');
-    if (left === 1) return L('Moscow will bear this refusal, but the next one will bring the purge.', 'Moskwa zniesie tę odmowę, ale następna sprowadzi czystkę.');
-    return L('Moscow will bear this refusal and ' + (left === 2 ? 'one more.' : 'two more.'), 'Moskwa zniesie tę odmowę i jeszcze ' + (left === 2 ? 'jedną.' : 'dwie.'));
+  // Z — 2.21 (D3A): who resents a refusal: the KPP while it exists and demands, otherwise the Left of PPS, where the former communists are.
+  const refusalByKpp = S => (sovietRec(S) ? !kppGone(S) : peopleReds(S));
+  function refusalWords(S) {
+    if (refusalByKpp(S)) return L('The relations with the KPP worsen (' + signed(MOSCOW4.kpp) + ').', 'Stosunki z KPP się pogarszają (' + signed(MOSCOW4.kpp) + ').');
+    const mood = moodWords(S, {lewica: MOSCOW4.lewica});
+    return mood ? mood.charAt(0).toUpperCase() + mood.slice(1) + '.' : '';
   }
-  // The land given back to the peasants counts as a refusal (8A).
-  function landRefusalWords(S) {
-    const s = sovietRec(S), left = moscowPatience(S) - s.refusals;
-    if (left <= 0) return L('Moscow will count it as a refusal, and its patience has run out: the purge will come.', 'Moskwa uzna to za odmowę, a jej cierpliwość już się skończyła: przyjdzie czystka.');
-    if (left === 1) return L('Moscow will count it as a refusal and bear it, but the next one will bring the purge.', 'Moskwa uzna to za odmowę i zniesie ją, ale następna sprowadzi czystkę.');
-    return L('Moscow will count it as a refusal and bear it and ' + (left === 2 ? 'one more.' : 'two more.'), 'Moskwa uzna to za odmowę i zniesie ją oraz jeszcze ' + (left === 2 ? 'jedną.' : 'dwie.'));
+  function refusalReact(Q, cause) {
+    const S = Q.S;
+    if (refusalByKpp(S)) react(Q, {relations: {kpp: MOSCOW4.kpp}}, cause);
+    else react(Q, {factions: factionsHere(S, {lewica: MOSCOW4.lewica})}, cause);
   }
-  // A refusal of Moscow, also the land given back to the peasants: one more refusal, and the purge next month beyond the patience of Moscow.
+  // A refusal, also the land given back to the peasants: in Soviet Poland one more refusal, and the purge next month beyond the patience of
+  // Moscow; in the people's republic nobody counts them.
   function moscowRefusal(Q, cause) {
-    const S = Q.S, s = sovietRec(S), over = s.refusals >= moscowPatience(S);
-    s.refusals += 1;
-    if (!kppGone(S)) react(Q, {relations: {kpp: MOSCOW4.kpp}}, cause);
+    const S = Q.S, soviet = sovietRec(S), s = demandsOf(S), over = !!soviet && s.refusals >= moscowPatience(S);
+    s.refusals = (s.refusals || 0) + 1;
+    refusalReact(Q, cause);
     if (over && !s.purge) s.purge_due = Q.time + 1;
     return over;
   }
   const MOSCOW_TEXT = Object.freeze({
     councils: {
-      intro: ['Moscow demands that we proclaim Poland a republic of councils, with a new emblem without the crown and a new constitution on the Soviet model. The communists say that without it Moscow will not count our revolution as finished.',
-        'Moskwa żąda, byśmy ogłosili Polskę republiką rad, z nowym godłem bez korony i nową konstytucją na wzór sowiecki. Komuniści mówią, że bez tego Moskwa nie uzna naszej rewolucji za dokończoną.'],
+      intro: ['At present the Republic is a socialist republic with a provisional government. Turning Poland into a republic of councils with a one-party system on the Soviet model would win the approval of Moscow. According to our communist allies, without it the USSR will not count our revolution as finished. The communists also suggest removing the crown from the emblem of the Republic.',
+        'Obecnie Rzeczpospolita ma charakter republiki socjalistycznej z rządem tymczasowym. Przekształcenie Polski w republikę rad z systemem jednopartyjnym na wzór sowiecki spotkałoby się z aprobatą Moskwy. Według naszych komunistycznych sojuszników bez tego ZSRR nie uzna naszej rewolucji za dokończoną. Komuniści sugerują też usunięcie korony z godła RP.'],
       yield: ['Democracy weakens (−10), one voter of ours in ten turns away from us, and the socialists of Europe look on us with dislike',
         'Demokracja słabnie (−10), co dziesiąty nasz wyborca odwraca się od nas, a socjaliści z Europy patrzą na nas z niechęcią'],
-      done: ['The Republic becomes a republic of councils. The new emblem, an eagle without the crown, hangs in the offices.',
-        'Rzeczpospolita staje się republiką rad. Na urzędach zawisa nowe godło, orzeł bez korony.']},
+      done: ['The government starts work on the constitution of a republic of councils. The new emblem, an eagle without the crown, hangs in the offices.',
+        'Rząd zaczyna prace nad konstytucją republiki rad. Na urzędach zawisa nowe godło, orzeł bez korony.']},
     advisers: {
-      intro: ['Moscow wants to send its advisers to take over the command of our Milicja. The communists argue that without them the Milicja will not defend the revolution against its enemies.',
-        'Moskwa chce przysłać swoich doradców, którzy obejmą dowództwo naszej Milicji. Komuniści przekonują, że bez nich Milicja nie obroni rewolucji przed wrogami.'],
-      yield: ['The Milicja is no longer in our hands and will not defend us against Moscow', 'Milicja przestaje być w naszych rękach i nie obroni nas przed Moskwą'],
+      intro: ['The Soviet Union wants to send its advisers and battle-tried officers to take over the command of our Milicja and the Gwardia Ludowa. The communists argue that without them the Milicja will not defend the revolution against its enemies.',
+        'Związek Sowiecki chce przysłać swoich doradców i sprawdzonych w boju wojskowych w celu objęcia dowództwa naszej Milicji i Gwardii Ludowej. Komuniści przekonują, że bez nich Milicja nie obroni rewolucji przed jej wrogami.'],
+      yield: ['The Milicja is no longer in our hands and will not stand by us in a quarrel with the Soviet Union',
+        'Milicja przestaje być w naszych rękach i nie stanie po naszej stronie w sporze ze Związkiem Sowieckim'],
       done: ['The advisers from Moscow take over the command of the Milicja. Our commanders have to obey their orders.',
         'Doradcy z Moskwy obejmują dowództwo Milicji. Nasi komendanci muszą słuchać ich rozkazów.']},
     enemies: {
-      intro: ['Moscow demands the arrest of the leaders of the old parties, from the national democrats to the ludowcy, as enemies of the people. The communists already have the lists of names ready.',
-        'Moskwa żąda aresztowania przywódców dawnych partii, od endecji po ludowców, jako wrogów ludu. Komuniści mają już gotowe listy nazwisk.'],
+      intro: ['The communists demand the arrest of the leaders of the old parties, from the national democrats to the ludowcy, as enemies of the people.',
+        'Komuniści żądają aresztowania przywódców dawnych partii, od endecji po ludowców, jako wrogów ludu.'],
+      intro_radicals: ['The radicals in our ranks demand the arrest of the leaders of the old parties, from the national democrats to the ludowcy, as enemies of the people.',
+        'Radykałowie w naszych szeregach żądają aresztowania przywódców dawnych partii, od endecji po ludowców, jako wrogów ludu.'],
       yield: ['Democracy weakens (−10), the relations with the other parties fall (−20), some of our voters turn away from us, and the socialists of Europe look on us with dislike',
         'Demokracja słabnie (−10), stosunki z pozostałymi partiami spadają (−20), część naszych wyborców odwraca się od nas, a socjaliści z Europy patrzą na nas z niechęcią'],
       done: ['The police arrest the leaders of the old parties. The prisons fill with people who sat in the Sejm not long ago.',
         'Policja aresztuje przywódców dawnych partii. Więzienia zapełniają się ludźmi, którzy jeszcze niedawno zasiadali w Sejmie.']},
     one_party: {
-      intro: ['Moscow demands that PPS and the KPP merge into one party, the Polska Zjednoczona Partia Robotnicza. The communists promise that the new party will have room for all socialists.',
-        'Moskwa żąda połączenia PPS i KPP w jedną partię, Polską Zjednoczoną Partię Robotniczą. Komuniści obiecują, że w nowej partii znajdzie się miejsce dla wszystkich socjalistów.'],
+      intro: ['The KPP, as well as our allies in the USSR, press for the unification of PPS and the KPP. The communists promise that the new party will have room for all socialists.',
+        'KPP, jak i sojusznicy z ZSRR, naciskają na zjednoczenie PPS i KPP. Komuniści obiecują, że w nowej partii znajdzie się miejsce dla wszystkich socjalistów.'],
       yield: ['The KPP disappears as a party of its own: its voters and MPs come over to us, and the faction of the Left grows stronger. Some members leave the party, and the socialists of Europe break with us',
         'KPP znika jako osobna partia: jej wyborcy i posłowie przechodzą do nas, a frakcja Lewicy rośnie w siłę. Część członków odchodzi z partii, a socjaliści z Europy zrywają z nami'],
       done: ['PPS and the KPP merge into the Polska Zjednoczona Partia Robotnicza (PZPR). At the congress of unification the communists speak the loudest.',
         'PPS i KPP łączą się w Polską Zjednoczoną Partię Robotniczą (PZPR). Na zjeździe zjednoczeniowym najgłośniej przemawiają komuniści.']},
     kolkhozes: {
-      intro: ['Moscow demands that the land of the peasants and of the former estates be given to kolkhozes, as in the Soviet Union. The peasants, to whom the revolution promised land, will not give it up without a fight.',
-        'Moskwa żąda, by ziemię chłopów i dawnych majątków oddać kołchozom, jak w Związku Sowieckim. Chłopi, którym rewolucja obiecywała ziemię, nie oddadzą jej bez walki.'],
+      intro: ['What is the Polish countryside to look like after the revolution? Should farms run from above by the state on the model of the Soviet kolkhozes prevail, or should the land remain private property? The peasants, to whom the revolution promised land, will not give it up without a fight.',
+        'Jak ma wyglądać polska wieś po rewolucji? Czy dominować mają gospodarstwa rolne zarządzane odgórnie przez państwo na wzór sowieckich kołchozów, czy ziemia ma pozostać własnością prywatną? Chłopi, którym rewolucja obiecywała ziemię, nie oddadzą jej bez walki.'],
       yield: ['We lose a third of our voters in the countryside, the relations with the ludowcy fall (−20), and the peasants get ready to strike',
         'Tracimy jedną trzecią wyborców na wsi, stosunki z ludowcami spadają (−20), a chłopi szykują się do strajku'],
-      done: ['The land of the peasants goes to the kolkhozes. Anger grows in the countryside.', 'Ziemia chłopów trafia do kołchozów. Na wsi narasta gniew.']},
+      done: ['The land is socialised and goes to state farms. Anger grows in the countryside.', 'Ziemia zostaje uspołeczniona i trafia do gospodarstw państwowych. Na wsi narasta gniew.']},
     centre: {
-      intro: ['Moscow demands a trial of the leaders of the former Centre of PPS, who left the party when we took up arms. The communists call them traitors to the revolution.',
-        'Moskwa żąda procesu przywódców dawnego Centrum PPS, którzy odeszli z partii, gdy chwyciliśmy za broń. Komuniści nazywają ich zdrajcami rewolucji.'],
+      intro: ['Moscow demands a trial of the leaders of the former Centre of PPS, who left the party when we took up arms. The communists call them traitors to the revolution and social fascists.',
+        'Moskwa żąda procesu przywódców dawnego Centrum PPS, którzy odeszli z partii, gdy chwyciliśmy za broń. Komuniści nazywają ich zdrajcami rewolucji i socjalfaszystami.'],
       yield: ['Democracy weakens (−5), some members leave the party, and the socialists of Europe look on us with dislike',
         'Demokracja słabnie (−5), część członków odchodzi z partii, a socjaliści z Europy patrzą na nas z niechęcią'],
       done: ['The leaders of the former Centre stand trial. The sentences come quickly.', 'Przed sądem stają przywódcy dawnego Centrum. Wyroki zapadają szybko.']},
@@ -13953,17 +13979,14 @@
       done: ['The eastern voivodeships go over to Soviet Ukraine and Belarus. All over the country people speak of treason.',
         'Województwa wschodnie przechodzą do radzieckiej Ukrainy i Białorusi. W całym kraju ludzie mówią o zdradzie.']},
   });
-  const moscowKey = id => 'pl_mo_' + id;
-  const moscowStatus = (Q, id, choice) => (!moscowDue(Q, id) || ['yield', 'delay', 'refuse'].indexOf(choice) < 0 ? no('') :
-    choice === 'delay' && sovietRec(Q.S).cards[id] ? no(L('We have already asked for time in this matter once.', 'Raz już prosiliśmy o czas w tej sprawie.')) : OK);
+  const moscowStatus = (Q, id, choice) => (moscowDue(Q, id) && ['yield', 'refuse'].indexOf(choice) >= 0 ? OK : no(''));
   function moscowView(Q, id) {
     const S = Q.S, T = MOSCOW_TEXT[id], E = MOSCOW4[id], mood = moodWords(S, E.factions || {});
-    Q.pl_mo_intro = L(T.intro[0], T.intro[1]);
+    const intro = T.intro_radicals && !sovietRec(S) && !peopleReds(S) ? T.intro_radicals : T.intro;
+    Q.pl_mo_intro = L(intro[0], intro[1]);
     const Mood = mood ? ' ' + mood.charAt(0).toUpperCase() + mood.slice(1) + '.' : '';
     Q.pl_mo_yield_line = costLine(0) + L(T.yield[0] + '.' + Mood, T.yield[1] + '.' + Mood);
-    Q.pl_mo_delay_line = costLine(0) + L('Moscow will come back to this matter in three months.', 'Moskwa wróci do tej sprawy za trzy miesiące.');
-    Q.pl_mo_delay_why = moscowStatus(Q, id, 'delay').reason || '';
-    Q.pl_mo_refuse_line = costLine(0) + (kppGone(S) ? '' : L('The relations with the KPP worsen (' + signed(MOSCOW4.kpp) + '). ', 'Stosunki z KPP się pogarszają (' + signed(MOSCOW4.kpp) + '). ')) + refuseWords(S);
+    Q.pl_mo_refuse_line = costLine(0) + refusalWords(S);
   }
   // The KPP merges into PPS: its voters and MPs come over, the Left grows, the communists' portfolios become ours.
   function sovietMerge(Q, cause) {
@@ -13991,7 +14014,7 @@
     sovietRec(S).merged = t;
   }
   function moscowYield(Q, id, cause) {
-    const S = Q.S, s = sovietRec(S), E = MOSCOW4[id];
+    const S = Q.S, s = demandsOf(S), E = MOSCOW4[id];
     const relations = {};
     if (E.others) for (const p of Object.keys(S.actors.relations)) if (['pps', 'kpp', 'pilsudski', 'church', 'lsi'].indexOf(p) < 0 && (S.cabinet.partner_ids || []).indexOf(p) < 0) relations[p] = E.others;
     if (E.people) Object.assign(relations, peopleRelations(S, E.people));
@@ -14008,42 +14031,44 @@
   function moscowChoose(Q, id, choice) {
     const status = moscowStatus(Q, id, choice);
     if (!status.available) throw new Error('moscowChoose: ' + id + ' ' + choice + (status.reason ? ': ' + status.reason : ''));
-    const S = Q.S, s = sovietRec(S), t = Q.time, cause = 'soviet:' + id + ':' + choice, again = !!s.cards[id];
+    const S = Q.S, s = demandsOf(S), soviet = !!sovietRec(S), t = Q.time, cause = (soviet ? 'soviet:' : 'people:') + id + ':' + choice, again = !!s.cards[id];
     let over = false;
     if (choice === 'yield') moscowYield(Q, id, cause);
-    else if (choice === 'refuse') over = moscowRefusal(Q, cause);
-    s.cards[id] = choice === 'delay' ? {choice: 'delay', t: t, back_at: t + MOSCOW4.delay} : {choice: choice, t: t, again: again};
-    if (choice === 'delay') { S.politics.due = S.politics.due || {}; S.politics.due[DEMAND_SCENES[id]] = 'again'; }
+    else over = moscowRefusal(Q, cause);
+    s.cards[id] = {choice: choice, t: t, again: again};
     s.last_at = t;
-    s.next_at = t + MOSCOW4.gap;
-    S.history.reasons.push({t: t, kind: 'soviet_moscow', card: id, choice: choice});
+    s.next_at = soviet ? t + MOSCOW4.gap : t;
+    S.history.reasons.push({t: t, kind: soviet ? 'soviet_moscow' : 'people_demand', card: id, choice: choice});
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
     Q.pl_mo_result = choice === 'yield' ? L(MOSCOW_TEXT[id].done[0], MOSCOW_TEXT[id].done[1]) :
-      choice === 'delay' ? L('Moscow agrees to wait, but it will not forget the matter.', 'Moskwa zgadza się poczekać, ale nie zapomni o sprawie.') :
-        over ? L('Moscow takes our refusal in silence. The communists say that its patience has run out.', 'Moskwa przyjmuje naszą odmowę w milczeniu. Komuniści mówią, że jej cierpliwość się skończyła.') :
-          L('Moscow takes our refusal coldly.', 'Moskwa przyjmuje naszą odmowę chłodno.');
+      over ? L('Our refusal is met with silence.', 'Nasza odmowa spotyka się z milczeniem.') :
+        L('Our refusal is received coldly.', 'Nasza odmowa zostaje przyjęta chłodno.');
     return choice;
   }
 
-  // ---- 10c (8A, 9A): the peasants against the kolkhozes and the purge ---------------------------------------------------------------------
-  // After the kolkhozes the peasants strike in VIII 1937, or six months after the concession when it came later. Giving the land back counts as a
-  // refusal of Moscow; the army breaks the strike; waiting raises the prices of food in the towns for three months.
+  // ---- 10c (8A, 9A): the peasants against the collectivisation and the purge ----------------------------------------------------------------
+  // After the collectivisation the peasants strike in VIII 1937, or six months after the concession when it came later. Giving the land back
+  // counts as a refusal in Soviet Poland; the army breaks the strike; waiting raises the prices of food in the towns for three months.
   const SOV_PEASANTS = Object.freeze({from: rules.timeOf(1937, 8), after: 6,
     land: Object.freeze({people: 10, rural: 3}),
     army: Object.freeze({people: -15, loss: 0.10, democracy: -5, factions: Object.freeze({chlopi: 8})}),
     wait: Object.freeze({people: -5, prices: 0.5, months: 3})});
   function sovPeasantsDue(Q) {
-    const s = sovietRec(Q.S);
-    return sovietOpen(Q) && !!s && typeof s.kolkhozes === 'number' && !s.peasants && Q.time >= Math.max(SOV_PEASANTS.from, s.kolkhozes + SOV_PEASANTS.after) && Q.time < C4_END;
+    const s = Q && Q.S && demandsOf(Q.S);
+    return (sovietOpen(Q) || peopleOpen(Q)) && !!s && typeof s.kolkhozes === 'number' && !s.peasants && Q.time >= Math.max(SOV_PEASANTS.from, s.kolkhozes + SOV_PEASANTS.after) && Q.time < C4_END;
   }
   const sovPeasantsStatus = (Q, choice) => (sovPeasantsDue(Q) && SOV_PEASANTS[choice] && typeof SOV_PEASANTS[choice] === 'object' ? OK : no(''));
   function sovPeasantsView(Q) {
-    const S = Q.S, s = sovietRec(S), A = SOV_PEASANTS.army, mood = moodWords(S, A.factions);
-    Q.pl_sp_intro = L('The peasants are striking against the kolkhozes: they bring no food to the towns and block the roads. Bread is getting short in the towns, and the communists demand a firm hand.',
-      'Chłopi strajkują przeciw kołchozom: nie wożą żywności do miast i blokują drogi. W miastach zaczyna brakować chleba, a komuniści żądają twardej ręki.');
+    const S = Q.S, s = demandsOf(S), soviet = !!sovietRec(S), A = SOV_PEASANTS.army, mood = moodWords(S, A.factions);
+    Q.pl_sp_intro = soviet || peopleReds(S) ?
+      L('The peasants are striking against the collectivisation: they bring no food to the towns and block the roads. Bread is getting short in the towns, and the communists demand a firm hand.',
+        'Chłopi strajkują przeciw kolektywizacji: nie wożą żywności do miast i blokują drogi. W miastach zaczyna brakować chleba, a komuniści żądają twardej ręki.') :
+      L('The peasants are striking against the collectivisation: they bring no food to the towns and block the roads. Bread is getting short in the towns, and the radicals in our ranks demand a firm hand.',
+        'Chłopi strajkują przeciw kolektywizacji: nie wożą żywności do miast i blokują drogi. W miastach zaczyna brakować chleba, a radykałowie w naszych szeregach żądają twardej ręki.');
+    const refusal = soviet && !s.purge ? refusalWords(S) : '';
     Q.pl_sp_land_line = costLine(0) + L('The relations with the ludowcy improve (+10), and the peasants trust us more (+3).', 'Stosunki z ludowcami się poprawiają (+10), a chłopi bardziej nam ufają (+3).') +
-      (s.purge ? '' : ' ' + landRefusalWords(S));
+      (refusal ? ' ' + refusal : '');
     const Mood = mood ? ' ' + mood.charAt(0).toUpperCase() + mood.slice(1) + '.' : '';
     Q.pl_sp_army_line = costLine(0) + L('The strike will collapse, but we lose one more voter in ten in the countryside, the relations with the ludowcy fall (−15) and democracy weakens (−5).' + Mood,
       'Strajk upadnie, ale tracimy jeszcze co dziesiątego wyborcę na wsi, stosunki z ludowcami spadają (−15), a demokracja słabnie (−5).' + Mood);
@@ -14051,28 +14076,28 @@
   }
   function sovPeasantsChoose(Q, choice) {
     if (!sovPeasantsStatus(Q, choice).available) throw new Error('sovPeasantsChoose: ' + choice);
-    const S = Q.S, s = sovietRec(S), t = Q.time, e = SOV_PEASANTS[choice], cause = 'soviet:peasants:' + choice;
+    const S = Q.S, s = demandsOf(S), soviet = !!sovietRec(S), t = Q.time, e = SOV_PEASANTS[choice], cause = (soviet ? 'soviet' : 'people') + ':peasants:' + choice;
     react(Q, {democracy: e.democracy || 0, relations: peopleRelations(S, e.people), factions: factionsHere(S, e.factions || {})}, cause);
     if (e.rural) trustCells(S, 'rural', e.rural);
     if (e.loss) ppsLosesWhere(Q, cell => cell.class_id === 'rural', e.loss);
-    if (choice === 'land') { s.land_back = t; if (!s.purge) moscowRefusal(Q, cause); }
+    if (choice === 'land') { s.land_back = t; if (soviet && !s.purge) moscowRefusal(Q, cause); }
     s.peasants = {choice: choice, t: t};
-    S.history.reasons.push({t: t, kind: 'soviet_peasants', choice: choice});
+    S.history.reasons.push({t: t, kind: soviet ? 'soviet_peasants' : 'people_peasants', choice: choice});
     party.writeMirrors(Q);
-    Q.pl_sp_result = choice === 'land' ? L('The government dissolves the kolkhozes and gives the land back to the peasants. The peasants open the roads.',
-      'Rząd rozwiązuje kołchozy i oddaje ziemię chłopom. Chłopi otwierają drogi.') :
+    Q.pl_sp_result = choice === 'land' ? L('The government ends the collectivisation and gives the land back to the peasants. The peasants open the roads.',
+      'Rząd kończy z kolektywizacją i oddaje ziemię chłopom. Chłopi otwierają drogi.') :
       choice === 'army' ? L('The army breaks up the blockades of the roads, and peasants are killed. The strike collapses within a few days.',
         'Wojsko rozbija blokady dróg, giną chłopi. Strajk upada po kilku dniach.') :
         L('The government waits. The strike dies out after two weeks, but the prices of food in the towns climb for months.',
           'Rząd czeka. Strajk wygasa po dwóch tygodniach, ale ceny żywności w miastach rosną jeszcze przez kilka miesięcy.');
     return choice;
   }
-  // The purge (9A): once, in VIII 1937 or a year after the win when that is later, before IX 1939, or in the month after a refusal beyond the
+  // The purge (9A): once, in I 1938 or a year after the win when that is later, before IX 1939, or in the month after a refusal beyond the
   // patience of Moscow. The party is weak, strong (strong unions and a strong Milicja in our hands) or very strong (also more workers' voters than
-  // the KPP, or none of its own, and no kolkhozes left). Handing over the people Moscow wants leaves a weak party alive only in name and costs a
-  // strong one part of its leaders; defending them ends the game for a weak party, costs a strong one part of its leaders but keeps its ministries
-  // and lets a very strong one go its own way, with Moscow backing off. After a refusal beyond its patience Moscow leaves no choice.
-  const PURGE = Object.freeze({from: rules.timeOf(1937, 8), after: 12, credibility: 5, kpp_defend: -10, kpp_own: -20,
+  // the KPP, or none of its own, and no collectivisation left); after a refusal beyond the patience of Moscow it is weak. Z — 2.21 (the user's
+  // notes of 28 XII 2026, D1A): handing over the people ends the game with PPS alive only in name; defending them ends the game for a weak party,
+  // costs a strong one many of its leaders but keeps its ministries, and lets a very strong one go its own way, with Moscow backing off.
+  const PURGE = Object.freeze({from: rules.timeOf(1938, 1), nkvd: rules.timeOf(1937, 8), after: 12, credibility: 5, kpp_defend: -10, kpp_own: -20,
     keep: Object.freeze(['labor', 'finance', 'justice', 'education', 'foreign', 'agriculture'])});
   function purgeDue(Q) {
     const S = Q.S, s = sovietRec(S);
@@ -14085,6 +14110,7 @@
   }
   function partyStrength(S) {
     const s = sovietRec(S);
+    if (s && s.purge_due) return 'weak';
     if (!(revUnionsStrong(S) && militiaOurs(S))) return 'weak';
     const workers = kppGone(S) || classVoters(S, 'workers', 'pps') > classVoters(S, 'workers', 'kpp');
     return workers && !(typeof s.kolkhozes === 'number' && !s.land_back) ? 'very' : 'strong';
@@ -14098,35 +14124,32 @@
   const PURGE_FACTION = Object.freeze({lewica: ['the Left loses half of its strength', 'Lewica straci połowę siły'], centrum: ['the Centre loses half of its strength', 'Centrum straci połowę siły'],
     pilsudczycy: ['the Piłsudczycy lose half of their strength', 'piłsudczycy stracą połowę siły'], zwiazkowcy: ['the trade unionists lose half of their strength', 'związkowcy stracą połowę siły'],
     chlopi: ['the faction of the Peasants loses half of its strength', 'frakcja Chłopi straci połowę siły']});
-  const purgeOutcome = (S, choice) => { const k = partyStrength(S); return choice === 'yield' ? (k === 'weak' ? 'name' : 'leaders') : k === 'weak' ? 'end' : k === 'strong' ? 'defended' : 'own'; };
-  function purgeStatus(Q, choice) {
-    if (!purgeDue(Q) || ['yield', 'defend'].indexOf(choice) < 0) return no('');
-    if (choice === 'defend' && sovietRec(Q.S).purge_due) return no(L('After our refusals Moscow leaves us no choice.', 'Po naszych odmowach Moskwa nie zostawia nam wyboru.'));
-    return OK;
-  }
+  const purgeOutcome = (S, choice) => { const k = partyStrength(S); return choice === 'yield' ? 'name' : k === 'weak' ? 'end' : k === 'strong' ? 'defended' : 'own'; };
+  const purgeEnds = outcome => outcome === 'name' || outcome === 'end';
+  const purgeStatus = (Q, choice) => (purgeDue(Q) && ['yield', 'defend'].indexOf(choice) >= 0 ? OK : no(''));
   function purgeView(Q) {
-    const S = Q.S, s = sovietRec(S), k = partyStrength(S), fid = purgeFaction(S), F = fid ? PURGE_FACTION[fid] : null, merged = !!s.merged;
-    // The order of the NKVD against the Poles is of 11 VIII 1937 (PL-CARDS-2.20); a purge forced earlier speaks only of the demand of Moscow.
-    Q.pl_pu_intro = (Q.time >= PURGE.from ? L('In the Soviet Union the NKVD arrests and shoots Poles, communists among them, and now Moscow demands that we hand over our activists, whom it calls spies and traitors. ',
-      'W Związku Sowieckim NKWD aresztuje i rozstrzeliwuje Polaków, także komunistów, a teraz Moskwa żąda wydania naszych działaczy, których nazywa szpiegami i zdrajcami. ') :
-      L('Moscow demands that we hand over our activists, whom it calls spies and traitors. ', 'Moskwa żąda wydania naszych działaczy, których nazywa szpiegami i zdrajcami. ')) +
-      (k === 'weak' ? L('We are weak: we lack strong unions or a Milicja in our own hands.', 'Jesteśmy słabi: brak nam silnych związków albo Milicji we własnych rękach.') :
-        k === 'strong' ? L('We are strong: we have strong unions and a Milicja in our own hands.', 'Jesteśmy silni: mamy silne związki i Milicję we własnych rękach.') :
-          L('We are very strong: we have strong unions and a Milicja in our own hands, and the workers and the peasants stand by us.',
-            'Jesteśmy bardzo silni: mamy silne związki i Milicję we własnych rękach, a robotnicy i chłopi stoją po naszej stronie.'));
-    const lose = F ? L(F[0], F[1]) : '';
-    Q.pl_pu_yield_line = costLine(0) + (k === 'weak' ?
-      L('The party will survive only in name: half of the members will leave, the factions will lose half of their strength' + (merged ? '.' : ', and the communists will take over our portfolios.'),
-        'Partia przetrwa tylko z nazwy: odejdzie połowa członków, frakcje stracą połowę siły' + (merged ? '.' : ', a nasze resorty przejmą komuniści.')) :
-      L('We will lose some of our leaders: ' + lose + (merged ? '' : ', the communists will take over one of our portfolios') + ', and our credibility will fall (−5).',
-        'Stracimy część przywódców: ' + lose + (merged ? '' : ', komuniści przejmą jeden nasz resort') + ', a nasza wiarygodność spadnie (−5).'));
+    const S = Q.S, s = sovietRec(S), k = partyStrength(S), fid = purgeFaction(S), F = fid ? PURGE_FACTION[fid] : null;
+    // The order of the NKVD against the Poles is of 11 VIII 1937 (PL-CARDS-2.20); a purge forced earlier speaks only of the demand.
+    Q.pl_pu_intro = (Q.time >= PURGE.nkvd ? L('In the Soviet Union the NKVD arrests and shoots Poles, communists among them, and now the Soviet authorities demand that we hand over our activists, whom they call spies and traitors. ',
+      'W Związku Sowieckim NKWD aresztuje i rozstrzeliwuje Polaków, także komunistów, a teraz władze sowieckie żądają wydania naszych działaczy, których nazywają szpiegami i zdrajcami. ') :
+      L('The Soviet authorities demand that we hand over our activists, whom they call spies and traitors. ', 'Władze sowieckie żądają wydania naszych działaczy, których nazywają szpiegami i zdrajcami. ')) +
+      (k === 'weak' ? L('We are in no position to resist.', 'Nie jesteśmy w stanie stawić oporu.') :
+        k === 'strong' ? L('We can try to resist.', 'Możemy próbować stawić opór.') :
+          L('We have a strong position in the country; we can try to resist.', 'Mamy silną pozycję w kraju, możemy próbować stawiać opór.'));
+    Q.pl_pu_yield_line = costLine(0) + L('Our activists will end up in the prisons of the NKVD, and PPS will survive only in name. It will be the end of the game.',
+      'Nasi działacze trafią do więzień NKWD, a PPS przetrwa tylko z nazwy. To będzie koniec gry.');
+    const kpp = !kppGone(S);
     Q.pl_pu_defend_line = costLine(0) + (k === 'weak' ?
-      L('We are too weak to defend ourselves: the leaders of PPS will vanish in Moscow, and it will be the end of the game.', 'Jesteśmy za słabi, by się obronić: przywódcy PPS znikną w Moskwie i to będzie koniec gry.') :
-      k === 'strong' ? L('We will lose some of our leaders (' + lose + '), but we will keep our portfolios, and our credibility will grow (+5).',
-        'Stracimy część przywódców (' + lose + '), ale nie oddamy resortów, a nasza wiarygodność wzrośnie (+5).') :
-        L('Moscow will back off and stop putting demands to us' + (s.kpp_leads ? ', and PPS will lead the government again' : '') + '. The relations with the KPP will worsen (−20).',
-          'Moskwa się cofnie i przestanie stawiać nam żądania' + (s.kpp_leads ? ', a na czele rządu stanie PPS' : '') + '. Stosunki z KPP się pogorszą (−20).'));
-    Q.pl_pu_defend_why = purgeStatus(Q, 'defend').reason || '';
+      L('The leaders of PPS will vanish in Moscow, and it will be the end of the game.', 'Przywódcy PPS znikną w Moskwie i to będzie koniec gry.') :
+      k === 'strong' ? L('We will lose many of our leaders' + (F ? ' and ' + F[0] : '') + ', but the portfolios will stay in our hands. Our credibility will grow (+5)' +
+        (kpp ? ', and the relations with the KPP will worsen (−10).' : '.'),
+      'Stracimy wielu przywódców' + (F ? ' i ' + F[1] : '') + ', ale resorty zostaną w naszych rękach. Nasza wiarygodność wzrośnie (+5)' +
+        (kpp ? ', a stosunki z KPP się pogorszą (−10).' : '.')) :
+        L('The Soviet Union will back off and stop putting demands to us' + (s.kpp_leads ? ', PPS will lead the government again' : '') + ', and our credibility will grow (+5).' +
+          (kpp ? ' The relations with the KPP will worsen (−20).' : ''),
+        'Związek Sowiecki się cofnie i przestanie stawiać nam żądania' + (s.kpp_leads ? ', na czele rządu stanie PPS' : '') + ', a nasza wiarygodność wzrośnie (+5).' +
+          (kpp ? ' Stosunki z KPP się pogorszą (−20).' : '')));
+    Q.pl_pu_defend_why = '';
   }
   function purgeHalve(Q, ids, cause) {
     const S = Q.S, f = S.actors.pps.factions;
@@ -14141,13 +14164,9 @@
       S.party_orgs.apparatus.member_index = Math.round(S.party_orgs.apparatus.member_index / 2);
       purgeHalve(Q, Object.keys(S.actors.pps.factions), cause);
       if (!s.merged) for (const key of Object.keys(C.portfolios)) if (C.portfolios[key] === 'pps') C.portfolios[key] = 'kpp';
-    } else if (outcome === 'leaders' || outcome === 'defended') {
+    } else if (outcome === 'defended') {
       if (fid) purgeHalve(Q, [fid], cause);
-      if (outcome === 'leaders') {
-        react(Q, {credibility: -PURGE.credibility}, cause);
-        const key = !s.merged && PURGE.keep.find(k => C.portfolios[k] === 'pps');
-        if (key) C.portfolios[key] = 'kpp';
-      } else react(Q, {credibility: PURGE.credibility, relations: kppGone(S) ? {} : {kpp: PURGE.kpp_defend}}, cause);
+      react(Q, {credibility: PURGE.credibility, relations: kppGone(S) ? {} : {kpp: PURGE.kpp_defend}}, cause);
     } else if (outcome === 'own') {
       s.own_path = t;
       react(Q, {credibility: PURGE.credibility, relations: kppGone(S) ? {} : {kpp: PURGE.kpp_own}}, cause);
@@ -14161,7 +14180,7 @@
       }
     }
     S.history.reasons.push({t: t, kind: 'soviet_purge', choice: choice, outcome: outcome});
-    if (outcome === 'end' && globalThis.PolishInstitutions && globalThis.PolishInstitutions.endChapterPurge) globalThis.PolishInstitutions.endChapterPurge(Q);
+    if (purgeEnds(outcome) && globalThis.PolishInstitutions && globalThis.PolishInstitutions.endChapterPurge) globalThis.PolishInstitutions.endChapterPurge(Q);
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
     Q.pl_pu_result = L(PURGE_RESULT[outcome][0], PURGE_RESULT[outcome][1]);
@@ -14170,25 +14189,30 @@
   const PURGE_RESULT = Object.freeze({
     name: ['Our activists vanish in the prisons of the NKVD. PPS goes on, but only in name.', 'Nasi działacze znikają w więzieniach NKWD. PPS istnieje dalej, ale tylko z nazwy.'],
     leaders: ['Moscow takes away some of our leaders. Those who are left do what they are told.', 'Moskwa zabiera część naszych przywódców. Ci, którzy zostali, robią, co im każą.'],
-    defended: ['We defend our people, but some of our leaders cannot be saved. The workers see that PPS has not let itself be broken.',
-      'Bronimy naszych ludzi, ale części przywódców nie udaje się ocalić. Robotnicy widzą, że PPS nie dała się złamać.'],
-    own: ['Moscow backs off. From now on Soviet Poland goes its own way.', 'Moskwa się cofa. Polska radziecka idzie odtąd własną drogą.'],
+    defended: ['Many of our leaders are arrested and taken to Moscow, but some are saved. The workers see that PPS has not let itself be broken.',
+      'Wielu z naszych przywódców zostaje aresztowanych i wywiezionych do Moskwy, jednak część udaje się ocalić. Robotnicy widzą, że PPS nie dała się złamać.'],
+    own: ['Moscow backs off. Soviet Poland goes its own way, for now.', 'Moskwa się cofa. Polska radziecka idzie własną drogą, na razie.'],
     end: ['The leaders of PPS, summoned to Moscow, vanish without a trace. The party ceases to exist.', 'Przywódcy PPS, wezwani do Moskwy, znikają bez śladu. Partia przestaje istnieć.'],
   });
-  // The sentence of the balance after the purge.
+  // The sentence of the balance after the purge ('leaders' is an outcome of 2.20 kept for older saves).
   function purgeEndText(outcome) {
     const T = {name: ['After the purge PPS survives only in name.', 'Po czystce PPS przetrwała tylko z nazwy.'],
       leaders: ['In the purge PPS lost some of its leaders.', 'W czystce PPS straciła część przywódców.'],
-      defended: ['In the purge PPS defended its people, though it lost some of its leaders.', 'W czystce PPS obroniła swoich ludzi, choć straciła część przywódców.'],
+      defended: ['In the purge PPS defended its people, though it lost many of its leaders.', 'W czystce PPS obroniła swoich ludzi, choć straciła wielu przywódców.'],
       own: ['After the purge Soviet Poland goes its own way, and Moscow has backed off.', 'Po czystce Polska radziecka idzie własną drogą, a Moskwa się cofnęła.'],
       end: ['In the purge the leaders of PPS vanished in Moscow, and the party ceased to exist.', 'W czystce przywódcy PPS zniknęli w Moskwie, a partia przestała istnieć.']}[outcome];
     return T ? L(T[0], T[1]) : '';
   }
-  // The page that ends the game after the purge.
-  const purgeEndPage = Q => { Q.pl_c4_purge_text = L(PURGE_RESULT.end[0], PURGE_RESULT.end[1]); return Q.pl_c4_purge_text; };
+  // The page that ends the game after the purge, in chapter III or IV.
+  function purgeEndPage(Q) {
+    const s = sovietRec(Q.S), outcome = s && s.purge && PURGE_RESULT[s.purge.outcome] ? s.purge.outcome : 'end', third = rules.chapterNumber(Q.S) === 3;
+    Q.pl_c4_purge_text = L(PURGE_RESULT[outcome][0] + ' You can read the balance of the ' + (third ? 'third' : 'fourth') + ' chapter again, look at the state of the country and the Library, or save the game.',
+      PURGE_RESULT[outcome][1] + ' Możesz jeszcze raz przeczytać bilans ' + (third ? 'trzeciego' : 'czwartego') + ' rozdziału, obejrzeć stan kraju i Bibliotekę albo zapisać grę.');
+    return Q.pl_c4_purge_text;
+  }
   // The prices after the peasants' strike left to die out (called from oursInputs).
   function sovietInputs(S, t, inputs) {
-    const s = sovietRec(S), p = s && s.peasants;
+    const s = demandsOf(S), p = s && s.peasants;
     if (p && p.choice === 'wait' && t >= p.t && t < p.t + SOV_PEASANTS.wait.months) inputs.price_shock = (inputs.price_shock || 0) + SOV_PEASANTS.wait.prices;
   }
 
@@ -14197,7 +14221,7 @@
     sovietSeats: sovietSeats, sovietReport: sovietReport, sovietOpen: sovietOpen, moscowCurrent: moscowCurrent, moscowDue: moscowDue, moscowPatience: moscowPatience,
     moscowStatus: moscowStatus, moscowView: moscowView, moscowChoose: moscowChoose, sovPeasantsDue: sovPeasantsDue, sovPeasantsStatus: sovPeasantsStatus,
     sovPeasantsView: sovPeasantsView, sovPeasantsChoose: sovPeasantsChoose, purgeDue: purgeDue, partyStrength: partyStrength, purgeStatus: purgeStatus,
-    purgeView: purgeView, purgeChoose: purgeChoose, purgeEndPage: purgeEndPage,
+    purgeView: purgeView, purgeChoose: purgeChoose, purgeEndPage: purgeEndPage, peopleRec: peopleRec, peopleOpen: peopleOpen, demandsOf: demandsOf,
   };
 
   const R18_EXPORTS = {

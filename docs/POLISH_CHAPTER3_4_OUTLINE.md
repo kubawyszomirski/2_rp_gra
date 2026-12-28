@@ -686,6 +686,13 @@ Na każdą kartę odpowiadamy: **ustąpić**, **grać na zwłokę** (raz na spra
 - **Co działa (10A).** Działają ministerstwa, talia „Partia”, związki, 1 maja, coroczna karta Międzynarodówki i karty naszych rządów z rozdziału III. Wyłączone są karty rozdziału IV, karty prawicy ze spiskiem i zamachem narodowców, wybory prezydenta i marszałka, pieniądze z Moskwy, jej karta prasowa i szkolenie w ZSRR. Po VIII 1939 przychodzi bilans i ta sama strona epilogu.
 - **Przejścia.** Od czynu ze stycznia 1934 roku wygranego w maju 1934 i od czynu z wiosny 1936 roku wygranego w sierpniu 1936 do VIII 1939, z ustępstwami, grą na zwłokę i odmowami: wybory z jedną listą w czerwcu 1934 (frekwencja 53% z komunistami na czele, 63% po czynie bez nich) albo we wrześniu 1936 (77%); przy samych ustępstwach siedem żądań do I 1936, PZPR w III 1935, strajk chłopski i czystka w VIII 1937, a partia bez Milicji przetrwała tylko z nazwy; przy samych odmowach czystka przychodzi po trzeciej albo czwartej odmowie (I albo IV 1935) i zabiera część przywódców; przy odmowie oddania Milicji i kołchozów oraz obronie ludzi Moskwa się cofa; obrona słabej partii kończy grę w VIII 1937. Żadne przejście nie dało błędu silnika.
 
+**Wdrożone w 2.21 [U]: karty Polski radzieckiej słowami użytkownika** (uwagi użytkownika z 28 XII 2026 do konspektów kart i odpowiedzi do planu 2.21: D1A, D2 z uwagą o słabych słowach „chcą”, „chce”, wydanie ludzi kończy grę, D4A, D5A; PL-CARDS-2.21). Zmienia opis wyżej:
+
+- **Żądania.** Dwie opcje, ustępstwo i odmowa, bez gry na zwłokę i bez zdań o cierpliwości Moskwy; granica odmów działa, ale nie jest pokazana. Odmowa: stosunki z KPP −10, a po połączeniu w PZPR niezadowolenie Lewicy PPS +5. Opisy i opcje słowami użytkownika; „Ziemia do kołchozów” to teraz „Kolektywizacja wsi”.
+- **Wielka czystka.** Od I 1938 albo rok po zwycięstwie, albo miesiąc po odmowie ponad granicę (wtedy partia nie może stawić oporu). Wydanie ludzi zawsze kończy grę („PPS istnieje dalej, ale tylko z nazwy”); obrona kończy grę partii, która nie może stawić oporu, silnej kosztuje wielu przywódców, a bardzo silna idzie własną drogą, „na razie”. „Bronimy naszych ludzi” nigdy nie jest wyszarzone. Strona końcowa to „Koniec gry”, także w rozdziale III.
+- **Republika ludowa.** „Kolektywizacja wsi” i „Wrogowie ludu” przychodzą w miesiącu zwycięstwa, gdy rządzi jeszcze Tymczasowy Rząd Ludowy, a później tylko wtedy, gdy rządem kieruje PPS. Bez komunistów żądają radykałowie w naszych szeregach, a odmowa podnosi niezadowolenie Lewicy; nie ma granicy odmów ani czystki. Strajk chłopski przychodzi tylko wtedy, gdy PPS dalej kieruje rządem.
+- **Przejścia.** Do VIII 1939 bez błędów silnika: przy ustępstwach czystka w I 1938 i koniec gry po wydaniu ludzi; przy odmowach czystka w I albo IV 1935 i koniec gry w rozdziale III; przy odmowie oddania Milicji i kolektywizacji oraz obronie ludzi własna droga w I 1938 i gra do VIII 1939; w republice ludowej obie karty w miesiącu zwycięstwa, także po czynie z 1936 roku.
+
 ## 9. Epilog 1939
 
 Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczony, czy armia i przemysł są gotowe i co zostało z PPS. Ostatnie zdanie to 1 września 1939. Politykę zagraniczną dołożymy później, więc w obu rozdziałach zostają na nią miejsca: rok 1933 (Hitler u władzy), 1934, 1938 i wiosna 1939.
@@ -736,7 +743,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 7. Szkielet rozdziału IV i wydarzenia wspólne. **Szkielet zrobiony w 2.10**; pięć wspólnych kart lat 1935–1936 **zrobione w 2.11** i siedem kart lat 1936–1939 **zrobione w 2.12** (pod rządami sanacji i prawicy), a ich warianty pod naszymi rządami **zrobione w 2.13**, każda wersja z planem kart najpierw.
 8. Walka o spadek po Marszałku i sojusze. **Zrobione: walka o spadek po Marszałku w 2.14, sojusze w 2.15.**
 9. Zryw lewicy i chłopów. **Zrobione w 2.17** jako czyn rewolucyjny z rozdziału III; odłożony z etapu 8 punkt R1A, czyli prawica w rozdziale IV, **zrobiony w 2.18**.
-10. Polska radziecka i czystka. **Zrobione w 2.20.**
+10. Polska radziecka i czystka. **Zrobione w 2.20**; karty słowami użytkownika, czystka od 1938 roku i dwie karty w republice ludowej **w 2.21**.
 11. Epilog i pomiary całości.
 
 Między etapami 3 i 4 wdrożyliśmy osobny mały etap: drogę z mniejszościami (rozdział 5, „Wdrożone w 2.00”). **Zrobione w 2.00.**

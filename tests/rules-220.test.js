@@ -5,6 +5,8 @@
 // without a law-making Sejm (1A, 2A), the election has one list (7A), Moscow puts seven demands to us, one by one, with three answers and
 // a limit of refusals (3A, 4A, 5A), the merger of PPS and the KPP gives the PZPR (6A), the kolkhozes bring a peasant strike (8A) and the
 // purge comes in August 1937 or after a refusal beyond the limit (9A); the cards of the sanacja, of the right and of the Sejm are off (10A).
+// Z — 2.21 (the user's notes of 28 XII 2026): two answers on each demand, no words on the patience of Moscow, the purge from January 1938, and
+// handing over our people ends the game; these tests follow the rules of 2.21 (tests/rules-221.test.js for the rest).
 const assert = require('node:assert/strict');
 const { test, beforeEach, afterEach } = require('node:test');
 const fs = require('node:fs');
@@ -117,7 +119,7 @@ test('2.20 (1A, 2A) a win with the communists in the lead goes on in Soviet Pola
   assert.equal(sov(S).next_at, sov(S).since + 2);
   c.engine.goToScene('polish_event_civil_war_end');
   assert.match(page(c.engine), /Prezydenta nie ma, a Sejm nie uchwala już ustaw\. Polską rządzi Tymczasowy Rząd Ludowy, na którego czele stoi komunista\./);
-  assert.match(page(c.engine), /Odtąd Moskwa będzie stawiać nam swoje żądania\./);
+  assert.match(page(c.engine), /Odtąd komuniści i Związek Sowiecki będą naciskać na dalsze zmiany\./);
   c.engine.goToScene('main');
   assert.equal(Q.pl_soviet, 1);
   assert.equal(option(c.engine, '@parliament') && option(c.engine, '@parliament').canChoose, false);
@@ -156,7 +158,7 @@ test('2.20 (7A) the election has one list: 60% of the seats to the leading party
   assert.equal(s.party_seats.kpp, 0, 'the KPP did not rise with us');
 });
 
-test('2.20 (3A, 4A) the first demand two months after the win: three options at no cost; time to think once, and the card comes back after three months', () => {
+test('2.20 (3A, 4A) the first demand two months after the win: two options at no cost (2.21); a card delayed in an older save comes back once', () => {
   const c = soviet('pl');
   const {Q, S} = c;
   strength(S, {unions: false, militia: false, unemployment: 20});
@@ -165,27 +167,28 @@ test('2.20 (3A, 4A) the first demand two months after the win: three options at 
   toNext(c);
   assert.equal(PolishSecurity.moscowDue(Q, 'councils'), true);
   c.engine.goToScene('polish_event_moscow_councils');
-  assert.match(page(c.engine), /^Republika Rad\nMoskwa żąda, byśmy ogłosili Polskę republiką rad, z nowym godłem bez korony i nową konstytucją na wzór sowiecki\./);
-  assert.deepEqual(['@yield', '@delay', '@refuse'].map(id => flat(option(c.engine, id).title)),
-    ['Ogłaszamy republikę rad', 'Prosimy o czas do namysłu', 'Zostajemy przy godle i konstytucji Rzeczypospolitej']);
-  for (const id of ['@yield', '@delay', '@refuse']) assert.match(flat(option(c.engine, id).subtitle), /^Koszt: 0 jednostek środków\. /, id);
-  assert.match(flat(option(c.engine, '@refuse').subtitle), /Stosunki z KPP się pogarszają \(−10\)\. Moskwa zniesie tę odmowę, ale następna sprowadzi czystkę\.$/);
-  choose(c.engine, '@delay');
-  assert.match(page(c.engine), /Moskwa zgadza się poczekać, ale nie zapomni o sprawie\./);
+  assert.match(page(c.engine), /^Republika Rad\nObecnie Rzeczpospolita ma charakter republiki socjalistycznej z rządem tymczasowym\. Przekształcenie Polski w republikę rad/);
+  assert.match(page(c.engine), /Komuniści sugerują też usunięcie korony z godła RP\./);
+  assert.deepEqual(ids(c.engine), ['@yield', '@refuse']);
+  assert.deepEqual(['@yield', '@refuse'].map(id => flat(option(c.engine, id).title)),
+    ['Pracujemy nad nową konstytucją na wzór sowiecki', 'Zostajemy przy godle i konstytucji Rzeczypospolitej']);
+  for (const id of ['@yield', '@refuse']) assert.match(flat(option(c.engine, id).subtitle), /^Koszt: 0 jednostek środków\. /, id);
+  assert.equal(flat(option(c.engine, '@refuse').subtitle), 'Koszt: 0 jednostek środków. Stosunki z KPP się pogarszają (−10).');
+  assert.doesNotMatch(page(c.engine) + flat(option(c.engine, '@refuse').subtitle), /zniesie|cierpliwo/);
+  choose(c.engine, '@yield');
+  assert.match(page(c.engine), /Rząd zaczyna prace nad konstytucją republiki rad\./);
   const t = Q.time;
-  nextMonth(Q);
-  assert.equal(PolishSecurity.moscowCurrent(S, Q.time), null, 'nothing in the next month');
+  Q.time = t + 2;
+  assert.equal(PolishSecurity.moscowDue(Q, 'advisers'), false);
   Q.time = t + 3;
-  assert.equal(PolishSecurity.moscowDue(Q, 'councils'), true, 'back after three months, before the next demand');
-  assert.equal(PolishSecurity.moscowDue(Q, 'advisers'), false);
-  assert.equal(PolishSecurity.moscowStatus(Q, 'councils', 'delay').available, false);
-  assert.equal(PolishSecurity.moscowStatus(Q, 'councils', 'delay').reason, 'Raz już prosiliśmy o czas w tej sprawie.');
-  assert.equal(PolishRules.nextEvent(Q, ['polish_event_moscow_councils']), 'polish_event_moscow_councils', 'a new key after the delay');
-  PolishSecurity.moscowChoose(Q, 'councils', 'yield');
-  Q.time = t + 5;
-  assert.equal(PolishSecurity.moscowDue(Q, 'advisers'), false);
-  Q.time = t + 6;
   assert.equal(PolishSecurity.moscowDue(Q, 'advisers'), true, 'three months after the answer');
+  assert.equal(PolishSecurity.moscowStatus(Q, 'advisers', 'delay').available, false, 'no playing for time');
+  // A card delayed in a game saved before 2.21 comes back once, with the two answers.
+  sov(S).cards.advisers = {choice: 'delay', t: t, back_at: t + 3};
+  sov(S).next_at = t + 9;
+  assert.equal(PolishSecurity.moscowCurrent(S, Q.time), 'advisers');
+  PolishSecurity.moscowChoose(Q, 'advisers', 'refuse');
+  assert.equal(sov(S).cards.advisers.again, true);
 });
 
 test('2.20 (4A) Moscow bears one refusal, one more for strong unions, a strong Milicja of ours and unemployment below 15%, at most three, one fewer with the communists in the lead', () => {
@@ -203,7 +206,7 @@ test('2.20 (4A) Moscow bears one refusal, one more for strong unions, a strong M
   assert.equal(PolishSecurity.moscowPatience(d.S), 1, 'at least one');
 });
 
-test('2.20 (4A, 9A) a refusal beyond the limit brings the purge in the next month, without the option to defend our people', () => {
+test('2.20 (4A, 9A) a refusal beyond the limit brings the purge in the next month; we cannot resist, and either answer ends the game, here in chapter III (2.21)', () => {
   const c = soviet('pl');
   const {Q, S} = c;
   strength(S, {unions: false, militia: false, unemployment: 20});
@@ -214,25 +217,43 @@ test('2.20 (4A, 9A) a refusal beyond the limit brings the purge in the next mont
   assert.equal(S.actors.relations.kpp, kpp - 10);
   assert.equal(sov(S).refusals, 1);
   assert.equal(sov(S).purge_due, undefined);
+  assert.equal(Q.pl_mo_result, 'Nasza odmowa zostaje przyjęta chłodno.');
   toNext(c);
   assert.equal(PolishSecurity.moscowDue(Q, 'enemies'), true, 'no Milicja to take over: the advisers are skipped');
   c.engine.goToScene('polish_event_moscow_enemies');
-  assert.match(flat(option(c.engine, '@refuse').subtitle), /Moskwa straciła cierpliwość: po tej odmowie przyjdzie czystka\.$/);
+  assert.match(page(c.engine), /^Wrogowie ludu\nKomuniści żądają aresztowania przywódców dawnych partii, od endecji po ludowców, jako wrogów ludu\./);
+  assert.deepEqual(['@yield', '@refuse'].map(id => flat(option(c.engine, id).title)), ['Przystajemy na aresztowania', 'Nie godzimy się na aresztowania']);
+  assert.equal(flat(option(c.engine, '@refuse').subtitle), 'Koszt: 0 jednostek środków. Stosunki z KPP się pogarszają (−10).');
   choose(c.engine, '@refuse');
-  assert.match(page(c.engine), /Komuniści mówią, że jej cierpliwość się skończyła\./);
+  assert.match(page(c.engine), /Nasza odmowa spotyka się z milczeniem\./);
   assert.equal(sov(S).purge_due, Q.time + 1);
   assert.equal(PolishSecurity.purgeDue(Q), false);
   nextMonth(Q);
   assert.equal(PolishSecurity.purgeDue(Q), true);
   assert.equal(PolishSecurity.moscowCurrent(S, Q.time), null, 'no demand before the purge');
+  strength(S, {unions: true, militia: true, unemployment: 10});
+  assert.equal(PolishSecurity.partyStrength(S), 'weak', 'after the refusals we cannot resist');
   c.engine.goToScene('polish_event_soviet_purge');
-  assert.match(page(c.engine), /^Wielka czystka\nMoskwa żąda wydania naszych działaczy, których nazywa szpiegami i zdrajcami\. Jesteśmy słabi/, 'before August 1937 without the NKVD');
-  assert.equal(option(c.engine, '@defend').canChoose, false);
-  assert.equal(flat(option(c.engine, '@defend').subtitle), 'Po naszych odmowach Moskwa nie zostawia nam wyboru.');
+  assert.match(page(c.engine), /^Wielka czystka\nWładze sowieckie żądają wydania naszych działaczy, których nazywają szpiegami i zdrajcami\. Nie jesteśmy w stanie stawić oporu\./, 'before August 1937 without the NKVD');
+  assert.notEqual(option(c.engine, '@defend').canChoose, false, 'never greyed');
+  assert.equal(flat(option(c.engine, '@defend').subtitle), 'Koszt: 0 jednostek środków. Przywódcy PPS znikną w Moskwie i to będzie koniec gry.');
+  assert.equal(flat(option(c.engine, '@yield').subtitle), 'Koszt: 0 jednostek środków. Nasi działacze trafią do więzień NKWD, a PPS przetrwa tylko z nazwy. To będzie koniec gry.');
   choose(c.engine, '@yield');
   assert.equal(sov(S).purge.outcome, 'name');
   assert.equal(sov(S).purge.forced, true);
+  assert.match(page(c.engine), /Nasi działacze znikają w więzieniach NKWD\. PPS istnieje dalej, ale tylko z nazwy\./);
   assert.equal(PolishSecurity.purgeDue(Q), false, 'once');
+  assert.equal(S.chapter.number, 3);
+  assert.equal(S.chapter.status, 'ended');
+  assert.equal(S.chapter.reason, 'purge');
+  assert.equal(S.chapter.report.state.soviet.purged, true);
+  c.engine.goToScene('polish_chapter_report');
+  assert.ok(ids(c.engine).indexOf('@purge_end') >= 0, ids(c.engine).join(', '));
+  assert.equal(ids(c.engine).indexOf('@chapter4'), -1, 'no chapter IV after the end of the game');
+  choose(c.engine, '@purge_end');
+  assert.equal(c.engine.state.sceneId, 'polish_chapter_four.purge');
+  assert.equal(S.chapter.number, 3, 'chapter IV is not entered');
+  assert.match(page(c.engine), /^Koniec gry\nNasi działacze znikają w więzieniach NKWD\. PPS istnieje dalej, ale tylko z nazwy\. Możesz jeszcze raz przeczytać bilans trzeciego rozdziału/);
 });
 
 test('2.20 (5A, 6A) „Jedna partia”: the KPP merges into PPS as the PZPR, with its voters, MPs and portfolios; the Left grows, the International breaks with us', () => {
@@ -245,7 +266,8 @@ test('2.20 (5A, 6A) „Jedna partia”: the KPP merges into PPS as the PZPR, wit
   toNext(c);
   assert.equal(PolishSecurity.moscowDue(Q, 'one_party'), true);
   c.engine.goToScene('polish_event_moscow_one_party');
-  assert.equal(flat(option(c.engine, '@yield').title), 'Łączymy się z KPP w PZPR');
+  assert.match(page(c.engine), /KPP, jak i sojusznicy z ZSRR, naciskają na zjednoczenie PPS i KPP\./);
+  assert.equal(flat(option(c.engine, '@yield').title), 'Łączymy się z KPP w Polską Zjednoczoną Partię Robotniczą');
   choose(c.engine, '@yield');
   assert.match(page(c.engine), /PPS i KPP łączą się w Polską Zjednoczoną Partię Robotniczą \(PZPR\)\./);
   assert.equal(club(S, 'kpp'), 0);
@@ -255,9 +277,18 @@ test('2.20 (5A, 6A) „Jedna partia”: the KPP merges into PPS as the PZPR, wit
   assert.ok(Object.keys(S.cabinet.portfolios).every(k => S.cabinet.portfolios[k] !== 'kpp'));
   assert.equal(Q.kpp_normalized || 0, 0);
   assert.equal(typeof sov(S).merged, 'number');
+  // Z — 2.21 (D3A): with the KPP gone a refusal raises the discontent of the Left, where the former communists are.
+  toNext(c);
+  assert.equal(PolishSecurity.moscowDue(Q, 'kolkhozes'), true);
+  c.engine.goToScene('polish_event_moscow_kolkhozes');
+  assert.equal(flat(option(c.engine, '@refuse').subtitle), 'Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS wzrasta (+5).');
+  const dissent = S.actors.pps.factions.lewica.dissent, kpp = S.actors.relations.kpp;
+  choose(c.engine, '@refuse');
+  assert.ok(S.actors.pps.factions.lewica.dissent > dissent, dissent + ' → ' + S.actors.pps.factions.lewica.dissent);
+  assert.equal(S.actors.relations.kpp, kpp);
 });
 
-test('2.20 (5A, 8A) „Ziemia do kołchozów” costs a third of our rural voters; the peasants strike in August 1937 and giving the land back counts as a refusal', () => {
+test('2.20 (5A, 8A) „Kolektywizacja wsi” costs a third of our rural voters; the peasants strike in August 1937 and giving the land back counts as a refusal', () => {
   const c = soviet('en', {lead: false, vision: 'councils'});
   const {Q, S} = c;
   strength(S, {unions: true, militia: true, unemployment: 10});
@@ -275,7 +306,7 @@ test('2.20 (5A, 8A) „Ziemia do kołchozów” costs a third of our rural voter
   c.engine.goToScene('polish_event_soviet_peasants');
   assert.deepEqual(['@land', '@army', '@wait'].map(id => flat(option(c.engine, id).title)),
     ['We give the land back to the peasants', 'The army breaks the strike', 'We wait for the strike to die out']);
-  assert.match(flat(option(c.engine, '@land').subtitle), /Moscow will count it as a refusal and bear it/);
+  assert.equal(flat(option(c.engine, '@land').subtitle), 'Cost: 0 resources. The relations with the ludowcy improve (+10), and the peasants trust us more (+3). The discontent of the Left of PPS rises (+5).');
   const refusals = sov(S).refusals;
   choose(c.engine, '@land');
   assert.equal(sov(S).refusals, refusals + 1);
@@ -332,56 +363,76 @@ test('2.20 (1A, 10A) a czyn won in chapter IV goes on in Soviet Poland to August
   assert.equal(PolishSecurity.moscowDue(Q, 'councils'), true);
 });
 
-test('2.20 (9A) the purge in August 1937: the strength of the party decides; a weak party that defends its people ends the game', () => {
+test('2.20 (9A) the purge in January 1938 (2.21): the strength of the party decides; a weak party that defends its people ends the game', () => {
   const c = c4Soviet('pl');
   const {Q, S} = c;
-  Q.time = T(1937, 7);
+  Q.time = T(1937, 12);
   assert.equal(PolishSecurity.purgeDue(Q), false);
-  Q.time = T(1937, 8);
+  Q.time = T(1938, 1);
   assert.equal(PolishSecurity.purgeDue(Q), true);
   strength(S, {unions: false, militia: true});
   assert.equal(PolishSecurity.partyStrength(S), 'weak');
   c.engine.goToScene('polish_event_soviet_purge');
-  assert.match(page(c.engine), /^Wielka czystka\nW Związku Sowieckim NKWD aresztuje i rozstrzeliwuje Polaków, także komunistów, a teraz Moskwa żąda wydania naszych działaczy/);
-  assert.match(page(c.engine), /Jesteśmy słabi: brak nam silnych związków albo Milicji we własnych rękach\./);
-  assert.match(flat(option(c.engine, '@defend').subtitle), /przywódcy PPS znikną w Moskwie i to będzie koniec gry\./);
+  assert.match(page(c.engine), /^Wielka czystka\nW Związku Sowieckim NKWD aresztuje i rozstrzeliwuje Polaków, także komunistów, a teraz władze sowieckie żądają wydania naszych działaczy/);
+  assert.match(page(c.engine), /Nie jesteśmy w stanie stawić oporu\./);
+  assert.equal(flat(option(c.engine, '@defend').subtitle), 'Koszt: 0 jednostek środków. Przywódcy PPS znikną w Moskwie i to będzie koniec gry.');
   choose(c.engine, '@defend');
   assert.equal(sov(S).purge.outcome, 'end');
   assert.equal(S.chapter.status, 'ended');
   assert.equal(S.chapter.reason, 'purge');
   assert.ok(S.chapter.report.state.soviet);
+  c.engine.goToScene('polish_chapter_report');
+  assert.ok(ids(c.engine).indexOf('@purge_end') >= 0);
+  assert.equal(ids(c.engine).indexOf('@epilog'), -1, 'no epilogue after the end of the game');
   c.engine.goToScene('polish_chapter_four');
   assert.equal(c.engine.state.sceneId, 'polish_chapter_four.purge');
-  assert.match(page(c.engine), /^Koniec partii\nPrzywódcy PPS, wezwani do Moskwy, znikają bez śladu\. Partia przestaje istnieć\./);
+  assert.match(page(c.engine), /^Koniec gry\nPrzywódcy PPS, wezwani do Moskwy, znikają bez śladu\. Partia przestaje istnieć\. Możesz jeszcze raz przeczytać bilans czwartego rozdziału/);
 });
 
-test('2.20 (9A) a strong party loses part of its leaders; a very strong one that defends its people goes its own way and Moscow backs off', () => {
-  const c = c4Soviet('en');
-  c.Q.time = T(1937, 8);
+test('2.20 (9A) a very strong party that defends its people goes its own way; a strong one loses many leaders but keeps its portfolios; handing them over ends the game (2.21)', () => {
+  const c = c4Soviet('pl');
+  c.Q.time = T(1938, 1);
   strength(c.S, {unions: true, militia: true});
-  const f = c.S.actors.pps.factions;
   const k = PolishSecurity.partyStrength(c.S);
   assert.ok(k === 'strong' || k === 'very', k);
   const kpp = c.S.society.cells.filter(x => x.class_id === 'workers').reduce((n, x) => n + x.mass * (x.propensity.kpp || 0), 0);
   for (const x of c.S.society.cells) if (x.class_id === 'workers') x.propensity.kpp = 0;
   assert.equal(PolishSecurity.partyStrength(c.S), 'very', 'more workers\' voters than the KPP: ' + kpp);
-  PolishSecurity.purgeChoose(c.Q, 'defend');
+  c.engine.goToScene('polish_event_soviet_purge');
+  assert.match(page(c.engine), /Mamy silną pozycję w kraju, możemy próbować stawiać opór\./);
+  assert.equal(flat(option(c.engine, '@defend').subtitle), 'Koszt: 0 jednostek środków. Związek Sowiecki się cofnie i przestanie stawiać nam żądania, a nasza wiarygodność wzrośnie (+5). Stosunki z KPP się pogorszą (−20).');
+  choose(c.engine, '@defend');
   assert.equal(sov(c.S).purge.outcome, 'own');
+  assert.match(page(c.engine), /Moskwa się cofa\. Polska radziecka idzie własną drogą, na razie\./);
   assert.equal(typeof sov(c.S).own_path, 'number');
+  assert.equal(c.S.chapter.status, 'active');
   c.Q.time += 6;
   assert.equal(PolishSecurity.moscowCurrent(c.S, c.Q.time), null, 'no more demands');
-  const d = c4Soviet('en');
-  d.Q.time = T(1937, 8);
+  const d = c4Soviet('pl');
+  d.Q.time = T(1938, 1);
   strength(d.S, {unions: true, militia: true});
   sov(d.S).kolkhozes = d.Q.time - 2;
-  assert.equal(PolishSecurity.partyStrength(d.S), 'strong', 'the kolkhozes keep the peasants away');
-  const ids = Object.keys(d.S.actors.pps.factions).filter(id => id !== 'lewica' && d.S.actors.pps.factions[id].strength > 0 && !d.S.actors.pps.factions[id].spent)
-    .sort((a, b) => d.S.actors.pps.factions[b].strength - d.S.actors.pps.factions[a].strength);
-  const top = ids[0], before = d.S.actors.pps.factions[top].strength, cred = d.S.actors.pps.credibility;
-  PolishSecurity.purgeChoose(d.Q, 'yield');
-  assert.equal(sov(d.S).purge.outcome, 'leaders');
-  assert.ok(d.S.actors.pps.factions[top].strength < before, top);
-  assert.ok(Object.keys(d.S.cabinet.portfolios).filter(x => d.S.cabinet.portfolios[x] === 'kpp').length >= 1, 'one portfolio to the KPP');
-  assert.equal(f === undefined, false);
-  assert.ok(cred === undefined || d.S.actors.pps.credibility <= cred);
+  assert.equal(PolishSecurity.partyStrength(d.S), 'strong', 'the collectivisation keeps the peasants away');
+  const F = d.S.actors.pps.factions;
+  const top = Object.keys(F).filter(id => id !== 'lewica' && F[id].strength > 0 && !F[id].spent).sort((a, b) => F[b].strength - F[a].strength)[0];
+  const before = F[top].strength, cred = d.S.actors.pps.credibility, rel = d.S.actors.relations.kpp;
+  const ours = Object.keys(d.S.cabinet.portfolios).filter(x => d.S.cabinet.portfolios[x] === 'pps').length;
+  d.engine.goToScene('polish_event_soviet_purge');
+  assert.match(page(d.engine), /Możemy próbować stawić opór\./);
+  assert.match(flat(option(d.engine, '@defend').subtitle), /^Koszt: 0 jednostek środków\. Stracimy wielu przywódców i .+ połowę siły, ale resorty zostaną w naszych rękach\. Nasza wiarygodność wzrośnie \(\+5\), a stosunki z KPP się pogorszą \(−10\)\.$/);
+  choose(d.engine, '@defend');
+  assert.equal(sov(d.S).purge.outcome, 'defended');
+  assert.match(page(d.engine), /Wielu z naszych przywódców zostaje aresztowanych i wywiezionych do Moskwy, jednak część udaje się ocalić\. Robotnicy widzą, że PPS nie dała się złamać\./);
+  assert.ok(F[top].strength < before, top);
+  assert.equal(Object.keys(d.S.cabinet.portfolios).filter(x => d.S.cabinet.portfolios[x] === 'pps').length, ours, 'the portfolios stay ours');
+  assert.ok(cred === undefined || d.S.actors.pps.credibility >= cred);
+  assert.ok(d.S.actors.relations.kpp < rel);
+  assert.equal(d.S.chapter.status, 'active');
+  const e = c4Soviet('en');
+  e.Q.time = T(1938, 1);
+  strength(e.S, {unions: true, militia: true});
+  PolishSecurity.purgeChoose(e.Q, 'yield');
+  assert.equal(sov(e.S).purge.outcome, 'name', 'a strong party that hands over its people survives only in name');
+  assert.equal(e.S.chapter.status, 'ended');
+  assert.equal(e.S.chapter.reason, 'purge');
 });

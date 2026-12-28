@@ -19,7 +19,7 @@
     "- @root: Continue.": "- @root: Dalej.",
     "= [+ pl_c4_date +]": "= [+ pl_c4_date +]",
     "title: The End": "title: Koniec",
-    "= The End of the Party": "= Koniec partii",
-    "[+ pl_c4_purge_text +] You can read the balance of the fourth chapter again, look at the state of the country and the Library, or save the game.": "[+ pl_c4_purge_text +] Możesz jeszcze raz przeczytać bilans czwartego rozdziału, obejrzeć stan kraju i Bibliotekę albo zapisać grę."
+    "= The End of the Game": "= Koniec gry",
+    "[+ pl_c4_purge_text +]": "[+ pl_c4_purge_text +]"
   }
 }

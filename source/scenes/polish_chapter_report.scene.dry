@@ -6,6 +6,7 @@ on-arrival: {!
 Q.pl_report_ready = 0;
 Q.pl_report_two = 0;
 Q.pl_report_three = 0;
+Q.pl_report_purge = 0;
 Q.pl_report_first = 1;
 Q.pl_report_heading = 'The end of the first chapter';
 var chapter = Q.S && !Q.polish_save_incompatible ? Q.S.chapter : null;
@@ -26,6 +27,8 @@ if (report) {
     Q.pl_report_two = two ? 1 : 0;
     Q.pl_report_three = three ? 1 : 0;
     Q.pl_report_four = four ? 1 : 0;
+    // Z — 2.21: after the purge that ended the game the report leads to the page of the end, in chapter III or IV.
+    Q.pl_report_purge = chapter.reason === 'purge' ? 1 : 0;
     Q.pl_report_four_end = four && typeof PolishSecurity !== 'undefined' ? PolishSecurity.chapterFourEndText(Q.S, state) : '';
     Q.pl_report_first = two ? 0 : 1;
     if (two) Q.pl_report_heading = four ? 'The end of the fourth chapter' : three ? 'The end of the third chapter' : 'The end of the second chapter';
@@ -172,6 +175,7 @@ if (report) {
 - @chapter3
 - @chapter4
 - @epilog
+- @purge_end
 - @coup_after
 - @again: Read the report again.
 
@@ -190,13 +194,19 @@ go-to: polish_chapter_three
 @chapter4
 title: Chapter IV
 subtitle: The Republic after the death of Piłsudski.
-view-if: pl_report_three and not pl_report_four
+view-if: pl_report_three and not pl_report_four and not pl_report_purge
 go-to: polish_chapter_four
 
 @epilog
 title: Epilogue
 subtitle: September 1939.
-view-if: pl_report_four
+view-if: pl_report_four and not pl_report_purge
+go-to: polish_chapter_four
+
+@purge_end
+title: The end of the game
+subtitle: PPS after the purge.
+view-if: pl_report_purge
 go-to: polish_chapter_four
 
 @coup_after
