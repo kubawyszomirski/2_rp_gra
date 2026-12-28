@@ -7694,7 +7694,7 @@
     return total > 0 ? ids.reduce((n, id) => n + (all[id] || 0), 0) / total : 0;
   }
   function openPresidentCandidates(Q) {
-    const S = Q.S, head = presidentHolder(Q), id = head && head.status !== 'acting' ? head.holder_id : null;
+    const S = Q.S, head = presidentHolder(Q), id = head && ['acting', 'premier_acting', 'trl'].indexOf(head.status) < 0 ? head.holder_id : null;
     const party = id ? (id === PRESIDENT_CANDIDATES.sanacja.id ? 'bbwr' : PERSON_PARTY[id] || null) : null;
     // Z — 2.18 (5A): after the death of Dmowski on 2 I 1939 the right puts forward Bniński.
     const strongRight = assemblyShare(S, ['zln']) >= OPEN_PRESIDENT_DMOWSKI && !dmowskiGone(Q);
@@ -7706,6 +7706,19 @@
     const incumbent = !id ? null : id === right.id ? 'right' : id === ours.id ? 'ours' : id === centre.id ? 'centre' : camp && id === camp.id ? 'camp' : null;
     return {right: right, centre: centre, ours: ours, camp: camp, incumbent: incumbent, faction: faction, cand: cand};
   }
+  // Z — 2.25 (the user's decision D3A of 29 XII 2026): after a win of the czyn rewolucyjny the office is filled again. In the people's republic
+  // the election comes once the constituent assembly has decided on the system (constituentChoose), and a premier who acts as President „until
+  // the end of the chapter” gives way to an elected one in chapter IV.
+  function presidentAfterWin(Q) {
+    const S = Q.S, W = revOf(S), head = presidentHolder(Q);
+    if (!W || !head) return false;
+    if (head.status === 'trl') return W.continues === 'people' && constituentElected(Q) &&
+      (W.system ? Q.time > W.system.t : S.senate.status === 'abolished' && Q.time > W.election.time);
+    return head.status === 'premier_acting' && fourthChapter(S) && (W.won_chapter || (W.n > 1 ? 4 : 3)) === 3 && constituentElected(Q);
+  }
+  // Who elects the President: the National Assembly, or the Sejm alone after the end of the Senate.
+  const presidentElectors = S => (S.senate.status === 'abolished' ? ['the Sejm as the only chamber', 'Sejm jako jedyna izba'] :
+    ['the National Assembly, the Sejm and the Senate together,', 'Zgromadzenie Narodowe, czyli Sejm i Senat razem,']);
   function openPresidentDue(Q) {
     const S = Q.S, r = c3Record(S);
     const p = presRec(S);
@@ -7714,6 +7727,7 @@
     const end = presidentTermEnd(Q), r4 = c4Record(S), head = presidentHolder(Q);
     const vacant = fourthChapter(S) && !!r4 && r4.president_vacant === end && head.status === 'acting';
     if (!S.cabinet || (S.cabinet.status !== 'active' && !(vacant && S.cabinet.status === 'caretaker')) || government.formationPending(Q)) return false;
+    if (presidentAfterWin(Q)) return true;
     return Q.time >= end && (Q.time <= end + 2 || vacant);
   }
   const openPresidentStatus = (Q, choice) => (openPresidentDue(Q) && OPEN_PRESIDENT_EFFECTS[choice] && (choice !== 'camp' || !!openPresidentCandidates(Q).camp) ? OK : no(''));
@@ -7748,11 +7762,15 @@
     }
     // Z — 2.18: after the death of a President in chapter IV the Marshal of the Sejm acts, and the intro says so.
     const died = head.status === 'acting' && c4Record(S) && c4Record(S).president_died;
-    const marshal = marshalName(head.holder_name);
-    Q.pl_c3q_intro = (died ? L('After the death of President ' + died.name + ' the Marshal of the Sejm' + (marshal ? ', ' + marshal + ',' : '') + ' acts as President, and the National Assembly, the Sejm and the Senate together, elects a new President for seven years. ',
-      'Po śmierci prezydenta ' + personGen(died.id, died.name) + ' urząd sprawuje marszałek Sejmu' + (marshal ? ' ' + marshal : '') + ', a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera nowego prezydenta na siedem lat. ') :
-      L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
-      'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ')) +
+    const marshal = marshalName(head.holder_name), won = presidentAfterWin(Q), who = presidentElectors(S);
+    Q.pl_c3q_intro = (won ? (head.status === 'trl' ? L('Poland is to have a President again, elected for seven years by ' + who[0].replace(/,$/, '') + '. ',
+      'Polska znów ma mieć prezydenta. Na siedem lat wybiera go ' + who[1].replace(/,$/, '') + '. ') :
+      L('Since the victory of the czyn rewolucyjny Prime Minister ' + head.holder_name + ' has acted as President. Now ' + who[0] + ' elects a President for seven years. ',
+        'Od zwycięstwa czynu rewolucyjnego obowiązki prezydenta pełnił premier ' + head.holder_name + '. Teraz ' + who[1] + ' wybiera prezydenta na siedem lat. ')) :
+      died ? L('After the death of President ' + died.name + ' the Marshal of the Sejm' + (marshal ? ', ' + marshal + ',' : '') + ' acts as President, and ' + who[0] + ' elects a new President for seven years. ',
+      'Po śmierci prezydenta ' + personGen(died.id, died.name) + ' urząd sprawuje marszałek Sejmu' + (marshal ? ' ' + marshal : '') + ', a ' + who[1] + ' wybiera nowego prezydenta na siedem lat. ') :
+      L('The seven years of President ' + head.holder_name + ' end, and ' + who[0] + ' elects the President for the next seven years. ',
+      'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a ' + who[1] + ' wybiera prezydenta na kolejne siedem lat. ')) +
       L('The right puts forward ' + c.right.name + ', and the centre ' + c.centre.name + '.', 'Kandydatem prawicy jest ' + c.right.name + ', a kandydatem centrum ' + c.centre.name + '.') +
       (c.camp ? (fourthChapter(S) ? L(' The sanacja puts forward ' + c.camp.name + '.', ' Sanacja wysuwa Ignacego Mościckiego.') :
         L(' The followers of Piłsudski put forward ' + c.camp.name + '.', ' Zwolennicy Piłsudskiego wysuwają Ignacego Mościckiego.')) : '') + ' ' +
@@ -7821,6 +7839,15 @@
       faction: choice === 'nominate' ? c.faction : null, votes: finals, fraud: fraud};
     presRec(S).president = record;
     const tally = finals.map(l => l[0] + ' — ' + l[1] + L(' votes', ' ' + rules.plural(l[1], 'głos', 'głosy', 'głosów'))).join('; ');
+    // Z — 2.25: after a win of the czyn rewolucyjny there is no President in office, so without a result the Marshal of the Sejm acts.
+    if (run.status !== 'elected' && presidentAfterWin(Q)) {
+      const speaker = S.parliament.speaker;
+      Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: speaker ? speaker.person_id : 'marszalek_sejmu',
+        holder_name: speaker ? speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu'), status: 'acting', since: isoMonth(t)};
+      Q.pl_c3q_result = L('No candidate wins, and the Marshal of the Sejm acts as President.', 'Żaden kandydat nie zdobywa większości, a obowiązki prezydenta pełni marszałek Sejmu.');
+      government.writeGovernmentMirrors(Q);
+      return record;
+    }
     if (run.status !== 'elected') {
       Q.pl_c3q_result = L('The Assembly does not elect a President; the President in office stays until the next vote.', 'Zgromadzenie nie wybiera prezydenta; urzędujący prezydent zostaje do następnego głosowania.');
       return record;
@@ -8948,13 +8975,15 @@
   // 10A, 11B, 12A and 13A; PL-CARDS-2.04) ------------------------------------------------------------------------------------------------------
   // Alternate history: no such coup took place. While a cabinet that is neither of the right nor of a strong camp governs, the crisis stirs the
   // right (polish_politics.crisisRight, 10A), and its violence grows with it: the news of the month from 10, the card „Prawicowa przemoc
-  // rośnie” from 15, the card „Bojówki napadają na nasze wiece” from 22 (12A), and from 30, not before I 1932, the squads of the national
-  // democrats and some officers prepare a coup for the next month (1A). Only a PPS in the cabinet hears of it a month before, and only when the
+  // rośnie” from 15, the card „Bojówki napadają na nasze wiece” from 22 (12A), and, not before I 1932, the squads of the national
+  // democrats and some officers prepare a coup for the next month (1A). Z — 2.25 (the user's note of 29 XII 2026: „zawsze” without an answer to
+  // „Prawica na ulicach” and „nigdy” with one was too arbitrary): the plot no longer comes for certain at 30; every month it has a chance of
+  // 0.002 for each point of the agitation above 10, at most 0.08, as the coup of the military (armyChance). Only a PPS in the cabinet hears of it a month before, and only when the
   // police trust it at least moderately; then it may arrest the leaders, which works only with a high trust (11B). The coup uses the engine of
   // May 1926 (resolveCoup, K3): the share of the army each side moves, a hidden turnout, the Milicja and the strike of the railway workers. A PPS
   // in the cabinet sends all its organisations to the side of the government (10b); otherwise it decides on two pages (4A). The values are game
   // values (P).
-  const NAT = Object.freeze({notice: 10, violence: 15, rallies: 22, plot: 30, gap: 6, cards: 2, from: rules.timeOf(1932, 1)});
+  const NAT = Object.freeze({notice: 10, violence: 15, rallies: 22, calm: 10, per_point: 0.002, chance_max: 0.08, gap: 6, cards: 2, from: rules.timeOf(1932, 1)});
   const NAT_SCENES = Object.freeze({violence: 'polish_event_right_violence', rallies: 'polish_event_right_rallies', plot: 'polish_event_national_plot'});
   const unitWord = n => rules.plural(n, 'jednostka', 'jednostki', 'jednostek');
   const costLine = n => L('Cost: ' + n + (n === 1 ? ' resource. ' : ' resources. '), 'Koszt: ' + n + ' ' + unitWord(n) + ' środków. ');
@@ -8998,6 +9027,12 @@
   const ppsInterior = S => ppsMember(S) && !!S.cabinet.portfolios && S.cabinet.portfolios.interior === 'pps';
   const membersLeave = (S, factor) => { S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * factor, 4); };
 
+  // The chance that the plot of this month is made: none up to the agitation of 10, then 0.002 for each point, at most 0.08.
+  function nationalChance(S) {
+    const mob = politics.rightState(S).mobilisation;
+    return mob <= NAT.calm ? 0 : round(Math.min(NAT.chance_max, NAT.per_point * (mob - NAT.calm)), 4);
+  }
+
   // The month: the news, the two cards and the plot. A plot whose cabinet changed to one of the right or of a strong camp is dropped.
   function nationalSettle(Q, t) {
     const S = Q.S, r = c3Record(S);
@@ -9024,7 +9059,7 @@
       S.politics.due[NAT_SCENES[kind]] = C.due;
       scheduled = true;
     }
-    if (!N.plot && !N.coup && next >= NAT.from && mob >= NAT.plot) {
+    if (!N.plot && !N.coup && next >= NAT.from && rules.roll(S, 'national_plot:t' + next) < nationalChance(S)) {
       N.plots += 1;
       N.plot = {n: N.plots, planned_at: t, warn_at: next, strike_at: next + 1, arrest: null};
       S.politics.due = S.politics.due || {};
@@ -9151,8 +9186,7 @@
   }
 
   // 11B: „Spisek narodowców”, a month before the coup, only with PPS in the cabinet and a police that trusts us at least moderately. The arrest
-  // works only with a high trust: the coup is foiled and the right less agitated (−10), and it may come again when the right reaches 30 once
-  // more. Otherwise the plotters are warned and strike; „Nie ryzykujemy aresztowań” lets them strike without a pretext for the right.
+  // works only with a high trust: the coup is foiled and the right less agitated (−10), and a new plot may come later. Otherwise the plotters are warned and strike; „Nie ryzykujemy aresztowań” lets them strike without a pretext for the right.
   const PLOT = Object.freeze({zln: -4, right: -10});
   const plotOf = S => { const N = natOf(S); return N && N.plot ? N.plot : null; };
   function plotDue(Q) {
@@ -10127,6 +10161,7 @@
     const S = Q.S, W = revOf(S), r = c3Record(S), t = Q.time, goes = winContinues(W);
     if (!goes) return '';
     W.continues = goes;
+    W.won_chapter = rules.chapterNumber(S);
     const parts = [];
     if (W.target === 'camp' && t < C3_END) {
       r.pilsudski_retired = t;
@@ -10166,6 +10201,14 @@
       vote = record.vote_date;
     }
     const when = vote ? L(' for ' + rules.dateText(vote), ' na ' + rules.dateText(vote)) : '';
+    // Z — 2.25: the office is vacant, so an election held earlier in this chapter no longer closes the way to a new one.
+    const pres = presRec(S);
+    if (pres && goes === 'people') {
+      if (pres.president || pres.president_last) pres.presidents_before = (pres.presidents_before || []).concat([pres.president || pres.president_last]);
+      pres.president = null;
+      pres.president_last = null;
+      pres.president_round = (pres.president_round || 0) + 1;
+    }
     if (goes === 'soviet') {
       sovietBegin(Q, W, red);
       parts.push(L('There is no President, and the Sejm no longer passes laws. Poland is governed by the Tymczasowy Rząd Ludowy, led by ' + (red ? 'a communist' : REV.win.premier_name) +
@@ -10657,6 +10700,70 @@
     }
     party.writeMirrors(Q);
     return choice;
+  }
+
+  // ---- Z — 2.25 (the user's decision D3A of 29 XII 2026; PL-CARDS-2.25): the constituent assembly of the people's republic ------------------
+  // Alternate history: no such assembly sat. After the election it decides on the system: the Constitution of 1921 comes back, or the project of
+  // PPS, one Sejm with a Chamber of Labour in place of the Senate. The project rests on what PPS wanted: in 1921 PPS and PSL Wyzwolenie fought
+  // for a single chamber, and PPS would accept a second one only as an Izba Pracy (W. Suleja); Niedziałkowski later wrote for the end of the
+  // Senate and for an Izba Pracy (M. Śliwa). The clubs vote as on the end of the Senate (PolishProjects.sejmCounts), a simple majority decides,
+  // and without one the Constitution of 1921 comes back. Either way there is a President again (presidentAfterWin). Game values (P).
+  const CONSTITUENT = Object.freeze({scene: 'polish_event_constituent',
+    march: Object.freeze({democracy: 3, relations: {psl_piast: 3, npr: 3, pschd: 3}, factions: {lewica: 3}}),
+    labour: Object.freeze({democracy: 3, relations: {zln: -3, pschd: -3}, factions: {lewica: -3, zwiazkowcy: -3}, unions: 5, business: 5}),
+    refused: Object.freeze({democracy: 3, relations: {zln: -3, pschd: -3}, factions: {lewica: -1, zwiazkowcy: -1}})});
+  // The Sejm called at the win has been elected.
+  function constituentElected(Q) {
+    const W = revOf(Q.S), results = Q.sejm_results || [], last = results.length ? results[results.length - 1] : null;
+    return !!W && !!W.election && Q.time >= W.election.time && !!last && String(last.ballot_date || '') >= String(W.election.vote_date || '');
+  }
+  // The month after the election; the election of the President comes a month later, so the cards do not crowd one month.
+  function constituentDue(Q) {
+    const S = Q.S, W = revOf(S);
+    if (!W || W.continues !== 'people' || W.system || !lateOpen(S) || !constituentElected(Q) || Q.time <= W.election.time || S.senate.status === 'abolished' ||
+      !S.cabinet || S.cabinet.status !== 'active' || government.formationPending(Q)) return false;
+    S.politics.due = S.politics.due || {};
+    S.politics.due[CONSTITUENT.scene] = warKey(W, 'constituent');
+    return true;
+  }
+  const constituentStatus = (Q, choice) => (constituentDue(Q) && (choice === 'march' || choice === 'labour') ? OK : no(''));
+  function constituentTally(Q) {
+    const c = projects.sejmCounts(Q, {sponsor: 'pps', programme: {institution: 2}, flags: ['senate_abolition'], pps_vote: 'yes'});
+    return {yes: Math.round(c.yes), no: Math.round(c.no), passes: Math.round(c.yes) > Math.round(c.no)};
+  }
+  function constituentView(Q) {
+    const S = Q.S, t = constituentTally(Q), F = e => { const w = moodWords(S, e.factions); return w ? '; ' + w : ''; };
+    const mps = n => rules.plural(n, 'poseł', 'posłów', 'posłów');
+    Q.pl_ca_intro = L('The constituent assembly meets in Warsaw and is to decide on the system of Poland. All agree that the country needs a President again, but they argue whether the Senate should come back as well.',
+      'W Warszawie zbiera się zgromadzenie ustawodawcze, które ma zdecydować o ustroju Polski. Wszyscy zgadzają się, że kraj znów potrzebuje prezydenta, ale spierają się o to, czy ma wrócić także Senat.');
+    Q.pl_ca_march_line = costLine(0) + L('The Sejm and the Senate return as before. PSL Piast, the NPR and the Christian Democrats come closer to us (+3), and democracy grows stronger (+3)' + F(CONSTITUENT.march) + '.',
+      'Sejm i Senat wracają w dawnym kształcie. PSL „Piast”, NPR i chadecja są nam bliższe (+3), a demokracja się umacnia (+3)' + F(CONSTITUENT.march) + '.');
+    Q.pl_ca_labour_line = costLine(0) + L('The unions would have a voice in making the laws. ' + t.yes + ' MPs would vote for it and ' + t.no + ' against, so ' + (t.passes ? 'our proposal passes' : 'our proposal falls and the Constitution of 1921 returns') +
+      F(t.passes ? CONSTITUENT.labour : CONSTITUENT.refused) + ', but relations with the national democrats and the Christian Democrats worsen (−3).',
+      'Związki zawodowe miałyby głos przy stanowieniu praw. Za byłoby ' + t.yes + ' ' + mps(t.yes) + ', a przeciw ' + t.no + ', więc ' + (t.passes ? 'nasza propozycja przejdzie' : 'nasza propozycja upadnie i wróci konstytucja marcowa') +
+      F(t.passes ? CONSTITUENT.labour : CONSTITUENT.refused) + ', ale stosunki z endecją i chadecją się pogarszają (−3).');
+  }
+  function constituentChoose(Q, choice) {
+    if (!constituentStatus(Q, choice).available) throw new Error('constituentChoose: ' + choice);
+    const S = Q.S, W = revOf(S), t = Q.time, tally = constituentTally(Q), passed = choice === 'labour' && tally.passes, cause = 'revolution:constituent:' + choice;
+    const e = choice === 'march' ? CONSTITUENT.march : passed ? CONSTITUENT.labour : CONSTITUENT.refused;
+    W.system = {t: t, choice: choice, passed: passed, yes: tally.yes, no: tally.no};
+    react(Q, {democracy: e.democracy, relations: e.relations, factions: factionsHere(S, e.factions)}, cause);
+    if (passed) {
+      projects.abolishSenate(Q, 'labour_chamber', t);
+      unionsTrust(S, e.unions);
+      globalThis.PolishEconomy.changeBusinessPressure(S, e.business, cause, t, 'constituent');
+    }
+    S.history.reasons.push({t: t, kind: 'constituent_assembly', choice: choice, passed: passed, yes: tally.yes, no: tally.no});
+    const count = L(tally.yes + ' to ' + tally.no, tally.yes + ' do ' + tally.no);
+    Q.pl_ca_result = (choice === 'march' ? L('The assembly restores the Constitution of 1921 with the votes of almost all the clubs.', 'Zgromadzenie przywraca konstytucję marcową głosami prawie wszystkich klubów.') :
+      passed ? L('The assembly adopts our proposal (' + count + '): Poland has one Sejm and, beside it, a Chamber of Labour of the representatives of the workers. The unions trust us more, and the industrialists are angry.',
+        'Zgromadzenie przyjmuje naszą propozycję (' + count + '): Polska ma jeden Sejm, a obok niego Izbę Pracy z przedstawicieli robotników i pracowników. Związki bardziej nam ufają, a przemysłowcy są oburzeni.') :
+        L('The assembly rejects our proposal (' + count + ') and restores the Constitution of 1921.', 'Zgromadzenie odrzuca naszą propozycję (' + count + ') i przywraca konstytucję marcową.')) + ' ' +
+      L('A President will be elected next month.', 'W przyszłym miesiącu odbędzie się wybór prezydenta.');
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return W.system;
   }
 
   // ---- Z — 2.07 (the Socialist International in chapter III; the user's decisions of 21–26 XII 2026: M1B, M2 with the third option „Nie
@@ -14760,6 +14867,8 @@
     warCardDue: warCardDue, warCardStatus: warCardStatus, warCardView: warCardView, warCardChoose: warCardChoose, warCardTitle: warCardTitle,
     warDisplay: warDisplay, warMirrors: warMirrors,
     kppReady: kppReady, ludowcyJoin: ludowcyJoin, volunteersSize: volunteersSize, partyLoses: partyLoses, winContinues: winContinues, afterWin: afterWin,
+    CONSTITUENT: CONSTITUENT, constituentDue: constituentDue, constituentStatus: constituentStatus, constituentTally: constituentTally, constituentView: constituentView,
+    constituentChoose: constituentChoose, presidentAfterWin: presidentAfterWin,
     sanacjaPeopleDue: sanacjaPeopleDue, sanacjaPeopleStatus: sanacjaPeopleStatus, sanacjaPeopleView: sanacjaPeopleView, sanacjaPeopleChoose: sanacjaPeopleChoose,
     MOSCOW: MOSCOW, moscowNext: moscowNext, moscowRiskPoints: moscowRiskPoints, moscowRiskLevel: moscowRiskLevel, moscowSettle: moscowSettle, moscowPaid: moscowPaid,
     moscowOfferDue: moscowOfferDue, moscowOfferStatus: moscowOfferStatus, moscowOfferView: moscowOfferView, moscowOfferChoose: moscowOfferChoose,
@@ -14839,7 +14948,7 @@
     // Z — 1.97: chapter III.
     chapterThreeRegime: chapterThreeRegime,
     // Z — 2.04: the nationalist coup and the trust of the police.
-    NAT: NAT, NAT_ARMY: NAT_ARMY, NAT_EFFECTS: NAT_EFFECTS, POLICE_TRUST: POLICE_TRUST, POLICE_UNION: POLICE_UNION,
+    NAT: NAT, nationalChance: nationalChance, NAT_ARMY: NAT_ARMY, NAT_EFFECTS: NAT_EFFECTS, POLICE_TRUST: POLICE_TRUST, POLICE_UNION: POLICE_UNION,
     nationalClimate: nationalClimate, nationalSettle: nationalSettle, natShares: natShares, policeTrust: policeTrust, policeLevel: policeLevel,
     changePoliceTrust: changePoliceTrust, policeWords: policeWords, policeSentence: policeSentence, policeTrustCounts: policeTrustCounts,
     violenceDue: violenceDue, violenceStatus: violenceStatus, violenceView: violenceView, violenceChoose: violenceChoose,

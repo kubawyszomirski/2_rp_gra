@@ -83,7 +83,7 @@
     // The head of state: "Józef Piłsudski — Naczelnik Państwa" becomes "Naczelnik Państwa: Józef Piłsudski".
     const head = String(Q.head_of_state_display || '').split(' — ');
     // Z — 2.24: without a President the line keeps its order („Brak prezydenta — władzę sprawuje Tymczasowy Rząd Ludowy”).
-    Q.pl_top_head = head.length > 1 && !(Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.status === 'trl') ?
+    Q.pl_top_head = head.length > 1 && !/^(Brak prezydenta|No President)$/.test(head[0]) ?
       head.slice(1).join(' — ') + ': ' + head[0] : head.join(' — ');
     const position = ppsPosition(S, Q);
     Q.pl_top_pps_stamp = position.stamp;

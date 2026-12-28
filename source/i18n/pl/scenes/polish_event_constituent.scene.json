@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_constituent.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Constituent Assembly": "title: Konstytuanta",
+  "subtitle: The deputies decide on the system of Poland.": "subtitle: Posłowie decydują o ustroju Polski.",
+  "= The Constituent Assembly": "= Konstytuanta",
+  "title: We restore the Constitution of 1921": "title: Przywracamy konstytucję marcową",
+  "title: We propose a Chamber of Labour in place of the Senate": "title: Proponujemy Izbę Pracy w miejsce Senatu",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

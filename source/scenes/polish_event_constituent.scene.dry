@@ -1,0 +1,44 @@
+title: The Constituent Assembly
+subtitle: The deputies decide on the system of Poland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.constituentDue(Q) !}
+on-arrival: {!
+// Z — 2.25 (the user's decision D3A of 29 XII 2026): after the election that follows a win for a people's republic the assembly decides on the
+// system, and the election of the President comes next (PolishSecurity.constituentChoose; PL-CARDS-2.25). Alternate history.
+PolishSecurity.constituentView(Q);
+!}
+
+= The Constituent Assembly
+
+[+ pl_ca_intro +]
+
+- @march
+- @labour
+
+@march
+title: We restore the Constitution of 1921
+subtitle: [+ pl_ca_march_line +]
+choose-if: {! return PolishSecurity.constituentStatus(Q, 'march').available !}
+on-arrival: {!
+PolishSecurity.constituentChoose(Q, 'march');
+!}
+go-to: result
+
+@labour
+title: We propose a Chamber of Labour in place of the Senate
+subtitle: [+ pl_ca_labour_line +]
+choose-if: {! return PolishSecurity.constituentStatus(Q, 'labour').available !}
+on-arrival: {!
+PolishSecurity.constituentChoose(Q, 'labour');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Constituent Assembly
+
+[+ pl_ca_result +]
+
+- @root: Continue.

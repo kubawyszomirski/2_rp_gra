@@ -2911,7 +2911,9 @@
     const president = head && head.office_id === 'prezydent_rp';
     const headName = head && head.holder_id ? head.holder_name : (president ? '' : 'Józef Piłsudski');
     const expert = headCandidate(Q);
-    const appoints = president ? L('The President' + (headName ? ', ' + headName + ',' : '') + ' appoints the cabinet.',
+    // Z — 2.25: in a people's republic without a President the constituent assembly appoints the cabinet.
+    const appoints = head && head.status === 'trl' ? L('There is no President, so the constituent assembly appoints the cabinet.', 'Prezydenta nie ma, więc rząd powołuje zgromadzenie ustawodawcze.') :
+      president ? L('The President' + (headName ? ', ' + headName + ',' : '') + ' appoints the cabinet.',
       'Rząd powołuje Prezydent' + (headName ? ' ' + headName : '') + '.') :
       L('The Naczelnik Państwa, ' + headName + ', appoints the cabinet.', 'Rząd powołuje Naczelnik Państwa ' + headName + '.');
     // Z — 1.67 (decision 1A): what the candidate of the head of state means — the prime minister he wants for a cabinet of experts

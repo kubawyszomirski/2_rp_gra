@@ -192,7 +192,7 @@ test('2.02 giving the step up: the plan goes on, the Centre is pleased, the Left
   assert.equal(PolishSecurity.vetoDrain(S, Q.time), 1.5);
 });
 
-test('2.02 the right in the crisis under our government: +2 a month above 20%, +1 with the secular line, +1 with broad cooperation with the minorities, −1 with the line of faith', () => {
+test('2.02 the right in the crisis under our government: +2 a month above 20%, +1 with a chosen secular line, +1 with broad cooperation with the minorities, −1 with the line of faith', () => {
   const engine = january1931();
   const Q = ourCabinet(engine), S = Q.S;
   const R = () => (S.politics.right ? S.politics.right.mobilisation : 0);
@@ -201,7 +201,9 @@ test('2.02 the right in the crisis under our government: +2 a month above 20%, +
   assert.equal(month(), -1, 'below 20% only the decay while PPS governs');
   S.economy.unemployment = 22;
   assert.equal(PolishGovernment.churchLine(S), null);
-  assert.equal(month(), 2, 'the secular line of PPS by default: +2 +1 −1');
+  assert.equal(month(), 1, '2.25 (D4A): no line towards the Church adds nothing: +2 −1');
+  S.actors.church_line = {choice: 'secular', t: Q.time, broken_at: null, broken_by: null};
+  assert.equal(month(), 2, 'the chosen secular line: +2 +1 −1');
   S.actors.pps.strategy.jewish_cooperation = 'broad';
   assert.equal(month(), 3);
   S.actors.church_line = {choice: 'faith', t: Q.time, broken_at: null, broken_by: null};

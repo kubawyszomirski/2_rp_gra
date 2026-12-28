@@ -398,6 +398,8 @@
   }
   function rightView(Q) {
     const S = Q.S, R = rightState(S), months = R.streets_months;
+    // Z — 2.25: from chapter III a strong right may also plot a coup (PolishSecurity.nationalChance), and the card says so.
+    const coup = rules.chapterNumber(S) >= 3 ? L(' The stronger the right, the greater the danger of a coup.', ' Im silniejsza prawica, tym większe niebezpieczeństwo zamachu.') : '';
     Q.pl_right_wait_line = rightLevel(S) < 2 ?
       L('Cost: 0 resources. The right keeps gathering its forces; the card comes back only when it leads crowds into the streets.',
         'Koszt: 0 jednostek środków. Prawica dalej zbiera siły; karta wróci dopiero wtedy, gdy wyprowadzi tłumy na ulice.') :
@@ -405,14 +407,14 @@
         'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy, a partnerzy z prawicy tracą cierpliwość; po trzech miesiącach demonstracji rząd upada.');
     if (rightLevel(S) < 2) {
       Q.pl_right_text = L('The right is gathering its forces: the National Democratic press calls for the fall of the government with the socialists, and the National Democrats and their allies hold rallies against ' + rightCauses(Q) + '. If the threat keeps growing, the right will lead crowds into the streets.',
-        'Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw ' + rightCauses(Q) + '. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.');
+        'Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw ' + rightCauses(Q) + '. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.') + coup;
       return;
     }
     Q.pl_right_text = L('The right has led crowds into the streets of the great cities: the National Democrats and their allies protest against ' + rightCauses(Q) + ', and our partners in the government begin to waver.',
       'Prawica wyprowadziła tłumy na ulice wielkich miast: endecja i jej sojusznicy protestują przeciw ' + rightCauses(Q) + ', a partnerzy w rządzie zaczynają się wahać.') + ' ' +
       (months > 0 ? L('The demonstrations have gone on for ' + (months === 1 ? 'a month' : months + ' months') + '; if they go on for three, the government falls.',
         'Demonstracje trwają już ' + (months === 1 ? 'miesiąc' : months + ' miesiące') + '; jeśli potrwają trzy, rząd upadnie.') :
-        L('If the demonstrations go on for three months, the government falls.', 'Jeśli demonstracje potrwają trzy miesiące, rząd upadnie.'));
+        L('If the demonstrations go on for three months, the government falls.', 'Jeśli demonstracje potrwają trzy miesiące, rząd upadnie.')) + coup;
   }
   function rightTension(Q, t) {
     const S = Q.S;
@@ -586,8 +588,8 @@
   // The month: the mobilisation falls; while PPS governs and the right stays on the streets, violence grows, and after three
   // months the cabinet falls.
   // Z — 2.02 (stage 4 of chapter III; the user's decision 11A of 20 XII 2026): in chapter III, while PPS sits in the cabinet and unemployment is
-  // above 20%, the right gathers its forces faster: +2 a month, +1 more with the secular line towards the Church (also when PPS never changed
-  // it, as the secular state is the line of PPS) and +1 more with broad cooperation with the minorities (the Jewish organisations or a
+  // above 20%, the right gathers its forces faster: +2 a month, +1 more with the secular line towards the Church (from 2.25 only when PPS chose
+  // it; the user's decision D4A of 29 XII 2026) and +1 more with broad cooperation with the minorities (the Jewish organisations or a
   // federation for the Slavic minorities), 1 less while the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” lasts. Game
   // values (P; PL-CARDS-2.02).
   const CRISIS_RIGHT = Object.freeze({unemployment: 20, base: 2, secular: 1, minorities: 1, faith: -1});
@@ -599,10 +601,19 @@
     if (!ppsGoverns(S)) return nationalClimate(S) ? rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis') : 0;
     const line = government.churchLine(S), strategy = (S.actors.pps && S.actors.pps.strategy) || {};
     let n = rightMobilise(Q, CRISIS_RIGHT.base, 'chapter_three:crisis');
-    if (!line || (line.choice === 'secular')) n += rightMobilise(Q, CRISIS_RIGHT.secular, 'chapter_three:secular_line');
+    if (line && line.choice === 'secular') n += rightMobilise(Q, CRISIS_RIGHT.secular, 'chapter_three:secular_line');
     else if (government.churchFaith(S)) n += rightMobilise(Q, CRISIS_RIGHT.faith, 'chapter_three:faith_line');
     if (strategy.jewish_cooperation === 'broad' || strategy.slavic_autonomy === 'federation') n += rightMobilise(Q, CRISIS_RIGHT.minorities, 'chapter_three:minority_line');
     return n;
+  }
+  // Z — 2.25 (D2A; P): from chapter III, while PPS sits in an active cabinet of a freely elected Sejm, support for democracy grows by 0.5 a month
+  // up to 45, its level at the start of chapter III; not under the law of the sanacja or of the right, in Soviet Poland or before the election
+  // that follows a czyn rewolucyjny.
+  const DEMOCRACY_RETURN = Object.freeze({month: 0.5, ceiling: 45});
+  function freeCabinet(Q, S) {
+    const c = S.cabinet, results = Q.sejm_results || [], last = results.length ? results[results.length - 1] : null;
+    return rules.chapterNumber(S) >= 3 && !!c && c.status === 'active' && ppsGoverns(S) && !c.sanacja && !c.imposed && !c.soviet && !c.revolution &&
+      !!last && ['sanacja', 'right', 'soviet'].indexOf(last.law) < 0;
   }
   function settleRight(Q, t) {
     const S = Q.S, R = rightState(S);
@@ -2068,6 +2079,8 @@
         const camp = rules.chapterNumber(S) === 2 ? S.chapter_two.path === 'S' : !!(S.cabinet && S.cabinet.sanacja);
         gains = Math.max(0, Math.min(gains, DEMOCRACY_CEILING[camp ? 'S' : 'L'] - democracy0));
         const security = globalThis.PolishSecurity;
+        // Z — 2.25 (the user's decision D2A of 29 XII 2026): under a freely elected cabinet with PPS people slowly believe in democracy again.
+        if (freeCabinet(Q, S)) gains += Math.max(0, Math.min(DEMOCRACY_RETURN.month, DEMOCRACY_RETURN.ceiling - democracy0));
         if (camp && security && security.sanacjaStrength) losses -= DEMOCRACY_EROSION * pos(security.sanacjaStrength(Q) - 30);
       }
       P.democracy = clip(democracy0 + gains + losses, 0, 100);
@@ -2388,7 +2401,7 @@
     violenceEpisode: violenceEpisode,
     violenceEffect: violenceEffect,
     RIGHT: RIGHT,
-    rightMobilise: rightMobilise,
+    rightMobilise: rightMobilise, freeCabinet: freeCabinet, DEMOCRACY_RETURN: DEMOCRACY_RETURN,
     rightState: rightState,
     rightLevel: rightLevel,
     rightWord: rightWord,

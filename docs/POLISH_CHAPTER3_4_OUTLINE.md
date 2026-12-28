@@ -728,7 +728,16 @@ Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczon
 - **Zamach narodowców.** Przychodzi w każdej grze, w której gracz nie odpowiada na kartę „Prawica na ulicach”, i w żadnej, w której odpowiada.
 - **Karty w miesiącu (M3A).** Na 522 miesiące dwa mają więcej niż trzy karty, oba po zwycięstwie republiki ludowej: maj i czerwiec 1934.
 - **Poprawione teksty (M4B).** Po rewolucji strona wyborów mówi, kto je ogłosił, a nie że prezydent rozwiązał Sejm. Po wyborach z jedną listą jest strona „Rząd zostaje”, a nazwa listy jest po polsku. W Polsce radzieckiej „Co z ludźmi sanacji?” nie mówi o liście sanacji, „Obóz Narodowo-Radykalny” nie ma zakazu ustawą, a górny pasek nie zapowiada zgromadzenia ustawodawczego i nie skraca nazwy „Tymczasowy Rząd Ludowy” do „Ludowy”. Wybory po rozwiązaniu Sejmu nie pokazują urwanego końca kadencji. Karta na ręce ma tytuł w obecnym języku gry, także po zmianie języka.
-- **Do decyzji użytkownika:** częstość zamachu wojskowego; przywiązanie do demokracji, które pod rządem PPS nie wraca (7–10 w I 1936, 1–10 w VII 1939); zgromadzenie ustawodawcze, które po wyborach nie rozstrzyga o ustroju ani o prezydencie.
+- **Decyzje użytkownika z 29 XII 2026:** D1A zamach wojskowy zostaje bez zmian; D2A, D3A, D4A i D5A wdrożone w 2.25.
+
+**Wdrożone w 2.25 [U]** (odpowiedzi użytkownika z 29 XII 2026 i jego uwaga, że zamach narodowców nie powinien być aż tak arbitralny; PL-CARDS-2.25).
+
+- **Zamach narodowców.** Spisek nie powstaje już na pewno, gdy siła prawicy dojdzie do 30. Od stycznia 1932 co miesiąc ma szansę 0,2% za każdy punkt powyżej 10, najwyżej 8%. Karta „Prawica na ulicach” od rozdziału III mówi, że im silniejsza prawica, tym większe niebezpieczeństwo zamachu. Pomiar na 40 grach z rządem PPS i ludowców od XI 1935 (zamachy i obalone rządy): bez odpowiedzi na kartę 24 i 11, ustępstwa 5 i 3, konfiskata prasy 9 i 5, siła 5 i 3; przed zmianą było to zawsze albo nigdy.
+- **Konstytuanta (D3A).** W republice ludowej miesiąc po wyborach przychodzi karta „Konstytuanta”, także gdy PPS jest poza rządem: „Przywracamy konstytucję marcową” albo „Proponujemy Izbę Pracy w miejsce Senatu”. O drugiej propozycji decyduje zwykła większość, a opcja z góry podaje liczbę głosów. Miesiąc później odbywa się zwykły wybór prezydenta, a po zniesieniu Senatu wybiera go sam Sejm. Dopóki prezydenta nie ma, rząd powołuje zgromadzenie ustawodawcze.
+- **Prezydent po przywróceniu demokracji.** Premier, który po zwycięstwie w rozdziale III pełni obowiązki prezydenta, ustępuje w rozdziale IV wybranemu prezydentowi.
+- **Poparcie dla demokracji (D2A).** Gdy PPS ma ministrów w rządzie z wolnych wyborów, rośnie o 0,5 miesięcznie, najwyżej do 45. W pomiarze: około 12 w I 1936 i 25–33 w VII 1939.
+- **Linia wobec Kościoła (D4A).** Prawica rośnie w siłę szybciej (+1 miesięcznie) tylko wtedy, gdy PPS wybrała linię świecką.
+- **Ekran startowy (D5A)** wymienia rozdział czwarty.
 
 ## 10. Decyzje (16–17 grudnia 2026)
 

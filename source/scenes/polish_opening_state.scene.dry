@@ -110,6 +110,8 @@ try {
         } else if (currentHead.status === 'trl' && Q.S && Q.S.cabinet && (Q.S.cabinet.trl || Q.S.cabinet.soviet) && Q.S.cabinet.status === 'active') {
             // Z — 2.08 (U4A): a people's republic has no President until the constituent assembly. Z — 2.24: Soviet Poland has none at all.
             Q.head_of_state_display = 'No President — power is held by the Tymczasowy Rząd Ludowy';
+        } else if (currentHead.status === 'trl' && Q.S && Q.S.chapter_three && Q.S.chapter_three.revolution && Q.S.chapter_three.revolution.system) {
+            Q.head_of_state_display = 'No President — the election of a President is near';
         } else if (currentHead.status === 'trl') {
             Q.head_of_state_display = 'No President — the constituent assembly will decide the system of Poland';
         } else {

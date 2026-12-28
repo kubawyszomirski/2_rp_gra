@@ -259,6 +259,8 @@
     polish_event_war_ask_moscow: Object.freeze({definition_id: 'chapter_three.war_ask_moscow', category: 4, keyed_by: 'politics'}),
     polish_event_war_volunteers: Object.freeze({definition_id: 'chapter_three.war_volunteers', category: 4, keyed_by: 'politics'}),
     polish_event_sanacja_people: Object.freeze({definition_id: 'chapter_three.sanacja_people', category: 2, keyed_by: 'politics'}),
+    // Z — 2.25: the constituent assembly of the people's republic (PolishSecurity.constituentChoose).
+    polish_event_constituent: Object.freeze({definition_id: 'chapter_three.constituent', category: 5, keyed_by: 'politics'}),
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5, keyed_by: 'chapter_four'}),
@@ -1153,7 +1155,8 @@
         // Z — 2.10: an event of chapter III that may come once more in chapter IV (the election of the President).
         // Z — 2.11 (D1A): after the death of a President the election of chapter IV comes again, keyed by its round.
         definition.keyed_by === 'chapter_four' ? (chapterNumber(Q.S) >= 4 ? sceneId + ':c4' + (Q.S.chapter_four && Q.S.chapter_four.president_round ?
-          ':' + Q.S.chapter_four.president_round : '') : sceneId) :
+          // Z — 2.25: also in chapter III, when a win of the czyn rewolucyjny leaves the office vacant.
+          ':' + Q.S.chapter_four.president_round : '') : sceneId + (Q.S.chapter_three && Q.S.chapter_three.president_round ? ':' + Q.S.chapter_three.president_round : '')) :
         sceneId;
       if (events.resolved[key]) continue;
       candidates.push({id: sceneId, key: key, definition: definition});

@@ -2,7 +2,7 @@
 
 // Z — 2.04 (stage 5 of chapter III, „Zamach narodowców”; the user's decisions of 20 XII 2026): the crisis stirs the right under every cabinet but
 // its own and a strong camp (10A); the news of the month from 10, the cards „Prawicowa przemoc rośnie” from 15 and „Bojówki napadają na nasze
-// wiece” from 22 (12A); from 30, not before I 1932, a plot and a month later the coup (1A); the card „Spisek narodowców” only for a PPS in the
+// wiece” from 22 (12A); by chance (2.25), not before I 1932, a plot and a month later the coup (1A); the card „Spisek narodowców” only for a PPS in the
 // cabinet trusted by the police (11B); the coup on the engine of 1926 (3A, 4A, 5A with the President, 6A); and the trust of the police: the
 // training, the cuts, the strike against the police and the card „Związek zawodowy policjantów” (8A, 13A).
 const assert = require('node:assert/strict');
@@ -70,7 +70,12 @@ function ourCabinet(lang, interior = true) {
   return {engine, Q, S};
 }
 // The settlement of the month of the nationalists, then the next month.
-const settle = Q => { PolishSecurity.nationalSettle(Q, Q.time); nextMonth(Q); };
+// Z — 2.25: the plot comes by chance (nationalChance), so from an agitation of 30 the tests fix the roll of the month.
+const settle = Q => {
+  if (right(Q.S).mobilisation >= 30) Q.S.rng.rolls['national_plot:t' + (Q.time + 1)] = 0;
+  PolishSecurity.nationalSettle(Q, Q.time);
+  nextMonth(Q);
+};
 const toJanuary1932 = Q => { Q.time = PolishRules.timeOf(1932, 1) - 1; };
 
 test('2.04 (10A) the crisis stirs the right under a weak camp (+2 −1) but not under a strong one (−3) or the right', () => {
@@ -138,7 +143,7 @@ test('2.04 (12A, 8A) the police guard our rallies only when they trust us at lea
   assert.equal(trust(S), 44);
 });
 
-test('2.04 (1A, 11B) the plot from 30 not before I 1932; only a PPS in the cabinet hears of it, and the arrest works with a high trust', () => {
+test('2.04 (1A, 11B) the plot not before I 1932; only a PPS in the cabinet hears of it, and the arrest works with a high trust', () => {
   const {Q, S} = ourCabinet('en');
   right(S).mobilisation = 32;
   PolishSecurity.nationalSettle(Q, Q.time);
