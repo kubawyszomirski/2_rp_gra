@@ -193,6 +193,9 @@
     polish_event_c4_protest: Object.freeze({definition_id: 'chapter_four.protest', category: 5}),
     polish_event_c4_allies: Object.freeze({definition_id: 'chapter_four.allies', category: 5}),
     polish_event_c4_defence: Object.freeze({definition_id: 'chapter_four.defence', category: 5}),
+    // Z — 2.18: the right in chapter IV, the young of the national democrats and the rigged election of the President (PL-CARDS-2.18).
+    polish_event_c4_nd: Object.freeze({definition_id: 'chapter_four.nd', category: 5}),
+    polish_event_c4_fraud: Object.freeze({definition_id: 'chapter_four.fraud', category: 5}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).

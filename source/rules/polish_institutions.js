@@ -1528,6 +1528,8 @@
     VOTES_1919: VOTES_1919,
     votes1919Text: votes1919Text,
     personNameText: personNameText,
+    // Z — 2.18: a generic person without a name (the texts leave such a Marshal unnamed).
+    genericPerson: name => !!PEOPLE_PL[name],
     CHZJN: CHZJN,
     SEJM_SEATS: SEJM_SEATS,
     SENATE_SEATS: SENATE_SEATS,

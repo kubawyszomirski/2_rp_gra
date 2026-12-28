@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_fraud.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Rigged Election of the President": "title: Sfałszowany wybór prezydenta",
+    "subtitle: The right has put its own candidate into the office.": "subtitle: Prawica osadziła na urzędzie swojego kandydata.",
+    "= The Rigged Election of the President": "= Sfałszowany wybór prezydenta",
+    "[+ pl_c4f_intro +]": "[+ pl_c4f_intro +]",
+    "title: We protest in the Sejm and in the press": "title: Protestujemy w Sejmie i w prasie",
+    "subtitle: [+ pl_c4f_protest_line +]": "subtitle: [+ pl_c4f_protest_line +]",
+    "title: We call a general strike against the fraud": "title: Ogłaszamy strajk powszechny przeciw fałszerstwu",
+    "subtitle: [+ pl_c4f_strike_line +]": "subtitle: [+ pl_c4f_strike_line +]",
+    "unavailable-subtitle: [+ pl_c4f_strike_why +]": "unavailable-subtitle: [+ pl_c4f_strike_why +]",
+    "title: We do nothing": "title: Nic nie robimy",
+    "subtitle: [+ pl_c4f_nothing_line +]": "subtitle: [+ pl_c4f_nothing_line +]",
+    "[+ pl_c4f_result +]": "[+ pl_c4f_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

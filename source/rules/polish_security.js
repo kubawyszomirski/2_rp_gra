@@ -7607,7 +7607,8 @@
   function openPresidentCandidates(Q) {
     const S = Q.S, head = presidentHolder(Q), id = head && head.status !== 'acting' ? head.holder_id : null;
     const party = id ? (id === PRESIDENT_CANDIDATES.sanacja.id ? 'bbwr' : PERSON_PARTY[id] || null) : null;
-    const strongRight = assemblyShare(S, ['zln']) >= OPEN_PRESIDENT_DMOWSKI;
+    // Z — 2.18 (5A): after the death of Dmowski on 2 I 1939 the right puts forward Bniński.
+    const strongRight = assemblyShare(S, ['zln']) >= OPEN_PRESIDENT_DMOWSKI && !dmowskiGone(Q);
     const right = party === 'zln' ? {id: id, name: head.holder_name, party: 'zln'} : strongRight ? Object.assign({}, DMOWSKI) : {id: PRESIDENT_CANDIDATES.right.id, name: PRESIDENT_CANDIDATES.right.name, party: 'zln'};
     const faction = strongestFaction(S), cand = C3_PRESIDENT_CANDIDATES[faction];
     const ours = party === 'pps' ? {id: id, name: head.holder_name, party: 'pps'} : {id: cand.id, name: cand.name, party: 'pps'};
@@ -7620,9 +7621,11 @@
     const S = Q.S, r = c3Record(S);
     const p = presRec(S);
     if (!lateOpen(S) || !r || !p || p.president || p.president_last || campRuleThree(Q) || !presidentHolder(Q)) return false;
-    if (!S.cabinet || S.cabinet.status !== 'active' || government.formationPending(Q)) return false;
-    const end = presidentTermEnd(Q);
-    return Q.time >= end && Q.time <= end + 2;
+    // Z — 2.18: after the death of a President in chapter IV the election comes as soon as it can, also under a caretaker cabinet.
+    const end = presidentTermEnd(Q), r4 = c4Record(S), head = presidentHolder(Q);
+    const vacant = fourthChapter(S) && !!r4 && r4.president_vacant === end && head.status === 'acting';
+    if (!S.cabinet || (S.cabinet.status !== 'active' && !(vacant && S.cabinet.status === 'caretaker')) || government.formationPending(Q)) return false;
+    return Q.time >= end && (Q.time <= end + 2 || vacant);
   }
   const openPresidentStatus = (Q, choice) => (openPresidentDue(Q) && OPEN_PRESIDENT_EFFECTS[choice] && (choice !== 'camp' || !!openPresidentCandidates(Q).camp) ? OK : no(''));
   function openPresidentView(Q) {
@@ -7638,8 +7641,13 @@
     Q.pl_c3q_centre = c.centre.name;
     Q.pl_c3q_centre_acc = c.centre.id === RATAJ.id ? 'Macieja Rataja' : personGen(c.centre.id, c.centre.name);
     Q.pl_c3q_has_camp = c.camp ? 1 : 0;
-    Q.pl_c3q_intro = L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
-      'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ') +
+    // Z — 2.18: after the death of a President in chapter IV the Marshal of the Sejm acts, and the intro says so.
+    const died = head.status === 'acting' && c4Record(S) && c4Record(S).president_died;
+    const marshal = marshalName(head.holder_name);
+    Q.pl_c3q_intro = (died ? L('After the death of President ' + died.name + ' the Marshal of the Sejm' + (marshal ? ', ' + marshal + ',' : '') + ' acts as President, and the National Assembly, the Sejm and the Senate together, elects a new President for seven years. ',
+      'Po śmierci prezydenta ' + personGen(died.id, died.name) + ' urząd sprawuje marszałek Sejmu' + (marshal ? ' ' + marshal : '') + ', a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera nowego prezydenta na siedem lat. ') :
+      L('The seven years of President ' + head.holder_name + ' end, and the National Assembly, the Sejm and the Senate together, elects the President for the next seven years. ',
+      'Prezydent ' + head.holder_name + ' kończy siedmioletnią kadencję, a Zgromadzenie Narodowe, czyli Sejm i Senat razem, wybiera prezydenta na kolejne siedem lat. ')) +
       L('The right puts forward ' + c.right.name + ', and the centre ' + c.centre.name + '.', 'Kandydatem prawicy jest ' + c.right.name + ', a kandydatem centrum ' + c.centre.name + '.') +
       (c.camp ? (fourthChapter(S) ? L(' The sanacja puts forward ' + c.camp.name + '.', ' Sanacja wysuwa Ignacego Mościckiego.') :
         L(' The followers of Piłsudski put forward ' + c.camp.name + '.', ' Zwolennicy Piłsudskiego wysuwają Ignacego Mościckiego.')) : '') + ' ' +
@@ -7698,11 +7706,14 @@
   function openPresidentFinish(Q, choice, profile, pick) {
     const S = Q.S, t = Q.time, institutions = globalThis.PolishInstitutions, c = openPresidentCandidates(Q);
     const options = pick === undefined ? undefined : {final_pick: {club: 'pps', pick: pick}};
-    const run = institutions.resolveOfficeElection(S, 'president_open_1933' + presSuffix(S), profile, institutions.electorate(S, 'national_assembly'), options);
+    let run = institutions.resolveOfficeElection(S, 'president_open_1933' + presSuffix(S), profile, institutions.electorate(S, 'national_assembly'), options);
     institutions.recordOfficeBallot(S, run, isoDay(t));
     const finals = run.final_ballot ? run.final_ballot.candidates.map(r => [r.candidate_name, r.votes]) : [];
+    // Z — 2.18 (2A): a right that governs in an authoritarian way rigs an election that its candidate would lose.
+    const fraud = presidentFraudCase(Q, run, c);
+    if (fraud) run = Object.assign({}, run, {winner_id: c.right.id, winner_name: c.right.name});
     const record = {choice: choice, t: t, winner: run.winner_id, status: run.status, regime: chapterThreeRegime(S), last_vote: pick === undefined ? null : (pick || 'blank'),
-      faction: choice === 'nominate' ? c.faction : null, votes: finals};
+      faction: choice === 'nominate' ? c.faction : null, votes: finals, fraud: fraud};
     presRec(S).president = record;
     const tally = finals.map(l => l[0] + ' — ' + l[1] + L(' votes', ' ' + rules.plural(l[1], 'głos', 'głosy', 'głosów'))).join('; ');
     if (run.status !== 'elected') {
@@ -7714,12 +7725,17 @@
     Q.head_of_state_name = run.winner_name;
     Q.polish_presidency.elections.push({id: 'president_open_1933' + presSuffix(S), date: isoDay(t), body: 'national_assembly', method: 'chapter_three_open_v1',
       rounds: run.rounds, final_ballot: run.final_ballot ? run.final_ballot.candidates : [], winner_id: run.winner_id, winner_name: run.winner_name,
-      status: run.status, pps_candidate: choice === 'nominate' ? c.ours.id : '', effects_applied: []});
-    S.history.reasons.push({t: t, kind: 'president_1933', winner: run.winner_id, pps: choice, open: true});
-    if (run.winner_id === c.ours.id) react(Q, {credibility: 5}, openCause(choice) + ':ours');
+      status: run.status, pps_candidate: choice === 'nominate' ? c.ours.id : '', effects_applied: [], fraud: !!fraud});
+    S.history.reasons.push({t: t, kind: 'president_1933', winner: run.winner_id, pps: choice, open: true, fraud: !!fraud});
+    if (fraud) presidentFraudApply(Q, fraud);
+    else if (run.winner_id === c.ours.id) react(Q, {credibility: 5}, openCause(choice) + ':ours');
     else if (run.winner_id === c.right.id && !again) react(Q, {democracy: -1}, openCause(choice) + ':right');
     party.writeMirrors(Q);
     government.writeGovernmentMirrors(Q);
+    if (fraud) {
+      Q.pl_c3q_result = fraudText(fraud) + ' ' + L('Democracy weakens (' + signed(-FRAUD.democracy) + ').', 'Demokracja słabnie (' + signed(-FRAUD.democracy) + ').');
+      return record;
+    }
     Q.pl_c3q_result = (again ? L(run.winner_name + ' is elected President again.', run.winner_name + ' zostaje ponownie wybrany prezydentem.') :
       L(run.winner_name + ' is elected President.', run.winner_name + ' zostaje wybrany prezydentem.')) + ' ' + L('Last vote: ', 'Ostatnie głosowanie: ') + tally + '.';
     return record;
@@ -9748,16 +9764,20 @@
   function revolutionOfferView(Q) {
     const S = Q.S, rec = (unions.records(S).find(x => x.id === c3Record(S).rev_pending.strike_id) || null), broken = !!rec && !!rec.repression;
     const regime = chapterThreeRegime(S), peasants = c3Record(S).rev_pending.strike_id === 'c4_peasants';
+    // Z — 2.18 (4A): after the general strike against the rigged election of the President, broken up by the police.
+    const rigged = c3Record(S).rev_pending.strike_id === 'c4_fraud';
     const against = regime === 'camp' ? L('the government of the sanacja', 'rząd sanacji') : regime === 'right' ? L('the government of the right', 'rząd prawicy') : L('the government', 'rząd');
     // Z — 2.11 (the user's answer on Lwów): in the spring of 1936 the card begins with the bloody fighting in Lwów.
     Q.pl_rv_intro = (lwowFresh(S, Q.time) ? L('In Lwów the police fired at the workers walking behind the coffin of an unemployed man. ',
       'We Lwowie policja strzelała do robotników idących za trumną bezrobotnego. ') : '') +
       // Z — 2.12: after the solidarity strike with the peasants.
       (peasants ? L('The peasants are on strike, and the workers have stopped work together with them. ', 'Chłopi strajkują, a robotnicy przerwali pracę razem z nimi. ') :
+      rigged ? L('The police have broken up our strike against the rigged election of the President, and the workers are angry. ',
+        'Policja rozbiła nasz strajk przeciw sfałszowanemu wyborowi prezydenta, a robotnicy są wzburzeni. ') :
       broken ? L('The police have broken up our strike, and the workers are angry. ', 'Policja rozbiła nasz strajk, a robotnicy są wzburzeni. ') :
       L('Our strike goes on, and the workers are in the streets. ', 'Nasz strajk trwa, a robotnicy są na ulicach. ')) +
-      L('Many of them say that ' + (peasants ? 'a strike is' : 'wages are') + ' not enough and that the time has come to overthrow ' + against + '; the Milicja is ready to fight.',
-        'Wielu z nich mówi, że ' + (peasants ? 'sam strajk' : 'płace') + ' to za mało i że czas obalić ' + against + '; Milicja jest gotowa do walki.') +
+      L('Many of them say that ' + (peasants || rigged ? 'a strike is' : 'wages are') + ' not enough and that the time has come to overthrow ' + against + '; the Milicja is ready to fight.',
+        'Wielu z nich mówi, że ' + (peasants || rigged ? 'sam strajk' : 'płace') + ' to za mało i że czas obalić ' + against + '; Milicja jest gotowa do walki.') +
       (kppReady(S) ? ' ' + L('The communists call for a czyn rewolucyjny and want to fight beside us.', 'Komuniści wzywają do czynu rewolucyjnego i chcą walczyć razem z nami.') : '') +
       (democraticTarget(S) ? ' ' + L('This government rests on a majority of the Sejm, so many will see our czyn as a revolt against democracy.',
         'Ten rząd opiera się jednak na większości w Sejmie, więc wielu uzna nasz czyn za bunt przeciw demokracji.') : '');
@@ -11002,6 +11022,9 @@
     // Z — 2.11: the political strike against the electoral law of the right.
     const r4 = c4Record(S);
     if (r4 && r4.right_law && r4.right_law.choice === 'strike' && r4.right_law.t >= since) return 'political_strike';
+    // Z — 2.18: the general strike against the rigged election of the President.
+    const rigged = c4Card(S, 'fraud');
+    if (rigged && rigged.choice === 'strike' && rigged.t >= since) return 'political_strike';
     // Z — 2.12: the solidarity strike with the peasants.
     const peasants = c4Card(S, 'peasants');
     if (peasants && peasants.choice === 'strike' && peasants.t >= since) return 'political_strike';
@@ -11303,20 +11326,24 @@
           '31 października 1936 roku w Bystrej zmarł Ignacy Daszyński, wieloletni przywódca PPS. Na jego pogrzeb w Krakowie przyjeżdżają tysiące robotników z całego kraju, a w warszawskich zakładach na pięć minut staje praca.');
   }
   // The President dies: the Marshal of the Sejm acts, and the election of the President of chapter IV comes again (presidentTermEnd).
-  function presidentDies(Q) {
-    const S = Q.S, speaker = S.parliament.speaker, r = c4Record(S), p = presRec(S);
+  // Z — 2.18 (5A): also Dmowski on 2 I 1939, from the settlement of the month before (t).
+  function presidentDies(Q, person, t) {
+    const S = Q.S, speaker = S.parliament.speaker, r = c4Record(S), p = presRec(S), head = presidentHolder(Q);
+    person = person || DASZYNSKI;
+    t = typeof t === 'number' ? t : Q.time;
+    r.president_died = {id: person, name: head && head.holder_id === person ? head.holder_name : person, t: t};
     if (Q.polish_presidency) {
       Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: speaker ? speaker.person_id : 'marszalek_sejmu',
-        holder_name: speaker ? speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu'), status: 'acting', since: isoMonth(Q.time)};
+        holder_name: speaker ? speaker.name : L('the Marshal of the Sejm', 'marszałek Sejmu'), status: 'acting', since: isoMonth(t)};
     }
     if (p && (p.president || p.president_last)) {
       p.presidents_before = (p.presidents_before || []).concat([p.president || p.president_last]);
       p.president = null;
       p.president_last = null;
     }
-    r.president_vacant = Q.time;
+    r.president_vacant = t;
     r.president_round = (r.president_round || 0) + 1;
-    S.history.reasons.push({t: Q.time, kind: 'president_died', person: DASZYNSKI});
+    S.history.reasons.push({t: t, kind: 'president_died', person: person});
   }
   function funeral4Done(Q) {
     if (!funeral4Due(Q)) throw new Error('funeral4Done: the card is not due');
@@ -11402,6 +11429,8 @@
       notice(S, t, SPRING_TEXT.start[0] + ' ' + (policeOurs(S) ? SPRING_TEXT.ours[0] : SPRING_TEXT.shot[0]),
         SPRING_TEXT.start[1] + ' ' + (policeOurs(S) ? SPRING_TEXT.ours[1] : SPRING_TEXT.shot[1]));
     }
+    // Z — 2.18 (5A): Roman Dmowski dies on 2 I 1939.
+    if (t === ND.dmowski_dies && !r.dmowski_died) dmowskiDies(Q, t);
     if (t === C4_LWOW_AT && !r.lwow && !policeOurs(S)) {
       r.lwow = t;
       notice(S, t, 'In Lwów the funeral of an unemployed man killed by the police turns into street fighting: the police fire at the crowd, people die, and the army comes out onto the streets.',
@@ -13239,7 +13268,8 @@
   // The right that governs in an authoritarian way (the user's answer 2): the National Government after a victorious coup, or a cabinet of the
   // right after the summary courts, the camp of isolation, the striking of the rights of the minorities from the constitution or its own
   // electoral law.
-  const RIGHT_HARSH = Object.freeze(['summary_courts', 'isolation_camp', 'national_amendment']);
+  // Z — 2.18: also after the young take over the national democrats (1A with the user's text) and after a rigged election of the President.
+  const RIGHT_HARSH = Object.freeze(['summary_courts', 'isolation_camp', 'national_amendment', 'nd_young', 'president_fraud']);
   function rightAuthoritarian(S) {
     if (chapterThreeRegime(S) !== 'right' || !S.cabinet || S.cabinet.status !== 'active') return false;
     if (S.cabinet.imposed === 'national_coup') return true;
@@ -13536,6 +13566,140 @@
     return null;
   }
 
+  // ---- Z — 2.18 (R1A of the plan of stage 8, moved to stage 9; the user's answers of 28 XII 2026: 1 with the user's card text and one option,
+  // 2A, 3A, 4A, 5A): the right in chapter IV. History (PL-CARDS-2.18; the outline, §13): in the Stronnictwo Narodowe the „young” took over the
+  // leadership in 1935, Roman Dmowski had a stroke in 1937 and died on 2 I 1939. The takeover in a cabinet of the right, the rigged election
+  // of the President and its rerun are alternate-history outcomes; all the numbers are game values (P).
+  const ND = Object.freeze({from: rules.timeOf(1937, 1), to: rules.timeOf(1938, 12), democracy: 2, dmowski_dies: rules.timeOf(1939, 1)});
+  const FRAUD = Object.freeze({democracy: 3, cost: 2, credibility: 2, zln: -5, lewica: 5, ours: 5});
+  const dmowskiGone = Q => !!Q && fourthChapter(Q.S) && Q.time >= ND.dmowski_dies;
+  // The name of the acting Marshal, left out when the Marshal is a generic candidate without a name.
+  const marshalName = name => (!name || name === 'the Marshal of the Sejm' || name === 'marszałek Sejmu' ||
+    (globalThis.PolishInstitutions && globalThis.PolishInstitutions.genericPerson && globalThis.PolishInstitutions.genericPerson(name)) ? '' : name);
+  // 1 (the user's text): once in 1937–1938 while the right governs, „Zmiany w środowisku ND” with the single option „Przyjmujemy do wiadomości”.
+  const ndDue = Q => c4Open(Q) && Q.time >= ND.from && Q.time <= ND.to && chapterThreeRegime(Q.S) === 'right' && !c4Card(Q.S, 'nd_young');
+  function ndView(Q) {
+    Q.pl_c4n_intro = L('The faction of the „old”, led by the ailing Roman Dmowski, grows weaker, and the more radical „young” take the helm of the party. They enter the cabinet and announce a more radical policy of Polonisation and against the communists.',
+      'Frakcja „starych” ze schorowanym Romanem Dmowskim na czele słabnie, a stery w stronnictwie przejmują bardziej radykalni „młodzi”. Wchodzą oni do rządu i zapowiadają bardziej radykalną politykę polonizacyjną i antykomunistyczną.');
+    Q.pl_c4n_note_line = costLine(0) + L('Democracy weakens (' + signed(-ND.democracy) + ').', 'Demokracja słabnie (' + signed(-ND.democracy) + ').');
+  }
+  function ndDone(Q) {
+    if (!ndDue(Q)) throw new Error('ndDone: the card is not due');
+    const S = Q.S, t = Q.time;
+    rightPrecedent(Q, 'nd_young', ND.democracy);
+    c4CardSet(S, 'nd_young', {t: t});
+    S.history.reasons.push({t: t, kind: 'chapter_four_nd_young'});
+    party.writeMirrors(Q);
+    Q.pl_c4n_result = L('The young take the helm of the national democrats and enter the cabinet, which from now on governs with a harder hand.',
+      'Młodzi przejmują stery w endecji i wchodzą do rządu, który odtąd rządzi twardszą ręką.');
+    return 'noted';
+  }
+  // 2A: only a right that governs in an authoritarian way, and only when the fair vote elects someone else.
+  function presidentFraudCase(Q, run, c) {
+    const S = Q.S;
+    if (!fourthChapter(S) || !rightAuthoritarian(S) || !run || run.status !== 'elected' || !run.winner_id || run.winner_id === c.right.id) return null;
+    return {t: Q.time, right_id: c.right.id, right_name: c.right.name, fair_id: run.winner_id, fair_name: run.winner_name, ours: run.winner_id === c.ours.id};
+  }
+  function presidentFraudApply(Q, fraud) {
+    const S = Q.S;
+    rightPrecedent(Q, 'president_fraud', FRAUD.democracy);
+    c4Record(S).fraud = Object.assign({}, fraud);
+    S.history.reasons.push({t: Q.time, kind: 'president_fraud', right: fraud.right_id, fair: fraud.fair_id});
+  }
+  const fraudText = f => L('The police do not let part of the MPs of the left and of the minorities into the hall, and the Marshal of the Assembly announces that ' + f.right_name + ', the candidate of the right, has been elected President. In a fair vote ' + f.fair_name + ' would have won.',
+    'Policja nie wpuszcza na salę części posłów lewicy i mniejszości, a marszałek Zgromadzenia ogłasza, że prezydentem został ' + f.right_name + ', kandydat prawicy. W uczciwym głosowaniu wygrałby ' + f.fair_name + '.');
+  // 3A: the card the month after the rigged election, while the right still governs.
+  const fraudOf = S => (c4Record(S) && c4Record(S).fraud) || null;
+  const fraudDue = Q => { const f = fraudOf(Q.S); return c4Open(Q) && !!f && !c4Card(Q.S, 'fraud') && Q.time > f.t && Q.time <= f.t + 3 && chapterThreeRegime(Q.S) === 'right'; };
+  function fraudStatus(Q, choice) {
+    if (!fraudDue(Q) || ['protest', 'strike', 'nothing'].indexOf(choice) < 0) return no('');
+    return choice === 'strike' && Q.S.party_orgs.cash + 1e-9 < FRAUD.cost ? no(cashWhy(FRAUD.cost)) : OK;
+  }
+  function fraudView(Q) {
+    const S = Q.S, f = fraudOf(S), chance = precedentStrikeChance(S);
+    Q.pl_c4f_intro = L('The police did not let part of the MPs of the left and of the minorities into the hall of the National Assembly, and the Marshal announced that ' + f.right_name + ' had been elected President, although in a fair vote ' + f.fair_name + ' would have won. We can protest, call a general strike or accept this result.',
+      'Policja nie wpuściła na salę Zgromadzenia Narodowego części posłów lewicy i mniejszości, a marszałek ogłosił, że prezydentem został ' + f.right_name + ', choć w uczciwym głosowaniu wygrałby ' + f.fair_name + '. Możemy protestować, wezwać do strajku powszechnego albo przyjąć ten wynik.');
+    Q.pl_c4f_protest_line = costLine(0) + L('Our credibility rises (' + signed(FRAUD.credibility) + ') and relations with the national democrats worsen (' + signed(FRAUD.zln) + '), but ' + f.right_name + ' stays President.',
+      'Nasza wiarygodność rośnie (' + signed(FRAUD.credibility) + '), a stosunki z narodowcami się pogarszają (' + signed(FRAUD.zln) + '), ale prezydentem zostaje ' + f.right_name + '.');
+    const odds = chance >= 0.45 ? L('an even chance', 'równe szanse') : chance >= 0.3 ? L('some chance', 'pewne szanse') : L('a small chance', 'małe szanse');
+    Q.pl_c4f_strike_line = costLine(FRAUD.cost) + L('The strike has ' + odds + ' today. If it holds, the Assembly votes again without the police and ' + f.fair_name + ' becomes President, and the unions trust us more (' + signed(RIGHT_LAW.won_trust) + '); if not, the unions lose part of their members (−' + RIGHT_LAW.lost_reach + ') and trust us less (' + signed(RIGHT_LAW.lost_trust) + ').',
+      'Strajk ma dziś ' + odds + '. Jeśli się utrzyma, Zgromadzenie zagłosuje jeszcze raz bez policji i prezydentem zostanie ' + f.fair_name + ', a związki będą nam bardziej ufać (' + signed(RIGHT_LAW.won_trust) + '); jeśli nie, związki tracą część członków (−' + RIGHT_LAW.lost_reach + ') i mniej nam ufają (' + signed(RIGHT_LAW.lost_trust) + ').') + pactWarning(S);
+    Q.pl_c4f_strike_why = fraudStatus(Q, 'strike').reason;
+    Q.pl_c4f_nothing_line = costLine(0) + L(f.right_name + ' stays President, and the discontent of the Left of PPS rises (' + signed(FRAUD.lewica) + ').',
+      'Prezydentem zostaje ' + f.right_name + ', a niezadowolenie Lewicy PPS wzrasta (' + signed(FRAUD.lewica) + ').');
+  }
+  // The strike that holds: the Assembly votes again without the police and the fair winner becomes President.
+  function fraudRerun(Q, f) {
+    const S = Q.S, t = Q.time, p = presRec(S);
+    Q.polish_presidency.current = {office_id: 'prezydent_rp', holder_id: f.fair_id, holder_name: f.fair_name, status: 'incumbent', since: isoDay(t)};
+    Q.head_of_state_name = f.fair_name;
+    Q.polish_presidency.elections.push({id: 'president_rerun' + presSuffix(S), date: isoDay(t), body: 'national_assembly', method: 'chapter_four_rerun_v1',
+      rounds: [], final_ballot: [], winner_id: f.fair_id, winner_name: f.fair_name, status: 'elected', pps_candidate: '', effects_applied: []});
+    if (p && p.president) p.president = Object.assign({}, p.president, {winner: f.fair_id, rerun: t});
+    if (f.ours) react(Q, {credibility: FRAUD.ours}, 'chapter_four:fraud:ours');
+    S.history.reasons.push({t: t, kind: 'president_rerun', winner: f.fair_id});
+  }
+  function fraudChoose(Q, choice) {
+    const status = fraudStatus(Q, choice);
+    if (!status.available) throw new Error('fraudChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, t = Q.time, f = fraudOf(S), cause = 'chapter_four:fraud:' + choice;
+    let won = null;
+    if (choice === 'protest') react(Q, {credibility: FRAUD.credibility, relations: {zln: FRAUD.zln}}, cause);
+    if (choice === 'nothing') react(Q, {factions: factionsHere(S, {lewica: FRAUD.lewica})}, cause);
+    if (choice === 'strike') {
+      payCash(S, FRAUD.cost);
+      won = rules.roll(S, cause) < precedentStrikeChance(S);
+      rightMove(Q, RIGHT_LAW.right, cause);
+      if (won) {
+        unionsTrust(S, RIGHT_LAW.won_trust);
+        fraudRerun(Q, f);
+      } else {
+        unionsTrust(S, RIGHT_LAW.lost_trust);
+        for (const u of Object.keys(S.unions || {})) S.unions[u].reach = clip((S.unions[u].reach || 0) - RIGHT_LAW.lost_reach, 0, 100);
+        // 4A: like the solidarity strike with the peasants, a strike broken up by the police may bring the card of the czyn in the next month.
+        const r = c3Record(S);
+        if (r && !r.rev_pending && revolutionReady(Q, t + 1)) {
+          r.rev_pending = {from: t + 1, strike_id: 'c4_fraud', key: 'revolution:c4_fraud'};
+          S.politics.due = S.politics.due || {};
+          S.politics.due[REV_SCENES.offer] = r.rev_pending.key;
+        }
+      }
+    }
+    c4CardSet(S, 'fraud', {t: t, choice: choice, won: won});
+    S.history.reasons.push({t: t, kind: 'chapter_four_fraud', choice: choice, won: won});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    Q.pl_c4f_result = choice === 'protest' ? L('PPS protests in the Sejm and in the press, but ' + f.right_name + ' stays President.', 'PPS protestuje w Sejmie i w prasie, ale ' + f.right_name + ' zostaje prezydentem.') :
+      choice === 'nothing' ? L('PPS accepts the result, and ' + f.right_name + ' stays President. The Left of PPS is discontented.', 'PPS przyjmuje wynik, a ' + f.right_name + ' zostaje prezydentem. Lewica PPS jest niezadowolona.') :
+        won ? L('The strike holds. The Assembly votes again, this time without the police, and ' + f.fair_name + ' becomes President. The unions trust us more.' + (f.ours ? ' Our credibility rises (' + signed(FRAUD.ours) + ').' : ''),
+          'Strajk się utrzymuje. Zgromadzenie głosuje jeszcze raz, tym razem bez policji, i prezydentem zostaje ' + f.fair_name + '. Związki bardziej nam ufają.' + (f.ours ? ' Nasza wiarygodność rośnie (' + signed(FRAUD.ours) + ').' : '')) :
+          L('The strike breaks down. The police arrest the strike leaders, the unions lose part of their members, and ' + f.right_name + ' stays President.',
+            'Strajk się załamuje. Policja aresztuje przywódców strajku, związki tracą część członków, a ' + f.right_name + ' zostaje prezydentem.');
+    return c4Card(S, 'fraud');
+  }
+  // 5A: Dmowski dies on 2 I 1939. As President, the Marshal of the Sejm acts and the election comes at once (with Bniński as the candidate of the
+  // right); otherwise the news of the month tells it while the right governs.
+  function dmowskiDies(Q, t) {
+    const S = Q.S, r = c4Record(S), head = presidentHolder(Q);
+    r.dmowski_died = t;
+    const president = !!head && head.status !== 'acting' && head.holder_id === DMOWSKI.id;
+    if (president) {
+      presidentDies(Q, DMOWSKI.id, t);
+      const marshal = marshalName(presidentHolder(Q).holder_name);
+      notice(S, t, 'On 2 January 1939 President Roman Dmowski died. The Marshal of the Sejm' + (marshal ? ', ' + marshal + ',' : '') + ' acts as President, and the National Assembly will elect a new President.',
+        '2 stycznia 1939 roku zmarł prezydent Roman Dmowski. Urząd sprawuje marszałek Sejmu' + (marshal ? ' ' + marshal : '') + ', a Zgromadzenie Narodowe wybierze nowego prezydenta.');
+      return 'president';
+    }
+    if (chapterThreeRegime(S) !== 'right') return null;
+    notice(S, t, 'On 2 January 1939 Roman Dmowski, one of the founders of the national democracy, died.', '2 stycznia 1939 roku zmarł Roman Dmowski, jeden z twórców endecji.');
+    return 'news';
+  }
+
+  const R18_EXPORTS = {
+    ND: ND, FRAUD: FRAUD, dmowskiGone: dmowskiGone, ndDue: ndDue, ndView: ndView, ndDone: ndDone,
+    presidentFraudCase: presidentFraudCase, fraudDue: fraudDue, fraudStatus: fraudStatus, fraudView: fraudView, fraudChoose: fraudChoose, dmowskiDies: dmowskiDies,
+  };
+
   const C4E_EXPORTS = {
     C4E: C4E, PROTEST: PROTEST, ALLIES: ALLIES, tooRadical: tooRadical, rightAuthoritarian: rightAuthoritarian, labourFormed: labourFormed,
     protestDue: protestDue, protestStatus: protestStatus, protestView: protestView, protestChoose: protestChoose,
@@ -13554,7 +13718,7 @@
     lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach,
   };
 
-  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, {
+  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, {
     ARMY: ARMY,
     // Z — 2.09: civil marriage and divorce.
     marriageDue: marriageDue, marriageView: marriageView, marriageStatus: marriageStatus, marriageChoose: marriageChoose,

@@ -1,0 +1,54 @@
+title: The Rigged Election of the President
+subtitle: The right has put its own candidate into the office.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.fraudDue(Q) !}
+on-arrival: {!
+// Z — 2.18 (2A, 3A, 4A of 28 XII 2026): the month after a right that governs in an authoritarian way rigged the election of the President;
+// a strike that holds brings the fair winner into the office, and one broken up by the police may bring the card of the czyn
+// (PolishSecurity.fraudChoose; PL-CARDS-2.18).
+PolishSecurity.fraudView(Q);
+!}
+
+= The Rigged Election of the President
+
+[+ pl_c4f_intro +]
+
+- @protest
+- @strike
+- @nothing
+
+@protest
+title: We protest in the Sejm and in the press
+subtitle: [+ pl_c4f_protest_line +]
+on-arrival: {!
+PolishSecurity.fraudChoose(Q, 'protest');
+!}
+go-to: result
+
+@strike
+title: We call a general strike against the fraud
+subtitle: [+ pl_c4f_strike_line +]
+choose-if: {! return PolishSecurity.fraudStatus(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_c4f_strike_why +]
+on-arrival: {!
+PolishSecurity.fraudChoose(Q, 'strike');
+!}
+go-to: result
+
+@nothing
+title: We do nothing
+subtitle: [+ pl_c4f_nothing_line +]
+on-arrival: {!
+PolishSecurity.fraudChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Rigged Election of the President
+
+[+ pl_c4f_result +]
+
+- @root: Continue.

@@ -1,0 +1,33 @@
+title: Changes among the National Democrats
+subtitle: The young take over the party.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.ndDue(Q) !}
+on-arrival: {!
+// Z — 2.18 (the user's card text and one option of 28 XII 2026): once in 1937–1938 while the right governs; the young enter the cabinet, which
+// from now on governs in an authoritarian way (PolishSecurity.ndDone; PL-CARDS-2.18).
+PolishSecurity.ndView(Q);
+!}
+
+= Changes among the National Democrats
+
+[+ pl_c4n_intro +]
+
+- @note
+
+@note
+title: We take note
+subtitle: [+ pl_c4n_note_line +]
+on-arrival: {!
+PolishSecurity.ndDone(Q);
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Changes among the National Democrats
+
+[+ pl_c4n_result +]
+
+- @root: Continue.

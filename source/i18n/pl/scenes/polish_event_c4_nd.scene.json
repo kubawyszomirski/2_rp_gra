@@ -1,0 +1,14 @@
+{
+  "source": "scenes/polish_event_c4_nd.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Changes among the National Democrats": "title: Zmiany w środowisku ND",
+    "subtitle: The young take over the party.": "subtitle: Młodzi przejmują stronnictwo.",
+    "= Changes among the National Democrats": "= Zmiany w środowisku ND",
+    "[+ pl_c4n_intro +]": "[+ pl_c4n_intro +]",
+    "title: We take note": "title: Przyjmujemy do wiadomości",
+    "subtitle: [+ pl_c4n_note_line +]": "subtitle: [+ pl_c4n_note_line +]",
+    "[+ pl_c4n_result +]": "[+ pl_c4n_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
