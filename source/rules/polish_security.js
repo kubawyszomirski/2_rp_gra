@@ -12011,8 +12011,8 @@
   });
   // Z — 2.20: also after the KPP merged with PPS in Soviet Poland.
   const kppGone = S => !!S && (!!c4Card(S, 'kpp') || (!!sovietRec(S) && !!sovietRec(S).merged));
-  // Z — 2.13 (the user's note): while the KPP sits in the cabinet Moscow does not dissolve it.
-  const kpp4Due = Q => c4Open(Q) && c4bIn(Q, 'kpp') && !c4Card(Q.S, 'kpp') && !kppInCabinet(Q.S);
+  // Z — 2.13 (the user's note): while the KPP sits in the cabinet Moscow does not dissolve it. Z — 2.22 (K6A): nor while it backs it from outside.
+  const kpp4Due = Q => c4Open(Q) && c4bIn(Q, 'kpp') && !c4Card(Q.S, 'kpp') && !kppInCabinet(Q.S) && !kppBacksCabinet(Q.S);
   const kpp4Status = (Q, choice) => (kpp4Due(Q) && KPP4[choice] ? OK : no(''));
   const kppSeats = S => { const c = (S.parliament.clubs || []).find(x => x.id === 'kpp'); return c ? c.seats : 0; };
   function kpp4View(Q) {
@@ -12510,6 +12510,8 @@
   const rodNames = (S, ids) => listWords(rodUnique(ids.map(id => rodName(S, id))));
   const rodMany = (S, ids) => rodUnique(ids.map(id => rodName(S, id))).length > 1;
   const kppInCabinet = S => governing(S) && (S.cabinet.party === 'kpp' || (S.cabinet.partner_ids || []).indexOf('kpp') >= 0);
+  // Z — 2.22 (K2C): the KPP backs the cabinet from outside, without ministers.
+  const kppBacksCabinet = S => governing(S) && (S.cabinet.supporter_ids || []).indexOf('kpp') >= 0;
   const expertPortfolios = S => Object.keys(S.cabinet.portfolios || {}).filter(k => k !== 'reichswehr' && S.cabinet.portfolios[k] === 'expert');
   function rodOursStatus(Q, choice) {
     const S = Q.S;
@@ -12589,7 +12591,405 @@
     copDue: copDue, copStatus: copStatus, copView: copView, copChoose: copChoose,
     peasantsOursDue: peasantsOursDue, peasantsOursStatus: peasantsOursStatus, peasantsOursView: peasantsOursView, peasantsOursChoose: peasantsOursChoose,
     debtRelieved: debtRelieved, peasantsContent: peasantsContent, oursInputs: oursInputs,
-    rodOursDue: rodOursDue, rodOursStatus: rodOursStatus, rodOursView: rodOursView, rodOursChoose: rodOursChoose, rodOpposition: rodOpposition, kppInCabinet: kppInCabinet,
+    rodOursDue: rodOursDue, rodOursStatus: rodOursStatus, rodOursView: rodOursView, rodOursChoose: rodOursChoose, rodOpposition: rodOpposition, kppInCabinet: kppInCabinet, kppBacksCabinet: kppBacksCabinet, notice: notice,
+  };
+  // ---- Z — 2.22 (the user's answers of 28 XII 2026, „Wszystkie siedem”): the cards of a cabinet of PPS with the communists ---------------
+  // While a cabinet of PPS governs in chapter IV with the KPP as a member or a backer, seven cards come, at most one a month (PL-CARDS-2.22):
+  // „Teki dla komunistów” at once (only with ministers of the KPP), „Bolszewicy w rządzie” a month after the communists come in, then, two
+  // months apart, „Procesy moskiewskie i nasi sojusznicy” (VIII 1937 – VII 1938), „Ochotnicy do Hiszpanii” (VIII 1936 – IX 1938) and the
+  // demands „Amnestia i legalizacja”, „Pakt ze Związkiem Sowieckim” and „Upaństwowienie przemysłu”, the first three months after the
+  // communists come in. A refusal of a demand (amnesty, pact, industry, Spain) counts on the cabinet; after two refusals in a row the KPP
+  // leaves at the next settlement of the month (PolishGovernment.settleKppPartner, K7A); any other answer to a demand clears the count. All the
+  // numbers are game values (P).
+  const KPPG = Object.freeze({
+    alarm_after: 1, first_demand: 3, gap: 2, refusals: 2,
+    spain_from: rules.timeOf(1936, 8), spain_to: rules.timeOf(1938, 9),
+    purge_from: rules.timeOf(1937, 8), purge_to: rules.timeOf(1938, 7),
+    posts: Object.freeze({
+      labor: Object.freeze({kpp: 3, factions: Object.freeze({zwiazkowcy: 4})}),
+      economic: Object.freeze({kpp: 5, business: 5}),
+      interior: Object.freeze({kpp: 10, right: 3, relations: Object.freeze({zln: -5, pschd: -3}), police: -5}),
+    }),
+    alarm: Object.freeze({
+      ban: Object.freeze({democracy: -3, relations: Object.freeze({zln: -5}), factions: Object.freeze({centrum: 3})}),
+      answer: Object.freeze({cash: 1, right: 2, workers: 2}),
+      ignore: Object.freeze({right: 4, rural: -2, factions: Object.freeze({centrum: -2})}),
+    }),
+    amnesty: Object.freeze({
+      full: Object.freeze({kpp: 10, right: 3, relations: Object.freeze({zln: -5}), police: -5, voters: 0.03, factions: Object.freeze({centrum: 5, lewica: -3})}),
+      partial: Object.freeze({kpp: 4, right: 1, relations: Object.freeze({zln: -2}), voters: 0.03, factions: Object.freeze({centrum: 2})}),
+      refuse: Object.freeze({kpp: -10, refusal: true, factions: Object.freeze({lewica: 4, centrum: -2})}),
+    }),
+    pact: Object.freeze({
+      sign: Object.freeze({kpp: 8, right: 3, relations: Object.freeze({zln: -5, pschd: -3}), factions: Object.freeze({centrum: 4, lewica: -3})}),
+      keep: Object.freeze({kpp: -8, refusal: true, factions: Object.freeze({lewica: 3, centrum: -2})}),
+    }),
+    industry: Object.freeze({
+      state: Object.freeze({budget: 2, kpp: 8, business: 12, right: 2, workers: 3, factions: Object.freeze({centrum: 5, lewica: -5})}),
+      councils: Object.freeze({kpp: 3, business: 5, workers: 2, factions: Object.freeze({lewica: -2})}),
+      refuse: Object.freeze({kpp: -8, business: -3, refusal: true, factions: Object.freeze({lewica: 4})}),
+    }),
+    spain: Object.freeze({
+      open: Object.freeze({budget: 1, kpp: 8, right: 2, church: -5, relations: Object.freeze({zln: -3}), factions: Object.freeze({lewica: -4})}),
+      blind: Object.freeze({kpp: 4, right: 1, factions: Object.freeze({lewica: -2})}),
+      forbid: Object.freeze({kpp: -8, refusal: true, factions: Object.freeze({lewica: 4})}),
+    }),
+    purge: Object.freeze({
+      keep: Object.freeze({share: 1 / 3, kpp: -10, lewica: 3, factions: Object.freeze({centrum: 4, lewica: -3})}),
+      leave: Object.freeze({kpp: -5, voters: 0.1, factions: Object.freeze({lewica: 4})}),
+    }),
+  });
+  const KPPG_DEMANDS = Object.freeze(['amnesty', 'pact', 'industry']);
+  const kppGovCard = (S, key) => c4Card(S, 'kpp_' + key);
+  const kppMinisters = S => kppInCabinet(S);
+  const kppWith = Q => c4Open(Q) && ourCabinet(Q.S) && (kppInCabinet(Q.S) || kppBacksCabinet(Q.S)) && !kppGone(Q.S);
+  const kppSince = (S, t) => (typeof S.cabinet.kpp_since === 'number' ? S.cabinet.kpp_since : typeof S.cabinet.formed_at === 'number' ? S.cabinet.formed_at : t);
+  const kppGovRecord = S => { const r = c4Record(S); r.kpp_gov = r.kpp_gov || {last: null}; return r.kpp_gov; };
+  // The one card of the communists due this month, or null.
+  function kppGovNext(Q) {
+    if (!kppWith(Q)) return null;
+    const S = Q.S, t = Q.time, since = kppSince(S, t), last = (c4Record(S).kpp_gov || {}).last;
+    if (last === t) return null;
+    if (kppMinisters(S) && !kppGovCard(S, 'posts')) return 'posts';
+    if (!kppGovCard(S, 'alarm') && t >= since + KPPG.alarm_after) return 'alarm';
+    if (typeof last === 'number' && t < last + KPPG.gap) return null;
+    if (!kppGovCard(S, 'purge') && t >= KPPG.purge_from && t <= KPPG.purge_to) return 'purge';
+    if (!kppGovCard(S, 'spain') && t >= KPPG.spain_from && t <= KPPG.spain_to && t >= since + KPPG.first_demand) return 'spain';
+    const demand = KPPG_DEMANDS.find(key => !kppGovCard(S, key));
+    return demand && t >= since + KPPG.first_demand ? demand : null;
+  }
+  // The refusals in a row and the sentence of a refusal: „Po dwóch odmowach z rzędu komuniści wycofają się z rządu.”
+  const kppRefused = S => (S.cabinet && S.cabinet.kpp_refused) || 0;
+  function kppRefusalLine(S) {
+    const member = kppMinisters(S), last = kppRefused(S) + 1 >= KPPG.refusals;
+    return last ?
+      L(member ? ' This would be our second refusal in a row, so the communists will recall their ministers.' : ' This would be our second refusal in a row, so the communists will stop backing the cabinet.',
+        member ? ' To byłaby nasza druga odmowa z rzędu, więc komuniści odwołają swoich ministrów.' : ' To byłaby nasza druga odmowa z rzędu, więc komuniści przestaną popierać rząd.') :
+      L(member ? ' After two refusals in a row the communists recall their ministers.' : ' After two refusals in a row the communists stop backing the cabinet.',
+        member ? ' Po dwóch odmowach z rzędu komuniści odwołują swoich ministrów.' : ' Po dwóch odmowach z rzędu komuniści przestają popierać rząd.');
+  }
+  // The common effects of an answer: the relation with the KPP and other actors, the Church, the currents, the right, the industrialists, the
+  // budget, the resources, democracy, the police and the trust of the workers or the peasants.
+  function kppGovApply(Q, e, cause) {
+    const S = Q.S, t = Q.time, relations = Object.assign({}, e.relations || {});
+    if (e.kpp) relations.kpp = e.kpp;
+    react(Q, {relations: relations, factions: factionsHere(S, e.factions), democracy: e.democracy || 0}, cause);
+    if (e.church) government.changeRelation(Q, 'church', e.church, cause);
+    if (e.right) rightMove(Q, e.right, cause);
+    if (e.business && globalThis.PolishEconomy) globalThis.PolishEconomy.changeBusinessPressure(S, e.business, cause, t, 'chapter_four_kpp_gov');
+    if (e.budget) payBudget(S, e.budget);
+    if (e.cash) payCash(S, e.cash);
+    if (e.police) changePoliceTrust(Q, e.police, cause);
+    const electorate = globalThis.PolishElectorate;
+    if (electorate && electorate.hasCells(S) && (e.workers || e.rural)) {
+      if (e.workers) electorate.changeCells(S, electorate.filterOfList(['workers']), {trust_pps: e.workers});
+      if (e.rural) electorate.changeCells(S, electorate.filterOfList(['rural']), {trust_pps: e.rural});
+      electorate.writeClassMirrors(Q);
+    }
+  }
+  // A share of the workers who vote PPS goes over to the KPP (a legal KPP), or a share of the voters of the KPP to PPS.
+  function kppGovVoters(Q, from, to, share) {
+    const S = Q.S, electorate = globalThis.PolishElectorate;
+    if (!electorate || !electorate.hasCells(S) || !(share > 0)) return 0;
+    let moved = 0;
+    for (const cell of S.society.cells) {
+      if (from === 'pps' && cell.class_id !== 'workers') continue;
+      moved += cell.mass * electorate.transfer(cell, from, to, (cell.propensity[from] || 0) * share);
+    }
+    electorate.writeClassMirrors(Q);
+    return moved;
+  }
+  // Records the card, the month of the last card and, for a demand, the refusals in a row.
+  function kppGovDone(Q, key, choice, e, extra) {
+    const S = Q.S, t = Q.time;
+    c4CardSet(S, 'kpp_' + key, Object.assign({choice: choice, t: t}, extra || {}));
+    kppGovRecord(S).last = t;
+    let leaves = false;
+    if (key === 'spain' || KPPG_DEMANDS.indexOf(key) >= 0) {
+      S.cabinet.kpp_refused = e.refusal ? kppRefused(S) + 1 : 0;
+      leaves = S.cabinet.kpp_refused >= KPPG.refusals;
+    }
+    S.history.reasons.push({t: t, kind: 'chapter_four_kpp_gov', card: key, choice: choice, refused: kppRefused(S)});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    return leaves;
+  }
+  const kppLeavesLine = S => (kppMinisters(S) ?
+    L(' It is our second refusal in a row: next month the communists recall their ministers.', ' To nasza druga odmowa z rzędu: w przyszłym miesiącu komuniści odwołują swoich ministrów.') :
+    L(' It is our second refusal in a row: next month the communists stop backing the cabinet.', ' To nasza druga odmowa z rzędu: w przyszłym miesiącu komuniści przestają popierać rząd.'));
+  const kppGovStatus = (Q, key, choice) => (kppGovNext(Q) === key && KPPG[key][choice] ? OK : no(''));
+  const kppFactionWords = (S, factions) => {
+    const words = planFactionWords(S, factions);
+    return words.up.concat(words.down);
+  };
+  const kppSentence = parts => {
+    const list = parts.filter(Boolean);
+    if (!list.length) return '';
+    const text = list.length > 1 ? list.slice(0, -1).join(', ') + L(' and ', ', a ') + list[list.length - 1] : list[0];
+    return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+  };
+  // „stosunki z KPP (+10) się poprawiają, a z endecją (−5) i chadecją (−3) pogarszają”; each pair is [change, English name, Polish name].
+  const KPP_NAMES = Object.freeze({kpp: ['the KPP', 'KPP'], church: ['the Church', 'Kościołem'], pschd: ['the Christian Democrats', 'chadecją'], zln: ['the national democrats', 'endecją']});
+  function kppRels(changes) {
+    const ids = Object.keys(changes).filter(id => changes[id]);
+    const words = (list, i) => listWords(list.map(id => KPP_NAMES[id][i] + ' (' + signed(changes[id]) + ')'));
+    const up = ids.filter(id => changes[id] > 0), down = ids.filter(id => changes[id] < 0);
+    if (up.length && down.length) return L('relations with ' + words(up, 0) + ' improve, and with ' + words(down, 0) + ' worsen',
+      'stosunki z ' + words(up, 1) + ' się poprawiają, a z ' + words(down, 1) + ' pogarszają');
+    if (up.length) return L('relations with ' + words(up, 0) + ' improve', 'stosunki z ' + words(up, 1) + ' się poprawiają');
+    return down.length ? L('relations with ' + words(down, 0) + ' worsen', 'stosunki z ' + words(down, 1) + ' się pogarszają') : '';
+  }
+  // A change of the Church carries half of it to the Christian Democrats (PolishGovernment.changeRelation).
+  const kppRelsOf = e => kppRels(Object.assign({kpp: e.kpp || 0, church: e.church || 0}, e.relations || {},
+    e.church ? {pschd: ((e.relations || {}).pschd || 0) + government.churchSpill(e.church)} : {}));
+  const kppJoin = parts => parts.filter(Boolean).join(' ');
+
+  // 1. „Teki dla komunistów”: the KPP takes Labour, Industry and Trade or the Interior; it gives back the portfolio it held to its holder.
+  const KPP_POST_KEYS = Object.freeze(['labor', 'economic', 'interior']);
+  const KPP_POST_GEN = Object.freeze({labor: ['Labour and Social Welfare', 'Pracy i Opieki Społecznej'], economic: ['Industry and Trade', 'Przemysłu i Handlu'],
+    interior: ['the Interior', 'Spraw Wewnętrznych'], agriculture: ['Agriculture', 'Rolnictwa i Dóbr Państwowych'], education: ['Education', 'Wyznań Religijnych i Oświecenia Publicznego'],
+    justice: ['Justice', 'Sprawiedliwości'], finance: ['the Treasury', 'Skarbu'], foreign: ['Foreign Affairs', 'Spraw Zagranicznych']});
+  const kppPostNow = S => Object.keys(S.cabinet.portfolios || {}).find(k => S.cabinet.portfolios[k] === 'kpp') || null;
+  function kppPostsStatus(Q, choice) {
+    const S = Q.S;
+    if (kppGovNext(Q) !== 'posts' || KPP_POST_KEYS.indexOf(choice) < 0) return no('');
+    const holder = (S.cabinet.portfolios || {})[choice];
+    if (holder && ['pps', 'kpp', 'expert'].indexOf(holder) < 0) return no(L('This portfolio is held by ' + government.partyWords(holder) + '.', 'Tę tekę ma ' + government.partyWords(holder) + '.'));
+    return OK;
+  }
+  function kppPostsView(Q) {
+    const S = Q.S, P = KPPG.posts, now = kppPostNow(S), name = key => L('the portfolio of ' + KPP_POST_GEN[key][0], 'tekę ' + KPP_POST_GEN[key][1]);
+    Q.pl_kg1_intro = L('The communists enter our cabinet, and we decide which ministry to give them. On that depends how much the industrialists, the army and the right will be alarmed.',
+      'Komuniści wchodzą do naszego rządu, a my decydujemy, które ministerstwo im oddać. Od tego zależy, jak bardzo zaniepokoją się przemysłowcy, wojsko i prawica.');
+    const swap = key => {
+      const holder = (S.cabinet.portfolios || {})[key];
+      if (!now) return '';
+      if (now === key) return L(' They keep the portfolio they got when the cabinet was formed.', ' Zostają przy tece, którą dostali przy tworzeniu rządu.');
+      return holder === 'pps' ? L(' PPS gives up this ministry and its cards and takes ' + name(now) + ' instead.', ' PPS oddaje to ministerstwo wraz z jego kartami i bierze w zamian ' + name(now) + '.') :
+        L(' The expert who held it takes ' + name(now) + '.', ' Fachowiec, który je prowadził, obejmuje ' + name(now) + '.');
+    };
+    Q.pl_kg1_labor_line = costLine(0) + L('The communists take over the unemployed, social insurance and the labour inspection.', 'Komuniści przejmują sprawy bezrobotnych, ubezpieczeń i inspekcji pracy.') +
+      swap('labor') + ' ' + kppSentence([kppRelsOf(P.labor)].concat(kppFactionWords(S, P.labor.factions)));
+    Q.pl_kg1_economic_line = costLine(0) + L('The communists oversee industry, trade and prices.', 'Komuniści nadzorują przemysł, handel i ceny.') + swap('economic') + ' ' +
+      kppSentence([kppRelsOf(P.economic), L('the discontent of the industrialists rises', 'niezadowolenie przemysłowców rośnie')]);
+    Q.pl_kg1_interior_line = costLine(0) + L('The police pass into the hands of the communists.', 'Policja przechodzi w ręce komunistów.') + swap('interior') + ' ' +
+      kppSentence([kppRelsOf(P.interior), L('the right grows stronger', 'prawica rośnie w siłę'), L('the army and the police trust the cabinet less', 'wojsko i policja mniej ufają rządowi')]);
+    for (const key of KPP_POST_KEYS) Q['pl_kg1_' + key + '_why'] = kppPostsStatus(Q, key).reason;
+  }
+  function kppPostsChoose(Q, choice) {
+    if (!kppPostsStatus(Q, choice).available) throw new Error('kppPostsChoose: ' + choice);
+    const S = Q.S, e = KPPG.posts[choice], cause = 'chapter_four:kpp_posts:' + choice, P = S.cabinet.portfolios, now = kppPostNow(S);
+    if (now !== choice) {
+      const holder = P[choice];
+      P[choice] = 'kpp';
+      if (now) P[now] = holder || 'expert';
+    }
+    kppGovApply(Q, e, cause);
+    kppGovDone(Q, 'posts', choice, e, {from: now});
+    Q.pl_kg1_result = choice === 'interior' ?
+      L('A communist takes over the Ministry of the Interior. The voivodes and police commanders wait for his first orders.', 'Komunista obejmuje Ministerstwo Spraw Wewnętrznych. Wojewodowie i komendanci policji czekają na jego pierwsze rozkazy.') :
+      choice === 'labor' ? L('A communist takes over the Ministry of Labour and Social Welfare.', 'Komunista obejmuje Ministerstwo Pracy i Opieki Społecznej.') :
+        L('A communist takes over the Ministry of Industry and Trade.', 'Komunista obejmuje Ministerstwo Przemysłu i Handlu.');
+    return choice;
+  }
+
+  // 2. „Bolszewicy w rządzie”: the press of the right, a pastoral letter and rallies against the communists in power.
+  function kppAlarmStatus(Q, choice) {
+    if (kppGovNext(Q) !== 'alarm' || !KPPG.alarm[choice]) return no('');
+    if (choice === 'answer' && Q.S.party_orgs.cash + 1e-9 < KPPG.alarm.answer.cash) return no(cashWhy(KPPG.alarm.answer.cash));
+    return OK;
+  }
+  function kppAlarmView(Q) {
+    const S = Q.S, A = KPPG.alarm;
+    Q.pl_kg7_intro = kppMinisters(S) ?
+      L('The press of the right writes that the Bolsheviks have entered the government, the bishops issue a pastoral letter against communists in power, and the national democrats call rallies in defence of the faith and the fatherland.',
+        'Prasa prawicowa pisze, że do rządu weszli bolszewicy, biskupi wydają list pasterski przeciw komunistom u władzy, a endecja zwołuje wiece w obronie wiary i ojczyzny.') :
+      L('The press of the right writes that the government lives on the votes of the Bolsheviks, the bishops issue a pastoral letter against it, and the national democrats call rallies in defence of the faith and the fatherland.',
+        'Prasa prawicowa pisze, że rząd trzyma się na głosach bolszewików, biskupi wydają przeciw niemu list pasterski, a endecja zwołuje wiece w obronie wiary i ojczyzny.');
+    Q.pl_kg7_ban_line = costLine(0) + L('The streets calm down.', 'Ulice się uspokajają.') + ' ' +
+      kppSentence([L('democracy weakens (' + signed(A.ban.democracy) + ')', 'demokracja słabnie (' + signed(A.ban.democracy) + ')'), kppRelsOf(A.ban)].concat(kppFactionWords(S, A.ban.factions)));
+    Q.pl_kg7_answer_line = costLine(A.answer.cash) + L('„Robotnik” explains what the government really does.', '„Robotnik” tłumaczy, co naprawdę robi rząd.') + ' ' +
+      kppSentence([L('the workers trust us more (' + signed(A.answer.workers) + ')', 'robotnicy bardziej nam ufają (' + signed(A.answer.workers) + ')'), L('the right grows a little stronger', 'prawica nieco rośnie w siłę')]);
+    Q.pl_kg7_answer_why = kppAlarmStatus(Q, 'answer').reason;
+    Q.pl_kg7_ignore_line = costLine(0) + kppJoin([L('We give the right no new reason to shout.', 'Nie dajemy prawicy nowego powodu do krzyku.'),
+      kppSentence(kppFactionWords(S, A.ignore.factions)),
+      L('But the right grows stronger, and the peasants who listen to their priests trust us less (' + signed(A.ignore.rural) + ').',
+        'Prawica jednak rośnie w siłę, a chłopi, którzy słuchają księży, mniej nam ufają (' + signed(A.ignore.rural) + ').')]);
+  }
+  function kppAlarmChoose(Q, choice) {
+    if (!kppAlarmStatus(Q, choice).available) throw new Error('kppAlarmChoose: ' + choice);
+    const e = KPPG.alarm[choice];
+    kppGovApply(Q, e, 'chapter_four:kpp_alarm:' + choice);
+    kppGovDone(Q, 'alarm', choice, e);
+    Q.pl_kg7_result = choice === 'ban' ?
+      L('The voivodes forbid the rallies. The right speaks of a red dictatorship, but the streets are quiet.', 'Wojewodowie zakazują wieców. Prawica mówi o czerwonej dyktaturze, ale na ulicach jest spokojnie.') :
+      choice === 'answer' ? L('„Robotnik” prints the programme of the government and answers the charges one by one.', '„Robotnik” drukuje program rządu i odpowiada na zarzuty jeden po drugim.') :
+        L('The rallies go on for several weeks and then die down.', 'Wiece trwają kilka tygodni, a potem cichną.');
+    return choice;
+  }
+
+  // 3. „Amnestia i legalizacja”.
+  const kppAmnestyStatus = (Q, choice) => kppGovStatus(Q, 'amnesty', choice);
+  function kppAmnestyView(Q) {
+    const S = Q.S, A = KPPG.amnesty;
+    Q.pl_kg2_intro = L('The communists demand the release of their comrades from prison and the right to act under their own name, since the KPP has been illegal almost from its founding. The right warns that we will set spies and assassins free.',
+      'Komuniści żądają zwolnienia z więzień swoich towarzyszy i prawa do działania pod własną nazwą, bo KPP jest nielegalna niemal od swojego powstania. Prawica ostrzega, że wypuścimy na wolność szpiegów i zamachowców.');
+    Q.pl_kg2_full_line = costLine(0) + L('All the communists leave prison, and the KPP may campaign openly, so some of the workers who vote for us go over to it.', 'Z więzień wychodzą wszyscy komuniści, a KPP może jawnie agitować, więc część robotników głosujących na nas przechodzi do niej.') + ' ' +
+      kppSentence([kppRelsOf(A.full), L('the right grows stronger', 'prawica rośnie w siłę'),
+        L('the army and the police trust the cabinet less', 'wojsko i policja mniej ufają rządowi')].concat(kppFactionWords(S, A.full.factions)));
+    Q.pl_kg2_partial_line = costLine(0) + L('Only those convicted for membership of the party and for propaganda leave prison, and the KPP may campaign openly, so some of the workers who vote for us go over to it.',
+      'Z więzień wychodzą tylko skazani za przynależność do partii i agitację, a KPP może jawnie agitować, więc część robotników głosujących na nas przechodzi do niej.') + ' ' +
+      kppSentence([kppRelsOf(A.partial)].concat(kppFactionWords(S, A.partial.factions)));
+    Q.pl_kg2_refuse_line = costLine(0) + L('The communists stay in prison and the KPP remains illegal.', 'Komuniści zostają w więzieniach, a KPP nadal działa nielegalnie.') + ' ' +
+      kppSentence([kppRelsOf(A.refuse)].concat(kppFactionWords(S, A.refuse.factions))) + kppRefusalLine(S);
+  }
+  function kppAmnestyChoose(Q, choice) {
+    if (!kppAmnestyStatus(Q, choice).available) throw new Error('kppAmnestyChoose: ' + choice);
+    const S = Q.S, e = KPPG.amnesty[choice];
+    kppGovApply(Q, e, 'chapter_four:kpp_amnesty:' + choice);
+    if (e.voters) kppGovVoters(Q, 'pps', 'kpp', e.voters);
+    const leaves = kppGovDone(Q, 'amnesty', choice, e);
+    Q.pl_kg2_result = (choice === 'refuse' ?
+      L('The government refuses. The KPP says that it did not enter it to keep its comrades in prison.', 'Rząd odmawia. KPP oświadcza, że nie po to weszła do rządu, by jej towarzysze siedzieli w więzieniach.') :
+      L('The Sejm passes the amnesty, and the KPP opens its offices in the cities for the first time.', 'Sejm uchwala amnestię, a KPP po raz pierwszy otwiera biura w miastach.')) + (leaves ? kppLeavesLine(S) : '');
+    return choice;
+  }
+
+  // 4. „Pakt ze Związkiem Sowieckim”: a pact of mutual assistance like those of France (2 V 1935) and Czechoslovakia (16 V 1935); Poland has the
+  // pact of non-aggression of 1932 (PL-CARDS-2.22).
+  const kppPactStatus = (Q, choice) => kppGovStatus(Q, 'pact', choice);
+  function kppPactView(Q) {
+    const S = Q.S, A = KPPG.pact;
+    Q.pl_kg3_intro = L('The communists press us to sign a pact of mutual assistance with the Soviet Union, like the ones France and Czechoslovakia concluded in 1935. So far Poland is bound only by the pact of non-aggression of 1932.',
+      'Komuniści naciskają, byśmy podpisali ze Związkiem Sowieckim pakt o wzajemnej pomocy, taki jak te, które w 1935 roku zawarły Francja i Czechosłowacja. Dotąd Polskę wiąże z nim tylko pakt o nieagresji z 1932 roku.');
+    Q.pl_kg3_sign_line = costLine(0) + L('Poland and the Soviet Union promise each other help if attacked.', 'Polska i Związek Sowiecki obiecują sobie pomoc w razie napaści.') + ' ' +
+      kppSentence([kppRelsOf(A.sign), L('the right grows stronger', 'prawica rośnie w siłę'), L('the army trusts the cabinet less', 'wojsko mniej ufa rządowi')].concat(kppFactionWords(S, A.sign.factions)));
+    Q.pl_kg3_keep_line = costLine(0) + L('We keep the pact of non-aggression and promise Moscow nothing more.', 'Zostajemy przy pakcie o nieagresji i nie obiecujemy Związkowi Sowieckiemu niczego więcej.') + ' ' +
+      kppSentence([kppRelsOf(A.keep)].concat(kppFactionWords(S, A.keep.factions))) + kppRefusalLine(S);
+  }
+  function kppPactChoose(Q, choice) {
+    if (!kppPactStatus(Q, choice).available) throw new Error('kppPactChoose: ' + choice);
+    const S = Q.S, e = KPPG.pact[choice];
+    kppGovApply(Q, e, 'chapter_four:kpp_pact:' + choice);
+    const leaves = kppGovDone(Q, 'pact', choice, e);
+    Q.pl_kg3_result = (choice === 'sign' ?
+      L('The minister of foreign affairs signs the pact. The right says that we have opened the road to Poland for the Red Army.', 'Minister spraw zagranicznych podpisuje pakt. Prawica mówi, że otworzyliśmy Armii Czerwonej drogę do Polski.') :
+      L('The government declines. The KPP says that we are afraid of the generals more than of Hitler.', 'Rząd odmawia. KPP mówi, że boimy się generałów bardziej niż Hitlera.')) + (leaves ? kppLeavesLine(S) : '');
+    return choice;
+  }
+
+  // 5. „Upaństwowienie przemysłu”.
+  function kppIndustryStatus(Q, choice) {
+    const status = kppGovStatus(Q, 'industry', choice);
+    if (!status.available) return status;
+    const why = KPPG.industry[choice].budget ? budgetWhy(Q.S, KPPG.industry[choice].budget) : '';
+    return why ? no(why) : OK;
+  }
+  function kppIndustryView(Q) {
+    const S = Q.S, A = KPPG.industry;
+    Q.pl_kg4_intro = L('The communists demand that the state take over the large industrial works and the banks. The industrialists threaten to take their capital out of the country.',
+      'Komuniści żądają, by państwo przejęło wielkie zakłady przemysłowe i banki. Przemysłowcy grożą, że wywiozą kapitał za granicę.');
+    Q.pl_kg4_state_line = budgetLine(A.state.budget) + L('The state takes over the large works and the banks and pays the owners compensation.', 'Państwo przejmuje wielkie zakłady i banki, a właścicielom płaci odszkodowania.') + ' ' +
+      kppSentence([L('the workers trust us more (' + signed(A.state.workers) + ')', 'robotnicy bardziej nam ufają (' + signed(A.state.workers) + ')'), kppRelsOf(A.state),
+        L('the discontent of the industrialists rises sharply', 'niezadowolenie przemysłowców gwałtownie rośnie'), L('the right grows stronger', 'prawica rośnie w siłę')].concat(kppFactionWords(S, A.state.factions)));
+    Q.pl_kg4_state_why = kppIndustryStatus(Q, 'state').reason;
+    Q.pl_kg4_councils_line = costLine(0) + L('Works councils in the large plants see the accounts and decide on the conditions of work together with the owners.', 'W wielkich zakładach powstają rady zakładowe, które mają wgląd w rachunki i współdecydują z właścicielami o warunkach pracy.') + ' ' +
+      kppSentence([L('the workers trust us more (' + signed(A.councils.workers) + ')', 'robotnicy bardziej nam ufają (' + signed(A.councils.workers) + ')'), kppRelsOf(A.councils),
+        L('the discontent of the industrialists rises', 'niezadowolenie przemysłowców rośnie')].concat(kppFactionWords(S, A.councils.factions)));
+    Q.pl_kg4_refuse_line = costLine(0) + L('Industry stays in the hands of its owners.', 'Przemysł zostaje w rękach właścicieli.') + ' ' +
+      kppSentence([L('the industrialists are pleased', 'przemysłowcy są zadowoleni'), kppRelsOf(A.refuse)].concat(kppFactionWords(S, A.refuse.factions))) + kppRefusalLine(S);
+  }
+  function kppIndustryChoose(Q, choice) {
+    const status = kppIndustryStatus(Q, choice);
+    if (!status.available) throw new Error('kppIndustryChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, e = KPPG.industry[choice];
+    kppGovApply(Q, e, 'chapter_four:kpp_industry:' + choice);
+    const leaves = kppGovDone(Q, 'industry', choice, e);
+    Q.pl_kg4_result = (choice === 'state' ?
+      L('The Sejm passes the law. State commissioners enter the steelworks, the mines and the banks.', 'Sejm uchwala ustawę. Do hut, kopalń i banków wchodzą komisarze państwowi.') :
+      choice === 'councils' ? L('The Sejm passes the law on works councils. The communists call it half a measure, but they vote for it.', 'Sejm uchwala ustawę o radach zakładowych. Komuniści nazywają ją półśrodkiem, ale głosują za.') :
+        L('The government refuses. The communists say that we protect the capitalists.', 'Rząd odmawia. Komuniści mówią, że bronimy kapitalistów.')) + (leaves ? kppLeavesLine(S) : '');
+    return choice;
+  }
+
+  // 6. „Ochotnicy do Hiszpanii” (the war in Spain from VII 1936, the International Brigades from the autumn of 1936; PL-CARDS-2.22).
+  function kppSpainStatus(Q, choice) {
+    const status = kppGovStatus(Q, 'spain', choice);
+    if (!status.available) return status;
+    const why = KPPG.spain[choice].budget ? budgetWhy(Q.S, KPPG.spain[choice].budget) : '';
+    return why ? no(why) : OK;
+  }
+  function kppSpainView(Q) {
+    const S = Q.S, A = KPPG.spain;
+    Q.pl_kg5_intro = L('In Spain the Republic is at war with the rebel generals, and volunteers from all over Europe go there to join the International Brigades. The communists press the government to let the volunteers leave freely and to send arms to the Republic.',
+      'W Hiszpanii Republika walczy ze zbuntowanymi generałami, a z całej Europy jadą tam ochotnicy do brygad międzynarodowych. Komuniści naciskają, by rząd pozwolił ochotnikom swobodnie wyjeżdżać i wysłał Republice broń.');
+    Q.pl_kg5_open_line = budgetLine(A.open.budget) + L('The volunteers leave legally, and the arms go by sea.', 'Ochotnicy wyjeżdżają legalnie, a broń płynie statkami.') + ' ' +
+      kppSentence([kppRelsOf(A.open), L('the right grows stronger', 'prawica rośnie w siłę')].concat(kppFactionWords(S, A.open.factions)));
+    Q.pl_kg5_open_why = kppSpainStatus(Q, 'open').reason;
+    Q.pl_kg5_blind_line = costLine(0) + L('The government sends no help, but the border guards do not stop the volunteers.', 'Rząd nie wysyła pomocy, ale straż graniczna nie zatrzymuje ochotników.') + ' ' +
+      kppSentence([kppRelsOf(A.blind), L('the right grows a little stronger', 'prawica nieco rośnie w siłę')].concat(kppFactionWords(S, A.blind.factions)));
+    Q.pl_kg5_forbid_line = costLine(0) + L('From now on the volunteers can leave only illegally.', 'Ochotnicy mogą odtąd wyjeżdżać tylko nielegalnie.') + ' ' +
+      kppSentence([kppRelsOf(A.forbid)].concat(kppFactionWords(S, A.forbid.factions))) + kppRefusalLine(S);
+  }
+  function kppSpainChoose(Q, choice) {
+    const status = kppSpainStatus(Q, choice);
+    if (!status.available) throw new Error('kppSpainChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, e = KPPG.spain[choice];
+    kppGovApply(Q, e, 'chapter_four:kpp_spain:' + choice);
+    const leaves = kppGovDone(Q, 'spain', choice, e);
+    Q.pl_kg5_result = (choice === 'open' ?
+      L('Trains of volunteers leave for the south, and a ship with rifles sails from Gdynia.', 'Pociągi z ochotnikami odjeżdżają na południe, a z Gdyni wypływa statek z karabinami.') :
+      choice === 'blind' ? L('The volunteers leave in small groups, and the border guards do not stop them.', 'Ochotnicy wyjeżdżają po kilku i kilkunastu, a straż graniczna ich nie zatrzymuje.') :
+        L('The border guards turn the volunteers back. The communists accuse us of helping Franco.', 'Straż graniczna zawraca ochotników. Komuniści zarzucają nam, że pomagamy Franco.')) + (leaves ? kppLeavesLine(S) : '');
+    return choice;
+  }
+
+  // 7. „Procesy moskiewskie i nasi sojusznicy”: the leaders of the KPP summoned to Moscow (PL-CARDS-2.20, PL-CARDS-2.22).
+  const kppPurgeStatus = (Q, choice) => kppGovStatus(Q, 'purge', choice);
+  function kppPurgeView(Q) {
+    const S = Q.S, A = KPPG.purge;
+    Q.pl_kg6_intro = L('In the Soviet Union the arrests of Polish communists go on, and the leaders of the KPP have been summoned to Moscow. They know they may not come back, and they ask whether the government will protect them.',
+      'W Związku Sowieckim trwają aresztowania polskich komunistów, a przywódców KPP wezwano do Moskwy. Wiedzą, że mogą stamtąd nie wrócić, i pytają, czy rząd ich ochroni.');
+    Q.pl_kg6_keep_line = costLine(0) + L('The leaders stay and break with Moscow, and the KPP splits: a third of its MPs and voters come over to the Left of PPS.', 'Przywódcy zostają i zrywają z Moskwą, a KPP się dzieli: trzecia część jej posłów i wyborców przechodzi do nas, do Lewicy PPS.') + ' ' +
+      kppSentence([L('those who stay in the KPP hold it against us (' + signed(A.keep.kpp) + ')', 'ci, którzy zostali w KPP, mają nam to za złe (' + signed(A.keep.kpp) + ')')].concat(kppFactionWords(S, A.keep.factions)));
+    Q.pl_kg6_leave_line = costLine(0) + L('The leaders go to Moscow and vanish without a trace. Without them the KPP obeys Moscow even more.', 'Przywódcy jadą do Moskwy i ślad po nich ginie. Bez nich KPP jeszcze bardziej słucha Moskwy.') + ' ' +
+      kppSentence([kppRelsOf(A.leave), L('one in ten of its voters comes over to us', 'co dziesiąty jej wyborca przechodzi do nas')].concat(kppFactionWords(S, A.leave.factions)));
+  }
+  function kppPurgeChoose(Q, choice) {
+    if (!kppPurgeStatus(Q, choice).available) throw new Error('kppPurgeChoose: ' + choice);
+    const S = Q.S, t = Q.time, e = KPPG.purge[choice], cause = 'chapter_four:kpp_purge:' + choice;
+    kppGovApply(Q, e, cause);
+    let seats = 0;
+    if (choice === 'keep') {
+      kppGovVoters(Q, 'kpp', 'pps', e.share);
+      const club = (S.parliament.clubs || []).find(x => x.id === 'kpp'), ours = party.ensureFactionSeats(Q);
+      seats = club ? Math.floor(club.seats * e.share) : 0;
+      if (seats > 0 && ours) {
+        club.seats -= seats;
+        ours.seats += seats;
+        if (ours.faction_seats) ours.faction_seats.lewica = (ours.faction_seats.lewica || 0) + seats;
+        (S.parliament.transfers = S.parliament.transfers || []).push({t: t, from: 'kpp', to: ours.id, seats: seats, reason: 'kpp_purge', case_id: null});
+      }
+      const f = S.actors.pps.factions;
+      if (f.lewica && !f.lewica.spent) { f.lewica.strength += e.lewica; party.normalizeFactions(f); }
+    } else kppGovVoters(Q, 'kpp', 'pps', e.voters);
+    kppGovDone(Q, 'purge', choice, e, {seats: seats});
+    Q.pl_kg6_result = choice === 'keep' ?
+      L('The leaders of the KPP announce that they will not go to Moscow. Moscow calls them traitors, and part of the party follows them into our ranks.', 'Przywódcy KPP ogłaszają, że nie pojadą do Moskwy. Moskwa nazywa ich zdrajcami, a część partii idzie za nimi w nasze szeregi.') :
+      L('The leaders of the KPP leave for Moscow. Weeks later nobody knows what happened to them.', 'Przywódcy KPP wyjeżdżają do Moskwy. Po kilku tygodniach nikt nie wie, co się z nimi stało.');
+    return choice;
+  }
+
+  const kppGovDue = key => Q => !!Q.S && kppGovNext(Q) === key;
+  const K22_EXPORTS = {
+    KPPG: KPPG, kppGovNext: kppGovNext, kppPostNow: kppPostNow,
+    kppPostsDue: kppGovDue('posts'), kppPostsStatus: kppPostsStatus, kppPostsView: kppPostsView, kppPostsChoose: kppPostsChoose,
+    kppAlarmDue: kppGovDue('alarm'), kppAlarmStatus: kppAlarmStatus, kppAlarmView: kppAlarmView, kppAlarmChoose: kppAlarmChoose,
+    kppAmnestyDue: kppGovDue('amnesty'), kppAmnestyStatus: kppAmnestyStatus, kppAmnestyView: kppAmnestyView, kppAmnestyChoose: kppAmnestyChoose,
+    kppPactDue: kppGovDue('pact'), kppPactStatus: kppPactStatus, kppPactView: kppPactView, kppPactChoose: kppPactChoose,
+    kppIndustryDue: kppGovDue('industry'), kppIndustryStatus: kppIndustryStatus, kppIndustryView: kppIndustryView, kppIndustryChoose: kppIndustryChoose,
+    kppSpainDue: kppGovDue('spain'), kppSpainStatus: kppSpainStatus, kppSpainView: kppSpainView, kppSpainChoose: kppSpainChoose,
+    kppPurgeDue: kppGovDue('purge'), kppPurgeStatus: kppPurgeStatus, kppPurgeView: kppPurgeView, kppPurgeChoose: kppPurgeChoose,
   };
   // ---- Z — 2.14 (stage 8, part 1; the user's answers of 27 XII 2026 on the plan of 2.14): the dispute in the sanacja after Piłsudski -------
   // History (PL-CARDS-2.14): Walery Sławek resigned as premier on 12 X 1935 and dissolved BBWR on 30 X 1935; a circular of the premier of VII 1936
@@ -12933,7 +13333,10 @@
   // National Defence), the communists lower it (the KPP in the cabinet, the front with the communists), and so do a strong or armed Milicja,
   // a revolution or a czyn rewolucyjny, the political strikes (the spring of 1936 widened, the solidarity strike with the peasants) and the
   // law on the civilian control of the army, which irritates the officers but leaves fewer of them with the plotters (armyShares).
-  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, kpp_cabinet: -20, front: -15, militia: -10, revolution: -15, strikes: -5,
+  // Z — 2.22 (K8A): the KPP backing the cabinet from outside −10; the police in the hands of the KPP −10, the full amnesty of the communists −5
+  // and the pact of mutual assistance with the Soviet Union −5 (the cards of a cabinet with the communists, PL-CARDS-2.22).
+  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
+    front: -15, militia: -10, revolution: -15, strikes: -5,
     peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
   function armyRelation(S) {
     const X = ARMY4, card = key => c4Card(S, key) || {}, rod = card('rod');
@@ -12942,6 +13345,10 @@
     if (card('cop').choice) n += X.cop;
     if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
     if (kppInCabinet(S)) n += X.kpp_cabinet;
+    else if (kppBacksCabinet(S)) n += X.kpp_support;
+    if (governing(S) && (S.cabinet.portfolios || {}).interior === 'kpp') n += X.kpp_interior;
+    if (card('kpp_amnesty').choice === 'full') n += X.kpp_amnesty;
+    if (card('kpp_pact').choice === 'sign') n += X.kpp_pact;
     if (frontLasts(S)) n += X.front;
     if (S.militia && !S.militia.banned && (militiaStrong(S) || S.militia.armed)) n += X.militia;
     if (revOf(S)) n += X.revolution;
@@ -14247,7 +14654,7 @@
     lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach,
   };
 
-  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, R20_EXPORTS, {
+  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, K22_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, R20_EXPORTS, {
     ARMY: ARMY,
     // Z — 2.09: civil marriage and divorce.
     marriageDue: marriageDue, marriageView: marriageView, marriageStatus: marriageStatus, marriageChoose: marriageChoose,

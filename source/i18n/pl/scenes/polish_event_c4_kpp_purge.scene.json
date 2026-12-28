@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_c4_kpp_purge.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Moscow Trials and Our Allies": "title: Procesy moskiewskie i nasi sojusznicy",
+    "subtitle: The leaders of the KPP are summoned to Moscow.": "subtitle: Przywódców KPP wezwano do Moskwy.",
+    "= The Moscow Trials and Our Allies": "= Procesy moskiewskie i nasi sojusznicy",
+    "[+ pl_kg6_intro +]": "[+ pl_kg6_intro +]",
+    "title: We keep them in the country": "title: Zatrzymujemy ich w kraju",
+    "subtitle: [+ pl_kg6_keep_line +]": "subtitle: [+ pl_kg6_keep_line +]",
+    "title: We do not interfere": "title: Nie wtrącamy się",
+    "subtitle: [+ pl_kg6_leave_line +]": "subtitle: [+ pl_kg6_leave_line +]",
+    "[+ pl_kg6_result +]": "[+ pl_kg6_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

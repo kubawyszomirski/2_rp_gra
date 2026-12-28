@@ -35,6 +35,7 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 - @dem_left
 - @centrolew_early
 - @sl_left
+- @popular_front
 - @centrolew_list
 - @centrolew_left
 - @minority_left
@@ -130,6 +131,22 @@ if (record.accepted) PolishSecurity.znrPassed(Q, znrOpen);
 Q.pl_list_accepted = record.accepted ? 1 : 0;
 Q.pl_list_answers = PolishGovernment.describeAnswers(record);
 Q.pl_list_name = PolishGovernment.LIST_OPTIONS.sl_left.name;
+Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 : 0;
+!}
+go-to: result
+
+@popular_front
+title: A joint list of the Popular Front: PPS and the KPP
+subtitle: Cost: 0 resources. PPS and the KPP stand on one list, and the seats are shared in proportion to votes.
+view-if: {! return !Q.pl_list_agreement_lists && !!PolishSecurity.frontLasts && PolishSecurity.frontLasts(Q.S) !}
+choose-if: {! return PolishGovernment.listStatus(Q, 'popular_front').available !}
+unavailable-subtitle: [+ pl_list_popular_front_reason +]
+on-arrival: {!
+// Z — 2.22 (K3A): while our front with the communists lasts, a joint list with the KPP.
+var record = PolishGovernment.proposeList(Q, 'popular_front');
+Q.pl_list_accepted = record.accepted ? 1 : 0;
+Q.pl_list_answers = PolishGovernment.describeAnswers(record);
+Q.pl_list_name = PolishGovernment.listNameText(PolishGovernment.LIST_OPTIONS.popular_front.name);
 Q.pl_list_retry = !record.accepted && PolishGovernment.listRetryPossible(Q) ? 1 : 0;
 !}
 go-to: result

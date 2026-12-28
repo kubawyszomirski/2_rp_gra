@@ -1,0 +1,50 @@
+title: Amnesty and Legalisation
+subtitle: A demand of the communists.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppAmnestyDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, a demand, three months after the communists come in (PolishSecurity.kppAmnestyChoose; PL-CARDS-2.22).
+PolishSecurity.kppAmnestyView(Q);
+!}
+
+= Amnesty and Legalisation
+
+[+ pl_kg2_intro +]
+
+- @full
+- @partial
+- @refuse
+
+@full
+title: A full amnesty and a legal KPP
+subtitle: [+ pl_kg2_full_line +]
+on-arrival: {!
+PolishSecurity.kppAmnestyChoose(Q, 'full');
+!}
+go-to: result
+
+@partial
+title: An amnesty without those convicted of espionage and violence
+subtitle: [+ pl_kg2_partial_line +]
+on-arrival: {!
+PolishSecurity.kppAmnestyChoose(Q, 'partial');
+!}
+go-to: result
+
+@refuse
+title: We refuse
+subtitle: [+ pl_kg2_refuse_line +]
+on-arrival: {!
+PolishSecurity.kppAmnestyChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Amnesty and Legalisation
+
+[+ pl_kg2_result +]
+
+- @root: Continue.

@@ -2047,6 +2047,8 @@
       government.settleRelations(Q, t);
       // Z — 1.94 (decision 6A): the warning of the Bloc of National Minorities and its withdrawal a month later.
       settleMinorityWarning(Q, t);
+      // Z — 2.22 (K7A): the KPP leaves a cabinet with PPS when the relations break.
+      government.settleKppPartner(Q, t);
       // 15.2: democracy from the authority, the national grievance and new unlawful acts and legal defences.
       const acts = Object.keys(P.cases).map(id => P.cases[id]).filter(c => c.institutional && c.counted_at === null);
       for (const c of acts) c.counted_at = t;

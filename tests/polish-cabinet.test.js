@@ -610,8 +610,8 @@ test('Wspólna lista jako wydarzenie (Z — 0.57, 0.58): asked two months before
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   const G = PolishGovernment;
-  assert.deepEqual(G.LIST_ORDER, ['left_peasant', 'labour', 'dem_left', 'centrolew_early', 'sl_left'], 'no peasant bloc without PPS');
-  assert.deepEqual(G.LIST_ORDER.map(id => G.LIST_OPTIONS[id].gates.map(g => g.min)), [[75], [75], [75, 75], [75, 75, 75], [75]]);
+  assert.deepEqual(G.LIST_ORDER, ['left_peasant', 'labour', 'dem_left', 'centrolew_early', 'sl_left', 'popular_front'], 'no peasant bloc without PPS');
+  assert.deepEqual(G.LIST_ORDER.map(id => G.LIST_OPTIONS[id].gates.map(g => g.min)), [[75], [75], [75, 75], [75, 75, 75], [75], []]);
   assert.equal(G.listEventDue(Q), false, 'not in January 1922');
   assert.match(G.electionReminder(Object.assign(Object.create(Q), { time: 8 })), /two months before the vote it decides on a joint list/);
   Q.year = 1922; Q.month = 9; Q.time = 9;

@@ -1,0 +1,41 @@
+title: A Pact with the Soviet Union
+subtitle: A demand of the communists.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppPactDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, a demand (PolishSecurity.kppPactChoose; PL-CARDS-2.22).
+PolishSecurity.kppPactView(Q);
+!}
+
+= A Pact with the Soviet Union
+
+[+ pl_kg3_intro +]
+
+- @sign
+- @keep
+
+@sign
+title: We sign a pact of mutual assistance
+subtitle: [+ pl_kg3_sign_line +]
+on-arrival: {!
+PolishSecurity.kppPactChoose(Q, 'sign');
+!}
+go-to: result
+
+@keep
+title: We keep the pact of non-aggression
+subtitle: [+ pl_kg3_keep_line +]
+on-arrival: {!
+PolishSecurity.kppPactChoose(Q, 'keep');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Pact with the Soviet Union
+
+[+ pl_kg3_result +]
+
+- @root: Continue.

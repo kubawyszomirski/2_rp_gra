@@ -1,0 +1,52 @@
+title: Bolsheviks in the Government
+subtitle: The right, the bishops and the national democrats against the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppAlarmDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, a month after the communists come in (PolishSecurity.kppAlarmChoose; PL-CARDS-2.22).
+PolishSecurity.kppAlarmView(Q);
+!}
+
+= Bolsheviks in the Government
+
+[+ pl_kg7_intro +]
+
+- @ban
+- @answer
+- @ignore
+
+@ban
+title: We ban the rallies
+subtitle: [+ pl_kg7_ban_line +]
+on-arrival: {!
+PolishSecurity.kppAlarmChoose(Q, 'ban');
+!}
+go-to: result
+
+@answer
+title: We answer in „Robotnik”
+subtitle: [+ pl_kg7_answer_line +]
+choose-if: {! return PolishSecurity.kppAlarmStatus(Q, 'answer').available !}
+unavailable-subtitle: [+ pl_kg7_answer_why +]
+on-arrival: {!
+PolishSecurity.kppAlarmChoose(Q, 'answer');
+!}
+go-to: result
+
+@ignore
+title: We do not answer
+subtitle: [+ pl_kg7_ignore_line +]
+on-arrival: {!
+PolishSecurity.kppAlarmChoose(Q, 'ignore');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Bolsheviks in the Government
+
+[+ pl_kg7_result +]
+
+- @root: Continue.

@@ -1,0 +1,56 @@
+title: Portfolios for the Communists
+subtitle: The KPP chooses its ministry.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppPostsDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, at once when the KPP has ministers (PolishSecurity.kppPostsChoose; PL-CARDS-2.22).
+PolishSecurity.kppPostsView(Q);
+!}
+
+= Portfolios for the Communists
+
+[+ pl_kg1_intro +]
+
+- @labor
+- @economic
+- @interior
+
+@labor
+title: Labour and Social Welfare
+subtitle: [+ pl_kg1_labor_line +]
+choose-if: {! return PolishSecurity.kppPostsStatus(Q, 'labor').available !}
+unavailable-subtitle: [+ pl_kg1_labor_why +]
+on-arrival: {!
+PolishSecurity.kppPostsChoose(Q, 'labor');
+!}
+go-to: result
+
+@economic
+title: Industry and Trade
+subtitle: [+ pl_kg1_economic_line +]
+choose-if: {! return PolishSecurity.kppPostsStatus(Q, 'economic').available !}
+unavailable-subtitle: [+ pl_kg1_economic_why +]
+on-arrival: {!
+PolishSecurity.kppPostsChoose(Q, 'economic');
+!}
+go-to: result
+
+@interior
+title: The Interior
+subtitle: [+ pl_kg1_interior_line +]
+choose-if: {! return PolishSecurity.kppPostsStatus(Q, 'interior').available !}
+unavailable-subtitle: [+ pl_kg1_interior_why +]
+on-arrival: {!
+PolishSecurity.kppPostsChoose(Q, 'interior');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Portfolios for the Communists
+
+[+ pl_kg1_result +]
+
+- @root: Continue.

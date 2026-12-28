@@ -1,0 +1,21 @@
+{
+  "source": "scenes/polish_event_c4_kpp_posts.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Portfolios for the Communists": "title: Teki dla komunistów",
+    "subtitle: The KPP chooses its ministry.": "subtitle: KPP wybiera ministerstwo.",
+    "= Portfolios for the Communists": "= Teki dla komunistów",
+    "[+ pl_kg1_intro +]": "[+ pl_kg1_intro +]",
+    "unavailable-subtitle: [+ pl_kg1_labor_why +]": "unavailable-subtitle: [+ pl_kg1_labor_why +]",
+    "title: Labour and Social Welfare": "title: Praca i Opieka Społeczna",
+    "subtitle: [+ pl_kg1_labor_line +]": "subtitle: [+ pl_kg1_labor_line +]",
+    "unavailable-subtitle: [+ pl_kg1_economic_why +]": "unavailable-subtitle: [+ pl_kg1_economic_why +]",
+    "title: Industry and Trade": "title: Przemysł i Handel",
+    "subtitle: [+ pl_kg1_economic_line +]": "subtitle: [+ pl_kg1_economic_line +]",
+    "unavailable-subtitle: [+ pl_kg1_interior_why +]": "unavailable-subtitle: [+ pl_kg1_interior_why +]",
+    "title: The Interior": "title: Sprawy Wewnętrzne",
+    "subtitle: [+ pl_kg1_interior_line +]": "subtitle: [+ pl_kg1_interior_line +]",
+    "[+ pl_kg1_result +]": "[+ pl_kg1_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

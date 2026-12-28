@@ -51,6 +51,9 @@
   "unavailable-subtitle: [+ pl_list_minority_left_reason +]": "unavailable-subtitle: [+ pl_list_minority_left_reason +]",
   "title: A joint list of PPS and the People’s Party": "title: Wspólna lista PPS i Stronnictwa Ludowego",
   "subtitle: Cost: 0 resources. Land reform and protection of labour; seats shared in proportion to votes.": "subtitle: Koszt: 0 jednostek środków. Reforma rolna i ochrona pracy; mandaty dzielone według głosów.",
-  "Q.pl_list_name = PolishGovernment.LIST_OPTIONS.sl_left.name;": "Q.pl_list_name = PolishGovernment.listNameText(PolishGovernment.LIST_OPTIONS.sl_left.name);"
+  "Q.pl_list_name = PolishGovernment.LIST_OPTIONS.sl_left.name;": "Q.pl_list_name = PolishGovernment.listNameText(PolishGovernment.LIST_OPTIONS.sl_left.name);",
+  "title: A joint list of the Popular Front: PPS and the KPP": "title: Wspólna lista Frontu Ludowego: PPS i KPP",
+  "subtitle: Cost: 0 resources. PPS and the KPP stand on one list, and the seats are shared in proportion to votes.": "subtitle: Koszt: 0 jednostek środków. PPS i KPP idą do wyborów na jednej liście, a mandaty dzieli się według głosów.",
+  "unavailable-subtitle: [+ pl_list_popular_front_reason +]": "unavailable-subtitle: [+ pl_list_popular_front_reason +]"
  }
 }

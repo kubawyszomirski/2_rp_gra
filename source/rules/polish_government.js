@@ -622,8 +622,10 @@
     for (const line of violations) reasons.push('red line: ' + line.replace(/_/g, ' '));
     for (const gate of gates) reasons.push('relation below ' + gate.min);
     if (front) reasons.push('our front with the communists');
-    if (!violations.length && !gates.length && !front && score < 60) reasons.push('score ' + score.toFixed(1) + ' is below 60');
-    return {actor: actorId, score: Math.round(score * 100) / 100, need: need, accept: !violations.length && !gates.length && !front && score >= 60,
+    // Z — 2.22 (K3A): the KPP takes the list of the Popular Front it proposed itself.
+    const assured = actorId === 'kpp' && offer.kind === 'electoral_list' && offer.configuration_id === 'popular_front';
+    if (!violations.length && !gates.length && !front && !assured && score < 60) reasons.push('score ' + score.toFixed(1) + ' is below 60');
+    return {actor: actorId, score: Math.round(score * 100) / 100, need: need, accept: !violations.length && !gates.length && !front && (assured || score >= 60),
       red_lines: violations, reasons: reasons, front: front};
   }
 
@@ -657,8 +659,10 @@
     // Z — 0.71 (decision 3A): an opponent of a non-party prime minister refuses him whatever the score, as it votes against him.
     const opponent = offer.by !== 'pps' && expertOffer(offer) && !!CANDIDATES[offer.candidate_id] && expertStance(actorId, offer.candidate_id) === 'against';
     // Z — 0.88 (decision 2A): self-government in the east secures the support of a minority club whatever its score.
-    const assured = !!(concessionOf(offer, actorId) || {}).assured;
-    const front = frontVetoes(S, actorId, offer);
+    // Z — 2.22 (K1): from VIII 1935 the KPP backs a cabinet of PPS whatever the relations.
+    const assured = !!(concessionOf(offer, actorId) || {}).assured || (actorId === 'kpp' && ppsOffer(offer) && kppFrontLine(offer.t));
+    // Z — 2.22 (K4A): while the front lasts the ludowcy enter a cabinet of PPS without ministers of the KPP at friendly relations.
+    const front = frontVetoes(S, actorId, offer) && ((offer.members || []).indexOf('kpp') >= 0 || relation(S, actorId) < KPP_FRONT_PEASANT_GATE);
     const reasons = [];
     for (const line of violations) reasons.push('red line: ' + line.replace(/_/g, ' '));
     for (const gate of gates) reasons.push('relation below ' + gate.min);
@@ -949,6 +953,34 @@
   const COMMUNIST_CONFIGURATIONS = Object.freeze(['united_left', 'workers_front']);
   const PPS_CONFIGURATIONS = Object.freeze(['left_minority', 'centre_left', 'centre', 'left_labour', 'pps_majority', 'broad_centre',
     'skrzynski_broad', 'national_unity', 'united_left', 'workers_front', 'expert', 'sl_left']);
+
+  // ---- Z — 2.22 (the user's decisions K1–K8 of 28 XII 2026): the communists elected in a fair election in a cabinet of PPS --------------
+  // K1 (B with the user's words „to zależy od naszych relacji z nimi … ale nawet jeśli słabe relacje to od 35”): until the VII congress of
+  // the Comintern (25 VII – 20 VIII 1935, PL-CARDS-2.11) the KPP enters a cabinet of PPS only at good relations (the gates of 65 and 70, and
+  // 65 for its support from outside); from VIII 1935 it backs the popular front whatever the relations, except its red line.
+  // K2 (C): the KPP sits in the cabinet with ministers or backs it from outside, without ministers: a switch on the summary of the cabinets
+  // of the left; in the workers' front it leaves PPS alone in the cabinet. A minister of the KPP takes Industry and Trade (P, as in the
+  // Provisional People's Government of 2.20), or the first portfolio left free.
+  // K4 (A): while our front with the communists lasts (2.11) the ludowcy still refuse a joint list with PPS, and they refuse a cabinet with
+  // ministers of the KPP; a cabinet of PPS without them they enter at friendly relations (65).
+  // K7 (A, P): the KPP leaves a cabinet it sits in or backs when its relation with us falls below 40, or 10 points below its level when it
+  // came in, if that was lower; a cabinet without a majority without it falls at once.
+  const KPP_POPULAR_FRONT_AT = rules.timeOf(1935, 8);
+  const KPP_SUPPORT_GATE = 65;
+  const KPP_SUPPORT_CONFIGURATIONS = Object.freeze(['left_minority', 'left_labour', 'sl_left', 'workers_front']);
+  const KPP_FRONT_PEASANT_GATE = 65;
+  const KPP_LEAVE = Object.freeze({below: 40, margin: 10, refusals: 2});
+  const KPP_PORTFOLIO_ORDER = Object.freeze(['economic', 'labor', 'agriculture', 'education', 'justice', 'finance', 'interior', 'foreign']);
+  const kppFrontLine = t => typeof t === 'number' && t >= KPP_POPULAR_FRONT_AT;
+  // The switch of the support of the KPP from outside: in the cabinets of the left once the front with the KPP is prepared (chapter II on).
+  const kppSupportAllowed = (S, configId) => KPP_SUPPORT_CONFIGURATIONS.indexOf(configId) >= 0 && kppFrontPrepared(S) && seatsOf(S, 'kpp') > 0;
+  const kppSupportOn = (S, draft) => !!draft && !!draft.kpp_support && draft.pps_mode === 'member' && kppSupportAllowed(S, draft.configuration_id);
+  // The gates of an offer: none for the KPP from VIII 1935; for its support from outside 65 before.
+  function offerGates(config, kppOut, t) {
+    const own = (config.gates || []).filter(g => g.actor !== 'kpp');
+    if (kppFrontLine(t)) return own;
+    return kppOut ? own.concat([{actor: 'kpp', min: KPP_SUPPORT_GATE}]) : (config.gates || []).slice();
+  }
 
   // Candidates of decision 3 (P): a party leader has the profile of his party; an expert has a
   // neutral profile, except Grabski and Skrzyński (8.9). Windows are the historical themes of 8.7
@@ -1360,6 +1392,11 @@
       // Z — 1.22 (decision 4A of 22 XI 2026): the portfolios nobody claimed go to the partners in turn, the larger club first (the KPP
       // asks for none; without partners they go to PPS). Military Affairs stays with a non-party general: the ministers of military
       // affairs of 1918–1926 were serving generals (a gameplay rule; the source is TBD).
+      // Z — 2.22 (K2C, P): a minister of the KPP takes Industry and Trade, or the first portfolio left free.
+      if (members.indexOf('kpp') >= 0) {
+        const free = KPP_PORTFOLIO_ORDER.filter(key => !owner[key])[0];
+        if (free) owner[free] = 'kpp';
+      }
       const takers = order.filter(m => m !== 'kpp');
       const rest = takers.length ? takers : (members.indexOf('pps') >= 0 ? ['pps'] : []);
       let turn = 0;
@@ -1378,17 +1415,20 @@
   function buildCabinetOffer(Q, draft, context) {
     const config = CONFIGURATIONS[draft.configuration_id];
     const mode = config.expert && draft.pps_mode === 'member' ? 'external_support' : draft.pps_mode;
-    const members = config.expert ? [] : (mode === 'member' ? config.members.slice() : config.members.filter(m => m !== 'pps'));
+    // Z — 2.22 (K2C): with the switch the KPP backs the cabinet from outside instead of sitting in it.
+    const kppOut = kppSupportOn(Q.S, draft);
+    const members = config.expert ? [] : (mode === 'member' ? config.members.slice() : config.members.filter(m => m !== 'pps')).filter(m => !kppOut || m !== 'kpp');
     const candidate = CANDIDATES[draft.candidate_id] || CANDIDATES.nowak;
     const supporters = [];
     if (mode === 'external_support') supporters.push('pps');
     const clubs = minorityClubs(draft);
     supporters.push(...clubs);
+    if (kppOut) supporters.push('kpp');
     const offer = {by: 'pps', kind: 'cabinet', configuration_id: draft.configuration_id, candidate_id: draft.candidate_id, pps_mode: mode,
       members: members, supporters: supporters, t: Q.time,
       programme: copy(config.expert ? candidate.programme : config.programme),
       portfolios: allocatePortfolios(Q.S, config, members, mode === 'member' ? draft.portfolio_claim : []),
-      minority_terms: [], minority_concessions: {}, gates: config.gates, lead_party: candidate.party,
+      minority_terms: [], minority_concessions: {}, gates: offerGates(config, kppOut, Q.time), lead_party: candidate.party,
       stabilisation_terms: stabilisationTermsOpen(draft, Q) ? draft.stabilisation_terms || 'none' : 'none',
       context: context || {}};
     settleConcessions(Q.S, offer, clubs);
@@ -1713,7 +1753,10 @@
           'Tylko w ciężkim kryzysie: trzy upadki gabinetu w ciągu sześciu miesięcy.')};
       }
     }
+    // Z — 2.22 (K1, K2C): no gate of the KPP from VIII 1935; before, its support from outside needs 65.
+    const kppSupportOpen = kppSupportAllowed(S, configId) && (kppFrontLine(Q.time) || relation(S, 'kpp') >= KPP_SUPPORT_GATE);
     for (const gate of config.gates) {
+      if (gate.actor === 'kpp' && (kppFrontLine(Q.time) || kppSupportOpen)) continue;
       if (relation(S, gate.actor) < gate.min) {
         const now = Math.floor(relation(S, gate.actor));
         return {available: false, reason: L('Relation with ' + ACTOR_PROFILES[gate.actor].name + ' is below ' + gate.min + ' (now ' + now + ').',
@@ -1728,8 +1771,11 @@
     if (config.majority_alone && seatsOf(S, 'pps') < majorityRequired(S)) {
       return {available: false, reason: L('PPS has no majority of its own.', 'PPS nie ma własnej większości.')};
     }
-    if (context && context.reason === 'post_election' && !config.expert && config.members.indexOf('pps') >= 0) {
-      const own = seatsOfList(S, config.members);
+    // Z — 2.22 (the user's decision of 28 XII 2026, „znieś w rozdziale IV”): in chapter IV the cabinet after an election needs only the vote of
+    // the Sejm, more votes for than against, with the minorities asked for their support; the rule of 185 MPs holds in chapters I–III.
+    if (context && context.reason === 'post_election' && !config.expert && config.members.indexOf('pps') >= 0 && rules.chapterNumber(S) < 4) {
+      // Z — 2.22 (K2C): the KPP counts as one of our clubs also when it backs the cabinet from outside.
+      const own = seatsOfList(S, config.members.concat(kppSupportOpen && config.members.indexOf('kpp') < 0 ? ['kpp'] : []));
       if (own < POST_ELECTION_OWN_SEATS) {
         // Z — 1.54: the same rule after the election of chapter II, without the year 1922 in the text.
         return {available: false, reason: L('After the election' + (laterChapter(S) ? '' : ' of 1922') + ' a cabinet with PPS needs ' + POST_ELECTION_OWN_SEATS +
@@ -1740,7 +1786,7 @@
     if (!config.expert) {
       // A realistic chance of support: the members, with the minority representations where allowed.
       const best = buildCabinetOffer(Q, {configuration_id: configId, candidate_id: 'nowak', pps_mode: 'member',
-        seek_minority_support: config.minority_support, portfolio_claim: ['labor']}, context);
+        seek_minority_support: config.minority_support, portfolio_claim: ['labor'], kpp_support: kppSupportOpen && config.members.indexOf('kpp') < 0}, context);
       if (!forecast(Q, best, best.members.concat(best.supporters)).viable) {
         return {available: false, reason: L('No realistic parliamentary support.', 'Brak realnego poparcia w Sejmie.')};
       }
@@ -1946,6 +1992,8 @@
       draft.configuration_id = value;
       if (CONFIGURATIONS[value].expert && draft.pps_mode === 'member') draft.pps_mode = 'external_support';
       if (!CONFIGURATIONS[value].minority_support) { draft.seek_minority_support = false; delete draft.minority_clubs; }
+      // Z — 2.22 (K2C): the support of the KPP from outside is asked again for each cabinet.
+      delete draft.kpp_support;
       draft.candidate_id = firstCandidate(Q, draft);
       draft.portfolio_claim = defaultClaim(Q, draft, neg.context);
     } else if (field === 'pps_mode') {
@@ -1970,6 +2018,11 @@
       const clubs = minorityClubs(draft);
       draft.minority_clubs = clubs.indexOf(value) >= 0 ? clubs.filter(id => id !== value) : clubs.concat([value]);
       draft.seek_minority_support = draft.minority_clubs.length > 0;
+      if (!candidateStatus(Q, draft.candidate_id, draft).available) draft.candidate_id = firstCandidate(Q, draft);
+    } else if (field === 'kpp_support') {
+      // Z — 2.22 (K2C): the KPP backs the cabinet from outside, or not (in the workers' front: sits in it).
+      if (!kppSupportAllowed(Q.S, draft.configuration_id)) throw new Error('setDraft: no support of the KPP for ' + draft.configuration_id);
+      draft.kpp_support = !draft.kpp_support;
       if (!candidateStatus(Q, draft.candidate_id, draft).available) draft.candidate_id = firstCandidate(Q, draft);
     } else if (field === 'candidate_id' || field === 'portfolio_claim') {
       draft[field] = value;
@@ -2344,7 +2397,9 @@
           'Nasze stosunki są zbyt chłodne.');
       } else if (evaluation.front) {
         head = name + ' — ' + no;
-        body = L('While our front with the communists lasts, the ludowcy refuse any cooperation with PPS.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy odmawiają współpracy z PPS.');
+        body = (offer.members || []).indexOf('kpp') >= 0 ?
+          L('While our front with the communists lasts, the ludowcy will not sit in a cabinet with ministers of the KPP.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy nie zasiądą w rządzie z ministrami KPP.') :
+          L('While our front with the communists lasts, the ludowcy enter our cabinet only at friendly relations.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy wejdą do naszego rządu tylko przy przyjaznych stosunkach z nami.');
       } else if (evaluation.opponent) {
         head = name + ' — ' + no;
         body = L('An opponent of this prime minister: it votes against his cabinet whatever the score (' + score + ': ',
@@ -2368,7 +2423,10 @@
       if (e.red_lines.length) return L('a red line: ', 'czerwona linia: ') + redLineText(e.red_lines.join(', ').replace(/_/g, ' '));
       if ((offer.gates || []).some(g => g.actor === e.actor && relation(S, e.actor) < g.min)) return L('our relations are too cool', 'nasze stosunki są zbyt chłodne');
       if (e.opponent) return L('it opposes this prime minister', 'sprzeciw wobec tego premiera');
-      if (e.front) return L('our popular front with the communists lasts', 'trwa nasz front ludowy z komunistami');
+      // Z — 2.22 (K4A): in a cabinet with ministers of the KPP, or at relations below friendly.
+      if (e.front) return (offer.members || []).indexOf('kpp') >= 0 ?
+        L('our popular front with the communists lasts, and they will not sit with ministers of the KPP', 'trwa nasz front ludowy z komunistami, a z ministrami KPP nie zasiądą w rządzie') :
+        L('our popular front with the communists lasts, and our relations are not friendly enough', 'trwa nasz front ludowy z komunistami, a nasze stosunki nie są dość przyjazne');
       return L('the offer gives too little', 'oferta daje za mało');
     };
     const yes = evaluations.filter(e => e.accept), no = evaluations.filter(e => !e.accept);
@@ -2527,7 +2585,7 @@
       }
     }
     if (config.majority_alone) return L('PPS would need a majority of the Sejm on its own.', 'PPS potrzebowałaby do tego własnej większości w Sejmie.');
-    if (context && context.reason === 'post_election' && config.members.indexOf('pps') >= 0 && seatsOfList(S, config.members) < POST_ELECTION_OWN_SEATS) {
+    if (context && context.reason === 'post_election' && config.members.indexOf('pps') >= 0 && rules.chapterNumber(S) < 4 && seatsOfList(S, config.members) < POST_ELECTION_OWN_SEATS) {
       return L('After the election' + (laterChapter(Q.S) ? '' : ' of 1922') + ' a cabinet with PPS must have at least ' + POST_ELECTION_OWN_SEATS + ' MPs of its own parties, without the minorities.',
         'Po wyborach' + (laterChapter(Q.S) ? '' : ' 1922 r.') + ' rząd z PPS musi mieć co najmniej ' + POST_ELECTION_OWN_SEATS + ' posłów własnych partii, bez mniejszości.');
     }
@@ -2705,6 +2763,32 @@
       L('+' + seats + ' MPs for the cabinet, for ' + concessionName(concession) + '. The right dislikes it. ' + promise,
         '+' + seats + ' posłów za rządem, w zamian za ' + concessionName(concession) + '. Nie podoba się to prawicy. ' + promise);
     return {club: club, on: on, allowed: true, available: on || evaluation.accept, accepts: evaluation.accept, concession: id, line: line, reason: reason};
+  }
+
+  // Z — 2.22 (K2C): the switch of the KPP on the summary — its support from outside in a cabinet of the left, or, in the workers' front,
+  // the KPP without ministers. The line says what it adds or why the KPP refuses.
+  function kppSupportView(Q) {
+    const S = Q.S, neg = S.negotiation, none = {shown: false, on: false, available: false, title: '', line: ''};
+    if (!neg || !neg.draft) return none;
+    const draft = neg.draft, configId = draft.configuration_id;
+    if (draft.pps_mode !== 'member' || !kppSupportAllowed(S, configId)) return none;
+    const on = !!draft.kpp_support, front = configId === 'workers_front', seats = seatsOf(S, 'kpp');
+    const title = front ? L('The communists without ministers, backing the cabinet from outside', 'Komuniści bez ministrów, z poparciem rządu z zewnątrz') :
+      L('The support of the communists from outside', 'Poparcie komunistów z zewnątrz');
+    const probe = buildCabinetOffer(Q, Object.assign({}, draft, {kpp_support: true}), neg.context);
+    const evaluation = evaluateCabinetPartner(S, 'kpp', probe);
+    const gate = (probe.gates || []).filter(g => g.actor === 'kpp' && relation(S, 'kpp') < g.min)[0];
+    const refusal = gate ? L('The communists refuse: our relations with them are too cool.', 'Komuniści odmówią: nasze stosunki z nimi są zbyt chłodne.') :
+      L('The communists refuse: the offer gives them too little.', 'Komuniści odmówią: oferta daje im za mało.');
+    // The army (the hidden relation of 2.14) counts only in chapter IV: −10 for the support from outside, −20 for ministers (K8A).
+    const army = rules.chapterNumber(S) >= 4;
+    const line = !evaluation.accept ? refusal : front ?
+      L('The KPP gets no portfolio, but its ' + seats + ' MPs vote for the cabinet.' + (army ? ' The army dislikes it less than ministers of the KPP.' : ''),
+        'KPP nie dostaje teki, ale jej ' + seats + ' ' + rules.plural(seats, 'poseł głosuje', 'posłowie głosują', 'posłów głosuje') + ' za rządem.' +
+        (army ? ' Wojsku przeszkadza to mniej niż ministrowie z KPP.' : '')) :
+      L('+' + seats + ' MPs for the cabinet, without ministers of the KPP.' + (army ? ' The army dislikes it.' : ''),
+        '+' + seats + ' ' + rules.plural(seats, 'poseł', 'posłów', 'posłów') + ' za rządem, bez ministrów z KPP.' + (army ? ' Nie podoba się to wojsku.' : ''));
+    return {shown: true, on: on, available: on || evaluation.accept, title: title, line: line};
   }
 
   // Step 2: what the player should know about each prime minister (Z — 0.79, decision 3 of 14 X 2026): who he is, who stands
@@ -2974,6 +3058,7 @@
       members_seats: seatsOfList(S, offer.members), requested_seats: forecast(Q, offer, offer.members.concat(offer.supporters)).yes, majority: majorityRequired(S),
       votes: record ? votesText(S, record.forecast) + budgetText(record.budget) : '',
       minority_clubs: SEGMENTS.map(id => minorityClubView(Q, id)),
+      kpp_support: kppSupportView(Q),
       verdict: verdict,
       programme: config.expert ? describeProgramme((CANDIDATES[draft.candidate_id] || {}).programme) : describeProgramme(offer.programme),
       promises: offer.pps_mode === 'opposition' ? '' : promisesText(Q, offer),
@@ -3256,6 +3341,11 @@
       formed_at: t, agreement_ids: agreementIds, support_seats: entry.forecast.yes, majority: entry.forecast.majority,
       previous_cabinet_id: previous ? previous.id : null, accepted_postulates: [], dismissal_motion: null, pending_threat: null,
       stabilisation_terms: offer.stabilisation_terms || 'none', plan: programmePlan(offer, cabinetId, t)};
+    // Z — 2.22 (K7A): the relation with the KPP when it comes into the cabinet or behind it.
+    if (offer.by === 'pps' && (offer.members.indexOf('kpp') >= 0 || offer.supporters.indexOf('kpp') >= 0)) {
+      S.cabinet.kpp_entry = relation(S, 'kpp');
+      S.cabinet.kpp_since = t;
+    }
     // Z — 1.07 (the characteristics of the party): a concession to a minority club builds federalism; entering a cabinet against
     // the line of independent class politics angers the Left (decision 5A).
     if (offer.by === 'pps') {
@@ -3356,7 +3446,7 @@
     if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft') return false;
     const view = formationView(Q);
     const minority = !!view.minority_allowed && neg.draft.pps_mode !== 'opposition';
-    return !minority && !view.stabilisation_open && submitStatus(Q).available;
+    return !minority && !view.kpp_support.shown && !view.stabilisation_open && submitStatus(Q).available;
   }
 
   // A refused offer is not submitted again unchanged: the next attempt needs a changed offer or a
@@ -4327,6 +4417,41 @@
       (still ? L(' It is not enough: the crisis goes on.', ' To jeszcze za mało: kryzys trwa.') : '');
     if (out.option === 'break') return L('Our ministers leave the cabinet, and PPS goes into opposition.', 'Nasi ministrowie odchodzą z rządu, a PPS przechodzi do opozycji.') + fell;
     return L(who + ' leaves the cabinet.', who + ' odchodzi z rządu.') + fell;
+  }
+
+  // ---- Z — 2.22 (K7A, P): the KPP leaves a cabinet of PPS when the relations break --------------------------------------------------------
+  // Each month: the KPP that sits in a cabinet led by PPS, or backs it from outside, leaves it when its relation with us is below 40, or
+  // 10 points below its level when it came in, if that was lower. The cabinet recounts its votes with the KPP against it, and falls at once
+  // when it has more votes against than for; otherwise it governs on. The news of the month says what happened.
+  function kppLeaveBelow(cabinet) {
+    const entry = typeof cabinet.kpp_entry === 'number' ? cabinet.kpp_entry : KPP_LEAVE.below + KPP_LEAVE.margin;
+    return Math.min(KPP_LEAVE.below, entry - KPP_LEAVE.margin);
+  }
+  function settleKppPartner(Q, t) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (!cabinet || cabinet.status !== 'active' || cabinet.partner_ids.indexOf('pps') < 0) return null;
+    const member = cabinet.partner_ids.indexOf('kpp') >= 0, backer = cabinet.supporter_ids.indexOf('kpp') >= 0;
+    if (!member && !backer) return null;
+    // Z — 2.22 (K7A, second part): the KPP also leaves after two refusals of its demands in a row (the cards of PolishSecurity, KPPG).
+    const refused = (cabinet.kpp_refused || 0) >= KPP_LEAVE.refusals;
+    if (!refused && relation(S, 'kpp') >= kppLeaveBelow(cabinet)) return null;
+    leaveCabinet(Q, 'kpp', refused ? 'kpp_refusals' : 'kpp_relation');
+    const fc = forecast(Q, cabinetAsOffer(S), cabinet.partner_ids.concat(cabinet.supporter_ids), ['kpp']);
+    cabinet.support_seats = fc.yes;
+    cabinet.majority = fc.majority;
+    const falls = !fc.viable;
+    if (falls) cabinetFalls(Q, 'lost_majority');
+    else if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') cabinet.dismissal_motion.status = 'void';
+    S.history.reasons.push({t: t, kind: 'kpp_left_cabinet', cabinet_id: cabinet.id, member: member, fell: falls, refused: refused});
+    const head = refused ? (member ? ['The communists recall their ministers after two refusals of ours in a row.', 'Komuniści odwołują swoich ministrów po dwóch naszych odmowach z rzędu.'] :
+      ['The communists stop backing our cabinet after two refusals of ours in a row.', 'Komuniści przestają popierać nasz rząd po dwóch naszych odmowach z rzędu.']) :
+      member ? ['The communists recall their ministers: our relations with them have broken down.', 'Komuniści odwołują swoich ministrów, bo nasze stosunki się załamały.'] :
+        ['The communists stop backing our cabinet: our relations with them have broken down.', 'Komuniści przestają popierać nasz rząd, bo nasze stosunki się załamały.'];
+    const tail = falls ? ['Without their votes the cabinet has more votes against than for, so it falls.', 'Bez ich głosów więcej posłów jest przeciw rządowi niż za nim, więc rząd upada.'] :
+      ['The cabinet has enough votes without them and governs on.', 'Rząd ma dość głosów także bez nich i rządzi dalej.'];
+    const security = globalThis.PolishSecurity;
+    if (security && security.notice && (S.chapter_two || S.chapter_three)) security.notice(S, t, head[0] + ' ' + tail[0], head[1] + ' ' + tail[1]);
+    return {member: member, fell: falls};
   }
 
   // ---- Leaving a cabinet, dismissal and fall (9.4, 7.1) ----------------------------------------------
@@ -5440,15 +5565,18 @@
     // Z — 2.09 (L1A): after the union of the peasant parties, a joint list of PPS and the whole Stronnictwo Ludowe (P).
     sl_left: {name: 'PPS and the People’s Party', members: ['pps', 'psl_wyzwolenie', 'psl_piast'], gates: [{actor: 'psl_wyzwolenie', min: LIST_GATE}],
       programme: {land: 1, fiscal: 0}, requires: 'sl', profile: 'Land reform and protection of labour; seats shared in proportion to votes.'},
+    // Z — 2.22 (K3A): while our front with the communists lasts (2.11) and the election is fair, a joint list of PPS and the KPP (P).
+    popular_front: {name: 'The Popular Front (PPS and KPP)', members: ['pps', 'kpp'], gates: [], programme: {land: 2, fiscal: 2}, requires: 'front',
+      profile: 'One list of the workers against fascism; seats shared in proportion to votes.'},
   });
   // Z — 1.87: the democratic left is offered, but it is no alternative in the partners' evaluation of the other lists (LIST_ALTERNATIVES).
-  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'dem_left', 'centrolew_early', 'sl_left']);
+  const LIST_ORDER = Object.freeze(['left_peasant', 'labour', 'dem_left', 'centrolew_early', 'sl_left', 'popular_front']);
   const LIST_ALTERNATIVES = Object.freeze(['left_peasant', 'labour', 'centrolew_early', 'peasant']);
   // The names of joint lists are stored in English in the records of S (decision 5A of the Polish version); the
   // displays translate them here.
   const LIST_NAMES_PL = Object.freeze({left_peasant: 'PPS i PSL Wyzwolenie', labour: 'PPS i NPR', centrolew_early: 'Wczesny Centrolew',
     dem_left: 'Lewica demokratyczna (PPS, PSL Wyzwolenie i NPR)',
-    peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)', sl_left: 'PPS i Stronnictwo Ludowe'});
+    peasant: 'Blok ludowy (PSL Wyzwolenie i PSL Piast)', sl_left: 'PPS i Stronnictwo Ludowe', popular_front: 'Front Ludowy (PPS i KPP)'});
   // Z — 1.95 (the user's screenshot of the election of 1930): the joint lists of chapter II too, also for the results saved before 1.95.
   const LIST_NAME_BY_ENGLISH = Object.freeze(Object.assign(Object.fromEntries(Object.keys(LIST_OPTIONS).map(id => [LIST_OPTIONS[id].name, LIST_NAMES_PL[id]])),
     {'The Left in Defence of the Republic': 'Lewica w obronie Republiki', 'PPS and the camp of Piłsudski': 'PPS i sanacja', 'PPS and ZNR': 'PPS i ZNR'}));
@@ -5541,6 +5669,10 @@
     if (!window.open) return {available: false, reason: L('The list window is closed.', 'Okres zgłaszania list jest zamknięty.')};
     // Z — 2.09 (L1A): the Stronnictwo Ludowe stands on one list, whole.
     if (option.requires === 'sl' && !slUnited(S)) return {available: false, reason: L('Only once the peasant parties have united.', 'Dopiero gdy ludowcy się zjednoczą.')};
+    // Z — 2.22 (K3A): the list of the Popular Front only while our front with the communists lasts.
+    if (option.requires === 'front' && !(globalThis.PolishSecurity && globalThis.PolishSecurity.frontLasts && globalThis.PolishSecurity.frontLasts(S))) {
+      return {available: false, reason: L('Only while our popular front with the communists lasts.', 'Tylko gdy trwa nasz front ludowy z komunistami.')};
+    }
     if (slSplit(S, option.members)) return {available: false, reason: L('The People’s Party stands on one list, as a whole.', 'Stronnictwo Ludowe idzie do wyborów w całości, na jednej liście.')};
     if (spSplit(S, option.members)) return {available: false, reason: L('The Labour Party stands on one list, as a whole.', 'Stronnictwo Pracy idzie do wyborów w całości, na jednej liście.')};
     if (wyzwolenieInPps(S) && option.members.indexOf('psl_wyzwolenie') >= 0) return {available: false, reason: IN_PPS_REASON()};
@@ -5968,6 +6100,8 @@
     weightedFulfillment: weightedFulfillment,
     settleAgreements: settleAgreements,
     leaveCabinet: leaveCabinet,
+    // Z — 2.22: the communists elected in a fair election in a cabinet of PPS.
+    settleKppPartner: settleKppPartner, kppSupportView: kppSupportView, kppFrontLine: kppFrontLine, KPP_POPULAR_FRONT_AT: KPP_POPULAR_FRONT_AT,
     competingOffer: competingOffer,
     electionReminder: electionReminder,
     piastSplit: piastSplit,

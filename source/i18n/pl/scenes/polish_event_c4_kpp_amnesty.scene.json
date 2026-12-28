@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_c4_kpp_amnesty.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Amnesty and Legalisation": "title: Amnestia i legalizacja",
+    "subtitle: A demand of the communists.": "subtitle: Żądanie komunistów.",
+    "= Amnesty and Legalisation": "= Amnestia i legalizacja",
+    "[+ pl_kg2_intro +]": "[+ pl_kg2_intro +]",
+    "title: A full amnesty and a legal KPP": "title: Pełna amnestia i legalizacja KPP",
+    "subtitle: [+ pl_kg2_full_line +]": "subtitle: [+ pl_kg2_full_line +]",
+    "title: An amnesty without those convicted of espionage and violence": "title: Amnestia bez skazanych za szpiegostwo i przemoc",
+    "subtitle: [+ pl_kg2_partial_line +]": "subtitle: [+ pl_kg2_partial_line +]",
+    "title: We refuse": "title: Odmawiamy",
+    "subtitle: [+ pl_kg2_refuse_line +]": "subtitle: [+ pl_kg2_refuse_line +]",
+    "[+ pl_kg2_result +]": "[+ pl_kg2_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

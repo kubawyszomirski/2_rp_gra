@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_kpp_alarm.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Bolsheviks in the Government": "title: Bolszewicy w rządzie",
+    "subtitle: The right, the bishops and the national democrats against the cabinet.": "subtitle: Prawica, biskupi i endecja przeciw rządowi.",
+    "= Bolsheviks in the Government": "= Bolszewicy w rządzie",
+    "[+ pl_kg7_intro +]": "[+ pl_kg7_intro +]",
+    "title: We ban the rallies": "title: Zakazujemy demonstracji",
+    "subtitle: [+ pl_kg7_ban_line +]": "subtitle: [+ pl_kg7_ban_line +]",
+    "unavailable-subtitle: [+ pl_kg7_answer_why +]": "unavailable-subtitle: [+ pl_kg7_answer_why +]",
+    "title: We answer in „Robotnik”": "title: Odpowiadamy w „Robotniku”",
+    "subtitle: [+ pl_kg7_answer_line +]": "subtitle: [+ pl_kg7_answer_line +]",
+    "title: We do not answer": "title: Nie odpowiadamy",
+    "subtitle: [+ pl_kg7_ignore_line +]": "subtitle: [+ pl_kg7_ignore_line +]",
+    "[+ pl_kg7_result +]": "[+ pl_kg7_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_kpp_industry.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Nationalisation of Industry": "title: Upaństwowienie przemysłu",
+    "subtitle: A demand of the communists.": "subtitle: Żądanie komunistów.",
+    "= The Nationalisation of Industry": "= Upaństwowienie przemysłu",
+    "[+ pl_kg4_intro +]": "[+ pl_kg4_intro +]",
+    "unavailable-subtitle: [+ pl_kg4_state_why +]": "unavailable-subtitle: [+ pl_kg4_state_why +]",
+    "title: We nationalise large industry and the banks": "title: Upaństwawiamy wielki przemysł i banki",
+    "subtitle: [+ pl_kg4_state_line +]": "subtitle: [+ pl_kg4_state_line +]",
+    "title: Works councils instead of nationalisation": "title: Rady zakładowe zamiast upaństwowienia",
+    "subtitle: [+ pl_kg4_councils_line +]": "subtitle: [+ pl_kg4_councils_line +]",
+    "title: We refuse": "title: Odmawiamy",
+    "subtitle: [+ pl_kg4_refuse_line +]": "subtitle: [+ pl_kg4_refuse_line +]",
+    "[+ pl_kg4_result +]": "[+ pl_kg4_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

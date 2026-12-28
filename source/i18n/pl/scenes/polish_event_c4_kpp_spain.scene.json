@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_c4_kpp_spain.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Volunteers for Spain": "title: Ochotnicy do Hiszpanii",
+    "subtitle: A demand of the communists.": "subtitle: Żądanie komunistów.",
+    "= Volunteers for Spain": "= Ochotnicy do Hiszpanii",
+    "[+ pl_kg5_intro +]": "[+ pl_kg5_intro +]",
+    "unavailable-subtitle: [+ pl_kg5_open_why +]": "unavailable-subtitle: [+ pl_kg5_open_why +]",
+    "title: We help the Republic openly": "title: Pomagamy Republice otwarcie",
+    "subtitle: [+ pl_kg5_open_line +]": "subtitle: [+ pl_kg5_open_line +]",
+    "title: We turn a blind eye to the volunteers": "title: Przymykamy oko na wyjazdy",
+    "subtitle: [+ pl_kg5_blind_line +]": "subtitle: [+ pl_kg5_blind_line +]",
+    "title: We forbid the volunteers to leave": "title: Zakazujemy wyjazdów",
+    "subtitle: [+ pl_kg5_forbid_line +]": "subtitle: [+ pl_kg5_forbid_line +]",
+    "[+ pl_kg5_result +]": "[+ pl_kg5_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

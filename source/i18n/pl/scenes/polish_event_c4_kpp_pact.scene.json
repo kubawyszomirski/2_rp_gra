@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_c4_kpp_pact.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Pact with the Soviet Union": "title: Pakt ze Związkiem Sowieckim",
+    "subtitle: A demand of the communists.": "subtitle: Żądanie komunistów.",
+    "= A Pact with the Soviet Union": "= Pakt ze Związkiem Sowieckim",
+    "[+ pl_kg3_intro +]": "[+ pl_kg3_intro +]",
+    "title: We sign a pact of mutual assistance": "title: Podpisujemy pakt o wzajemnej pomocy",
+    "subtitle: [+ pl_kg3_sign_line +]": "subtitle: [+ pl_kg3_sign_line +]",
+    "title: We keep the pact of non-aggression": "title: Zostajemy przy pakcie o nieagresji",
+    "subtitle: [+ pl_kg3_keep_line +]": "subtitle: [+ pl_kg3_keep_line +]",
+    "[+ pl_kg3_result +]": "[+ pl_kg3_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,52 @@
+title: Volunteers for Spain
+subtitle: A demand of the communists.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppSpainDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, a demand, VIII 1936 – IX 1938 (PolishSecurity.kppSpainChoose; PL-CARDS-2.22).
+PolishSecurity.kppSpainView(Q);
+!}
+
+= Volunteers for Spain
+
+[+ pl_kg5_intro +]
+
+- @open
+- @blind
+- @forbid
+
+@open
+title: We help the Republic openly
+subtitle: [+ pl_kg5_open_line +]
+choose-if: {! return PolishSecurity.kppSpainStatus(Q, 'open').available !}
+unavailable-subtitle: [+ pl_kg5_open_why +]
+on-arrival: {!
+PolishSecurity.kppSpainChoose(Q, 'open');
+!}
+go-to: result
+
+@blind
+title: We turn a blind eye to the volunteers
+subtitle: [+ pl_kg5_blind_line +]
+on-arrival: {!
+PolishSecurity.kppSpainChoose(Q, 'blind');
+!}
+go-to: result
+
+@forbid
+title: We forbid the volunteers to leave
+subtitle: [+ pl_kg5_forbid_line +]
+on-arrival: {!
+PolishSecurity.kppSpainChoose(Q, 'forbid');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Volunteers for Spain
+
+[+ pl_kg5_result +]
+
+- @root: Continue.

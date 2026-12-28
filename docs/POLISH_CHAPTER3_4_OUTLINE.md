@@ -548,6 +548,14 @@ Zrobione w 2.18: karta „Zmiany w środowisku ND”, fałszerstwo wyboru prezyd
 - Strajk chłopski 1937 jest skierowany przeciw nam, jeśli nie oddłużyliśmy wsi.
 - Zamach narodowców albo Rydza jest możliwy, jeśli wcześniej nie wzięliśmy wojska pod kontrolę.
 
+**Wdrożone w 2.22 [U]: rządy z komunistami wybranymi w wyborach** (uwaga użytkownika z 28 XII 2026, że gra nie ma takiego scenariusza; odpowiedzi do planu 2.22: K1 zależnie od stosunków, a od 1935 roku nawet przy złych, K2C, K3A, K4A, K6A, K7A, K8A, „znieś w rozdziale IV” i „Wszystkie siedem”; PL-CARDS-2.22):
+
+- **Wejście KPP.** Do VII 1935 KPP wchodzi do naszego rządu przy stosunkach 70 (w szerokiej lewicy 65), a popiera go z zewnątrz przy 65; od VIII 1935, po zwrocie Kominternu ku frontowi ludowemu, popiera albo wchodzi do rządu PPS przy każdych stosunkach. Na podsumowaniu jest przełącznik „Poparcie komunistów z zewnątrz”: 64 posłów KPP głosuje za rządem bez teki. Minister z KPP dostaje Przemysł i Handel albo kolejną wolną tekę.
+- **Lista i ludowcy.** Dopóki trwa nasz front z komunistami, a wybory są uczciwe, PPS i KPP mogą iść na jednej liście „Front Ludowy (PPS i KPP)”. Ludowcy nie zasiądą wtedy w rządzie z ministrami KPP, a do rządu PPS bez nich wchodzą przy stosunkach co najmniej 65.
+- **Wojsko, rozwiązanie i odejście.** Ministrowie z KPP to wojsko −20, poparcie z zewnątrz −10. KPP nie zostaje rozwiązana, póki siedzi w rządzie albo go popiera. Odchodzi, gdy stosunki spadną poniżej 40 (albo o 10 poniżej poziomu z chwili wejścia) i po dwóch naszych odmowach z rzędu; rząd bez większości bez jej głosów upada. W rozdziale IV nie obowiązuje zasada 185 posłów własnych klubów po wyborach.
+- **Siedem kart**, najwyżej jedna w miesiącu, każda raz: „Teki dla komunistów” od razu (Praca, Przemysł i Handel albo Sprawy Wewnętrzne, gdzie policja w rękach KPP to wojsko −10), „Bolszewicy w rządzie” miesiąc po wejściu (zakaz demonstracji, odpowiedź w „Robotniku” albo milczenie), a co dwa miesiące „Procesy moskiewskie i nasi sojusznicy” (VIII 1937 – VII 1938), „Ochotnicy do Hiszpanii” (VIII 1936 – IX 1938) i żądania „Amnestia i legalizacja”, „Pakt ze Związkiem Sowieckim” i „Upaństwowienie przemysłu”, pierwsze trzy miesiące po wejściu. Odmową jest odmowa, pakt o nieagresji i zakaz wyjazdów; każda inna odpowiedź zeruje licznik.
+- **Przejścia.** Od uczciwych wyborów 1935 roku do VIII 1939: wszystkie siedem kart w swoich miesiącach; dwie odmowy z rzędu w IV 1936 obalają rząd frontu robotniczego; przy poparciu z zewnątrz i złych stosunkach KPP odchodzi po pierwszej odmowie, bo stosunki spadają poniżej progu, a rząd z ludowcami i mniejszościami rządzi dalej albo upada, gdy bez jej głosów więcej posłów jest przeciw.
+
 ## 8. Polska radziecka [A]
 
 ### Jak do niej dochodzi
@@ -745,6 +753,8 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 9. Zryw lewicy i chłopów. **Zrobione w 2.17** jako czyn rewolucyjny z rozdziału III; odłożony z etapu 8 punkt R1A, czyli prawica w rozdziale IV, **zrobiony w 2.18**.
 10. Polska radziecka i czystka. **Zrobione w 2.20**; karty słowami użytkownika, czystka od 1938 roku i dwie karty w republice ludowej **w 2.21**.
 11. Epilog i pomiary całości.
+
+Po etapie 10 wdrożyliśmy osobną wersję: rządy z komunistami wybranymi w uczciwych wyborach (rozdział 7, „Gdy rządzimy my”, „Wdrożone w 2.22”). **Zrobione w 2.22.**
 
 Między etapami 3 i 4 wdrożyliśmy osobny mały etap: drogę z mniejszościami (rozdział 5, „Wdrożone w 2.00”). **Zrobione w 2.00.**
 

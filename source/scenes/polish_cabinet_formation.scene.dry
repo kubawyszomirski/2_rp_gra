@@ -701,6 +701,13 @@ for (var club of view.minority_clubs) {
     Q['pl_form_min_' + club.club + '_line'] = club.line;
     Q['pl_form_min_' + club.club + '_ok'] = club.available ? 1 : 0;
 }
+// Z — 2.22 (K2C): the switch of the communists: their support from outside, or in the workers' front the KPP without ministers.
+var kpp = view.kpp_support;
+Q.pl_form_kpp_shown = kpp.shown ? 1 : 0;
+Q.pl_form_kpp_mark = kpp.on ? '■' : '□';
+Q.pl_form_kpp_title = kpp.title;
+Q.pl_form_kpp_line = kpp.line;
+Q.pl_form_kpp_ok = kpp.available ? 1 : 0;
 Q.pl_form_votes = view.votes;
 Q.pl_form_verdict = view.verdict;
 Q.pl_form_submit_reason = submit.reason;
@@ -730,6 +737,7 @@ Q.pl_form_show_votes = Q.pl_form_skip_summary && !Q.pl_form_is_opposition ? 1 : 
 
 - @min_jewish_rep
 - @min_other_minorities_rep
+- @kpp_support
 - @terms_menu: Our demands on the repair of the currency
 - view-if: pl_form_terms_open
 - @submit
@@ -756,6 +764,17 @@ choose-if: pl_form_min_other_minorities_rep_ok
 unavailable-subtitle: [+ pl_form_min_other_minorities_rep_line +]
 on-arrival: {!
 PolishGovernment.setDraft(Q, 'minority_club', 'other_minorities_rep');
+!}
+go-to: summary
+
+@kpp_support
+title: [+ pl_form_kpp_mark +] [+ pl_form_kpp_title +]
+subtitle: [+ pl_form_kpp_line +]
+view-if: pl_form_kpp_shown
+choose-if: pl_form_kpp_ok
+unavailable-subtitle: [+ pl_form_kpp_line +]
+on-arrival: {!
+PolishGovernment.setDraft(Q, 'kpp_support', true);
 !}
 go-to: summary
 

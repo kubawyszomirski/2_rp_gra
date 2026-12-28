@@ -1,0 +1,52 @@
+title: The Nationalisation of Industry
+subtitle: A demand of the communists.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppIndustryDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, a demand (PolishSecurity.kppIndustryChoose; PL-CARDS-2.22).
+PolishSecurity.kppIndustryView(Q);
+!}
+
+= The Nationalisation of Industry
+
+[+ pl_kg4_intro +]
+
+- @state
+- @councils
+- @refuse
+
+@state
+title: We nationalise large industry and the banks
+subtitle: [+ pl_kg4_state_line +]
+choose-if: {! return PolishSecurity.kppIndustryStatus(Q, 'state').available !}
+unavailable-subtitle: [+ pl_kg4_state_why +]
+on-arrival: {!
+PolishSecurity.kppIndustryChoose(Q, 'state');
+!}
+go-to: result
+
+@councils
+title: Works councils instead of nationalisation
+subtitle: [+ pl_kg4_councils_line +]
+on-arrival: {!
+PolishSecurity.kppIndustryChoose(Q, 'councils');
+!}
+go-to: result
+
+@refuse
+title: We refuse
+subtitle: [+ pl_kg4_refuse_line +]
+on-arrival: {!
+PolishSecurity.kppIndustryChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Nationalisation of Industry
+
+[+ pl_kg4_result +]
+
+- @root: Continue.

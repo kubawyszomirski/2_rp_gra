@@ -181,6 +181,14 @@
     polish_event_c4_cop: Object.freeze({definition_id: 'chapter_four.cop', category: 5}),
     polish_event_c4_peasants_ours: Object.freeze({definition_id: 'chapter_four.peasants_ours', category: 5}),
     polish_event_c4_rod_ours: Object.freeze({definition_id: 'chapter_four.rod_ours', category: 4}),
+    // Z — 2.22: the seven cards of a cabinet of PPS with the communists (PL-CARDS-2.22), at most one a month (PolishSecurity.kppGovNext).
+    polish_event_c4_kpp_posts: Object.freeze({definition_id: 'chapter_four.kpp_posts', category: 5}),
+    polish_event_c4_kpp_alarm: Object.freeze({definition_id: 'chapter_four.kpp_alarm', category: 5}),
+    polish_event_c4_kpp_amnesty: Object.freeze({definition_id: 'chapter_four.kpp_amnesty', category: 5}),
+    polish_event_c4_kpp_pact: Object.freeze({definition_id: 'chapter_four.kpp_pact', category: 5}),
+    polish_event_c4_kpp_industry: Object.freeze({definition_id: 'chapter_four.kpp_industry', category: 5}),
+    polish_event_c4_kpp_spain: Object.freeze({definition_id: 'chapter_four.kpp_spain', category: 5}),
+    polish_event_c4_kpp_purge: Object.freeze({definition_id: 'chapter_four.kpp_purge', category: 5}),
     // Z — 2.14: the dispute in the sanacja after Piłsudski, the military coup and the Piłsudczycy (PL-CARDS-2.14).
     polish_event_c4_heirs: Object.freeze({definition_id: 'chapter_four.heirs', category: 5}),
     polish_event_c4_successors: Object.freeze({definition_id: 'chapter_four.successors', category: 6}),

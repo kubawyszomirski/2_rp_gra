@@ -1,0 +1,41 @@
+title: The Moscow Trials and Our Allies
+subtitle: The leaders of the KPP are summoned to Moscow.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.kppPurgeDue(Q) !}
+on-arrival: {!
+// Z — 2.22 (the user's answer „Wszystkie siedem”): a card of a cabinet of PPS with the communists, VIII 1937 – VII 1938 (PolishSecurity.kppPurgeChoose; PL-CARDS-2.22).
+PolishSecurity.kppPurgeView(Q);
+!}
+
+= The Moscow Trials and Our Allies
+
+[+ pl_kg6_intro +]
+
+- @keep
+- @leave
+
+@keep
+title: We keep them in the country
+subtitle: [+ pl_kg6_keep_line +]
+on-arrival: {!
+PolishSecurity.kppPurgeChoose(Q, 'keep');
+!}
+go-to: result
+
+@leave
+title: We do not interfere
+subtitle: [+ pl_kg6_leave_line +]
+on-arrival: {!
+PolishSecurity.kppPurgeChoose(Q, 'leave');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Moscow Trials and Our Allies
+
+[+ pl_kg6_result +]
+
+- @root: Continue.
