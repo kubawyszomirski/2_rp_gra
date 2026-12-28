@@ -3171,6 +3171,10 @@
       const next = S.parliament.next_election;
       if (!next) return '';
       const date = rules.dateText(next.vote_date);
+      // Z — 2.24: after a victorious revolution there is no President to dissolve the Sejm.
+      if (next.law === 'soviet') return L('The Tymczasowy Rząd Ludowy has called an election with a single list, held on ' + date + '.', 'Tymczasowy Rząd Ludowy ogłosił wybory z jedną listą. Odbywają się ' + date + '.');
+      if (next.basis === 'constituent_assembly') return L('The Tymczasowy Rząd Ludowy has called the election of a constituent assembly, held on ' + date + '.', 'Tymczasowy Rząd Ludowy ogłosił wybory do zgromadzenia ustawodawczego. Odbywają się ' + date + '.');
+      if (next.basis === 'revolution') return L('The President has resigned, and the new cabinet has called an election to the Sejm, held on ' + date + '.', 'Prezydent ustąpił, a nowy rząd rozpisał wybory do Sejmu. Odbywają się ' + date + '.');
       let text = next.kind === 'dissolution' ? L('The President has dissolved the Sejm, and the election is held on ' + date + '.', 'Prezydent rozwiązał Sejm, a wybory odbywają się ' + date + '.') :
         L('The term of the Sejm has ended, and the election is held on ' + date + '.', 'Kadencja Sejmu dobiegła końca, a wybory odbywają się ' + date + '.');
       if (next.law === 'sanacja') {
@@ -6912,7 +6916,8 @@
     return c3Record(S)[which];
   }
   const onrDue = Q => ourRuleThree(Q) && Q.time >= ONR_AT && Q.time <= ONR_AT + 2 && !c3Record(Q.S).onr;
-  const onrStatus = (Q, choice) => (onrDue(Q) && OUR_BAN[choice] ? OK : no(''));
+  // Z — 2.24: in Soviet Poland the Sejm passes no laws, so there is no ban by a law.
+  const onrStatus = (Q, choice) => (onrDue(Q) && OUR_BAN[choice] && !(choice === 'law' && sovietRule(Q.S)) ? OK : no(''));
   function onrView(Q) {
     Q.pl_c3n_intro = L('On 14 April 1934 young activists of the Camp of Great Poland founded the National Radical Camp, more radical than the national democrats. The Left of PPS demands that our cabinet dissolve it at once, and the right says that we persecute the national youth.',
       '14 kwietnia 1934 roku młodzi działacze Obozu Wielkiej Polski założyli Obóz Narodowo-Radykalny, radykalniejszy od endecji. Lewica PPS żąda, żeby nasz rząd od razu go rozwiązał, a prawica mówi, że prześladujemy młodzież narodową.');
@@ -10621,6 +10626,13 @@
     Q.pl_sp_intro = L('After the victory of the czyn rewolucyjny the ministers, generals and officials of the sanacja are in our hands. The workers demand that they answer for ' + crimes + ', and others say that the new Poland should not begin with revenge.',
       'Po zwycięstwie czynu rewolucyjnego w naszych rękach są ministrowie, generałowie i urzędnicy sanacji. Robotnicy żądają, żeby odpowiedzieli za ' + crimes + ', a inni mówią, że nowa Polska nie powinna zaczynać od zemsty.');
     Q.pl_sp_trial_title = L('We try them for ' + crimes, 'Sądzimy ich za ' + crimes);
+    // Z — 2.24: in Soviet Poland the election has a single list, so the sanacja has none.
+    if (sovietRec(S)) {
+      Q.pl_sp_trial_line = costLine(0) + L('The discontent of the Left falls (−3), and the sanacja loses half of its followers.',
+        'Niezadowolenie Lewicy PPS spada (−3), a sanacja traci połowę zwolenników.');
+      Q.pl_sp_amnesty_line = costLine(0) + L('The discontent of the Centre falls (−3), and democracy grows (+3).', 'Niezadowolenie Centrum PPS spada (−3), a demokracja rośnie (+3).');
+      return;
+    }
     Q.pl_sp_trial_line = costLine(0) + L('The discontent of the Left falls (−3), and the list of the sanacja goes to the election weakened and loses half of its voters.',
       'Niezadowolenie Lewicy PPS spada (−3), a lista sanacji idzie do wyborów osłabiona i traci połowę wyborców.');
     Q.pl_sp_amnesty_line = costLine(0) + L('The discontent of the Centre falls (−3), and democracy grows (+3); the list of the sanacja runs in the election like the others.',
@@ -10634,13 +10646,14 @@
       react(Q, {factions: {lewica: REV.trial.lewica}}, cause);
       const lost = partyLoses(Q, 'bbwr', REV.trial.bbwr);
       S.history.reasons.push({t: Q.time, kind: 'sanacja_people', choice: choice, bbwr_lost: round(lost, 4)});
-      Q.pl_sp_result = L('The leaders of the sanacja stand trial for ' + sanacjaCrimes(S) + '. Their list goes to the election weakened.',
-        'Przywódcy sanacji stają przed sądem za ' + sanacjaCrimes(S) + '. Ich lista idzie do wyborów osłabiona.');
+      Q.pl_sp_result = L('The leaders of the sanacja stand trial for ' + sanacjaCrimes(S) + '.', 'Przywódcy sanacji stają przed sądem za ' + sanacjaCrimes(S) + '.') + ' ' +
+        (sovietRec(S) ? L('The sanacja loses half of its followers.', 'Sanacja traci połowę zwolenników.') :
+          L('Their list goes to the election weakened.', 'Ich lista idzie do wyborów osłabiona.'));
     } else {
       react(Q, {factions: {centrum: REV.amnesty.centrum}, democracy: REV.amnesty.democracy}, cause);
       S.history.reasons.push({t: Q.time, kind: 'sanacja_people', choice: choice});
-      Q.pl_sp_result = L('We announce an amnesty for the people of the sanacja. Their list runs in the election like the others.',
-        'Ogłaszamy amnestię dla ludzi sanacji. Ich lista startuje w wyborach jak inne.');
+      Q.pl_sp_result = L('We announce an amnesty for the people of the sanacja.', 'Ogłaszamy amnestię dla ludzi sanacji.') +
+        (sovietRec(S) ? '' : ' ' + L('Their list runs in the election like the others.', 'Ich lista startuje w wyborach jak inne.'));
     }
     party.writeMirrors(Q);
     return choice;

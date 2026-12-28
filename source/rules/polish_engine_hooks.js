@@ -90,7 +90,9 @@
     const cards = inHand.filter(card => !card.urgent).concat(inHand.filter(card => card.urgent)).map(card => {
       const until = rules.cardDeadline(Q, card.id);
       // Z — 1.68 (decision 12B): the card of the Milicja is called Akcja Socjalistyczna after the reorganisation.
-      return {id: card.id, title: rules.militiaWords ? rules.militiaWords(card.title, Q.S) : card.title, image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
+      // Z — 2.24: the title comes from the card itself, in the language of the game now, not from the moment the card was drawn.
+      const own = (engine.game.scenes[card.id] || {}).title, title = typeof own === 'string' ? own : card.title;
+      return {id: card.id, title: rules.militiaWords ? rules.militiaWords(title, Q.S) : title, image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
         urgent: !!card.urgent, discard: rules.discardStatus(Q, engine.state, card.id)};
     });
     const key = deckId.split('.').pop();

@@ -107,8 +107,8 @@ try {
             // Z — 2.08 (P5A): after a win of the czyn rewolucyjny the premier acts as President until the end of the chapter, also the premier
             // of a cabinet formed after the election.
             Q.head_of_state_display = (Q.S && Q.S.cabinet ? PolishGovernment.pmName(Q.S.cabinet) : currentHead.holder_name) + ' — acting President (Prime Minister)';
-        } else if (currentHead.status === 'trl' && Q.S && Q.S.cabinet && Q.S.cabinet.trl && Q.S.cabinet.status === 'active') {
-            // Z — 2.08 (U4A): a people's republic has no President until the constituent assembly.
+        } else if (currentHead.status === 'trl' && Q.S && Q.S.cabinet && (Q.S.cabinet.trl || Q.S.cabinet.soviet) && Q.S.cabinet.status === 'active') {
+            // Z — 2.08 (U4A): a people's republic has no President until the constituent assembly. Z — 2.24: Soviet Poland has none at all.
             Q.head_of_state_display = 'No President — power is held by the Tymczasowy Rząd Ludowy';
         } else if (currentHead.status === 'trl') {
             Q.head_of_state_display = 'No President — the constituent assembly will decide the system of Poland';
@@ -306,7 +306,8 @@ try {
         for (var row of chartRows) {
             if (!Q.sejm_chart_colors[row.id] && row.members && row.members.length) Q.sejm_chart_colors[row.id] = Q.party_colors[row.members[0]];
         }
-        Q.pl_joint_lists_display = result ? result.lists.filter(function(list) { return list.members.length > 1; })
+        // Z — 2.24: the single list of Soviet Poland is not a joint list.
+        Q.pl_joint_lists_display = result && result.law !== 'soviet' ? result.lists.filter(function(list) { return list.members.length > 1; })
             .map(function(list) { return list.name; }).join(', ') : '';
         // Z — 0.73: the 1919 votes of comparable lists are noted in the Library's election history, not on the results card.
         var firstResult = Q.sejm_results.length ? Q.sejm_results[0] : null;
@@ -366,6 +367,8 @@ try {
         }
         Q.pl_next_election_display = next ? (next.record.kind === 'first_election' ?
             'November 1922 (first election)' :
+            // Z — 2.24: an election after a dissolution has no end of the term to show.
+            next.record.kind === 'dissolution' ? PolishRules.dateText(next.record.vote_date) :
             next.record.vote_date + ' (the game\'s default legal calendar: the five-year term ends on ' +
             next.record.term_end + '; this is not the historical election date)') :
             'None in this chapter';
@@ -454,6 +457,8 @@ Q.pl_later_chapter = S && typeof PolishRules !== 'undefined' && PolishRules.chap
 Q.pl_opp_motion = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.outsiderMotionOpen && PolishGovernment.outsiderMotionOpen(Q) ? 1 : 0;
 // Z — 1.91 (decision 5A): the same card for the dispute over the army, not for an act of the cabinet against us (its subtitle in the hand).
 Q.pl_sup_army_card = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.supportCardCause && PolishGovernment.supportCardCause(Q) === 'army' ? 1 : 0;
+// Z — 2.24: the page after an election with a single list (sejm_election.soviet).
+Q.pl_soviet = S && typeof PolishSecurity !== 'undefined' && PolishSecurity.sovietRule && PolishSecurity.sovietRule(S) ? 1 : 0;
 Q.pl_sanacja_cabinet = S && typeof PolishGovernment !== 'undefined' && PolishGovernment.sanacjaCabinet && PolishGovernment.sanacjaCabinet(S) ? 1 : 0;
 if (Q.pl_bbwr && S && S.actors && typeof S.actors.relations.bbwr === 'number') Q.bbwr_relation = Math.round(S.actors.relations.bbwr);
 // Z — 2.14: the relation with the club of the President's people after the split of the sanacja (the State tab).

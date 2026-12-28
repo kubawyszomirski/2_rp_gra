@@ -66,6 +66,14 @@
     return Q;
   }
 
+  // Z — 2.24: the short line under the bar shows the surname of the premier. A government without a named premier keeps a name that
+  // reads after „Rząd:”: „wojskowy”, „Narodowy”, „Tymczasowy Rząd Ludowy”, “the Military Government”.
+  const shortPremier = name => {
+    const full = String(name || '').replace(/\s*\(.*\)\s*$/, '');
+    if (/^Tymczasowy Rząd|Government$/.test(full)) return full;
+    return full.split(' ').pop();
+  };
+
   function overviewView(Q) {
     const S = Q.S;
     // The cabinet: "Antoni Ponikowski — gabinet złożony głównie z fachowców" becomes the name and its description.
@@ -74,7 +82,9 @@
     Q.pl_top_cabinet = pm.slice(1).join(' — ');
     // The head of state: "Józef Piłsudski — Naczelnik Państwa" becomes "Naczelnik Państwa: Józef Piłsudski".
     const head = String(Q.head_of_state_display || '').split(' — ');
-    Q.pl_top_head = head.length > 1 ? head.slice(1).join(' — ') + ': ' + head[0] : head[0];
+    // Z — 2.24: without a President the line keeps its order („Brak prezydenta — władzę sprawuje Tymczasowy Rząd Ludowy”).
+    Q.pl_top_head = head.length > 1 && !(Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.status === 'trl') ?
+      head.slice(1).join(' — ') + ': ' + head[0] : head.join(' — ');
     const position = ppsPosition(S, Q);
     Q.pl_top_pps_stamp = position.stamp;
     Q.pl_top_pps_detail = position.detail;
@@ -86,6 +96,7 @@
       Q.pl_top_pps_stamp = war.stamp;
       Q.pl_top_pps_detail = war.detail;
     }
+    Q.pl_top_pm_short = shortPremier(Q.pl_top_pm);
     // Z — 1.08 (the user's note): the resources of the party, with the change since the settlement that opened the month.
     const orgs = S && S.party_orgs;
     if (orgs) {
@@ -419,7 +430,7 @@
       .concat(f.zwiazkowcy ? [one(L('Trade unionists', 'Związkowcy'), f.zwiazkowcy, f.zwiazkowcy.split)] : []).join('; ');
   }
 
-  return Object.freeze({overviewView: overviewView, lineView: lineView, goalsView: goalsView, factionWords: factionWords,
+  return Object.freeze({overviewView: overviewView, shortPremier: shortPremier, lineView: lineView, goalsView: goalsView, factionWords: factionWords,
     ACHIEVEMENTS: ACHIEVEMENTS, checkAchievements: checkAchievements, achievementsMonth: achievementsMonth, achievementsReport: achievementsReport,
     achievementsPage: achievementsPage, storedAchievements: storedAchievements});
 }));

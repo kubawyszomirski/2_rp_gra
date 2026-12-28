@@ -19,6 +19,7 @@ PolishSecurity.onrView(Q);
 
 @law
 title: We ban it by a law
+view-if: {! return PolishSecurity.onrStatus(Q, 'law').available !}
 subtitle: [+ pl_c3n_law_line +]
 on-arrival: {!
 PolishSecurity.onrChoose(Q, 'law');

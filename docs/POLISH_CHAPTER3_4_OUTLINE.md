@@ -712,6 +712,24 @@ Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczon
 - **Bez polityki zagranicznej (E7A)** i **strona „Koniec gry” (E5A)** z bilansem, osiągnięciami tej gry i nową grą, także po czystce i po zwycięskiej rewolucji. **Trzy osiągnięcia (E6):** „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”.
 - Źródła i uproszczenia: HISTORICAL_SOURCES.md, PL-EPILOGUE-1939. Pomiary całości (M1A, M2A, M3A, M4B) są w wersji 2.24.
 
+**Wdrożone w 2.24 [U]: pomiary rozdziałów III–IV** (odpowiedzi użytkownika z 28 XII 2026: M1A, M2A, M3A i M4B; PL-CARDS-2.24).
+
+- **Przejścia wzorcowe (M2A).** Dziesięć gier ze skryptu, od 1931 albo 1935 roku do końca gry: opozycja od rozdziału III, sanacja, rząd prawicy, rząd PPS ze Stronnictwem Ludowym, z ministrami KPP i z poparciem KPP z zewnątrz, Polska radziecka z odmową, z ustępstwami i z oporem przy czystce oraz republika ludowa. Zapis porównuje się przy każdej wersji, jak 26 kampanii rozdziału I.
+- **Zamach wojskowy (M1A).** Rząd PPS od XI 1935, gracz odpowiada na kartę „Prawica na ulicach”, 40 gier na przypadek; najpierw liczba zamachów, potem obalonych rządów:
+
+  | Rząd PPS | Słaba Milicja i związki | Silna Milicja i związki |
+  |---|---|---|
+  | bez komunistów | 11 i 6 | 17 i 2 |
+  | z poparciem KPP, żądania przyjęte | 30 i 19 | 35 i 14 |
+  | z ministrami KPP, żądania odrzucone | 30 i 19 | 35 i 14 |
+  | z ministrami KPP, żądania przyjęte | 36 i 26 | 36 i 18 |
+
+  Gdy odrzucamy żądania KPP, która popiera rząd z zewnątrz, wycofuje poparcie i wynik jest taki jak bez komunistów.
+- **Zamach narodowców.** Przychodzi w każdej grze, w której gracz nie odpowiada na kartę „Prawica na ulicach”, i w żadnej, w której odpowiada.
+- **Karty w miesiącu (M3A).** Na 522 miesiące dwa mają więcej niż trzy karty, oba po zwycięstwie republiki ludowej: maj i czerwiec 1934.
+- **Poprawione teksty (M4B).** Po rewolucji strona wyborów mówi, kto je ogłosił, a nie że prezydent rozwiązał Sejm. Po wyborach z jedną listą jest strona „Rząd zostaje”, a nazwa listy jest po polsku. W Polsce radzieckiej „Co z ludźmi sanacji?” nie mówi o liście sanacji, „Obóz Narodowo-Radykalny” nie ma zakazu ustawą, a górny pasek nie zapowiada zgromadzenia ustawodawczego i nie skraca nazwy „Tymczasowy Rząd Ludowy” do „Ludowy”. Wybory po rozwiązaniu Sejmu nie pokazują urwanego końca kadencji. Karta na ręce ma tytuł w obecnym języku gry, także po zmianie języka.
+- **Do decyzji użytkownika:** częstość zamachu wojskowego; przywiązanie do demokracji, które pod rządem PPS nie wraca (7–10 w I 1936, 1–10 w VII 1939); zgromadzenie ustawodawcze, które po wyborach nie rozstrzyga o ustroju ani o prezydencie.
+
 ## 10. Decyzje (16–17 grudnia 2026)
 
 | Nr | Decyzja |
@@ -759,7 +777,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 8. Walka o spadek po Marszałku i sojusze. **Zrobione: walka o spadek po Marszałku w 2.14, sojusze w 2.15.**
 9. Zryw lewicy i chłopów. **Zrobione w 2.17** jako czyn rewolucyjny z rozdziału III; odłożony z etapu 8 punkt R1A, czyli prawica w rozdziale IV, **zrobiony w 2.18**.
 10. Polska radziecka i czystka. **Zrobione w 2.20**; karty słowami użytkownika, czystka od 1938 roku i dwie karty w republice ludowej **w 2.21**.
-11. Epilog i pomiary całości. **Epilog zrobiony w 2.23**; pomiary rozdziałów III–IV (M1A zamach wojskowy, M2A przejścia wzorcowe, M3A liczba kart w miesiącu, M4B poprawki) w 2.24.
+11. Epilog i pomiary całości. **Epilog zrobiony w 2.23**; **pomiary rozdziałów III–IV zrobione w 2.24** (M1A zamach wojskowy, M2A przejścia wzorcowe, M3A liczba kart w miesiącu, M4B poprawki tekstów).
 
 Po etapie 10 wdrożyliśmy osobną wersję: rządy z komunistami wybranymi w uczciwych wyborach (rozdział 7, „Gdy rządzimy my”, „Wdrożone w 2.22”). **Zrobione w 2.22.**
 
