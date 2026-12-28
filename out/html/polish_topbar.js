@@ -201,6 +201,15 @@
   const coupDeclared = S => { const C = coupOf(S); return C.attempt_id !== null && C.attempt_id !== undefined && C.phase !== 'dormant' && C.phase !== 'political_crisis'; };
   const ppsInCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'member';
   const ppsSeats = S => ((S.parliament && S.parliament.clubs) || []).filter(c => c.id === 'pps').reduce((n, c) => n + c.seats, 0);
+  // Z — 2.23 (E6 without „Jedna partia”): the end of the game in September 1939, after the balance of chapter IV.
+  const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939';
+  const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return !!s && !!s.merged; };
+  // A cabinet of a Sejm elected under the ordinary law: not imposed by a coup, not Soviet, the last election neither under the law of the
+  // sanacja nor under that of the right.
+  const electedCabinet = (Q, S) => {
+    const c = S.cabinet, results = Q.sejm_results || [], last = results.length ? results[results.length - 1] : null;
+    return !!c && c.status === 'active' && !c.imposed && !c.soviet && !!last && ['sanacja', 'right', 'soviet'].indexOf(last.law) < 0;
+  };
   const ACHIEVEMENTS = Object.freeze([
     {id: 'cabinet', name: ['In the cabinet', 'W rządzie'], desc: ['Ministers of PPS sit in a cabinet.', 'Ministrowie PPS zasiedli w rządzie.'],
       test: (Q, S) => ppsInCabinet(S)},
@@ -242,6 +251,12 @@
       test: (Q, S) => !!S.militia && S.militia.stage === 2},
     {id: 'fifty_mps', name: ['Fifty deputies', 'Pięćdziesięciu posłów'], desc: ['PPS has at least fifty deputies in the Sejm.', 'PPS ma w Sejmie co najmniej pięćdziesięciu posłów.'],
       test: (Q, S) => ppsSeats(S) >= 50},
+    {id: 'september', name: ['To September', 'Do września'], desc: ['PPS lasted until September 1939 as a legal party.', 'PPS dotrwała do września 1939 roku jako legalna partia.'], end: true,
+      test: (Q, S) => septemberReached(S) && !mergedAway(S)},
+    {id: 'elected_government', name: ['A government from the election', 'Rząd z wyborów'], desc: ['In September 1939 a cabinet of a fairly elected Sejm governs.', 'We wrześniu 1939 roku rządzi gabinet z uczciwie wybranego Sejmu.'], end: true,
+      test: (Q, S) => septemberReached(S) && electedCabinet(Q, S)},
+    {id: 'premier_september', name: ['A premier of PPS in September', 'Premier z PPS we wrześniu'], desc: ['In September 1939 a premier of PPS leads the cabinet.', 'We wrześniu 1939 roku rządem kieruje premier z PPS.'], end: true,
+      test: (Q, S) => septemberReached(S) && !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party === 'pps'},
   ]);
   const ACHIEVEMENT_BY_ID = Object.freeze(ACHIEVEMENTS.reduce((m, a) => Object.assign(m, {[a.id]: a}), {}));
   const STORE_KEY = 'pps.achievements';
@@ -298,13 +313,14 @@
     const earned = ACHIEVEMENTS.map(a => a.id).filter(id => achievementState(S).earned[id] !== undefined);
     return earned.length ? quoted(earned) + '.' : L('None in this chapter.', 'W tym rozdziale żadnego.');
   }
-  // The page of the achievements, in the four groups of the list; the earned ones are marked. In the Library (scope 'game') the
+  // The page of the achievements, in the five groups of the list; the earned ones are marked. In the Library (scope 'game') the
   // marks are those of this game; on the start menu they are those of any game in this browser.
   const ACHIEVEMENT_GROUPS = Object.freeze([
     ['Power', 'Władza', ['cabinet', 'premier', 'left_cabinet', 'price_of_support']],
     ['Reforms', 'Reformy', ['first_reform', 'three_reforms', 'six_reforms', 'eight_hours', 'benefits']],
     ['The Republic and the coup', 'Republika i zamach', ['republic_defended', 'trains_stopped', 'with_pilsudski', 'no_coup', 'deterred']],
-    ['The party and the labour movement', 'Partia i ruch robotniczy', ['character', 'credible', 'no_split', 'strike_won', 'socialist_action', 'fifty_mps']]]);
+    ['The party and the labour movement', 'Partia i ruch robotniczy', ['character', 'credible', 'no_split', 'strike_won', 'socialist_action', 'fifty_mps']],
+    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september']]]);
   function achievementsPage(Q, scope) {
     const S = Q && Q.S;
     if (S) checkAchievements(Q);

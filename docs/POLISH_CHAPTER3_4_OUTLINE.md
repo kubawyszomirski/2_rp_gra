@@ -413,7 +413,7 @@ Gdy skandal wybuchnie:
 - **Marszałek Sejmu.** Sanacja wysuwa Stanisława Cara, a od połowy 1938 Wacława Makowskiego; PPS wysuwa kandydata bez nazwiska albo popiera kandydata rządu. Bez klubu sanacji kandydat PPS staje przeciw Ratajowi.
 - **Gospodarka.** Ożywienie z rozdziału III kończy się w VI 1936, potem trwa słabszy wzrost dla każdego rządu; pod rządami sanacji plan inwestycyjny dodaje zamówienia od VII 1936, a COP roboty publiczne od II 1937. Pomiar w opozycji: bezrobocie 23,6% w VII 1935 i 14,5% w VII 1939 (bez inwestycji 18,8%).
 - **Co działa dalej (2A).** Odpływ i powrót wyborców, frekwencja, pierwszy maja co roku, związkowcy i spór w związkach, kroki planu na kryzys, karty rządów sanacji, prawicy i naszych, zamach narodowców i zaufanie policji, pieniądze z Moskwy, rewolucja i czyn rewolucyjny (limit dwóch starć liczy się od nowa), coroczna karta Międzynarodówki, wybory prezydenta (karta rozdziału III, raz w rozdziale IV) i pakt z Lewiatanem. W rozdziale III zostają: imieniny, Bereza, Brześć, konstytucja, Wiedeń 1931, spór o front 1934, „Kryzys finansowy”, reforma szkolna, „Tracimy członków”, „Związki słabną”, zjednoczenie ludowców, nowa oferta Lewiatana i śluby cywilne. Karty, które mówiły o żyjącym Piłsudskim, mówią w rozdziale IV o sanacji.
-- **Koniec.** Po sierpniu 1939 przychodzi bilans rozdziału IV porównany z końcem rozdziału III i strona „Epilog”, a epilog września 1939 jest w przygotowaniu; po zwycięskiej rewolucji w rozdziale III albo IV w przygotowaniu jest gra w Polsce radzieckiej.
+- **Koniec.** Po sierpniu 1939 przychodzi bilans rozdziału IV porównany z końcem rozdziału III i strona „Epilog” (od 2.23 epilog września 1939 i strona „Koniec gry”, rozdział 9); po zwycięskiej rewolucji gra toczy się dalej w Polsce radzieckiej (od 2.20).
 
 **Wdrożone w 2.11 [U]: pięć wspólnych kart lat 1935–1936 i ordynacje** (odpowiedzi użytkownika z 27 XII 2026 na plan 2.11: F1A, F2A, W1A–W3A, W4A z uwagą o prawicowym autorytaryzmie i wyborem „Ordynacja prawicy”, S1A z pytaniem o czyn i wyborem „Lwów w karcie czynu”, M1B, M2A, karta pogrzebu z jednym wyborem i D1A; PL-CARDS-2.11). Wszystkie liczby to uproszczenia gry [P].
 - **„Komuniści proponują zjednoczony front”** (raz w VIII–X 1935, gdy PPS nie ma ministrów). „Zawieramy z komunistami jednolity front ludowy” (1 jednostka środków): od razu porozumienie z KPP jak w talii partii, stosunki z KPP +10, z ludowcami −10, z sanacją i endecją −5, niezadowolenie Lewicy −4, Centrum +6, związkowców i chłopów z PPS +8; dopóki front trwa, ludowcy nie zawierają z nami wspólnej listy ani rządu. „Zawieramy pakt o nieagresji, ale nie wchodzimy w bliższą współpracę”: stosunki z KPP +5. „Odmawiamy”: stosunki z KPP −5.
@@ -705,6 +705,13 @@ Na każdą kartę odpowiadamy: **ustąpić**, **grać na zwłokę** (raz na spra
 
 Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczony, czy armia i przemysł są gotowe i co zostało z PPS. Ostatnie zdanie to 1 września 1939. Politykę zagraniczną dołożymy później, więc w obu rozdziałach zostają na nią miejsca: rok 1933 (Hitler u władzy), 1934, 1938 i wiosna 1939.
 
+**Wdrożone w 2.23 [U].** Na próbkę tekstu użytkownik odpisał 28 XII 2026, że epilog nie ma być podsumowaniem stanu kraju, tylko opowieścią o tym, że dochodzi do wojny, i że na razie wystarczy skromny, bo z polityką zagraniczną przyjdzie ich więcej. Decyzje: E1A, E2A, E3 (Niemcy posuwają się szybko, choć się bronimy, i co się dzieje z rządem), E4A, E5A, E6 bez „Jednej partii”, E7A.
+- **Strona „Epilog” (E1A, E2A).** Po bilansie rozdziału IV, nagłówek „Wrzesień 1939”, cztery krótkie akapity bez liczb: atak 1 września o świcie bez wypowiedzenia wojny od zachodu, północy i południa; polskie wojsko stawia opór, ale niemieckie dywizje pancerne posuwają się szybko, a po tygodniu czołgi stają pod Warszawą; co się dzieje z rządem; Warszawa się broni, a robotnicy z PPS tworzą ochotnicze bataliony. Gdy trwa jeszcze wojna domowa, mówi o tym pierwsze zdanie.
+- **Rząd (E3).** Rząd sanacji, rząd wojskowy, rząd narodowców po zamachu, rząd prawicy, rząd z naszymi ministrami, rząd popierany przez nas z zewnątrz i każdy inny opuszczają stolicę w pierwszym tygodniu wojny i przenoszą się na południowy wschód, w stronę granicy z Rumunią, albo na wschód; nasz rząd zostaje w Warszawie do ostatniej chwili, a w stolicy zostają robotnicy z PPS i związków.
+- **Polska radziecka (E4A).** „Sierpień 1939”: koniec sierpnia, kto rządzi Polską radziecką i niepewność, czy Niemcy uderzą i czy Związek Sowiecki stanie u jej boku; bez ataku 1 września.
+- **Bez polityki zagranicznej (E7A)** i **strona „Koniec gry” (E5A)** z bilansem, osiągnięciami tej gry i nową grą, także po czystce i po zwycięskiej rewolucji. **Trzy osiągnięcia (E6):** „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”.
+- Źródła i uproszczenia: HISTORICAL_SOURCES.md, PL-EPILOGUE-1939. Pomiary całości (M1A, M2A, M3A, M4B) są w wersji 2.24.
+
 ## 10. Decyzje (16–17 grudnia 2026)
 
 | Nr | Decyzja |
@@ -752,7 +759,7 @@ Numery wersji ustalamy dopiero przy planie każdej z nich. Zaczynamy od rządów
 8. Walka o spadek po Marszałku i sojusze. **Zrobione: walka o spadek po Marszałku w 2.14, sojusze w 2.15.**
 9. Zryw lewicy i chłopów. **Zrobione w 2.17** jako czyn rewolucyjny z rozdziału III; odłożony z etapu 8 punkt R1A, czyli prawica w rozdziale IV, **zrobiony w 2.18**.
 10. Polska radziecka i czystka. **Zrobione w 2.20**; karty słowami użytkownika, czystka od 1938 roku i dwie karty w republice ludowej **w 2.21**.
-11. Epilog i pomiary całości.
+11. Epilog i pomiary całości. **Epilog zrobiony w 2.23**; pomiary rozdziałów III–IV (M1A zamach wojskowy, M2A przejścia wzorcowe, M3A liczba kart w miesiącu, M4B poprawki) w 2.24.
 
 Po etapie 10 wdrożyliśmy osobną wersję: rządy z komunistami wybranymi w uczciwych wyborach (rozdział 7, „Gdy rządzimy my”, „Wdrożone w 2.22”). **Zrobione w 2.22.**
 

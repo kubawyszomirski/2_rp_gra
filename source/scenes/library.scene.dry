@@ -60,7 +60,7 @@ In the first chapter PPS seeks four things: a share of power, its reforms in for
 title: Achievements
 go-to: menu
 on-arrival: {!
-// Z — 1.36: the achievements of the first chapter; the marked ones were earned in this game.
+// Z — 1.36: the achievements of the game (three of September 1939 since 2.23); the marked ones were earned in this game.
 if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
     PolishTopbar.achievementsPage(Q, 'game');
 }
@@ -68,7 +68,7 @@ if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
 
 = Achievements
 
-The twenty achievements of the first chapter. The marked ones were earned in this game; the month in which one is earned names it, and the balance of the chapter lists them all.
+The twenty-three achievements of the game. The marked ones were earned in this game; the month in which one is earned names it, and the balance of the chapter lists them all.
 
 [+ pl_ach_count +]
 

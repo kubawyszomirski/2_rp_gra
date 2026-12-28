@@ -51,7 +51,7 @@ if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
 
 = Achievements
 
-The twenty achievements of the first chapter. The marked ones were earned in a game played in this browser.
+The twenty-three achievements of the game. The marked ones were earned in a game played in this browser.
 
 [+ pl_ach_count +]
 

@@ -199,7 +199,7 @@ go-to: polish_chapter_four
 
 @epilog
 title: Epilogue
-subtitle: September 1939.
+subtitle: The year 1939.
 view-if: pl_report_four and not pl_report_purge
 go-to: polish_chapter_four
 

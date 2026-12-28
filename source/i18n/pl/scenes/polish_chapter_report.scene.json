@@ -69,7 +69,7 @@
   "[? if pl_report_three and not pl_report_four : This report describes the state of the country and the party at the end of the third chapter. ?]": "[? if pl_report_three and not pl_report_four : Bilans opisuje stan kraju i partii na koniec trzeciego rozdziału. ?]",
   "[? if pl_report_four : This report describes the state of the country and the party at the end of the fourth chapter. ?]": "[? if pl_report_four : Bilans opisuje stan kraju i partii na koniec czwartego rozdziału. ?]",
   "title: Epilogue": "title: Epilog",
-  "subtitle: September 1939.": "subtitle: Wrzesień 1939.",
+  "subtitle: The year 1939.": "subtitle: Rok 1939.",
   "title: The end of the game": "title: Koniec gry",
   "subtitle: PPS after the purge.": "subtitle: PPS po czystce."
  }

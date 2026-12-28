@@ -167,7 +167,8 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
 // of the formation and the chapter report, and the cards no longer dealt (the congress since 1.41, the constitution project since 0.82,
 // the old unemployment bill). A line written by the rules is checked in its own tests.
 test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, also on cards without any costs', () => {
-  const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish']);
+  // Z — 2.23: „Nowa gra” on the page of the end is moving around, with a warning instead of a cost.
+  const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish', 'new_game']);
   const PAGES = /^(polish_cabinet_formation|polish_chapter_report|polish_constitution_project|polish_unemployment_bill|party_affairs\/polish_party_congress)\.scene\.dry$/;
   // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps of the card.
   const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|zwiazkowcy|restart))$/;

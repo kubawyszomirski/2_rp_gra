@@ -5,7 +5,7 @@
 // dead: agreements with him expire and the piłsudczycy in PPS lose half of their strength to the Centre. The party of the sanacja is called
 // „Sanacja” from XI 1935 and OZN from II 1937 while it governs, ZNR in opposition; the President appoints Kościałkowski (X 1935) and
 // Składkowski (V 1936). Under the constitution of 1935 the Sejm is elected on 8 IX 1935 and 6 XI 1938. The recovery continues, with the
-// investments of the sanacja from VII 1936. The chapter ends after August 1939 with its balance and the epilogue in preparation.
+// investments of the sanacja from VII 1936. The chapter ends after August 1939 with its balance and the epilogue (since 2.23).
 const assert = require('node:assert/strict');
 const { test, beforeEach, afterEach } = require('node:test');
 const fs = require('node:fs');
@@ -214,7 +214,16 @@ test('2.10: the whole chapter under the sanacja: premiers, names, elections, the
   assert.ok(ids(engine).includes('@epilog') && !ids(engine).includes('@chapter4'));
   choose(engine, '@epilog');
   assert.equal(engine.state.sceneId, 'polish_chapter_four.epilog');
-  assert.match(page(engine), /The epilogue of September 1939 is in preparation/);
+  // Z — 2.23: the epilogue of September 1939 under the cabinet of the sanacja, then the page of the end.
+  assert.match(page(engine), /On 1 September 1939 at dawn German troops cross the borders of Poland/);
+  assert.match(page(engine), /The cabinet of the sanacja leaves the capital in the first week of the war/);
+  assert.match(page(engine), /workers of PPS form volunteer battalions\. The capital defends itself\./);
+  assert.doesNotMatch(page(engine), /\d+%|\(\+|\(−/, 'no numbers in the epilogue');
+  choose(engine, '@end');
+  assert.equal(engine.state.sceneId, 'polish_chapter_four.end');
+  assert.deepEqual(ids(engine), ['@polish_chapter_report', '@achievements', '@new_game']);
+  assert.ok(Q.S.achievements.earned.september !== undefined, 'To September');
+  assert.equal(Q.S.achievements.earned.premier_september, undefined);
 });
 
 test('2.10: the Marshal of the Sejm in chapter IV — the candidate of the sanacja or the candidate of PPS, in Polish', () => {
@@ -260,4 +269,5 @@ test('2.10 (2.20): after a chapter III ended by a victorious revolution in a sav
   engine.goToScene('polish_chapter_four');
   assert.equal(engine.state.sceneId, 'polish_chapter_four.soviet');
   assert.match(page(engine), /The revolution has won, and the story of this game ends here\./);
+  assert.deepEqual(ids(engine), ['@polish_chapter_report', '@achievements', '@new_game']);
 });

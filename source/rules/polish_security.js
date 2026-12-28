@@ -6402,6 +6402,73 @@
     if (!S.chapter_four.opening_seen) return 'opening';
     return 'play';
   }
+  // Z — 2.23 (stage 11; the user's answers of 28 XII 2026: E1A one page, E2A no numbers, E3 the Germans advance fast though we fight back,
+  // and what becomes of the government, E4A Soviet Poland without the invasion, E7A no foreign policy): the epilogue of September 1939, a
+  // short story of the outbreak of the war, not a summary of the state (PL-EPILOGUE-1939). More epilogues come later with foreign policy.
+  // The government of September 1939: who leaves the capital.
+  function septemberRegime(S) {
+    const c = S.cabinet;
+    if (c && c.soviet && sovietRec(S)) return 'soviet';
+    if (!c || (c.status !== 'active' && c.status !== 'caretaker')) return 'other';
+    if (c.imposed === 'army_coup') return 'army';
+    if (c.imposed === 'national_coup') return 'national';
+    if (c.party === 'pps') return 'pps';
+    if (c.pps_mode === 'member') return 'pps_member';
+    if (c.pps_mode === 'external_support') return 'pps_support';
+    if (c.sanacja) return 'camp';
+    if (c.party === 'zln' || (c.partner_ids || []).indexOf('zln') >= 0) return 'right';
+    return 'other';
+  }
+  const SEPTEMBER = Object.freeze({
+    date: ['September 1939', 'Wrzesień 1939'],
+    attack: ['On 1 September 1939 at dawn German troops cross the borders of Poland from the west, the north and the south, without a declaration of war.',
+      '1 września 1939 roku o świcie wojska niemieckie bez wypowiedzenia wojny przekraczają granice Polski od zachodu, północy i południa.'],
+    attack_war: ['The civil war is not over yet when on 1 September 1939 at dawn German troops cross the borders of Poland from the west, the north and the south, without a declaration of war.',
+      'Wojna domowa jeszcze trwa, gdy 1 września 1939 roku o świcie wojska niemieckie bez wypowiedzenia wojny przekraczają granice Polski od zachodu, północy i południa.'],
+    advance: ['The Polish army fights back, but the German armoured divisions advance fast, and their aircraft bomb the towns. After a week their tanks stand before Warsaw.',
+      'Polskie wojsko stawia opór, ale niemieckie dywizje pancerne posuwają się szybko, a samoloty bombardują miasta. Po tygodniu czołgi stają pod Warszawą.'],
+    government: Object.freeze({
+      camp: ['The cabinet of the sanacja leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
+        'Rząd sanacji opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+      army: ['The Military Government and the command of the army leave the capital in the first week of the war and move further and further to the south-east, towards the border with Romania.',
+        'Rząd wojskowy i dowództwo armii opuszczają stolicę w pierwszym tygodniu wojny i przenoszą się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+      national: ['The cabinet of the national democrats leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
+        'Rząd narodowców opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+      right: ['The cabinet of the right leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
+        'Rząd prawicy opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+      pps: ['Our cabinet stays in Warsaw until the last moment and then moves east, to go on leading the state and the war.',
+        'Nasz rząd zostaje w Warszawie do ostatniej chwili, a potem przenosi się na wschód, żeby dalej kierować państwem i wojną.'],
+      pps_member: ['The cabinet in which our ministers sit leaves the capital in the first week of the war and moves east, to go on leading the state and the war.',
+        'Rząd, w którym zasiadają nasi ministrowie, opuszcza stolicę w pierwszym tygodniu wojny i przenosi się na wschód, żeby dalej kierować państwem i wojną.'],
+      pps_support: ['The cabinet we back in the Sejm leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
+        'Rząd, który popieramy w Sejmie, opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+      other: ['The cabinet leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
+        'Rząd opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
+    }),
+    warsaw: ['Soldiers and the people of the city stay in Warsaw, and workers of PPS form volunteer battalions. The capital defends itself.',
+      'W Warszawie zostają żołnierze i mieszkańcy, a robotnicy z PPS tworzą ochotnicze bataliony. Stolica się broni.'],
+    warsaw_ours: ['Our people stay in the capital: the workers of PPS and of the unions form volunteer battalions and defend the city together with the army.',
+      'W stolicy zostają nasi ludzie: robotnicy z PPS i związków tworzą ochotnicze bataliony i razem z wojskiem bronią miasta.'],
+    soviet_date: ['August 1939', 'Sierpień 1939'],
+    soviet_open: ['The end of August 1939. All over Europe people talk of war.', 'Koniec sierpnia 1939 roku. W całej Europie mówi się o wojnie.'],
+    soviet_end: ['Nobody knows whether Germany will dare to strike at Soviet Poland, or whether the Soviet Union will then stand at its side.',
+      'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką i czy Związek Sowiecki stanie wtedy u jej boku.'],
+    soviet_own: ['Nobody knows whether Germany will dare to strike at a Soviet Poland that has gone its own way, or whether the Soviet Union would then stand at its side.',
+      'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką, która poszła własną drogą, ani czy Związek Sowiecki stanąłby wtedy u jej boku.'],
+  });
+  // The page „Epilog”: the date and up to four paragraphs (pl_epi_1 … pl_epi_4).
+  function septemberView(Q) {
+    const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
+    if (regime === 'soviet') {
+      const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own');
+      Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_4: ''});
+      return regime;
+    }
+    const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps';
+    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack), pl_epi_2: say(X.advance),
+      pl_epi_3: say(X.government[regime]), pl_epi_4: say(ours ? X.warsaw_ours : X.warsaw)});
+    return regime;
+  }
   function chapterFourEntryDue(Q) {
     const S = Q.S, record = c4Record(S);
     return fourthChapter(S) && S.chapter.status === 'active' && !!record && (!record.opening_seen || Q.time < C4_START);
@@ -14613,8 +14680,9 @@
   // The page that ends the game after the purge, in chapter III or IV.
   function purgeEndPage(Q) {
     const s = sovietRec(Q.S), outcome = s && s.purge && PURGE_RESULT[s.purge.outcome] ? s.purge.outcome : 'end', third = rules.chapterNumber(Q.S) === 3;
-    Q.pl_c4_purge_text = L(PURGE_RESULT[outcome][0] + ' You can read the balance of the ' + (third ? 'third' : 'fourth') + ' chapter again, look at the state of the country and the Library, or save the game.',
-      PURGE_RESULT[outcome][1] + ' Możesz jeszcze raz przeczytać bilans ' + (third ? 'trzeciego' : 'czwartego') + ' rozdziału, obejrzeć stan kraju i Bibliotekę albo zapisać grę.');
+    // Z — 2.23 (E5A): the page of the end offers the achievements of this game and a new game.
+    Q.pl_c4_purge_text = L(PURGE_RESULT[outcome][0] + ' You can read the balance of the ' + (third ? 'third' : 'fourth') + ' chapter again, look at the achievements of this game or begin a new one.',
+      PURGE_RESULT[outcome][1] + ' Możesz jeszcze raz przeczytać bilans ' + (third ? 'trzeciego' : 'czwartego') + ' rozdziału, obejrzeć osiągnięcia tej gry albo zacząć nową.');
     return Q.pl_c4_purge_text;
   }
   // The prices after the peasants' strike left to die out (called from oursInputs).
@@ -14770,7 +14838,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,
