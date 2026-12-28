@@ -7600,6 +7600,9 @@
     centre: Object.freeze({relations: {psl_piast: 3}, factions: {lewica: 2}}),
     camp: Object.freeze({relation: 4, relations: {bbwr: 3}, factions: {pilsudczycy: -4, centrum: 1, lewica: 3}}),
   });
+  // Z — 2.19: in chapter IV Piłsudski is dead, so backing Mościcki changes only the relation with the sanacja and the mood of the factions.
+  const OPEN_PRESIDENT_CAMP4 = Object.freeze({relations: {bbwr: 3}, factions: {pilsudczycy: -4, centrum: 1, lewica: 3}});
+  const openPresidentEffects = (S, choice) => (choice === 'camp' && fourthChapter(S) ? OPEN_PRESIDENT_CAMP4 : OPEN_PRESIDENT_EFFECTS[choice]);
   function assemblyShare(S, ids) {
     const all = globalThis.PolishInstitutions.electorate(S, 'national_assembly'), total = Object.keys(all).reduce((n, k) => n + all[k], 0);
     return total > 0 ? ids.reduce((n, id) => n + (all[id] || 0), 0) / total : 0;
@@ -7641,6 +7644,22 @@
     Q.pl_c3q_centre = c.centre.name;
     Q.pl_c3q_centre_acc = c.centre.id === RATAJ.id ? 'Macieja Rataja' : personGen(c.centre.id, c.centre.name);
     Q.pl_c3q_has_camp = c.camp ? 1 : 0;
+    // Z — 2.19: in chapter IV the option names the sanacja instead of the dead Piłsudski and says what it changes.
+    if (fourthChapter(S)) {
+      const F = factionsHere(S, OPEN_PRESIDENT_CAMP4.factions);
+      const angry = [['lewica', 'the Left of PPS', 'Lewicy PPS'], ['centrum', 'the Centre of PPS', 'Centrum PPS']].filter(x => F[x[0]]);
+      Q.pl_c3q_camp = L('Back Ignacy Mościcki, the candidate of the sanacja', 'Popieramy Ignacego Mościckiego, kandydata sanacji');
+      Q.pl_c3q_camp_effect = L('Relations with the sanacja improve (' + signed(OPEN_PRESIDENT_CAMP4.relations.bbwr) + ')' +
+        (F.pilsudczycy ? ' and the Piłsudczycy are pleased (' + signed(F.pilsudczycy) + ')' : '') +
+        (angry.length ? ', but the discontent of ' + angry.map(x => x[1] + ' (' + signed(F[x[0]]) + ')').join(' and ') + ' rises.' : '.'),
+        'Stosunki z sanacją się poprawiają (' + signed(OPEN_PRESIDENT_CAMP4.relations.bbwr) + ')' +
+        (F.pilsudczycy ? ', a piłsudczycy są zadowoleni (' + signed(F.pilsudczycy) + ')' : '') +
+        (angry.length ? ', ale wzrasta niezadowolenie ' + angry.map(x => x[2] + ' (' + signed(F[x[0]]) + ')').join(' i ') + '.' : '.'));
+    } else {
+      Q.pl_c3q_camp = L('Back Ignacy Mościcki, the candidate of the followers of Piłsudski', 'Popieramy Ignacego Mościckiego, kandydata zwolenników Piłsudskiego');
+      Q.pl_c3q_camp_effect = L('The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Left of PPS rises (+3).',
+        'Stosunki z Piłsudskim się poprawiają (+4), a piłsudczycy są zadowoleni (−4), ale niezadowolenie Lewicy PPS wzrasta (+3).');
+    }
     // Z — 2.18: after the death of a President in chapter IV the Marshal of the Sejm acts, and the intro says so.
     const died = head.status === 'acting' && c4Record(S) && c4Record(S).president_died;
     const marshal = marshalName(head.holder_name);
@@ -7678,7 +7697,7 @@
     if (!openPresidentStatus(Q, choice).available) throw new Error('openPresidentChoose: ' + choice);
     const S = Q.S, institutions = globalThis.PolishInstitutions, cause = 'chapter_three:president_open:' + choice, c = openPresidentCandidates(Q);
     const profile = openPresidentProfile(Q, choice);
-    react(Q, OPEN_PRESIDENT_EFFECTS[choice], cause);
+    react(Q, openPresidentEffects(S, choice), cause);
     if (choice === 'nominate' && c.incumbent !== 'ours') {
       government.factionReactions(Q, Object.keys(C3_PRESIDENT_CANDIDATES).filter(id => S.actors.pps.factions[id]).map(id => id === c.faction ?
         {faction: id, strength: C3_PRESIDENT_FACTION.strength, dissent: -C3_PRESIDENT_FACTION.dissent} : {faction: id, dissent: C3_PRESIDENT_FACTION.others}),

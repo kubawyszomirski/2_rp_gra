@@ -35,8 +35,8 @@ PolishSecurity.openPresidentChoose(Q, 'centre');
 go-to: last_vote if pl_c3q_last = 1; result if pl_c3q_last != 1
 
 @camp
-title: Back Ignacy Mościcki, the candidate of the followers of Piłsudski
-subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Left of PPS rises (+3).
+title: [+ pl_c3q_camp +]
+subtitle: Cost: 0 resources. [+ pl_c3q_camp_effect +]
 view-if: pl_c3q_has_camp = 1
 on-arrival: {!
 PolishSecurity.openPresidentChoose(Q, 'camp');

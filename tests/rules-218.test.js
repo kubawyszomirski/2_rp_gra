@@ -226,3 +226,17 @@ test('2.18 (5A) Dmowski dies on 2 I 1939: as President an election at once with 
     assert.ok(!notices(o.S).some(n => /Dmowski/.test(n)), 'not under the sanacja');
   }
 });
+
+test('2.19 in chapter IV the option with Mościcki names the sanacja, not the dead Piłsudski, and changes only the relation with the sanacja', () => {
+  const o = termEnds(rightAt('pl', 1936, 12)), {engine, Q, S} = o;
+  engine.goToScene('polish_event_president_open');
+  const camp = engine.getCurrentChoices().find(c => local(c.id) === '@camp');
+  assert.ok(camp, 'the sanacja has a tenth of the Assembly');
+  assert.equal(flat(camp.title), 'Popieramy Ignacego Mościckiego, kandydata sanacji');
+  assert.match(flat(camp.subtitle), /^Koszt: 0 jednostek środków\. Stosunki z sanacją się poprawiają \(\+3\)/);
+  assert.doesNotMatch(flat(camp.title) + flat(camp.subtitle), /Piłsudsk/);
+  const pils = S.actors.relations.pilsudski, bbwr = S.actors.relations.bbwr;
+  choose(engine, '@camp');
+  assert.equal(S.actors.relations.pilsudski, pils);
+  assert.equal(S.actors.relations.bbwr, Math.min(100, bbwr + 3));
+});
