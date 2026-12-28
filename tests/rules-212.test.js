@@ -264,6 +264,8 @@ test('2.12 „Wielki strajk chłopski”: like every strike of ours, the solidar
   PolishRules.profileState(S).seeds.radicalism = 20;
   PolishRules.profileState(S).adopted.push({id: 'radicalism', t: Q.time - 12});
   assert.equal(PolishSecurity.revolutionReady(Q, Q.time + 1), true);
+  // Z — 2.17 (1C): only after the police break up the strike.
+  S.rng.rolls['chapter_four:peasants:strike'] = 0.99;
   engine.goToScene('polish_event_c4_peasants');
   choose(engine, '@strike');
   assert.equal(S.chapter_three.rev_pending.strike_id, 'c4_peasants');

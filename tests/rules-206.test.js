@@ -194,7 +194,9 @@ test('2.06 (5B, W2A, 6B) the Centre leaves at once; a revolution crushed in its 
   assert.ok(S.actors.pps.factions.lewica.strength < lewica, 'the Left loses strength');
   assert.ok(S.party_orgs.press.restrictions.some(r => r.id === 'revolution:jailed' && r.status === 'active'));
   assert.match(c.Q.pl_rv_result, /Part of the Centre of PPS leaves PPS|leaves PPS and founds/);
-  assert.match(c.Q.pl_rv_result, /sentence many of them to death/);
+  // Z — 2.17 (3A): after a czyn crushed in its first days the leaders go to prison for half a year.
+  assert.match(c.Q.pl_rv_result, /send the leaders of the czyn to prison for half a year, unless an amnesty frees them sooner/);
+  assert.equal(war(S).jailed_until, c.Q.time + 6);
   assert.equal(PolishSecurity.leadersJailed(S), true);
   assert.equal(PolishGovernment.configurationStatus(c.Q, 'left_labour').available, false, 'no cabinet while our leaders are in prison');
   assert.equal(PolishSecurity.warActive(S), false, 'no war after the first days');

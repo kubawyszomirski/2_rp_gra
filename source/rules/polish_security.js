@@ -9626,6 +9626,14 @@
     amnesty: 'polish_event_war_amnesty', hunger: 'polish_event_war_hunger', kpp_join: 'polish_event_war_kpp_join', ask_moscow: 'polish_event_war_ask_moscow',
     volunteers: 'polish_event_war_volunteers', sanacja_people: 'polish_event_sanacja_people'});
   const WAR_SCENE_IDS = Object.freeze(Object.keys(REV_SCENES).map(k => REV_SCENES[k]));
+  // Z — 2.17 (stage 9, „Zryw lewicy i chłopów”; the user's decisions of 28 XII 2026, 1C, 2A, 3A with the user's note, 4A, and the answer „Jak w
+  // rozdziale III”): in chapter IV the czyn comes only after the wide strikes of the spring of 1936 and after a solidarity strike with the
+  // peasants broken up by the police, and PPS may rise alone, as in chapter III; with the alliance with the ludowcy of 2.15 the ludowcy join by themselves, the czyn is crushed in its
+  // first days in a quarter of the draws and wins about one time in six (measured as in PL-CARDS-2.08); after a defeat the leaders stay in prison
+  // for half a year when the czyn was crushed in its first days, for two years after a war, and to the end of the game after the death sentences
+  // of the revolutionary courts, unless an amnesty frees them sooner; once they are free one new czyn may come in chapter IV.
+  const CZYN4 = Object.freeze({crush: 0.25, g: 0.18, jail: Object.freeze({crushed: 6, war: 24})});
+  const warKey = (W, key) => (W && W.n > 1 ? 'czyn' + W.n + ':' : '') + key;
   // W1: the events of the war by the month of its card, one or two a month, each once.
   // Z — 2.08 (P3A): the volunteers come in the second month on both paths; without the communists the order is the vision, the communists
   // and the volunteers, Moscow and the factories, the terror and the amnesty, and hunger.
@@ -9669,8 +9677,8 @@
   const frontWords = state => L(FRONT[state][0], FRONT[state][1]);
   const revOf = S => { const r = c3Record(S); return r && r.revolution ? r.revolution : null; };
   const warActive = S => { const W = revOf(S); return !!W && W.status === 'war'; };
-  // 6B: after a defeat our leaders stay in prison until the end of the chapter, and PPS can enter no cabinet.
-  const leadersJailed = S => { const W = revOf(S); return !!W && W.outcome === 'defeat' && lateChapter(S); };
+  // 6B: after a defeat our leaders stay in prison, and PPS can enter no cabinet; Z — 2.17 (3A): until they serve their term or an amnesty frees them.
+  const leadersJailed = S => { const W = revOf(S); return !!W && W.outcome === 'defeat' && lateChapter(S) && !W.released_at; };
   const ppsBarred = S => warActive(S) || leadersJailed(S);
   const barredWhy = S => (warActive(S) ? L('PPS is fighting a civil war against the government.', 'PPS toczy wojnę domową z rządem.') :
     L('Our leaders are in prison.', 'Nasi przywódcy siedzą w więzieniu.'));
@@ -9685,25 +9693,41 @@
   function revolutionReady(Q, t) {
     const S = Q.S, r = c3Record(S);
     if (!S.chapter || !lateOpen(S) || !r || t < REV.from) return false;
-    if (r.revolution && r.revolution.status !== 'refused') return false;
+    if (r.revolution && r.revolution.status !== 'refused' && !secondCzyn(S)) return false;
     if (!S.cabinet || S.cabinet.status !== 'active' || ppsMember(S) || chapterThreeRegime(S) === 'pps') return false;
     if (!militiaAlive(S) || !militiaStrong(S) || !revUnionsStrong(S)) return false;
     return rules.profileActive(S, 'radicalism') || rules.profileActive(S, 'militarism');
   }
+  // Z — 2.17 (4A): the chapter in which a czyn broke out; one new czyn in chapter IV after a czyn of chapter III that did not win, once our
+  // leaders are free.
+  const czynChapter = W => W.chapter || (W.started_at < C3_END ? 3 : 4);
+  function secondCzyn(S) {
+    const r = c3Record(S), W = r && r.revolution;
+    return !!W && fourthChapter(S) && W.status === 'ended' && czynChapter(W) === 3 && (W.outcome === 'defeat' || W.outcome === 'truce') &&
+      !leadersJailed(S) && !(r.revolutions_past || []).length;
+  }
   const kppReady = S => S.actors.relations.kpp >= REV.kpp && !ussrCondemned(S) && !kppGone(S);
   // Z — 2.09 (L4, F6A): with the Stronnictwo Ludowe the ludowcy join with relations of 70 or more; after „Wyzwolenie” joined PPS the countryside
   // follows our peasants always.
-  const ludowcyJoin = S => wyzwolenieJoined(S) || (S.actors.relations.psl_wyzwolenie || 0) >= (slFormed(S) ? SL_JOIN : REV.free.ludowcy);
+  // Z — 2.17: with the alliance with the ludowcy of 2.15 (not the democratic bloc, which falls apart when we take up arms) they join by themselves.
+  const peasantAlliance = S => allianceKind(S) === 'peasants' && peasantsAllied(S);
+  const ludowcyJoin = S => wyzwolenieJoined(S) || peasantAlliance(S) || (S.actors.relations.psl_wyzwolenie || 0) >= (slFormed(S) ? SL_JOIN : REV.free.ludowcy);
   // Which ludowcy fight with us: the Stronnictwo Ludowe, our own peasants or PSL „Wyzwolenie”.
   const ludowcyKind = S => (wyzwolenieJoined(S) ? 'ours' : slFormed(S) ? 'sl' : 'wyzwolenie');
   const LUDOWCY_SIDE = Object.freeze({wyzwolenie: ['The ludowcy of PSL Wyzwolenie stand by our side. ', 'Ludowcy z PSL „Wyzwolenie” stają po naszej stronie. '],
     sl: ['The ludowcy of the People’s Party stand by our side. ', 'Ludowcy ze Stronnictwa Ludowego stają po naszej stronie. '],
     ours: ['The peasants of our party bring the countryside to our side. ', 'Chłopi z naszej partii przyprowadzają na naszą stronę wieś. ']});
+  // Z — 2.17: the ludowcy of our alliance; with them the czyn is crushed less often and wins more often.
+  const ALLY_SIDE = Object.freeze({wyzwolenie: ['The ludowcy of PSL Wyzwolenie keep our alliance and stand by our side, so we have better chances. ',
+    'Ludowcy z PSL „Wyzwolenie” dotrzymują sojuszu i stają po naszej stronie, więc mamy większe szanse. '],
+    sl: ['The ludowcy of the People’s Party keep our alliance and stand by our side, so we have better chances. ',
+      'Ludowcy ze Stronnictwa Ludowego dotrzymują sojuszu i stają po naszej stronie, więc mamy większe szanse. ']});
   // D1A: a strike of ours called in the month that ends, still going on or broken up by the police, not yet offered (an agreement ends it).
   const LIVE_STRIKE = Object.freeze(['prepared', 'negotiating', 'active', 'settlement_pending']);
   function calledStrike(S, t) {
     const r = c3Record(S), seen = (r && r.rev_seen) || [];
-    return unions.records(S).filter(rec => rec.started_at === t && seen.indexOf(rec.id) < 0 &&
+    // Z — 2.17 (1A, 1C): in chapter IV only the wide strikes of the spring of 1936, at which the police fire in Kraków.
+    return unions.records(S).filter(rec => rec.started_at === t && seen.indexOf(rec.id) < 0 && (!fourthChapter(S) || rec.spring_1936 === 'wide') &&
       (LIVE_STRIKE.indexOf(rec.status) >= 0 || (rec.status === 'ended' && !!rec.repression && rec.outcome !== 'agreement')))[0] || null;
   }
   function revolutionOfferDue(Q) {
@@ -9742,7 +9766,8 @@
     Q.pl_rv_kpp_line = SLOGAN() + costLine(0) + L('Together with the KPP we form the Tymczasowy Rząd Ludowy', 'Razem z KPP tworzymy Tymczasowy Rząd Ludowy') +
       (moscowPaid(S) ? L(', and Moscow sends weapons and instructors. ', ', a Moskwa przysyła broń i instruktorów. ') : '. ') + centre + democracy;
     Q.pl_rv_kpp_why = revolutionOfferStatus(Q, 'kpp').reason;
-    Q.pl_rv_alone_line = SLOGAN() + costLine(0) + (ludowcyJoin(S) ? L(LUDOWCY_SIDE[ludowcyKind(S)][0], LUDOWCY_SIDE[ludowcyKind(S)][1]) :
+    Q.pl_rv_alone_line = SLOGAN() + costLine(0) + (peasantAlliance(S) && ludowcyKind(S) !== 'ours' ? L(ALLY_SIDE[ludowcyKind(S)][0], ALLY_SIDE[ludowcyKind(S)][1]) :
+      ludowcyJoin(S) ? L(LUDOWCY_SIDE[ludowcyKind(S)][0], LUDOWCY_SIDE[ludowcyKind(S)][1]) :
       L('We fight alone, without the communists and the ludowcy. ', 'Walczymy sami, bez komunistów i ludowców. ')) + centre + democracy;
     Q.pl_rv_stay_line = costLine(0) + (kppReady(S) ? L('Our relations with the KPP worsen (−10), and the discontent of the Left grows (+5).',
       'Nasze stosunki z KPP się pogarszają (−10), a niezadowolenie Lewicy PPS wzrasta (+5).') :
@@ -9753,7 +9778,7 @@
     ((S.politics.democracy || 0) < REV.defection.democracy ? REV.g.democracy : 0);
   function warChance(S) {
     const W = revOf(S);
-    const base = W.kpp_path ? REV.g.base : W.ludowcy ? REV.free.g.ludowcy : REV.free.g.alone;
+    const base = W.kpp_path ? REV.g.base : W.alliance ? CZYN4.g : W.ludowcy ? REV.free.g.ludowcy : REV.free.g.alone;
     const help = W.help ? (W.kpp_path ? REV.g.moscow : REV.free.moscow) : 0;
     const g = base + help + (S.militia && S.militia.trained ? REV.g.trained : 0) + (bothUnions(S) ? REV.g.unions : 0) + defection(S) + (W.mods || 0);
     return clip(g, REV.g.min, REV.g.max);
@@ -9793,18 +9818,21 @@
       react(Q, {democracy: REV.democratic.democracy}, cause + ':democratic');
       lsiChange(Q, REV.democratic.lsi, cause + ':democratic');
     }
-    const help = kpp && moscowPaid(S), ludowcy = !kpp && ludowcyJoin(S);
-    const W = r.revolution = {status: 'war', t: t, started_at: t, strike_id: rec ? rec.id : null, help: help, kpp_path: kpp, ludowcy: ludowcy,
+    const help = kpp && moscowPaid(S), ludowcy = !kpp && ludowcyJoin(S), alliance = ludowcy && peasantAlliance(S);
+    // Z — 2.17 (4A): the czyn of chapter III is kept, and the new one has its own number.
+    if (r.revolution) r.revolutions_past = (r.revolutions_past || []).concat([r.revolution]);
+    const W = r.revolution = {status: 'war', t: t, started_at: t, n: (r.revolutions_past || []).length + 1, chapter: rules.chapterNumber(S),
+      strike_id: rec ? rec.id : null, help: help, kpp_path: kpp, ludowcy: ludowcy, alliance: alliance,
       ludowcy_kind: ludowcy ? ludowcyKind(S) : null, kpp_joined: false,
       target: regime, democratic: democratic, month: 0, front: 'even', history: [], mods: 0, influence: help ? 2 : 0, cards: {}, sentences: null, talks: [],
       volunteers: null, outcome: null, closed: false, end_text: null};
     if (rec && LIVE_STRIKE.indexOf(rec.status) >= 0) unions.endRecord(S, rec, 'revolution', t, Q);
     // W2A: the first days.
-    const start = kpp ? (help ? REV.crush.moscow : REV.crush.base) : ludowcy ? REV.free.crush.ludowcy : REV.free.crush.alone;
+    const start = kpp ? (help ? REV.crush.moscow : REV.crush.base) : alliance ? CZYN4.crush : ludowcy ? REV.free.crush.ludowcy : REV.free.crush.alone;
     const crush = Math.max(REV.crush.min, start - (S.militia.trained ? REV.crush.trained : 0) - (bothUnions(S) ? REV.crush.unions : 0));
     const crushed = rules.roll(S, 'revolution:crush') < crush;
     W.crush_chance = round(crush, 4);
-    S.history.reasons.push({t: t, kind: 'revolution_offer', choice: choice, crushed: crushed, help: help, ludowcy: ludowcy, democratic: democratic});
+    S.history.reasons.push({t: t, kind: 'revolution_offer', choice: choice, crushed: crushed, help: help, ludowcy: ludowcy, alliance: alliance, democratic: democratic, n: W.n});
     const splitLine = split ? party.splitText(Q, 'centrum', split, !!(S.parliament && S.parliament.dissolved)) + ' ' : '';
     if (crushed) {
       W.status = 'ended';
@@ -9825,7 +9853,50 @@
     government.writeGovernmentMirrors(Q);
     return choice;
   }
-  // 6B, W5A: the defeat. PPS stays legal but broken; its leaders stay in prison until the end of the chapter, and many are sentenced to death.
+  // Z — 2.17 (3A): the term of our leaders. After the death sentences of a czyn of chapter III they stay in prison through chapter IV, as before.
+  const JAIL_TEXT = Object.freeze({
+    crushed: ['The courts send the leaders of the czyn to prison for half a year, unless an amnesty frees them sooner.',
+      'Sądy skazują przywódców czynu na pół roku więzienia, chyba że wcześniej obejmie ich amnestia.'],
+    war: ['The leaders of the revolution go to prison for two years, unless an amnesty frees them sooner, and the courts sentence many of our fighters to death.',
+      'Przywódcy rewolucji trafiają do więzień na dwa lata, chyba że wcześniej obejmie ich amnestia, a sądy skazują wielu naszych żołnierzy na śmierć.'],
+    harsh: ['The leaders of the revolution go to prison {end}, unless an amnesty frees them, and the courts sentence many of them to death.',
+      'Przywódcy rewolucji trafiają do więzień {end}, chyba że obejmie ich amnestia, a sądy skazują wielu z nich na śmierć.'],
+  });
+  // „Do końca rozdziału” in chapter IV; after a czyn of chapter III the leaders stay in prison through chapter IV, as before 2.17.
+  const jailEnd = (S, text, pl) => text.replace('{end}', fourthChapter(S) ? (pl ? 'do końca rozdziału' : 'until the end of the chapter') :
+    (pl ? 'do końca rozdziału IV' : 'until the end of chapter IV'));
+  const jailText = (S, W) => L(jailEnd(S, JAIL_TEXT[W.jail][0], false), jailEnd(S, JAIL_TEXT[W.jail][1], true));
+  // Z — 2.17 (3A): our leaders leave the prisons after their term or by an amnesty; the Milicja may be built again.
+  function releaseLeaders(Q, how) {
+    const S = Q.S, W = revOf(S);
+    if (!leadersJailed(S)) return false;
+    W.released_at = Q.time;
+    W.released_by = how;
+    if (W.militia_ban && S.militia) S.militia.banned = false;
+    S.history.reasons.push({t: Q.time, kind: 'revolution_release', how: how, n: W.n || 1});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
+    return true;
+  }
+  const RELEASE_TEXT = Object.freeze({
+    term: ['Our leaders leave prison after serving their sentences. PPS can enter a cabinet again, and the Milicja can be built again.',
+      'Nasi przywódcy wychodzą z więzienia po odbyciu kary. PPS może znów wejść do rządu, a Milicję można odbudować.'],
+    amnesty: ['The new cabinet announces an amnesty, and our leaders leave prison. PPS can enter a cabinet again, and the Milicja can be built again.',
+      'Nowy rząd ogłasza amnestię i nasi przywódcy wychodzą z więzienia. PPS może znów wejść do rządu, a Milicję można odbudować.'],
+  });
+  // The month `next`: the end of the term, or the amnesty of a new cabinet that is neither of the sanacja nor of the right.
+  function releaseMonth(Q, next) {
+    const S = Q.S, W = revOf(S);
+    if (!leadersJailed(S)) return null;
+    const term = W.jailed_until !== null && W.jailed_until !== undefined && next >= W.jailed_until;
+    const amnesty = !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.id !== W.jailed_cabinet && democraticTarget(S);
+    if (!term && !amnesty) return null;
+    const how = amnesty ? 'amnesty' : 'term';
+    releaseLeaders(Q, how);
+    notice(S, next, RELEASE_TEXT[how][0], RELEASE_TEXT[how][1]);
+    return how;
+  }
+  // 6B, W5A: the defeat. PPS stays legal but broken; its leaders go to prison, and many are sentenced to death.
   function revolutionDefeat(Q, cause) {
     const S = Q.S, W = revOf(S), D = REV.defeat;
     if (S.militia) { S.militia.strength = 0; S.militia.banned = true; S.militia.people_army = false; S.militia.trained = null; }
@@ -9840,16 +9911,24 @@
     rightMove(Q, D.right, cause + ':defeat');
     const lewica = (S.actors.pps.factions || {}).lewica;
     if (lewica && lewica.strength > 0) party.factionReaction(Q, 'lewica', {strength: -lewica.strength / 2}, {id: cause + ':sentences', kind: 'revolution', reverse: null});
-    party.addPressRestriction(Q, {id: 'revolution:jailed', event_id: 'chapter_three:revolution', reach_penalty: D.press, expires_at: C3_END + 12});
+    party.addPressRestriction(Q, {id: 'revolution:jailed' + (W.n > 1 ? ':' + W.n : ''), event_id: 'chapter_three:revolution', reach_penalty: D.press,
+      expires_at: Math.max(C3_END, Q.time) + 12});
     W.jailed_at = Q.time;
+    // Z — 2.17 (3A with the user's note): half a year after a czyn crushed in its first days, two years after a war, to the end of the game after
+    // the death sentences of the revolutionary courts; the cabinet that jails them, for the amnesty of the next one.
+    W.jail = W.crushed ? 'crushed' : W.sentences === 'harsh' ? 'harsh' : 'war';
+    W.jailed_until = W.jail === 'harsh' ? null : Q.time + CZYN4.jail[W.jail];
+    W.jailed_cabinet = S.cabinet ? S.cabinet.id : null;
+    W.militia_ban = true;
     // Z — 2.08 (U7A, P7A): the ludowcy who fought with us lose too: their leaders go to prison and the party loses a third of its voters.
     // Z — 2.09: the Stronnictwo Ludowe loses in both its parties; our own peasants share the fate of PPS.
     const losers = !W.ludowcy || W.ludowcy_kind === 'ours' ? [] : W.ludowcy_kind === 'sl' ? SL_PARTIES : ['psl_wyzwolenie'];
     const peasants = losers.reduce((n, id) => n + partyLoses(Q, id, REV.ludowcy_defeat), 0);
-    S.history.reasons.push({t: Q.time, kind: 'revolution_defeat', sentences: W.sentences, members_kept: keep, ludowcy_lost: round(peasants, 4)});
+    S.history.reasons.push({t: Q.time, kind: 'revolution_defeat', sentences: W.sentences, members_kept: keep, ludowcy_lost: round(peasants, 4), jail: W.jail,
+      jailed_until: W.jailed_until});
     const share = W.sentences === 'harsh' ? L('half', 'połowa') : W.sentences === 'mild' ? L('a quarter', 'jedna czwarta') : L('a third', 'jedna trzecia');
-    return L('The leaders of the revolution go to prison until the end of the chapter, and the courts sentence many of them to death. PPS stays legal but is broken: the Gwardia Ludowa is dissolved and banned, ',
-      'Przywódcy rewolucji trafiają do więzień do końca rozdziału, a sądy skazują wielu z nich na śmierć. PPS pozostaje legalna, ale jest rozbita: Gwardia Ludowa zostaje rozwiązana i zakazana, ') +
+    return jailText(S, W) + L(' PPS stays legal but is broken: the Gwardia Ludowa is dissolved and banned, ',
+      ' PPS pozostaje legalna, ale jest rozbita: Gwardia Ludowa zostaje rozwiązana i zakazana, ') +
       share + L(' of the members leave the party, the unions lose reach and readiness (−20), the Left loses half its strength, and „Robotnik” reaches fewer readers. While our leaders are in prison PPS can enter no cabinet. Democracy weakens (−10), and the agitation of the right grows (+10).',
         ' członków odchodzi z partii, związki tracą zasięg i gotowość do walki (−20), Lewica PPS traci połowę siły, a „Robotnik” dociera do mniejszej liczby czytelników. Dopóki nasi przywódcy siedzą w więzieniu, PPS nie może wejść do żadnego rządu. Demokracja słabnie (−10), a wzburzenie prawicy wzrasta (+10).') +
       (W.ludowcy && W.ludowcy_kind === 'sl' ? ' ' + L('The leaders of the People’s Party who fought beside us go to prison too, and their party loses a third of its voters.',
@@ -9935,6 +10014,10 @@
     C.trl = goes === 'people';
     C.revolution = true;
     for (const key of Object.keys(C.portfolios)) C.portfolios[key] = 'pps';
+    // Z — 2.17 (2A): the ludowcy who fought with us take Agriculture, and the communists as the smaller partner Industry and Trade.
+    const peasants = partners.filter(id => id !== 'kpp');
+    if (peasants.length && C.portfolios.agriculture !== undefined) C.portfolios.agriculture = peasants.slice().sort((a, b) => clubOf(S, b) - clubOf(S, a))[0];
+    if (kppIn(W) && C.portfolios.economic !== undefined) C.portfolios.economic = 'kpp';
     Q.polish_presidency = Q.polish_presidency || {};
     Q.polish_presidency.current = goes === 'people' ?
       {office_id: 'prezydent_rp', holder_id: null, holder_name: 'Tymczasowy Rząd Ludowy', status: 'trl', since: isoDay(t)} :
@@ -9958,7 +10041,7 @@
     }
     if (W.target === 'camp') {
       S.politics.due = S.politics.due || {};
-      S.politics.due[REV_SCENES.sanacja_people] = 'sanacja_people';
+      S.politics.due[REV_SCENES.sanacja_people] = warKey(W, 'sanacja_people');
     }
     S.history.reasons.push({t: t, kind: 'revolution_government', continues: goes, partners: partners, vote_date: vote});
     government.writeGovernmentMirrors(Q);
@@ -9970,7 +10053,8 @@
     const S = Q.S, r = c3Record(S);
     if (!r || !lateChapter(S)) return null;
     const next = t + 1;
-    if (!r.revolution || r.revolution.status === 'refused') {
+    releaseMonth(Q, next);
+    if (!r.revolution || r.revolution.status === 'refused' || secondCzyn(S)) {
       if (r.rev_pending && r.rev_pending.from <= t) r.rev_pending = null;
       // Z — 2.08 (D1A): the month after we call a strike, once a strike.
       const rec = !r.rev_pending && revolutionReady(Q, next) ? calledStrike(S, t) : null;
@@ -10007,7 +10091,7 @@
           L('The government’s army breaks the Gwardia Ludowa, and the Tymczasowy Rząd Ludowy falls. ', 'Wojsko rządu rozbija Gwardię Ludową, a Tymczasowy Rząd Ludowy upada. ') + revolutionDefeat(Q, cause);
         if (S.militia) S.militia.people_army = false;
         S.politics.due = S.politics.due || {};
-        S.politics.due[REV_SCENES.end] = 'end:' + outcome;
+        S.politics.due[REV_SCENES.end] = warKey(W, 'end:' + outcome);
         S.history.reasons.push({t: t, kind: 'civil_war_end', outcome: outcome, month: W.month});
         party.writeMirrors(Q);
         return W;
@@ -10016,13 +10100,13 @@
     // The card of the next month and the events of that month.
     const month = W.month + 1;
     S.politics.due = S.politics.due || {};
-    S.politics.due[REV_SCENES.war] = 'war:' + month;
-    for (const id of warEventsOf(W)[month] || []) S.politics.due[REV_SCENES[id]] = 'war:' + id;
+    S.politics.due[REV_SCENES.war] = warKey(W, 'war:' + month);
+    for (const id of warEventsOf(W)[month] || []) S.politics.due[REV_SCENES[id]] = warKey(W, 'war:' + id);
     return W;
   }
   function civilWarDue(Q) {
     const S = Q.S, W = revOf(S);
-    return !!W && W.status === 'war' && Q.time > W.started_at && !!S.politics.due && S.politics.due[REV_SCENES.war] === 'war:' + (W.month + 1) &&
+    return !!W && W.status === 'war' && Q.time > W.started_at && !!S.politics.due && S.politics.due[REV_SCENES.war] === warKey(W, 'war:' + (W.month + 1)) &&
       !W.talks.some(n => n.month === W.month + 1);
   }
   function civilWarStatus(Q, choice) {
@@ -10069,7 +10153,7 @@
   }
   function civilWarEndDue(Q) {
     const S = Q.S, W = revOf(S);
-    return !!W && W.status === 'ended' && !W.closed && !!S.politics.due && S.politics.due[REV_SCENES.end] === 'end:' + W.outcome;
+    return !!W && W.status === 'ended' && !W.closed && !!S.politics.due && S.politics.due[REV_SCENES.end] === warKey(W, 'end:' + W.outcome);
   }
   function civilWarEndView(Q) {
     const W = revOf(Q.S);
@@ -10122,7 +10206,7 @@
   const VISION_OF = Object.freeze({kpp: ['councils', 'people'], free: ['soviet', 'people', 'democracy']});
   function warCardDue(Q, id) {
     const S = Q.S, W = revOf(S);
-    if (!W || W.status !== 'war' || W.cards[id] || !S.politics.due || S.politics.due[REV_SCENES[id]] !== 'war:' + id) return false;
+    if (!W || W.status !== 'war' || W.cards[id] || !S.politics.due || S.politics.due[REV_SCENES[id]] !== warKey(W, 'war:' + id)) return false;
     return (W.kpp_path ? PATH_ONLY.free : PATH_ONLY.kpp).indexOf(id) < 0;
   }
   // M5, P2: the size of the group of volunteers by the relations with the International.
@@ -10184,8 +10268,8 @@
       intro: ['In our districts there are agents of the government and people who denounce our fighters. Our people demand that we deal with them.',
         'W naszych okręgach działają agenci rządu i ludzie, którzy donoszą na naszych żołnierzy. Nasi ludzie żądają, żebyśmy się z nimi rozprawili.'],
       courts: ['The revolutionary courts sentence to death', 'Sądy rewolucyjne skazują na śmierć',
-        'Our front grows stronger, but if we lose, the courts of the government will repay us more harshly and more members will leave the party.',
-        'Nasz front rośnie w siłę, ale jeśli przegramy, sądy rządu odpłacą nam surowiej, a z partii odejdzie więcej członków.'],
+        S => L(jailEnd(S, 'Our front grows stronger, but if we lose, the courts of the government will repay us more harshly: our leaders will stay in prison {end}, and more members will leave the party.', false),
+          jailEnd(S, 'Nasz front rośnie w siłę, ale jeśli przegramy, sądy rządu odpłacą nam surowiej: nasi przywódcy zostaną w więzieniu {end}, a z partii odejdzie więcej członków.', true))],
       prison: ['We imprison them until the end of the war', 'Więzimy ich do końca wojny',
         'Our front grows a little stronger, and nothing changes after the war.', 'Nasz front trochę rośnie w siłę, a po wojnie nic się nie zmienia.'],
       ban: ['We forbid lynch law', 'Zakazujemy samosądów',
@@ -10379,7 +10463,7 @@
   function sanacjaPeopleDue(Q) {
     const S = Q.S, W = revOf(S);
     return !!W && !!W.continues && W.target === 'camp' && !W.cards.sanacja_people && lateOpen(S) &&
-      !!S.politics.due && S.politics.due[REV_SCENES.sanacja_people] === 'sanacja_people';
+      !!S.politics.due && S.politics.due[REV_SCENES.sanacja_people] === warKey(W, 'sanacja_people');
   }
   const sanacjaPeopleStatus = (Q, choice) => (sanacjaPeopleDue(Q) && (choice === 'trial' || choice === 'amnesty') ? OK : no(''));
   // What they answer for: the arrests of Brest and the camp of Bereza where they happened in this game.
@@ -11793,9 +11877,10 @@
       react(Q, {relations: Object.assign(peopleRelations(S, e.people), actor ? {[actor]: e.government} : {}), credibility: e.credibility || 0}, cause);
       unionsTrust(S, e.trust);
       if (!won) for (const u of Object.keys(S.unions || {})) S.unions[u].reach = clip((S.unions[u].reach || 0) - X.lost.reach, 0, 100);
-      // Like every strike of ours, it may bring the card of the czyn rewolucyjny in the next month (revolutionReady).
+      // Like every strike of ours, it may bring the card of the czyn rewolucyjny in the next month (revolutionReady); Z — 2.17 (1C): only when
+      // the police break it up.
       const r = c3Record(S);
-      if (r && !r.rev_pending && revolutionReady(Q, t + 1)) {
+      if (!won && r && !r.rev_pending && revolutionReady(Q, t + 1)) {
         r.rev_pending = {from: t + 1, strike_id: 'c4_peasants', key: 'revolution:c4_peasants'};
         S.politics.due = S.politics.due || {};
         S.politics.due[REV_SCENES.offer] = r.rev_pending.key;
@@ -12002,13 +12087,15 @@
     return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout;
   }
   const rod4Status = (Q, choice) => (rod4Due(Q) && (choice === 'appeal' || choice === 'refuse') ? OK : no(''));
+  // Z — 2.17 (3A): when our leaders are in prison after a czyn, entering a cabinet of the sanacja brings an amnesty.
+  const amnestyWords = S => (leadersJailed(S) ? ' ' + L('The cabinet announces an amnesty, and our leaders leave prison.', 'Rząd ogłasza amnestię i nasi przywódcy wychodzą z więzienia.') : '');
   function rod4View(Q) {
     const S = Q.S, D = ROD4;
     Q.pl_c4o_intro = L('Germany has occupied the Czech lands and demands Gdańsk from Poland. Among the intelligentsia and the workers the pressure grows to widen the cabinet with the parties of the opposition and for a political amnesty.',
       'Niemcy zajęły Czechy i żądają od Polski Gdańska. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną.');
     Q.pl_c4o_appeal_line = costLine(0) + (rodInvited(S) ?
       L('The cabinet is ready to widen itself: we enter the Rząd Obrony Narodowej with Labour and one more portfolio of our choice. The discontent of the Left of PPS rises (' + signed(D.joined.factions.lewica) + '), and that of the Centre falls (' + signed(D.joined.factions.centrum) + ').',
-        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodAlliesWords(S) :
+        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodAlliesWords(S) + amnestyWords(S) :
       L('The cabinet will reject our demand, but our credibility rises (' + signed(D.refused.credibility) + '), because the country sees who wants unity in the face of the danger.',
         'Rząd odrzuci nasze żądanie, ale nasza wiarygodność rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
     Q.pl_c4o_refuse_line = costLine(0) + L('The cabinet grows more hostile (' + signed(D.refuse.government) + '), and the discontent of the Left of PPS falls (' + signed(D.refuse.factions.lewica) + ').',
@@ -12029,6 +12116,8 @@
       cabinet.partner_ids = (cabinet.partner_ids || []).filter(id => id !== 'pps').concat(['pps']);
       cabinet.portfolios.labor = 'pps';
       react(Q, {factions: factionsHere(S, D.joined.factions)}, cause);
+      // Z — 2.17 (3A): the political amnesty frees the leaders of a czyn.
+      releaseLeaders(Q, 'amnesty');
       // Z — 2.15 (R1A): with the democratic bloc the ludowcy and the centre enter with us.
       allies = rodAlliesJoin(Q);
       government.writeGovernmentMirrors(Q);
@@ -12536,11 +12625,11 @@
     return !!a && !!a.happened && !a.freed && !(r && r.amnesty);
   };
   function offerView(Q) {
-    const S = Q.S, O = OFFER, held = prisonersHeld(S);
+    const S = Q.S, O = OFFER, held = prisonersHeld(S) || leadersJailed(S);
     Q.pl_c4f_intro = L('The President’s people offer PPS a share in government in return for its support in the dispute against the generals.',
       'Ludzie prezydenta proponują PPS współuczestnictwo w rządzeniu w zamian za poparcie w sporze przeciw generałom.');
     Q.pl_c4f_join_line = costLine(0) + L('We take Labour and one more portfolio of our choice, and the military lose much of their advantage. Relations with the sanacja improve (' + signed(O.join.relations.bbwr) + '), the discontent of the Left of PPS rises (' + signed(O.join.factions.lewica) + '), and that of the Centre falls (' + signed(O.join.factions.centrum) + ').',
-      'Obejmujemy ministerstwo pracy i jeszcze jeden resort do wyboru, a wojskowi tracą sporą część przewagi. Stosunki z sanacją się poprawiają (' + signed(O.join.relations.bbwr) + '), niezadowolenie Lewicy PPS wzrasta (' + signed(O.join.factions.lewica) + '), a Centrum spada (' + signed(O.join.factions.centrum) + ').');
+      'Obejmujemy ministerstwo pracy i jeszcze jeden resort do wyboru, a wojskowi tracą sporą część przewagi. Stosunki z sanacją się poprawiają (' + signed(O.join.relations.bbwr) + '), niezadowolenie Lewicy PPS wzrasta (' + signed(O.join.factions.lewica) + '), a Centrum spada (' + signed(O.join.factions.centrum) + ').') + amnestyWords(S);
     Q.pl_c4f_outside_line = costLine(0) + (held ? L('Our political prisoners leave the prisons, and the police stop breaking up our strikes while we back the cabinet. ',
       'Nasi więźniowie polityczni wychodzą na wolność, a policja przestaje rozbijać nasze strajki, dopóki popieramy rząd. ') :
       L('None of our people is in prison today, but the police stop breaking up our strikes while we back the cabinet. ',
@@ -12553,8 +12642,11 @@
   }
   // The amnesty of the President for the prisoners of 1930 (as on the card „Warunki poparcia”, termsChoose).
   function presidentAmnesty(Q) {
-    const S = Q.S;
-    if (!prisonersHeld(S)) return false;
+    const S = Q.S, held = prisonersHeld(S), jailed = leadersJailed(S);
+    if (!held && !jailed) return false;
+    // Z — 2.17 (3A): the amnesty frees the leaders of a czyn too.
+    if (jailed) releaseLeaders(Q, 'amnesty');
+    if (!held) return true;
     const r = c3Record(S);
     r.amnesty = {t: Q.time, by: 'president'};
     const trial = r.brest_trial;
@@ -12570,6 +12662,8 @@
     react(Q, {relations: O.relations, factions: factionsHere(S, O.factions)}, cause);
     let freed = false;
     if (choice === 'join') {
+      // Z — 2.17 (3A): the amnesty for the leaders of a czyn before PPS enters the cabinet.
+      freed = releaseLeaders(Q, 'amnesty');
       pactMode(Q, 'member');
       S.cabinet.president_pact = 'member';
     } else if (choice === 'outside') {
@@ -13416,8 +13510,10 @@
     if (a && a.kind === 'bloc' && (frontLasts(S) || (W && W.started_at >= a.t))) {
       const czyn = !!W && W.started_at >= a.t, name = a.regime === 'right' ? ['The Bloc in Defence of the Constitution', 'Blok obrony konstytucji'] : ['The Democratic Bloc', 'Blok demokratyczny'];
       allianceEnd(Q, czyn ? 'czyn' : 'front');
-      notice(S, t, name[0] + ' falls apart: the ludowcy and the parties of the centre will not go together with a party that ' + (czyn ? 'has taken up arms.' : 'has come to terms with the communists.'),
-        name[1] + ' się rozpada: ludowcy i stronnictwa centrum nie chcą iść razem z partią, która ' + (czyn ? 'chwyciła za broń.' : 'porozumiała się z komunistami.'));
+      // Z — 2.17: when the ludowcy fought beside us only the parties of the centre leave.
+      const fought = czyn && !!W.ludowcy;
+      notice(S, t, name[0] + ' falls apart: ' + (fought ? 'the parties of the centre' : 'the ludowcy and the parties of the centre') + ' will not go together with a party that ' + (czyn ? 'has taken up arms.' : 'has come to terms with the communists.'),
+        name[1] + ' się rozpada: ' + (fought ? 'stronnictwa centrum' : 'ludowcy i stronnictwa centrum') + ' nie chcą iść razem z partią, która ' + (czyn ? 'chwyciła za broń.' : 'porozumiała się z komunistami.'));
     }
     if (warActive(S)) return null;
     if (t === C4E.labour && !r.labour_party && !r.democrats) {
@@ -13477,7 +13573,7 @@
     // Z — 2.05: the money from Moscow, the press and the training in the USSR.
     REV: REV, WAR_PARTY_CARDS: WAR_PARTY_CARDS, revolutionReady: revolutionReady, revolutionSettle: revolutionSettle, revolutionOfferDue: revolutionOfferDue,
     revolutionOfferStatus: revolutionOfferStatus, revolutionOfferView: revolutionOfferView, revolutionChoose: revolutionChoose, warChance: warChance,
-    warActive: warActive, leadersJailed: leadersJailed, ppsBarred: ppsBarred, barredWhy: barredWhy, civilWarDue: civilWarDue, civilWarStatus: civilWarStatus,
+    warActive: warActive, leadersJailed: leadersJailed, ppsBarred: ppsBarred, barredWhy: barredWhy, releaseLeaders: releaseLeaders, secondCzyn: secondCzyn, CZYN4: CZYN4, civilWarDue: civilWarDue, civilWarStatus: civilWarStatus,
     civilWarView: civilWarView, civilWarChoose: civilWarChoose, civilWarEndDue: civilWarEndDue, civilWarEndView: civilWarEndView, civilWarEndClose: civilWarEndClose,
     revolutionHoldsChapter: revolutionHoldsChapter, revolutionWon: revolutionWon, revolutionReport: revolutionReport, chapterThreeEndText: chapterThreeEndText,
     warCardDue: warCardDue, warCardStatus: warCardStatus, warCardView: warCardView, warCardChoose: warCardChoose, warCardTitle: warCardTitle,
