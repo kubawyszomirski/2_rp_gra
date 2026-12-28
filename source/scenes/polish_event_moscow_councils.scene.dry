@@ -1,0 +1,53 @@
+title: The Republic of Councils
+subtitle: Moscow wants a new emblem and a new constitution.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowDue(Q, 'councils') !}
+on-arrival: {!
+// Z — 2.20 (stage 10, 3A, 4A, 5A of 28 XII 2026): a demand of Moscow in Soviet Poland; playing for time brings it back after three months, and a
+// refusal beyond the patience of Moscow brings the purge (PolishSecurity.moscowChoose; PL-CARDS-2.20).
+PolishSecurity.moscowView(Q, 'councils');
+!}
+
+= The Republic of Councils
+
+[+ pl_mo_intro +]
+
+- @yield
+- @delay
+- @refuse
+
+@yield
+title: We proclaim a republic of councils
+subtitle: [+ pl_mo_yield_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'councils', 'yield');
+!}
+go-to: result
+
+@delay
+title: We ask for time to think
+subtitle: [+ pl_mo_delay_line +]
+choose-if: {! return PolishSecurity.moscowStatus(Q, 'councils', 'delay').available !}
+unavailable-subtitle: [+ pl_mo_delay_why +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'councils', 'delay');
+!}
+go-to: result
+
+@refuse
+title: We keep the emblem and the constitution of the Republic
+subtitle: [+ pl_mo_refuse_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'councils', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Republic of Councils
+
+[+ pl_mo_result +]
+
+- @root: Continue.

@@ -8,8 +8,9 @@ on-arrival: {!
 Q.pl_c4_next = typeof PolishSecurity === 'undefined' || !Q.S || Q.polish_save_incompatible ? 'wait' : PolishSecurity.chapterFourNext(Q);
 if (Q.pl_c4_next === 'month') PolishSecurity.chapterFourPassMonth(Q);
 if (Q.pl_c4_next === 'opening') PolishSecurity.chapterFourOpeningView(Q);
+if (Q.pl_c4_next === 'purge') PolishSecurity.purgeEndPage(Q);
 !}
-go-to: post_event if pl_c4_next = "month"; opening if pl_c4_next = "opening"; main if pl_c4_next = "play"; epilog if pl_c4_next = "epilog"; soviet if pl_c4_next = "soviet"; wait if pl_c4_next = "wait"
+go-to: post_event if pl_c4_next = "month"; opening if pl_c4_next = "opening"; main if pl_c4_next = "play"; epilog if pl_c4_next = "epilog"; soviet if pl_c4_next = "soviet"; purge if pl_c4_next = "purge"; wait if pl_c4_next = "wait"
 
 @opening
 title: Chapter IV
@@ -49,9 +50,19 @@ new-page: true
 
 = Soviet Poland
 
-The game in Soviet Poland is in preparation. You can read the balance of the chapter again, look at the state of the country and the Library, or save the game.
+The revolution has won, and the story of this game ends here. You can read the balance of the chapter again, look at the state of the country and the Library, or save the game.
 
 - @polish_chapter_report: The balance of the chapter.
+
+@purge
+title: The End
+new-page: true
+
+= The End of the Party
+
+[+ pl_c4_purge_text +] You can read the balance of the fourth chapter again, look at the state of the country and the Library, or save the game.
+
+- @polish_chapter_report: The balance of the fourth chapter.
 
 @wait
 title: Chapter IV

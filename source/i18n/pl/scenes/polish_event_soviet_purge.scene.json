@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_soviet_purge.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Purge": "title: Wielka czystka",
+    "subtitle: Moscow demands our people.": "subtitle: Moskwa żąda naszych ludzi.",
+    "= The Great Purge": "= Wielka czystka",
+    "[+ pl_pu_intro +]": "[+ pl_pu_intro +]",
+    "title: We hand over the people Moscow wants": "title: Wydajemy ludzi, których żąda Moskwa",
+    "subtitle: [+ pl_pu_yield_line +]": "subtitle: [+ pl_pu_yield_line +]",
+    "title: We defend our people": "title: Bronimy naszych ludzi",
+    "subtitle: [+ pl_pu_defend_line +]": "subtitle: [+ pl_pu_defend_line +]",
+    "unavailable-subtitle: [+ pl_pu_defend_why +]": "unavailable-subtitle: [+ pl_pu_defend_why +]",
+    "[+ pl_pu_result +]": "[+ pl_pu_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

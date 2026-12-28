@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_moscow_kolkhozes.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Land for the Kolkhozes": "title: Ziemia do kołchozów",
+    "subtitle: Moscow wants to take the land from the peasants.": "subtitle: Moskwa chce odebrać ziemię chłopom.",
+    "= Land for the Kolkhozes": "= Ziemia do kołchozów",
+    "[+ pl_mo_intro +]": "[+ pl_mo_intro +]",
+    "title: We set up kolkhozes": "title: Zakładamy kołchozy",
+    "subtitle: [+ pl_mo_yield_line +]": "subtitle: [+ pl_mo_yield_line +]",
+    "title: We ask for time to think": "title: Prosimy o czas do namysłu",
+    "subtitle: [+ pl_mo_delay_line +]": "subtitle: [+ pl_mo_delay_line +]",
+    "unavailable-subtitle: [+ pl_mo_delay_why +]": "unavailable-subtitle: [+ pl_mo_delay_why +]",
+    "title: The land stays in the hands of the peasants": "title: Ziemia zostaje w rękach chłopów",
+    "subtitle: [+ pl_mo_refuse_line +]": "subtitle: [+ pl_mo_refuse_line +]",
+    "[+ pl_mo_result +]": "[+ pl_mo_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -12,11 +12,14 @@
     "- @polish_chapter_report: The balance of the fourth chapter.": "- @polish_chapter_report: Bilans czwartego rozdziału.",
     "title: Soviet Poland": "title: Polska radziecka",
     "= Soviet Poland": "= Polska radziecka",
-    "The game in Soviet Poland is in preparation. You can read the balance of the chapter again, look at the state of the country and the Library, or save the game.": "Gra w Polsce radzieckiej jest w przygotowaniu. Możesz jeszcze raz przeczytać bilans rozdziału, przejrzeć stan kraju i Bibliotekę albo zapisać grę.",
+    "The revolution has won, and the story of this game ends here. You can read the balance of the chapter again, look at the state of the country and the Library, or save the game.": "Rewolucja zwyciężyła i na tym kończy się ta rozgrywka. Możesz jeszcze raz przeczytać bilans rozdziału, obejrzeć stan kraju i Bibliotekę albo zapisać grę.",
     "- @polish_chapter_report: The balance of the chapter.": "- @polish_chapter_report: Bilans rozdziału.",
     "= Chapter IV": "= Rozdział IV",
     "The fourth chapter begins after the balance of the third chapter.": "Czwarty rozdział zaczyna się po bilansie trzeciego rozdziału.",
     "- @root: Continue.": "- @root: Dalej.",
-    "= [+ pl_c4_date +]": "= [+ pl_c4_date +]"
+    "= [+ pl_c4_date +]": "= [+ pl_c4_date +]",
+    "title: The End": "title: Koniec",
+    "= The End of the Party": "= Koniec partii",
+    "[+ pl_c4_purge_text +] You can read the balance of the fourth chapter again, look at the state of the country and the Library, or save the game.": "[+ pl_c4_purge_text +] Możesz jeszcze raz przeczytać bilans czwartego rozdziału, obejrzeć stan kraju i Bibliotekę albo zapisać grę."
   }
 }

@@ -1,0 +1,51 @@
+title: The Great Peasant Strike
+subtitle: The countryside defends itself against the kolkhozes.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sovPeasantsDue(Q) !}
+on-arrival: {!
+// Z — 2.20 (stage 10, 8A of 28 XII 2026): after the kolkhozes the peasants strike in Soviet Poland; giving the land back counts as a refusal of
+// Moscow (PolishSecurity.sovPeasantsChoose; PL-CARDS-2.20).
+PolishSecurity.sovPeasantsView(Q);
+!}
+
+= The Great Peasant Strike
+
+[+ pl_sp_intro +]
+
+- @land
+- @army
+- @wait
+
+@land
+title: We give the land back to the peasants
+subtitle: [+ pl_sp_land_line +]
+on-arrival: {!
+PolishSecurity.sovPeasantsChoose(Q, 'land');
+!}
+go-to: result
+
+@army
+title: The army breaks the strike
+subtitle: [+ pl_sp_army_line +]
+on-arrival: {!
+PolishSecurity.sovPeasantsChoose(Q, 'army');
+!}
+go-to: result
+
+@wait
+title: We wait for the strike to die out
+subtitle: [+ pl_sp_wait_line +]
+on-arrival: {!
+PolishSecurity.sovPeasantsChoose(Q, 'wait');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Peasant Strike
+
+[+ pl_sp_result +]
+
+- @root: Continue.

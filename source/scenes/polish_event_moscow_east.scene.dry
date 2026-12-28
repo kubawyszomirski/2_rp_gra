@@ -1,0 +1,53 @@
+title: Ukraine and Belarus
+subtitle: Moscow wants the eastern voivodeships.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowDue(Q, 'east') !}
+on-arrival: {!
+// Z — 2.20 (stage 10, 3A, 4A, 5A of 28 XII 2026): a demand of Moscow in Soviet Poland; playing for time brings it back after three months, and a
+// refusal beyond the patience of Moscow brings the purge (PolishSecurity.moscowChoose; PL-CARDS-2.20).
+PolishSecurity.moscowView(Q, 'east');
+!}
+
+= Ukraine and Belarus
+
+[+ pl_mo_intro +]
+
+- @yield
+- @delay
+- @refuse
+
+@yield
+title: We give up the eastern voivodeships
+subtitle: [+ pl_mo_yield_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'east', 'yield');
+!}
+go-to: result
+
+@delay
+title: We ask for time to think
+subtitle: [+ pl_mo_delay_line +]
+choose-if: {! return PolishSecurity.moscowStatus(Q, 'east', 'delay').available !}
+unavailable-subtitle: [+ pl_mo_delay_why +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'east', 'delay');
+!}
+go-to: result
+
+@refuse
+title: The borders of the Republic stay as they are
+subtitle: [+ pl_mo_refuse_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'east', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Ukraine and Belarus
+
+[+ pl_mo_result +]
+
+- @root: Continue.

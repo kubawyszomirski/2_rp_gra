@@ -252,11 +252,12 @@ test('2.06 (F1A) the monthly card: two options with „Koszt”; two months of a
   c.engine.goToScene('polish_event_civil_war_end');
   assert.match(page(c.engine), /^Rewolucja zwycięża\nPo miesiącach walk wojsko rządu się rozpada/);
   assert.match(page(c.engine), /Kieruje nim PPS, a komuniści są w nim mniejszym partnerem\./);
-  assert.equal(S.chapter.status, 'ended');
-  assert.equal(S.chapter.reason, 'revolution');
-  assert.equal(S.chapter.report.state.revolution.kpp_leads, false);
-  assert.equal(S.chapter.report.state.pilsudski_death, undefined, 'before May 1935');
-  assert.match(PolishSecurity.chapterThreeEndText(S, S.chapter.report.state), /^Rewolucja zwyciężyła, a Polską rządzi Tymczasowy Rząd Ludowy\. Kieruje nim PPS\.$/);
+  // Z — 2.20 (1A): with the communists beside us and no vision the win goes on in Soviet Poland, with PPS at the head of the government.
+  assert.equal(S.chapter.status, 'active');
+  assert.equal(war(S).continues, 'soviet');
+  assert.equal(S.cabinet.soviet, true);
+  assert.equal(S.cabinet.party, 'pps');
+  assert.match(page(c.engine), /Polską rządzi Tymczasowy Rząd Ludowy, na którego czele stoi Kazimierz Czapiński\./);
 });
 
 test('2.06 (F1A, 6B) two months of collapse from the third month lose the war; nine months of a balanced fight end in a truce (10)', () => {

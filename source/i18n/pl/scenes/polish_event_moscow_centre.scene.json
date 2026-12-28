@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_moscow_centre.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Trial of the Former Centre": "title: Sąd nad dawnym Centrum",
+    "subtitle: Moscow wants our former comrades tried.": "subtitle: Moskwa chce sądu nad naszymi dawnymi towarzyszami.",
+    "= The Trial of the Former Centre": "= Sąd nad dawnym Centrum",
+    "[+ pl_mo_intro +]": "[+ pl_mo_intro +]",
+    "title: We put the leaders of the former Centre on trial": "title: Stawiamy przywódców dawnego Centrum przed sądem",
+    "subtitle: [+ pl_mo_yield_line +]": "subtitle: [+ pl_mo_yield_line +]",
+    "title: We ask for time to think": "title: Prosimy o czas do namysłu",
+    "subtitle: [+ pl_mo_delay_line +]": "subtitle: [+ pl_mo_delay_line +]",
+    "unavailable-subtitle: [+ pl_mo_delay_why +]": "unavailable-subtitle: [+ pl_mo_delay_why +]",
+    "title: We do not try our former comrades": "title: Nie sądzimy dawnych towarzyszy",
+    "subtitle: [+ pl_mo_refuse_line +]": "subtitle: [+ pl_mo_refuse_line +]",
+    "[+ pl_mo_result +]": "[+ pl_mo_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

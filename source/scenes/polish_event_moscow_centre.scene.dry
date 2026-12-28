@@ -1,0 +1,53 @@
+title: The Trial of the Former Centre
+subtitle: Moscow wants our former comrades tried.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.moscowDue(Q, 'centre') !}
+on-arrival: {!
+// Z — 2.20 (stage 10, 3A, 4A, 5A of 28 XII 2026): a demand of Moscow in Soviet Poland; playing for time brings it back after three months, and a
+// refusal beyond the patience of Moscow brings the purge (PolishSecurity.moscowChoose; PL-CARDS-2.20).
+PolishSecurity.moscowView(Q, 'centre');
+!}
+
+= The Trial of the Former Centre
+
+[+ pl_mo_intro +]
+
+- @yield
+- @delay
+- @refuse
+
+@yield
+title: We put the leaders of the former Centre on trial
+subtitle: [+ pl_mo_yield_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'centre', 'yield');
+!}
+go-to: result
+
+@delay
+title: We ask for time to think
+subtitle: [+ pl_mo_delay_line +]
+choose-if: {! return PolishSecurity.moscowStatus(Q, 'centre', 'delay').available !}
+unavailable-subtitle: [+ pl_mo_delay_why +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'centre', 'delay');
+!}
+go-to: result
+
+@refuse
+title: We do not try our former comrades
+subtitle: [+ pl_mo_refuse_line +]
+on-arrival: {!
+PolishSecurity.moscowChoose(Q, 'centre', 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Trial of the Former Centre
+
+[+ pl_mo_result +]
+
+- @root: Continue.

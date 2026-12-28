@@ -398,7 +398,7 @@
     const electorate = globalThis.PolishElectorate;
     if (law) {
       // Z — 2.11: the law of the sanacja: the turnout of the boycott (about 46% in 1935, 67% in 1938; P), without the turnout effect on the voters.
-      result.law = 'sanacja';
+      result.law = law.law || 'sanacja';
       result.law_choice = law.choice;
       result.turnout = law.turnout;
     } else {
@@ -408,7 +408,7 @@
       // Z — 2.11: a boycott of the law of the right keeps the voters of PPS at home.
       if (globalThis.PolishSecurity && globalThis.PolishSecurity.lawTurnout) globalThis.PolishSecurity.lawTurnout(Q, result);
     }
-    Q.pl_law_election = result.law === 'sanacja' ? 1 : 0;
+    Q.pl_law_election = result.law === 'sanacja' || result.law === 'soviet' ? 1 : 0;
     Q.pl_law_result = globalThis.PolishSecurity && globalThis.PolishSecurity.lawResultText ? globalThis.PolishSecurity.lawResultText(Q, result) : '';
     Q.sejm_total_seats = total;
     // Publish. The previous parliament stays a shallow snapshot: seats and identity only.
@@ -898,6 +898,8 @@
     if (!Q.sejm_first_election_completed || !Q.sejm_pending || Q.sejm_pending.phase !== 'complete') return false;
     if (parliament.term.sequence_after_opening < 1 || parliament.speaker) return false;
     if (S.chapter.status === 'ended') return false;
+    // Z — 2.20 (10A): in Soviet Poland the Sejm elects no Marshal of its own.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.sovietRule && globalThis.PolishSecurity.sovietRule(S)) return false;
     if (Q.year < 1922 || (Q.year === 1922 && Q.month < 12)) return false;
     const last = parliament.speaker_elections[parliament.speaker_elections.length - 1];
     if (last && last.phase !== 'complete') return false; // already in progress
@@ -1212,6 +1214,8 @@
       S.chapter.report.state.pilsudski_death = {date: '1935-05-12', version: security && security.chapterThreeDeathVersion ? security.chapterThreeDeathVersion(S) : 'leader'};
     }
     if (won) S.chapter.report.state.revolution = security.revolutionReport(S);
+    // Z — 2.20: the record of Soviet Poland for the balance.
+    if (security && security.sovietReport && security.sovietReport(S)) S.chapter.report.state.soviet = security.sovietReport(S);
     return S.chapter;
   }
 
@@ -1230,6 +1234,18 @@
     S.chapter.trigger_id = won ? 'revolution_' + Q.time : 'end_of_august_1939';
     S.chapter.report = buildReport(Q, latestElection(Q), null, true);
     if (won) S.chapter.report.state.revolution = security.revolutionReport(S);
+    if (security && security.sovietReport && security.sovietReport(S)) S.chapter.report.state.soviet = security.sovietReport(S);
+    return S.chapter;
+  }
+  // Z — 2.20 (9A): the purge that the party does not survive ends the game at once, with the balance of the chapter.
+  function endChapterPurge(Q) {
+    const S = Q.S, security = globalThis.PolishSecurity;
+    if (S.chapter.status === 'ended') return S.chapter;
+    S.chapter.status = 'ended';
+    S.chapter.reason = 'purge';
+    S.chapter.trigger_id = 'purge_' + Q.time;
+    S.chapter.report = buildReport(Q, latestElection(Q), null, true);
+    if (security && security.sovietReport) S.chapter.report.state.soviet = security.sovietReport(S);
     return S.chapter;
   }
 
@@ -1527,7 +1543,7 @@
   return Object.freeze({
     VOTES_1919: VOTES_1919,
     votes1919Text: votes1919Text,
-    personNameText: personNameText,
+    personNameText: personNameText, endChapterPurge: endChapterPurge,
     // Z — 2.18: a generic person without a name (the texts leave such a Marshal unnamed).
     genericPerson: name => !!PEOPLE_PL[name],
     CHZJN: CHZJN,

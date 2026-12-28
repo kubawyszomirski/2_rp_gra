@@ -1,0 +1,44 @@
+title: The Great Purge
+subtitle: Moscow demands our people.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.purgeDue(Q) !}
+on-arrival: {!
+// Z — 2.20 (stage 10, 9A of 28 XII 2026): the purge in Soviet Poland; its outcome depends on the strength of the party and on our answer
+// (PolishSecurity.purgeChoose; PL-CARDS-2.20).
+PolishSecurity.purgeView(Q);
+!}
+
+= The Great Purge
+
+[+ pl_pu_intro +]
+
+- @yield
+- @defend
+
+@yield
+title: We hand over the people Moscow wants
+subtitle: [+ pl_pu_yield_line +]
+on-arrival: {!
+PolishSecurity.purgeChoose(Q, 'yield');
+!}
+go-to: result
+
+@defend
+title: We defend our people
+subtitle: [+ pl_pu_defend_line +]
+choose-if: {! return PolishSecurity.purgeStatus(Q, 'defend').available !}
+unavailable-subtitle: [+ pl_pu_defend_why +]
+on-arrival: {!
+PolishSecurity.purgeChoose(Q, 'defend');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Great Purge
+
+[+ pl_pu_result +]
+
+- @root: Continue.

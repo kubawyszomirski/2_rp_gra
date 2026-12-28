@@ -251,12 +251,13 @@ test('2.10: the President is elected again in chapter IV, also when one was elec
   assert.equal(PolishSecurity.openPresidentDue(Q), false, 'once in chapter IV');
 });
 
-test('2.10: after a victorious revolution in chapter III the chapter IV page says that Soviet Poland is in preparation', () => {
+// Z — 2.20: a win no longer ends chapter III, so this page is left only for a game saved after such an end before 2.20.
+test('2.10 (2.20): after a chapter III ended by a victorious revolution in a save from before 2.20 the chapter IV page closes the game', () => {
   const engine = june1935(), Q = engine.state.qualities, S = Q.S;
   S.chapter = S.chapter_three_closed;
   S.chapter.reason = 'revolution';
   delete S.chapter_four;
   engine.goToScene('polish_chapter_four');
   assert.equal(engine.state.sceneId, 'polish_chapter_four.soviet');
-  assert.match(page(engine), /The game in Soviet Poland is in preparation/);
+  assert.match(page(engine), /The revolution has won, and the story of this game ends here\./);
 });

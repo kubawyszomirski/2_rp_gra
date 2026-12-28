@@ -86,7 +86,7 @@ card-image: img/polish/polish_deck_govt.jpg
 
 @parliament
 title: Parliament
-choose-if: polish_parliament_actions_available and not pl_war_active and not pl_no_mps
+choose-if: polish_parliament_actions_available and not pl_war_active and not pl_no_mps and not pl_soviet
 is-deck: true
 card-image: img/polish/polish_deck_parliament.jpg
 

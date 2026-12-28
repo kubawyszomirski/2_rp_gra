@@ -3323,8 +3323,9 @@
   function beginPostElectionFormation(Q) {
     const S = Q.S;
     // Z — 1.51 (decision D6A): on the path of Sanacja the cabinet of the camp stays after the election; the Sejm forms no government.
-    if (sanacjaCabinet(S) || imposedCabinet(S)) {
-      S.history.reasons.push({t: Q.time, kind: sanacjaCabinet(S) ? 'sanacja_cabinet_after_election' : 'imposed_cabinet_after_election', cabinet_id: S.cabinet.id});
+    // Z — 2.20 (2A): the Tymczasowy Rząd Ludowy of Soviet Poland stays after the election with a single list.
+    if (sanacjaCabinet(S) || imposedCabinet(S) || sovietCabinet(S)) {
+      S.history.reasons.push({t: Q.time, kind: sanacjaCabinet(S) ? 'sanacja_cabinet_after_election' : sovietCabinet(S) ? 'soviet_cabinet_after_election' : 'imposed_cabinet_after_election', cabinet_id: S.cabinet.id});
       if (Q.sejm_pending && Q.sejm_pending.phase === 'results') {
         Q.sejm_pending.phase = 'complete';
         Q.in_election = 0;
@@ -4057,6 +4058,7 @@
   // Z — 2.08 (U4A, P5A): the government that a win of the czyn rewolucyjny brought to power governs until the election it called; after the
   // election the Sejm forms a cabinet as usual.
   const revolutionCabinet = S => !!(S && S.cabinet && S.cabinet.revolution && S.cabinet.status === 'active');
+  const sovietCabinet = S => !!(S && S.cabinet && S.cabinet.soviet && S.cabinet.status === 'active');
   function noConfidenceAvailable(Q) {
     const S = Q.S, m = oppositionMotion(S);
     return !!m && !m.answer && ppsBound(S) && S.chapter.status !== 'ended' && !sanacjaCabinet(S);
@@ -5621,6 +5623,10 @@
     if (Q.pl_war_active) {
       Q.pl_deck_govt_why = Q.pl_deck_parliament_why = L('PPS is fighting a civil war against the government, so the Government Affairs and Parliament decks are closed.',
         'PPS toczy wojnę domową z rządem, więc talie „Sprawy rządu” i „Parlament” są zamknięte.');
+    } else if (Q.pl_soviet) {
+      // Z — 2.20 (D4): in Soviet Poland the Sejm only approves the decisions of the government.
+      Q.pl_deck_parliament_why = L('In Soviet Poland the Sejm only approves the decisions of the government, so the Parliament deck is closed.',
+        'W Polsce radzieckiej Sejm tylko zatwierdza decyzje rządu, więc talia „Parlament” jest zamknięta.');
     } else if (Q.pl_no_mps) {
       // Z — 2.11: after a boycott of the election PPS has no MPs until the next one.
       Q.pl_deck_parliament_why = L('PPS has no MPs in the Sejm, so the Parliament deck is closed until the next election.',

@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_moscow_enemies.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Enemies of the People": "title: Wrogowie ludu",
+    "subtitle: Moscow wants arrests in the old parties.": "subtitle: Moskwa chce aresztowań w dawnych partiach.",
+    "= Enemies of the People": "= Wrogowie ludu",
+    "[+ pl_mo_intro +]": "[+ pl_mo_intro +]",
+    "title: We arrest the leaders of the old parties": "title: Aresztujemy przywódców dawnych partii",
+    "subtitle: [+ pl_mo_yield_line +]": "subtitle: [+ pl_mo_yield_line +]",
+    "title: We ask for time to think": "title: Prosimy o czas do namysłu",
+    "subtitle: [+ pl_mo_delay_line +]": "subtitle: [+ pl_mo_delay_line +]",
+    "unavailable-subtitle: [+ pl_mo_delay_why +]": "unavailable-subtitle: [+ pl_mo_delay_why +]",
+    "title: We do not arrest people for their views": "title: Nie aresztujemy ludzi za poglądy",
+    "subtitle: [+ pl_mo_refuse_line +]": "subtitle: [+ pl_mo_refuse_line +]",
+    "[+ pl_mo_result +]": "[+ pl_mo_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

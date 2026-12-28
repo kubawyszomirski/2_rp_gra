@@ -426,18 +426,22 @@ test('2.08 (P5A) a win with parliamentary democracy: a cabinet of PPS with the l
   assert.equal(Q.head_of_state_display, 'Kazimierz Czapiński — acting President (Prime Minister)');
 });
 
-test('2.08 (U4A) a win following the Soviet model, or with the communists in the lead, ends the chapter at once', () => {
+// Z — 2.20 (1A): a win following the Soviet model goes on in Soviet Poland, and a win without a vision gives a people's republic.
+test('2.08 (U4A, 2.20) a win following the Soviet model goes on in Soviet Poland; without a vision the chapter goes on too', () => {
   const c = freeWar('en');
   winWar(c, 'soviet');
-  assert.equal(war(c.S).continues, undefined);
+  assert.equal(war(c.S).continues, 'soviet');
   PolishSecurity.civilWarEndClose(c.Q);
-  assert.equal(c.S.chapter.status, 'ended');
-  assert.equal(c.S.chapter.reason, 'revolution');
+  assert.equal(c.S.chapter.status, 'active');
+  assert.equal(c.S.cabinet.soviet, true);
+  assert.equal(PolishSecurity.chapterThreeRegime(c.S), 'soviet');
   assert.match(war(c.S).end_text, /Poland is to follow the model of the Soviet Union\./);
   const d = freeWar('en');
   winWar(d);
+  assert.equal(war(d.S).continues, 'people', 'without a vision');
   PolishSecurity.civilWarEndClose(d.Q);
-  assert.equal(d.S.chapter.status, 'ended', 'without a vision');
+  assert.equal(d.S.chapter.status, 'active');
+  assert.equal(d.S.cabinet.soviet, undefined);
 });
 
 test('2.08 (P7A, D3A) a defeat with the ludowcy breaks PSL Wyzwolenie too; no card about the sanacja after a win over another cabinet', () => {

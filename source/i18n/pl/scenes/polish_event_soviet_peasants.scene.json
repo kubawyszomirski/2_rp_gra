@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_soviet_peasants.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Great Peasant Strike": "title: Wielki strajk chłopski",
+    "subtitle: The countryside defends itself against the kolkhozes.": "subtitle: Wieś broni się przed kołchozami.",
+    "= The Great Peasant Strike": "= Wielki strajk chłopski",
+    "[+ pl_sp_intro +]": "[+ pl_sp_intro +]",
+    "title: We give the land back to the peasants": "title: Oddajemy ziemię chłopom",
+    "subtitle: [+ pl_sp_land_line +]": "subtitle: [+ pl_sp_land_line +]",
+    "title: The army breaks the strike": "title: Wojsko rozbija strajk",
+    "subtitle: [+ pl_sp_army_line +]": "subtitle: [+ pl_sp_army_line +]",
+    "title: We wait for the strike to die out": "title: Czekamy, aż strajk wygaśnie",
+    "subtitle: [+ pl_sp_wait_line +]": "subtitle: [+ pl_sp_wait_line +]",
+    "[+ pl_sp_result +]": "[+ pl_sp_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

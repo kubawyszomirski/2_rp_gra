@@ -196,6 +196,16 @@
     // Z — 2.18: the right in chapter IV, the young of the national democrats and the rigged election of the President (PL-CARDS-2.18).
     polish_event_c4_nd: Object.freeze({definition_id: 'chapter_four.nd', category: 5}),
     polish_event_c4_fraud: Object.freeze({definition_id: 'chapter_four.fraud', category: 5}),
+    // Z — 2.20 (stage 10): Soviet Poland. The seven demands of Moscow come again once after we play for time; the purge and the peasants' strike once.
+    polish_event_moscow_councils: Object.freeze({definition_id: 'soviet.moscow_councils', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_advisers: Object.freeze({definition_id: 'soviet.moscow_advisers', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_enemies: Object.freeze({definition_id: 'soviet.moscow_enemies', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_one_party: Object.freeze({definition_id: 'soviet.moscow_one_party', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_kolkhozes: Object.freeze({definition_id: 'soviet.moscow_kolkhozes', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_centre: Object.freeze({definition_id: 'soviet.moscow_centre', category: 5, keyed_by: 'politics'}),
+    polish_event_moscow_east: Object.freeze({definition_id: 'soviet.moscow_east', category: 5, keyed_by: 'politics'}),
+    polish_event_soviet_peasants: Object.freeze({definition_id: 'soviet.peasants', category: 5}),
+    polish_event_soviet_purge: Object.freeze({definition_id: 'soviet.purge', category: 5}),
     // Z — 2.09: civil marriage and divorce (PolishSecurity.marriageChoose).
     polish_event_marriage_law: Object.freeze({definition_id: 'chapter_three.marriage_law', category: 6}),
     // Z — 1.99: the repression of the camp in chapter III (PolishSecurity.courtsChoose, owpChoose, beresaChoose).
