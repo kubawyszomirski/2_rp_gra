@@ -209,3 +209,18 @@ test('2.25 without a President the constituent assembly appoints the cabinet; th
   const c = elected(soviet('pl', {path: 'alone', lead: false, vision: 'people'}), RIGHT, {status: 'caretaker'});
   assert.match(PolishGovernment.formationIntro(c.Q).appoints, /^Prezydenta nie ma, więc rząd powołuje zgromadzenie ustawodawcze\./);
 });
+
+test('2.26 „Prawica na ulicach” has three answers; waiting speaks of the partners on the right only when the cabinet has them', () => {
+  const {engine, Q, S} = ready('pl');
+  Object.assign(S.cabinet, {sanacja: false, status: 'active', pps_mode: 'member', party: 'pps', partner_ids: ['pps', 'npr'], agreement_ids: ['a226']});
+  S.agreements.a226 = {id: 'a226', status: 'active', parties: ['pps', 'npr'], tension: 20, history: []};
+  PolishPolitics.rightState(S).mobilisation = 60;
+  engine.goToScene('polish_gov_right_protests');
+  assert.deepEqual(ids(engine), ['@concede', '@force', '@wait']);
+  assert.equal(flat(option(engine, '@force').title), 'Rozpędź zgromadzenia i skonfiskuj endecką prasę');
+  assert.match(flat(option(engine, '@wait').subtitle), /a partnerzy z prawicy tracą cierpliwość/);
+  S.cabinet.partner_ids = ['pps', 'psl_wyzwolenie'];
+  S.agreements.a226.parties = ['pps', 'psl_wyzwolenie'];
+  PolishPolitics.rightView(Q);
+  assert.equal(Q.pl_right_wait_line, 'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy; po trzech miesiącach demonstracji rząd upada.');
+});

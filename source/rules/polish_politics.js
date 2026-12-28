@@ -336,9 +336,12 @@
   // Z — 1.94 (decision 4B of 13 XII 2026; P): the right is also stirred by PPS entering the cabinet (+15) and by the measures against
   // property (PROPERTY_RIGHT in polish_projects.js); the threat falls by 3 a month, not 5. The card comes already at a growing threat
   // (25), and the government can confiscate the printings of the National Democratic press.
-  const RIGHT = Object.freeze({streets: 50, agitated: 25, decay: 3, decay_governing: 1, join: 15, confiscate: 20, confiscate_democracy: -2, confiscate_zln: -8,
-    confiscate_pschd: -4, confiscate_centrum: 5, concession: 35, pause_months: 6, minority_trust: -3, wait_violence: 3,
-    wait_tension: 10, street_violence: 2, fall_months: 3, fall_drop: 30, force: 30, force_violence: 5, force_democracy: -2, force_relation: -10,
+  // Z — 2.26 (the user's note of 29 XII 2026: „powinniśmy scalić odpowiedzi siła i konfiskata prasy w jedną”; P): one answer by force, the
+  // police against the gatherings and against the press: −35 like the concessions, violence +5, democracy −3, the National and the
+  // Christian Democrats −10, the Church −6 and the dissent of the Centre +5, because PPS itself fought the confiscations of „Robotnik”.
+  const RIGHT = Object.freeze({streets: 50, agitated: 25, decay: 3, decay_governing: 1, join: 15, concession: 35, pause_months: 6, minority_trust: -3, wait_violence: 3,
+    wait_tension: 10, street_violence: 2, fall_months: 3, fall_drop: 30, force: 35, force_violence: 5, force_democracy: -3, force_relation: -10,
+    force_centrum: 5,
     // Z — 1.79 (P): the relation with the Church.
     concession_church: 4, force_church: -6});
   const RIGHT_PARTNERS = Object.freeze(['zln', 'pschd', 'psl_piast', 'npr']);
@@ -403,8 +406,12 @@
     Q.pl_right_wait_line = rightLevel(S) < 2 ?
       L('Cost: 0 resources. The right keeps gathering its forces; the card comes back only when it leads crowds into the streets.',
         'Koszt: 0 jednostek środków. Prawica dalej zbiera siły; karta wróci dopiero wtedy, gdy wyprowadzi tłumy na ulice.') :
+      // Z — 2.26: the partners on the right only when the cabinet has them.
+      rightAgreements(S).length ?
       L('Cost: 0 resources. Clashes in the streets bring more violence, and the tension with our partners on the right grows; after three months on the streets the government falls.',
-        'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy, a partnerzy z prawicy tracą cierpliwość; po trzech miesiącach demonstracji rząd upada.');
+        'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy, a partnerzy z prawicy tracą cierpliwość; po trzech miesiącach demonstracji rząd upada.') :
+      L('Cost: 0 resources. Clashes in the streets bring more violence; after three months on the streets the government falls.',
+        'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy; po trzech miesiącach demonstracji rząd upada.');
     if (rightLevel(S) < 2) {
       Q.pl_right_text = L('The right is gathering its forces: the National Democratic press calls for the fall of the government with the socialists, and the National Democrats and their allies hold rallies against ' + rightCauses(Q) + '. If the threat keeps growing, the right will lead crowds into the streets.',
         'Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw ' + rightCauses(Q) + '. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.') + coup;
@@ -416,13 +423,14 @@
         'Demonstracje trwają już ' + (months === 1 ? 'miesiąc' : months + ' miesiące') + '; jeśli potrwają trzy, rząd upadnie.') :
         L('If the demonstrations go on for three months, the government falls.', 'Jeśli demonstracje potrwają trzy miesiące, rząd upadnie.')) + coup;
   }
+  // The agreements of PPS with the partners on the right in the cabinet.
+  const rightAgreements = S => (S.cabinet ? S.cabinet.agreement_ids : []).map(id => S.agreements[id]).filter(a =>
+    a && (a.status === 'active' || a.status === 'breached') && a.parties.indexOf('pps') >= 0 &&
+    a.parties.some(p => RIGHT_PARTNERS.indexOf(p) >= 0 && S.cabinet.partner_ids.indexOf(p) >= 0));
   function rightTension(Q, t) {
     const S = Q.S;
     let partners = 0;
-    for (const id of S.cabinet ? S.cabinet.agreement_ids : []) {
-      const a = S.agreements[id];
-      if (!a || (a.status !== 'active' && a.status !== 'breached') || a.parties.indexOf('pps') < 0) continue;
-      if (!a.parties.some(p => RIGHT_PARTNERS.indexOf(p) >= 0 && S.cabinet.partner_ids.indexOf(p) >= 0)) continue;
+    for (const a of rightAgreements(S)) {
       const before = a.tension;
       a.tension = clip(a.tension + RIGHT.wait_tension, 0, 100);
       a.history.push({t: t, kind: 'tension', delta: a.tension - before, tension: a.tension, reason: 'right_protests'});
@@ -456,22 +464,6 @@
       return L('The government does not react. The right keeps gathering its forces; if it leads crowds into the streets, the card comes back.',
         'Rząd nie reaguje. Prawica dalej zbiera siły; jeśli wyprowadzi tłumy na ulice, karta wróci.');
     }
-    // Z — 1.94 (decision 4B of 13 XII 2026; P): the government confiscates the printings of the National Democratic press. The threat
-    // falls, but democracy weakens, the National and the Christian Democrats turn against us, and the Centre of PPS objects, because
-    // PPS itself fought the confiscations of „Robotnik”.
-    if (option === 'confiscate') {
-      rightMobilise(Q, -RIGHT.confiscate, 'confiscation');
-      democracyEffect(Q, id, RIGHT.confiscate_democracy, 'right_press_confiscation');
-      government.changeRelation(Q, 'zln', RIGHT.confiscate_zln, id);
-      government.changeRelation(Q, 'pschd', RIGHT.confiscate_pschd, id);
-      government.factionReaction(Q, 'centrum', {dissent: RIGHT.confiscate_centrum}, {id: id, kind: 'right_press_confiscation', reverse: null});
-      return L('The police confiscate the printings of the National Democratic papers. The right loses its voice for a while and the threat falls, but democracy weakens (' +
-        RIGHT.confiscate_democracy + '), the National Democrats (' + RIGHT.confiscate_zln + ') and the Christian Democrats (' + RIGHT.confiscate_pschd +
-        ') turn against us, and the dissent of the Centre of PPS grows (+' + RIGHT.confiscate_centrum + '), because we ourselves fought the confiscations of „Robotnik”.',
-        'Policja konfiskuje nakłady gazet endeckich. Prawica na pewien czas traci głos, a groźba maleje, ale demokracja słabnie (−' + Math.abs(RIGHT.confiscate_democracy) +
-        '), endecja (−' + Math.abs(RIGHT.confiscate_zln) + ') i chadecja (−' + Math.abs(RIGHT.confiscate_pschd) + ') są nam bardziej wrogie, a niezadowolenie Centrum PPS wzrasta (+' +
-        RIGHT.confiscate_centrum + '), bo sami walczyliśmy z konfiskatami „Robotnika”.').replace(/\((-)(\d)/g, '(−$2');
-    }
     if (option === 'wait') {
       violenceEffect(Q, id, RIGHT.wait_violence, 'right_protests');
       const partners = rightTension(Q, t);
@@ -488,13 +480,16 @@
     government.changeRelation(Q, 'zln', RIGHT.force_relation, id);
     government.changeRelation(Q, 'church', RIGHT.force_church, id);
     government.changeRelation(Q, 'pschd', RIGHT.force_relation - government.churchSpill(RIGHT.force_church), id);
+    government.factionReaction(Q, 'centrum', {dissent: RIGHT.force_centrum}, {id: id, kind: 'right_protests_force', reverse: null});
     if (low) R.waited_low = false;
-    return L('The police disperse the demonstrations. The right withdraws, but there is more violence (+' + RIGHT.force_violence + '), democracy weakens (' +
-      RIGHT.force_democracy + '), the National Democrats turn against us (' + RIGHT.force_relation + '), and relations with the Church (' + RIGHT.force_church +
-      ') and the Christian Democrats (' + RIGHT.force_relation + ') worsen.',
-      'Policja rozpędza demonstracje. Prawica się cofa, ale przemocy jest więcej (+' + RIGHT.force_violence + '), demokracja słabnie (−' +
-      Math.abs(RIGHT.force_democracy) + '), endecja staje przeciw nam (−' + Math.abs(RIGHT.force_relation) + '), a stosunki z Kościołem (−' +
-      Math.abs(RIGHT.force_church) + ') i chadecją (−' + Math.abs(RIGHT.force_relation) + ') się pogarszają.').replace(/\((-)(\d)/g, '(−$2');
+    return L('The police disperse the gatherings and confiscate the printings of the National Democratic papers. The right withdraws, but there is more violence (+' +
+      RIGHT.force_violence + '), democracy weakens (' + RIGHT.force_democracy + '), the National Democrats turn against us (' + RIGHT.force_relation +
+      '), and relations with the Church (' + RIGHT.force_church + ') and the Christian Democrats (' + RIGHT.force_relation +
+      ') worsen. The dissent of the Centre of PPS grows (+' + RIGHT.force_centrum + '), because we ourselves fought the confiscations of „Robotnik”.',
+      'Policja rozpędza zgromadzenia i konfiskuje nakłady endeckich gazet. Prawica się cofa, ale przemocy jest więcej (+' + RIGHT.force_violence +
+      '), demokracja słabnie (−' + Math.abs(RIGHT.force_democracy) + '), endecja staje przeciw nam (−' + Math.abs(RIGHT.force_relation) +
+      '), a stosunki z Kościołem (−' + Math.abs(RIGHT.force_church) + ') i chadecją (−' + Math.abs(RIGHT.force_relation) +
+      ') się pogarszają. Niezadowolenie Centrum PPS wzrasta (+' + RIGHT.force_centrum + '), bo sami walczyliśmy z konfiskatami „Robotnika”.').replace(/\((-)(\d)/g, '(−$2');
   }
   // ---- Z — 1.94 (decision 6A with a warning, 13 XII 2026; P): the Bloc of National Minorities and the cabinet ------------------------
   // When the relation with the clubs of the minorities (their seat-weighted average) falls below neutral (40) while they back a cabinet in

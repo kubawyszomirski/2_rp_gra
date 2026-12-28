@@ -459,7 +459,7 @@ test('Prawica na ulicach 1.13: the reforms raise the right; the word on the Over
     engine.goToScene('main');
     assert.ok(dendry.urgentCards(engine).includes('polish_gov_right_protests'));
     dendry.playCard(engine, 'polish_gov_right_protests');
-    assert.deepEqual(ids(engine), ['polish_gov_right_protests.concede', 'polish_gov_right_protests.confiscate', 'polish_gov_right_protests.wait', 'polish_gov_right_protests.force']);
+    assert.deepEqual(ids(engine), ['polish_gov_right_protests.concede', 'polish_gov_right_protests.force', 'polish_gov_right_protests.wait']);
     assert.match(content(engine), /Prawica wyprowadziła tłumy na ulice wielkich miast/);
     assert.equal(plain(choice(engine, 'polish_gov_right_protests.concede').title), 'Idź na ustępstwa');
     choose(engine, 'polish_gov_right_protests.concede');
@@ -468,15 +468,15 @@ test('Prawica na ulicach 1.13: the reforms raise the right; the word on the Over
     assert.match(PolishProjects.optionStatus(Q, 'minority_school_rights', 'own_language').reason, /^Rząd obiecał przerwę w takich reformach do /);
     assert.doesNotMatch(PolishProjects.optionStatus(Q, 'minority_school_rights', 'agreed_bilingual').reason || '', /przerwę/, 'the agreed bilingual school angers no one');
     choose(engine, 'root');
-    // Force: −30, violence and democracy, the right parties turn against us.
+    // Force (Z — 2.26: one answer with the confiscation of the press): −35, violence and democracy, the right parties turn against us.
     S.politics.right.answered_at = null;
     POL.rightMobilise(Q, 40, 'test');
     const zln = S.actors.relations.zln, before = S.politics.right.mobilisation;
     assert.ok(before >= 50);
     POL.rightChoose(Q, 'force');
-    assert.equal(S.politics.right.mobilisation, before - 30);
+    assert.equal(S.politics.right.mobilisation, before - 35);
     assert.ok(S.politics.violence_episodes.some(e => e.cause === 'right_protests_force' && e.value === 5));
-    assert.ok(S.politics.democracy_effects.some(e => e.cause === 'right_protests_force' && e.value === -2));
+    assert.ok(S.politics.democracy_effects.some(e => e.cause === 'right_protests_force' && e.value === -3));
     assert.equal(S.actors.relations.zln, Math.max(0, zln - 10));
     // Waiting: three months on the streets bring the cabinet down.
     S.politics.right.answered_at = null;

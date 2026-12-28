@@ -739,6 +739,8 @@ Krótki tekst złożony z czterech pytań: kto rządzi, czy kraj jest zjednoczon
 - **Linia wobec Kościoła (D4A).** Prawica rośnie w siłę szybciej (+1 miesięcznie) tylko wtedy, gdy PPS wybrała linię świecką.
 - **Ekran startowy (D5A)** wymienia rozdział czwarty.
 
+**Wdrożone w 2.26 [U]** (uwaga użytkownika z 29 XII 2026; PL-CARDS-2.26). Karta „Prawica na ulicach” ma trzy odpowiedzi zamiast czterech: „Idź na ustępstwa”, „Rozpędź zgromadzenia i skonfiskuj endecką prasę” i „Przeczekaj”. Połączona odpowiedź uspokaja prawicę tak samo jak ustępstwa (−35), a kosztuje przemoc +5, demokrację −3, endecję i chadecję −10, Kościół −6 i niezadowolenie Centrum +5. Na 40 gier przy obu odpowiedziach przychodzi 5 zamachów narodowców, z których 3 obalają rząd.
+
 ## 10. Decyzje (16–17 grudnia 2026)
 
 | Nr | Decyzja |

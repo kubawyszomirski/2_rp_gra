@@ -67,7 +67,7 @@ test('1.94 (4B): PPS entering the cabinet stirs the right once; the threat falls
   assert.equal(S.politics.right.mobilisation, 10, 'outside the cabinet −3');
 });
 
-test('1.94 (4B): the card comes at a growing threat, names the causes and offers the confiscation of the National Democratic press', () => pl(() => {
+test('1.94 (4B): the card comes at a growing threat, names the causes, and force (2.26: one answer) sends the police against the gatherings and the press', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = governing(engine.state.qualities), S = Q.S;
   PolishPolitics.rightMobilise(Q, 15, 'pps_joins_cabinet');
   PolishPolitics.rightMobilise(Q, 10, 'instrument:wealth_tax');
@@ -77,12 +77,12 @@ test('1.94 (4B): the card comes at a growing threat, names the causes and offers
     'socjalistom w rządzie i podatkom od majątku i reformom uderzającym we własność. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.');
   assert.match(Q.pl_right_wait_line, /^Koszt: 0 jednostek środków\. Prawica dalej zbiera siły; karta wróci dopiero wtedy, gdy wyprowadzi tłumy na ulice\.$/);
   const [zln, pschd, centrum, democracy] = [S.actors.relations.zln, S.actors.relations.pschd, S.actors.pps.factions.centrum.dissent, S.politics.democracy_effects.length];
-  const text = PolishPolitics.rightChoose(Q, 'confiscate');
-  assert.equal(S.politics.right.mobilisation, 5, '25 − 20');
-  assert.deepEqual([S.actors.relations.zln, S.actors.relations.pschd], [Math.max(0, zln - 8), pschd - 4]);
+  const text = PolishPolitics.rightChoose(Q, 'force');
+  assert.equal(S.politics.right.mobilisation, 0, '25 − 35, not below 0');
+  assert.deepEqual([S.actors.relations.zln, S.actors.relations.pschd], [Math.max(0, zln - 10), pschd - 10]);
   assert.equal(S.actors.pps.factions.centrum.dissent, Math.min(100, centrum + 5));
-  assert.ok(S.politics.democracy_effects.length > democracy && S.politics.democracy_effects.at(-1).value === -2);
-  assert.match(text, /^Policja konfiskuje nakłady gazet endeckich\..*niezadowolenie Centrum PPS wzrasta \(\+5\), bo sami walczyliśmy z konfiskatami „Robotnika”\.$/);
+  assert.ok(S.politics.democracy_effects.length > democracy && S.politics.democracy_effects.at(-1).value === -3);
+  assert.match(text, /^Policja rozpędza zgromadzenia i konfiskuje nakłady endeckich gazet\..*Niezadowolenie Centrum PPS wzrasta \(\+5\), bo sami walczyliśmy z konfiskatami „Robotnika”\.$/);
 }));
 
 // ---- 5A --------------------------------------------------------------------------------------------------------------------------

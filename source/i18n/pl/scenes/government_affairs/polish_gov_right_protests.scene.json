@@ -6,13 +6,11 @@
     "= The right on the streets": "= Prawica na ulicach",
     "title: Make concessions": "title: Idź na ustępstwa",
     "title: Wait it out": "title: Przeczekaj",
-    "title: Disperse the demonstrations by force": "title: Rozwiąż demonstracje siłą",
+    "title: Disperse the gatherings and confiscate the National Democratic press": "title: Rozpędź zgromadzenia i skonfiskuj endecką prasę",
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: Cost: 0 resources. No new reforms for the minorities or in the matters of the Church for half a year; the crowds go home and the bishops are relieved, but the minorities trust PPS less.": "subtitle: Koszt: 0 jednostek środków. Przez pół roku żadnych nowych reform dla mniejszości ani w sprawach Kościoła; tłumy się rozchodzą, a biskupi przyjmują to z ulgą, ale mniejszości mniej ufają PPS.",
-    "subtitle: Cost: 0 resources. The right withdraws, but there is more violence, democracy weakens, and the National Democrats, the Christian Democrats and the Church turn against us.": "subtitle: Koszt: 0 jednostek środków. Prawica się cofa, ale przemocy jest więcej, demokracja słabnie, a endecja, chadecja i Kościół stają przeciw nam.",
+    "subtitle: Cost: 0 resources. The right withdraws, but there is more violence, democracy weakens, and the National Democrats, the Christian Democrats and the Church turn against us. The dissent of the Centre of PPS grows, because we ourselves fought the confiscations of „Robotnik”.": "subtitle: Koszt: 0 jednostek środków. Prawica się cofa, ale przemocy jest więcej, demokracja słabnie, a endecja, chadecja i Kościół stają przeciw nam. Niezadowolenie Centrum PPS wzrasta, bo sami walczyliśmy z konfiskatami „Robotnika”.",
     "subtitle: An urgent card: the right turns against the government in which PPS sits.": "subtitle: Karta pilna: prawica występuje przeciw rządowi, w którym zasiada PPS.",
-    "title: We confiscate the printings of the National Democratic press": "title: Konfiskujemy nakłady prasy endeckiej",
-    "subtitle: Cost: 0 resources. The threat falls, but democracy weakens, the National and the Christian Democrats turn against us, and the dissent of the Centre of PPS grows, because we ourselves fought the confiscations of „Robotnik”.": "subtitle: Koszt: 0 jednostek środków. Groźba maleje, ale demokracja słabnie, endecja i chadecja są nam bardziej wrogie, a niezadowolenie Centrum PPS wzrasta, bo sami walczyliśmy z konfiskatami „Robotnika”.",
     "subtitle: [+ pl_right_wait_line +]": "subtitle: [+ pl_right_wait_line +]"
   }
 }
