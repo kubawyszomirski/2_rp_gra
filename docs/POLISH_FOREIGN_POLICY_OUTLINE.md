@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 29 grudnia 2026, referencja 2.27.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7). Autor zatwierdził 29 XII 2026 karty etapu 2 w wersji drugiej (rozdział 16) i grę bez teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Następne etapy czekają na własne plany kart.
+**Stan — 29 grudnia 2026, referencja 2.28.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Następne etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -358,8 +358,8 @@ Szczegółowe decyzje, czyli teksty kart, koszty i skutki, zapadają osobno prze
 
 Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda wersja dostaje własny plan kart przed wdrożeniem. Numery ustalamy wtedy.
 
-1. **Szkielet i rozdział I — wdrożone w 2.27:** dwie ukryte skale, trzy drabinki, resort Spraw Zagranicznych z kartą, cztery karty z lat 1923–1925 (rozdział 15).
-2. **Rozdział II:** trzy karty z 1927 roku.
+1. **Szkielet i rozdział I — wdrożone w 2.27:** dwie ukryte skale, trzy drabinki, karta naszego premiera „Sprawy zagraniczne”, cztery karty z lat 1923–1925 (rozdziały 15 i 17).
+2. **Rozdział II — wdrożone w 2.28:** dwie karty z 1927 roku, „Oficerowie z Pragi” i „Spór z Litwą”; zamach na sowieckiego posła bez karty (rozdział 16).
 3. **Rozdział III:** pięć kart z lat 1932–1934.
 4. **Rozdział IV na drodze podstawowej:** Nadrenia, Hiszpania, pożyczka, Litwa, Zaolzie, żądania, gwarancje, pożyczka przeciwlotnicza, ostatnie dni pokoju, poprawiony epilog.
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
@@ -696,8 +696,24 @@ Druga opcja to przebieg historyczny [F], pierwsza jest przebiegiem alternatywnym
 
 ### 16.5. Czego ten etap nie zmienia
 
-- Pod rządami sanacji gracz bez ministrów w rządzie widzi tylko wiadomości miesiąca. Gdy ma ministrów, kartę „Oficerowie z Pragi” dostaje w postaci z przekonywaniem i groźbą (M2 B).
+- Pod rządami sanacji gracz bez ministrów w rządzie widzi tylko wiadomości miesiąca. Gdy ma ministrów, kartę „Oficerowie z Pragi” dostaje w postaci z przekonywaniem i groźbą (M2 B); o tym, czy sanacja ustąpi przed groźbą, decyduje nasza siła (16.6).
 - Boty nie rządzą w 1927 roku, więc 26 kampanii rozdziału I i dziesięć przejść rozdziałów III–IV powinny zostać takie jak w 2.27.
+
+### 16.6. Wdrożone w 2.28 [U]
+
+Karty z 16.1 i 16.3 działają w grze (PL-CARDS-2.28, PL-FOREIGN-1927). Kod napisał Claude Opus według zatwierdzonych tekstów.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Kiedy przychodzi karta „Oficerowie z Pragi”.** Tylko gdy umowy z 1925 roku są podpisane, a sztaby jeszcze nie współpracują. Jeśli w 1925 roku zażądaliśmy najpierw ustępstw na Zaolziu i umów nie ma, oficerowie nie przyjeżdżają.
+- **Odmowa nie zamyka drogi.** Po „Odmów współpracy” premier z PPS może wrócić do współpracy sztabów na karcie „Sprawy zagraniczne”. Wspólny plan obrony można uzyskać tylko w kwietniu 1927 roku.
+- **Przekonany premier płaci sam.** Gdy przekonamy cudzego premiera albo wymusimy na nim wspólny plan, budżet nie traci jednostki na zakup broni.
+- **Piłsudski.** Wspólny plan psuje stosunki z Piłsudskim tylko wtedy, gdy rząd nie jest jego. W rządzie sanacji to on decyduje, więc stosunki psuje tylko groźba.
+- **Groźba w rządzie sanacji (odpowiedź autora z 29 XII 2026: „zależy od naszej siły, więc tak, może, ale może trochę rzadziej niż np. rząd z PSL”).** Działa według reguły, którą gra ma już na karcie „Cena miejsca w rządzie”. Gdy sanacja potrzebuje naszych głosów, premier ustępuje na pewno. Gdy może się bez nich obejść, decyduje siła naszych związków i Milicji: szansa wynosi od 10 do 50%. Po nieudanej groźbie premier robi swoje, zostajemy w rządzie, a następne groźby wobec tego rządu są zamknięte. Stosunki z Piłsudskim spadają o 3 w obu przypadkach. W grze wzorcowej PPS z 43 posłami miałaby w kwietniu 1927 szansę 44%.
+- **Litwa.** Otwartej granicy nic jeszcze w grze nie czyta poza półrocznym wzrostem produkcji. W rządzie cudzego premiera karty nie ma, jest tylko wiadomość.
+- **Boty.** W kampaniach wzorcowych boty jako premier zgadzają się na współpracę wywiadów, w cudzym rządzie zostawiają decyzję premierowi, a Litwie nic nie proponują.
+
+**Pomiar.** 26 kampanii rozdziału I i dziesięć przejść rozdziałów III–IV jest identycznych z 2.27.
 
 ## 17. Gra bez teki Spraw Zagranicznych (pomysł autora, zatwierdzony 29 XII 2026)
 

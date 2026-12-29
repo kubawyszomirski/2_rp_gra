@@ -194,6 +194,9 @@ const PASSIVE_EVENTS = {
   polish_event_stolpce: ['corps', 'police'],
   polish_event_benes: ['sign', 'leave'],
   polish_event_locarno: ['support', 'sign'],
+  // Z — 2.28: foreign policy in chapter II.
+  polish_event_prague_staffs: ['intelligence', 'leave'],
+  polish_event_lithuania: ['nothing'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

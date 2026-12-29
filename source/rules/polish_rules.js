@@ -117,6 +117,9 @@
     polish_event_stolpce: Object.freeze({definition_id: 'foreign.stolpce', category: 6}),
     polish_event_benes: Object.freeze({definition_id: 'foreign.benes', category: 6}),
     polish_event_locarno: Object.freeze({definition_id: 'foreign.locarno', category: 6}),
+    // Z — 2.28: foreign policy in chapter II, April and December 1927 (PolishForeign), each once.
+    polish_event_prague_staffs: Object.freeze({definition_id: 'foreign.prague_staffs', category: 6}),
+    polish_event_lithuania: Object.freeze({definition_id: 'foreign.lithuania', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

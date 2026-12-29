@@ -1,0 +1,94 @@
+title: Officers from Prague
+subtitle: The Czechoslovak general staff proposes cooperation against Germany.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.staffsDue(Q) !}
+on-arrival: {!
+// Event foreign.prague_staffs (Z — 2.28): April 1927 in chapter II, once, with PPS in the cabinet and the agreements of 1925 signed;
+// otherwise the cabinet agrees to the cooperation of the intelligence services without us (PolishForeign.settleMonth). Our premier decides
+// himself; under another premier PPS leaves the decision to him, persuades him or threatens to leave the cabinet
+// (PolishForeign.staffsChoose). Without the month's action.
+PolishForeign.staffsView(Q);
+!}
+
+= Officers from Prague
+
+Officers of the Czechoslovak general staff have come to Warsaw. They propose that the armies of both states cooperate in case of a war with Germany. Our officers are distrustful: they do not want to show the Czechs their own plans. [? if pl_fr_staffs = 2 : The premier wants to agree only to the cooperation of the intelligence services. ?]
+
+- @refuse
+- @intelligence
+- @plan
+- @leave
+- @persuade
+- @threat
+
+@refuse
+title: Refuse the cooperation
+subtitle: Cost: 0 budget units. The guests leave with nothing, and nothing changes.
+view-if: pl_fr_staffs = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'refuse');
+!}
+go-to: result
+
+@intelligence
+title: Agree to the cooperation of the intelligence services
+subtitle: Cost: 1 budget unit (the purchase of Czechoslovak arms). The intelligence services of both armies will pass on to each other what they know about the German army. Our army is better prepared for war.
+view-if: pl_fr_staffs = 1
+choose-if: {! return PolishForeign.staffsStatus(Q, 'intelligence').available !}
+unavailable-subtitle: [+ pl_fr_staffs_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'intelligence');
+!}
+go-to: result
+
+@plan
+title: Agree to a joint plan of defence as well
+subtitle: Cost: 1 budget unit (the purchase of Czechoslovak arms). Besides the cooperation of the intelligence services, the officers of both armies will settle what each of them does when Germany attacks Poland or Czechoslovakia. The army is prepared better still, and Prague will agree to an alliance more readily later. [? if pl_fr_plan_pils : Our relations with Piłsudski worsen (−3), because his officers do not want to show the Czechs their own plans. ?]
+view-if: pl_fr_staffs = 1
+choose-if: {! return PolishForeign.staffsStatus(Q, 'plan').available !}
+unavailable-subtitle: [+ pl_fr_staffs_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'plan');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the premier
+subtitle: Cost: 0 resources. The intelligence services of both armies will pass on to each other what they know about the German army.
+view-if: pl_fr_staffs = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the premier to a joint plan of defence
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, the officers of both armies will also settle what each of them does when Germany attacks Poland or Czechoslovakia. The army will be prepared better, and Prague will agree to an alliance more readily later. [? if pl_fr_plan_pils : Our relations with Piłsudski will worsen (−3), because his officers do not want to show the Czechs their own plans. ?]
+view-if: pl_fr_staffs = 2
+choose-if: {! return PolishForeign.staffsStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if the premier rejects a joint plan of defence
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : The army will be prepared better, and Prague will agree to an alliance more readily later. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?][? if pl_fr_plan_pils : Our relations with Piłsudski will worsen (−3), because his officers do not want to show the Czechs their own plans. ?]
+view-if: pl_fr_staffs = 2
+choose-if: {! return PolishForeign.staffsStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.staffsChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Officers from Prague
+
+[+ pl_fr_result +]
+
+- @root: Continue.

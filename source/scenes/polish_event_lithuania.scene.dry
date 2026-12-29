@@ -1,0 +1,44 @@
+title: The Dispute with Lithuania
+subtitle: Lithuania complains about Poland to the League of Nations.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.lithuaniaDue(Q) !}
+on-arrival: {!
+// Event foreign.lithuania (Z — 2.28): December 1927 in chapter II, once, only for our premier; otherwise the League of Nations declares
+// that there is no war without a page (PolishForeign.settleMonth). Without the month's action.
+PolishForeign.lithuaniaView(Q);
+!}
+
+= The Dispute with Lithuania
+
+Lithuania has not accepted that Wilno belongs to Poland, and claims that the war between the two states still lasts. The border is closed: no trains cross it, no post, and there is no trade. This autumn the dispute sharpened again, and Lithuania complained about Poland to the League of Nations.
+
+- @offer
+- @nothing
+
+@offer
+title: Propose to Lithuania the opening of the border
+subtitle: Cost: 1 resource. Trains, post and goods would cross the border, and the dispute over Wilno would be put off. Lithuania will most likely refuse, because without Wilno it wants no agreement. If it agrees, production will be a little higher for half a year.
+choose-if: {! return PolishForeign.lithuaniaStatus(Q, 'offer').available !}
+unavailable-subtitle: [+ pl_fr_lithuania_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.lithuaniaChoose(Q, 'offer');
+!}
+go-to: result
+
+@nothing
+title: Propose nothing
+subtitle: Cost: 0 resources. The League of Nations declares that there is no war between Poland and Lithuania. The border stays closed.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.lithuaniaChoose(Q, 'nothing');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Dispute with Lithuania
+
+[+ pl_fr_result +]
+
+- @root: Continue.
