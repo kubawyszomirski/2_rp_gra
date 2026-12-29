@@ -1513,8 +1513,9 @@
     const S = Q.S;
     const claim = draft.portfolio_claim || [];
     if (claim.indexOf(key) >= 0) return {available: true, held: true, reason: '', note: ''};
-    // Z — 0.93 (decision 5A of 24 X 2026): PPS does not take Foreign Affairs; the ministry has no card of PPS (P).
-    if (key === 'foreign') return {available: false, held: false, note: '', reason: L('PPS does not take Foreign Affairs.', 'PPS nie bierze Spraw Zagranicznych.')};
+    // Z — 0.93 (decision 5A of 24 X 2026), 2.27: PPS does not take Foreign Affairs; the premier decides on foreign policy, so its card
+    // belongs to our premier and not to the ministry (PolishForeign; P).
+    if (key === 'foreign') return {available: false, held: false, note: '', reason: L('The premier decides on foreign policy.', 'O polityce zagranicznej decyduje premier.')};
     // Z — 1.93 (decision 2B of 13 XII 2026): after the settlement of a coup a general of Piłsudski holds Military Affairs.
     if (key === 'reichswehr' && campGeneral(S)) return {available: false, held: false, note: '', reason: L('Military Affairs are held by a general of Piłsudski.', 'Sprawy Wojskowe objął generał Piłsudskiego.')};
     const left = influencePoints(Q, draft).points - claimCost(claim);

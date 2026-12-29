@@ -15,6 +15,7 @@ globalThis.PolishParty = require(path.join(__dirname, '..', 'out', 'html', 'poli
 globalThis.PolishUnions = require(path.join(__dirname, '..', 'out', 'html', 'polish_unions.js'));
 globalThis.PolishPolitics = require(path.join(__dirname, '..', 'out', 'html', 'polish_politics.js'));
 globalThis.PolishSecurity = require(path.join(__dirname, '..', 'out', 'html', 'polish_security.js'));
+globalThis.PolishForeign = require(path.join(__dirname, '..', 'out', 'html', 'polish_foreign.js'));
 require(path.join(__dirname, '..', 'out', 'html', 'polish_engine_hooks.js')).install(DendryEngine.prototype, globalThis.PolishRules);
 
 const json = fs.readFileSync(path.join(__dirname, '..', 'out', 'game.json'), 'utf8');

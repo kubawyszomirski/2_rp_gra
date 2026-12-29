@@ -87,6 +87,8 @@ test('Rozdział II 1.49: joining the cabinet of the camp of Piłsudski needs his
   assert.equal(PolishSecurity.sanacjaNeedsPPS(Q), false);
   S.coup.attempt.resolution.stance = 'pils';
   S.coup.pps_contribution = 'decisive';
+  // Z — 2.27: the bots support Locarno in the Sejm (Piłsudski −4); the case keeps the relation it had before that vote.
+  PolishGovernment.changeRelation(Q, 'pilsudski', 4, 'test');
   assert.ok(PolishSecurity.ppsLeverage(Q) >= PolishSecurity.sanacjaStrength(Q), 'his victory owed to PPS');
   assert.equal(PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available, true);
   const lewica = S.actors.pps.factions.lewica.dissent;

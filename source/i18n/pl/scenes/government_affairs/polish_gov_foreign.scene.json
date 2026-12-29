@@ -1,0 +1,20 @@
+{
+  "source": "scenes/government_affairs/polish_gov_foreign.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Foreign Affairs": "title: Sprawy zagraniczne",
+    "subtitle: The foreign policy of our cabinet: one matter a year.": "subtitle: Polityka zagraniczna naszego rządu: jedna sprawa w roku.",
+    "= Foreign Affairs": "= Sprawy zagraniczne",
+    "title: Renew the talks of the staffs with France": "title: Odnów rozmowy sztabów z Francją",
+    "subtitle: Cost: 1 budget unit (purchases of arms in France). The officers of both armies settle what each will do when Germany attacks Poland or France. France will stand by us with more certainty, and our relations with the National Democrats improve (+2).": "subtitle: Koszt: 1 jednostka budżetu (zakupy broni we Francji). Oficerowie obu armii ustalają, co każda zrobi, gdy Niemcy zaatakują Polskę albo Francję. Francja pewniej stanie po naszej stronie, a stosunki z endecją się poprawiają (+2).",
+    "title: Negotiate with Prague": "title: Negocjuj z Pragą",
+    "subtitle: Cost: 1 resource. Each talk is one step: first a trade agreement and an arbitration treaty, then the cooperation of the staffs, that is the exchange of information about the German army and purchases of arms in Czechoslovak factories, and at the end a defensive alliance. Prague seldom agrees to an alliance, and more often when the threat from Germany grows. [+ pl_fr_prague_next +]": "subtitle: Koszt: 1 jednostka środków. Każda rozmowa to jeden krok: najpierw umowa handlowa i traktat arbitrażowy, potem współpraca sztabów, czyli wymiana wiadomości o armii niemieckiej i zakupy broni w czechosłowackich zakładach, na końcu sojusz obronny. Na sojusz Praga zgadza się rzadko, a częściej, gdy rośnie zagrożenie ze strony Niemiec. [+ pl_fr_prague_next +]",
+    "title: Negotiate a non-aggression pact with Moscow": "title: Negocjuj z Moskwą pakt o nieagresji",
+    "subtitle: Cost: 1 resource. Both states are to undertake not to attack each other and not to help an aggressor. The signing needs two talks in two successive years. Each worsens our relations with the National Democrats (−4)[+ pl_fr_moscow_opponent +] but improves those with the KPP (+3). After the pact is signed the raids on the eastern border stop and political violence falls (−2).": "subtitle: Koszt: 1 jednostka środków. Oba państwa mają się zobowiązać, że nie napadną na siebie i nie pomogą napastnikowi. Do podpisu trzeba dwóch rozmów w dwóch kolejnych latach. Każda psuje stosunki z endecją (−4)[+ pl_fr_moscow_opponent +] a poprawia stosunki z KPP (+3). Po podpisaniu paktu napady na granicy wschodniej ustają i przemoc polityczna spada (−2).",
+    "title: Conclude a trade treaty": "title: Zawrzyj traktat handlowy",
+    "subtitle: Cost: 1 resource. Polish coal and other goods gain a new market: for half a year production is a little higher, and during the customs war with Germany its fall is weaker.": "subtitle: Koszt: 1 jednostka środków. Polski węgiel i inne towary dostają nowy rynek zbytu: przez pół roku produkcja jest trochę wyższa, a w czasie wojny celnej z Niemcami jej spadek słabnie.",
+    "title: Do nothing now": "title: Nic nie robimy",
+    "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

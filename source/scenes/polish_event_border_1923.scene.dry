@@ -1,0 +1,96 @@
+title: The Powers Recognise the Eastern Border
+subtitle: The Conference of Ambassadors deals with the eastern border of Poland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.borderDue(Q) !}
+on-arrival: {!
+// Event foreign.border_1923 (Z — 2.27): from March 1923, once. Outside the cabinet, or with our self-government already at work, it only
+// informs. Our premier decides on the act on self-government; under another premier PPS leaves the decision to him, persuades him or
+// threatens to leave the cabinet (PolishForeign.borderChoose). Without the month's action.
+PolishForeign.borderView(Q);
+!}
+
+= The Powers Recognise the Eastern Border
+
+[? if pl_fr_border = 1 : The Conference of Ambassadors, that is the representatives of France, Great Britain, Italy and Japan, has recognised the eastern border of Poland: with Soviet Russia according to the Treaty of Riga and with Lithuania, with Wilno on our side. Great Britain delayed, because it wanted autonomy for the Ukrainians of Eastern Galicia. The cabinet promised it, but the act on self-government of 1922 has still not come into force. ?]
+
+[? if pl_fr_border = 2 : The Conference of Ambassadors, that is the representatives of France, Great Britain, Italy and Japan, has recognised the eastern border of Poland: with Soviet Russia according to the Treaty of Riga and with Lithuania, with Wilno on our side. Great Britain delayed, because it wanted autonomy for the Ukrainians of Eastern Galicia. The self-government that our cabinet introduced dispelled its reservations. ?]
+
+[? if pl_fr_border = 3 : The Conference of Ambassadors, that is the representatives of France, Great Britain, Italy and Japan, is ready to recognise the eastern border of Poland. Great Britain sets a condition, however: the Ukrainians of Eastern Galicia are to receive autonomy. The Sejm passed self-government for them in September 1922, but no cabinet has carried out the act. ?]
+
+[? if pl_fr_border = 4 : The Conference of Ambassadors, that is the representatives of France, Great Britain, Italy and Japan, is ready to recognise the eastern border of Poland. Great Britain sets a condition, however: the Ukrainians of Eastern Galicia are to receive autonomy. The Sejm passed self-government for them in September 1922, but no cabinet has carried out the act. The premier wants to stop at a promise. ?]
+
+- @act
+- @promise
+- @leave
+- @persuade
+- @threat
+- @seen
+
+@act
+title: Carry out the act on self-government
+subtitle: Cost: 0 budget units. The voivodeships of Lwów, Tarnopol and Stanisławów elect diets, half of whose members are elected by Ukrainians. The powers recognise the border, and London gains trust in Poland. The discontent of the minorities falls (−3), but our relations with the National Democrats (−8) and the Christian Democrats (−4) worsen, and the right takes to the streets. [? if pl_fr_act_coalition : [+ pl_fr_act_coalition +] ?]
+view-if: pl_fr_border = 3
+choose-if: {! return PolishForeign.borderStatus(Q, 'act').available !}
+unavailable-subtitle: [+ pl_fr_act_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.borderChoose(Q, 'act');
+!}
+go-to: result
+
+@promise
+title: Stop at the promise
+subtitle: Cost: 0 budget units. The cabinet assures the powers that the autonomy will come, and puts it off. The powers recognise the border and the right is calm, but the Ukrainians stop believing the promises of Warsaw: the minorities trust PPS less (−3).
+view-if: pl_fr_border = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.borderChoose(Q, 'promise');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the premier
+subtitle: Cost: 0 resources. The cabinet assures the powers that the autonomy will come, and puts it off. The powers recognise the border.
+view-if: pl_fr_border = 4
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.borderChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the premier to carry out the act on self-government
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, the voivodeships of Lwów, Tarnopol and Stanisławów will elect diets, half of whose members are elected by Ukrainians, and London will gain trust in Poland. The discontent of the minorities will fall (−3), but our relations with the National Democrats (−8) and the Christian Democrats (−4) will worsen, and the right will take to the streets. [? if pl_fr_act_coalition : [+ pl_fr_act_coalition +] ?]
+view-if: pl_fr_border = 4
+choose-if: {! return PolishForeign.borderStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.borderChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet unless the premier carries out the act on self-government
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : The cabinet has no majority without us, so the premier will give way and carry out the act[+ pl_fr_threat_cost +] ?]The discontent of the minorities will fall (−3), but our relations with the National Democrats (−8) and the Christian Democrats (−4) will worsen, and the right will take to the streets. [? if pl_fr_act_coalition : [+ pl_fr_act_coalition +] ?]
+view-if: pl_fr_border = 4
+choose-if: {! return PolishForeign.borderStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.borderChoose(Q, 'threat');
+!}
+go-to: result
+
+@seen
+title: Continue.
+view-if: pl_fr_border < 3
+on-arrival: {!
+PolishForeign.borderChoose(Q, 'seen');
+!}
+go-to: root
+
+@result
+new-page: true
+
+= The Powers Recognise the Eastern Border
+
+[+ pl_fr_result +]
+
+- @root: Continue.

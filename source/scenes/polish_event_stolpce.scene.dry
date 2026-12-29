@@ -1,0 +1,44 @@
+title: The Raid on Stołpce
+subtitle: An armed band from across the Soviet border has seized a small border town.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.stolpceDue(Q) !}
+on-arrival: {!
+// Event foreign.stolpce (Z — 2.27): August 1924, once, with PPS in the cabinet and the border not strengthened yet; otherwise the cabinet
+// creates the corps itself (PolishForeign.settleMonth). Without the month's action.
+PolishForeign.stolpceView(Q);
+!}
+
+= The Raid on Stołpce
+
+In the night of 3 to 4 August more than a hundred armed men crossed the Soviet border and for a short time seized Stołpce, a small border town with a railway station. They destroyed the police station and the railway station and withdrew across the border. There have been many such raids on small towns and trains this year. The border, more than 1400 kilometres long, is guarded by the police, who cannot cope with them.
+
+- @corps
+- @police
+
+@corps
+title: Create the Border Protection Corps
+subtitle: Cost: [+ pl_cost2 +]. The army guards the border instead of the police. The raids stop and political violence falls (−3), but the minorities in the Borderlands trust PPS less (−3). [? if pl_fr_corps_coalition : [+ pl_fr_corps_coalition +] ?]
+choose-if: {! return PolishForeign.stolpceStatus(Q, 'corps').available !}
+unavailable-subtitle: [+ pl_fr_corps_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.stolpceChoose(Q, 'corps');
+!}
+go-to: result
+
+@police
+title: Leave the border to the police
+subtitle: Cost: 0 budget units. The raids go on: political violence rises (+3), our relations with the National Democrats worsen (−5), and the officers have a new proof of the weakness of the governments of the Sejm (the threat of a coup +3).
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.stolpceChoose(Q, 'police');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Raid on Stołpce
+
+[+ pl_fr_result +]
+
+- @root: Continue.

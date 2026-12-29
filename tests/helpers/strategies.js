@@ -189,6 +189,11 @@ const PASSIVE_EVENTS = {
   polish_event_credit_crisis: ['none'],
   // Z — 1.05: the departure of Piłsudski in July 1923 — the bots stay silent.
   polish_event_pils_departure: ['silent'],
+  // Z — 2.27: foreign policy — the bots take the historical course.
+  polish_event_border_1923: ['seen', 'promise', 'leave'],
+  polish_event_stolpce: ['corps', 'police'],
+  polish_event_benes: ['sign', 'leave'],
+  polish_event_locarno: ['support', 'sign'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

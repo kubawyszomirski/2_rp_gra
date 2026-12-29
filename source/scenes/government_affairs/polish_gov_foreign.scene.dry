@@ -1,0 +1,84 @@
+title: Foreign Affairs
+subtitle: The foreign policy of our cabinet: one matter a year.
+new-page: true
+is-card: true
+tags: govt_affairs
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.cardAvailable(Q) !}
+on-arrival: {!
+// Card government.foreign_affairs (Z — 2.27): while the premier is ours, because the premier decides on foreign policy. A confirmed option
+// costs this month's action and closes the card for twelve months (PolishForeign.chooseOption).
+PolishForeign.cardView(Q);
+!}
+
+= Foreign Affairs
+
+*[+ pl_gc_ministry +]*
+
+[+ pl_fr_text +]
+
+[+ pl_gc_budget +]
+
+- @france
+- @prague
+- @moscow
+- @trade
+- @nothing
+- @easy_discard
+- @cancel_advisor_action
+
+@france
+title: Renew the talks of the staffs with France
+subtitle: Cost: 1 budget unit (purchases of arms in France). The officers of both armies settle what each will do when Germany attacks Poland or France. France will stand by us with more certainty, and our relations with the National Democrats improve (+2).
+choose-if: {! return PolishForeign.optionStatus(Q, 'france').available !}
+unavailable-subtitle: [+ pl_fr_france_why +]
+on-arrival: {!
+PolishForeign.chooseOption(Q, 'france');
+!}
+go-to: result
+
+@prague
+title: Negotiate with Prague
+subtitle: Cost: 1 resource. Each talk is one step: first a trade agreement and an arbitration treaty, then the cooperation of the staffs, that is the exchange of information about the German army and purchases of arms in Czechoslovak factories, and at the end a defensive alliance. Prague seldom agrees to an alliance, and more often when the threat from Germany grows. [+ pl_fr_prague_next +]
+choose-if: {! return PolishForeign.optionStatus(Q, 'prague').available !}
+unavailable-subtitle: [+ pl_fr_prague_why +]
+on-arrival: {!
+PolishForeign.chooseOption(Q, 'prague');
+!}
+go-to: result
+
+@moscow
+title: Negotiate a non-aggression pact with Moscow
+subtitle: Cost: 1 resource. Both states are to undertake not to attack each other and not to help an aggressor. The signing needs two talks in two successive years. Each worsens our relations with the National Democrats (−4)[+ pl_fr_moscow_opponent +] but improves those with the KPP (+3). After the pact is signed the raids on the eastern border stop and political violence falls (−2).
+choose-if: {! return PolishForeign.optionStatus(Q, 'moscow').available !}
+unavailable-subtitle: [+ pl_fr_moscow_why +]
+on-arrival: {!
+PolishForeign.chooseOption(Q, 'moscow');
+!}
+go-to: result
+
+@trade
+title: Conclude a trade treaty
+subtitle: Cost: 1 resource. Polish coal and other goods gain a new market: for half a year production is a little higher, and during the customs war with Germany its fall is weaker.
+choose-if: {! return PolishForeign.optionStatus(Q, 'trade').available !}
+unavailable-subtitle: [+ pl_fr_trade_why +]
+on-arrival: {!
+PolishForeign.chooseOption(Q, 'trade');
+!}
+go-to: result
+
+@nothing
+title: Do nothing now
+subtitle: Cost: 0 resources.
+on-arrival: {!
+PolishRules.skipCard(Q);
+!}
+go-to: root
+
+@result
+new-page: true
+
+= Foreign Affairs
+
+[+ pl_fr_result +]
+
+- @root: Continue.

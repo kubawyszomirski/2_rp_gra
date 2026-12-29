@@ -189,7 +189,8 @@ test('the stylesheet and every local script of the page carry the same version',
   const scripts = [...html.matchAll(/<script src="([^"?]+)(?:\?v=([0-9.]+))?"><\/script>/g)];
   // The top bar (7 XI 2026) adds polish_topbar.js. Z — 1.48: chapter2_start.js, the state of a game started from chapter II. Z — 1.97:
   // chapter3_start.js, the state of a game started from chapter III; Z — 1.98: gone again, the game cannot be started from chapter III.
-  assert.equal(scripts.length, 19);
+  // Z — 2.27: polish_foreign.js, foreign policy.
+  assert.equal(scripts.length, 20);
   for (const [, file, version] of scripts) {
     if (['jquery-1.11.1.min.js', 'd3.v7.min.js'].includes(file)) assert.equal(version, undefined, file + ' never changes');
     else assert.equal(version, css[1], file + ' carries the version of the stylesheet');
@@ -198,7 +199,7 @@ test('the stylesheet and every local script of the page carry the same version',
 
 test('the rules modules never draw their own random numbers', () => {
   for (const file of ['polish_rules.js', 'polish_institutions.js', 'polish_electorate.js', 'polish_economy.js', 'polish_government.js',
-    'polish_projects.js', 'polish_party.js', 'polish_unions.js', 'polish_topbar.js']) {
+    'polish_projects.js', 'polish_party.js', 'polish_unions.js', 'polish_topbar.js', 'polish_foreign.js']) {
     const source = fs.readFileSync(path.join(ROOT, 'source', 'rules', file), 'utf8');
     assert.ok(!source.includes('Math.random'), file + ': randomness comes from recorded rolls (4.6)');
   }

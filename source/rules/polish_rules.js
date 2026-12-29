@@ -112,6 +112,11 @@
     polish_event_niewiadomski_cult: Object.freeze({definition_id: 'society.niewiadomski_cult', category: 6, keyed_by: 'politics'}),
     // Z — 1.05 (decision 1A of the event audit): Piłsudski leaves in July 1923 — background (category 6), once.
     polish_event_pils_departure: Object.freeze({definition_id: 'politics.pils_departure', category: 6}),
+    // Z — 2.27: foreign policy in chapter I (PolishForeign) — background (category 6), each once.
+    polish_event_border_1923: Object.freeze({definition_id: 'foreign.border_1923', category: 6}),
+    polish_event_stolpce: Object.freeze({definition_id: 'foreign.stolpce', category: 6}),
+    polish_event_benes: Object.freeze({definition_id: 'foreign.benes', category: 6}),
+    polish_event_locarno: Object.freeze({definition_id: 'foreign.locarno', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).
@@ -1431,7 +1436,8 @@
   // size in a parenthesis that opens with a sign or ×, right after the word: "the relation improves (+5)". The page
   // wraps such parentheses so that the Options setting "Numbers in choices" can hide them (hidden by default). Costs
   // (resources, budget, the month's action) and requirements are written outside them and always stay visible.
-  const EFFECT_NUMBERS = /\s*\([+\-−±×][^()]*\)/g;
+  // Z — 2.27: also a parenthesis that names the threat of a coup before its number, „(groźba zamachu +3)”.
+  const EFFECT_NUMBERS = /\s*\((?:(?:groźba zamachu|the threat of a coup) )?[+\-−±×][^()]*\)/g;
   // Z — 1.08 (decision 3A of the user's notes): the money a choice spends stands in its own line at the start of its description.
   const COST_LINE = /^(\s*)((?:Koszt|Cost): [^.]*\.)\s*/;
   function markEffectNumbers(text) {

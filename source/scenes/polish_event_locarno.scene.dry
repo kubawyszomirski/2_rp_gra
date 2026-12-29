@@ -1,0 +1,64 @@
+title: Locarno
+subtitle: Germany recognises its western border, but not the eastern one.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.locarnoDue(Q) !}
+on-arrival: {!
+// Event foreign.locarno (Z — 2.27): from October 1925, once; PPS votes in the Sejm, or signs or refuses when the premier is ours
+// (PolishForeign.locarnoChoose). Without the month's action.
+PolishForeign.locarnoView(Q);
+!}
+
+= Locarno
+
+At Locarno Germany recognised its border with France and Belgium as final, and Great Britain and Italy undertook to defend it. It did not recognise the border with Poland in this way: it only promised to submit disputes to a court of arbitration. France is concluding a new guarantee treaty with Poland, weaker than the alliance of 1921, because in it French help depends on the League of Nations.
+
+- @support
+- @reject
+- @sign
+- @refuse
+
+@support
+title: Support the treaties in the Sejm
+subtitle: Cost: 0 resources. The club of PPS votes for the treaties as a step towards peace in Europe. The discontent of the Left of PPS falls (−3)[+ pl_fr_pm_up +] Piłsudski criticises the treaties, so our relations with him worsen (−4) and the discontent of the Piłsudczycy in PPS rises (+4).
+view-if: not pl_fr_leads
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.locarnoChoose(Q, 'support');
+!}
+go-to: result
+
+@reject
+title: Reject the treaties in the Sejm
+subtitle: Cost: 0 resources. The club of PPS votes against, because the treaties leave the western border without a guarantee, which the National Democrats hold against them too. Our relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy in PPS falls (−4), but the discontent of the Left of PPS rises (+4)[+ pl_fr_pm_down +] The treaties come into force all the same.
+view-if: not pl_fr_leads
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.locarnoChoose(Q, 'reject');
+!}
+go-to: result
+
+@sign
+title: Sign the treaties
+subtitle: Cost: 0 resources. Poland signs the arbitration treaty with Germany and the guarantee treaty with France. The discontent of the Left of PPS falls (−3), but the National Democrats (−5) and Piłsudski (−4) accuse the cabinet of leaving the western border without a guarantee.
+view-if: pl_fr_leads
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.locarnoChoose(Q, 'sign');
+!}
+go-to: result
+
+@refuse
+title: Refuse to sign
+subtitle: Cost: 0 resources. Poland will sign nothing until Germany recognises its border. The National Democrats (+5) and Piłsudski (+5) praise the cabinet and the support of PPS grows, but Paris and London see Poland as an obstacle to the reconciliation with Germany, and foreign banks hold back credit for half a year.
+view-if: pl_fr_leads
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.locarnoChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Locarno
+
+[+ pl_fr_result +]
+
+- @root: Continue.

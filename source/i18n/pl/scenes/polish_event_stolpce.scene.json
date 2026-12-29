@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_stolpce.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Raid on Stołpce": "title: Napad na Stołpce",
+    "subtitle: An armed band from across the Soviet border has seized a small border town.": "subtitle: Uzbrojony oddział zza sowieckiej granicy opanował przygraniczne miasteczko.",
+    "= The Raid on Stołpce": "= Napad na Stołpce",
+    "In the night of 3 to 4 August more than a hundred armed men crossed the Soviet border and for a short time seized Stołpce, a small border town with a railway station. They destroyed the police station and the railway station and withdrew across the border. There have been many such raids on small towns and trains this year. The border, more than 1400 kilometres long, is guarded by the police, who cannot cope with them.": "W nocy z 3 na 4 sierpnia ponad stu uzbrojonych ludzi przeszło granicę sowiecką i na krótko opanowało Stołpce, przygraniczne miasteczko ze stacją kolejową. Zniszczyli posterunek policji i dworzec, po czym wycofali się za granicę. Takich napadów na miasteczka i pociągi było w tym roku wiele. Granicy długiej na ponad 1400 kilometrów pilnuje policja, która nie daje im rady.",
+    "title: Create the Border Protection Corps": "title: Powołaj Korpus Ochrony Pogranicza",
+    "subtitle: Cost: [+ pl_cost2 +]. The army guards the border instead of the police. The raids stop and political violence falls (−3), but the minorities in the Borderlands trust PPS less (−3). [? if pl_fr_corps_coalition : [+ pl_fr_corps_coalition +] ?]": "subtitle: Koszt: [+ pl_cost2n +]. Granicę zamiast policji obejmuje wojsko. Napady ustają i przemoc polityczna spada (−3), ale mniejszości na Kresach mniej ufają PPS (−3). [? if pl_fr_corps_coalition : [+ pl_fr_corps_coalition +] ?]",
+    "title: Leave the border to the police": "title: Zostaw granicę policji",
+    "subtitle: Cost: 0 budget units. The raids go on: political violence rises (+3), our relations with the National Democrats worsen (−5), and the officers have a new proof of the weakness of the governments of the Sejm (the threat of a coup +3).": "subtitle: Koszt: 0 jednostek budżetu. Napady trwają: przemoc polityczna rośnie (+3), stosunki z endecją się pogarszają (−5), a oficerowie mają nowy dowód słabości rządów sejmowych (groźba zamachu +3).",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

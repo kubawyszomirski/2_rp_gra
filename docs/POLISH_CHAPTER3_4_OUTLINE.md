@@ -771,7 +771,7 @@ Ustalenia dodatkowe:
 
 ## 11. Odłożone i odrzucone
 
-- **Odłożone:** polityka zagraniczna. W obu rozdziałach zostają na nią miejsca (rozdział 9).
+- **Odłożone:** polityka zagraniczna. W obu rozdziałach zostają na nią miejsca (rozdział 9). Projekt dla całej gry: [konspekt polityki zagranicznej](POLISH_FOREIGN_POLICY_OUTLINE.md) (kierunek zatwierdzony 29 XII 2026).
 - **Odrzucone:** wyprawa myślenicka, wybory samorządowe, wspólna gazeta jako pieniądze z Moskwy, trzy odpowiedzi na karcie paktu z przemysłowcami, wejście PPS do Stronnictwa Pracy.
 
 ## 12. Kolejność wdrożenia

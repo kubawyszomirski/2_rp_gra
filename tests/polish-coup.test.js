@@ -280,7 +280,7 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
   }
 });
 
-test('Katalog rządowy: 20 families in the pool, the agenda and the triggers; no extra menus of B10 or B20; no cards for Foreign Affairs; the credit crisis leads to the proper policies', () => {
+test('Katalog rządowy: 21 families in the pool, the agenda and the triggers; no extra menus of B10 or B20; no card for the ministry of Foreign Affairs, one for our premier (Z — 2.27); the credit crisis leads to the proper policies', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities, S = Q.S;
   const FAMILIES = {
@@ -296,8 +296,10 @@ test('Katalog rządowy: 20 families in the pool, the agenda and the triggers; no
     minorities_kresy: 'polish_gov_kresy', civil_liberties: 'polish_gov_liberties',
     // Z — 1.00: the card „Prawo i rodzina” of Justice.
     family_law: 'polish_gov_family',
+    // Z — 2.27: the card „Sprawy zagraniczne” of our premier.
+    foreign_affairs: 'polish_gov_foreign',
   };
-  assert.equal(Object.keys(FAMILIES).length, 20);
+  assert.equal(Object.keys(FAMILIES).length, 21);
   // Z — 0.93 (decision 3A of 24 X 2026): the Treasury family has one card again.
   const polish = Object.values(FAMILIES);
   for (const id of polish) assert.ok(engine.game.scenes[id], id);
@@ -309,11 +311,15 @@ test('Katalog rządowy: 20 families in the pool, the agenda and the triggers; no
   const offered = (engine._compileChoices(engine.game.scenes['main.govt']) || []).filter(c => c.canChoose !== false).map(c => c.id);
   assert.deepEqual(offered.filter(id => !polish.includes(id)), [], 'no German card with every portfolio');
   assert.ok(polish.filter(id => offered.includes(id)).length >= 15, 'the families with their access');
-  assert.ok(!topScenes(engine).some(id => /strike_response_government|business_conflict|polish_gov_foreign/.test(id)), 'no extra menus B10/B20 and no MSZ card');
+  assert.ok(!topScenes(engine).some(id => /strike_response_government|business_conflict/.test(id)), 'no extra menus B10/B20');
   for (const key of Object.keys(S.cabinet.portfolios)) S.cabinet.portfolios[key] = key === 'foreign' ? 'pps' : 'expert';
   PolishGovernment.writeGovernmentMirrors(Q);
-  assert.deepEqual((engine._compileChoices(engine.game.scenes['main.govt']) || []).filter(c => c.canChoose !== false && c.id !== 'root').map(c => c.id), [],
-    'Foreign Affairs alone opens no card');
+  const open = () => (engine._compileChoices(engine.game.scenes['main.govt']) || []).filter(c => c.canChoose !== false && c.id !== 'root').map(c => c.id);
+  assert.deepEqual(open(), [], 'Foreign Affairs alone opens no card');
+  Object.assign(S.cabinet, {status: 'active', pps_mode: 'member', party: 'pps', sanacja: false});
+  S.cabinet.portfolios.foreign = 'expert';
+  PolishGovernment.writeGovernmentMirrors(Q);
+  assert.deepEqual(open(), ['polish_gov_foreign'], 'the card of our premier');
   assert.ok(optionIds(engine, 'polish_event_credit_crisis').length >= 2, 'the credit crisis answers through the existing policies');
 });
 

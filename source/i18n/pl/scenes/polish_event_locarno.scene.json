@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_locarno.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Locarno": "title: Locarno",
+    "subtitle: Germany recognises its western border, but not the eastern one.": "subtitle: Niemcy uznają swoją granicę zachodnią, ale nie wschodnią.",
+    "= Locarno": "= Locarno",
+    "At Locarno Germany recognised its border with France and Belgium as final, and Great Britain and Italy undertook to defend it. It did not recognise the border with Poland in this way: it only promised to submit disputes to a court of arbitration. France is concluding a new guarantee treaty with Poland, weaker than the alliance of 1921, because in it French help depends on the League of Nations.": "W Locarno Niemcy uznały swoją granicę z Francją i Belgią za ostateczną, a Wielka Brytania i Włochy zobowiązały się jej bronić. Granicy z Polską tak nie uznały: obiecały tylko, że spory oddadzą pod sąd rozjemczy. Francja zawiera z Polską nowy traktat gwarancyjny, słabszy niż sojusz z 1921 roku, bo jej pomoc zależy w nim od Ligi Narodów.",
+    "title: Support the treaties in the Sejm": "title: Poprzyj układy w Sejmie",
+    "subtitle: Cost: 0 resources. The club of PPS votes for the treaties as a step towards peace in Europe. The discontent of the Left of PPS falls (−3)[+ pl_fr_pm_up +] Piłsudski criticises the treaties, so our relations with him worsen (−4) and the discontent of the Piłsudczycy in PPS rises (+4).": "subtitle: Koszt: 0 jednostek środków. Klub PPS głosuje za układami jako krokiem do pokoju w Europie. Niezadowolenie Lewicy PPS spada (−3)[+ pl_fr_pm_up +] Piłsudski krytykuje układy, więc stosunki z nim się psują (−4), a niezadowolenie piłsudczyków w PPS wzrasta (+4).",
+    "title: Reject the treaties in the Sejm": "title: Odrzuć układy w Sejmie",
+    "subtitle: Cost: 0 resources. The club of PPS votes against, because the treaties leave the western border without a guarantee, which the National Democrats hold against them too. Our relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy in PPS falls (−4), but the discontent of the Left of PPS rises (+4)[+ pl_fr_pm_down +] The treaties come into force all the same.": "subtitle: Koszt: 0 jednostek środków. Klub PPS głosuje przeciw, bo układy zostawiają granicę zachodnią bez gwarancji, co zarzuca im też endecja. Stosunki z Piłsudskim się poprawiają (+4) i niezadowolenie piłsudczyków w PPS spada (−4), ale niezadowolenie Lewicy PPS wzrasta (+4)[+ pl_fr_pm_down +] Układy i tak wchodzą w życie.",
+    "title: Sign the treaties": "title: Podpisz układy",
+    "subtitle: Cost: 0 resources. Poland signs the arbitration treaty with Germany and the guarantee treaty with France. The discontent of the Left of PPS falls (−3), but the National Democrats (−5) and Piłsudski (−4) accuse the cabinet of leaving the western border without a guarantee.": "subtitle: Koszt: 0 jednostek środków. Polska podpisuje traktat arbitrażowy z Niemcami i traktat gwarancyjny z Francją. Niezadowolenie Lewicy PPS spada (−3), ale endecja (−5) i Piłsudski (−4) zarzucają rządowi, że zostawił granicę zachodnią bez gwarancji.",
+    "title: Refuse to sign": "title: Odmów podpisu",
+    "subtitle: Cost: 0 resources. Poland will sign nothing until Germany recognises its border. The National Democrats (+5) and Piłsudski (+5) praise the cabinet and the support of PPS grows, but Paris and London see Poland as an obstacle to the reconciliation with Germany, and foreign banks hold back credit for half a year.": "subtitle: Koszt: 0 jednostek środków. Polska nie podpisze niczego, dopóki Niemcy nie uznają jej granicy. Endecja (+5) i Piłsudski (+5) chwalą rząd i poparcie PPS rośnie, ale Paryż i Londyn widzą w Polsce przeszkodę w pojednaniu z Niemcami, a zagraniczne banki na pół roku wstrzymują kredyt.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

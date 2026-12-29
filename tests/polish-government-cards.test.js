@@ -353,7 +353,8 @@ test('Wydarzenia 1.04: opisy wydarzeń bez progów, szans i słów warsztatowych
   const OFF = /router|strike_1923|strike_response|strike_rejection/;
   const files = fs.readdirSync(dir).filter(f => (/^polish_event_/.test(f) || f === 'polish_list_agreement.scene.json') && !OFF.test(f));
   assert.ok(files.length >= 11, 'the active events and the joint list');
-  const WORKSHOP = /%|profil|premi|projekt|rozlicze|próg|progu|ścieżk|instrument|scenariusz|ocen[ay]|0,5|\b\d+ T\b|\b\d+ R\b/;
+  // Z — 2.27: „premi(a)” is the workshop word, not the premier.
+  const WORKSHOP = /%|profil|premi(?!er)|projekt|rozlicze|próg|progu|ścieżk|instrument|scenariusz|ocen[ay]|0,5|\b\d+ T\b|\b\d+ R\b/;
   const problems = [];
   for (const f of files) {
     for (const [en, pl] of Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).lines)) {

@@ -484,7 +484,7 @@ Q.pl_form_next_submits = PolishGovernment.summarySkipped(Q) ? 1 : 0;
 
 [+ pl_port_points +]
 
-Each portfolio costs influence points. A partner keeps the portfolio without which it would refuse; the portfolios nobody takes go to the partners, and Military Affairs to a non-party general. Public works are part of Labour. PPS does not take Foreign Affairs.
+Each portfolio costs influence points. A partner keeps the portfolio without which it would refuse; the portfolios nobody takes go to the partners, and Military Affairs to a non-party general. Public works are part of Labour. Foreign Affairs cannot be taken: the premier decides on foreign policy.
 
 
 - @take_labor

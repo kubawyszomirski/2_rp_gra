@@ -16,13 +16,13 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory(require('./polish_rules.js'), require('./polish_institutions.js'), require('./polish_economy.js'),
       require('./polish_government.js'), require('./polish_electorate.js'), () => require('./polish_unions.js'),
-      () => require('./polish_politics.js'), () => require('./polish_security.js'), () => require('./polish_party.js'));
+      () => require('./polish_politics.js'), () => require('./polish_security.js'), () => require('./polish_party.js'), () => require('./polish_foreign.js'));
   } else {
     root.PolishProjects = factory(root.PolishRules, root.PolishInstitutions, root.PolishEconomy, root.PolishGovernment, root.PolishElectorate,
-      () => root.PolishUnions, () => root.PolishPolitics, () => root.PolishSecurity, () => root.PolishParty);
+      () => root.PolishUnions, () => root.PolishPolitics, () => root.PolishSecurity, () => root.PolishParty, () => root.PolishForeign);
   }
 }(typeof self !== 'undefined' ? self : this, function (rules, institutions, economy, government, electorate, lateUnions, latePolitics, lateSecurity,
-    lateParty) {
+    lateParty, lateForeign) {
   'use strict';
 
   if (!rules || !institutions || !economy || !government || !electorate) {
@@ -58,6 +58,8 @@
   // Stage 7: politics and the forces of the state are loaded after this module too (cards 8.12–8.14, 17.12.2–6).
   const politicsModule = () => (latePolitics ? latePolitics() || null : null);
   const securityModule = () => (lateSecurity ? lateSecurity() || null : null);
+  // Z — 2.27: foreign policy, used only when a card asks for it.
+  const foreignModule = () => (lateForeign ? lateForeign() || null : null);
 
   const PORTFOLIO_SHORT = Object.freeze({labor: 'Labour', interior: 'Interior', finance: 'Treasury', economic: 'Industry and Trade',
     justice: 'Justice', agriculture: 'Agriculture', reichswehr: 'Military Affairs', education: 'Education', foreign: 'Foreign Affairs'});
@@ -1215,6 +1217,9 @@
     }
     if (option === 'border') {
       if (projectsOf(S, 'border_protection').length) return no(L('The protection of the eastern border has already been strengthened.', 'Ochrona granicy wschodniej została już wzmocniona.'));
+      // Z — 2.27: the Border Protection Corps (KOP) already guards the border, whoever created it (PolishForeign).
+      const foreign = foreignModule();
+      if (foreign && foreign.corpsStands(S)) return no(L('The Border Protection Corps already guards the eastern border.', 'Granicy wschodniej pilnuje już Korpus Ochrony Pogranicza.'));
       return affordStatus(Q, 2);
     }
     return no(L('Unknown option.', 'Nieznana opcja.'));
@@ -5715,6 +5720,8 @@
     polish_gov_military: 'military_policy', polish_gov_heritage: 'heritage_restoration', polish_gov_economic_democracy: 'economic_democracy',
     polish_gov_customs_war: 'customs_war', polish_gov_kresy: 'minorities_kresy', polish_gov_liberties: 'civil_liberties', polish_gov_family: 'family_law'});
   const SCENE_PORTFOLIOS = Object.freeze({polish_gov_pils_agreement: Object.freeze(['reichswehr']), polish_gov_budget_plan: Object.freeze(['finance'])});
+  // Z — 2.27: the card „Sprawy zagraniczne” belongs to our premier, not to a ministry (its rules are in PolishForeign).
+  const PREMIER_SCENE = 'polish_gov_foreign', premierLabel = () => L('The premier', 'Premier');
   const PORTFOLIO_BADGE_PL = Object.freeze({labor: 'Praca', interior: 'Sprawy Wewnętrzne', finance: 'Skarb', economic: 'Przemysł i Handel',
     justice: 'Sprawiedliwość', agriculture: 'Rolnictwo', reichswehr: 'Sprawy Wojskowe', education: 'Oświata', foreign: 'Sprawy Zagraniczne'});
 
@@ -5727,6 +5734,7 @@
   }
 
   function ministryBadge(Q, sceneId) {
+    if (sceneId === PREMIER_SCENE) return premierLabel();
     const key = ministryOf(Q, sceneId);
     return key ? L(PORTFOLIO_SHORT[key], PORTFOLIO_BADGE_PL[key]) : '';
   }
@@ -5735,7 +5743,8 @@
   // (game.css .pl-ministry-label), not an italic sentence.
   function ministryLine(Q, sceneId) {
     const key = ministryOf(Q, sceneId);
-    return key ? '<span class="pl-ministry-label">' + L(PORTFOLIO_SHORT[key] + ' ministry', 'Resort ' + PORTFOLIO_SHORT_PL[key]) + '</span>' : '';
+    const label = sceneId === PREMIER_SCENE ? premierLabel() : key ? L(PORTFOLIO_SHORT[key] + ' ministry', 'Resort ' + PORTFOLIO_SHORT_PL[key]) : '';
+    return label ? '<span class="pl-ministry-label">' + label + '</span>' : '';
   }
 
   // Z — 0.77 (decision 5A of 8 X 2026): what PPS can do about the overdue promise of an open warning or ultimatum, for the card
@@ -5936,9 +5945,11 @@
     'minority_school_rights.own_language': 20, 'education_program.secular': 20, 'family_law.civil_marriage': 20});
   const RIGHT_LAWS = Object.freeze({autonomy: 25, secular_school: 20, abortion: 25});
   const UNIVERSITY_RIGHT = 10;
+  // Z — 2.27: `extra.event` — an event of foreign policy offers a reform of a ministry card (the self-government, the eastern border): the
+  // same conditions and effects, but the ministry need not be ours and the answer does not use the month's action.
   function optionStatus(Q, cardId, option, extra) {
-    const S = Q.S, E = S.economy, t = Q.time;
-    if (!cardAvailable(Q, cardId)) return no(cardUnavailableReason(Q, cardId));
+    const S = Q.S, E = S.economy, t = Q.time, event = !!(extra && extra.event);
+    if (!event && !cardAvailable(Q, cardId)) return no(cardUnavailableReason(Q, cardId));
     if (CARDS[cardId].options.indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
     const pairStatus = pairOptionStatus(S, cardId, option);
     if (!pairStatus.available) return pairStatus;
@@ -5949,7 +5960,7 @@
     // Z — 0.92 (the user's decision of 24 X 2026): the cooperative variants of 8.5 and 8.9 use the existing cooperative movement
     // and need no cooperative of PPS.
     // Z — 0.94: the answer to the customs war is an answer to an event and costs no month.
-    if (!(extra && extra.adviser) && cardId !== 'customs_war' && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (!(extra && extra.adviser) && !event && cardId !== 'customs_war' && !rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
     switch (cardId) {
       case 'labor_rights': {
         if (option === 'collective' || option === 'derogation') return unionOption(Q, option, extra);
@@ -6434,7 +6445,7 @@
 
   function chooseOptionRun(Q, cardId, option, extra) {
     const S = Q.S, E = S.economy, t = Q.time;
-    const status = optionStatus(Q, cardId, option, extra && {branch: extra.branch, variant: extra.variant});
+    const status = optionStatus(Q, cardId, option, extra && {branch: extra.branch, variant: extra.variant, event: extra.event});
     if (!status.available) throw new Error('chooseOption: ' + cardId + '.' + option + ': ' + status.reason);
     // Z — 1.07: every decision of a PPS ministry builds reformism; some build another characteristic as well.
     rules.seedProfile(Q, 'reformism', 1, cardId + '.' + option);
@@ -6447,7 +6458,8 @@
       return savingChoose(Q, cardId);
     }
     if (cardId === 'internal_security' || cardId === 'military_policy' || cardId === 'minorities_kresy' || cardId === 'civil_liberties') {
-      rules.commitMainAction(Q, actionId(cardId, option), {card: cardId, option: option});
+      if (extra && extra.event) S.history.actions.push({t: t, action_id: actionId(cardId, option), cost_t: 0});
+      else rules.commitMainAction(Q, actionId(cardId, option), {card: cardId, option: option});
       if (cardId === 'minorities_kresy') return kresyChoose(Q, option);
       if (cardId === 'civil_liberties') return libertiesChoose(Q, option);
       return cardId === 'internal_security' ? securityChoose(Q, option) : militaryChoose(Q, option);
@@ -6753,6 +6765,8 @@
     return L(' A decision below zero is paid by printing money, and a ministry can spend down to −3 B', ' Wydatek poniżej zera państwo pokryje dodrukiem pieniędzy, a resort może zejść najwyżej trzy jednostki pod kreskę') +
       (pool < 1 ? L('; deep below zero the programmes run at half strength.', '; głęboko pod kreską programy działają w połowie.') : '.');
   }
+  // Z — 1.01: the same reading as the top bar — the budget pool from which the options pay.
+  const budgetLine = S => L('Budget: ', 'Budżet: ') + economy.poolText(S.economy.budget) + '.' + deficitWarning(S.economy.budget);
   const PACT_CARD_WORDS = Object.freeze({
     finance_package: ['A tax on the rich would break the pact with the Lewiatan.', 'Podatek od bogatych zerwie pakt z Lewiatanem.'],
     industrial_policy: ['The public control of a plant would break the pact with the Lewiatan.', 'Kontrola publiczna zakładu zerwie pakt z Lewiatanem.'],
@@ -6760,8 +6774,7 @@
   function cardView(Q, cardId) {
     costWords(Q);
     const S = Q.S, card = CARDS[cardId];
-    // Z — 1.01: the same reading as the top bar — the budget pool from which the options pay.
-    Q.pl_gc_budget = L('Budget: ', 'Budżet: ') + economy.poolText(S.economy.budget) + '.' + deficitWarning(S.economy.budget);
+    Q.pl_gc_budget = budgetLine(S);
     // Z — 2.09 (the user's decision of 27 XII 2026): the options of these cards against capital break the pact with the Lewiatan.
     const pactCard = PACT_CARD_WORDS[cardId], pactSecurity = securityModule();
     if (pactCard && pactSecurity && pactSecurity.pactActive && pactSecurity.pactActive(S)) Q.pl_gc_budget += ' ' + L(pactCard[0], pactCard[1]);
@@ -8129,6 +8142,9 @@
     VARIANT_NAMES: VARIANT_NAMES,
     isoOf: isoOf,
     ppsHolds: ppsHolds,
+    // Z — 2.27: used by PolishForeign.
+    affordStatus: affordStatus, partyCashStatus: partyCashStatus, budgetLine: budgetLine, liveProject: liveProject,
+    CUSTOMS_WAR_FROM: CUSTOMS_WAR_FROM, CUSTOMS_WAR_TO: CUSTOMS_WAR_TO,
     createProject: createProject,
     prepareProject: prepareProject,
     launchProject: launchProject,

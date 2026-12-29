@@ -20,6 +20,7 @@ const PARTY_FILE = path.join(ROOT, 'out', 'html', 'polish_party.js');
 const UNIONS_FILE = path.join(ROOT, 'out', 'html', 'polish_unions.js');
 const POLITICS_FILE = path.join(ROOT, 'out', 'html', 'polish_politics.js');
 const SECURITY_FILE = path.join(ROOT, 'out', 'html', 'polish_security.js');
+const FOREIGN_FILE = path.join(ROOT, 'out', 'html', 'polish_foreign.js');
 const HOOKS_FILE = path.join(ROOT, 'out', 'html', 'polish_engine_hooks.js');
 const TOPBAR_FILE = path.join(ROOT, 'out', 'html', 'polish_topbar.js');
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -47,6 +48,7 @@ function loadRules() {
   globalThis.PolishUnions = require(UNIONS_FILE);
   globalThis.PolishPolitics = require(POLITICS_FILE);
   globalThis.PolishSecurity = require(SECURITY_FILE);
+  globalThis.PolishForeign = require(FOREIGN_FILE);
   globalThis.PolishTopbar = require(TOPBAR_FILE);
   globalThis.PolishEngineHooks = require(HOOKS_FILE);
   globalThis.PolishEngineHooks.install(DendryEngine.prototype, globalThis.PolishRules);
@@ -328,6 +330,7 @@ module.exports = {
   UNIONS_FILE,
   POLITICS_FILE,
   SECURITY_FILE,
+  FOREIGN_FILE,
   HOOKS_FILE,
   clone,
   loadRules,

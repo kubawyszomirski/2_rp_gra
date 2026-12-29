@@ -614,6 +614,10 @@ if (settlement) {
     if (Q.polish_security_rules) {
         PolishSecurity.settleMonth(Q, settlement);
     }
+    // Z — 2.27: foreign policy — what the cabinet did without us this month.
+    if (typeof PolishForeign !== 'undefined') {
+        PolishForeign.settleMonth(Q, settlement);
+    }
     if (Q.polish_economy_system) {
         // 4.2 step 7: one record of period t, after the flow of 5.6 changed the class rows.
         recomputeSupport();

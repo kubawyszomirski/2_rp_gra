@@ -1,0 +1,23 @@
+{
+  "source": "scenes/polish_event_benes.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Minister from Prague in Warsaw": "title: Minister z Pragi w Warszawie",
+    "subtitle: Edvard Beneš brings ready agreements to Warsaw.": "subtitle: Edvard Beneš przywozi do Warszawy gotowe umowy.",
+    "= The Minister from Prague in Warsaw": "= Minister z Pragi w Warszawie",
+    "Edvard Beneš, the foreign minister of Czechoslovakia, has come to Warsaw with ready agreements. The trade agreement lowers customs duties and lets goods pass through both countries, and in case of war also arms for Poland. The arbitration treaty binds both states to submit every dispute between them to a court of arbitration instead of reaching for force. Beneš does not want to talk about an alliance against Germany, although both countries are allies of France. [? if pl_fr_benes = 2 : The premier wants to sign the agreements and leave it at that. ?]": "Do Warszawy przyjechał Edvard Beneš, minister spraw zagranicznych Czechosłowacji, i przywiózł gotowe umowy. Umowa handlowa obniża cła i pozwala przewozić towary przez oba kraje, a w razie wojny także broń dla Polski. Traktat arbitrażowy zobowiązuje oba państwa, żeby każdy spór między sobą oddawały pod sąd rozjemczy, zamiast sięgać po siłę. O sojuszu przeciw Niemcom Beneš nie chce rozmawiać, choć oba kraje są sojusznikami Francji. [? if pl_fr_benes = 2 : Premier chce podpisać umowy i na tym poprzestać. ?]",
+    "title: Sign the agreements": "title: Podpisz umowy",
+    "subtitle: Cost: 0 resources. Trade with Czechoslovakia grows and for half a year production is a little higher. If war broke out, arms bought abroad would reach Poland through Czechoslovakia.": "subtitle: Koszt: 0 jednostek środków. Handel z Czechosłowacją rośnie i przez pół roku produkcja jest trochę wyższa. Gdyby wybuchła wojna, broń kupiona za granicą dojedzie do Polski przez Czechosłowację.",
+    "title: Sign the agreements and propose a military alliance": "title: Podpisz umowy i zaproponuj sojusz wojskowy",
+    "subtitle: Cost: 1 resource. Beneš will most likely refuse, because he does not want to bind himself to Poland against Germany. The Czechoslovak generals want such an alliance, however, so it will be easier to return to the talks.": "subtitle: Koszt: 1 jednostka środków. Beneš najpewniej odmówi, bo nie chce wiązać się z Polską przeciw Niemcom. Czechosłowaccy generałowie chcą jednak takiego sojuszu, więc do rozmowy łatwiej będzie wrócić.",
+    "title: Demand concessions for the Poles of Zaolzie first": "title: Zażądaj najpierw ustępstw dla Polaków na Zaolziu",
+    "subtitle: Cost: 0 resources. Beneš leaves without signatures. The support of PPS grows a little, but the talks with Prague will stop for two years.": "subtitle: Koszt: 0 jednostek środków. Beneš wyjeżdża bez podpisów. Poparcie PPS trochę rośnie, ale rozmowy z Pragą staną na dwa lata.",
+    "title: Leave the decision to the premier": "title: Zostaw decyzję premierowi",
+    "subtitle: Cost: 0 resources. The cabinet signs the agreements. Trade with Czechoslovakia grows and for half a year production is a little higher.": "subtitle: Koszt: 0 jednostek środków. Rząd podpisuje umowy. Handel z Czechosłowacją rośnie i przez pół roku produkcja jest trochę wyższa.",
+    "title: Persuade the premier to propose a military alliance to Prague": "title: Przekonaj premiera, żeby zaproponował Pradze sojusz wojskowy",
+    "subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] The agreements will be signed either way. Beneš will most likely refuse an alliance, because he does not want to bind himself to Poland against Germany, but the Czechoslovak generals want it, so it will be easier to return to the talks.": "subtitle: Koszt: 2 jednostki środków. [+ pl_fr_persuade_line +] Umowy zostaną podpisane tak czy inaczej. Beneš najpewniej odmówi sojuszu, bo nie chce wiązać się z Polską przeciw Niemcom, ale czechosłowaccy generałowie go chcą, więc do rozmowy łatwiej będzie wrócić.",
+    "title: Threaten to leave the cabinet unless the premier proposes a military alliance to Prague": "title: Zagroź wyjściem z rządu, jeśli premier nie zaproponuje Pradze sojuszu wojskowego",
+    "subtitle: Cost: 0 resources. [? if pl_fr_threat_open : The cabinet has no majority without us, so the premier will give way[+ pl_fr_threat_cost +] ?]Beneš will most likely refuse an alliance, but it will be easier to return to the talks.": "subtitle: Koszt: 0 jednostek środków. [? if pl_fr_threat_open : Rząd nie ma bez nas większości, więc premier ustąpi[+ pl_fr_threat_cost +] ?]Beneš najpewniej odmówi sojuszu, ale do rozmowy łatwiej będzie wrócić.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
