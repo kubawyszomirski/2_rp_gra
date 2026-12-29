@@ -120,6 +120,12 @@
     // Z — 2.28: foreign policy in chapter II, April and December 1927 (PolishForeign), each once.
     polish_event_prague_staffs: Object.freeze({definition_id: 'foreign.prague_staffs', category: 6}),
     polish_event_lithuania: Object.freeze({definition_id: 'foreign.lithuania', category: 6}),
+    // Z — 2.29: foreign policy in chapter III, 1932–1934 (PolishForeign), each once.
+    polish_event_moscow_pact: Object.freeze({definition_id: 'foreign.moscow_pact', category: 6}),
+    polish_event_prague_friendship: Object.freeze({definition_id: 'foreign.prague_friendship', category: 6}),
+    polish_event_berlin_declaration: Object.freeze({definition_id: 'foreign.berlin_declaration', category: 6}),
+    polish_event_minorities_treaty: Object.freeze({definition_id: 'foreign.minorities_treaty', category: 6}),
+    polish_event_eastern_pact: Object.freeze({definition_id: 'foreign.eastern_pact', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

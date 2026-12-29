@@ -1,0 +1,79 @@
+title: A Pact of Friendship with Czechoslovakia
+subtitle: Czechoslovakia proposes a pact of perpetual friendship.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.friendshipDue(Q) !}
+on-arrival: {!
+// Event foreign.prague_friendship (Z — 2.29): February 1933 in chapter III, once, with PPS in the cabinet and no alliance with Prague yet;
+// otherwise the cabinet evades without us (PolishForeign.settleMonth). Our premier decides himself; under another premier PPS leaves the
+// decision to him, persuades him or threatens to leave the cabinet (PolishForeign.friendshipChoose). Without the month's action.
+PolishForeign.friendshipView(Q);
+!}
+
+= A Pact of Friendship with Czechoslovakia
+
+Adolf Hitler has become the chancellor of Germany. The foreign minister of Czechoslovakia proposes to Poland a pact of perpetual friendship: both states will promise to do nothing to the detriment of the other, and will be able to take their troops away from the common border. Prague still does not want to talk about a military alliance against Germany. [? if pl_fr_friendship = 2 : The premier wants to give an evasive answer. ?]
+
+- @sign
+- @evade
+- @leave
+- @persuade
+- @threat
+
+@sign
+title: Sign the pact of friendship
+subtitle: Cost: 0 resources. France is pleased that its two allies have come to terms, and Prague will agree to an alliance more readily later. [? if pl_fr_pils : Our relations with the National Democrats (−3) and with Piłsudski (−3) worsen: the National Democrats reproach the cabinet that the pact closes the matter of the Poles of Zaolzie, and Piłsudski does not want Poland tied to Prague. ?][? if pl_fr_pils = 0 : Our relations with the National Democrats worsen (−3), because they reproach the cabinet that the pact closes the matter of the Poles of Zaolzie. ?]
+view-if: pl_fr_friendship = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.friendshipChoose(Q, 'sign');
+!}
+go-to: result
+
+@evade
+title: Give an evasive answer
+subtitle: Cost: 0 resources. Poland thanks for the proposal and does not return to it. Nothing changes.
+view-if: pl_fr_friendship = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.friendshipChoose(Q, 'evade');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the premier
+subtitle: Cost: 0 resources. The cabinet gives an evasive answer, and nothing changes.
+view-if: pl_fr_friendship = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.friendshipChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the premier to sign the pact of friendship
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, France will be pleased, and Prague will agree to an alliance more readily later.
+view-if: pl_fr_friendship = 2
+choose-if: {! return PolishForeign.friendshipStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.friendshipChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if the premier does not sign the pact of friendship
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : France will be pleased, and Prague will agree to an alliance more readily later. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_friendship = 2
+choose-if: {! return PolishForeign.friendshipStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.friendshipChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Pact of Friendship with Czechoslovakia
+
+[+ pl_fr_result +]
+
+- @root: Continue.

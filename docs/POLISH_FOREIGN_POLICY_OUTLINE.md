@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 29 grudnia 2026, referencja 2.28.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Następne etapy czekają na własne plany kart.
+**Stan — 29 grudnia 2026, referencja 2.29.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Następne etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -102,6 +102,8 @@ Kolumna „W opozycji” dotyczy też rządów, w których nie mamy ani premiera
 Szczegóły i teksty kart rozdziału II są w rozdziale 16.
 
 ### Rozdział III (1931–1935)
+
+Tę tabelę, starszą niż decyzja M1 A, zastępuje rozdział 18; karty działają w grze od wersji 2.29 tak, jak opisuje tamten rozdział.
 
 | Kiedy | Karta | W opozycji | Gdy rządzimy | Skutek |
 |---|---|---|---|---|
@@ -360,7 +362,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 
 1. **Szkielet i rozdział I — wdrożone w 2.27:** dwie ukryte skale, trzy drabinki, karta naszego premiera „Sprawy zagraniczne”, cztery karty z lat 1923–1925 (rozdziały 15 i 17).
 2. **Rozdział II — wdrożone w 2.28:** dwie karty z 1927 roku, „Oficerowie z Pragi” i „Spór z Litwą”; zamach na sowieckiego posła bez karty (rozdział 16).
-3. **Rozdział III:** pięć kart z lat 1932–1934.
+3. **Rozdział III — wdrożone w 2.29:** pięć kart z lat 1932–1934, „Pakt o nieagresji z Moskwą”, „Pakt przyjaźni z Czechosłowacją”, „Umowa z Hitlerem”, „Liga Narodów i mniejszości” i „Pakt wschodni” (rozdział 18).
 4. **Rozdział IV na drodze podstawowej:** Nadrenia, Hiszpania, pożyczka, Litwa, Zaolzie, żądania, gwarancje, pożyczka przeciwlotnicza, ostatnie dni pokoju, poprawiony epilog.
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
 6. **Ustępstwa i sojusz z Hitlerem** razem ze strajkami i epilogami.
@@ -378,7 +380,7 @@ Po etapie 4 gra jest już spójna od 1922 do 1939 roku.
 | Karta | Zmiana |
 |---|---|
 | Kresy, ochrona granicy | ten sam program może zacząć się od „Napadu na Stołpce”; nie dublujemy go |
-| Wojna celna z Niemcami | umowa z 1934 roku ją kończy |
+| Wojna celna z Niemcami | bez zmian: w gospodarce gry jej skutki kończą się w 1926 roku, a umowa z 1934 roku daje tylko rok trochę wyższej produkcji (18.3) |
 | Sprawy wojskowe, zakłady zbrojeniowe, okręg przemysłowy | dodatkowo podnoszą gotowość wojska |
 | Ochotnicy do Hiszpanii | jedna karta dla wszystkich rządów, nie tylko z KPP |
 | Pakt ze Związkiem Sowieckim | wraca, aż przyjmiemy go albo KPP odejdzie; także z karty Spraw Zagranicznych |
@@ -753,3 +755,176 @@ Autor zapytał, czy nie usunąć z gry teki Spraw Zagranicznych: karty polityki 
 | **M3** | Kiedy to zmienić? | **A.** Poprawić 2.27 przed commitem, a etap 2 wydać jako 2.28. **B.** Wydać 2.27 bez zmian, a nowy model razem z etapem 2 jako 2.28. **Decyzja: A.** |
 
 Wdrożone w poprawionej wersji 2.27 (PL-CARDS-2.27); rozdziały 2.2, 5.1, 15.6 i 15.7 są poprawione. Doszła jedna rzecz z reszty gry: rząd, przed którym raz wycofaliśmy się z groźby, nie wierzy w następne.
+
+## 18. Etap 3: karty rozdziału III (wersja druga, zatwierdzona 29 XII 2026)
+
+**Uwagi autora do wersji pierwszej (29 XII 2026).** Karty 1, 3, 4 i 5 bez uwag. Karta 2 dostała inny tytuł, „Pakt przyjaźni z Czechosłowacją” zamiast „Praga proponuje przyjaźń”, a jej pierwsze zdanie brzmi „Adolf Hitler został kanclerzem Niemiec.” Na pytania N1–N4 autor odpowiedział A (18.8).
+
+Pięć wydarzeń z lat 1932–1934, opisanych w modelu z rozdziału 17: pełną kartę dostaje gracz, którego premier jest z PPS; gdy mamy ministrów u cudzego premiera (także w rządzie sanacji), karta mówi, co premier zamierza, i daje trzy znane opcje; poza rządem przychodzi strona informacyjna, zdanie „Zagranica:” na stronie miesiąca albo nic. Tabela rozdziału III w rozdziale 4 powstała przed decyzją M1 A i ten rozdział ją zastępuje. Liczby są do pomiaru.
+
+**Dwie poprawki do wcześniejszych założeń konspektu:**
+- **Wojna celna z Niemcami.** W gospodarce gry jej skutki kończą się w lipcu 1926 roku, a karta „Wojna celna z Niemcami” jest kartą rozdziału I [U]. Umowa z 1934 roku nie ma więc czego „kończyć”: w grze tylko ożywia handel z Niemcami (produkcja wyższa przez rok). Wiersz o wojnie celnej w tabeli zmian w rozdziale 12 jest poprawiony.
+- **Pakt z 1932 roku.** Gra dotąd nigdzie go nie zapisuje, choć karta „Pakt ze Związkiem Sowieckim” z rozdziału IV zakłada, że istnieje. Od tego etapu pierwszy szczebel w Moskwie pojawia się w sierpniu 1932 roku pod każdym rządem, który pakt podpisze.
+
+### 18.1. Pakt o nieagresji z Moskwą [F] [PPS: TBD]
+
+**Kiedy:** sierpień 1932, jeśli paktu nie podpisał wcześniej nasz premier na karcie „Sprawy zagraniczne”.
+
+**Gdy premier jest z PPS:**
+
+> Związek Sowiecki proponuje Polsce pakt o nieagresji: oba państwa zobowiążą się, że nie napadną na siebie i nie pomogą nikomu, kto napadnie na drugie. Tekst jest uzgodniony i czeka na podpis. Francja i Rumunia, nasi sojusznicy, chcą, żebyśmy zaczekali, aż Moskwa zawrze taki sam pakt z Rumunią, a tamte rozmowy utknęły w sporze o Besarabię.
+> - **Podpisz pakt.** Koszt: 0 jednostek środków. Granica wschodnia jest spokojniejsza, a stosunki z komunistami się poprawiają (+3). Paryż i Bukareszt mają nam za złe, że nie zaczekaliśmy.
+> - **Zaczekaj na Rumunię.** Koszt: 0 jednostek środków. Polska nie podpisze, dopóki Moskwa nie porozumie się z Rumunią. Sojusznicy to docenią, ale tamte rozmowy mogą trwać latami. Do paktu można wrócić na karcie „Sprawy zagraniczne”.
+
+**W każdej innej sytuacji** (ministrowie PPS u cudzego premiera albo PPS poza rządem) rząd podpisuje pakt, a gracz dostaje stronę informacyjną z jednym przyciskiem. W rządzie nie ma tu o co zabiegać, więc opcji „przekonaj” i „zagroź” nie ma (zasada z 17.1).
+
+> Polska i Związek Sowiecki podpisały w Moskwie pakt o nieagresji: oba państwa zobowiązały się, że nie napadną na siebie i nie pomogą nikomu, kto napadnie na drugie. Pakt zawarto na trzy lata. Francja i Rumunia, sojusznicy Polski, przyjęły go chłodno, bo Moskwa nie porozumiała się dotąd z Rumunią.
+> - **Dalej.**
+
+- **Ukryte:** podpis to pierwszy szczebel w Moskwie i Zachód −2. Gdy podpisuje nasz premier, dochodzi to, co daje pakt z karty „Sprawy zagraniczne”: przemoc polityczna −2 i komuniści +3; strona informacyjna tych dwóch skutków nie ma, bo o nich nie mówi. „Zaczekaj na Rumunię”: Zachód +2, szczebla nie ma, a na karcie „Sprawy zagraniczne” do podpisu wystarczy jedna tura rozmów zamiast dwóch.
+- **Fakty i uproszczenia.** Pakt podpisano 25 lipca 1932 roku, wszedł w życie 23 grudnia 1932, a 5 maja 1934 przedłużono go do końca 1945 roku [F]; przedłużenie nie ma w grze karty [U]. Polska oświadczyła 9 lipca 1932 roku, że nie ratyfikuje paktu przed porozumieniem Moskwy z Rumunią, a potem od tego odstąpiła; Rumunia paktu wtedy nie zawarła [F]. Opcja „Zaczekaj na Rumunię” jest więc przebiegiem alternatywnym [A]. Stanowiska PPS wobec paktu nie znaleziono: krakowski „Naprzód” podał podpisanie tylko jako wiadomość [PPS: TBD], dlatego poza rządem nie ma tu wyboru.
+
+### 18.2. Pakt przyjaźni z Czechosłowacją [F]
+
+**Kiedy:** luty 1933, dopóki nie ma sojuszu z Czechosłowacją.
+
+**Gdy premier jest z PPS:**
+
+> Adolf Hitler został kanclerzem Niemiec. Minister spraw zagranicznych Czechosłowacji proponuje Polsce pakt wieczystej przyjaźni: oba państwa obiecają, że nie zrobią nic na szkodę drugiego, i będą mogły zabrać wojsko ze wspólnej granicy. O sojuszu wojskowym przeciw Niemcom Praga wciąż nie chce rozmawiać.
+> - **Podpisz pakt przyjaźni.** Koszt: 0 jednostek środków. Francja jest zadowolona, że jej dwaj sojusznicy się porozumieli, a Praga chętniej zgodzi się później na sojusz. Stosunki z endecją (−3) i z Piłsudskim (−3) się pogarszają: endecja zarzuca rządowi, że pakt zamyka sprawę Polaków na Zaolziu, a Piłsudski nie chce wiązać się z Pragą.
+> - **Odpowiedz wymijająco.** Koszt: 0 jednostek środków. Polska dziękuje za propozycję i do niej nie wraca. Nic się nie zmienia.
+
+**Gdy PPS jest w rządzie, a premier nie jest nasz.** Opis jest ten sam, z jednym zdaniem więcej: „Premier chce odpowiedzieć wymijająco.”
+
+> - **Zostaw decyzję premierowi.** Koszt: 0 jednostek środków. Rząd odpowiada wymijająco i nic się nie zmienia.
+> - **Przekonaj premiera, żeby podpisał pakt przyjaźni.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi. Francja będzie zadowolona, a Praga chętniej zgodzi się później na sojusz.
+> - **Zagroź wyjściem z rządu, jeśli premier nie podpisze paktu przyjaźni.** Koszt: 0 jednostek środków. Dalej zdania o groźbie takie jak na karcie „Oficerowie z Pragi” (2.28).
+
+- **Bez nas** (PPS poza rządem): bez karty. Wiadomość miesiąca: „Zagranica: Czechosłowacja zaproponowała Polsce pakt przyjaźni. Rząd odpowiedział wymijająco.”
+- **Ukryte:** pakt przyjaźni: Zachód +2, a każda późniejsza rozmowa o sojuszu na karcie „Sprawy zagraniczne” ma szansę większą o 15 punktów (osobno od 15 punktów, które od stycznia 1933 roku daje sam strach przed Hitlerem). Kary u endecji i u Piłsudskiego dotyczą decyzji naszego premiera; kary u Piłsudskiego nie ma w rządzie sanacji.
+- **Bez trzeciej opcji (decyzja N4 A).** Wersja z rozdziału 4 miała jeszcze „prawdziwy sojusz albo nic”. O sojusz można zabiegać co roku na karcie „Sprawy zagraniczne”, więc ta sama opcja na karcie wydarzenia byłaby powtórzeniem.
+- **Fakty.** Propozycję złożył Beneš Beckowi w Genewie 3 lutego 1933 roku jako luźną myśl, nie formalny projekt; Beck odpowiedział z rezerwą, planowana wizyta w Pradze nie doszła do skutku, a projekt traktatu ze stycznia 1934 roku został bez odpowiedzi [F]. Historycy różnią się w ocenie, czy Beck chciał wtedy sojuszu, czy tylko grał na zwłokę (Balcerak i Kamiński przeciw Tomaszewskiemu i Valencie).
+
+### 18.3. Umowa z Hitlerem [F]
+
+**Kiedy:** luty 1934.
+
+**Gdy premier jest z PPS** [A]:
+
+> Niemcy wystąpiły z Ligi Narodów i nie chcą zostać same. Hitler proponuje Polsce deklarację o niestosowaniu przemocy: przez dziesięć lat oba państwa mają rozstrzygać spory rozmowami, bez użycia siły. Granicy z Polską Niemcy nadal nie uznają, a Francja widzi w takiej umowie cios w swój sojusz z Polską.
+> - **Podpisz deklarację.** Koszt: 0 jednostek środków. Niemcy znoszą cła i zakazy z czasów wojny celnej, więc przez rok produkcja jest trochę wyższa. Francja ufa nam mniej, Międzynarodówka ma nam za złe umowę z Hitlerem, a niezadowolenie Lewicy PPS wzrasta (+4).
+> - **Odrzuć propozycję.** Koszt: 0 jednostek środków. Paryż widzi, że Polska trzyma się sojuszu z Francją. Handel z Niemcami pozostaje utrudniony.
+
+**Gdy PPS jest w rządzie, a premier nie jest nasz.** Opis jest ten sam, z jednym zdaniem więcej: „Premier chce podpisać.”
+
+> - **Zostaw decyzję premierowi.** Koszt: 0 jednostek środków. Rząd podpisuje deklarację i przez rok produkcja jest trochę wyższa. Francja ufa Polsce mniej, a niezadowolenie Lewicy PPS wzrasta (+3), bo nasi ministrowie zostają w rządzie, który układa się z Hitlerem.
+> - **Przekonaj premiera, żeby odrzucił propozycję.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi.
+> - **Zagroź wyjściem z rządu, jeśli premier podpisze.** Koszt: 0 jednostek środków. Dalej zdania o groźbie jak wyżej.
+
+**Gdy PPS jest poza rządem** (decyzja N2 A):
+
+> Polska i Niemcy podpisały w Berlinie deklarację o niestosowaniu przemocy: przez dziesięć lat oba państwa mają rozstrzygać spory rozmowami, bez użycia siły. Granicy z Polską Niemcy nadal nie uznają. Rząd ogłasza wielki sukces, a Francja widzi w umowie cios w swój sojusz z Polską.
+> - **Skrytykuj umowę w Sejmie.** Koszt: 0 jednostek środków. Nasz poseł mówi z trybuny, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Niezadowolenie Lewicy PPS spada (−3) i Międzynarodówka to docenia, ale stosunki z sanacją się pogarszają (−3).
+> - **Nie zabieraj głosu.** Koszt: 0 jednostek środków. Deklaracja i tak wchodzi w życie. Niezadowolenie Lewicy PPS wzrasta (+3), bo partia milczy o umowie z Hitlerem.
+
+Pod rządami prawicy zamiast „z sanacją” karta mówi „z endecją”.
+
+- **Ukryte:** podpis: Zachód −5 i produkcja +0,1 przez 12 miesięcy; gdy podpisuje nasz premier, także stosunki z Międzynarodówką −5. Odmowa: Zachód +5. Gdy podpisuje rząd bez naszego udziału w decyzji, kończy się też współpraca wojsk z Czechosłowacją: drabinka Pragi wraca na pierwszy szczebel (rozdział 2.1: „sanacja schodzi z drabinki w 1934 roku”). Krytyka w Sejmie: stosunki z Międzynarodówką +3.
+- **Fakty i uproszczenia.** Deklarację podpisano w Berlinie 26 stycznia 1934 roku na dziesięć lat; nie uznawała granicy [F]. Protokół z 7 marca 1934 roku zniósł środki walki handlowej [F]. Francja przyjęła deklarację źle, a Beneš nazwał ją ciosem w system bezpieczeństwa Francji [F]. PPS ją skrytykowała: Czapiński ocenił ją ujemnie w Sejmie 6 lutego 1934 roku i w „Robotniku” jako osłabienie sojuszu z Francją [F, średnia pewność: streszczenie pracy L. Chmielewskiej, potwierdzone pośrednio przez Żarnowskiego dla lat 1935–1936]. Endecja była podzielona: „Gazeta Warszawska” i senator Kozicki ją poparli, a „Kurier Poznański” i „Słowo Pomorskie” skrytykowały [F], więc karta nie przypisuje endecji jednego stanowiska. Propozycja Hitlera wobec rządu z premierem z PPS to przebieg alternatywny [A]. Karta przychodzi w lutym, miesiąc po podpisie [U].
+
+### 18.4. Liga Narodów i mniejszości [F] [PPS: TBD]
+
+**Kiedy:** wrzesień 1934.
+
+**Gdy premier jest z PPS:**
+
+> Związek Sowiecki wstępuje do Ligi Narodów. Traktat z 1919 roku pozwala mniejszościom w Polsce skarżyć się na rząd przed Ligą, a odtąd o Ukraińców i Białorusinów mogłaby się tam upominać także Moskwa. Mocarstw taki traktat nie wiąże, więc w Polsce od początku uchodzi za narzucony.
+> - **Zostaw traktat w mocy.** Koszt: 0 jednostek środków. Nic się nie zmienia: mniejszości nadal mogą skarżyć się do Ligi.
+> - **Odmów Lidze kontroli.** Koszt: 0 jednostek środków. Polska ogłasza w Genewie, że nie będzie tłumaczyć się przed Ligą, dopóki takie same zobowiązania nie obejmą wszystkich państw. Wzburzenie prawicy spada (−2), ale Anglia i Francja protestują, kluby mniejszości się oddalają (−4), a mniejszości mniej ufają PPS (−3).
+
+**Gdy PPS jest w rządzie, a premier nie jest nasz.** Opis jest ten sam, z jednym zdaniem więcej: „Premier chce odmówić Lidze kontroli.”
+
+> - **Zostaw decyzję premierowi.** Koszt: 0 jednostek środków. Rząd ogłasza to w Genewie. Anglia i Francja protestują, a kluby mniejszości mają to za złe także nam (−2).
+> - **Przekonaj premiera, żeby zostawił traktat w mocy.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi.
+> - **Zagroź wyjściem z rządu, jeśli premier odmówi Lidze kontroli.** Koszt: 0 jednostek środków. Dalej zdania o groźbie jak wyżej.
+
+- **Bez nas** (decyzja N3 A: bez karty). Wiadomość miesiąca: „Zagranica: Polska ogłosiła w Genewie, że nie będzie odpowiadać przed Ligą Narodów za traktowanie mniejszości, dopóki takie same zobowiązania nie obejmą wszystkich państw. Anglia, Francja i Włochy protestują.”
+- **Ukryte:** odmowa kontroli: Zachód −3. Kara u klubów mniejszości przy „Zostaw decyzję premierowi” dotyczy tylko tej opcji; po nieudanym przekonywaniu jej nie ma, bo próbowaliśmy. Tak samo jest z niezadowoleniem Lewicy PPS na karcie „Umowa z Hitlerem”.
+- **Fakty i uproszczenia.** Beck ogłosił to na Zgromadzeniu Ligi 13 września 1934 roku, pięć dni przed przyjęciem Związku Sowieckiego. Nie było to formalne wypowiedzenie traktatu: Polska odmówiła współpracy z organami, które kontrolowały jego stosowanie, a prawa mniejszości zostawały w konstytucji i ustawach [F]. Dlatego karta mówi „Odmów Lidze kontroli”, a nie „Wypowiedz traktat”. Wielka Brytania, Francja i Włochy zgłosiły zastrzeżenia [F]. Prezes Koła Żydowskiego uznał krok za naruszenie traktatów i bez korzyści dla Polski [F, depesza agencyjna]. Stanowiska PPS nie znaleziono [PPS: TBD]. Spadek wzburzenia prawicy to uproszczenie gry [U].
+
+### 18.5. Pakt wschodni [F]
+
+**Kiedy:** październik 1934 (Polska odpowiedziała 27 września; miesiąc później, żeby karta nie przychodziła razem z poprzednią [U]).
+
+**Gdy premier jest z PPS:**
+
+> Francja i Związek Sowiecki proponują pakt wschodni: Polska, Związek Sowiecki, Niemcy, Czechosłowacja i państwa bałtyckie obiecałyby sobie pomoc wojskową, gdyby jedno z nich napadło na drugie, a Francja by za ten układ ręczyła. Niemcy już odmówiły. Polsce pakt dałby pomoc Armii Czerwonej przeciw Niemcom, ale w Warszawie mało kto wierzy, że raz wpuszczona, wyszłaby potem z Polski.
+> - **Przystąp do paktu.** Koszt: 0 jednostek środków. Bez Niemiec pakt w tym kształcie nie powstanie, ale Paryż widzi, że Polska trzyma z Francją, a stosunki z komunistami się poprawiają (+3). Prawica oskarża rząd, że chce wpuścić do Polski Armię Czerwoną: stosunki z endecją (−5) i z Piłsudskim (−4) się pogarszają, a wzburzenie prawicy wzrasta (+2).
+> - **Odmów.** Koszt: 0 jednostek środków. Polska odpowiada, że nie wejdzie do paktu, w którym nie ma Niemiec. Francja uznaje, że na Polskę nie może liczyć, i sama układa się z Moskwą.
+
+**Gdy PPS jest w rządzie, a premier nie jest nasz.** Opis jest ten sam, z jednym zdaniem więcej: „Premier chce odmówić.”
+
+> - **Zostaw decyzję premierowi.** Koszt: 0 jednostek środków. Rząd odmawia. Francja uznaje, że na Polskę nie może liczyć, i sama układa się z Moskwą.
+> - **Przekonaj premiera, żeby Polska przystąpiła do paktu.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi.
+> - **Zagroź wyjściem z rządu, jeśli premier odmówi.** Koszt: 0 jednostek środków. Dalej zdania o groźbie jak wyżej.
+
+- **Bez nas:** bez karty. Wiadomość miesiąca: „Zagranica: Polska odmówiła udziału w pakcie wschodnim, który proponowały Francja i Związek Sowiecki.”
+- **Ukryte:** przystąpienie: Zachód +5; odmowa: Zachód −5. Pakt nie powstaje w żadnym przypadku [U]; pakt o wzajemnej pomocy z Moskwą zostaje osobną decyzją od 1935 roku (rozdział 5.1).
+- **Fakty.** Projekt Barthou i Litwinowa z wiosny 1934 roku: układ o wzajemnej pomocy Związku Sowieckiego, Niemiec, Polski, Czechosłowacji, Finlandii, Estonii, Łotwy i Litwy z gwarancją Francji. Niemcy odmówiły memorandum z 8 września, Polska notą z 27 września 1934 roku: nie wejdzie do układu bez Niemiec i nie przyjmie zobowiązań wobec Litwy i Czechosłowacji; najważniejszą, niewypowiedzianą przeszkodą był przemarsz Armii Czerwonej [F]. Francja zawarła pakt z Moskwą 2 maja 1935 roku [F]. Prasa PPS była za paktem: „Naprzód” z 4 października 1934 roku pisał, że byłby dobrym uzupełnieniem wejścia Związku Sowieckiego do Ligi, i ganił rząd za odmowę [F].
+
+### 18.6. Co dzieje się bez nas [U]
+
+Rząd bez PPS, każdy inny niż rewolucyjny, idzie drogą historyczną. Tak samo jest, gdy w miesiącu karty trwa tworzenie rządu.
+
+| Kiedy | Co robi rząd | Ukryte |
+|---|---|---|
+| VIII 1932 | podpisuje pakt z Moskwą | pierwszy szczebel w Moskwie, Zachód −2 |
+| II 1933 | odpowiada Pradze wymijająco | nic |
+| II 1934 | podpisuje deklarację z Niemcami | Zachód −5, produkcja +0,1 przez rok, Praga wraca na pierwszy szczebel |
+| IX 1934 | odmawia Lidze kontroli | Zachód −3 |
+| X 1934 | odmawia udziału w pakcie wschodnim | Zachód −5 |
+
+Razem Zachód spada o 15 punktów, z 45 po Locarno do 30 pod koniec 1934 roku, jak w rozdziale 2.1. W czasie wojny domowej i po wygranej rewolucji (także w Polsce radzieckiej) te karty nie przychodzą i nic się nie zmienia [U].
+
+### 18.7. Czego ten etap nie zmienia
+
+- Karta „Sprawy zagraniczne” zostaje taka, jaka jest. Opcja „Bronimy Polaków w Gdańsku” (rozdział 5.1) czeka na etap 4, razem z żądaniami wobec Gdańska.
+- Przekonywanie i groźba działają jak w 2.27 i 2.28, także wobec rządu sanacji.
+- Wypowiedzenie deklaracji przez Hitlera w kwietniu 1939 roku i to, czy nasza krytyka z 1934 roku coś wtedy daje, należą do etapu 4.
+
+### 18.8. Decyzje autora (29 XII 2026)
+
+| Nr | Pytanie | Propozycja |
+|---|---|---|
+| **N1** | Co widzi gracz spoza rządu, gdy rząd podpisuje pakt z Moskwą? | **A.** Stronę informacyjną z jednym przyciskiem, jak przy granicy z 1923 roku. **B.** Tylko zdanie „Zagranica:” na stronie miesiąca. **Decyzja: A.** |
+| **N2** | Co widzi gracz spoza rządu przy umowie z Hitlerem? | **A.** Kartę z dwoma wyborami: „Skrytykuj umowę w Sejmie” albo „Nie zabieraj głosu”. **B.** Stronę informacyjną z jednym przyciskiem. **Decyzja: A.** |
+| **N3** | Czy poza rządem ma być karta o traktacie mniejszościowym? | **A.** Nie, tylko zdanie „Zagranica:”. **B.** Karta: „Zaprotestuj w Sejmie” (kluby mniejszości +3, endecja −3) albo „Nie zabieraj głosu”. **Decyzja: A.** |
+| **N4** | Czy na karcie o pakcie przyjaźni z Czechosłowacją wystarczą dwie opcje? | **A.** Tak: pakt przyjaźni albo wymijająca odpowiedź, a o sojusz zabiegamy na karcie „Sprawy zagraniczne”. **B.** Trzecia opcja „Zaproponuj zamiast tego sojusz wojskowy” (1 jednostka środków, Praga zgadza się w 25–55% przypadków, a po odmowie nie ma też paktu przyjaźni). **Decyzja: A.** |
+
+### 18.9. Fakty sprawdzone do tego etapu (29 grudnia 2026)
+
+Przeczytane w tekście, o ile nie zaznaczono inaczej.
+
+- **Pakt z 1932 roku.** Tekst: Dz.U. 1932 nr 115 poz. 951–953; protokół przedłużający: Dz.U. 1934 nr 53 poz. 487. M. Gmurczyk-Wrońska, „Negocjacje polsko-sowieckie o pakt o nieagresji w roku 1927 i w latach 1931–1932”, „Dzieje Najnowsze” 44 (2012) nr 3 (przebieg rozmów, parafowanie 25 stycznia 1932, złe przyjęcie przez Francję i Rumunię). H. Walczak, „Polska a sprawa rumuńsko-sowieckiego paktu o nieagresji w latach 1931–1932 (2)”, „Studia z Dziejów Rosji i Europy Środkowo-Wschodniej” 50 (2015) z. 1 (Rumunia, oświadczenie z 9 lipca 1932). M. Kornat, „Opinie kierownictwa polskiej dyplomacji o politycznych celach państwa sowieckiego (1921–1932)” (motywy Piłsudskiego). „Naprzód” z 26–31 lipca 1932 (tylko wiadomości o podpisie). Nie udało się przeczytać: M. Leczyk, „Dzieje Najnowsze” 1973 nr 2; „Robotnik” z lipca 1932.
+- **Praga 1933.** J. Tomaszewski, J. Valenta, „Polska wobec Czechosłowacji w 1933 roku”, „Przegląd Historyczny” 70 (1979) nr 4, s. 695–721. W. Balcerak, „Legenda bez pokrycia”, „Studia z Dziejów ZSRR i Europy Środkowej” IX (1973), s. 201–206. M. K. Kamiński, „Dzieje Najnowsze” 46 (2014) nr 2 oraz 44 (2012) nr 3, s. 53–57.
+- **Deklaracja z 1934 roku.** Tekst: Dz.U. 1934 nr 16 poz. 124; protokół gospodarczy z 7 marca 1934: Dz.U. 1935 poz. 603. M. Przegiętka, „Z Polską małżeństwo z rozsądku, a nie z miłości”, przystanekhistoria.pl. M. Kornat dla PAP, dzieje.pl (reakcja Francji). W. Wojdyło, „Prasa Narodowej Demokracji wobec polityki Niemiec… 1918–1939”, s. 259–261 (endecja). L. Chmielewska, „Hitlerowska polityka zagraniczna w świetle publicystyki Kazimierza Czapińskiego (1933–1939)”, „Acta Universitatis Lodziensis. Folia Historica” 76 (2003) — tylko streszczenie i opis wyszukiwarki. J. Żarnowski, „Polska Partia Socjalistyczna w latach 1935–1936”, „Najnowsze Dzieje Polski 1914–1939” t. III (1960), s. 115–116, 152–154. M. Margielewicz, „Wieki Stare i Nowe”, s. 273–275 (socjaliści na Górnym Śląsku).
+- **Mniejszości 1934.** J. Żarnowski, „Le système de protection des minorités et la Pologne”, „Acta Poloniae Historica”, s. 111–123. K. Kania, „Edward Raczyński – Stały Delegat RP przy Lidze Narodów (1932–1934)”, „Res Historica” 31 (2011), s. 173–174. Hansard, Izba Gmin, 14 i 27 listopada 1934 (stanowisko Wielkiej Brytanii). Depesze JTA z 16 i 25 września 1934 (posłowie żydowscy, Francja i Włochy). Stanowiska posłów ukraińskich i niemieckich nie znaleziono.
+- **Pakt wschodni.** S. Pilarski, „Why did Poland reject the draft of the Eastern Pact?”, IPN, 4 marca 2021. D. Jeziorny, „British Diplomacy and the Eastern Pact on Mutual Assistance (1934)”, „Acta Poloniae Historica” 113 (2016). F. Dessberg, „Krakowskie Studia Międzynarodowe” 19 (2022) nr 2. „Naprzód” nr 224 z 4 października 1934 i nr 158 z 17 lipca 1934. Źródła różnią się co do daty przedstawienia projektu Polsce (24 maja albo czerwiec 1934), dlatego karta jej nie podaje.
+
+### 18.10. Wdrożone w 2.29 [U]
+
+Karty z 18.1–18.5 działają w grze (PL-CARDS-2.29, PL-FOREIGN-1932-34). Kod napisał Claude Opus według zatwierdzonych tekstów.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Produkcja po umowie z Hitlerem.** Rok produkcji wyższej o 0,1, a nie o 0,2, jak w pierwszej wersji planu. Przy 0,2 bezrobocie na początku rozdziału IV spadało z 23,9% do 23,1% i sondaże w przejściach wzorcowych różniły się nawet o 0,6 punktu. Przy 0,1 jest to 23,5% i najwyżej 0,3 punktu. Tyle samo daje umowa handlowa z karty „Sprawy zagraniczne”, tylko przez pół roku. Na karcie stoi „przez rok produkcja jest trochę wyższa”.
+- **Pakt z Moskwą bez kar.** Nasz premier, który podpisuje pakt w sierpniu 1932 roku, nie traci u endecji ani u Piłsudskiego, bo ten sam pakt podpisałaby wtedy sanacja. Spokojniejsza granica (przemoc −2) i lepsze stosunki z komunistami (+3) są tylko skutkiem jego podpisu, a nie podpisu cudzego rządu.
+- **Kary za „Zostaw decyzję premierowi”.** Niezadowolenie Lewicy PPS po umowie z Hitlerem (+3) i pretensje klubów mniejszości po oświadczeniu w Genewie (−2) dotyczą tylko tej odpowiedzi. Po nieudanym przekonywaniu albo nieudanej groźbie rząd robi swoje, ale nam nikt tego nie wypomina.
+- **Przekonany premier podpisuje bez naszych kar.** Gdy cudzy premier podpisze pakt przyjaźni z Pragą albo przystąpi do paktu wschodniego, stosunki PPS z endecją i Piłsudskim się nie zmieniają.
+- **Kiedy PPS nie ma jak zabrać głosu w sprawie umowy z Hitlerem.** Gdy rząd narzucił zamach, gdy Sejm jest rozwiązany i czeka na wybory albo gdy PPS nie ma posłów, strona tylko informuje. Uwięzieni przywódcy tego nie zmieniają: klub PPS dalej zasiada w Sejmie.
+- **Lewica PPS.** Skutki dla Lewicy liczą się tylko wtedy, gdy Lewica jest jeszcze w partii; po rozłamie zdania o niej znikają z karty.
+- **Zdanie o endecji i Piłsudskim na karcie Pragi.** Zatwierdzone zdanie „Endecja (−3) zarzuca rządowi…, a Piłsudski (−3) jest przeciw wiązaniu się z Pragą” nie mówiło, co się zmienia, gdy liczby w opisach są wyłączone, a tak jest domyślnie. Na karcie stoi więc: „Stosunki z endecją (−3) i z Piłsudskim (−3) się pogarszają: endecja zarzuca rządowi, że pakt zamyka sprawę Polaków na Zaolziu, a Piłsudski nie chce wiązać się z Pragą.”
+- **Tworzenie rządu.** Gdy w miesiącu karty trwa tworzenie rządu, karta nie przychodzi i sprawy idą drogą historyczną.
+- **Boty.** W kampaniach wzorcowych boty jako premier podpisują pakt z Moskwą, odpowiadają Pradze wymijająco, odrzucają propozycję Hitlera, zostawiają traktat w mocy i odmawiają paktu wschodniego; w cudzym rządzie zostawiają decyzję premierowi, a poza rządem krytykują umowę z Hitlerem w Sejmie.
+
+**Pomiar.** 26 kampanii rozdziału I jest identycznych z 2.28. Z dziesięciu przejść rozdziałów III–IV cztery (po czynie rewolucyjnym) są identyczne, a sześć różni się nieznacznie: rządy, mandaty i poparcie demokracji na końcu są te same, a końcowy sondaż PPS zmienia się o −0,2 do +0,3 punktu. W trzech przejściach z rządem PPS w rozdziale IV wzburzenie prawicy jest w 1937 roku niższe (w rządzie frontu robotniczego 12 zamiast 14 w styczniu i 6 zamiast 12 w lipcu), bo bezrobocie spada poniżej 20% o kilka miesięcy wcześniej, a powyżej tego progu prawica zbiera siły szybciej (reguła z 2.02). Ministrowie PPS wstawieni do rządu sanacji w grze wzorcowej mają 17–20% szans na przekonanie premiera (tyle wynoszą stosunki z sanacją po latach opozycji) i 48–50% szans przy groźbie. Premier z PPS, który podpisze deklarację, ma po roku bezrobocie niższe o 0,4 punktu i zaufanie Zachodu niższe o 10 punktów niż ten, który ją odrzuci.

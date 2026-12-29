@@ -1,0 +1,55 @@
+title: The Non-Aggression Pact with Moscow
+subtitle: Poland and the Soviet Union are finishing their talks on a non-aggression pact.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.moscowDue(Q) !}
+on-arrival: {!
+// Event foreign.moscow_pact (Z — 2.29): August 1932 in chapter III, once, while the pact is not signed yet. Our premier signs it or waits for
+// Romania; otherwise the cabinet has signed and the page only informs (PolishForeign.moscowChoose). Without the month's action.
+PolishForeign.moscowView(Q);
+!}
+
+= The Non-Aggression Pact with Moscow
+
+[? if pl_fr_moscow = 1 : The Soviet Union proposes a non-aggression pact to Poland: both states will undertake not to attack each other and not to help anyone who attacks the other. The text is agreed and waits for the signatures. France and Romania, our allies, want us to wait until Moscow concludes the same pact with Romania, and those talks are stuck in the dispute over Bessarabia. ?]
+
+[? if pl_fr_moscow = 2 : Poland and the Soviet Union have signed a non-aggression pact in Moscow: both states have undertaken not to attack each other and not to help anyone who attacks the other. The pact was concluded for three years. France and Romania, the allies of Poland, received it coolly, because Moscow has not yet come to terms with Romania. ?]
+
+- @sign
+- @wait
+- @seen
+
+@sign
+title: Sign the pact
+subtitle: Cost: 0 resources. The eastern border is calmer, and our relations with the communists improve (+3). Paris and Bucharest hold it against us that we did not wait.
+view-if: pl_fr_moscow = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.moscowChoose(Q, 'sign');
+!}
+go-to: result
+
+@wait
+title: Wait for Romania
+subtitle: Cost: 0 resources. Poland will not sign until Moscow comes to terms with Romania. The allies will appreciate it, but those talks may last for years. The pact can be taken up again on the card “Foreign Affairs”.
+view-if: pl_fr_moscow = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.moscowChoose(Q, 'wait');
+!}
+go-to: result
+
+@seen
+title: Continue.
+view-if: pl_fr_moscow = 2
+on-arrival: {!
+PolishForeign.moscowChoose(Q, 'seen');
+!}
+go-to: root
+
+@result
+new-page: true
+
+= The Non-Aggression Pact with Moscow
+
+[+ pl_fr_result +]
+
+- @root: Continue.

@@ -1,6 +1,8 @@
 // Polish foreign policy (Z — 2.27): the hidden state of the relations of Poland with its neighbours and with the West, the four events
 // of chapter I (the recognition of the eastern border in 1923, the raid on Stołpce in 1924, Beneš in Warsaw and Locarno in 1925), the
-// two events of chapter II (Z — 2.28: the officers from Prague in April 1927 and the dispute with Lithuania in December 1927), the card
+// two events of chapter II (Z — 2.28: the officers from Prague in April 1927 and the dispute with Lithuania in December 1927), the five events
+// of chapter III (Z — 2.29: the pact with Moscow in August 1932, the pact of friendship with Czechoslovakia in February 1933, the declaration
+// with Germany in February 1934, the minorities treaty in September 1934 and the eastern pact in October 1934), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -39,9 +41,13 @@
   // The months in which each event may come: [first, last].
   const WINDOWS = Object.freeze({border_1923: Object.freeze([T(1923, 3), T(1923, 5)]), stolpce: Object.freeze([T(1924, 8), T(1924, 8)]),
     benes: Object.freeze([T(1925, 4), T(1925, 4)]), locarno: Object.freeze([T(1925, 10), T(1925, 12)]),
-    prague_staffs: Object.freeze([T(1927, 4), T(1927, 4)]), lithuania: Object.freeze([T(1927, 12), T(1927, 12)])});
+    prague_staffs: Object.freeze([T(1927, 4), T(1927, 4)]), lithuania: Object.freeze([T(1927, 12), T(1927, 12)]),
+    moscow_pact: Object.freeze([T(1932, 8), T(1932, 8)]), prague_friendship: Object.freeze([T(1933, 2), T(1933, 2)]),
+    berlin_declaration: Object.freeze([T(1934, 2), T(1934, 2)]), minorities_treaty: Object.freeze([T(1934, 9), T(1934, 9)]),
+    eastern_pact: Object.freeze([T(1934, 10), T(1934, 10)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
-  const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2});
+  const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
+    moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -51,6 +57,11 @@
     Object.freeze({from: WINDOWS.locarno[0], event: 'locarno', set: Object.freeze({west: 45})}),
     Object.freeze({from: WINDOWS.prague_staffs[0], event: 'prague_staffs', set: Object.freeze({prague: 2, army: 25})}),
     Object.freeze({from: WINDOWS.lithuania[0], event: 'lithuania', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.moscow_pact[0], event: 'moscow_pact', set: Object.freeze({moscow: 1, west: 43})}),
+    Object.freeze({from: WINDOWS.prague_friendship[0], event: 'prague_friendship', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.berlin_declaration[0], event: 'berlin_declaration', set: Object.freeze({west: 38, prague: 1})}),
+    Object.freeze({from: WINDOWS.minorities_treaty[0], event: 'minorities_treaty', set: Object.freeze({west: 35})}),
+    Object.freeze({from: WINDOWS.eastern_pact[0], event: 'eastern_pact', set: Object.freeze({west: 30})}),
   ]);
   function applyHistoricalCourse(F, t) {
     for (const step of HISTORICAL_COURSE) {
@@ -63,7 +74,7 @@
   // The state, created at the first call with the course of the month `t`.
   function state(S, t) {
     if (!S.foreign) {
-      S.foreign = applyHistoricalCourse(Object.assign({}, START, {moscow_talks: 0, prague_offer: false, prague_plan: false, prague_blocked_until: null, kop: false,
+      S.foreign = applyHistoricalCourse(Object.assign({}, START, {moscow_talks: 0, prague_offer: false, prague_plan: false, prague_friendship: false, prague_blocked_until: null, kop: false,
         lithuania_open: false,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
@@ -103,6 +114,13 @@
     electorate.shiftPps(Q.S, cell => cell.identity_id === 'polish', national);
     electorate.writeClassMirrors(Q);
   };
+  // The trust of the minorities in PPS: the same recipients and field as the trust of the project border_protection (settleRewards of
+  // polish_party.js), at once.
+  function minoritiesTrust(Q, delta) {
+    if (!electorate.hasCells(Q.S)) return;
+    electorate.changeCells(Q.S, electorate.filterOfList(projects.PROJECT_TYPES.border_protection.beneficiaries), {trust_pps: delta});
+    electorate.writeClassMirrors(Q);
+  }
   const hasRelation = (S, id) => !!id && Object.prototype.hasOwnProperty.call(S.actors.relations, id);
   const dissent = (Q, list, cause) => government.factionReactions(Q, list.filter(r => Q.S.actors.pps.factions[r.faction]).map(r => Object.assign({}, r)),
     {id: cause, kind: 'foreign_policy', reverse: null});
@@ -296,11 +314,7 @@
         threaten(Q, cause);
         return THREATENED() + carryOutSelfGovernment(Q, F, cause);
       }
-      // The same recipients and field as the trust of the project border_protection (settleRewards of polish_party.js), at once.
-      if (electorate.hasCells(S)) {
-        electorate.changeCells(S, electorate.filterOfList(projects.PROJECT_TYPES.border_protection.beneficiaries), {trust_pps: BORDER.trust});
-        electorate.writeClassMirrors(Q);
-      }
+      minoritiesTrust(Q, BORDER.trust);
       change(F, t, 'west', BORDER.west, cause);
       return L('The cabinet assures the powers that the autonomy will come, and the Conference of Ambassadors recognises the eastern border of Poland. The act on self-government still waits, and the Ukrainians stop believing the promises of Warsaw.',
         'Rząd zapewnia mocarstwa, że autonomia będzie, i Rada Ambasadorów uznaje wschodnią granicę Polski. Ustawa o samorządzie nadal czeka, a Ukraińcy przestają wierzyć w obietnice Warszawy.');
@@ -462,8 +476,9 @@
   const STAFFS = Object.freeze({budget: 1, army_plan: 4, west_plan: 2, pilsudski: -3});
   // Without a recorded state (an older save) the course of the previous month holds: the agreements of 1925 are signed.
   const staffsDue = Q => eventOpen(Q, 'prague_staffs') && inCabinet(Q.S) && (Q.S.foreign ? Q.S.foreign.prague : 1) === 1;
-  // Piłsudski minds a joint plan only when the cabinet is not his: in his own one it is his decision.
-  const pilsudskiMindsPlan = Q => pilsudskiCounts(Q) && !Q.S.cabinet.sanacja && premierActor(Q.S) !== 'pilsudski';
+  // Piłsudski minds a joint plan (and, in chapter III, the pacts of our cabinet) only when the cabinet is not his: in his own one it is his
+  // decision.
+  const pilsudskiMinds = Q => pilsudskiCounts(Q) && !Q.S.cabinet.sanacja && premierActor(Q.S) !== 'pilsudski';
   function staffsStatus(Q, choice) {
     if ((leads(Q.S) ? ['refuse', 'intelligence', 'plan'] : PARTNER_CHOICES).indexOf(choice) < 0) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
     if (choice === 'intelligence' || choice === 'plan') return projects.affordStatus(Q, STAFFS.budget);
@@ -474,7 +489,7 @@
   function staffsView(Q) {
     Q.pl_fr_staffs = leads(Q.S) ? 1 : 2;
     Q.pl_fr_staffs_why = Q.pl_fr_staffs === 1 ? staffsStatus(Q, 'plan').reason : '';
-    Q.pl_fr_plan_pils = pilsudskiMindsPlan(Q) ? 1 : 0;
+    Q.pl_fr_plan_pils = pilsudskiMinds(Q) ? 1 : 0;
     partnerView(Q, staffsStatus);
     Q.pl_fr_result = '';
   }
@@ -483,7 +498,7 @@
     change(F, t, 'army', CARD.prague.staffs_army, cause);
   }
   function planWithPrague(Q, F, cause) {
-    const t = Q.time, minds = pilsudskiMindsPlan(Q);
+    const t = Q.time, minds = pilsudskiMinds(Q);
     change(F, t, 'prague', 1, cause);
     change(F, t, 'army', STAFFS.army_plan, cause);
     change(F, t, 'west', STAFFS.west_plan, cause);
@@ -539,13 +554,267 @@
     });
   }
 
+  // ---- Chapter III: common conditions and steps (Z — 2.29) ---------------------------------------------------------------------------
+
+  // During a civil war and under the government of a won revolution (the Tymczasowy Rząd Ludowy until its election, the people's republic,
+  // Soviet Poland) none of the five events of 1932–1934 happens.
+  const quietAbroad = S => security.warActive(S) || security.revolutionWon(S) || government.revolutionCabinet(S) || !!security.demandsOf(S);
+  const lateDue = (Q, id) => eventOpen(Q, id) && !quietAbroad(Q.S) && cabinetActive(Q.S) && !government.formationPending(Q);
+  // The Left is still in the party (after a split its record is spent), as factionHere of PolishSecurity.
+  function leftHere(S) {
+    const f = S.actors.pps.factions.lewica;
+    return !!f && !f.spent;
+  }
+  function leftDissent(Q, value, cause) {
+    if (leftHere(Q.S)) dissent(Q, [{faction: 'lewica', dissent: value}], cause);
+  }
+  function relate(Q, id, delta, cause) {
+    if (hasRelation(Q.S, id)) government.changeRelation(Q, id, delta, cause);
+  }
+  // The status of an answer: `open` are the answers of the variant; persuading and threatening have their common conditions.
+  function openStatus(Q, open, choice) {
+    if (open.indexOf(choice) < 0) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
+    if (choice === 'persuade') return cash(Q.S, PARTNER.cost);
+    return choice === 'threat' ? threatStatus(Q.S) : OK;
+  }
+  // Persuading or threatening another premier: `won` and `lost` carry out the outcome and return its text.
+  function pressPremier(Q, id, choice, record, cause, won, lost) {
+    if (choice === 'persuade') return persuade(Q, id, record) ? PERSUADED() + won() : NOT_PERSUADED() + lost();
+    return threatWins(Q, id, record, cause) ? THREATENED() + won() : NOT_THREATENED() + lost();
+  }
+
+  // ---- The non-aggression pact with Moscow, August 1932 (chapter III) ----------------------------------------------------------------
+  // H: the pact signed in Moscow on 25 VII 1932 for three years. P: the effects; our premier signs the pact of the card „Sprawy zagraniczne”
+  // without its penalties with the National Democrats and Piłsudski.
+  const MOSCOW = Object.freeze({sign_west: -2, wait_west: 2});
+  const moscowDue = Q => lateDue(Q, 'moscow_pact') && (Q.S.foreign ? Q.S.foreign.moscow : 0) < 1;
+  const moscowStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['sign', 'wait'] : ['seen'], choice);
+  // `pl_fr_moscow`: 1 our premier decides, 2 the page only informs.
+  function moscowView(Q) {
+    Q.pl_fr_moscow = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_result = '';
+  }
+  function cabinetSignsWithMoscow(F, t, cause) {
+    change(F, t, 'moscow', 1, cause);
+    change(F, t, 'west', MOSCOW.sign_west, cause);
+  }
+  function moscowChoose(Q, choice) {
+    return answer(Q, 'moscow_pact', choice, moscowDue, moscowStatus, (F, cause, record) => {
+      const t = Q.time;
+      if (choice === 'wait') {
+        change(F, t, 'west', MOSCOW.wait_west, cause);
+        F.moscow_talks = Math.max(F.moscow_talks, 1);
+        return L('Poland puts off the signature until Moscow comes to terms with Romania. Paris and Bucharest are satisfied.',
+          'Polska odkłada podpis do czasu, aż Moskwa porozumie się z Rumunią. Paryż i Bukareszt są zadowolone.');
+      }
+      cabinetSignsWithMoscow(F, t, cause);
+      if (choice === 'seen') {
+        record.choice = 'cabinet';
+        return '';
+      }
+      politics.violenceEffect(Q, cause, CARD.moscow.violence, 'moscow_pact');
+      relate(Q, 'kpp', CARD.moscow.kpp, cause);
+      return L('Poland and the Soviet Union sign a non-aggression pact in Moscow for three years. France and Romania receive it coolly.',
+        'Polska i Związek Sowiecki podpisują w Moskwie pakt o nieagresji na trzy lata. Francja i Rumunia przyjmują go chłodno.');
+    });
+  }
+
+  // ---- The pact of friendship with Czechoslovakia, February 1933 (chapter III) ---------------------------------------------------------
+  // H: the proposal of Beneš of a pact of perpetual friendship. P: the effects; the pact makes a later alliance easier (CARD.prague.friendship).
+  const FRIENDSHIP = Object.freeze({west: 2, zln: -3, pilsudski: -3});
+  // Without a recorded state (an older save) the historical course holds: the cooperation of the staffs.
+  const friendshipDue = Q => lateDue(Q, 'prague_friendship') && inCabinet(Q.S) && (Q.S.foreign ? Q.S.foreign.prague : 2) < 3;
+  const friendshipStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['sign', 'evade'] : PARTNER_CHOICES, choice);
+  // `pl_fr_friendship`: 1 our premier decides, 2 another premier does.
+  function friendshipView(Q) {
+    Q.pl_fr_friendship = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_pils = pilsudskiMinds(Q) ? 1 : 0;
+    partnerView(Q, friendshipStatus);
+    Q.pl_fr_result = '';
+  }
+  function friendshipChoose(Q, choice) {
+    return answer(Q, 'prague_friendship', choice, friendshipDue, friendshipStatus, (F, cause, record) => {
+      const signs = () => {
+        change(F, Q.time, 'west', FRIENDSHIP.west, cause);
+        F.prague_friendship = true;
+        return L('Poland and Czechoslovakia sign a pact of perpetual friendship. Paris receives the news with satisfaction.',
+          'Polska i Czechosłowacja podpisują pakt wieczystej przyjaźni. Paryż przyjmuje tę wiadomość z zadowoleniem.');
+      };
+      const evades = () => L('The cabinet thanks Prague for the proposal and does not return to it.', 'Rząd dziękuje Pradze za propozycję i do niej nie wraca.');
+      if (choice === 'evade') return L('Poland thanks for the proposal and does not return to it.', 'Polska dziękuje za propozycję i do niej nie wraca.');
+      if (choice === 'leave') return evades();
+      if (choice !== 'sign') return pressPremier(Q, 'prague_friendship', choice, record, cause, signs, evades);
+      const minds = pilsudskiMinds(Q);
+      relate(Q, 'zln', FRIENDSHIP.zln, cause);
+      if (minds) relate(Q, 'pilsudski', FRIENDSHIP.pilsudski, cause);
+      return signs();
+    });
+  }
+
+  // ---- The declaration with Germany, February 1934 (chapter III) -----------------------------------------------------------------------
+  // H: the declaration on the non-use of force signed in Berlin on 26 I 1934 for ten years; the end of the customs war. P: the effects.
+  const DECLARATION = Object.freeze({west: 5, output: 0.1, months: 12, prague: 1, sign: Object.freeze({lsi: -5, lewica: 4}), leave: Object.freeze({lewica: 3}),
+    criticise: Object.freeze({lewica: -3, lsi: 3, camp: -3}), silent: Object.freeze({lewica: 3})});
+  const declarationDue = Q => lateDue(Q, 'berlin_declaration');
+  // PPS can speak in the Sejm: the cabinet was not imposed by a coup (it answers to no Sejm), no dissolved Sejm waits for its election and PPS
+  // has deputies. Leaders in prison (ppsBarred of PolishSecurity) close only the way to a cabinet: the party stays legal and keeps its club.
+  function sejmHearsPPS(S) {
+    const next = S.parliament.next_election;
+    return !government.imposedCabinet(S) && !(next && next.kind === 'dissolution') && (S.parliament.clubs || []).some(c => c.id === 'pps' && c.seats > 0);
+  }
+  // `pl_fr_declaration`: 1 our premier decides, 2 another premier does with us in the cabinet, 3 PPS outside speaks in the Sejm, 4 it cannot.
+  const declarationVariant = S => (leads(S) ? 1 : partner(S) ? 2 : sejmHearsPPS(S) ? 3 : 4);
+  const DECLARATION_CHOICES = Object.freeze({1: Object.freeze(['sign', 'refuse']), 2: PARTNER_CHOICES, 3: Object.freeze(['criticise', 'silent']), 4: Object.freeze(['seen'])});
+  const declarationStatus = (Q, choice) => openStatus(Q, DECLARATION_CHOICES[declarationVariant(Q.S)], choice);
+  // The camp that governs without PPS, when its relation with PPS is recorded.
+  function governingCamp(S) {
+    const id = sanacjaCabinet(S) ? projects.governmentActor(S) : S.cabinet.party;
+    return id !== 'pps' && hasRelation(S, id) ? id : null;
+  }
+  // The second part of the option „Skrytykuj umowę w Sejmie”: only what really changes.
+  function criticiseLine(S) {
+    const camp = governingCamp(S), left = leftHere(S);
+    const name = sanacjaCabinet(S) ? L('with the sanacja', 'z sanacją') : camp === 'zln' ? L('with the National Democrats', 'z endecją') : L('with the premier’s party', 'z partią premiera');
+    const first = left ? L('The discontent of the Left of PPS falls (−3) and the International appreciates it', 'Niezadowolenie Lewicy PPS spada (−3) i Międzynarodówka to docenia') :
+      L('The International appreciates it', 'Międzynarodówka to docenia');
+    return first + (camp ? L(', but our relations ' + name + ' worsen (−3).', ', ale stosunki ' + name + ' się pogarszają (−3).') : '.');
+  }
+  function declarationView(Q) {
+    Q.pl_fr_declaration = declarationVariant(Q.S);
+    Q.pl_fr_left = leftHere(Q.S) ? 1 : 0;
+    Q.pl_fr_criticise_line = Q.pl_fr_declaration === 3 ? criticiseLine(Q.S) : '';
+    partnerView(Q, declarationStatus);
+    Q.pl_fr_result = '';
+  }
+  function berlinTrade(S, t) {
+    economy.addShock(S.economy, {id: 'foreign_declaration:output', channel: 'output', value: DECLARATION.output, starts_at: t, ends_at: t + DECLARATION.months});
+  }
+  // The cabinet without our premier signs: the cooperation of the armies with Czechoslovakia ends too.
+  function cabinetSignsWithBerlin(S, F, t, cause) {
+    change(F, t, 'west', -DECLARATION.west, cause);
+    berlinTrade(S, t);
+    if (F.prague > DECLARATION.prague) change(F, t, 'prague', DECLARATION.prague - F.prague, cause);
+  }
+  function declarationChoose(Q, choice) {
+    return answer(Q, 'berlin_declaration', choice, declarationDue, declarationStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time, spec = DECLARATION[choice];
+      const rejects = () => {
+        change(F, t, 'west', DECLARATION.west, cause);
+        return L('Poland rejects the proposal of Berlin. Paris sees that Poland holds to its alliance with France.',
+          'Polska odrzuca propozycję Berlina. Paryż widzi, że Polska trzyma się sojuszu z Francją.');
+      };
+      const cabinetSigns = () => {
+        cabinetSignsWithBerlin(S, F, t, cause);
+        return L('The cabinet signs with Germany a declaration on the non-use of force for ten years. Germany lifts the duties and bans of the customs war, and Paris receives the news badly.',
+          'Rząd podpisuje z Niemcami deklarację o niestosowaniu przemocy na dziesięć lat. Niemcy znoszą cła i zakazy z czasów wojny celnej, a Paryż przyjmuje tę wiadomość źle.');
+      };
+      if (choice === 'refuse') return rejects();
+      if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'berlin_declaration', choice, record, cause, rejects, cabinetSigns);
+      if (choice === 'sign') {
+        change(F, t, 'west', -DECLARATION.west, cause);
+        berlinTrade(S, t);
+        security.lsiChange(Q, spec.lsi, cause);
+        leftDissent(Q, spec.lewica, cause);
+        return L('Poland and Germany sign a declaration on the non-use of force for ten years. Germany lifts the duties and bans of the customs war. Paris receives the news badly.',
+          'Polska i Niemcy podpisują deklarację o niestosowaniu przemocy na dziesięć lat. Niemcy znoszą cła i zakazy z czasów wojny celnej. Paryż przyjmuje tę wiadomość źle.');
+      }
+      const text = cabinetSigns();
+      if (choice === 'seen') return '';
+      leftDissent(Q, spec.lewica, cause);
+      if (choice === 'leave') return text;
+      if (choice === 'silent') return L('The club of PPS does not speak on the agreement. The declaration comes into force.', 'Klub PPS nie zabiera głosu w sprawie umowy. Deklaracja wchodzi w życie.');
+      security.lsiChange(Q, spec.lsi, cause);
+      relate(Q, governingCamp(S), spec.camp, cause);
+      return L('Our deputy says from the rostrum of the Sejm that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. The cabinet does not change its mind, and the declaration comes into force.',
+        'Nasz poseł mówi z trybuny Sejmu, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Rząd nie zmienia zdania i deklaracja wchodzi w życie.');
+    });
+  }
+
+  // ---- The League of Nations and the minorities, September 1934 (chapter III) ------------------------------------------------------------
+  // H: the statement of Poland in Geneva of 13 IX 1934 and the entry of the Soviet Union into the League. P: the effects.
+  const MINORITIES = Object.freeze({west: -3, right: -2, clubs: Object.freeze(['jewish_rep', 'other_minorities_rep']), refuse: -4, leave: -2, trust: -3});
+  const minoritiesDue = Q => lateDue(Q, 'minorities_treaty') && inCabinet(Q.S);
+  const minoritiesStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['keep', 'refuse'] : PARTNER_CHOICES, choice);
+  // `pl_fr_minorities`: 1 our premier decides, 2 another premier does.
+  function minoritiesView(Q) {
+    Q.pl_fr_minorities = leads(Q.S) ? 1 : 2;
+    partnerView(Q, minoritiesStatus);
+    Q.pl_fr_result = '';
+  }
+  function minoritiesChoose(Q, choice) {
+    return answer(Q, 'minorities_treaty', choice, minoritiesDue, minoritiesStatus, (F, cause, record) => {
+      const refusal = () => change(F, Q.time, 'west', MINORITIES.west, cause);
+      const clubs = delta => MINORITIES.clubs.forEach(id => relate(Q, id, delta, cause));
+      const keeps = () => L('Poland leaves the treaty in force. The minorities can still complain to the League of Nations.',
+        'Polska zostawia traktat w mocy. Mniejszości nadal mogą skarżyć się do Ligi Narodów.');
+      const cabinetRefuses = () => {
+        refusal();
+        return L('The cabinet announces in Geneva that Poland will not answer to the League of Nations for its treatment of the minorities until the same obligations bind all states. Britain, France and Italy protest.',
+          'Rząd ogłasza w Genewie, że Polska nie będzie odpowiadać przed Ligą Narodów za traktowanie mniejszości, dopóki takie same zobowiązania nie obejmą wszystkich państw. Anglia, Francja i Włochy protestują.');
+      };
+      if (choice === 'keep') return keeps();
+      if (choice === 'leave') {
+        clubs(MINORITIES.leave);
+        return cabinetRefuses();
+      }
+      if (choice !== 'refuse') return pressPremier(Q, 'minorities_treaty', choice, record, cause, keeps, cabinetRefuses);
+      refusal();
+      politics.rightMobilise(Q, MINORITIES.right, cause);
+      clubs(MINORITIES.refuse);
+      minoritiesTrust(Q, MINORITIES.trust);
+      return L('Poland announces in Geneva that it will not answer to the League of Nations for its treatment of the minorities until the same obligations bind all states. Britain, France and Italy protest.',
+        'Polska ogłasza w Genewie, że nie będzie odpowiadać przed Ligą Narodów za traktowanie mniejszości, dopóki takie same zobowiązania nie obejmą wszystkich państw. Anglia, Francja i Włochy protestują.');
+    });
+  }
+
+  // ---- The eastern pact, October 1934 (chapter III) ------------------------------------------------------------------------------------------
+  // H: the project of France and the Soviet Union of 1934 and the refusal of Germany and Poland. P: the effects.
+  const EASTERN = Object.freeze({refuse_west: -5, join_west: 5, right: 2, kpp: 3, zln: -5, pilsudski: -4});
+  const easternDue = Q => lateDue(Q, 'eastern_pact') && inCabinet(Q.S);
+  const easternStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['join', 'refuse'] : PARTNER_CHOICES, choice);
+  // `pl_fr_eastern`: 1 our premier decides, 2 another premier does.
+  function easternView(Q) {
+    Q.pl_fr_eastern = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_pils = pilsudskiMinds(Q) ? 1 : 0;
+    partnerView(Q, easternStatus);
+    Q.pl_fr_result = '';
+  }
+  function easternChoose(Q, choice) {
+    return answer(Q, 'eastern_pact', choice, easternDue, easternStatus, (F, cause, record) => {
+      const refusal = () => change(F, Q.time, 'west', EASTERN.refuse_west, cause);
+      const joins = () => {
+        change(F, Q.time, 'west', EASTERN.join_west, cause);
+        politics.rightMobilise(Q, EASTERN.right, cause);
+        return L('Poland answers Paris that it will join the eastern pact. Without Germany the pact does not come about in this shape, but France remembers who stood by it.',
+          'Polska odpowiada Paryżowi, że przystąpi do paktu wschodniego. Bez Niemiec pakt w tym kształcie nie powstaje, ale Francja pamięta, kto przy niej stał.');
+      };
+      const cabinetRefuses = () => {
+        refusal();
+        return L('The cabinet answers that Poland will not enter a pact without Germany. France begins to come to terms with Moscow alone.',
+          'Rząd odpowiada, że Polska nie wejdzie do paktu, w którym nie ma Niemiec. Francja zaczyna układać się z Moskwą sama.');
+      };
+      if (choice === 'refuse') {
+        refusal();
+        return L('Poland answers that it will not enter a pact without Germany. France begins to come to terms with Moscow alone.',
+          'Polska odpowiada, że nie wejdzie do paktu, w którym nie ma Niemiec. Francja zaczyna układać się z Moskwą sama.');
+      }
+      if (choice === 'leave') return cabinetRefuses();
+      if (choice !== 'join') return pressPremier(Q, 'eastern_pact', choice, record, cause, joins, cabinetRefuses);
+      const minds = pilsudskiMinds(Q);
+      relate(Q, 'kpp', EASTERN.kpp, cause);
+      relate(Q, 'zln', EASTERN.zln, cause);
+      if (minds) relate(Q, 'pilsudski', EASTERN.pilsudski, cause);
+      return joins();
+    });
+  }
+
   // ---- The card „Sprawy zagraniczne” -------------------------------------------------------------------------------------------------
   // Z — 2.27 (P): a permanent card of the Government deck while the premier is ours; one matter in twelve months, with the month's action, and
   // every decision builds reformism as on the ministry cards.
   const CARD_REST = 12;
   const CARD = Object.freeze({
     france: Object.freeze({budget: 1, west: 5, zln: 2}),
-    prague: Object.freeze({cost: 1, from: T(1925, 4), staffs: 0.50, alliance: 0.10, offer: 0.15, plan: 0.15, staffs_army: 2, alliance_west: 5, alliance_army: 3,
+    prague: Object.freeze({cost: 1, from: T(1925, 4), staffs: 0.50, alliance: 0.10, offer: 0.15, plan: 0.15, friendship: 0.15, staffs_army: 2, alliance_west: 5, alliance_army: 3,
       // The threat from Germany brings Prague closer: each entry adds its chance from its month.
       threat: Object.freeze([[T(1933, 1), 0.15], [T(1936, 3), 0.15], [T(1938, 3), 0.20]])}),
     moscow: Object.freeze({cost: 1, from: T(1926, 1), zln: -4, kpp: 3, pressure: 2, pilsudski: -3, violence: -2}),
@@ -562,7 +831,7 @@
     const P = CARD.prague, offer = F.prague_offer ? P.offer : 0;
     if (F.prague < 1) return 1;
     if (F.prague === 1) return P.staffs + offer;
-    return P.alliance + offer + (F.prague_plan ? P.plan : 0) + P.threat.filter(e => t >= e[0]).reduce((n, e) => n + e[1], 0);
+    return P.alliance + offer + (F.prague_plan ? P.plan : 0) + (F.prague_friendship ? P.friendship : 0) + P.threat.filter(e => t >= e[0]).reduce((n, e) => n + e[1], 0);
   }
   function pragueStatus(Q, F) {
     if (Q.time < CARD.prague.from) return no(L('The talks with Prague will begin in 1925.', 'Rozmowy z Pragą zaczną się w 1925 roku.'));
@@ -695,6 +964,8 @@
 
   // What the cabinet does without PPS at the settlement of its month: the corps of August 1924, the agreements with Prague of April 1925
   // and, in chapter II, the cooperation of the intelligence services of April 1927 and the League of Nations on Lithuania in December 1927.
+  // Z — 2.29: in chapter III the pact with Moscow, the evasive answer to Prague, the declaration with Germany, the refusal of the control of the
+  // League and of the eastern pact; nothing of it during a civil war or under a government of a won revolution (quietAbroad).
   // The news is written only in that very month. A border that PPS strengthened itself (the card „Kresy i mniejszości”) is the same corps.
   function settleMonth(Q, settlement) {
     const S = Q.S;
@@ -733,6 +1004,19 @@
       F.done.lithuania = {t: t, choice: 'cabinet'};
       if (t === WINDOWS.lithuania[0]) note('lithuania');
     }
+    const quiet = quietAbroad(S);
+    const course = (id, news, holds, act) => {
+      if (t < WINDOWS[id][0] || F.done[id]) return;
+      const acts = !quiet && holds;
+      if (acts && act) act('foreign:cabinet_' + id);
+      F.done[id] = {t: t, choice: acts ? 'cabinet' : 'none'};
+      if (acts && t === WINDOWS[id][0]) note(news);
+    };
+    course('moscow_pact', 'moscow_pact', F.moscow < 1, cause => cabinetSignsWithMoscow(F, t, cause));
+    course('prague_friendship', 'friendship', F.prague < 3, null);
+    course('berlin_declaration', 'declaration', true, cause => cabinetSignsWithBerlin(S, F, t, cause));
+    course('minorities_treaty', 'minorities', true, cause => change(F, t, 'west', MINORITIES.west, cause));
+    course('eastern_pact', 'eastern', true, cause => change(F, t, 'west', EASTERN.refuse_west, cause));
     return F;
   }
   const NEWS = Object.freeze({
@@ -743,7 +1027,17 @@
     staffs: ['The intelligence services of the armies of Poland and Czechoslovakia will pass on to each other what they know about the German army.',
       'Wywiady wojsk Polski i Czechosłowacji będą sobie przekazywać, co wiedzą o armii niemieckiej.'],
     lithuania: ['The League of Nations has declared that there is no war between Poland and Lithuania. The border stays closed.',
-      'Liga Narodów ogłosiła, że wojny między Polską a Litwą nie ma. Granica pozostaje zamknięta.']});
+      'Liga Narodów ogłosiła, że wojny między Polską a Litwą nie ma. Granica pozostaje zamknięta.'],
+    moscow_pact: ['Poland and the Soviet Union have signed a non-aggression pact in Moscow for three years.',
+      'Polska i Związek Sowiecki podpisały w Moskwie pakt o nieagresji na trzy lata.'],
+    friendship: ['Czechoslovakia has proposed a pact of friendship to Poland. The cabinet gave an evasive answer.',
+      'Czechosłowacja zaproponowała Polsce pakt przyjaźni. Rząd odpowiedział wymijająco.'],
+    declaration: ['Poland and Germany have signed in Berlin a declaration on the non-use of force for ten years.',
+      'Polska i Niemcy podpisały w Berlinie deklarację o niestosowaniu przemocy na dziesięć lat.'],
+    minorities: ['Poland has announced in Geneva that it will not answer to the League of Nations for its treatment of the minorities until the same obligations bind all states. Britain, France and Italy protest.',
+      'Polska ogłosiła w Genewie, że nie będzie odpowiadać przed Ligą Narodów za traktowanie mniejszości, dopóki takie same zobowiązania nie obejmą wszystkich państw. Anglia, Francja i Włochy protestują.'],
+    eastern: ['Poland has refused to take part in the eastern pact proposed by France and the Soviet Union.',
+      'Polska odmówiła udziału w pakcie wschodnim, który proponowały Francja i Związek Sowiecki.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -766,6 +1060,13 @@
     LOCARNO: LOCARNO, locarnoDue: locarnoDue, locarnoStatus: locarnoStatus, locarnoView: locarnoView, locarnoChoose: locarnoChoose,
     STAFFS: STAFFS, staffsDue: staffsDue, staffsStatus: staffsStatus, staffsView: staffsView, staffsChoose: staffsChoose,
     LITHUANIA: LITHUANIA, lithuaniaDue: lithuaniaDue, lithuaniaStatus: lithuaniaStatus, lithuaniaView: lithuaniaView, lithuaniaChoose: lithuaniaChoose,
+    quietAbroad: quietAbroad, leftHere: leftHere, sejmHearsPPS: sejmHearsPPS,
+    MOSCOW: MOSCOW, moscowDue: moscowDue, moscowStatus: moscowStatus, moscowView: moscowView, moscowChoose: moscowChoose,
+    FRIENDSHIP: FRIENDSHIP, friendshipDue: friendshipDue, friendshipStatus: friendshipStatus, friendshipView: friendshipView, friendshipChoose: friendshipChoose,
+    DECLARATION: DECLARATION, declarationDue: declarationDue, declarationVariant: declarationVariant, declarationStatus: declarationStatus,
+    declarationView: declarationView, declarationChoose: declarationChoose,
+    MINORITIES: MINORITIES, minoritiesDue: minoritiesDue, minoritiesStatus: minoritiesStatus, minoritiesView: minoritiesView, minoritiesChoose: minoritiesChoose,
+    EASTERN: EASTERN, easternDue: easternDue, easternStatus: easternStatus, easternView: easternView, easternChoose: easternChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

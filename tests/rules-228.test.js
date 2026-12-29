@@ -97,7 +97,7 @@ test('2.28: the state — the new fields and the historical course of 1927', () 
   assert.deepEqual(values(T(1927, 3)), [45, 23, 1, false, false, 4]);
   assert.deepEqual(values(T(1927, 4)), [45, 25, 2, false, false, 5]);
   assert.deepEqual(values(T(1927, 12)), [45, 25, 2, false, false, 6]);
-  assert.deepEqual(PolishForeign.HISTORICAL_COURSE.slice(-2), [{from: T(1927, 4), event: 'prague_staffs', set: {prague: 2, army: 25}},
+  assert.deepEqual(PolishForeign.HISTORICAL_COURSE.slice(4, 6), [{from: T(1927, 4), event: 'prague_staffs', set: {prague: 2, army: 25}},
     {from: T(1927, 12), event: 'lithuania', set: {}}]);
 });
 

@@ -1,0 +1,111 @@
+title: The Agreement with Hitler
+subtitle: The declaration of Poland and Germany on the non-use of force.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.declarationDue(Q) !}
+on-arrival: {!
+// Event foreign.berlin_declaration (Z — 2.29): February 1934 in chapter III, once. Our premier signs or rejects the declaration; under another
+// premier PPS leaves the decision to him, persuades him or threatens to leave the cabinet; outside the cabinet the declaration is already
+// signed, and PPS criticises it in the Sejm or is silent, or only reads the news when it cannot speak there (PolishForeign.declarationChoose).
+// Without the month's action.
+PolishForeign.declarationView(Q);
+!}
+
+= The Agreement with Hitler
+
+[? if pl_fr_declaration < 3 : Germany has left the League of Nations and does not want to be left alone. Hitler proposes to Poland a declaration on the non-use of force: for ten years both states are to settle their disputes by talks, without the use of force. Germany still does not recognise its border with Poland, and France sees in such an agreement a blow to its alliance with Poland. ?][? if pl_fr_declaration = 2 : The premier wants to sign. ?]
+
+[? if pl_fr_declaration > 2 : Poland and Germany have signed in Berlin a declaration on the non-use of force: for ten years both states are to settle their disputes by talks, without the use of force. Germany still does not recognise its border with Poland. The cabinet announces a great success, and France sees in the agreement a blow to its alliance with Poland. ?]
+
+- @sign
+- @refuse
+- @leave
+- @persuade
+- @threat
+- @criticise
+- @silent
+- @seen
+
+@sign
+title: Sign the declaration
+subtitle: Cost: 0 resources. Germany lifts the duties and bans of the customs war, so production is a little higher for a year. [? if pl_fr_left : France trusts us less, the International holds the agreement with Hitler against us, and the discontent of the Left of PPS rises (+4). ?][? if pl_fr_left = 0 : France trusts us less, and the International holds the agreement with Hitler against us. ?]
+view-if: pl_fr_declaration = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'sign');
+!}
+go-to: result
+
+@refuse
+title: Reject the proposal
+subtitle: Cost: 0 resources. Paris sees that Poland holds to its alliance with France. Trade with Germany stays hampered.
+view-if: pl_fr_declaration = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'refuse');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the premier
+subtitle: Cost: 0 resources. The cabinet signs the declaration, and production is a little higher for a year. [? if pl_fr_left : France trusts Poland less, and the discontent of the Left of PPS rises (+3), because our ministers stay in a cabinet that comes to terms with Hitler. ?][? if pl_fr_left = 0 : France trusts Poland less. ?]
+view-if: pl_fr_declaration = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the premier to reject the proposal
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, Paris will see that Poland holds to its alliance with France, and trade with Germany will stay hampered.
+view-if: pl_fr_declaration = 2
+choose-if: {! return PolishForeign.declarationStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if the premier signs
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Paris will see that Poland holds to its alliance with France, and trade with Germany will stay hampered. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_declaration = 2
+choose-if: {! return PolishForeign.declarationStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'threat');
+!}
+go-to: result
+
+@criticise
+title: Criticise the agreement in the Sejm
+subtitle: Cost: 0 resources. Our deputy says from the rostrum that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. [+ pl_fr_criticise_line +]
+view-if: pl_fr_declaration = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'criticise');
+!}
+go-to: result
+
+@silent
+title: Do not speak
+subtitle: Cost: 0 resources. The declaration comes into force anyway. [? if pl_fr_left : The discontent of the Left of PPS rises (+3), because the party is silent about the agreement with Hitler. ?]
+view-if: pl_fr_declaration = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'silent');
+!}
+go-to: result
+
+@seen
+title: Continue.
+view-if: pl_fr_declaration = 4
+on-arrival: {!
+PolishForeign.declarationChoose(Q, 'seen');
+!}
+go-to: root
+
+@result
+new-page: true
+
+= The Agreement with Hitler
+
+[+ pl_fr_result +]
+
+- @root: Continue.

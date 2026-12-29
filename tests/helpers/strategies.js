@@ -197,6 +197,12 @@ const PASSIVE_EVENTS = {
   // Z — 2.28: foreign policy in chapter II.
   polish_event_prague_staffs: ['intelligence', 'leave'],
   polish_event_lithuania: ['nothing'],
+  // Z — 2.29: foreign policy in chapter III.
+  polish_event_moscow_pact: ['sign', 'seen'],
+  polish_event_prague_friendship: ['evade', 'leave'],
+  polish_event_berlin_declaration: ['refuse', 'leave', 'criticise', 'seen'],
+  polish_event_minorities_treaty: ['keep', 'leave'],
+  polish_event_eastern_pact: ['refuse', 'leave'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

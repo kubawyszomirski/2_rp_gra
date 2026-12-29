@@ -1,0 +1,21 @@
+{
+  "source": "scenes/polish_event_prague_friendship.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Pact of Friendship with Czechoslovakia": "title: Pakt przyjaźni z Czechosłowacją",
+    "subtitle: Czechoslovakia proposes a pact of perpetual friendship.": "subtitle: Czechosłowacja proponuje pakt wieczystej przyjaźni.",
+    "= A Pact of Friendship with Czechoslovakia": "= Pakt przyjaźni z Czechosłowacją",
+    "Adolf Hitler has become the chancellor of Germany. The foreign minister of Czechoslovakia proposes to Poland a pact of perpetual friendship: both states will promise to do nothing to the detriment of the other, and will be able to take their troops away from the common border. Prague still does not want to talk about a military alliance against Germany. [? if pl_fr_friendship = 2 : The premier wants to give an evasive answer. ?]": "Adolf Hitler został kanclerzem Niemiec. Minister spraw zagranicznych Czechosłowacji proponuje Polsce pakt wieczystej przyjaźni: oba państwa obiecają, że nie zrobią nic na szkodę drugiego, i będą mogły zabrać wojsko ze wspólnej granicy. O sojuszu wojskowym przeciw Niemcom Praga wciąż nie chce rozmawiać. [? if pl_fr_friendship = 2 : Premier chce odpowiedzieć wymijająco. ?]",
+    "title: Sign the pact of friendship": "title: Podpisz pakt przyjaźni",
+    "subtitle: Cost: 0 resources. France is pleased that its two allies have come to terms, and Prague will agree to an alliance more readily later. [? if pl_fr_pils : Our relations with the National Democrats (−3) and with Piłsudski (−3) worsen: the National Democrats reproach the cabinet that the pact closes the matter of the Poles of Zaolzie, and Piłsudski does not want Poland tied to Prague. ?][? if pl_fr_pils = 0 : Our relations with the National Democrats worsen (−3), because they reproach the cabinet that the pact closes the matter of the Poles of Zaolzie. ?]": "subtitle: Koszt: 0 jednostek środków. Francja jest zadowolona, że jej dwaj sojusznicy się porozumieli, a Praga chętniej zgodzi się później na sojusz. [? if pl_fr_pils : Stosunki z endecją (−3) i z Piłsudskim (−3) się pogarszają: endecja zarzuca rządowi, że pakt zamyka sprawę Polaków na Zaolziu, a Piłsudski nie chce wiązać się z Pragą. ?][? if pl_fr_pils = 0 : Stosunki z endecją się pogarszają (−3), bo zarzuca ona rządowi, że pakt zamyka sprawę Polaków na Zaolziu. ?]",
+    "title: Give an evasive answer": "title: Odpowiedz wymijająco",
+    "subtitle: Cost: 0 resources. Poland thanks for the proposal and does not return to it. Nothing changes.": "subtitle: Koszt: 0 jednostek środków. Polska dziękuje za propozycję i do niej nie wraca. Nic się nie zmienia.",
+    "title: Leave the decision to the premier": "title: Zostaw decyzję premierowi",
+    "subtitle: Cost: 0 resources. The cabinet gives an evasive answer, and nothing changes.": "subtitle: Koszt: 0 jednostek środków. Rząd odpowiada wymijająco i nic się nie zmienia.",
+    "title: Persuade the premier to sign the pact of friendship": "title: Przekonaj premiera, żeby podpisał pakt przyjaźni",
+    "subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, France will be pleased, and Prague will agree to an alliance more readily later.": "subtitle: Koszt: 2 jednostki środków. [+ pl_fr_persuade_line +] Jeśli się zgodzi, Francja będzie zadowolona, a Praga chętniej zgodzi się później na sojusz.",
+    "title: Threaten to leave the cabinet if the premier does not sign the pact of friendship": "title: Zagroź wyjściem z rządu, jeśli premier nie podpisze paktu przyjaźni",
+    "subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : France will be pleased, and Prague will agree to an alliance more readily later. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]": "subtitle: Koszt: 0 jednostek środków. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Francja będzie zadowolona, a Praga chętniej zgodzi się później na sojusz. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,79 @@
+title: The League of Nations and the Minorities
+subtitle: Poland and the control of the League of Nations over the minorities treaty.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.minoritiesDue(Q) !}
+on-arrival: {!
+// Event foreign.minorities_treaty (Z — 2.29): September 1934 in chapter III, once, with PPS in the cabinet; otherwise the cabinet refuses the
+// League its control without us (PolishForeign.settleMonth). Our premier decides himself; under another premier PPS leaves the decision to him,
+// persuades him or threatens to leave the cabinet (PolishForeign.minoritiesChoose). Without the month's action.
+PolishForeign.minoritiesView(Q);
+!}
+
+= The League of Nations and the Minorities
+
+The Soviet Union is entering the League of Nations. The treaty of 1919 lets the minorities in Poland complain about the cabinet to the League, and from now on Moscow, too, could speak up there for the Ukrainians and the Belarusians. No such treaty binds the great powers, so in Poland it has been regarded as imposed from the beginning. [? if pl_fr_minorities = 2 : The premier wants to refuse the League its control. ?]
+
+- @keep
+- @refuse
+- @leave
+- @persuade
+- @threat
+
+@keep
+title: Leave the treaty in force
+subtitle: Cost: 0 resources. Nothing changes: the minorities can still complain to the League.
+view-if: pl_fr_minorities = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.minoritiesChoose(Q, 'keep');
+!}
+go-to: result
+
+@refuse
+title: Refuse the League its control
+subtitle: Cost: 0 resources. Poland announces in Geneva that it will not answer to the League until the same obligations bind all states. The agitation of the right falls (−2), but Britain and France protest, the clubs of the minorities move away from us (−4), and the minorities trust PPS less (−3).
+view-if: pl_fr_minorities = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.minoritiesChoose(Q, 'refuse');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the premier
+subtitle: Cost: 0 resources. The cabinet announces it in Geneva. Britain and France protest, and the clubs of the minorities hold it against us as well (−2).
+view-if: pl_fr_minorities = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.minoritiesChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the premier to leave the treaty in force
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If he agrees, nothing will change: the minorities will still be able to complain to the League.
+view-if: pl_fr_minorities = 2
+choose-if: {! return PolishForeign.minoritiesStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.minoritiesChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if the premier refuses the League its control
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : The treaty will stay in force: the minorities will still be able to complain to the League. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_minorities = 2
+choose-if: {! return PolishForeign.minoritiesStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.minoritiesChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The League of Nations and the Minorities
+
+[+ pl_fr_result +]
+
+- @root: Continue.

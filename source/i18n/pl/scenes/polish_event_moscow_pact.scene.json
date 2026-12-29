@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_moscow_pact.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Non-Aggression Pact with Moscow": "title: Pakt o nieagresji z Moskwą",
+    "subtitle: Poland and the Soviet Union are finishing their talks on a non-aggression pact.": "subtitle: Polska i Związek Sowiecki kończą rozmowy o pakcie o nieagresji.",
+    "= The Non-Aggression Pact with Moscow": "= Pakt o nieagresji z Moskwą",
+    "[? if pl_fr_moscow = 1 : The Soviet Union proposes a non-aggression pact to Poland: both states will undertake not to attack each other and not to help anyone who attacks the other. The text is agreed and waits for the signatures. France and Romania, our allies, want us to wait until Moscow concludes the same pact with Romania, and those talks are stuck in the dispute over Bessarabia. ?]": "[? if pl_fr_moscow = 1 : Związek Sowiecki proponuje Polsce pakt o nieagresji: oba państwa zobowiążą się, że nie napadną na siebie i nie pomogą nikomu, kto napadnie na drugie. Tekst jest uzgodniony i czeka na podpis. Francja i Rumunia, nasi sojusznicy, chcą, żebyśmy zaczekali, aż Moskwa zawrze taki sam pakt z Rumunią, a tamte rozmowy utknęły w sporze o Besarabię. ?]",
+    "[? if pl_fr_moscow = 2 : Poland and the Soviet Union have signed a non-aggression pact in Moscow: both states have undertaken not to attack each other and not to help anyone who attacks the other. The pact was concluded for three years. France and Romania, the allies of Poland, received it coolly, because Moscow has not yet come to terms with Romania. ?]": "[? if pl_fr_moscow = 2 : Polska i Związek Sowiecki podpisały w Moskwie pakt o nieagresji: oba państwa zobowiązały się, że nie napadną na siebie i nie pomogą nikomu, kto napadnie na drugie. Pakt zawarto na trzy lata. Francja i Rumunia, sojusznicy Polski, przyjęły go chłodno, bo Moskwa nie porozumiała się dotąd z Rumunią. ?]",
+    "title: Sign the pact": "title: Podpisz pakt",
+    "subtitle: Cost: 0 resources. The eastern border is calmer, and our relations with the communists improve (+3). Paris and Bucharest hold it against us that we did not wait.": "subtitle: Koszt: 0 jednostek środków. Granica wschodnia jest spokojniejsza, a stosunki z komunistami się poprawiają (+3). Paryż i Bukareszt mają nam za złe, że nie zaczekaliśmy.",
+    "title: Wait for Romania": "title: Zaczekaj na Rumunię",
+    "subtitle: Cost: 0 resources. Poland will not sign until Moscow comes to terms with Romania. The allies will appreciate it, but those talks may last for years. The pact can be taken up again on the card “Foreign Affairs”.": "subtitle: Koszt: 0 jednostek środków. Polska nie podpisze, dopóki Moskwa nie porozumie się z Rumunią. Sojusznicy to docenią, ale tamte rozmowy mogą trwać latami. Do paktu można wrócić na karcie „Sprawy zagraniczne”.",
+    "title: Continue.": "title: Dalej.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
