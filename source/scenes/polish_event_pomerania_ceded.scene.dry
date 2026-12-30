@@ -1,0 +1,63 @@
+title: The Cabinet Gives Up Pomerania
+subtitle: A second agreement with Germany.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.landDue(Q, 'pomerania_ceded') !}
+on-arrival: {!
+// Event foreign.pomerania_ceded (Z — 2.31, alternate history): July–August 1939 in chapter IV, once, when a cabinet without ministers of PPS has given up all
+// Pomerania and still governs; the same answers as on the card of Danzig (PolishForeign.landChoose). Without the month's action.
+PolishForeign.landView(Q, 'pomerania_ceded');
+!}
+
+= The Cabinet Gives Up Pomerania
+
+Hitler demanded all Pomerania, and the cabinet has given way again: Poland loses Gdynia and its access to the sea. In a statement the cabinet declares that a refusal would have meant a war that Poland could not win. It is the last moment at which this cabinet can be stopped.
+
+- @strike
+- @protest
+- @accept
+- @withdraw
+
+@strike
+title: Call a general strike in defence of Pomerania
+subtitle: [+ pl_fr_strike_line +]
+choose-if: {! return PolishForeign.landStatus(Q, 'pomerania_ceded', 'strike').available !}
+unavailable-subtitle: [+ pl_fr_strike_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'pomerania_ceded', 'strike');
+!}
+go-to: result
+
+@protest
+title: Protest at rallies and in the press
+subtitle: [+ pl_fr_protest_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'pomerania_ceded', 'protest');
+!}
+go-to: result
+
+@accept
+title: Take note of it: peace at any price
+subtitle: [+ pl_fr_land_accept_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'pomerania_ceded', 'accept');
+!}
+go-to: result
+
+@withdraw
+title: Withdraw support from the cabinet
+subtitle: [+ pl_fr_withdraw_line +]
+view-if: pl_fr_withdraw = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'pomerania_ceded', 'withdraw');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Cabinet Gives Up Pomerania
+
+[+ pl_fr_result +]
+
+- @root: Continue.

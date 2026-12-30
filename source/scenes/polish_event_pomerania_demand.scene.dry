@@ -1,0 +1,77 @@
+title: Hitler Demands Pomerania
+subtitle: Berlin’s second demand.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.pomeraniaDue(Q) !}
+on-arrival: {!
+// Event foreign.pomerania_demand (Z — 2.31, alternate history): June 1939 in chapter IV, once, after Danzig was given up, for our premier and for our
+// ministers in the cabinet that gave it up and intends to give way again (PolishForeign.pomeraniaChoose); otherwise PolishForeign.settleMonth decides.
+// Without the month's action.
+PolishForeign.pomeraniaView(Q);
+!}
+
+= Hitler Demands Pomerania
+
+In the spring Hitler took Prague and took Klaipėda from Lithuania. Now he demands all Pomerania from us: a road across Polish land alone is not enough for the Germans. If we agree, Poland will lose Gdynia and its access to the sea. If we refuse, Hitler will break the agreement signed in the winter. [? if pl_fr_pomerania = 2 : The cabinet intends to give way. ?]
+
+- @refuse
+- @cede
+- @demand
+- @leave
+- @stay
+
+@refuse
+title: Refuse
+subtitle: [+ pl_fr_refuse_line +]
+view-if: pl_fr_pomerania = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pomeraniaChoose(Q, 'refuse');
+!}
+go-to: result
+
+@cede
+title: Give up Pomerania
+subtitle: [+ pl_fr_cede_line +]
+view-if: pl_fr_pomerania = 1
+choose-if: {! return PolishForeign.pomeraniaStatus(Q, 'cede').available !}
+unavailable-subtitle: [+ pl_fr_cede_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pomeraniaChoose(Q, 'cede');
+!}
+go-to: result
+
+@demand
+title: Demand a refusal under the threat of leaving the cabinet
+subtitle: [+ pl_fr_demand_line +]
+view-if: pl_fr_pomerania = 2 and pl_fr_demand = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pomeraniaChoose(Q, 'demand');
+!}
+go-to: result
+
+@leave
+title: Leave the cabinet
+subtitle: Cost: 0 resources. The cabinet has a majority without us as well, so it will give up Pomerania. PPS goes into opposition.
+view-if: pl_fr_pomerania = 2 and pl_fr_demand = 0
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pomeraniaChoose(Q, 'leave');
+!}
+go-to: result
+
+@stay
+title: Stay in the cabinet
+subtitle: Cost: 0 resources. The cabinet gives up Pomerania, and PPS shares the responsibility for it: we lose many voters, discontent in the whole party rises markedly (+8) and a split threatens it, and the generals begin to prepare a coup.
+view-if: pl_fr_pomerania = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pomeraniaChoose(Q, 'stay');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Hitler Demands Pomerania
+
+[+ pl_fr_result +]
+
+- @root: Continue.

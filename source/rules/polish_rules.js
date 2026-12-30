@@ -140,6 +140,11 @@
     polish_event_hitler_demands: Object.freeze({definition_id: 'foreign.hitler_demands', category: 6}),
     polish_event_hitler_breaks: Object.freeze({definition_id: 'foreign.hitler_breaks', category: 6}),
     polish_event_last_days: Object.freeze({definition_id: 'foreign.last_days', category: 6}),
+    // Z — 2.31 (A): the concessions to Hitler — the cabinet gives up Gdańsk (February–March 1939), the demand for Pomerania (June) and the cabinet
+    // that gives it up (July–August), each once.
+    polish_event_gdansk_ceded: Object.freeze({definition_id: 'foreign.gdansk_ceded', category: 6}),
+    polish_event_pomerania_demand: Object.freeze({definition_id: 'foreign.pomerania_demand', category: 6}),
+    polish_event_pomerania_ceded: Object.freeze({definition_id: 'foreign.pomerania_ceded', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

@@ -6467,6 +6467,19 @@
       'W Warszawie zostają żołnierze i mieszkańcy, a robotnicy z PPS tworzą ochotnicze bataliony. Stolica się broni.'],
     warsaw_ours: ['Our people stay in the capital: the workers of PPS and of the unions form volunteer battalions and defend the city together with the army.',
       'W stolicy zostają nasi ludzie: robotnicy z PPS i związków tworzą ochotnicze bataliony i razem z wojskiem bronią miasta.'],
+    // Z — 2.31 (A): the cabinet that gave up Pomerania still governs: Germany takes over without a war. The other two sentences close the first
+    // paragraph of the usual epilogue after concessions that were stopped.
+    concessions: Object.freeze([
+      ['Germany makes its last demand of Poland: the cabinet is to step down, and a cabinet agreed with Berlin is to take its place. A refusal means the entry of German troops. Poland, deprived of Danzig and Pomerania, no longer has allies who would give it help.',
+        'Niemcy stawiają Polsce ostatnie żądanie: rząd ma ustąpić, a jego miejsce zajmie gabinet uzgodniony z Berlinem. Odmowa oznacza wkroczenie niemieckich wojsk. Polska, pozbawiona Gdańska i Pomorza, nie ma już sojuszników, którzy udzieliliby jej pomocy.'],
+      ['The cabinet resigns. The composition of the new one is settled with the German embassy, and its first decision is to consent to the passage of German troops through Poland.',
+        'Rząd podaje się do dymisji. Skład nowego gabinetu zostaje ustalony z niemiecką ambasadą, a jego pierwszą decyzją jest zgoda na przemarsz niemieckich wojsk przez Polskę.'],
+      ['War does not break out. The police close the premises of PPS and of the trade unions, and “Robotnik” appears for the last time.',
+        'Wojna nie wybucha. Policja zamyka lokale PPS i związków zawodowych, a „Robotnik” ukazuje się po raz ostatni.'],
+      ['The party returns to the underground work that its older activists remember from the times of the tsars.',
+        'Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu.']]),
+    ceded: Object.freeze({1: [' Danzig, given up to them in the winter, has served them as a base for months.', ' Gdańsk, oddany im zimą, od miesięcy służy im za bazę.'],
+      2: [' They also strike from Pomerania, which Poland gave up to them in the summer.', ' Uderzają także z Pomorza, które Polska oddała im latem.']}),
     soviet_date: ['August 1939', 'Sierpień 1939'],
     soviet_open: ['The end of August 1939. All over Europe people talk of war.', 'Koniec sierpnia 1939 roku. W całej Europie mówi się o wojnie.'],
     soviet_end: ['Nobody knows whether Germany will dare to strike at Soviet Poland, or whether the Soviet Union will then stand at its side.',
@@ -6475,6 +6488,12 @@
       'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką, która poszła własną drogą, ani czy Związek Sowiecki stanąłby wtedy u jej boku.'],
   });
   // The page „Epilog”: the date and up to five paragraphs (pl_epi_1 … pl_epi_3, pl_epi_allies, pl_epi_4).
+  // Z — 2.31: the ending of the concessions: the cabinet that gave up Pomerania still governs in September 1939. Not during a civil war, in which the
+  // usual epilogue of the war holds, with the sentence on Pomerania.
+  function concessionsEnd(S) {
+    const W = revOf(S);
+    return !!S.foreign && S.foreign.berlin === 2 && conceding(S) && !(W && W.status === 'war');
+  }
   function septemberView(Q) {
     const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
     if (regime === 'soviet') {
@@ -6482,8 +6501,14 @@
       Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_allies: '', pl_epi_4: ''});
       return regime;
     }
+    const ceded = X.ceded[S.foreign && S.foreign.berlin] || null;
+    if (concessionsEnd(S)) {
+      const C = X.concessions;
+      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(C[0]), pl_epi_2: say(C[1]), pl_epi_3: say(C[2]), pl_epi_allies: '', pl_epi_4: say(C[3])});
+      return 'concessions';
+    }
     const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps', A = X.foreign, F = S.foreign || A;
-    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack), pl_epi_2: say(F.army >= A.ready ? X.advance_ready : X.advance),
+    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(F.army >= A.ready ? X.advance_ready : X.advance),
       pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army), pl_epi_4: say(ours ? X.warsaw_ours : X.warsaw)});
     return regime;
   }
@@ -9803,6 +9828,11 @@
   // for half a year when the czyn was crushed in its first days, for two years after a war, and to the end of the game after the death sentences
   // of the revolutionary courts, unless an amnesty frees them sooner; once they are free one new czyn may come in chapter IV.
   const CZYN4 = Object.freeze({crush: 0.25, g: 0.18, jail: Object.freeze({crushed: 6, war: 24})});
+  // Z — 2.31 (U4A; A, P): after the strike in defence of Gdańsk or Pomerania the ludowcy join whatever the relations, with the chances of the alliance
+  // (CZYN4), and part of the officers sides with us: the difference that the alliance makes to the ludowcy alone (0.28 → 0.25, 0.125 → 0.18) once more.
+  const LAND_CZYN = Object.freeze({crush: -0.03, g: 0.055});
+  const LAND_WORDS = Object.freeze({c4_gdansk: ['Danzig', 'Gdańska'], c4_pomorze: ['Pomerania', 'Pomorza']});
+  const landPending = S => { const r = c3Record(S), p = r && r.rev_pending; return !!p && !!LAND_WORDS[p.strike_id]; };
   const warKey = (W, key) => (W && W.n > 1 ? 'czyn' + W.n + ':' : '') + key;
   // W1: the events of the war by the month of its card, one or two a month, each once.
   // Z — 2.08 (P3A): the volunteers come in the second month on both paths; without the communists the order is the vision, the communists
@@ -9860,13 +9890,15 @@
   // month after we call a strike, once a strike, while it lasts or after the police broke it up, from I 1934, when PPS is not in the cabinet
   // (whoever governs), has a strong Milicja and a strong union of the railway workers or of industry, and radicalism or militarism works. Its
   // option with the communists needs the relations with the KPP of 2.06 and a party that does not condemn the Soviet model (7A, 13B).
-  function revolutionReady(Q, t) {
+  // Z — 2.31 (U4A): `land`, after a strike in defence of Gdańsk or Pomerania broken up by the police, asks for no working radicalism or
+  // militarism: a strong Milicja and a strong union are enough.
+  function revolutionReady(Q, t, land) {
     const S = Q.S, r = c3Record(S);
     if (!S.chapter || !lateOpen(S) || !r || t < REV.from) return false;
     if (r.revolution && r.revolution.status !== 'refused' && !secondCzyn(S)) return false;
     if (!S.cabinet || S.cabinet.status !== 'active' || ppsMember(S) || chapterThreeRegime(S) === 'pps') return false;
     if (!militiaAlive(S) || !militiaStrong(S) || !revUnionsStrong(S)) return false;
-    return rules.profileActive(S, 'radicalism') || rules.profileActive(S, 'militarism');
+    return !!land || rules.profileActive(S, 'radicalism') || rules.profileActive(S, 'militarism');
   }
   // Z — 2.17 (4A): the chapter in which a czyn broke out; one new czyn in chapter IV after a czyn of chapter III that did not win, once our
   // leaders are free.
@@ -9902,7 +9934,7 @@
   }
   function revolutionOfferDue(Q) {
     const S = Q.S, r = c3Record(S);
-    return !!r && !!r.rev_pending && Q.time === r.rev_pending.from && revolutionReady(Q, Q.time) && !government.formationPending(Q) &&
+    return !!r && !!r.rev_pending && Q.time === r.rev_pending.from && revolutionReady(Q, Q.time, landPending(S)) && !government.formationPending(Q) &&
       !!S.politics.due && S.politics.due[REV_SCENES.offer] === r.rev_pending.key;
   }
   function revolutionOfferStatus(Q, choice) {
@@ -9920,7 +9952,9 @@
     const regime = chapterThreeRegime(S), peasants = c3Record(S).rev_pending.strike_id === 'c4_peasants';
     // Z — 2.18 (4A): after the general strike against the rigged election of the President, broken up by the police.
     const rigged = c3Record(S).rev_pending.strike_id === 'c4_fraud';
-    const against = regime === 'camp' ? L('the government of the sanacja', 'rząd sanacji') : regime === 'right' ? L('the government of the right', 'rząd prawicy') : L('the government', 'rząd');
+    // Z — 2.31 (U4A): after the general strike in defence of Gdańsk or Pomerania, broken up by the police.
+    const land = LAND_WORDS[c3Record(S).rev_pending.strike_id] || null, only = peasants || rigged || land;
+    const against = land ? L('the government that gives Polish land to the Germans', 'rząd, który oddaje Niemcom polską ziemię') : regime === 'camp' ? L('the government of the sanacja', 'rząd sanacji') : regime === 'right' ? L('the government of the right', 'rząd prawicy') : L('the government', 'rząd');
     // Z — 2.11 (the user's answer on Lwów): in the spring of 1936 the card begins with the bloody fighting in Lwów.
     Q.pl_rv_intro = (lwowFresh(S, Q.time) ? L('In Lwów the police fired at the workers walking behind the coffin of an unemployed man. ',
       'We Lwowie policja strzelała do robotników idących za trumną bezrobotnego. ') : '') +
@@ -9928,10 +9962,13 @@
       (peasants ? L('The peasants are on strike, and the workers have stopped work together with them. ', 'Chłopi strajkują, a robotnicy przerwali pracę razem z nimi. ') :
       rigged ? L('The police have broken up our strike against the rigged election of the President, and the workers are angry. ',
         'Policja rozbiła nasz strajk przeciw sfałszowanemu wyborowi prezydenta, a robotnicy są wzburzeni. ') :
+      land ? L('The police have broken up our strike in defence of ' + land[0] + ', and the workers are angry. ',
+        'Policja rozbiła nasz strajk w obronie ' + land[1] + ', a robotnicy są wzburzeni. ') :
       broken ? L('The police have broken up our strike, and the workers are angry. ', 'Policja rozbiła nasz strajk, a robotnicy są wzburzeni. ') :
       L('Our strike goes on, and the workers are in the streets. ', 'Nasz strajk trwa, a robotnicy są na ulicach. ')) +
-      L('Many of them say that ' + (peasants || rigged ? 'a strike is' : 'wages are') + ' not enough and that the time has come to overthrow ' + against + '; the Milicja is ready to fight.',
-        'Wielu z nich mówi, że ' + (peasants || rigged ? 'sam strajk' : 'płace') + ' to za mało i że czas obalić ' + against + '; Milicja jest gotowa do walki.') +
+      L('Many of them say that ' + (only ? 'a strike is' : 'wages are') + ' not enough and that the time has come to overthrow ' + against + '; the Milicja is ready to fight.',
+        'Wielu z nich mówi, że ' + (only ? 'sam strajk' : 'płace') + ' to za mało i że czas obalić ' + against + '; Milicja jest gotowa do walki.') +
+      (land ? ' ' + L('The ludowcy and part of the officers stand on our side, so we have better chances.', 'Ludowcy i część oficerów stoją po naszej stronie, więc mamy większe szanse.') : '') +
       (kppReady(S) ? ' ' + L('The communists call for a czyn rewolucyjny and want to fight beside us.', 'Komuniści wzywają do czynu rewolucyjnego i chcą walczyć razem z nami.') : '') +
       (democraticTarget(S) ? ' ' + L('This government rests on a majority of the Sejm, so many will see our czyn as a revolt against democracy.',
         'Ten rząd opiera się jednak na większości w Sejmie, więc wielu uzna nasz czyn za bunt przeciw demokracji.') : '');
@@ -9941,7 +9978,7 @@
       (moscowPaid(S) ? L(', and Moscow sends weapons and instructors. ', ', a Moskwa przysyła broń i instruktorów. ') : '. ') + centre + democracy;
     Q.pl_rv_kpp_why = revolutionOfferStatus(Q, 'kpp').reason;
     Q.pl_rv_alone_line = SLOGAN() + costLine(0) + (peasantAlliance(S) && ludowcyKind(S) !== 'ours' ? L(ALLY_SIDE[ludowcyKind(S)][0], ALLY_SIDE[ludowcyKind(S)][1]) :
-      ludowcyJoin(S) ? L(LUDOWCY_SIDE[ludowcyKind(S)][0], LUDOWCY_SIDE[ludowcyKind(S)][1]) :
+      ludowcyJoin(S) || land ? L(LUDOWCY_SIDE[ludowcyKind(S)][0], LUDOWCY_SIDE[ludowcyKind(S)][1]) :
       L('We fight alone, without the communists and the ludowcy. ', 'Walczymy sami, bez komunistów i ludowców. ')) + centre + democracy;
     Q.pl_rv_stay_line = costLine(0) + (kppReady(S) ? L('Our relations with the KPP worsen (−10), and the discontent of the Left grows (+5).',
       'Nasze stosunki z KPP się pogarszają (−10), a niezadowolenie Lewicy PPS wzrasta (+5).') :
@@ -9952,7 +9989,7 @@
     ((S.politics.democracy || 0) < REV.defection.democracy ? REV.g.democracy : 0);
   function warChance(S) {
     const W = revOf(S);
-    const base = W.kpp_path ? REV.g.base : W.alliance ? CZYN4.g : W.ludowcy ? REV.free.g.ludowcy : REV.free.g.alone;
+    const base = (W.kpp_path ? REV.g.base : W.alliance ? CZYN4.g : W.ludowcy ? REV.free.g.ludowcy : REV.free.g.alone) + (W.officers ? LAND_CZYN.g : 0);
     const help = W.help ? (W.kpp_path ? REV.g.moscow : REV.free.moscow) : 0;
     const g = base + help + (S.militia && S.militia.trained ? REV.g.trained : 0) + (bothUnions(S) ? REV.g.unions : 0) + defection(S) + (W.mods || 0);
     return clip(g, REV.g.min, REV.g.max);
@@ -9967,7 +10004,7 @@
     if (!revolutionOfferStatus(Q, choice).available) throw new Error('revolutionChoose: ' + choice);
     const S = Q.S, r = c3Record(S), t = Q.time, cause = 'chapter_three:revolution:' + choice;
     const rec = unions.records(S).find(x => x.id === r.rev_pending.strike_id) || null;
-    const calling = kppReady(S);
+    const calling = kppReady(S), land = landPending(S);
     r.rev_pending = null;
     if (choice === 'stay') {
       // D2A: the card may come again with our next strike.
@@ -9992,18 +10029,18 @@
       react(Q, {democracy: REV.democratic.democracy}, cause + ':democratic');
       lsiChange(Q, REV.democratic.lsi, cause + ':democratic');
     }
-    const help = kpp && moscowPaid(S), ludowcy = !kpp && ludowcyJoin(S), alliance = ludowcy && peasantAlliance(S);
+    const help = kpp && moscowPaid(S), ludowcy = !kpp && (ludowcyJoin(S) || land), alliance = ludowcy && (peasantAlliance(S) || land);
     // Z — 2.17 (4A): the czyn of chapter III is kept, and the new one has its own number.
     if (r.revolution) r.revolutions_past = (r.revolutions_past || []).concat([r.revolution]);
     const W = r.revolution = {status: 'war', t: t, started_at: t, n: (r.revolutions_past || []).length + 1, chapter: rules.chapterNumber(S),
-      strike_id: rec ? rec.id : null, help: help, kpp_path: kpp, ludowcy: ludowcy, alliance: alliance,
+      strike_id: rec ? rec.id : null, help: help, kpp_path: kpp, ludowcy: ludowcy, alliance: alliance, officers: land,
       ludowcy_kind: ludowcy ? ludowcyKind(S) : null, kpp_joined: false,
       target: regime, democratic: democratic, month: 0, front: 'even', history: [], mods: 0, influence: help ? 2 : 0, cards: {}, sentences: null, talks: [],
       volunteers: null, outcome: null, closed: false, end_text: null};
     if (rec && LIVE_STRIKE.indexOf(rec.status) >= 0) unions.endRecord(S, rec, 'revolution', t, Q);
     // W2A: the first days.
     const start = kpp ? (help ? REV.crush.moscow : REV.crush.base) : alliance ? CZYN4.crush : ludowcy ? REV.free.crush.ludowcy : REV.free.crush.alone;
-    const crush = Math.max(REV.crush.min, start - (S.militia.trained ? REV.crush.trained : 0) - (bothUnions(S) ? REV.crush.unions : 0));
+    const crush = Math.max(REV.crush.min, start + (land ? LAND_CZYN.crush : 0) - (S.militia.trained ? REV.crush.trained : 0) - (bothUnions(S) ? REV.crush.unions : 0));
     const crushed = rules.roll(S, 'revolution:crush') < crush;
     W.crush_chance = round(crush, 4);
     S.history.reasons.push({t: t, kind: 'revolution_offer', choice: choice, crushed: crushed, help: help, ludowcy: ludowcy, alliance: alliance, democratic: democratic, n: W.n});
@@ -11283,6 +11320,9 @@
     // Z — 2.18: the general strike against the rigged election of the President.
     const rigged = c4Card(S, 'fraud');
     if (rigged && rigged.choice === 'strike' && rigged.t >= since) return 'political_strike';
+    // Z — 2.31: the general strike in defence of Gdańsk or Pomerania.
+    const ceded = (S.foreign && S.foreign.done) || {};
+    if (['gdansk_ceded', 'pomerania_ceded'].some(id => ceded[id] && ceded[id].choice === 'strike' && ceded[id].t >= since)) return 'political_strike';
     // Z — 2.12: the solidarity strike with the peasants.
     const peasants = c4Card(S, 'peasants');
     if (peasants && peasants.choice === 'strike' && peasants.t >= since) return 'political_strike';
@@ -12369,7 +12409,13 @@
     joined: Object.freeze({factions: Object.freeze({lewica: 3, centrum: -2})}), refuse: Object.freeze({government: -5, factions: Object.freeze({lewica: -3})}),
     portfolios: Object.freeze(['finance', 'economic', 'justice', 'agriculture', 'education'])});
   const rodCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party !== 'pps' && !ppsMember(S);
-  const rod4Due = Q => c4Open(Q) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && rodCabinet(Q.S);
+  // Z — 2.31 (A): the cabinet that gave Gdańsk (or Pomerania) to Germany still governs and has refused no later demand (S.foreign.concession of
+  // PolishForeign). While it does, there is no Government of National Defence.
+  const conceding = S => {
+    const x = S.foreign && S.foreign.concession;
+    return !!x && !!x.active && !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.id === x.by;
+  };
+  const rod4Due = Q => c4Open(Q) && !conceding(Q.S) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && rodCabinet(Q.S);
   function rodInvited(S) {
     const actor = govActor(S), r = c4Record(S), relation = actor ? S.actors.relations[actor] || 0 : 0;
     const bloc = !!S.cabinet.sanacja && allianceKind(S) === 'bloc';
@@ -12701,7 +12747,7 @@
     all: Object.freeze({joined: 5, right: -3, factions: Object.freeze({lewica: 6, centrum: -2})}),
     democrats: Object.freeze({joined: 5, left_out: -3, factions: Object.freeze({lewica: 2})}),
     stay: Object.freeze({opposition: -3, right: 2, factions: Object.freeze({lewica: -2})})});
-  const rodOursDue = Q => c4Open(Q) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && ourCabinet(Q.S) && rodOpposition(Q.S).length > 0;
+  const rodOursDue = Q => c4Open(Q) && !conceding(Q.S) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && ourCabinet(Q.S) && rodOpposition(Q.S).length > 0;
   // After the union of the ludowcy (Stronnictwo Ludowe) its two clubs are one party: both go in or neither.
   const peopleClub = id => id === 'psl_piast' || id === 'psl_wyzwolenie';
   function rodOpposition(S) {
@@ -12800,6 +12846,7 @@
     peasantsOursDue: peasantsOursDue, peasantsOursStatus: peasantsOursStatus, peasantsOursView: peasantsOursView, peasantsOursChoose: peasantsOursChoose,
     debtRelieved: debtRelieved, peasantsContent: peasantsContent, oursInputs: oursInputs,
     rodOursDue: rodOursDue, rodOursStatus: rodOursStatus, rodOursView: rodOursView, rodOursChoose: rodOursChoose, rodOpposition: rodOpposition, kppInCabinet: kppInCabinet, kppBacksCabinet: kppBacksCabinet, notice: notice,
+    conceding: conceding, rodNames: rodNames, rodMany: rodMany,
   };
   // ---- Z — 2.22 (the user's answers of 28 XII 2026, „Wszystkie siedem”): the cards of a cabinet of PPS with the communists ---------------
   // While a cabinet of PPS governs in chapter IV with the KPP as a member or a backer, seven cards come, at most one a month (PL-CARDS-2.22):
@@ -13212,7 +13259,8 @@
     contact: Object.freeze({from: rules.timeOf(1936, 7), to: rules.timeOf(1936, 12)}),
     ozn: Object.freeze({from: rules.timeOf(1937, 2), to: rules.timeOf(1937, 4)}),
     heirs: Object.freeze({from: rules.timeOf(1935, 6), to: rules.timeOf(1935, 8)}),
-    coup_ours: Object.freeze({from: rules.timeOf(1937, 5), to: rules.timeOf(1939, 6)}),
+    // Z — 2.31: `conceded` is the last month of a plot against a cabinet with PPS after a concession to Hitler (S.foreign.army_shift below 0).
+    coup_ours: Object.freeze({from: rules.timeOf(1937, 5), to: rules.timeOf(1939, 6), conceded: rules.timeOf(1939, 7)}),
   });
   const EDGE = Object.freeze({start: 50, circular: 10, baton: 10, high: 60, aside: 5, join: -20, outside: -10, stay: 5, reconciled: 10});
   const ZPD = 'zpd', ZPD_COLOR = '#7D8B99';
@@ -13547,12 +13595,15 @@
   const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
     front: -15, militia: -10, revolution: -15, strikes: -5,
     peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
+  const armyShift = S => (S.foreign && S.foreign.army_shift) || 0;
   function armyRelation(S) {
     const X = ARMY4, card = key => c4Card(S, key) || {}, rod = card('rod');
     let n = X.start;
     if (card('builds').choice === 'support') n += X.builds;
     if (card('cop').choice) n += X.cop;
     if (S.foreign && S.foreign.loan) n += X.loan;
+    // Z — 2.31 (U2A): the concessions of a cabinet with PPS (−25 each) and the refusal of June 1939 by our premier (+15), counted by PolishForeign.
+    n += armyShift(S);
     if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
     if (kppInCabinet(S)) n += X.kpp_cabinet;
     else if (kppBacksCabinet(S)) n += X.kpp_support;
@@ -13577,14 +13628,22 @@
     const S = Q.S, r = c4Record(S), c = S.cabinet;
     if (!r || armyCoupOf(S) || !c) return null;
     if (r.president_split && presidentCamp(S) && Q.time >= r.president_split.t + ARMY_COUP.after) return 'president';
-    if (ourCabinet(S) && Q.time >= C4D.coup_ours.from && Q.time <= C4D.coup_ours.to &&
+    // Z — 2.31 (U2A): after Pomerania was given up by a cabinet with PPS ministers the plot is certain from its month, while that cabinet governs.
+    if (ourCabinet(S) && conceding(S) && S.foreign.plot_due && Q.time >= S.foreign.plot_due) return 'ours';
+    if (ourCabinet(S) && Q.time >= C4D.coup_ours.from && Q.time <= (armyShift(S) < 0 ? C4D.coup_ours.conceded : C4D.coup_ours.to) &&
       rules.roll(S, 'chapter_four:army_coup:t' + Q.time) < armyChance(S)) return 'ours';
     return null;
   }
   const armyWarningDue = Q => c4Open(Q) && !!armyCoupCase(Q);
   function armyWarningView(Q) {
-    const S = Q.S, kind = armyCoupCase(Q);
-    Q.pl_c4w4_intro = kind === 'ours' ?
+    const S = Q.S, kind = armyCoupCase(Q), F = S.foreign, x = F && F.concession;
+    // Z — 2.31: against the cabinet with PPS that gave up Gdańsk or Pomerania.
+    const ceded = kind === 'ours' && F && F.berlin >= 1 && !!x && !!x.pps && x.by === S.cabinet.id ?
+      F.berlin >= 2 ? ['Danzig and Pomerania', 'Gdańsk i Pomorze'] : ['Danzig', 'Gdańsk'] : null;
+    Q.pl_c4w4_intro = ceded ?
+      L('The military gathered around the General Inspector of the Armed Forces are preparing a coup. They believe that a government which has given the Germans ' + ceded[0] + ' has lost the right to lead the state.',
+        'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych szykują zamach. Uważają, że rząd, który oddał Niemcom ' + ceded[1] + ', utracił prawo do kierowania państwem.') :
+      kind === 'ours' ?
       L('The military gathered around the General Inspector of the Armed Forces are preparing a coup. They believe that socialists must not sit in the government when war threatens the country, and they want to bring back the rule of a strong hand that, in their view, the Marshal would have wanted.',
         'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych szykują zamach. Uważają, że gdy Polsce grozi wojna, socjaliści nie mogą zasiadać w rządzie, i chcą przywrócić rządy silnej ręki, jakich ich zdaniem chciałby Marszałek.') :
       L('The military led by ' + rydz(S) + ' are preparing a coup. They believe that the President, who allied himself with the socialists, has betrayed the legacy of Piłsudski, and they want to bring back the rule of a strong hand that, in their view, the Marshal would have wanted.',
@@ -14357,6 +14416,45 @@
             'Strajk się załamuje. Policja aresztuje przywódców strajku, związki tracą część członków, a ' + f.right_name + ' zostaje prezydentem.');
     return c4Card(S, 'fraud');
   }
+  // Z — 2.31 (A; the cards „Rząd oddaje Gdańsk” and „Rząd oddaje Pomorze” of PolishForeign): the general strike in defence of the land, like the
+  // strike against the rigged election, with better chances, because the ludowcy and part of the officers back it (P).
+  const LAND_STRIKE = Object.freeze({cost: FRAUD.cost, min: 0.10, c4_gdansk: Object.freeze({bonus: 0.15, max: 0.75}), c4_pomorze: Object.freeze({bonus: 0.25, max: 0.80})});
+  const landStrikeChance = (S, id) => round(clip(precedentStrikeChance(S) + LAND_STRIKE[id].bonus, LAND_STRIKE.min, LAND_STRIKE[id].max), 4);
+  // Whether a broken strike would bring the card of the czyn next month: read with the unions as they are after the defeat (`lost`), and not in
+  // the last month of the chapter.
+  function landArms(Q, lost) {
+    const S = Q.S, r = c3Record(S), unionsAfter = {};
+    for (const u of Object.keys(S.unions || {})) unionsAfter[u] = Object.assign({}, S.unions[u], {reach: clip((S.unions[u].reach || 0) - (lost || 0), 0, 100)});
+    return !!r && !r.rev_pending && Q.time + 1 < C4_END && revolutionReady({S: Object.assign({}, S, {unions: unionsAfter})}, Q.time + 1, true);
+  }
+  function landStrikeLine(Q, id) {
+    const S = Q.S, chance = landStrikeChance(S, id), arms = landArms(Q, RIGHT_LAW.lost_reach);
+    const odds = chance >= 0.45 ? L('an even chance', 'równe szanse') : chance >= 0.3 ? L('some chance', 'pewne szanse') : L('a small chance', 'małe szanse');
+    // When the ludowcy sit in the cabinet that gave the land up, the sentence names the opposition instead.
+    const cab = S.cabinet, theirs = !!cab && C3_PEASANTS.some(p => cab.party === p || (cab.partner_ids || []).indexOf(p) >= 0);
+    const who = theirs ? ['the opposition and part of the officers back it', 'popiera go opozycja i część oficerów'] : ['the ludowcy and part of the officers back it', 'popierają go ludowcy i część oficerów'];
+    return costLine(LAND_STRIKE.cost) + L('The strike has ' + odds + ' today, better than usual, because ' + who[0] + '. If it holds, the cabinet will resign, and its successors will reject Hitler’s further demands. If the police break it up, the unions will lose part of their members (−' + RIGHT_LAW.lost_reach + ') and trust us less (' + signed(RIGHT_LAW.lost_trust) + ')' + (arms ? ', and the workers may take up arms' : '') + '.',
+      'Strajk ma dziś ' + odds + ', większe niż zwykle, bo ' + who[1] + '. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy odrzucą dalsze żądania Hitlera. Jeśli policja go rozbije, związki stracą część członków (−' + RIGHT_LAW.lost_reach + ') i będą nam mniej ufać (' + signed(RIGHT_LAW.lost_trust) + ')' + (arms ? ', a robotnicy mogą chwycić za broń' : '') + '.') + pactWarning(S);
+  }
+  // The strike itself: true when it holds. The fall of the cabinet is carried out by PolishForeign.
+  function landStrike(Q, id) {
+    const S = Q.S, t = Q.time, cause = 'foreign:strike:' + id, won = rules.roll(S, cause) < landStrikeChance(S, id);
+    payCash(S, LAND_STRIKE.cost);
+    rightMove(Q, RIGHT_LAW.right, cause);
+    if (won) unionsTrust(S, RIGHT_LAW.won_trust);
+    else {
+      unionsTrust(S, RIGHT_LAW.lost_trust);
+      for (const u of Object.keys(S.unions || {})) S.unions[u].reach = clip((S.unions[u].reach || 0) - RIGHT_LAW.lost_reach, 0, 100);
+      if (landArms(Q)) {
+        const r = c3Record(S);
+        r.rev_pending = {from: t + 1, strike_id: id, key: 'revolution:' + id};
+        S.politics.due = S.politics.due || {};
+        S.politics.due[REV_SCENES.offer] = r.rev_pending.key;
+      }
+    }
+    S.history.reasons.push({t: t, kind: 'chapter_four_land_strike', strike_id: id, won: won});
+    return won;
+  }
   // 5A: Dmowski dies on 2 I 1939. As President, the Marshal of the Sejm acts and the election comes at once (with Bniński as the candidate of the
   // right); otherwise the news of the month tells it while the right governs.
   function dmowskiDies(Q, t) {
@@ -14845,6 +14943,7 @@
   const R18_EXPORTS = {
     ND: ND, FRAUD: FRAUD, dmowskiGone: dmowskiGone, ndDue: ndDue, ndView: ndView, ndDone: ndDone,
     presidentFraudCase: presidentFraudCase, fraudDue: fraudDue, fraudStatus: fraudStatus, fraudView: fraudView, fraudChoose: fraudChoose, dmowskiDies: dmowskiDies,
+    LAND_STRIKE: LAND_STRIKE, landStrikeChance: landStrikeChance, landStrikeLine: landStrikeLine, landStrike: landStrike,
   };
 
   const C4E_EXPORTS = {
@@ -14882,6 +14981,7 @@
     lsiCardAvailable: lsiCardAvailable, lsiOffer: lsiOffer, lsiCardStatus: lsiCardStatus, lsiCardView: lsiCardView, lsiCardChoose: lsiCardChoose,
     brestTrialView: brestTrialView,
     // Z — 2.05: the money from Moscow, the press and the training in the USSR.
+    LAND_CZYN: LAND_CZYN,
     REV: REV, WAR_PARTY_CARDS: WAR_PARTY_CARDS, revolutionReady: revolutionReady, revolutionSettle: revolutionSettle, revolutionOfferDue: revolutionOfferDue,
     revolutionOfferStatus: revolutionOfferStatus, revolutionOfferView: revolutionOfferView, revolutionChoose: revolutionChoose, warChance: warChance,
     warActive: warActive, leadersJailed: leadersJailed, ppsBarred: ppsBarred, barredWhy: barredWhy, releaseLeaders: releaseLeaders, secondCzyn: secondCzyn, CZYN4: CZYN4, civilWarDue: civilWarDue, civilWarStatus: civilWarStatus,
@@ -14969,7 +15069,7 @@
     chapterTwoEnter: chapterTwoEnter,
     chapterTwoNext: chapterTwoNext,
     // Z — 1.97: chapter III.
-    chapterThreeRegime: chapterThreeRegime,
+    chapterThreeRegime: chapterThreeRegime, precedentStrikeChance: precedentStrikeChance, militiaAlive: militiaAlive,
     // Z — 2.04: the nationalist coup and the trust of the police.
     NAT: NAT, nationalChance: nationalChance, NAT_ARMY: NAT_ARMY, NAT_EFFECTS: NAT_EFFECTS, POLICE_TRUST: POLICE_TRUST, POLICE_UNION: POLICE_UNION,
     nationalClimate: nationalClimate, nationalSettle: nationalSettle, natShares: natShares, policeTrust: policeTrust, policeLevel: policeLevel,
@@ -14983,7 +15083,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,

@@ -4,7 +4,8 @@
 // of chapter III (Z — 2.29: the pact with Moscow in August 1932, the pact of friendship with Czechoslovakia in February 1933, the declaration
 // with Germany in February 1934, the minorities treaty in September 1934 and the eastern pact in October 1934), the events of chapter IV
 // (Z — 2.30: the loan from France and Spain in the autumn of 1936, Lithuania in March 1938, Zaolzie in October 1938, the demands of Hitler, the
-// broken agreement and the last days of peace in 1939), four pages of news from the world, the card
+// broken agreement and the last days of peace in 1939), four pages of news from the world, the concessions to Hitler (Z — 2.31, alternate
+// history: Gdańsk in the winter and Pomerania in the summer of 1939), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -37,7 +38,7 @@
 
   // Z — 2.27 (P): `west` (the alliance with the West) and `army` (the readiness of the army) are 0–100; the ladders are 0–3 — `prague`:
   // 1 the trade and arbitration agreements, 2 the cooperation of the staffs, 3 a defensive alliance; `moscow`: 1 the non-aggression pact;
-  // `berlin` is not used yet.
+  // `berlin` (Z — 2.31): 1 Gdańsk and the road across Pomerania given up to Germany, 2 all Pomerania given up.
   const START = Object.freeze({west: 50, army: 20, prague: 0, moscow: 0, berlin: 0});
   const LIMITS = Object.freeze({west: 100, army: 100, prague: 3, moscow: 3, berlin: 3});
   // The months in which each event may come: [first, last].
@@ -52,12 +53,14 @@
     french_loan: Object.freeze([T(1936, 9), T(1936, 9)]), spain_aid: Object.freeze([T(1936, 10), T(1936, 10)]), spain_arms: Object.freeze([T(1936, 10), T(1936, 10)]),
     anschluss: Object.freeze([T(1938, 3), T(1938, 4)]), kowno: Object.freeze([T(1938, 3), T(1938, 3)]),
     sudetes: Object.freeze([T(1938, 10), T(1938, 11)]), zaolzie: Object.freeze([T(1938, 10), T(1938, 10)]),
-    hitler_demands: Object.freeze([T(1939, 1), T(1939, 1)]), hitler_breaks: Object.freeze([T(1939, 5), T(1939, 5)]), last_days: Object.freeze([T(1939, 8), T(1939, 8)])});
+    hitler_demands: Object.freeze([T(1939, 1), T(1939, 1)]), hitler_breaks: Object.freeze([T(1939, 5), T(1939, 5)]), last_days: Object.freeze([T(1939, 8), T(1939, 8)]),
+    // Z — 2.31: the pages of a cabinet that gave up Gdańsk or Pomerania have a second month, like the pages of news.
+    gdansk_ceded: Object.freeze([T(1939, 2), T(1939, 3)]), pomerania_demand: Object.freeze([T(1939, 6), T(1939, 6)]), pomerania_ceded: Object.freeze([T(1939, 7), T(1939, 8)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
     moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
     hitler_chancellor: 3, rhineland: 4, french_loan: 4, spain_aid: 4, spain_arms: 4, anschluss: 4, kowno: 4, sudetes: 4, zaolzie: 4,
-    hitler_demands: 4, hitler_breaks: 4, last_days: 4});
+    hitler_demands: 4, hitler_breaks: 4, last_days: 4, gdansk_ceded: 4, pomerania_demand: 4, pomerania_ceded: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -82,8 +85,11 @@
     Object.freeze({from: WINDOWS.sudetes[0], event: 'sudetes', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.zaolzie[0], event: 'zaolzie', set: Object.freeze({west: 20, zaolzie: 'taken'})}),
     Object.freeze({from: WINDOWS.hitler_demands[0], event: 'hitler_demands', set: Object.freeze({demands: 'secret'})}),
-    Object.freeze({from: T(1939, 3), event: 'spring_1939', set: Object.freeze({west: 40, army: 36})}),
+    Object.freeze({from: WINDOWS.gdansk_ceded[0], event: 'gdansk_ceded', set: Object.freeze({})}),
+    Object.freeze({from: T(1939, 3), event: 'spring_1939', set: Object.freeze({west: 40, army: 36, guarantee: T(1939, 3)})}),
     Object.freeze({from: WINDOWS.hitler_breaks[0], event: 'hitler_breaks', set: Object.freeze({west: 35})}),
+    Object.freeze({from: WINDOWS.pomerania_demand[0], event: 'pomerania_demand', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.pomerania_ceded[0], event: 'pomerania_ceded', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.last_days[0], event: 'last_days', set: Object.freeze({})}),
   ]);
   function applyHistoricalCourse(F, t) {
@@ -102,6 +108,8 @@
         // Z — 2.30: chapter IV. A save of 2.27–2.29 has none of these fields, so every reader takes undefined as the default.
         loan: null, loan_at: null, loan_delivered: false, loan_stopped: false, spain: null, spain_checked: false, lithuania_relations: false, kowno_talks: null,
         zaolzie: null, zaolzie_talks: null, zaolzie_condemned: false, demands: null, demands_ours: false,
+        // Z — 2.31: the concessions to Hitler; a save of 2.27–2.30 has none of these fields, and undefined means no concession.
+        concession: null, concede: null, concede2: null, army_shift: 0, plot_due: null, guarantee: null,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -135,9 +143,10 @@
   function pay(S, cost) {
     S.party_orgs.cash = Math.max(0, Math.round((S.party_orgs.cash - cost) * 1e6) / 1e6);
   }
-  const moveVoters = (Q, national) => {
+  // `cap` is the most points that one cell may lose or gain (3 by default, PolishElectorate.shiftPps).
+  const moveVoters = (Q, national, cap) => {
     if (!electorate.hasCells(Q.S)) return;
-    electorate.shiftPps(Q.S, cell => cell.identity_id === 'polish', national);
+    electorate.shiftPps(Q.S, cell => cell.identity_id === 'polish', national, cap);
     electorate.writeClassMirrors(Q);
   };
   // The trust of the minorities in PPS: the same recipients and field as the trust of the project border_protection (settleRewards of
@@ -1189,7 +1198,13 @@
   // Z — 2.30. H: the demands on Danzig and the motorway of X 1938, XI 1938 and I 1939, kept secret by the cabinet. P: the choices and the effects.
   const DEMANDS = Object.freeze({west: 5, output: -0.1, months: 6, reveal: Object.freeze({credibility: 5, premier: -10})});
   const demandsDue = Q => lateDue(Q, 'hitler_demands') && inCabinet(Q.S);
-  const demandsStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['tell', 'secret'] : ['keep', 'persuade', 'reveal'], choice);
+  // Z — 2.31: 1 our premier decides, 2 another premier refuses, 3 the cabinet of another premier intends to accept the demands.
+  const demandsVariant = Q => (leads(Q.S) ? 1 : intendsToConcede(Q) ? 3 : 2);
+  function demandsStatus(Q, choice) {
+    const variant = demandsVariant(Q);
+    if (choice === 'accept' && variant === 1) return communistsRefuse(Q.S);
+    return openStatus(Q, variant === 1 ? ['tell', 'secret'] : variant === 2 ? ['keep', 'persuade', 'reveal'] : concedingChoices(Q.S), choice);
+  }
   // The declaration of 1934 stands unless our premier rejected it, another one was persuaded or forced to, or nothing happened that month.
   function declarationSigned(F) {
     const d = F && F.done && F.done.berlin_declaration;
@@ -1210,9 +1225,15 @@
       side ? L('Our relations ' + side + ' worsen markedly (−10), ' + (needs ? 'but ' : 'and ') + second[0], 'Stosunki ' + side + ' wyraźnie się pogarszają (−10), ' + (needs ? 'ale ' : 'a ') + second[1]) :
         L(capital(second[0]), capital(second[1]))]);
   }
-  // `pl_fr_demands`: 1 our premier decides, 2 another premier does; `pl_fr_signed`: the declaration of 1934 stands.
+  // `pl_fr_demands`: 1 our premier decides, 2 another premier refuses, 3 another premier intends to accept (demandsVariant); `pl_fr_signed`: the
+  // declaration of 1934 stands.
   function demandsView(Q) {
-    Q.pl_fr_demands = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_demands = demandsVariant(Q);
+    Q.pl_fr_accept_line = Q.pl_fr_demands === 1 ? L('Cost: 0 resources. Danzig is joined to Germany, a German motorway and railway will be built across Pomerania, and Hitler signs an agreement for twenty-five years. There will be no war for now, and trade with Germany revives, so for half a year production is a little higher. We lose many voters, discontent in the whole party rises markedly (+6), and our credibility falls (−5). The agitation of the right rises (+6), France and Britain stop regarding Poland as an ally, and the generals may try to overthrow the cabinet.',
+      'Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, przez Pomorze zbudowana zostanie niemiecka autostrada i kolej, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+6), a nasza wiarygodność spada (−5). Wzburzenie prawicy wzrasta (+6), Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd.') +
+      (coalitionPartners(Q.S).length ? L(' The coalition partners may leave the cabinet, and without them we will lose the majority in the Sejm.', ' Koalicjanci mogą opuścić rząd, a bez nich utracimy większość w Sejmie.') : '') : '';
+    Q.pl_fr_accept_why = Q.pl_fr_demands === 1 ? demandsStatus(Q, 'accept').reason : '';
+    demandView(Q, Q.pl_fr_demands === 3, 'gdansk');
     Q.pl_fr_signed = declarationSigned(eventState(Q.S, 'hitler_demands')) ? 1 : 0;
     Q.pl_fr_reveal_line = Q.pl_fr_demands === 2 ? revealLine(Q) : '';
     partnerView(Q, demandsStatus);
@@ -1242,6 +1263,36 @@
         F.demands = 'secret';
         return L('The cabinet rejects Hitler’s demands and keeps them secret. Our ministers are silent.', 'Rząd odrzuca żądania Hitlera i trzyma je w tajemnicy. Nasi ministrowie milczą.');
       };
+      if (choice === 'accept') {
+        cedeGdansk(Q, F, t, 'premier', cause);
+        shareGuilt(Q, F, CEDE1, CEDE1.voters, cause);
+        return L('The cabinet has signed an agreement with Germany: Danzig is joined to the Reich, and a German motorway and railway will be built across Pomerania. In many towns there are demonstrations against the cabinet, and the Supreme Council of PPS demands explanations from it.',
+          'Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.') +
+          partnersLeave(Q, F, 'gdansk_ceded', CEDE1, cause);
+      }
+      if (choice === 'demand') {
+        const held = premierHeld(S);
+        if (demandWins(Q, 'hitler_demands', record, cause)) {
+          F.demands = 'secret';
+          return L('The cabinet gives way before our threat and rejects Hitler’s demands.', 'Rząd ustępuje przed naszą groźbą i odrzuca żądania Hitlera.') +
+            (held ? L(' The premier’s party holds it against us.', ' Partia premiera ma nam to za złe.') : '');
+        }
+        cedeGdansk(Q, F, t, null, cause);
+        leaveAndFall(Q, F, 'gdansk_ceded');
+        return L('The cabinet signs the agreement with Germany in spite of our objection. The ministers of PPS resign, and the cabinet loses its majority in the Sejm and falls. Danzig is joined to the Reich.',
+          'Rząd podpisuje umowę z Niemcami mimo naszego sprzeciwu. Ministrowie PPS składają dymisję, rząd traci większość w Sejmie i upada. Gdańsk zostaje przyłączony do Rzeszy.');
+      }
+      if (choice === 'leave') {
+        cedeGdansk(Q, F, t, null, cause);
+        leaveOnly(Q, 'gdansk_ceded');
+        return L('The cabinet signs the agreement with Germany. The ministers of PPS resign, and the party goes into opposition. Danzig is joined to the Reich.',
+          'Rząd podpisuje umowę z Niemcami. Ministrowie PPS składają dymisję i partia przechodzi do opozycji. Gdańsk zostaje przyłączony do Rzeszy.');
+      }
+      if (choice === 'stay') {
+        stayGdansk(Q, F, t, cause);
+        return L('The cabinet signs the agreement with Germany, and the ministers of PPS stay in office. Danzig is joined to the Reich, and in many towns there are demonstrations against the cabinet.',
+          'Rząd podpisuje umowę z Niemcami, a ministrowie PPS pozostają na stanowiskach. Gdańsk zostaje przyłączony do Rzeszy, a w wielu miastach dochodzi do demonstracji przeciw rządowi.');
+      }
       if (choice === 'keep') return cabinetHides();
       if (choice === 'persuade') return pressPremier(Q, 'hitler_demands', choice, record, cause, cabinetTells, cabinetHides);
       if (choice === 'secret') {
@@ -1268,10 +1319,333 @@
     });
   }
 
+  // ---- The concessions to Hitler, January–August 1939 (chapter IV) -------------------------------------------------------------------------------------
+  // Z — 2.31 (the user's decisions U1 A, U2 A, U3 B and U4 A of 30 XII 2026). A: no Polish cabinet accepted the demands; the demand for all Pomerania
+  // is invented. H: the Germans in Prague on 15 III 1939 and Klaipėda taken from Lithuania on 22–23 III 1939. P: all the numbers.
+  // F.concession: {by: the cabinet that last conceded, pps: 'premier' | 'member' | null, t1, t2, active, ended: null | {t, how}}; `active` while that
+  // cabinet governs and has refused no later demand (PolishSecurity.conceding).
+  const CONCEDE = Object.freeze({base: 0.20, strike: Object.freeze({at: 0.30, per: 0.5}), relation: Object.freeze({at: 50, per: 0.003}),
+    violence: Object.freeze({at: 15, per: 0.004, max: 0.10}), west: Object.freeze({at: 35, per: 0.004}), militia: 0.05, min: 0.03, max: 0.50, second: 0.5,
+    demand: Object.freeze({base: 0.5, min: 0.5, max: 0.95, none: 0.75, likely: 0.70})});
+  const CEDE1 = Object.freeze({west: -15, output: 0.1, months: 6, voters: -2, member_voters: -1, dissent: 6, credibility: -5, right: 6, army: -25, partner: -5,
+    leave: Object.freeze({base: 0.6, per: 1 / 100, min: 0.2, max: 0.8})});
+  const CEDE2 = Object.freeze({west: -15, output: -0.3, voters: -3, member_voters: -2, dissent: 8, credibility: -5, right: 6, army: -25, partner: -5, plot: T(1939, 7),
+    leave: Object.freeze({base: 0.85, per: 1 / 200, min: 0.6, max: 0.95})});
+  const REFUSE2 = Object.freeze({dissent: -3, right: -3, army: 15});
+  const LAND = Object.freeze({gdansk_ceded: Object.freeze({step: 1, strike: 'c4_gdansk'}), pomerania_ceded: Object.freeze({step: 2, strike: 'c4_pomorze'}),
+    protest: Object.freeze({credibility: 3, premier: -5}), accept: Object.freeze({premier: 5, dissent: 4, credibility: -3})});
+  const landGiven = F => (F && F.berlin) || 0;
+
+  // Who may give way by itself: a cabinet of another premier that answers to the Sejm, without the communists, and the Military Government; never the
+  // sanacja, the authoritarian right or the victors of the nationalist coup.
+  function mayConcede(S) {
+    const c = S.cabinet;
+    if (!cabinetActive(S) || quietAbroad(S) || c.party === 'pps' || c.soviet || security.kppInCabinet(S) || security.kppBacksCabinet(S)) return false;
+    return c.imposed === 'army_coup' || (!c.sanacja && !c.imposed && !security.rightAuthoritarian(S));
+  }
+  // The more our unions and the Milicja can do, the better our relation with the premier's party, the more unrest in the streets and the more the
+  // West trusts Poland, the less the cabinet dares.
+  function concedeChance(Q) {
+    const S = Q.S, F = eventState(S, 'hitler_demands'), X = CONCEDE, actor = premierActor(S);
+    const rel = S.cabinet && S.cabinet.imposed === 'army_coup' ? security.armyRelation(S) : hasRelation(S, actor) ? S.actors.relations[actor] : X.relation.at;
+    const militia = !security.militiaAlive(S) ? X.militia : security.militiaStrong(S) ? -X.militia : 0;
+    const chance = X.base + (X.strike.at - security.precedentStrikeChance(S)) * X.strike.per + (X.relation.at - rel) * X.relation.per +
+      clip((X.violence.at - (S.politics.violence || 0)) * X.violence.per, -X.violence.max, X.violence.max) + (X.west.at - F.west) * X.west.per + militia;
+    return Math.round(clip(chance, X.min, X.max) * 1e4) / 1e4;
+  }
+  // The decision of January, made once for the cabinet that governs (a new cabinet of the same month decides for itself with the same roll).
+  function intendsToConcede(Q, t) {
+    const S = Q.S, F = eventState(S, 'hitler_demands'), id = S.cabinet ? S.cabinet.id : null;
+    // Nothing is decided before the month of the demands, whoever asks.
+    if ((t === undefined ? Q.time : t) < WINDOWS.hitler_demands[0]) return false;
+    if (!F.concede || (F.concede.by !== undefined && F.concede.by !== id)) {
+      const may = mayConcede(S), chance = may ? concedeChance(Q) : 0;
+      F.concede = {t: t === undefined ? Q.time : t, by: id, chance: chance, hit: may && rules.roll(S, 'foreign:concede:1939') < chance};
+    }
+    return F.concede.hit;
+  }
+  // The decision of June, only of the cabinet that gave up Gdańsk and still governs.
+  function intendsToCedeAgain(Q, t) {
+    const S = Q.S, F = S.foreign;
+    if (!security.conceding(S)) return false;
+    if (!F.concede2) F.concede2 = {t: t === undefined ? Q.time : t, hit: rules.roll(S, 'foreign:concede:1939:2') < CONCEDE.second};
+    return F.concede2.hit;
+  }
+
+  function endConcession(F, t, how) {
+    const x = F.concession;
+    if (!x || !x.active) return;
+    x.active = false;
+    x.ended = {t: t, how: how};
+  }
+  // The cabinet that conceded no longer governs: it fell, resigned, was overthrown or lost to a revolution.
+  function syncConcession(S, F, t) {
+    if (F.concession && F.concession.active && !security.conceding(S)) endConcession(F, t, S.cabinet && S.cabinet.imposed === 'army_coup' ? 'coup' : 'fell');
+  }
+
+  // What Poland gives up, whoever decides.
+  function cedeGdansk(Q, F, t, pps, cause) {
+    const S = Q.S;
+    change(F, t, 'berlin', 1 - landGiven(F), cause);
+    F.demands = 'accepted';
+    F.demands_ours = pps === 'premier';
+    F.concession = {by: S.cabinet.id, pps: pps, t1: t, t2: null, active: true, ended: null};
+    change(F, t, 'west', CEDE1.west, cause);
+    economy.addShock(S.economy, {id: 'foreign_gdansk:output', channel: 'output', value: CEDE1.output, starts_at: t, ends_at: t + CEDE1.months});
+    if (pps) politics.rightMobilise(Q, CEDE1.right, cause);
+  }
+  function cedePomerania(Q, F, t, pps, cause) {
+    const S = Q.S;
+    change(F, t, 'berlin', 2 - landGiven(F), cause);
+    F.concession = Object.assign({t1: null}, F.concession, {by: S.cabinet.id, pps: pps, t2: t, active: true, ended: null});
+    change(F, t, 'west', CEDE2.west, cause);
+    economy.addShock(S.economy, {id: 'foreign_pomerania:output', channel: 'output', value: CEDE2.output, starts_at: t, ends_at: null});
+    if (pps) F.plot_due = CEDE2.plot;
+  }
+  const wholeParty = (Q, value, cause) => dissent(Q, Object.keys(Q.S.actors.pps.factions).filter(id => factionHere(Q.S, id)).map(id => ({faction: id, dissent: value})), cause);
+  // PPS shares in the concession: the voters, the discontent of the party and the generals; the credibility where the option names it.
+  function shareGuilt(Q, F, spec, voters, cause, credible) {
+    moveVoters(Q, voters, 10);
+    wholeParty(Q, spec.dissent, cause);
+    if (credible !== false) government.changeCredibility(Q, cause, spec.credibility, 'foreign_policy');
+    F.army_shift = (F.army_shift || 0) + spec.army;
+  }
+  function stayGdansk(Q, F, t, cause) {
+    cedeGdansk(Q, F, t, 'member', cause);
+    shareGuilt(Q, F, CEDE1, CEDE1.member_voters, cause);
+  }
+  function stayPomerania(Q, F, t, cause) {
+    cedePomerania(Q, F, t, 'member', cause);
+    shareGuilt(Q, F, CEDE2, CEDE2.member_voters, cause);
+  }
+
+  // Our own cabinet: the communists allow no agreement with Hitler, and the coalition partners may leave.
+  const communistsRefuse = S => (security.kppInCabinet(S) ? no(L('The communists sit in the cabinet and will not agree to any agreement with Hitler.', 'Komuniści zasiadają w rządzie i nie zgodzą się na żadną umowę z Hitlerem.')) :
+    security.kppBacksCabinet(S) ? no(L('The cabinet rests on the votes of the communists, and they will not agree to any agreement with Hitler.', 'Rząd opiera się na głosach komunistów, a oni nie zgodzą się na żadną umowę z Hitlerem.')) : OK);
+  const coalitionPartners = S => (S.cabinet.partner_ids || []).filter(id => id !== 'pps' && id !== 'kpp');
+  // Two clubs of one party (the Stronnictwo Ludowe, the Stronnictwo Pracy) leave together: one roll under the name of the first.
+  function partnerKey(S, id) {
+    const pair = [security.slFormed(S) ? ['psl_piast', 'psl_wyzwolenie'] : [], security.labourFormed(S) ? ['npr', 'pschd'] : []].find(p => p.indexOf(id) >= 0);
+    return pair ? pair[0] : id;
+  }
+  function partnerLeaveChance(S, id, spec) {
+    const rel = hasRelation(S, id) ? S.actors.relations[id] : 50;
+    return clip(spec.leave.base - (rel - 50) * spec.leave.per, spec.leave.min, spec.leave.max);
+  }
+  // Each partner decides after the relations have fallen. A cabinet left without a majority falls at once: a motion opened by the departure of a
+  // partner is voted only at the settlement of the next month, and one departure replaces the motion of another (leaveCabinet). Returns the sentences.
+  function partnersLeave(Q, F, step, spec, cause) {
+    const S = Q.S, cabinet = S.cabinet, list = coalitionPartners(S);
+    for (const id of list) relate(Q, id, spec.partner, cause);
+    const gone = list.filter(id => rules.roll(S, 'foreign:partner_leaves:' + step + ':' + partnerKey(S, id)) < partnerLeaveChance(S, partnerKey(S, id), spec));
+    if (!gone.length) return '';
+    const names = security.rodNames(S, gone), plural = ['pschd', 'zln', 'other_minorities_rep'], many = security.rodMany(S, gone);
+    for (const id of gone) government.leaveCabinet(Q, id, step);
+    const falls = !cabinet.majority;
+    if (falls) {
+      government.cabinetFalls(Q, 'lost_majority');
+      endConcession(F, Q.time, 'partners_left');
+    } else if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') cabinet.dismissal_motion.status = 'void';
+    government.writeGovernmentMirrors(Q);
+    return L(' ' + capital(names) + (many || (plural.indexOf(gone[0]) >= 0 && !(gone[0] === 'pschd' && security.labourFormed(S))) ? ' leave' : ' leaves') + ' the cabinet in protest.', ' ' + capital(names) + (many || gone[0] === 'other_minorities_rep' ? ' opuszczają' : ' opuszcza') + ' rząd na znak protestu.') +
+      (falls ? L(' The cabinet no longer has a majority, and the Sejm dismisses it.', ' Rząd nie ma już większości i Sejm go odwołuje.') : L(' The cabinet keeps its majority in the Sejm.', ' Rząd zachowuje większość w Sejmie.'));
+  }
+
+  // Our ministers in a cabinet that intends to give way: they demand a refusal when it has no majority without us, leave it when it has one, or stay.
+  const concedingChoices = S => [government.majorityWithoutPPS(S) ? 'leave' : 'demand', 'stay'];
+  const premierHeld = S => !!S.cabinet.party && hasRelation(S, S.cabinet.party);
+  const demandChance = S => (premierHeld(S) ? clip(CONCEDE.demand.base + (S.actors.relations[S.cabinet.party] - 50) / 100, CONCEDE.demand.min, CONCEDE.demand.max) : CONCEDE.demand.none);
+  // `pl_fr_demand`: 1 the threat is open, 0 the cabinet has a majority without us.
+  function demandView(Q, open, land) {
+    const S = Q.S;
+    Q.pl_fr_demand = open && !government.majorityWithoutPPS(S) ? 1 : 0;
+    Q.pl_fr_demand_line = '';
+    if (!Q.pl_fr_demand) return;
+    const cost = premierHeld(S) ? L(', but the premier’s party will hold it against us (−3)', ', ale partia premiera będzie miała nam to za złe (−3)') : '';
+    const gdansk = land === 'gdansk', what = gdansk ? ['Hitler’s demands', 'żądania Hitlera'] : ['Hitler’s demand', 'żądanie Hitlera'];
+    // With even chances the cost is a sentence of its own.
+    const after = premierHeld(S) ? [' If it gives way, the premier’s party will hold it against us (−3).', ' Jeśli ustąpi, partia premiera będzie miała nam to za złe (−3).'] : ['', ''];
+    const deed = gdansk ? ['signs the agreement', 'podpisze umowę'] : ['gives up Pomerania', 'odda Pomorze'];
+    Q.pl_fr_demand_line = demandChance(S) >= CONCEDE.demand.likely ?
+      L('Cost: 0 resources. The cabinet has no majority without us, so it will most probably reject ' + what[0] + cost + '. If it ' + deed[0] + ' all the same, we will leave the cabinet, and it will lose its majority and fall.',
+        'Koszt: 0 jednostek środków. Rząd nie ma bez nas większości, więc najpewniej odrzuci ' + what[1] + cost + '. Jeśli mimo to ' + deed[1] + ', opuścimy rząd, a on utraci większość i upadnie.') :
+      L('Cost: 0 resources. The cabinet has no majority without us, but it is not certain whether it will give way: the chances that it rejects ' + what[0] + ' are even.' + after[0] + ' If it ' + deed[0] + ', we will leave the cabinet, and it will lose its majority and fall.',
+        'Koszt: 0 jednostek środków. Rząd nie ma bez nas większości, ale nie jest pewne, czy ustąpi: szanse, że odrzuci ' + what[1] + ', są równe.' + after[1] + ' Jeśli ' + deed[1] + ', opuścimy rząd, a on utraci większość i upadnie.');
+  }
+  function demandWins(Q, id, record, cause) {
+    record.won = rules.roll(Q.S, 'foreign:' + id + ':demand') < demandChance(Q.S);
+    if (record.won && premierHeld(Q.S)) threaten(Q, cause);
+    return record.won;
+  }
+  function leaveOnly(Q, reason) {
+    government.leaveCabinet(Q, 'pps', reason);
+    government.writeGovernmentMirrors(Q);
+  }
+  // PPS leaves, and the cabinet without a majority falls, also after the reform of the constructive vote (leaveCabinet would let it govern on).
+  function leaveAndFall(Q, F, reason) {
+    government.leaveCabinet(Q, 'pps', reason);
+    if (cabinetActive(Q.S)) government.cabinetFalls(Q, 'lost_majority');
+    endConcession(F, Q.time, 'pps_left');
+    government.writeGovernmentMirrors(Q);
+  }
+
+  // The guarantee of Britain and France with the Air Defence Loan (SPRING): once, weaker after Gdańsk was given up, never while the concession lasts.
+  function giveGuarantee(Q, F, t, note) {
+    change(F, t, 'west', landGiven(F) >= 1 ? SPRING.west_ceded : SPRING.west, 'foreign:guarantee');
+    note('guarantee');
+    change(F, t, 'army', SPRING.army, 'foreign:air_loan');
+    note(leads(Q.S) ? 'air_loan_ours' : 'air_loan');
+    F.guarantee = t;
+  }
+
+  // The cards „Rząd oddaje Gdańsk” and „Rząd oddaje Pomorze”: PPS has no ministers in the cabinet that gave up the land.
+  function landDue(Q, id) {
+    const S = Q.S;
+    return !!LAND[id].step && lateDue(Q, id) && !inCabinet(S) && !!S.foreign && S.foreign.berlin === LAND[id].step && security.conceding(S) && S.foreign.concession.pps !== 'premier';
+  }
+  const landSupport = S => S.cabinet.pps_mode === 'external_support';
+  function landStatus(Q, id, choice) {
+    const status = openStatus(Q, ['strike', 'protest', 'accept'].concat(landSupport(Q.S) ? ['withdraw'] : []), choice);
+    return status.available && choice === 'strike' ? cash(Q.S, security.LAND_STRIKE.cost) : status;
+  }
+  function landView(Q, id) {
+    const S = Q.S, side = hasRelation(S, premierActor(S)), support = landSupport(S);
+    Q.pl_fr_signed = declarationSigned(S.foreign) ? 1 : 0;
+    Q.pl_fr_strike_line = security.landStrikeLine(Q, LAND[id].strike);
+    Q.pl_fr_strike_why = landStatus(Q, id, 'strike').reason;
+    Q.pl_fr_protest_line = side ? L('Cost: 0 resources. Our credibility grows (+3), and our relations with those in power worsen (−5). The cabinet stays in power.',
+      'Koszt: 0 jednostek środków. Nasza wiarygodność rośnie (+3), a stosunki z rządzącymi się pogarszają (−5). Rząd pozostaje u władzy.') :
+      L('Cost: 0 resources. Our credibility grows (+3). The cabinet stays in power.', 'Koszt: 0 jednostek środków. Nasza wiarygodność rośnie (+3). Rząd pozostaje u władzy.');
+    Q.pl_fr_land_accept_line = L('Cost: 0 resources. We recognise that peace is worth this price. ' + (side ? 'Our relations with those in power improve (+5), and our organisations avoid repression.' : 'Our organisations avoid repression.') + ' Discontent in the whole party rises (+4), and our credibility falls (−3).',
+      'Koszt: 0 jednostek środków. Uznajemy, że pokój jest wart tej ceny. ' + (side ? 'Stosunki z rządzącymi się poprawiają (+5), a nasze organizacje unikają represji.' : 'Nasze organizacje unikają represji.') + ' Niezadowolenie w całej partii wzrasta (+4), a nasza wiarygodność spada (−3).');
+    Q.pl_fr_withdraw = support ? 1 : 0;
+    Q.pl_fr_withdraw_line = support ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + government.withdrawOutcomeText(Q) : '';
+    Q.pl_fr_result = '';
+  }
+  function landChoose(Q, id, choice) {
+    return answer(Q, id, choice, q => landDue(q, id), (q, x) => landStatus(q, id, x), (F, cause, record) => {
+      const S = Q.S, t = Q.time, first = LAND[id].step === 1, actor = premierActor(S);
+      if (choice === 'protest') {
+        government.changeCredibility(Q, cause, LAND.protest.credibility, 'foreign_policy');
+        relate(Q, actor, LAND.protest.premier, cause);
+        return first ? L('PPS protests at rallies and in the press against giving up Danzig. The cabinet stays in power.', 'PPS protestuje na wiecach i w prasie przeciw oddaniu Gdańska. Rząd pozostaje u władzy.') :
+          L('PPS protests at rallies and in the press against giving up Pomerania. The cabinet stays in power.', 'PPS protestuje na wiecach i w prasie przeciw oddaniu Pomorza. Rząd pozostaje u władzy.');
+      }
+      if (choice === 'accept') {
+        relate(Q, actor, LAND.accept.premier, cause);
+        wholeParty(Q, LAND.accept.dissent, cause);
+        government.changeCredibility(Q, cause, LAND.accept.credibility, 'foreign_policy');
+        return L('PPS declares that peace is worth this price. The cabinet stays in power, and discontent grows in the party.', 'PPS oświadcza, że pokój jest wart tej ceny. Rząd pozostaje u władzy, a w partii narasta niezadowolenie.');
+      }
+      if (choice === 'withdraw') {
+        // The existing withdrawal of support without the month's action. A cabinet that stays without a majority (the constructive vote, the Military
+        // Government) is described by the sentence of the option.
+        const outcome = government.withdrawOutcomeText(Q);
+        government.withdrawReactions(Q, S.cabinet.id, 'foreign');
+        const left = government.leaveCabinet(Q, 'pps', 'withdraw');
+        if (left.fell) endConcession(F, t, 'support_withdrawn');
+        government.writeGovernmentMirrors(Q);
+        return L('PPS withdraws its support from the cabinet. ', 'PPS wycofuje poparcie dla rządu. ') + (left.fell ? L('The cabinet loses its majority in the Sejm and falls.', 'Rząd traci większość w Sejmie i upada.') :
+          left.outcome === 'majority' ? L('The cabinet has a majority without us as well and stays in power.', 'Rząd ma większość także bez nas i pozostaje u władzy.') : outcome);
+      }
+      record.won = security.landStrike(Q, LAND[id].strike);
+      if (!record.won) return L('The strike breaks down. The police arrest the strike leaders, the unions lose part of their members, and the cabinet stays in power.',
+        'Strajk się załamuje. Policja aresztuje przywódców strajku, związki tracą część członków, a rząd pozostaje u władzy.');
+      endConcession(F, t, 'strike');
+      government.cabinetResigns(Q, 'resignation');
+      government.writeGovernmentMirrors(Q);
+      return L('The strike holds and spreads over the whole country. The cabinet resigns. ', 'Strajk się utrzymuje i obejmuje cały kraj. Rząd podaje się do dymisji. ') +
+        (first ? L('Danzig can no longer be recovered, ', 'Gdańska nie da się już odzyskać, ') : L('Danzig and Pomerania can no longer be recovered, ', 'Gdańska i Pomorza nie da się już odzyskać, ')) +
+        L('but no later cabinet will accept Hitler’s further demands. The unions trust us more.', 'ale żaden następny rząd nie przyjmie dalszych żądań Hitlera. Związki bardziej nam ufają.');
+    });
+  }
+
+  // The card „Hitler żąda Pomorza”, June 1939: our premier decides, also as the successor of a cabinet that gave up Gdańsk; our ministers under another
+  // premier see it only when the cabinet that gave up Gdańsk intends to give way again.
+  const pomeraniaDue = Q => lateDue(Q, 'pomerania_demand') && inCabinet(Q.S) && landGiven(Q.S.foreign) === 1 && (leads(Q.S) || intendsToCedeAgain(Q));
+  const pomeraniaStatus = (Q, choice) => (leads(Q.S) && choice === 'cede' ? communistsRefuse(Q.S) : openStatus(Q, leads(Q.S) ? ['refuse'] : concedingChoices(Q.S), choice));
+  // `pl_fr_pomerania`: 1 our premier decides, 2 another premier intends to give way.
+  function pomeraniaView(Q) {
+    const S = Q.S, F = S.foreign, ours = leads(S);
+    Q.pl_fr_pomerania = ours ? 1 : 2;
+    Q.pl_fr_refuse_line = L('Cost: 0 resources. The concessions end here: Hitler breaks the agreement and threatens war.', 'Koszt: 0 jednostek środków. Na tym kończą się ustępstwa: Hitler zrywa umowę i grozi wojną.') +
+      (F.guarantee ? '' : L(' Britain and France promise Poland help, although after Danzig they trust us less.', ' Anglia i Francja obiecują Polsce pomoc, choć po Gdańsku ufają nam mniej.')) +
+      L(' Discontent in the party falls (−3)', ' Niezadowolenie w partii spada (−3)') + (F.army_shift < 0 ? L(', and the army supports the cabinet again.', ', a wojsko ponownie popiera rząd.') : '.');
+    Q.pl_fr_cede_line = L('Cost: 0 resources. There will be no war. Poland loses Gdynia and its access to the sea, its foreign trade depends from now on on German ports, and production falls. We lose many voters, discontent in the whole party rises markedly (+8) and a split threatens it, and the generals begin to prepare a coup.',
+      'Koszt: 0 jednostek środków. Wojny nie będzie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach.') +
+      (ours && coalitionPartners(S).length ? L(' The coalition partners will most probably leave the cabinet.', ' Koalicjanci najpewniej opuszczą rząd.') : '');
+    Q.pl_fr_cede_why = ours ? pomeraniaStatus(Q, 'cede').reason : '';
+    demandView(Q, !ours, 'pomerania');
+    Q.pl_fr_result = '';
+  }
+  // Our premier refuses: the end of the concessions, the weaker guarantee when none was given yet, and the army comes back in part.
+  function refusePomerania(Q, F, t, cause) {
+    endConcession(F, t, 'refused');
+    wholeParty(Q, REFUSE2.dissent, cause);
+    politics.rightMobilise(Q, REFUSE2.right, cause);
+    if (F.army_shift < 0) F.army_shift += REFUSE2.army;
+  }
+  function pomeraniaChoose(Q, choice) {
+    return answer(Q, 'pomerania_demand', choice, pomeraniaDue, pomeraniaStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time;
+      if (choice === 'refuse') {
+        refusePomerania(Q, F, t, cause);
+        const promised = !F.guarantee;
+        // The page itself tells of the promise; the month page only of the loan.
+        if (promised) giveGuarantee(Q, F, t, id => { if (id !== 'guarantee') noteNews(F, t, id); });
+        return L('The cabinet rejects the demand. Hitler breaks the agreement signed in the winter and threatens war.', 'Rząd odrzuca żądanie. Hitler zrywa umowę podpisaną zimą i grozi wojną.') +
+          (promised ? L(' Britain and France promise Poland help in case of a German attack.', ' Anglia i Francja obiecują Polsce pomoc na wypadek niemieckiej napaści.') : '');
+      }
+      if (choice === 'cede') {
+        cedePomerania(Q, F, t, 'premier', cause);
+        shareGuilt(Q, F, CEDE2, CEDE2.voters, cause, false);
+        politics.rightMobilise(Q, CEDE2.right, cause);
+        return L('The cabinet signs a second agreement with Germany: Pomerania with Gdynia is joined to the Reich. In the whole country there are demonstrations, and part of the activists of PPS demand that the cabinet resign.',
+          'Rząd podpisuje z Niemcami drugą umowę: Pomorze z Gdynią zostaje przyłączone do Rzeszy. W całym kraju dochodzi do demonstracji, a część działaczy PPS żąda ustąpienia rządu.') +
+          partnersLeave(Q, F, 'pomerania_ceded', CEDE2, cause);
+      }
+      if (choice === 'demand') {
+        if (demandWins(Q, 'pomerania_demand', record, cause)) {
+          endConcession(F, t, 'refused');
+          return L('The cabinet gives way before our threat and rejects Hitler’s demand. Hitler breaks the agreement signed in the winter.', 'Rząd ustępuje przed naszą groźbą i odrzuca żądanie Hitlera. Hitler zrywa umowę podpisaną zimą.');
+        }
+        cedePomerania(Q, F, t, null, cause);
+        leaveAndFall(Q, F, 'pomerania_ceded');
+        return L('The cabinet gives up Pomerania in spite of our objection. The ministers of PPS resign, and the cabinet loses its majority in the Sejm and falls.',
+          'Rząd oddaje Pomorze mimo naszego sprzeciwu. Ministrowie PPS składają dymisję, rząd traci większość w Sejmie i upada.');
+      }
+      if (choice === 'leave') {
+        cedePomerania(Q, F, t, null, cause);
+        leaveOnly(Q, 'pomerania_ceded');
+        return L('The cabinet gives up Pomerania. The ministers of PPS resign, and the party goes into opposition.', 'Rząd oddaje Pomorze. Ministrowie PPS składają dymisję i partia przechodzi do opozycji.');
+      }
+      stayPomerania(Q, F, t, cause);
+      return L('The cabinet gives up Pomerania, and the ministers of PPS stay in office. In the whole country there are demonstrations.', 'Rząd oddaje Pomorze, a ministrowie PPS pozostają na stanowiskach. W całym kraju dochodzi do demonstracji.');
+    });
+  }
+  // January without an answer: our ministers who did not answer stay in the cabinet that signs.
+  function settleDemands(Q, F, t, cause) {
+    if (leads(Q.S) || !intendsToConcede(Q, t)) F.demands = 'secret';
+    else if (inCabinet(Q.S)) stayGdansk(Q, F, t, cause);
+    else cedeGdansk(Q, F, t, null, cause);
+  }
+  // June without an answer: the cabinet that gave up Gdańsk gives way again or refuses; every other cabinet refuses, ours too.
+  function settlePomerania(Q, F, t, note, cause) {
+    if (!leads(Q.S) && intendsToCedeAgain(Q, t)) {
+      if (inCabinet(Q.S)) stayPomerania(Q, F, t, cause);
+      else cedePomerania(Q, F, t, null, cause);
+      return;
+    }
+    if (leads(Q.S)) refusePomerania(Q, F, t, cause);
+    else endConcession(F, t, 'refused');
+    if (t === WINDOWS.pomerania_demand[0]) note('pomerania_refused');
+  }
+
   // ---- Hitler breaks the agreement, May 1939 (chapter IV) --------------------------------------------------------------------------------------------
   // Z — 2.30. H: the speech of Hitler of 28 IV 1939 and the answer of the Sejm of 5 V 1939. P: what returns from the earlier answers of PPS.
   const BREAKS = Object.freeze({west: -5, right: 3, credibility: 3});
-  const breaksDue = Q => lateDue(Q, 'hitler_breaks');
+  // Z — 2.31: after Gdańsk was given up the page never comes.
+  const breaksDue = Q => lateDue(Q, 'hitler_breaks') && landGiven(Q.S.foreign) < 1;
   const breaksStatus = (Q, choice) => openStatus(Q, ['seen'], choice);
   // The sentences of the page; with `apply` also the effects of all that returns, also of what the page leaves out.
   function whatReturns(Q, F, apply, cause) {
@@ -1319,7 +1693,8 @@
   // ---- The last days of peace, August 1939 (chapter IV) ------------------------------------------------------------------------------------------------
   // Z — 2.30. H: the pact of 23 VIII 1939 and the mobilisation announced on 29 VIII, called off and announced again on 30 VIII. P: the effects.
   const LAST = Object.freeze({army: 4, west: -4});
-  const lastDue = Q => lateDue(Q, 'last_days');
+  // Z — 2.31: not while the cabinet that gave up the land still governs.
+  const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S);
   const lastStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['mobilise', 'wait'] : ['seen'], choice);
   // `pl_fr_last`: 1 our premier decides, 2 the page only informs; `pl_fr_last_out`: PPS has no ministers.
   function lastView(Q) {
@@ -1373,19 +1748,18 @@
   }
   // The spring of 1939, without a page. H: the Germans in Prague on 15 III, the British guarantee of 31 III, the Air Defence Loan of 28 III. P: the numbers.
   const PRAGUE_FALLS = T(1939, 3);
-  const SPRING = Object.freeze({at: PRAGUE_FALLS, west: 20, army: 5});
+  const SPRING = Object.freeze({at: PRAGUE_FALLS, west: 20, west_ceded: 10, army: 5});
+  // Z — 2.31: no guarantee and no loan while a concession lasts; after Gdańsk was given up they come with the end of the concession, in its month.
   function settleSpring(Q, F, t, note, quiet) {
-    if (t < SPRING.at || F.done.spring_1939) return;
-    const news = id => { if (t === SPRING.at) note(id); };
-    news('prague_taken');
-    if (F.zaolzie === 'lost') news('zaolzie_german');
-    if (!quiet) {
-      change(F, t, 'west', SPRING.west, 'foreign:guarantee');
-      news('guarantee');
-      change(F, t, 'army', SPRING.army, 'foreign:air_loan');
-      news(leads(Q.S) ? 'air_loan_ours' : 'air_loan');
+    if (t < SPRING.at) return;
+    const first = !F.done.spring_1939, ceded = landGiven(F) >= 1, held = quiet || security.conceding(Q.S);
+    const news = id => { if (t === SPRING.at || (ceded && !first)) note(id); };
+    if (first) {
+      news('prague_taken');
+      if (F.zaolzie === 'lost') news('zaolzie_german');
     }
-    F.done.spring_1939 = {t: t, choice: quiet ? 'none' : 'cabinet'};
+    if (!held && !F.guarantee && (first || ceded)) giveGuarantee(Q, F, t, news);
+    if (first) F.done.spring_1939 = {t: t, choice: held ? 'none' : 'cabinet'};
   }
 
   // ---- The card „Sprawy zagraniczne” -------------------------------------------------------------------------------------------------
@@ -1557,14 +1931,16 @@
   // Z — 2.29: in chapter III the pact with Moscow, the evasive answer to Prague, the declaration with Germany, the refusal of the control of the
   // League and of the eastern pact; nothing of it during a civil war or under a government of a won revolution (quietAbroad).
   // The news is written only in that very month. A border that PPS strengthened itself (the card „Kresy i mniejszości”) is the same corps.
+  function noteNews(F, t, id) {
+    if (F.notes_t !== t) { F.notes = []; F.notes_t = t; }
+    F.notes.push(id);
+  }
   function settleMonth(Q, settlement) {
     const S = Q.S;
     if (!S || !settlement) return null;
     const t = settlement.t, F = state(S, t);
-    const note = id => {
-      if (F.notes_t !== t) { F.notes = []; F.notes_t = t; }
-      F.notes.push(id);
-    };
+    const note = id => noteNews(F, t, id);
+    if (rules.chapterNumber(S) === 4) syncConcession(S, F, t);
     if (t >= WINDOWS.stolpce[0]) {
       const ours = borderProject(S);
       if (!F.kop && (ours || !F.done.stolpce)) {
@@ -1608,17 +1984,19 @@
     course('minorities_treaty', 'minorities', true, cause => change(F, t, 'west', MINORITIES.west, cause));
     course('eastern_pact', 'eastern', true, cause => change(F, t, 'west', EASTERN.refuse_west, cause));
     // Z — 2.30: chapter IV in the order of the dates. A page of news that was not read in its month comes in the next one and then closes.
-    for (const id of WORLD_PAGES) if (t >= WINDOWS[id][1] && !F.done[id]) F.done[id] = {t: t, choice: 'none'};
+    for (const id of WORLD_PAGES.concat(['gdansk_ceded', 'pomerania_ceded'])) if (t >= WINDOWS[id][1] && !F.done[id]) F.done[id] = {t: t, choice: 'none'};
     course('french_loan', 'loan', true, cause => { change(F, t, 'west', LOAN.west, cause); change(F, t, 'army', LOAN.cabinet_army, cause); });
     course('spain_aid', null, false, null);
     course('spain_arms', null, !leads(S), cause => change(F, t, 'army', ARMS.quiet.army, cause));
     course('kowno', 'kowno', !F.lithuania_open, cause => ultimatumToLithuania(F, t, cause));
     course('zaolzie', 'zaolzie', true, cause => takeZaolzie(F, t, cause));
     settleDelayed(Q, F, t, note);
-    course('hitler_demands', null, true, () => { F.demands = 'secret'; });
+    course('hitler_demands', null, true, cause => settleDemands(Q, F, t, cause));
+    // Z — 2.31: the answer to the second demand comes before the guarantee that may follow it in the same month.
+    course('pomerania_demand', null, landGiven(F) === 1, cause => settlePomerania(Q, F, t, note, cause));
     settleSpring(Q, F, t, note, quiet);
-    course('hitler_breaks', null, true, cause => whatReturns(Q, F, true, cause));
-    course('last_days', null, true, null);
+    course('hitler_breaks', null, landGiven(F) < 1, cause => whatReturns(Q, F, true, cause));
+    course('last_days', null, !security.conceding(S), null);
     return F;
   }
   const NEWS = Object.freeze({
@@ -1658,7 +2036,10 @@
     air_loan: ['The cabinet has announced the Air Defence Loan. PPS and the unions have joined its committee and called on the workers to subscribe.',
       'Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej. PPS i związki weszły do jej komitetu i wezwały robotników do wpłat.'],
     air_loan_ours: ['The cabinet has announced the Air Defence Loan, and the unions have called on the workers to subscribe.',
-      'Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej, a związki wezwały robotników do wpłat.']});
+      'Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej, a związki wezwały robotników do wpłat.'],
+    // Z — 2.31 (A).
+    pomerania_refused: ['Hitler has demanded all Pomerania. The cabinet refused, and Hitler broke the agreement signed in the winter.',
+      'Hitler zażądał całego Pomorza. Rząd odmówił, a Hitler zerwał umowę podpisaną zimą.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -1699,6 +2080,10 @@
     BREAKS: BREAKS, breaksDue: breaksDue, breaksStatus: breaksStatus, breaksView: breaksView, breaksChoose: breaksChoose,
     LAST: LAST, lastDue: lastDue, lastStatus: lastStatus, lastView: lastView, lastChoose: lastChoose,
     SPRING: SPRING,
+    CONCEDE: CONCEDE, CEDE1: CEDE1, CEDE2: CEDE2, REFUSE2: REFUSE2, LAND: LAND,
+    mayConcede: mayConcede, concedeChance: concedeChance, intendsToConcede: intendsToConcede, demandChance: demandChance, partnerLeaveChance: partnerLeaveChance,
+    landDue: landDue, landStatus: landStatus, landView: landView, landChoose: landChoose,
+    pomeraniaDue: pomeraniaDue, pomeraniaStatus: pomeraniaStatus, pomeraniaView: pomeraniaView, pomeraniaChoose: pomeraniaChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

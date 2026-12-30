@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.30.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Następny jest etap 6, czyli ustępstwa wobec Hitlera (decyzja 3 A z 30 grudnia 2026); pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.31.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9); sojusz z Hitlerem i pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -367,7 +367,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 3. **Rozdział III — wdrożone w 2.29:** pięć kart z lat 1932–1934, „Pakt o nieagresji z Moskwą”, „Pakt przyjaźni z Czechosłowacją”, „Umowa z Hitlerem”, „Liga Narodów i mniejszości” i „Pakt wschodni” (rozdział 18).
 4. **Rozdział IV na drodze podstawowej — wdrożone w 2.30:** osiem wydarzeń z lat 1936–1939 (pożyczka z Francji, Hiszpania, Litwa, Zaolzie, żądania Hitlera, zerwanie umowy, ostatnie dni pokoju), cztery strony z wiadomościami ze świata, gwarancje i pożyczka przeciwlotnicza w wierszu „Zagranica:” oraz epilog zależny od obu skal (rozdział 19).
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
-6. **Ustępstwa i sojusz z Hitlerem** razem ze strajkami i epilogami.
+6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców czeka na osobny plan (decyzja U1 A).
 7. **Praga:** sojusz, wojna 1938 roku, dwa epilogi.
 8. **Moskwa:** Komintern, wojska sowieckie, przewrót, epilogi.
 9. **Mocny Zachód:** rozmowy sztabów, przemarsz, ostatni epilog.
@@ -1253,3 +1253,164 @@ Scenariusze gracza, miesiąc po miesiącu od września 1936 do sierpnia 1939, od
 | Nasz premier: broń z Francji, potem ultimatum wobec Pragi | 38 | 35 | zwykły |
 
 Twardy opór wymaga więc naszego premiera, dobrze wydanej pożyczki i mobilizacji od razu. Uderzenie Francji wymaga rozmów zamiast ultimatów i jawności wobec sojuszników. Wahanie sojuszników grozi dopiero wtedy, gdy do obu ultimatów i tajemnicy dojdzie otwarta pomoc dla Hiszpanii.
+
+## 20. Etap 6: ustępstwa wobec Hitlera (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Cała droga ustępstw jest przebiegiem alternatywnym: Polska odrzuciła żądania Hitlera. Faktami są same żądania (rozdział 13), zajęcie Pragi 15 marca 1939 i odebranie Litwie Kłajpedy w marcu 1939 (PL-KLAIPEDA-1939). Wszystkie liczby są wartościami gry.
+
+Ten rozdział zastępuje punkt 7.1 tam, gdzie się od niego różni: kroki przychodzą w styczniu, czerwcu i wrześniu 1939, a nie w listopadzie 1938, marcu i lipcu 1939.
+
+### 20.1. Zasady
+
+- **Trzy kroki** (decyzja P5): Gdańsk z drogą przez Pomorze (styczeń 1939), całe Pomorze (czerwiec 1939), rząd uzgodniony z Berlinem (wrzesień 1939, epilog). Po pierwszym kroku można się zatrzymać, po drugim już nie.
+- **Kto może ustąpić.** Nasz premier, z wyboru gracza. Poza tym każdy rząd, którego premier nie jest z PPS ani z sanacji: prawica rządząca przez Sejm, centrum, rząd bezpartyjny i rząd wojskowy. Sanacja nie ustępuje nigdy, bo naprawdę odmówiła. Prawica rządząca autorytarnie i rząd po zamachu narodowców mają własną drogę, sojusz z Hitlerem, który dostanie osobny plan (decyzja U1 A).
+- **Szansa, że cudzy rząd ustąpi,** nie jest stała. Rząd ustępuje tym chętniej, im mniej obawia się reakcji w kraju i im mniej może liczyć na sojuszników. Punktem wyjścia jest 20%, a wynik mieści się między 3% a 50%. Szansę obniżają silne związki i Milicja, dobre stosunki PPS z partią premiera (przy rządzie wojskowym stosunki wojska z PPS), niepokój na ulicach i zaufanie Zachodu.
+- **Następcy.** Gdy rząd, który oddał Gdańsk, upadnie z jakiegokolwiek powodu (nasze wyjście, wyjście koalicjantów, strajk, zamach, czyn), jego następcy odrzucają dalsze żądania. Decyzję zachowuje tylko nasz premier. Tego, co oddano, nikt nie odzyska.
+- **Z komunistami** w rządzie albo przy ich poparciu opcje przyjęcia żądań są szare.
+- **Droga ustępstw wyłącza** gwarancję Anglii i Pożyczkę Obrony Przeciwlotniczej z marca 1939, stronę „Hitler zrywa umowę”, kartę „Ostatnie dni pokoju” i kartę „Rząd Obrony Narodowej”. Kto zatrzyma ustępstwa, dostaje słabszą gwarancję.
+- **Boty** nigdy nie ustępują, a poza rządem protestują bez strajku.
+
+### 20.2. Żądania Hitlera, styczeń 1939 [F żądania, A przyjęcie]
+
+Karta z 19.7 dostaje trzecią opcję naszego premiera i nowy wariant dla naszych ministrów w cudzym rządzie.
+
+**Nasz premier:**
+
+> Hitler już trzeci raz zażądał w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecuje przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Francja i Anglia nic o tych żądaniach nie wiedzą, a w kraju nie wie o nich nikt poza rządem.
+> - **Odmów i powiadom Francję i Anglię.** (treść jak w 19.7)
+> - **Odmów i zachowaj żądania w tajemnicy.** (treść jak w 19.7)
+> - **Przyjmij żądania.** Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, przez Pomorze zbudowana zostanie niemiecka autostrada i kolej, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta, a nasza wiarygodność spada. Wzburzenie prawicy wzrasta, Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd. Koalicjanci mogą opuścić rząd, a bez nich utracimy większość w Sejmie.
+
+- **Wynik:** „Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.”
+- **Ukryte:** Zachód −15; PPS traci 2 punkty wyborców; niezadowolenie każdej frakcji +6; wiarygodność −5; wzburzenie prawicy +6; stosunki wojska z PPS −25; produkcja +0,1 przez pół roku; stosunki z każdym koalicjantem −5.
+
+**Nasi ministrowie w rządzie, który zamierza przyjąć żądania.** Opis kończy się zdaniem „Rząd zamierza te żądania przyjąć.”
+
+> - **Zażądaj odmowy pod groźbą wyjścia z rządu.** Koszt: 0 jednostek środków. Rząd nie ma bez nas większości, więc najpewniej odrzuci żądania Hitlera. Jeśli mimo to podpisze umowę, opuścimy rząd, a on utraci większość i upadnie.
+> - **Pozostań w rządzie.** Koszt: 0 jednostek środków. Rząd przyjmuje żądania, a PPS ponosi za to współodpowiedzialność: tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta, a nasza wiarygodność spada. Generałowie mogą spróbować obalić rząd.
+
+- Groźba nie jest pewna: szansa, że rząd ustąpi, rośnie ze stosunkami z partią premiera, od równej do prawie pewnej. Gdy rząd ustąpi, gra idzie drogą podstawową. Gdy nie ustąpi, podpisuje umowę, nasi ministrowie składają dymisję, rząd traci większość i upada, a nowy powstaje zwykłą drogą.
+- Gdy rząd ma większość także bez nas, pierwsza opcja nazywa się **„Wyjdź z rządu.”**: „Rząd ma większość także bez nas, więc podpisze umowę. PPS przechodzi do opozycji i nie ponosi odpowiedzialności za tę decyzję.” Miesiąc później przychodzi karta z 20.4.
+- U premiera, który odmawia, karta zostaje taka jak w 19.7.
+
+### 20.3. Hitler żąda Pomorza, czerwiec 1939 [A]
+
+Dla naszego premiera po oddaniu Gdańska, także gdy Gdańsk oddał poprzedni rząd.
+
+> Wiosną Hitler zajął Pragę i odebrał Litwie Kłajpedę. Teraz żąda od nas całego Pomorza: sama droga przez polską ziemię Niemcom nie wystarcza. Jeśli się zgodzimy, Polska straci Gdynię i dostęp do morza. Jeśli odmówimy, Hitler zerwie umowę podpisaną zimą.
+> - **Odmów.** Koszt: 0 jednostek środków. Na tym kończą się ustępstwa: Hitler zrywa umowę i grozi wojną. Anglia i Francja obiecują Polsce pomoc, choć po Gdańsku ufają nam mniej. Niezadowolenie w partii spada, a wojsko ponownie popiera rząd.
+> - **Oddaj Pomorze.** Koszt: 0 jednostek środków. Wojny nie będzie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach. Koalicjanci najpewniej opuszczą rząd.
+
+- **Ukryte, odmowa:** gwarancja słabsza (Zachód +10 zamiast +20) i Pożyczka Obrony Przeciwlotniczej (gotowość +5); niezadowolenie każdej frakcji −3; wzburzenie prawicy −3; stosunki wojska +15; osiągnięcie „Ani kroku dalej”.
+- **Ukryte, zgoda:** Zachód −15; produkcja −0,3 do końca gry; PPS traci 3 punkty wyborców; niezadowolenie każdej frakcji +8; wzburzenie prawicy +6; stosunki wojska −25; w lipcu na pewno karta „Wojskowi szykują zamach” (decyzja U2 A).
+- **Nasi ministrowie w cudzym rządzie,** który oddał Gdańsk i zamierza oddać Pomorze, dostają te same dwie opcje co w styczniu.
+- **Cudzy rząd bez naszych ministrów** w połowie gier odmawia sam (decyzja U3 B). Wiersz miesiąca: „Zagranica: Hitler zażądał całego Pomorza. Rząd odmówił, a Hitler zerwał umowę podpisaną zimą.”
+
+### 20.4. Rząd oddaje Gdańsk, luty 1939 [A]
+
+Dla PPS bez ministrów, gdy rząd przyjął żądania.
+
+> Rząd ogłosił, że Gdańsk zostaje przyłączony do Niemiec, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W zamian Hitler przedłużył umowę o nieagresji na dwadzieścia pięć lat. Rząd uzasadnia tę decyzję brakiem pewnych sojuszników: bez pomocy Francji i Anglii Polska nie wygrałaby wojny z Niemcami. W wielu miastach dochodzi do demonstracji, opozycja żąda dymisji rządu, a robotnicy w fabrykach domagają się strajku.
+> - **Ogłoś strajk powszechny w obronie Gdańska.** Koszt: 2 jednostki środków. Strajk ma dziś równe szanse, większe niż zwykle, bo popierają go ludowcy i część oficerów. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy odrzucą dalsze żądania Hitlera. Jeśli policja go rozbije, związki stracą część członków i będą nam mniej ufać, a robotnicy mogą chwycić za broń.
+> - **Protestuj na wiecach i w prasie.** Koszt: 0 jednostek środków. Nasza wiarygodność rośnie, a stosunki z rządzącymi się pogarszają. Rząd pozostaje u władzy.
+> - **Przyjmij do wiadomości: pokój za wszelką cenę.** Koszt: 0 jednostek środków. Uznajemy, że pokój jest wart tej ceny. Stosunki z rządzącymi się poprawiają, a nasze organizacje unikają represji. Niezadowolenie w całej partii wzrasta, a nasza wiarygodność spada.
+
+- **Strajk** działa jak na karcie „Sfałszowany wybór prezydenta”, z szansą o 15 punktów wyższą; słowa o szansach zmieniają się z siłą związków.
+- **Po rozbitym strajku** miesiąc później może przyjść karta „Robotnicy chcą chwycić za broń”. Wystarczą do niej silna Milicja i silne związki, bez Radykalizmu ani Militaryzmu; ludowcy dołączają sami, a część wojska staje po naszej stronie (decyzja U4 A).
+- **Gdy popieramy ten rząd z zewnątrz,** karta ma czwartą opcję, „Wycofaj poparcie dla rządu”, ze zwykłym skutkiem.
+- **Ukryte:** protest: wiarygodność +3, stosunki z partią premiera −5; przyjęcie do wiadomości: stosunki +5, niezadowolenie każdej frakcji +4, wiarygodność −3.
+
+### 20.5. Rząd oddaje Pomorze, lipiec 1939 [A]
+
+> Hitler zażądał całego Pomorza i rząd ponownie ustąpił: Polska traci Gdynię i dostęp do morza. W oświadczeniu rząd stwierdza, że odmowa oznaczałaby wojnę, której Polska nie mogłaby wygrać. Jest to ostatnia chwila, w której można ten rząd powstrzymać.
+
+Te same opcje co w 20.4, ze strajkiem „w obronie Pomorza” i szansą o dalsze 10 punktów wyższą.
+
+### 20.6. Nasz rząd może się rozpaść [U]
+
+- Po oddaniu Gdańska każdy koalicjant z osobna może opuścić rząd: im gorsze nasze stosunki z nim, tym większa szansa, od jednej na pięć do czterech na pięć.
+- Po oddaniu Pomorza koalicjanci opuszczają rząd prawdopodobnie, ale nie na pewno (uwaga autora).
+- Rząd, który stracił większość, upada, a nowy powstaje zwykłą drogą.
+- Rząd samej PPS nie ma koalicjantów: zagraża mu rozłam w partii i zamach wojskowych.
+
+### 20.7. Epilogi [A]
+
+Gdy w sierpniu 1939 wciąż rządzi rząd, który oddał Pomorze, gra kończy się epilogiem ustępstw:
+
+> **Wrzesień 1939**
+>
+> Niemcy stawiają Polsce ostatnie żądanie: rząd ma ustąpić, a jego miejsce zajmie gabinet uzgodniony z Berlinem. Odmowa oznacza wkroczenie niemieckich wojsk. Polska, pozbawiona Gdańska i Pomorza, nie ma już sojuszników, którzy udzieliliby jej pomocy.
+>
+> Rząd podaje się do dymisji. Skład nowego gabinetu zostaje ustalony z niemiecką ambasadą, a jego pierwszą decyzją jest zgoda na przemarsz niemieckich wojsk przez Polskę.
+>
+> Wojna nie wybucha. Policja zamyka lokale PPS i związków zawodowych, a „Robotnik” ukazuje się po raz ostatni.
+>
+> Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu.
+
+Zwykły epilog po zatrzymanych ustępstwach dostaje jedno zdanie w pierwszym akapicie: „Gdańsk, oddany im zimą, od miesięcy służy im za bazę.” albo „Uderzają także z Pomorza, które Polska oddała im latem.”
+
+### 20.8. Decyzje autora (30 XII 2026)
+
+- **U1 A:** teraz same ustępstwa; sojusz z Hitlerem dostaje osobny plan.
+- **U2 A:** po oddaniu Gdańska przez rząd z naszymi ministrami stosunki wojska z PPS spadają o 25 i zamach przychodzi z losu; po oddaniu Pomorza wojskowi szykują zamach na pewno.
+- **U3 B:** cudzy rząd, który oddał Gdańsk, w czerwcu losuje jeszcze raz i w połowie gier odmawia sam.
+- **U4 A:** czyn po rozbitym strajku w obronie Gdańska albo Pomorza nie wymaga Radykalizmu ani Militaryzmu.
+- Karta Pomorza przychodzi w czerwcu, a trzeci krok we wrześniu 1939, jako pierwszy akapit epilogu.
+- Trzecia opcja kart 20.4 i 20.5: „Przyjmij do wiadomości: pokój za wszelką cenę”.
+- Szansa ustępstwa cudzego rządu zależy od naszej siły, naszych stosunków z rządzącymi i niepokoju na ulicach, nie jest płaska.
+- Groźba naszych ministrów może się nie udać, a nasz własny rząd może się po ustępstwie rozpaść.
+- Styl: bez potocznych czasowników („mówi”, „pyta”, „idzie”) i „rząd” zamiast „premier”, gdy działa gabinet.
+
+### 20.9. Wdrożone w 2.31 [U]
+
+Karty z 20.2–20.7 działają w grze (PL-CARDS-2.31, PL-KLAIPEDA-1939). Kod napisał Claude Opus według zatwierdzonych tekstów; przegląd, pomiary i poprawki są moje.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Rząd Wojskowy.** W kodzie rząd po zamachu wojskowych nosi znacznik sanacji, więc reguła wymienia go osobno: może ustąpić, a o jego szansie decydują stosunki wojska z PPS. Udany strajk zmusza do dymisji także ten rząd.
+- **Komuniści.** Cudzy rząd, w którym zasiadają komuniści albo który opiera się na ich głosach, nie ustępuje nigdy.
+- **Przegrana groźba po reformie konstruktywnego wotum.** Rząd, który podpisuje umowę mimo naszej groźby, upada od razu, tak jak zapowiada opcja, choć po tej reformie rząd bez większości zwykle rządzi dalej.
+- **Wyjście koalicjantów.** Zwykły wniosek o odwołanie rządu byłby głosowany dopiero w następnym miesiącu i mógłby przepaść. Rząd, który po wyjściu koalicjantów nie ma większości, upada więc od razu, a strona wyniku kończy się zdaniem „Rząd nie ma już większości i Sejm go odwołuje.” Dwa kluby jednej partii (Stronnictwo Ludowe, Stronnictwo Pracy) wychodzą razem.
+- **Wycofanie poparcia** z kart 20.4 i 20.5 nie zabiera decyzji miesiąca.
+- **Karta bez odpowiedzi.** Gdy nasi ministrowie nie odpowiedzą na kartę w rządzie, który ustępuje, gra przyjmuje, że zostali w rządzie. Nasz premier, który nie odpowie w styczniu, zachowuje żądania w tajemnicy.
+- **Gwarancja po odmowie.** Gdy nasz premier odmawia w czerwcu, gwarancję Anglii i Francji daje sama decyzja, a wiersz miesiąca mówi tylko o pożyczce. W grze, w której wiosną 1939 nie było wiersza „Zagranica:” (wojna domowa, Polska radziecka), późniejszej gwarancji nie ma, tak jak w 2.30.
+- **Zdanie o strajku.** Gdy w rządzie, który oddał Gdańsk albo Pomorze, zasiadają ludowcy, opcja mówi „popiera go opozycja i część oficerów” zamiast „popierają go ludowcy i część oficerów”.
+- **Koszt groźby.** Przy równych szansach koszt groźby jest osobnym zdaniem: „Jeśli ustąpi, partia premiera będzie miała nam to za złe.”
+- **Czyn po rozbitym strajku** nie przychodzi, gdy do końca gry nie został już żaden miesiąc; opcja nie zapowiada wtedy, że robotnicy mogą chwycić za broń. Strajk w obronie Gdańska albo Pomorza jest strajkiem politycznym, więc łamie porozumienie z Lewiatanem.
+- **Epilog ustępstw** nie przychodzi w czasie wojny domowej: zostaje zwykły epilog wojny, ze zdaniem o Pomorzu. W epilogu ustępstw gra nie przyznaje trzech osiągnięć z września 1939 („Do września”, „Rząd z wyborów”, „Premier z PPS we wrześniu”), bo PPS nie jest już legalną partią, a rząd zostaje wymieniony.
+- **Czerwiec 1939.** Po zgodzie naszego premiera na oddanie Pomorza wiarygodność się nie zmienia, a pozostanie naszych ministrów w rządzie, który oddaje Pomorze, nie zmienia wzburzenia prawicy; tak zapisano w 20.3.
+- **Boty** odmawiają, grożą wyjściem z rządu albo z niego wychodzą, a poza rządem protestują.
+
+**Pomiar.** 26 kampanii wzorcowych rozdziału I i dziesięć przejść rozdziałów III–IV jest identycznych z 2.30. W przejściach ustąpić mógł tylko rząd wojskowych (szansa 28–31%) i los wypadł inaczej; z przypiętym rzutem te same trzy przejścia dochodzą do epilogu ustępstw przez karty z lutego i lipca.
+
+Szansa, że cudzy rząd przyjmie żądania, w stanie z początku rozdziału IV (stosunki 50, niepokój 15, zaufanie Zachodu 35):
+
+| Stan gry | Szansa |
+|---|---|
+| wyjściowy (związki dają strajkowi politycznemu 42%) | 14% |
+| słabe związki, bez Milicji | 35% |
+| silne związki i silna Milicja | 7,5% |
+| stosunki z partią premiera 20 / 80 | 23% / 5% |
+| spokój na ulicach / duży niepokój | 20% / 4% |
+| zaufanie Zachodu 10 / 60 | 24% / 4% |
+| wszystko naraz przeciw nam / za nami | 50% / 3% |
+| Rząd Wojskowy | 17% |
+| sanacja | 0% |
+
+Rząd ludowców bez PPS, 300 losowań od stycznia do sierpnia 1939:
+
+| Gra | Oddaje Gdańsk | Z tych oddaje Pomorze | Strajk o Gdańsk / o Pomorze udany | Gry z epilogiem ustępstw |
+|---|---|---|---|---|
+| stan wyjściowy, PPS protestuje albo przyjmuje do wiadomości | 15% | 57% | — | 9% |
+| stan wyjściowy, PPS ogłasza strajk na obu kartach | 15% | 22% | 54% / 8 z 10 | poniżej 1% |
+| słabe związki bez Milicji, strajk | 37% | 41% | 25% / 24% | 12% |
+| silne związki i Milicja, strajk | 6% | 16% | 47% / 2 z 3 | poniżej 1% |
+| Rząd Wojskowy, PPS protestuje | 19% | 53% | — | 10% |
+
+Strajk jest więc skuteczną odpowiedzią tylko dla partii, która ma silne związki. Słabej partii rząd ustępuje ponad dwa razy częściej, a strajk udaje się jej raz na cztery razy.
+
+Groźba naszych ministrów: rząd odmawia Hitlerowi w 50% prób przy stosunkach z partią premiera do 50, w 67% przy 70 i w 86% przy 90; w pozostałych podpisuje umowę i upada.
+
+Nasz premier, który przyjmuje żądania, rządząc z ludowcami i NPR: przy stosunkach 50 ktoś z koalicjantów wychodzi w 89% prób, a rząd upada od razu w 65% (przy stosunkach 30 w 76%, przy 70 w 48%). Z rządów, które przetrwały i oddały Pomorze, upada 79–94%. Miesięczna szansa spisku wojskowych rośnie po oddaniu Gdańska z 2% do 7%. Koalicyjny rząd PPS prawie nigdy nie dociera więc drogą ustępstw do września; realnie może nią pójść rząd samej PPS albo rząd z bardzo dobrymi stosunkami w koalicji. To wynik zatwierdzonych wzorów, do sprawdzenia w pomiarach całości (etap 10).
+
+Gra miesiąc po miesiącu przez silnik od grudnia 1938 do września 1939 (sześć scenariuszy po sześć losowań) zawsze dochodzi do epilogu, bez martwych stron.

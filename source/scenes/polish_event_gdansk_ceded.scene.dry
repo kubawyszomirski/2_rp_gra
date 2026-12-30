@@ -1,0 +1,64 @@
+title: The Cabinet Gives Up Danzig
+subtitle: An agreement with Germany.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.landDue(Q, 'gdansk_ceded') !}
+on-arrival: {!
+// Event foreign.gdansk_ceded (Z — 2.31, alternate history): February–March 1939 in chapter IV, once, when a cabinet without ministers of PPS has accepted the
+// demands of Hitler and still governs: a general strike, a protest, taking note of it or, from outside support, its withdrawal (PolishForeign.landChoose).
+// Without the month's action.
+PolishForeign.landView(Q, 'gdansk_ceded');
+!}
+
+= The Cabinet Gives Up Danzig
+
+The cabinet has announced that Danzig is being joined to Germany and that a German motorway and railway will be built across Pomerania. [? if pl_fr_signed : In return Hitler has extended the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return Hitler has signed an agreement on non-aggression for twenty-five years. ?] The cabinet justifies this decision by the lack of certain allies: without the help of France and Britain Poland would not win a war with Germany. In many towns there are demonstrations, the opposition demands the resignation of the cabinet, and the workers in the factories call for a strike.
+
+- @strike
+- @protest
+- @accept
+- @withdraw
+
+@strike
+title: Call a general strike in defence of Danzig
+subtitle: [+ pl_fr_strike_line +]
+choose-if: {! return PolishForeign.landStatus(Q, 'gdansk_ceded', 'strike').available !}
+unavailable-subtitle: [+ pl_fr_strike_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'gdansk_ceded', 'strike');
+!}
+go-to: result
+
+@protest
+title: Protest at rallies and in the press
+subtitle: [+ pl_fr_protest_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'gdansk_ceded', 'protest');
+!}
+go-to: result
+
+@accept
+title: Take note of it: peace at any price
+subtitle: [+ pl_fr_land_accept_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'gdansk_ceded', 'accept');
+!}
+go-to: result
+
+@withdraw
+title: Withdraw support from the cabinet
+subtitle: [+ pl_fr_withdraw_line +]
+view-if: pl_fr_withdraw = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.landChoose(Q, 'gdansk_ceded', 'withdraw');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Cabinet Gives Up Danzig
+
+[+ pl_fr_result +]
+
+- @root: Continue.

@@ -95,6 +95,8 @@ function at(id, { cabinet = 'pps', lang = 'pl', left = true, centre = true, fore
   PolishParty.writeMirrors(Q);
   delete S.foreign;
   Object.assign(PolishForeign.state(S, T(year, month) - 1), foreign);
+  // Z — 2.31: here every cabinet rejects the demands, as in 2.30; the cabinets that accept them have their own tests (rules-231).
+  S.rng.rolls['foreign:concede:1939'] = 0.999;
   const c = {engine, Q, S, F: S.foreign, id, rel: S.actors.relations};
   c.start = snapshot(c);
   return c;
@@ -137,7 +139,7 @@ function both(make, key, chance, act) {
   for (let seed = 1; seed <= 200 && !(found.true && found.false); seed += 1) {
     const c = make();
     c.S.meta.seed = seed;
-    c.S.rng.rolls = {};
+    c.S.rng.rolls = {'foreign:concede:1939': 0.999};
     const p = chance(c);
     act(c);
     const won = c.S.rng.rolls[key] < p;
@@ -172,7 +174,7 @@ test('2.30: the state — the new fields, the steps of the historical course and
   assert.deepEqual(values(1939, 8), [35, 36, 'taken', 'secret', true]);
   const course = PolishForeign.HISTORICAL_COURSE, steps = course.map(s => s.from);
   assert.deepEqual(steps, steps.slice().sort((a, b) => a - b), 'in the order of the dates');
-  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'sudetes', 'zaolzie', 'hitler_demands', 'spring_1939', 'hitler_breaks', 'last_days']);
+  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'spring_1939', 'hitler_breaks', 'pomerania_demand', 'pomerania_ceded', 'last_days']);
   assert.equal(course.find(s => s.event === 'hitler_chancellor').from, T(1933, 2));
   for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) assert.deepEqual(PolishRules.EVENT_DEFINITIONS['polish_event_' + id], {definition_id: 'foreign.' + id, category: 6});
   // The silent course month by month reaches the same values as the list.
@@ -694,8 +696,8 @@ const SHOCK = c => c.S.economy.shocks.find(s => s.id === 'foreign_demands:output
 test('2.30, żądania: our premier tells the allies or keeps the secret', () => {
   const c = at('hitler_demands');
   show(c);
-  assert.deepEqual(ids(c.engine), ['tell', 'secret']);
-  assert.equal(page(c.engine), 'Żądania Hitlera Hitler już trzeci raz zażądał w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecuje przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Odrzucamy te żądania. Francja i Anglia nic o nich nie wiedzą, a w kraju nie wie o nich nikt poza rządem.');
+  assert.deepEqual(ids(c.engine), ['tell', 'secret', 'accept']);
+  assert.equal(page(c.engine), 'Żądania Hitlera Hitler już trzeci raz zażądał w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecuje przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Francja i Anglia nic o tych żądaniach nie wiedzą, a w kraju nie wie o nich nikt poza rządem.');
   choose(c, 'tell');
   assert.match(page(c.engine), /Polska powiadamia Paryż i Londyn/);
   const s = SHOCK(c);

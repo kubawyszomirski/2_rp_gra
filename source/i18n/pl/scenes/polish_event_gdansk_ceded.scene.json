@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_gdansk_ceded.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Cabinet Gives Up Danzig": "title: Rząd oddaje Gdańsk",
+    "subtitle: An agreement with Germany.": "subtitle: Umowa z Niemcami.",
+    "= The Cabinet Gives Up Danzig": "= Rząd oddaje Gdańsk",
+    "The cabinet has announced that Danzig is being joined to Germany and that a German motorway and railway will be built across Pomerania. [? if pl_fr_signed : In return Hitler has extended the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return Hitler has signed an agreement on non-aggression for twenty-five years. ?] The cabinet justifies this decision by the lack of certain allies: without the help of France and Britain Poland would not win a war with Germany. In many towns there are demonstrations, the opposition demands the resignation of the cabinet, and the workers in the factories call for a strike.": "Rząd ogłosił, że Gdańsk zostaje przyłączony do Niemiec, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. [? if pl_fr_signed : W zamian Hitler przedłużył umowę o nieagresji na dwadzieścia pięć lat. ?][? if pl_fr_signed = 0 : W zamian Hitler podpisał umowę o nieagresji na dwadzieścia pięć lat. ?] Rząd uzasadnia tę decyzję brakiem pewnych sojuszników: bez pomocy Francji i Anglii Polska nie wygrałaby wojny z Niemcami. W wielu miastach dochodzi do demonstracji, opozycja żąda dymisji rządu, a robotnicy w fabrykach domagają się strajku.",
+    "title: Call a general strike in defence of Danzig": "title: Ogłoś strajk powszechny w obronie Gdańska",
+    "title: Protest at rallies and in the press": "title: Protestuj na wiecach i w prasie",
+    "title: Take note of it: peace at any price": "title: Przyjmij do wiadomości: pokój za wszelką cenę",
+    "title: Withdraw support from the cabinet": "title: Wycofaj poparcie dla rządu",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

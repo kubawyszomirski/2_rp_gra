@@ -6,22 +6,26 @@ view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.demandsDu
 on-arrival: {!
 // Event foreign.hitler_demands (Z — 2.30): January 1939 in chapter IV, once, with PPS in the cabinet; otherwise the cabinet keeps the demands secret, and PPS
 // learns nothing (PolishForeign.settleMonth). Our premier tells the allies or keeps the secret; under another premier PPS keeps it, persuades the cabinet
-// or reveals the demands, for which the premier may dismiss our ministers (PolishForeign.demandsChoose). Without the month's action.
+// or reveals the demands (Z — 2.31: our premier may also accept them, and another cabinet may intend to: PPS demands a refusal, leaves or stays), for which the premier may dismiss our ministers (PolishForeign.demandsChoose). Without the month's action.
 PolishForeign.demandsView(Q);
 !}
 
 = Hitler’s Demands
 
-For the third time now Hitler has demanded in confidential talks that Poland agree to the joining of Danzig to Germany and to a German motorway and railway across Pomerania. [? if pl_fr_signed : In return he promises to extend the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return he promises an agreement on non-aggression for twenty-five years. ?][? if pl_fr_demands = 1 : We reject these demands. France and Britain know nothing of them, and at home nobody knows of them outside the cabinet. ?][? if pl_fr_demands = 2 : The cabinet rejects them and keeps them secret from the country and from the allies. ?]
+For the third time now Hitler has demanded in confidential talks that Poland agree to the joining of Danzig to Germany and to a German motorway and railway across Pomerania. [? if pl_fr_signed : In return he promises to extend the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return he promises an agreement on non-aggression for twenty-five years. ?][? if pl_fr_demands = 1 : France and Britain know nothing of these demands, and at home nobody knows of them outside the cabinet. ?][? if pl_fr_demands = 2 : The cabinet rejects them and keeps them secret from the country and from the allies. ?][? if pl_fr_demands = 3 : The cabinet intends to accept these demands. ?]
 
 - @tell
 - @secret
+- @accept
 - @keep
 - @persuade
 - @reveal
+- @demand
+- @leave
+- @stay
 
 @tell
-title: Inform France and Britain
+title: Refuse and inform France and Britain
 subtitle: Cost: 0 resources. The allies know what Hitler wants and trust us more. But the news quickly reaches the newspapers: people fear war and withdraw their savings from the banks, and for half a year production is a little lower.
 view-if: pl_fr_demands = 1
 on-arrival: {!
@@ -30,11 +34,22 @@ Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'tell');
 go-to: result
 
 @secret
-title: Keep the demands secret
+title: Refuse and keep the demands secret
 subtitle: Cost: 0 resources. The country is calm. When the matter comes out, the allies will ask what else we have hidden from them, and the right will accuse the cabinet of having lied to the country.
 view-if: pl_fr_demands = 1
 on-arrival: {!
 Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'secret');
+!}
+go-to: result
+
+@accept
+title: Accept the demands
+subtitle: [+ pl_fr_accept_line +]
+view-if: pl_fr_demands = 1
+choose-if: {! return PolishForeign.demandsStatus(Q, 'accept').available !}
+unavailable-subtitle: [+ pl_fr_accept_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'accept');
 !}
 go-to: result
 
@@ -64,6 +79,33 @@ subtitle: [+ pl_fr_reveal_line +]
 view-if: pl_fr_demands = 2
 on-arrival: {!
 Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'reveal');
+!}
+go-to: result
+
+@demand
+title: Demand a refusal under the threat of leaving the cabinet
+subtitle: [+ pl_fr_demand_line +]
+view-if: pl_fr_demands = 3 and pl_fr_demand = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'demand');
+!}
+go-to: result
+
+@leave
+title: Leave the cabinet
+subtitle: Cost: 0 resources. The cabinet has a majority without us as well, so it will sign the agreement. PPS goes into opposition and bears no responsibility for this decision.
+view-if: pl_fr_demands = 3 and pl_fr_demand = 0
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'leave');
+!}
+go-to: result
+
+@stay
+title: Stay in the cabinet
+subtitle: Cost: 0 resources. The cabinet accepts the demands, and PPS shares the responsibility for it: we lose many voters, discontent in the whole party rises markedly (+6), and our credibility falls (−5). The generals may try to overthrow the cabinet.
+view-if: pl_fr_demands = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.demandsChoose(Q, 'stay');
 !}
 go-to: result
 

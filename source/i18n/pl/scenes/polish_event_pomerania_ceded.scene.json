@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_pomerania_ceded.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Cabinet Gives Up Pomerania": "title: Rząd oddaje Pomorze",
+    "subtitle: A second agreement with Germany.": "subtitle: Druga umowa z Niemcami.",
+    "= The Cabinet Gives Up Pomerania": "= Rząd oddaje Pomorze",
+    "Hitler demanded all Pomerania, and the cabinet has given way again: Poland loses Gdynia and its access to the sea. In a statement the cabinet declares that a refusal would have meant a war that Poland could not win. It is the last moment at which this cabinet can be stopped.": "Hitler zażądał całego Pomorza i rząd ponownie ustąpił: Polska traci Gdynię i dostęp do morza. W oświadczeniu rząd stwierdza, że odmowa oznaczałaby wojnę, której Polska nie mogłaby wygrać. Jest to ostatnia chwila, w której można ten rząd powstrzymać.",
+    "title: Call a general strike in defence of Pomerania": "title: Ogłoś strajk powszechny w obronie Pomorza",
+    "title: Protest at rallies and in the press": "title: Protestuj na wiecach i w prasie",
+    "title: Take note of it: peace at any price": "title: Przyjmij do wiadomości: pokój za wszelką cenę",
+    "title: Withdraw support from the cabinet": "title: Wycofaj poparcie dla rządu",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

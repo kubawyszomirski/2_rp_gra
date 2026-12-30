@@ -4487,6 +4487,18 @@
     S.history.reasons.push({t: Q.time, kind: 'cabinet_fell', cabinet_id: cabinet.id, reason: reason});
   }
 
+  // Z — 2.31 (A): a cabinet resigns by its own decision after the general strike in defence of Gdańsk or Pomerania; so does the Military
+  // Government, which cabinetFalls keeps in office, and the usual formation follows.
+  function cabinetResigns(Q, reason) {
+    const S = Q.S, cabinet = S.cabinet;
+    if (imposedCabinet(S)) {
+      S.history.reasons.push({t: Q.time, kind: 'imposed_cabinet_resigns', cabinet_id: cabinet.id, imposed: cabinet.imposed, reason: reason});
+      cabinet.imposed = null;
+      cabinet.sanacja = false;
+    }
+    cabinetFalls(Q, reason);
+  }
+
   // 9.4: withdrawal of support → recount of the declared votes → a minority government (a replacement
   // agreement is the next formation) → the dismissal vote or the premier's resignation → formation.
   // Seats never disappear and no election follows. The premier resigns when his own party leaves.
@@ -6113,7 +6125,7 @@
     militaryCaseOpen: militaryCaseOpen,
     pilsudskiAligned: pilsudskiAligned,
     ppsSupportAgreement: ppsSupportAgreement,
-    cabinetFalls: cabinetFalls,
+    cabinetFalls: cabinetFalls, cabinetResigns: cabinetResigns,
     constructiveVoteRequired: constructiveVoteRequired,
     programmeObligations: programmeObligations,
     minorityObligation: minorityObligation,

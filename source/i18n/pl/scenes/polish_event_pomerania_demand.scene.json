@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_pomerania_demand.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Hitler Demands Pomerania": "title: Hitler żąda Pomorza",
+    "subtitle: Berlin’s second demand.": "subtitle: Drugie żądanie Berlina.",
+    "= Hitler Demands Pomerania": "= Hitler żąda Pomorza",
+    "In the spring Hitler took Prague and took Klaipėda from Lithuania. Now he demands all Pomerania from us: a road across Polish land alone is not enough for the Germans. If we agree, Poland will lose Gdynia and its access to the sea. If we refuse, Hitler will break the agreement signed in the winter. [? if pl_fr_pomerania = 2 : The cabinet intends to give way. ?]": "Wiosną Hitler zajął Pragę i odebrał Litwie Kłajpedę. Teraz żąda od nas całego Pomorza: sama droga przez polską ziemię Niemcom nie wystarcza. Jeśli się zgodzimy, Polska straci Gdynię i dostęp do morza. Jeśli odmówimy, Hitler zerwie umowę podpisaną zimą. [? if pl_fr_pomerania = 2 : Rząd zamierza ustąpić. ?]",
+    "title: Refuse": "title: Odmów",
+    "title: Give up Pomerania": "title: Oddaj Pomorze",
+    "title: Demand a refusal under the threat of leaving the cabinet": "title: Zażądaj odmowy pod groźbą wyjścia z rządu",
+    "title: Leave the cabinet": "title: Wyjdź z rządu",
+    "subtitle: Cost: 0 resources. The cabinet has a majority without us as well, so it will give up Pomerania. PPS goes into opposition.": "subtitle: Koszt: 0 jednostek środków. Rząd ma większość także bez nas, więc odda Pomorze. PPS przechodzi do opozycji.",
+    "title: Stay in the cabinet": "title: Pozostań w rządzie",
+    "subtitle: Cost: 0 resources. The cabinet gives up Pomerania, and PPS shares the responsibility for it: we lose many voters, discontent in the whole party rises markedly (+8) and a split threatens it, and the generals begin to prepare a coup.": "subtitle: Koszt: 0 jednostek środków. Rząd oddaje Pomorze, a PPS ponosi za to współodpowiedzialność: tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}
