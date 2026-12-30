@@ -1,0 +1,44 @@
+title: Danzig in German Hands
+subtitle: The pact is carried out.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.pactStrikeDue(Q) !}
+on-arrival: {!
+// Event foreign.pact_strike (Z — 2.32, alternate history): March–April 1939 in chapter IV, once, in a later month than foreign.pact, while the pact with
+// Hitler lasts: the general strike against it, or none (PolishForeign.pactStrikeChoose). Without the month's action.
+PolishForeign.pactStrikeView(Q);
+!}
+
+= Danzig in German Hands
+
+German troops march into Danzig, and the Polish officials, customs officers and postmen leave the city. In many towns there are demonstrations, and the workers in the factories call for a general strike.
+
+- @strike
+- @refuse
+
+@strike
+title: Call a general strike against the pact with Hitler
+subtitle: [+ pl_fr_strike_line +]
+choose-if: {! return PolishForeign.pactStrikeStatus(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_fr_strike_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pactStrikeChoose(Q, 'strike');
+!}
+go-to: result
+
+@refuse
+title: Refuse to call a strike
+subtitle: [+ pl_fr_pact_refuse_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pactStrikeChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Danzig in German Hands
+
+[+ pl_fr_result +]
+
+- @root: Continue.

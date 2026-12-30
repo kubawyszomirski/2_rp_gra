@@ -1,0 +1,13 @@
+{
+  "source": "scenes/polish_event_pact_strike.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Danzig in German Hands": "title: Gdańsk w rękach Niemiec",
+    "subtitle: The pact is carried out.": "subtitle: Wykonanie paktu.",
+    "= Danzig in German Hands": "= Gdańsk w rękach Niemiec",
+    "German troops march into Danzig, and the Polish officials, customs officers and postmen leave the city. In many towns there are demonstrations, and the workers in the factories call for a general strike.": "Wojska niemieckie wkraczają do Gdańska, a polscy urzędnicy, celnicy i pocztowcy opuszczają miasto. W wielu miastach dochodzi do demonstracji, a robotnicy w fabrykach domagają się strajku powszechnego.",
+    "title: Call a general strike against the pact with Hitler": "title: Ogłoś strajk powszechny przeciw paktowi z Hitlerem",
+    "title: Refuse to call a strike": "title: Odmów ogłoszenia strajku",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,44 @@
+title: The Military against the Pact
+subtitle: A proposal of the officers.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.officersDue(Q) !}
+on-arrival: {!
+// Event foreign.pact_officers (Z — 2.32, alternate history): June–July 1939 in chapter IV, once, while the pact with Hitler lasts: the officers ask PPS for a
+// strike of the railway workers on the day of their coup (PolishForeign.officersChoose). Without the month's action.
+PolishForeign.officersView(Q);
+!}
+
+= The Military against the Pact
+
+A group of senior officers regards the pact with Hitler as treason and is preparing to overthrow the cabinet. Its envoy turns to PPS for help: a strike of the railway workers on the day of the coup would cut the cabinet off from the police and the squads in the provinces. The officers do not promise the return of parliamentary government. They announce a government of the military that will denounce the pact.
+
+- @promise
+- @refuse
+
+@promise
+title: Promise a strike of the railway workers on the day of the coup
+subtitle: Cost: 2 resources. The coup then has markedly better chances. If it succeeds, the government of the military will denounce the pact, and the army will remember our help; it will not bring back parliamentary government. If it fails, the police will arrest the leaders of the strike, and the unions will lose part of their members (−5) and trust us less (−5).
+choose-if: {! return PolishForeign.officersStatus(Q, 'promise').available !}
+unavailable-subtitle: [+ pl_fr_promise_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.officersChoose(Q, 'promise');
+!}
+go-to: result
+
+@refuse
+title: Refuse: PPS will not help to replace one dictatorship with another
+subtitle: [+ pl_fr_officers_refuse_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.officersChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Military against the Pact
+
+[+ pl_fr_result +]
+
+- @root: Continue.

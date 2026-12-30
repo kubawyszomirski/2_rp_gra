@@ -216,7 +216,9 @@
   // Z — 2.31: not in the epilogue of the concessions to Hitler, in which the cabinet that gave up Pomerania is replaced by one agreed with Berlin
   // and PPS goes underground (PolishSecurity.septemberView).
   const concededAll = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.concessionsEnd && sec.concessionsEnd(S); };
-  const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S);
+  // Z — 2.32: nor in the epilogue of the alliance with Hitler, in which PPS goes underground too.
+  const alliedToTheEnd = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.pactEnd && sec.pactEnd(S); };
+  const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S);
   const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return !!s && !!s.merged; };
   // A cabinet of a Sejm elected under the ordinary law: not imposed by a coup, not Soviet, the last election neither under the law of the
   // sanacja nor under that of the right.
@@ -271,10 +273,11 @@
       test: (Q, S) => septemberReached(S) && electedCabinet(Q, S)},
     {id: 'premier_september', name: ['A premier of PPS in September', 'Premier z PPS we wrześniu'], desc: ['In September 1939 a premier of PPS leads the cabinet.', 'We wrześniu 1939 roku rządem kieruje premier z PPS.'], end: true,
       test: (Q, S) => septemberReached(S) && !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party === 'pps'},
-    // Z — 2.31: our premier refuses Pomerania after Gdańsk was given up, or our general strike in defence of the land holds (PolishForeign).
+    // Z — 2.31: our premier refuses Pomerania after Gdańsk was given up, or our general strike in defence of the land holds (PolishForeign);
+    // Z — 2.32: or the one against the pact with Hitler.
     {id: 'not_a_step_further', name: ['Not a step further', 'Ani kroku dalej'], desc: ['After Danzig has been given up we stop further concessions to Hitler.', 'Po oddaniu Gdańska zatrzymujemy dalsze ustępstwa wobec Hitlera.'],
       test: (Q, S) => { const d = (S.foreign && S.foreign.done) || {};
-        return (!!d.pomerania_demand && d.pomerania_demand.choice === 'refuse') || ['gdansk_ceded', 'pomerania_ceded'].some(id => !!d[id] && d[id].choice === 'strike' && !!d[id].won); }},
+        return (!!d.pomerania_demand && d.pomerania_demand.choice === 'refuse') || ['gdansk_ceded', 'pomerania_ceded', 'pact_strike'].some(id => !!d[id] && d[id].choice === 'strike' && !!d[id].won); }},
   ]);
   const ACHIEVEMENT_BY_ID = Object.freeze(ACHIEVEMENTS.reduce((m, a) => Object.assign(m, {[a.id]: a}), {}));
   const STORE_KEY = 'pps.achievements';

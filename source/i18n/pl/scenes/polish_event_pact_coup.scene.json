@@ -1,0 +1,12 @@
+{
+  "source": "scenes/polish_event_pact_coup.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Coup of the Military": "title: Przewrót wojskowych",
+    "subtitle: The army against the cabinet.": "subtitle: Wojsko przeciw rządowi.",
+    "= The Coup of the Military": "= Przewrót wojskowych",
+    "[+ pl_fr_coup_intro +]": "[+ pl_fr_coup_intro +]",
+    "title: Continue.": "title: Dalej.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

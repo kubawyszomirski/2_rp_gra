@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_c4_jewish_laws.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Laws against the Jews": "title: Ustawy przeciw Żydom",
+    "subtitle: The cabinet restricts the rights of the Jews.": "subtitle: Rząd ogranicza prawa Żydów.",
+    "= The Laws against the Jews": "= Ustawy przeciw Żydom",
+    "[+ pl_c4j_intro +]": "[+ pl_c4j_intro +]",
+    "title: The class unions refuse to exclude the Jewish workers": "title: Związki klasowe odmawiają wykluczenia żydowskich robotników",
+    "subtitle: [+ pl_c4j_refuse_line +]": "subtitle: [+ pl_c4j_refuse_line +]",
+    "unavailable-subtitle: [+ pl_c4j_refuse_why +]": "unavailable-subtitle: [+ pl_c4j_refuse_why +]",
+    "title: Lodge a protest and carry out the law": "title: Złóż protest i wykonaj ustawę",
+    "subtitle: [+ pl_c4j_comply_line +]": "subtitle: [+ pl_c4j_comply_line +]",
+    "[+ pl_c4j_result +]": "[+ pl_c4j_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

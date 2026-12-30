@@ -1,0 +1,56 @@
+title: The Pact with Hitler
+subtitle: Poland in the Anti-Comintern Pact.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.pactDue(Q) !}
+on-arrival: {!
+// Event foreign.pact (Z — 2.32, alternate history): February–March 1939 in chapter IV, once, when the authoritarian right has allied itself with Hitler: the
+// declaration of the whole opposition, one with our partners alone, or a statement of the club (PolishForeign.pactChoose). Without the month's action.
+PolishForeign.pactView(Q);
+!}
+
+= The Pact with Hitler
+
+The cabinet has announced that Poland is joining the Anti-Comintern Pact, the agreement of Germany, Japan and Italy directed against the Communist International and the Soviet Union. Danzig is being joined to Germany, and a German motorway and railway will be built across Pomerania; in return Hitler guarantees the Polish border [? if pl_fr_signed : and extends the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : and signs an agreement on non-aggression for twenty-five years. ?] France regards its alliance with Poland as broken. Part of the former leaders of the national democrats, for whom Germany has always been the main enemy of Poland, are leaving the party [? if pl_fr_pact_people : and together with the ludowcy propose to us a joint declaration of the whole opposition. ?][? if pl_fr_pact_people = 0 : and propose to us a joint declaration of the whole opposition. ?]
+
+- @all
+- @partners
+- @club
+
+@all
+title: Sign the declaration of the whole opposition, also with the national democrats who have left their party
+subtitle: [+ pl_fr_pact_all_line +]
+choose-if: {! return PolishForeign.pactStatus(Q, 'all').available !}
+unavailable-subtitle: [+ pl_fr_pact_all_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pactChoose(Q, 'all');
+!}
+go-to: result
+
+@partners
+title: Sign a declaration only [+ pl_fr_pact_with +]
+subtitle: [+ pl_fr_pact_partners_line +]
+view-if: pl_fr_pact_partners = 1
+choose-if: {! return PolishForeign.pactStatus(Q, 'partners').available !}
+unavailable-subtitle: [+ pl_fr_pact_partners_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pactChoose(Q, 'partners');
+!}
+go-to: result
+
+@club
+title: Stop at a statement of the parliamentary club
+subtitle: Cost: 0 resources. Our relations with those in power do not change. Discontent in the whole party rises (+4), and our credibility falls (−3).
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.pactChoose(Q, 'club');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Pact with Hitler
+
+[+ pl_fr_result +]
+
+- @root: Continue.

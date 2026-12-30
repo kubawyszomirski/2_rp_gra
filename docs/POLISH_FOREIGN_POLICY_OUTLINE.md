@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.31.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9); sojusz z Hitlerem i pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.32.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8); pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -215,6 +215,8 @@ Wzorem jest los Czechosłowacji: w pół roku od oddania Sudetów do wejścia Ni
 
 ### 7.2. Sojusz z Hitlerem [A]
 
+**Wdrożone w 2.32 inaczej (rozdział 21):** rząd zawiera sojusz w styczniu 1939, przy żądaniach Hitlera, i oddaje Gdańsk z drogą przez Pomorze; PPS odpowiada odezwą, strajkiem i pomocą wojskowym, a ustawy przeciw Żydom są osobną kartą, możliwą także bez sojuszu. Poniższy szkic zostaje jako zapis pierwszego pomysłu.
+
 **Kto:** tylko skrajna prawica (decyzja P4).
 
 **Uwaga historyczna.** Stronnictwo Narodowe było antyniemieckie: uważało Niemcy za główne zagrożenie, a pakt antykominternowski za sprzeczny z interesem Polski [F]. Za porozumieniem z Hitlerem byli raczej pojedynczy publicyści, jak Studnicki i Mackiewicz, i część konserwatystów [F]. W ONR chwalono narodowy socjalizm, ale bezwarunkowych pochwał Hitlera prawie nie było [W]. Dlatego sojusz jest możliwy dopiero wtedy, gdy radykałowie przejmą władzę i odsuną starych narodowców.
@@ -367,7 +369,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 3. **Rozdział III — wdrożone w 2.29:** pięć kart z lat 1932–1934, „Pakt o nieagresji z Moskwą”, „Pakt przyjaźni z Czechosłowacją”, „Umowa z Hitlerem”, „Liga Narodów i mniejszości” i „Pakt wschodni” (rozdział 18).
 4. **Rozdział IV na drodze podstawowej — wdrożone w 2.30:** osiem wydarzeń z lat 1936–1939 (pożyczka z Francji, Hiszpania, Litwa, Zaolzie, żądania Hitlera, zerwanie umowy, ostatnie dni pokoju), cztery strony z wiadomościami ze świata, gwarancje i pożyczka przeciwlotnicza w wierszu „Zagranica:” oraz epilog zależny od obu skal (rozdział 19).
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
-6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców czeka na osobny plan (decyzja U1 A).
+6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców — **wdrożony w 2.32:** decyzja rządu w styczniu 1939, karty „Pakt z Hitlerem”, „Gdańsk w rękach Niemiec” i „Wojskowi przeciw paktowi”, strona „Przewrót wojskowych”, karta „Ustawy przeciw Żydom” i epilog sojuszu (rozdział 21).
 7. **Praga:** sojusz, wojna 1938 roku, dwa epilogi.
 8. **Moskwa:** Komintern, wojska sowieckie, przewrót, epilogi.
 9. **Mocny Zachód:** rozmowy sztabów, przemarsz, ostatni epilog.
@@ -419,6 +421,8 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 
 - **Stronnictwo Narodowe** widziało w Niemczech główne zagrożenie, a pakt antykominternowski uznało za próbę wciągnięcia Polski w orbitę Niemiec.
   - Źródło: [S] T. Koziełło, https://bazhum.muzhp.pl/media/texts/annales-universitatis-mariae-curie-skodowska-sectio-k-politologia/2005-tom-12/annales_universitatis_mariae_curie_sklodowska_sectio_k_politologia-r2005-t12-s125-142.pdf
+- **Pakt antykominternowski:** Niemcy i Japonia podpisały go 25 XI 1936, Włochy przystąpiły 6 XI 1937; w 1939 roku przystąpiły Węgry, Mandżukuo i Hiszpania (dni nie sprawdzono w tekście). Propozycja Niemiec z 24 X 1938 łączyła Gdańsk, eksterytorialną autostradę i wielotorową kolej z przystąpieniem Polski do paktu i z przedłużeniem umowy o 25 lat (PL-ANTICOMINTERN-1936-38).
+  - Źródła: [W] https://en.wikipedia.org/wiki/Anti-Comintern_Pact (obie daty); [E] W. Suleja, https://przystanekhistoria.pl/pa2/tematy/english-content/95725,The-last-year-of-peace.html (propozycja z 24 X 1938), przeczytane w tekście.
 - **Zwolennicy porozumienia z Hitlerem:** Studnicki i Mackiewicz (tylko opisy w wyszukiwarce); prasa PPS krytykowała plany konserwatystów, by razem z Hitlerem ruszyć na Rosję.
   - Źródła: [S] J. Żarnowski (wyżej); [W] https://en.wikipedia.org/wiki/W%C5%82adys%C5%82aw_Studnicki ; ONR i Falanga: [W] https://en.wikipedia.org/wiki/National_Radical_Camp_Falanga
 - **Oferty Göringa:** antysowiecki sojusz podczas wizyty w Białowieży w I 1935; w II 1938 próba umowy dżentelmeńskiej, której nie zawarto.
@@ -1263,7 +1267,7 @@ Ten rozdział zastępuje punkt 7.1 tam, gdzie się od niego różni: kroki przyc
 ### 20.1. Zasady
 
 - **Trzy kroki** (decyzja P5): Gdańsk z drogą przez Pomorze (styczeń 1939), całe Pomorze (czerwiec 1939), rząd uzgodniony z Berlinem (wrzesień 1939, epilog). Po pierwszym kroku można się zatrzymać, po drugim już nie.
-- **Kto może ustąpić.** Nasz premier, z wyboru gracza. Poza tym każdy rząd, którego premier nie jest z PPS ani z sanacji: prawica rządząca przez Sejm, centrum, rząd bezpartyjny i rząd wojskowy. Sanacja nie ustępuje nigdy, bo naprawdę odmówiła. Prawica rządząca autorytarnie i rząd po zamachu narodowców mają własną drogę, sojusz z Hitlerem, który dostanie osobny plan (decyzja U1 A).
+- **Kto może ustąpić.** Nasz premier, z wyboru gracza. Poza tym każdy rząd, którego premier nie jest z PPS ani z sanacji: prawica rządząca przez Sejm, centrum, rząd bezpartyjny i rząd wojskowy. Sanacja nie ustępuje nigdy, bo naprawdę odmówiła. Prawica rządząca autorytarnie i rząd po zamachu narodowców mają własną drogę, sojusz z Hitlerem (decyzja U1 A; wdrożony w 2.32, rozdział 21).
 - **Szansa, że cudzy rząd ustąpi,** nie jest stała. Rząd ustępuje tym chętniej, im mniej obawia się reakcji w kraju i im mniej może liczyć na sojuszników. Punktem wyjścia jest 20%, a wynik mieści się między 3% a 50%. Szansę obniżają silne związki i Milicja, dobre stosunki PPS z partią premiera (przy rządzie wojskowym stosunki wojska z PPS), niepokój na ulicach i zaufanie Zachodu.
 - **Następcy.** Gdy rząd, który oddał Gdańsk, upadnie z jakiegokolwiek powodu (nasze wyjście, wyjście koalicjantów, strajk, zamach, czyn), jego następcy odrzucają dalsze żądania. Decyzję zachowuje tylko nasz premier. Tego, co oddano, nikt nie odzyska.
 - **Z komunistami** w rządzie albo przy ich poparciu opcje przyjęcia żądań są szare.
@@ -1414,3 +1418,138 @@ Groźba naszych ministrów: rząd odmawia Hitlerowi w 50% prób przy stosunkach 
 Nasz premier, który przyjmuje żądania, rządząc z ludowcami i NPR: przy stosunkach 50 ktoś z koalicjantów wychodzi w 89% prób, a rząd upada od razu w 65% (przy stosunkach 30 w 76%, przy 70 w 48%). Z rządów, które przetrwały i oddały Pomorze, upada 79–94%. Miesięczna szansa spisku wojskowych rośnie po oddaniu Gdańska z 2% do 7%. Koalicyjny rząd PPS prawie nigdy nie dociera więc drogą ustępstw do września; realnie może nią pójść rząd samej PPS albo rząd z bardzo dobrymi stosunkami w koalicji. To wynik zatwierdzonych wzorów, do sprawdzenia w pomiarach całości (etap 10).
 
 Gra miesiąc po miesiącu przez silnik od grudnia 1938 do września 1939 (sześć scenariuszy po sześć losowań) zawsze dochodzi do epilogu, bez martwych stron.
+
+## 21. Sojusz z Hitlerem i ustawy przeciw Żydom (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Cała droga sojuszu jest przebiegiem alternatywnym. Faktami są: propozycja Niemiec z 24 października 1938, która łączyła Gdańsk i drogę przez Pomorze z przystąpieniem Polski do paktu antykominternowskiego, sam pakt (Niemcy i Japonia 25 listopada 1936, Włochy 6 listopada 1937) i to, że Narodowa Demokracja widziała w Niemczech największe zagrożenie, a pakt uznała za próbę wciągnięcia Polski w orbitę Niemiec (PL-ANTICOMINTERN-1936-38). Wszystkie liczby są wartościami gry.
+
+Ten rozdział zastępuje punkt 7.2 tam, gdzie się od niego różni: rząd zawiera sojusz w styczniu 1939, a nie w lutym 1938, i oddaje to, czego Niemcy naprawdę żądały, czyli Gdańsk i drogę przez Pomorze.
+
+### 21.1. Zasady
+
+- **Kto** (decyzja P4): tylko rząd prawicy, która rządzi autorytarnie, czyli Rząd Narodowy po zamachu narodowców albo rząd prawicy po przejęciu stronnictwa przez „młodych”, sądach doraźnych, obozie odosobnienia, poprawce narodowej, sfałszowanym wyborze prezydenta lub własnej ordynacji. PPS jest wtedy poza rządem i go nie popiera. Karta „Zmiany w środowisku ND” przychodzi każdemu rządowi prawicy w latach 1937–1938, więc w praktyce chodzi o prawie każdy rząd prawicy, który wtedy rządził.
+- **Kiedy** (decyzja H1 A): rząd decyduje w styczniu 1939, przy żądaniach Hitlera, tak jak przy ustępstwach z rozdziału 20.
+- **Szansa** wychodzi od 50% i mieści się między 15% a 80%. Podnoszą ją „młodzi” u steru stronnictwa albo rząd po zamachu (o 10 punktów) i małe zaufanie Zachodu. Obniżają ją silne związki, gotowość wojska i niepokój na ulicach. Rząd, który sojuszu nie zawrze, odmawia Hitlerowi jak sanacja.
+- **Treść sojuszu:** pakt antykominternowski, Gdańsk, niemiecka autostrada i kolej przez Pomorze, gwarancja granicy i umowa o nieagresji na dwadzieścia pięć lat. Dalszych żądań terytorialnych nie ma, więc w czerwcu 1939 Hitler nie żąda Pomorza.
+- **Wyjścia:** udany strajk powszechny (marzec 1939), przewrót wojskowych (lipiec 1939) albo czyn po rozbitym strajku, na warunkach decyzji U4 A. Pakt zostaje wtedy wypowiedziany, Gdańska nikt nie odzyskuje, a dalej biegnie zwykła droga do września ze słabszą gwarancją Zachodu.
+- **Droga sojuszu wyłącza** to samo co ustępstwa: gwarancję Anglii i Pożyczkę Obrony Przeciwlotniczej, stronę „Hitler zrywa umowę”, kartę „Ostatnie dni pokoju” i kartę „Rząd Obrony Narodowej”.
+- **Boty** podpisują odezwę całej opozycji, nie ogłaszają strajku, wykonują ustawy z protestem i odmawiają wojskowym.
+
+### 21.2. Pakt z Hitlerem, luty 1939 [A]
+
+> Rząd ogłosił, że Polska przystępuje do paktu antykominternowskiego, czyli do układu Niemiec, Japonii i Włoch skierowanego przeciw Międzynarodówce Komunistycznej i Związkowi Sowieckiemu. Gdańsk zostaje przyłączony do Niemiec, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej; w zamian Hitler gwarantuje polską granicę i przedłuża umowę o nieagresji na dwadzieścia pięć lat. Francja uznaje swój sojusz z Polską za zerwany. Część dawnych przywódców endecji, dla których głównym wrogiem Polski zawsze były Niemcy, występuje ze stronnictwa i razem z ludowcami proponuje nam wspólną odezwę całej opozycji.
+
+- **Podpisz odezwę całej opozycji, także z narodowcami, którzy wystąpili ze stronnictwa.** Koszt: 1 jednostka środków. Nasza wiarygodność rośnie (+3), a strajk przeciw paktowi i każda późniejsza próba obalenia rządu będą miały większe szanse. Niezadowolenie Lewicy PPS wzrasta (+4), bo pod odezwą są podpisy endeków, a stosunki z rządzącymi się pogarszają (−5).
+- **Podpisz odezwę tylko z ludowcami i ze Stronnictwem Pracy.** Koszt: 1 jednostka środków. Nasza wiarygodność rośnie (+2), stosunki z ludowcami i ze Stronnictwem Pracy się poprawiają (+5), a z rządzącymi się pogarszają (−5).
+- **Poprzestań na oświadczeniu klubu poselskiego.** Koszt: 0 jednostek środków. Stosunki z rządzącymi pozostają bez zmian. Niezadowolenie w całej partii wzrasta (+4), a nasza wiarygodność spada (−3).
+
+Odezwa całej opozycji dodaje 10 punktów do szansy strajku i 10 do szansy przewrotu wojskowych. Stronnictwa centrum karta nazywa według stanu gry.
+
+### 21.3. Gdańsk w rękach Niemiec, marzec 1939 [A]
+
+Strajk i odezwa są na osobnych kartach, żeby jedno nie wykluczało drugiego (uwaga autora).
+
+> Wojska niemieckie wkraczają do Gdańska, a polscy urzędnicy, celnicy i pocztowcy opuszczają miasto. W wielu miastach dochodzi do demonstracji, a robotnicy w fabrykach domagają się strajku powszechnego.
+
+- **Ogłoś strajk powszechny przeciw paktowi z Hitlerem.** Koszt: 2 jednostki środków. Strajk ma dziś równe szanse. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy wypowiedzą pakt. Jeśli policja go rozbije, związki stracą część członków (−5) i będą nam mniej ufać (−5), a robotnicy mogą chwycić za broń.
+- **Odmów ogłoszenia strajku.** Koszt: 0 jednostek środków. Związki zachowują siły, a rząd pozostaje u władzy. Niezadowolenie Lewicy PPS i związkowców wzrasta (+4).
+
+Szansa strajku to szansa karty „Sfałszowany wybór prezydenta” i 5 punktów więcej, a po odezwie całej opozycji 15 punktów więcej, najwyżej 75%. Po odezwie całej opozycji opcja mówi: „Strajk ma dziś równe szanse, większe dzięki odezwie całej opozycji.”
+
+### 21.4. Ustawy przeciw Żydom [A]
+
+Karta nie zależy od sojuszu (uwaga autora: ustawy mają być możliwe także pod rządem prawicy z dominacją endeków, nawet umiarkowanych). Przychodzi raz w grze, gdy premierem jest narodowiec:
+
+- bez sojuszu w maju 1938, a jeśli endecja wtedy nie kierowała rządem, w kwietniu 1939, z szansą 50%;
+- z sojuszem w kwietniu 1939 na pewno; jeśli ustawy obowiązują już od 1938 roku, zamiast drugiej karty jest wiadomość miesiąca „Rząd zaostrza ustawy przeciw Żydom na wzór niemiecki.”
+
+> Rząd narodowców przeprowadza ustawy przeciw Żydom. [z sojuszem: Rząd wprowadza ustawy przeciw Żydom wzorowane na niemieckich.] Żydzi tracą prawo do pracy w urzędach, sądach i szkołach, a związki zawodowe i stowarzyszenia mają obowiązek wykluczyć ich ze swoich szeregów. Bojówki pilnują bojkotu żydowskich sklepów, a policja nie interweniuje.
+
+- **Związki klasowe odmawiają wykluczenia żydowskich robotników.** Koszt: 1 jednostka środków. Związki jawnie łamią ustawę. Bund (+10) i posłowie żydowscy (+3) wyraźnie bardziej nam ufają, niezadowolenie Lewicy PPS spada (−3), a nasza wiarygodność rośnie (+3). Rząd nakłada grzywny i zamyka część lokali związkowych, więc związki tracą część członków (−3), a wzburzenie prawicy wzrasta (+3).
+- **Złóż protest i wykonaj ustawę.** Koszt: 0 jednostek środków. Związki unikają kar. Niezadowolenie Lewicy PPS wzrasta (+5), Bund (−10) i posłowie żydowscy (−5) wyraźnie mniej nam ufają, a żydowscy robotnicy odchodzą ze związków (−2) i przestają głosować na PPS.
+
+Same ustawy osłabiają demokrację (−2).
+
+### 21.5. Wojskowi przeciw paktowi, czerwiec 1939 [A]
+
+> Grupa wyższych oficerów uznaje pakt z Hitlerem za zdradę i przygotowuje obalenie rządu. Jej wysłannik zwraca się do PPS o pomoc: strajk kolejarzy w dniu przewrotu odciąłby rząd od policji i od bojówek na prowincji. Oficerowie nie obiecują powrotu rządów parlamentarnych. Zapowiadają rząd wojskowych, który wypowie pakt.
+
+- **Obiecaj strajk kolejarzy w dniu przewrotu.** Koszt: 2 jednostki środków. Przewrót ma wtedy wyraźnie większe szanse. Jeśli się powiedzie, rząd wojskowych wypowie pakt, a wojsko będzie pamiętać o naszej pomocy; rządów parlamentarnych to nie przywróci. Jeśli się nie powiedzie, policja aresztuje przywódców strajku, a związki stracą część członków (−5) i będą nam mniej ufać (−5).
+- **Odmów: PPS nie pomoże zastąpić jednej dyktatury drugą.** Koszt: 0 jednostek środków. Wojskowi działają sami i mają mniejsze szanse. Niezadowolenie Lewicy PPS spada (−3). Jeśli przewrót powiedzie się bez nas, wojsko zapamięta naszą odmowę.
+
+Wynik przychodzi miesiąc później na stronie „Przewrót wojskowych”. Szansa przewrotu bez nas wynosi 30%; nasz strajk dodaje od 10 do 25 punktów zależnie od siły związku kolejarzy, a odezwa całej opozycji 10. Udany przewrót daje „Rząd wojskowy”, który jest już w grze.
+
+### 21.6. Epilog sojuszu [A]
+
+Gdy rząd, który zawarł sojusz, rządzi jeszcze pod koniec sierpnia 1939 (decyzja H4 A, front nienazwany):
+
+> **Wrzesień 1939**
+>
+> Wojna jeszcze nie wybucha. Przez Polskę jadą niemieckie transporty wojskowe, a rząd ogłasza, że polskie dywizje staną na froncie u boku Niemców.
+>
+> Policja zamyka lokale PPS i związków zawodowych, a „Robotnik” ukazuje się po raz ostatni. Do więzień i do obozu odosobnienia trafiają socjaliści, ludowcy i ci narodowcy, którzy nie pogodzili się z paktem.
+>
+> Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu. Tym razem ma przeciw sobie własny rząd i jego niemieckiego sojusznika.
+
+Po wypowiedzianym pakcie zostaje zwykły epilog ze zdaniem o Gdańsku z rozdziału 20.7.
+
+### 21.7. Decyzje autora (30 XII 2026)
+
+- **H1 A:** rząd zawiera sojusz w styczniu 1939, przy żądaniach Hitlera.
+- **H2 A:** wojskowi dostają własną kartę z prośbą o strajk kolejarzy.
+- **H3 A:** ustawy przeciw Żydom są kartą z decyzją związków.
+- **H4 A:** w epilogu front pozostaje nienazwany.
+- Strajk i odezwa są na dwóch kartach, bo nie mogą się wykluczać.
+- Ustawy przeciw Żydom są możliwe także pod rządem endecji bez sojuszu.
+- Epilog zaczyna się zdaniem „Wojna jeszcze nie wybucha.”
+- Opisy wyborów są krótsze, a zdanie o wojskowych z pierwszej wersji („wiedzą odtąd, na kogo mogą liczyć”) zastąpił nazwany wprost skutek.
+
+### 21.8. Wdrożone w 2.32 [U]
+
+Karty z 21.2–21.6 działają w grze (PL-CARDS-2.32, PL-ANTICOMINTERN-1936-38). Kod napisał Claude Opus według zatwierdzonych tekstów; przegląd, pomiary i poprawki są moje.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Zapis sojuszu.** Sojusz korzysta z zapisu ustępstw z 2.31 z własnym znacznikiem. Dzięki temu wyłącza te same rzeczy co ustępstwa, a karty ustępstw („Rząd oddaje Gdańsk”, „Hitler żąda Pomorza”, „Rząd oddaje Pomorze”) po nim nie przychodzą.
+- **Koniec sojuszu.** Pakt kończy się z każdą zmianą rządu, także wtedy, gdy następny rząd znów tworzy prawica: zostaje zasada z 2.31, że następcy nie idą dalej. Wiersz miesiąca mówi wtedy: „Pakt z Hitlerem został wypowiedziany. Hitler zerwał umowę o nieagresji i grozi Polsce wojną.”
+- **Dwie odezwy.** Odezwa całej opozycji daje wiarygodność i większe szanse strajku oraz przewrotu, ale nie zmienia stosunków z ludowcami i centrum. Odezwa tylko z nimi poprawia stosunki, ale strajkowi nie pomaga. Każda opcja mówi więc dokładnie to, co robi. Zdanie o stosunkach z rządzącymi znika, gdy premier nie ma zapisanych stosunków z PPS.
+- **Organizacje żydowskie.** Gra nie ma jednej takiej wielkości, tylko Bund i posłów żydowskich, więc opcje karty ustaw nazywają obie, tak jak karta o napaściach na Żydów z 2.12.
+- **Strajk przeciw paktowi** jest strajkiem politycznym, więc łamie porozumienie z Lewiatanem. Czyn po rozbitym strajku przychodzi na warunkach decyzji U4 A, z własnym wstępem: „Policja rozbiła nasz strajk przeciw paktowi z Hitlerem, a robotnicy są wzburzeni.”
+- **Karta wojskowych bez odpowiedzi.** Gdy PPS nie odpowie, oficerowie działają sami. Spisek przeciw rządowi, który już upadł, i spisek w czasie wojny domowej przepadają. Przewrót, którego strony nie otwarto, rozstrzyga się z końcem sierpnia i trafia do wiersza miesiąca.
+- **Przewrót przeciw rządowi paktu** nie zmienia poparcia dla demokracji, nie delegalizuje Milicji i nie zabiera partii członków, inaczej niż zamach wojskowych przeciw naszemu rządowi. Po nieudanym przewrocie, któremu pomogliśmy, związki tracą członków i zaufanie do nas.
+- **Ustawy przeciw Żydom** przychodzą pod każdym rządem prawicy z premierem z endecji, także pod Rządem Narodowym. Gdy sojusz zawrze rząd prawicy z premierem spoza endecji, karty nie ma.
+- **Epilog sojuszu** nie przychodzi w czasie wojny domowej: zostaje zwykły epilog wojny.
+- **Osiągnięcia.** W epilogu sojuszu gra nie przyznaje trzech osiągnięć z września 1939. Udany strajk przeciw paktowi daje osiągnięcie „Ani kroku dalej”.
+
+**Pomiar.** 26 kampanii wzorcowych rozdziału I jest identycznych z 2.31. Z dziesięciu przejść rozdziałów III–IV dziewięć jest identycznych; w przejściu pod rządem prawicy przychodzi w maju 1938 karta „Ustawy przeciw Żydom” i demokracja kończy na 0 zamiast 2, przy tych samych rządach i tym samym końcu. Z przypiętym rzutem sojuszu to samo przejście dochodzi przez strony paktu do Rządu wojskowego i zwykłego epilogu.
+
+Szansa sojuszu w styczniu 1939 (zaufanie Zachodu 20, gotowość wojska 31, niepokój 15):
+
+| Stan gry | Szansa |
+|---|---|
+| prawica autorytarna po własnej ordynacji | 44% |
+| „młodzi” u steru stronnictwa albo Rząd Narodowy | 54% |
+| słabe związki, bez Milicji | 70% |
+| silne związki i silna Milicja | 52% |
+| zaufanie Zachodu 5 / 45 | 60% / 44% |
+| gotowość wojska 20 / 55 | 58% / 44% |
+| spokój na ulicach / duży niepokój | 60% / 44% |
+| wszystko naraz za sojuszem / przeciw | 80% / 22,5% |
+| prawica, która nie rządzi autorytarnie; sanacja | 0% |
+
+Rząd z „młodymi”, 300 losowań od stycznia do sierpnia 1939; sojusz zostaje zawarty w 54% gier, a dalsze liczby dotyczą gier z sojuszem:
+
+| Gracz | Strajk udany | Przewrót udany | Epilog sojuszu |
+|---|---|---|---|
+| bierny: oświadczenie klubu, bez strajku, odmowa wojskowym | — | 33% | 67% |
+| odezwa całej opozycji, bez strajku, pomoc wojskowym | — | 60% | 40% |
+| odezwa całej opozycji, strajk, pomoc wojskowym | 65% | 56% pozostałych | 16% |
+| odezwa tylko z ludowcami, strajk, odmowa wojskowym | 53% | 33% pozostałych | 32% |
+| słabe związki, wszystko naraz | 26% | 52% pozostałych | 36% |
+| silne związki i Milicja, wszystko naraz | 68% | 66% pozostałych | 11% |
+
+Szanse w stanie z początku rozdziału IV: strajk 47%, po odezwie całej opozycji 57%; przewrót bez nas 30%, z naszym strajkiem kolejarzy 47%, z odezwą i strajkiem 57%. Przy silnych związkach i silnej Milicji po rozbitym strajku zawsze przychodzi karta czynu.
+
+Karta „Ustawy przeciw Żydom” bez sojuszu przychodzi w 53% gier z premierem z endecji: w 1938 roku, a gdy endecja obejmuje rząd później, w 1939. Pod sanacją nie przychodzi nigdy.
+
+Gra miesiąc po miesiącu przez silnik od grudnia 1938 do września 1939 dochodzi w trzech scenariuszach do końca bez martwych stron: sojusz trwa do epilogu, wojskowi wygrywają w lipcu, strajk z marca obala rząd i powstaje nowy.

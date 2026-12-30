@@ -174,7 +174,7 @@ test('2.30: the state — the new fields, the steps of the historical course and
   assert.deepEqual(values(1939, 8), [35, 36, 'taken', 'secret', true]);
   const course = PolishForeign.HISTORICAL_COURSE, steps = course.map(s => s.from);
   assert.deepEqual(steps, steps.slice().sort((a, b) => a - b), 'in the order of the dates');
-  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'spring_1939', 'hitler_breaks', 'pomerania_demand', 'pomerania_ceded', 'last_days']);
+  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'pact', 'spring_1939', 'pact_strike', 'hitler_breaks', 'pomerania_demand', 'pact_officers', 'pomerania_ceded', 'pact_coup', 'last_days']);
   assert.equal(course.find(s => s.event === 'hitler_chancellor').from, T(1933, 2));
   for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) assert.deepEqual(PolishRules.EVENT_DEFINITIONS['polish_event_' + id], {definition_id: 'foreign.' + id, category: 6});
   // The silent course month by month reaches the same values as the list.

@@ -1,0 +1,14 @@
+{
+  "source": "scenes/polish_event_pact_officers.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Military against the Pact": "title: Wojskowi przeciw paktowi",
+    "subtitle: A proposal of the officers.": "subtitle: Propozycja oficerów.",
+    "= The Military against the Pact": "= Wojskowi przeciw paktowi",
+    "A group of senior officers regards the pact with Hitler as treason and is preparing to overthrow the cabinet. Its envoy turns to PPS for help: a strike of the railway workers on the day of the coup would cut the cabinet off from the police and the squads in the provinces. The officers do not promise the return of parliamentary government. They announce a government of the military that will denounce the pact.": "Grupa wyższych oficerów uznaje pakt z Hitlerem za zdradę i przygotowuje obalenie rządu. Jej wysłannik zwraca się do PPS o pomoc: strajk kolejarzy w dniu przewrotu odciąłby rząd od policji i od bojówek na prowincji. Oficerowie nie obiecują powrotu rządów parlamentarnych. Zapowiadają rząd wojskowych, który wypowie pakt.",
+    "title: Promise a strike of the railway workers on the day of the coup": "title: Obiecaj strajk kolejarzy w dniu przewrotu",
+    "subtitle: Cost: 2 resources. The coup then has markedly better chances. If it succeeds, the government of the military will denounce the pact, and the army will remember our help; it will not bring back parliamentary government. If it fails, the police will arrest the leaders of the strike, and the unions will lose part of their members (−5) and trust us less (−5).": "subtitle: Koszt: 2 jednostki środków. Przewrót ma wtedy wyraźnie większe szanse. Jeśli się powiedzie, rząd wojskowych wypowie pakt, a wojsko będzie pamiętać o naszej pomocy; rządów parlamentarnych to nie przywróci. Jeśli się nie powiedzie, policja aresztuje przywódców strajku, a związki stracą część członków (−5) i będą nam mniej ufać (−5).",
+    "title: Refuse: PPS will not help to replace one dictatorship with another": "title: Odmów: PPS nie pomoże zastąpić jednej dyktatury drugą",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

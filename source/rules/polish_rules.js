@@ -145,6 +145,12 @@
     polish_event_gdansk_ceded: Object.freeze({definition_id: 'foreign.gdansk_ceded', category: 6}),
     polish_event_pomerania_demand: Object.freeze({definition_id: 'foreign.pomerania_demand', category: 6}),
     polish_event_pomerania_ceded: Object.freeze({definition_id: 'foreign.pomerania_ceded', category: 6}),
+    // Z — 2.32 (A): the alliance of the authoritarian right with Hitler — the declaration of the opposition (February–March 1939), the general strike
+    // (March–April), the officers against the pact (June–July) and their coup (July–August), each once.
+    polish_event_pact: Object.freeze({definition_id: 'foreign.pact', category: 6}),
+    polish_event_pact_strike: Object.freeze({definition_id: 'foreign.pact_strike', category: 6}),
+    polish_event_pact_officers: Object.freeze({definition_id: 'foreign.pact_officers', category: 6}),
+    polish_event_pact_coup: Object.freeze({definition_id: 'foreign.pact_coup', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).
@@ -237,6 +243,8 @@
     // Z — 2.18: the right in chapter IV, the young of the national democrats and the rigged election of the President (PL-CARDS-2.18).
     polish_event_c4_nd: Object.freeze({definition_id: 'chapter_four.nd', category: 5}),
     polish_event_c4_fraud: Object.freeze({definition_id: 'chapter_four.fraud', category: 5}),
+    // Z — 2.32: the laws against the Jews of a cabinet led by the national democrats, once in 1938 or 1939.
+    polish_event_c4_jewish_laws: Object.freeze({definition_id: 'chapter_four.jewish_laws', category: 5}),
     // Z — 2.20 (stage 10): Soviet Poland. The seven demands of Moscow come again once after we play for time; the purge and the peasants' strike once.
     polish_event_moscow_councils: Object.freeze({definition_id: 'soviet.moscow_councils', category: 5, keyed_by: 'politics'}),
     polish_event_moscow_advisers: Object.freeze({definition_id: 'soviet.moscow_advisers', category: 5, keyed_by: 'politics'}),

@@ -219,6 +219,12 @@ const PASSIVE_EVENTS = {
   polish_event_gdansk_ceded: ['protest'],
   polish_event_pomerania_demand: ['refuse', 'demand', 'leave'],
   polish_event_pomerania_ceded: ['protest'],
+  // Z — 2.32: the alliance of the authoritarian right with Hitler and the laws against the Jews.
+  polish_event_pact: ['all', 'club'],
+  polish_event_pact_strike: ['refuse'],
+  polish_event_pact_officers: ['refuse'],
+  polish_event_pact_coup: ['seen'],
+  polish_event_c4_jewish_laws: ['comply'],
   polish_event_last_days: ['wait', 'seen'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],

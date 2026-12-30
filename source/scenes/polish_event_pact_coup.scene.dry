@@ -1,0 +1,32 @@
+title: The Coup of the Military
+subtitle: The army against the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.coupDue(Q) !}
+on-arrival: {!
+// Event foreign.pact_coup (Z — 2.32, alternate history): July–August 1939 in chapter IV, once, in a later month than the plot of the officers, while the pact
+// with Hitler lasts: a page with one option that settles the coup, and its result (PolishForeign.coupChoose). Without the month's action.
+PolishForeign.coupView(Q);
+!}
+
+= The Coup of the Military
+
+[+ pl_fr_coup_intro +]
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.coupChoose(Q, 'seen');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Coup of the Military
+
+[+ pl_fr_result +]
+
+- @root: Continue.

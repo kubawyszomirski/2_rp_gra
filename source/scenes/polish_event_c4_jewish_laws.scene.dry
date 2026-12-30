@@ -1,0 +1,44 @@
+title: The Laws against the Jews
+subtitle: The cabinet restricts the rights of the Jews.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.jewishLawsDue(Q) !}
+on-arrival: {!
+// Z — 2.32 (H4A of 30 XII 2026, alternate history): once under a cabinet led by the national democrats, in May or June 1938 or in April or May 1939; for certain
+// in 1939 while the pact with Hitler lasts (PolishSecurity.jewishLawsDue, jewishLawsChoose).
+PolishSecurity.jewishLawsView(Q);
+!}
+
+= The Laws against the Jews
+
+[+ pl_c4j_intro +]
+
+- @refuse
+- @comply
+
+@refuse
+title: The class unions refuse to exclude the Jewish workers
+subtitle: [+ pl_c4j_refuse_line +]
+choose-if: {! return PolishSecurity.jewishLawsStatus(Q, 'refuse').available !}
+unavailable-subtitle: [+ pl_c4j_refuse_why +]
+on-arrival: {!
+PolishSecurity.jewishLawsChoose(Q, 'refuse');
+!}
+go-to: result
+
+@comply
+title: Lodge a protest and carry out the law
+subtitle: [+ pl_c4j_comply_line +]
+on-arrival: {!
+PolishSecurity.jewishLawsChoose(Q, 'comply');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Laws against the Jews
+
+[+ pl_c4j_result +]
+
+- @root: Continue.
