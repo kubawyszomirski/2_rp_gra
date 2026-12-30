@@ -22,6 +22,7 @@
     "[+ pl_epi_1 +]": "[+ pl_epi_1 +]",
     "[+ pl_epi_2 +]": "[+ pl_epi_2 +]",
     "[+ pl_epi_3 +]": "[+ pl_epi_3 +]",
+    "[? if pl_epi_allies : [+ pl_epi_allies +] ?]": "[? if pl_epi_allies : [+ pl_epi_allies +] ?]",
     "[? if pl_epi_4 : [+ pl_epi_4 +] ?]": "[? if pl_epi_4 : [+ pl_epi_4 +] ?]",
     "- @end: Continue.": "- @end: Dalej.",
     "This game ends here. You can read the balance of the fourth chapter again, look at the achievements of this game or begin a new one.": "Na tym kończy się ta gra. Możesz jeszcze raz przeczytać bilans czwartego rozdziału, obejrzeć osiągnięcia tej gry albo zacząć nową.",

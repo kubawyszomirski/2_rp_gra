@@ -1,0 +1,17 @@
+{
+  "source": "scenes/polish_event_last_days.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Last Days of Peace": "title: Ostatnie dni pokoju",
+    "subtitle: The end of August 1939.": "subtitle: Koniec sierpnia 1939 roku.",
+    "= The Last Days of Peace": "= Ostatnie dni pokoju",
+    "[? if pl_fr_last = 1 : Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border. The generals want to announce general mobilisation. The ambassadors of Britain and France ask us to wait with it: London expects Hitler’s answer any day and does not want Germany to be able to say that it was Poland that broke off the talks. ?]": "[? if pl_fr_last = 1 : Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy. Generałowie chcą ogłosić powszechną mobilizację. Ambasadorowie Anglii i Francji proszą, żeby z nią zaczekać: Londyn spodziewa się lada dzień odpowiedzi Hitlera i nie chce, żeby Niemcy mogli powiedzieć, że to Polska zerwała rozmowy. ?]",
+    "[? if pl_fr_last = 2 : Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border. The cabinet ordered general mobilisation, called it off at the request of Britain and France, and the next day ordered it again. PPS and the trade unions call on the workers to defend the country. ?][? if pl_fr_last_out : Our leaders propose cooperation to the commander-in-chief, but they get no answer. ?]": "[? if pl_fr_last = 2 : Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy. Rząd zarządził powszechną mobilizację, na prośbę Anglii i Francji odwołał ją, a następnego dnia zarządził znowu. PPS i związki zawodowe wzywają robotników do obrony kraju. ?][? if pl_fr_last_out : Nasi przywódcy proponują naczelnemu wodzowi współpracę, ale odpowiedzi nie dostają. ?]",
+    "title: Announce mobilisation at once": "title: Ogłoś mobilizację od razu",
+    "subtitle: Cost: 0 budget units. The reservists have a day more to reach their regiments, and the regiments to reach their positions. The allies hold it against us that we did not wait.": "subtitle: Koszt: 0 jednostek budżetu. Rezerwiści mają dzień więcej, żeby dojechać do pułków, a pułki, żeby dojść na pozycje. Sojusznicy mają nam za złe, że nie zaczekaliśmy.",
+    "title: Wait, as the allies ask": "title: Zaczekaj, jak proszą sojusznicy",
+    "subtitle: Cost: 0 budget units. Nobody will say that it was Poland that wanted war. The mobilisation posters will go up a day later, and a part of the army will not reach its positions in time.": "subtitle: Koszt: 0 jednostek budżetu. Nikt nie powie, że to Polska chciała wojny. Plakaty mobilizacyjne zawisną dzień później i część wojska nie zdąży dojść na pozycje.",
+    "title: Continue.": "title: Dalej.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

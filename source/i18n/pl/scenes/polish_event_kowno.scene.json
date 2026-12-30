@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_kowno.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: “To Kaunas!”": "title: „Na Kowno!”",
+    "subtitle: The dispute with Lithuania after the death of a Polish soldier.": "subtitle: Spór z Litwą po śmierci polskiego żołnierza.",
+    "= “To Kaunas!”": "= „Na Kowno!”",
+    "Hitler has just joined Austria to Germany. In the same days a Polish soldier was killed on the border with Lithuania, and in Warsaw and in Wilno crowds shout “To Kaunas!”. Lithuania has not come to terms with the loss of Wilno and maintains no relations with us: there are no legations, no trains and no post. It now proposes a joint commission to look into the shooting, and the foreign minister advises giving it an ultimatum.": "Hitler przyłączył właśnie Austrię do Niemiec. W tych samych dniach na granicy z Litwą zginął polski żołnierz, a w Warszawie i w Wilnie tłumy wołają „Na Kowno!”. Litwa nie pogodziła się z utratą Wilna i nie utrzymuje z nami żadnych stosunków: nie ma poselstw, pociągów ani poczty. Proponuje teraz wspólną komisję, która zbada strzelaninę, a minister spraw zagranicznych radzi postawić jej ultimatum.",
+    "title: Give Lithuania an ultimatum": "title: Postaw Litwie ultimatum",
+    "title: Accept the commission and propose talks": "title: Przyjmij komisję i zaproponuj rozmowy",
+    "title: Leave the decision to the cabinet": "title: Zostaw decyzję rządowi",
+    "title: Persuade the cabinet to accept the commission": "title: Przekonaj rząd, żeby przyjął komisję",
+    "subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If it agrees, Lithuania will get a proposal of talks instead of an ultimatum, and the agitation of the right will rise (+3).": "subtitle: Koszt: 2 jednostki środków. [+ pl_fr_persuade_line +] Jeśli się zgodzi, Litwa dostanie propozycję rozmów zamiast ultimatum, a wzburzenie prawicy wzrośnie (+3).",
+    "title: Persuade the cabinet to give the ultimatum": "title: Przekonaj rząd, żeby postawił ultimatum",
+    "title: Threaten to leave the cabinet if it gives the ultimatum": "title: Zagroź wyjściem z rządu, jeśli rząd postawi ultimatum",
+    "subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Lithuania will get a proposal of talks instead of an ultimatum, and the agitation of the right will rise (+3). ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]": "subtitle: Koszt: 0 jednostek środków. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Litwa dostanie propozycję rozmów zamiast ultimatum, a wzburzenie prawicy wzrośnie (+3). ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

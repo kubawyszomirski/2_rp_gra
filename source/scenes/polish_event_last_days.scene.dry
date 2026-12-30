@@ -1,0 +1,55 @@
+title: The Last Days of Peace
+subtitle: The end of August 1939.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.lastDue(Q) !}
+on-arrival: {!
+// Event foreign.last_days (Z — 2.30): August 1939, the last month of chapter IV, once. Our premier announces mobilisation at once or waits; in every other
+// situation the page only informs (PolishForeign.lastChoose). Without the month's action.
+PolishForeign.lastView(Q);
+!}
+
+= The Last Days of Peace
+
+[? if pl_fr_last = 1 : Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border. The generals want to announce general mobilisation. The ambassadors of Britain and France ask us to wait with it: London expects Hitler’s answer any day and does not want Germany to be able to say that it was Poland that broke off the talks. ?]
+
+[? if pl_fr_last = 2 : Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border. The cabinet ordered general mobilisation, called it off at the request of Britain and France, and the next day ordered it again. PPS and the trade unions call on the workers to defend the country. ?][? if pl_fr_last_out : Our leaders propose cooperation to the commander-in-chief, but they get no answer. ?]
+
+- @mobilise
+- @wait
+- @seen
+
+@mobilise
+title: Announce mobilisation at once
+subtitle: Cost: 0 budget units. The reservists have a day more to reach their regiments, and the regiments to reach their positions. The allies hold it against us that we did not wait.
+view-if: pl_fr_last = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.lastChoose(Q, 'mobilise');
+!}
+go-to: result
+
+@wait
+title: Wait, as the allies ask
+subtitle: Cost: 0 budget units. Nobody will say that it was Poland that wanted war. The mobilisation posters will go up a day later, and a part of the army will not reach its positions in time.
+view-if: pl_fr_last = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.lastChoose(Q, 'wait');
+!}
+go-to: result
+
+@seen
+title: Continue.
+view-if: pl_fr_last = 2
+on-arrival: {!
+PolishForeign.lastChoose(Q, 'seen');
+!}
+go-to: root
+
+@result
+new-page: true
+
+= The Last Days of Peace
+
+[+ pl_fr_result +]
+
+- @root: Continue.

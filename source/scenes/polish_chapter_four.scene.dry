@@ -51,6 +51,8 @@ if (typeof PolishSecurity !== 'undefined' && Q.S && PolishSecurity.septemberView
 
 [+ pl_epi_3 +]
 
+[? if pl_epi_allies : [+ pl_epi_allies +] ?]
+
 [? if pl_epi_4 : [+ pl_epi_4 +] ?]
 
 - @end: Continue.

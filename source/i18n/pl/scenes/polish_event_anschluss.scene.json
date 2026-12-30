@@ -1,0 +1,11 @@
+{
+  "source": "scenes/polish_event_anschluss.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Austria Joined to Germany": "title: Austria przyłączona do Niemiec",
+    "subtitle: German troops in Vienna.": "subtitle: Niemieckie wojsko w Wiedniu.",
+    "= Austria Joined to Germany": "= Austria przyłączona do Niemiec",
+    "German troops have marched into Austria, and Hitler has announced in Vienna that he joins it to Germany. The treaties forbade it, but France and Britain left it at protests. Germany now surrounds Czechoslovakia on three sides.": "Niemieckie wojsko wkroczyło do Austrii, a Hitler ogłosił w Wiedniu, że przyłącza ją do Niemiec. Traktaty tego zabraniały, ale Francja i Anglia poprzestały na protestach. Niemcy otaczają teraz Czechosłowację z trzech stron.",
+    "title: Continue.": "title: Dalej."
+  }
+}

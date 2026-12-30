@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_french_loan.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Loan from France": "title: Pożyczka z Francji",
+    "subtitle: France lends Poland money for armaments.": "subtitle: Francja pożycza Polsce pieniądze na zbrojenia.",
+    "= The Loan from France": "= Pożyczka z Francji",
+    "Since March the German army has stood on the Rhine again, and France is looking for allies. It lends us two billion francs for armaments, but it would rather pay them out in arms made in French factories. We prefer cash for arms factories at home: in case of war the transports from France may not reach Poland.": "Od marca niemieckie wojsko znów stoi nad Renem, a Francja zabiega o sojuszników. Pożycza nam dwa miliardy franków na zbrojenia, ale najchętniej wypłaciłaby nam je w broni wyprodukowanej we francuskich fabrykach. Wolimy gotówkę na fabryki broni w kraju: w razie wojny transporty z Francji mogą do Polski nie dotrzeć.",
+    "title: Take the cash for factories at home": "title: Weź gotówkę na fabryki w kraju",
+    "subtitle: Cost: 0 budget units. The building gives work, and unemployment falls. The army will get arms from there only in two years, but nobody will cut off those deliveries. France agrees reluctantly.": "subtitle: Koszt: 0 jednostek budżetu. Budowa daje pracę i bezrobocie spada. Wojsko dostanie stamtąd broń dopiero za dwa lata, ale tych dostaw nikt mu nie odetnie. Francja godzi się niechętnie.",
+    "title: Order the arms in France": "title: Zamów broń we Francji",
+    "subtitle: Cost: 0 budget units. France is pleased and trusts us more, and the first guns come this winter. The rest will keep coming as long as Paris is sure whose side we are on.": "subtitle: Koszt: 0 jednostek budżetu. Francja jest zadowolona i bardziej nam ufa, a pierwsze działa przychodzą jeszcze tej zimy. Reszta będzie przychodzić, dopóki Paryż będzie pewny, po czyjej stronie stoimy.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

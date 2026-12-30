@@ -1,0 +1,23 @@
+title: Austria Joined to Germany
+subtitle: German troops in Vienna.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.worldDue(Q, 'anschluss') !}
+on-arrival: {!
+// Event foreign.anschluss (Z — 2.30): March 1938 in chapter IV, once, a page of news from the world that changes nothing, in every
+// situation of PPS (PolishForeign.worldSeen). Without the month's action.
+PolishForeign.worldView(Q);
+!}
+
+= Austria Joined to Germany
+
+German troops have marched into Austria, and Hitler has announced in Vienna that he joins it to Germany. The treaties forbade it, but France and Britain left it at protests. Germany now surrounds Czechoslovakia on three sides.
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+PolishForeign.worldSeen(Q, 'anschluss');
+!}
+go-to: root

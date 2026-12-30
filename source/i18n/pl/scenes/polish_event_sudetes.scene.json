@@ -1,0 +1,11 @@
+{
+  "source": "scenes/polish_event_sudetes.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Hitler Takes the Sudetenland": "title: Hitler zajmuje Sudety",
+    "subtitle: The conference in Munich.": "subtitle: Konferencja w Monachium.",
+    "= Hitler Takes the Sudetenland": "= Hitler zajmuje Sudety",
+    "Hitler demanded the Sudetenland from Czechoslovakia, a borderland inhabited by Germans, and threatened war. At the conference in Munich France and Britain agreed to it without Prague taking part, although France was bound to it by an alliance. German troops occupy the Sudetenland together with the Czech fortifications.": "Hitler zażądał od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i zagroził wojną. Na konferencji w Monachium Francja i Anglia zgodziły się na to bez udziału Pragi, choć Francję łączył z nią sojusz. Niemieckie wojsko zajmuje Sudety razem z czeskimi umocnieniami.",
+    "title: Continue.": "title: Dalej."
+  }
+}

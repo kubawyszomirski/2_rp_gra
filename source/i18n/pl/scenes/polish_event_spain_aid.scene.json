@@ -1,0 +1,13 @@
+{
+  "source": "scenes/polish_event_spain_aid.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Help for Spain": "title: Pomoc dla Hiszpanii",
+    "subtitle: The civil war in Spain.": "subtitle: Wojna domowa w Hiszpanii.",
+    "= Help for Spain": "= Pomoc dla Hiszpanii",
+    "In Spain right-wing generals have rebelled against the left-wing government of the Republic, and since July a civil war has been going on there. The Socialist International calls on the parties and the unions to collect money for the families of the fallen defenders of the Republic. The communists already collect money and recruit volunteers, although both are illegal. The Catholic and the nationalist press side with the rebels.": "W Hiszpanii prawicowi generałowie zbuntowali się przeciw lewicowemu rządowi Republiki i od lipca trwa tam wojna domowa. Międzynarodówka socjalistyczna wzywa partie i związki do zbiórek na rodziny poległych obrońców Republiki. Komuniści zbierają już pieniądze i werbują ochotników, choć jedno i drugie jest nielegalne. Prasa katolicka i narodowa trzyma stronę buntowników.",
+    "title: Announce a collection in the trade unions": "title: Rozpisz zbiórkę w związkach zawodowych",
+    "title: Keep the party out of this war": "title: Nie mieszaj partii do tej wojny",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,23 @@
+title: Hitler Takes the Sudetenland
+subtitle: The conference in Munich.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.worldDue(Q, 'sudetes') !}
+on-arrival: {!
+// Event foreign.sudetes (Z — 2.30): October 1938 in chapter IV, once, a page of news from the world that changes nothing, in every
+// situation of PPS (PolishForeign.worldSeen). Without the month's action.
+PolishForeign.worldView(Q);
+!}
+
+= Hitler Takes the Sudetenland
+
+Hitler demanded the Sudetenland from Czechoslovakia, a borderland inhabited by Germans, and threatened war. At the conference in Munich France and Britain agreed to it without Prague taking part, although France was bound to it by an alliance. German troops occupy the Sudetenland together with the Czech fortifications.
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+PolishForeign.worldSeen(Q, 'sudetes');
+!}
+go-to: root

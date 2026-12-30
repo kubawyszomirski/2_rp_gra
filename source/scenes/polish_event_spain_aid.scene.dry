@@ -1,0 +1,44 @@
+title: Help for Spain
+subtitle: The civil war in Spain.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.aidDue(Q) !}
+on-arrival: {!
+// Event foreign.spain_aid (Z — 2.30): October 1936 in chapter IV, once, a card of the party while the premier is not ours, in the cabinet or outside
+// it (PolishForeign.aidChoose). Without the month's action.
+PolishForeign.aidView(Q);
+!}
+
+= Help for Spain
+
+In Spain right-wing generals have rebelled against the left-wing government of the Republic, and since July a civil war has been going on there. The Socialist International calls on the parties and the unions to collect money for the families of the fallen defenders of the Republic. The communists already collect money and recruit volunteers, although both are illegal. The Catholic and the nationalist press side with the rebels.
+
+- @collect
+- @aside
+
+@collect
+title: Announce a collection in the trade unions
+subtitle: [+ pl_fr_collect_line +]
+choose-if: {! return PolishForeign.aidStatus(Q, 'collect').available !}
+unavailable-subtitle: [+ pl_fr_collect_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.aidChoose(Q, 'collect');
+!}
+go-to: result
+
+@aside
+title: Keep the party out of this war
+subtitle: [+ pl_fr_aside_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.aidChoose(Q, 'aside');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Help for Spain
+
+[+ pl_fr_result +]
+
+- @root: Continue.

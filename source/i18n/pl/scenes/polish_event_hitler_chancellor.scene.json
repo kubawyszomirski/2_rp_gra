@@ -1,0 +1,11 @@
+{
+  "source": "scenes/polish_event_hitler_chancellor.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Hitler Becomes Chancellor of Germany": "title: Hitler kanclerzem Niemiec",
+    "subtitle: A new government in Berlin.": "subtitle: Nowy rząd w Berlinie.",
+    "= Hitler Becomes Chancellor of Germany": "= Hitler kanclerzem Niemiec",
+    "The President of Germany has appointed Adolf Hitler chancellor. For years his party has promised to overthrow the Treaty of Versailles and to take back the lands that Germany lost after the war, also those it lost to Poland. In Germany the arrests of communists and socialists begin.": "Prezydent Niemiec powołał Adolfa Hitlera na kanclerza. Jego partia od lat zapowiada, że obali traktat wersalski i odbierze ziemie, które Niemcy straciły po wojnie, także na rzecz Polski. W Niemczech zaczynają się aresztowania komunistów i socjalistów.",
+    "title: Continue.": "title: Dalej."
+  }
+}

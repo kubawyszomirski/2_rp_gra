@@ -1,0 +1,23 @@
+title: Germany Returns to the Rhine
+subtitle: German troops in the Rhineland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.worldDue(Q, 'rhineland') !}
+on-arrival: {!
+// Event foreign.rhineland (Z — 2.30): March 1936 in chapter IV, once, a page of news from the world that changes nothing, in every
+// situation of PPS (PolishForeign.worldSeen). Without the month's action.
+PolishForeign.worldView(Q);
+!}
+
+= Germany Returns to the Rhine
+
+Hitler has sent troops into the Rhineland, although the treaties forbade Germany to keep soldiers on the border with France. France protested at the League of Nations and left it at that. In Britain people say that the Germans have only walked into their own back garden.
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+PolishForeign.worldSeen(Q, 'rhineland');
+!}
+go-to: root

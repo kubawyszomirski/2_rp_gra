@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 29 grudnia 2026, referencja 2.29.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Następne etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.30.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Następny jest etap 6, czyli ustępstwa wobec Hitlera (decyzja 3 A z 30 grudnia 2026); pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -114,6 +114,8 @@ Tę tabelę, starszą niż decyzja M1 A, zastępuje rozdział 18; karty działaj
 | X 1934 | **Pakt wschodni** [F] | — | wchodzimy / odmawiamy | pakt i tak nie powstaje, ale Francja zapamięta: Zachód +5 albo −5 |
 
 ### Rozdział IV do wiosny 1938
+
+Tę tabelę i następną zastąpił rozdział 19, którego karty działają w grze od wersji 2.30. Rozmowy sztabów w Paryżu i przemarsz Armii Czerwonej należą do etapu 9, a pytanie Pragi do etapu 7.
 
 | Kiedy | Karta | W opozycji | Gdy rządzimy | Skutek |
 |---|---|---|---|---|
@@ -363,7 +365,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 1. **Szkielet i rozdział I — wdrożone w 2.27:** dwie ukryte skale, trzy drabinki, karta naszego premiera „Sprawy zagraniczne”, cztery karty z lat 1923–1925 (rozdziały 15 i 17).
 2. **Rozdział II — wdrożone w 2.28:** dwie karty z 1927 roku, „Oficerowie z Pragi” i „Spór z Litwą”; zamach na sowieckiego posła bez karty (rozdział 16).
 3. **Rozdział III — wdrożone w 2.29:** pięć kart z lat 1932–1934, „Pakt o nieagresji z Moskwą”, „Pakt przyjaźni z Czechosłowacją”, „Umowa z Hitlerem”, „Liga Narodów i mniejszości” i „Pakt wschodni” (rozdział 18).
-4. **Rozdział IV na drodze podstawowej:** Nadrenia, Hiszpania, pożyczka, Litwa, Zaolzie, żądania, gwarancje, pożyczka przeciwlotnicza, ostatnie dni pokoju, poprawiony epilog.
+4. **Rozdział IV na drodze podstawowej — wdrożone w 2.30:** osiem wydarzeń z lat 1936–1939 (pożyczka z Francji, Hiszpania, Litwa, Zaolzie, żądania Hitlera, zerwanie umowy, ostatnie dni pokoju), cztery strony z wiadomościami ze świata, gwarancje i pożyczka przeciwlotnicza w wierszu „Zagranica:” oraz epilog zależny od obu skal (rozdział 19).
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
 6. **Ustępstwa i sojusz z Hitlerem** razem ze strajkami i epilogami.
 7. **Praga:** sojusz, wojna 1938 roku, dwa epilogi.
@@ -400,7 +402,7 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
   - w 1937 roku PPS protestowała przeciw współpracy Becka z Niemcami i żądała sojuszu z Francją, Czechosłowacją, Małą Ententą i ewentualnie ze Związkiem Sowieckim, przy czym do tego ostatniego szybko się zniechęcała;
   - 11 XI 1937 Pużak pisał w „Robotniku” o obronie kraju, przymierzu z Francją i wyłączeniu wojska z polityki;
   - pod koniec maja 1938 roku w Brukseli Niedziałkowski opowiedział się przeciw przemarszowi wojsk radzieckich i przeciw sojuszowi ze Związkiem Sowieckim;
-  - w sprawie Litwy w marcu 1938 roku stanowisko PPS nie było jasne;
+  - w sprawie Litwy w marcu 1938 roku przywódcy PPS byli przeciw ultimatum, ale nie skrytykowali go otwarcie, a nawiązanie stosunków powitali (szczegóły w 19.5);
   - PPS zgłosiła się do zbiórek na Fundusz Obrony Narodowej i proponowała wojskowe przysposobienie robotników;
   - 25–26 II 1939 Rada Naczelna była przeciw jakimkolwiek ustępstwom na rzecz Niemiec; 21 III 1939 partia żądała koalicyjnego rządu obrony narodowej; o mowie Becka z 5 maja Czapiński pisał, że „to właśnie nasze stanowisko”;
   - ludzie PPS weszli do Komitetu Pożyczki Obrony Przeciwlotniczej.
@@ -505,7 +507,10 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 - stanowisko PPS w innych sprawach zagranicznych lat 1922–1934: zabójstwo Wojkowa, rozmowy z Litwą, wypowiedzenie traktatu o mniejszościach; znalezione prace o tym nie mówią, więc odpowiedzi na kartach są na razie uproszczeniem gry;
 - stanowisko PPS wobec paktu o nieagresji z 1932 roku i wobec paktu wschodniego;
 - Litwa jesienią 1927 roku: ile litewskich szkół zamknęły polskie władze i kiedy; kto poza Piłsudskim i Zaleskim reprezentował Polskę w Genewie;
-- odpowiedź Polski na wejście Niemców do Nadrenii w marcu 1936 roku;
+- kiedy o żądaniach Hitlera z października 1938 roku dowiedział się cały polski rząd;
+- urzędowa suma wpłat na Pożyczkę Obrony Przeciwlotniczej;
+- liczba Polaków na Zaolziu w 1938 roku (źródła podają od 76 do 120 tysięcy);
+- stanowisko ludowców wobec ultimatum dla Litwy i endecji wobec zajęcia Zaolzia;
 - co dokładnie Polska proponowała Niemcom w zamian w marcu 1939 roku;
 - data i przebieg odmowy w sprawie przemarszu Armii Czerwonej w sierpniu 1939 roku;
 - liczba dywizji niemieckich na zachodzie we wrześniu 1939 roku; znalezione liczby są rozbieżne (od 23 do 44), więc w grze ich nie podajemy;
@@ -928,3 +933,323 @@ Karty z 18.1–18.5 działają w grze (PL-CARDS-2.29, PL-FOREIGN-1932-34). Kod n
 - **Boty.** W kampaniach wzorcowych boty jako premier podpisują pakt z Moskwą, odpowiadają Pradze wymijająco, odrzucają propozycję Hitlera, zostawiają traktat w mocy i odmawiają paktu wschodniego; w cudzym rządzie zostawiają decyzję premierowi, a poza rządem krytykują umowę z Hitlerem w Sejmie.
 
 **Pomiar.** 26 kampanii rozdziału I jest identycznych z 2.28. Z dziesięciu przejść rozdziałów III–IV cztery (po czynie rewolucyjnym) są identyczne, a sześć różni się nieznacznie: rządy, mandaty i poparcie demokracji na końcu są te same, a końcowy sondaż PPS zmienia się o −0,2 do +0,3 punktu. W trzech przejściach z rządem PPS w rozdziale IV wzburzenie prawicy jest w 1937 roku niższe (w rządzie frontu robotniczego 12 zamiast 14 w styczniu i 6 zamiast 12 w lipcu), bo bezrobocie spada poniżej 20% o kilka miesięcy wcześniej, a powyżej tego progu prawica zbiera siły szybciej (reguła z 2.02). Ministrowie PPS wstawieni do rządu sanacji w grze wzorcowej mają 17–20% szans na przekonanie premiera (tyle wynoszą stosunki z sanacją po latach opozycji) i 48–50% szans przy groźbie. Premier z PPS, który podpisze deklarację, ma po roku bezrobocie niższe o 0,4 punktu i zaufanie Zachodu niższe o 10 punktów niż ten, który ją odrzuci.
+
+## 19. Etap 4: karty rozdziału IV na drodze podstawowej (zatwierdzone 30 XII 2026)
+
+Trzecia wersja planu, zatwierdzona przez autora 30 grudnia 2026 roku. Pierwszą autor odrzucił w całości (wszystkie karty miały jeden szablon), druga miała nieprawdziwe zdanie na karcie Nadrenii i zmyślony spór na karcie pożyczki. Oznaczenia jak w rozdziale 18: **[F]** fakt albo wybór historyczny, **[A]** przebieg alternatywny, **[U]** uproszczenie gry, **[TBD]** niepotwierdzone. Karty działają w grze od wydania 2.30; odstępstwa od planu i pomiar są w 19.16.
+
+### 19.1. Zasady
+
+- PPS nie bierze teki spraw zagranicznych; decyduje premier (rozdział 17). Z naszym premierem przychodzi pełna karta. Gdy mamy ministrów u cudzego premiera, także w rządzie sanacji, opcje mówią o rządzie, a nie o premierze, i można go ciągnąć w obie strony: „Zostaw decyzję rządowi”, „Przekonaj rząd, żeby…” ku łagodniejszemu wyjściu (2 jednostki środków, szansa zależy od stosunków), „Przekonaj rząd, żeby…” ku twardemu (bez kosztu i na pewno, bo rząd i tak tego chce; bierzemy wtedy współodpowiedzialność) oraz „Zagroź wyjściem z rządu…”.
+- Poza rządem przychodzi karta tylko wtedy, gdy nasz głos coś zmienia (Hiszpania, Zaolzie). O reszcie mówi wiersz „Zagranica:”.
+- O czterech wydarzeniach na świecie każdy gracz czyta zawsze osobną stronę z jednym przyciskiem: dojście Hitlera do władzy, Nadrenia, przyłączenie Austrii i Sudety (19.2).
+- Droga podstawowa trzyma się historii. Ustępstwa wobec Hitlera (etap 6, zaraz po tym etapie), sojusz z nim, Praga, Moskwa i mocny sojusz z Zachodem to późniejsze etapy.
+- Obie skale (zaufanie Zachodu i gotowość wojska) są ukryte, a liczby w nawiasach domyślnie też, więc każdy skutek jest nazwany słowami.
+- W wojnie domowej, w Polsce radzieckiej i ludowej karty nie przychodzą (jak w 2.29); cztery strony o świecie przychodzą zawsze.
+- Karty nie muszą ściśle trzymać się źródeł (uwaga autora z 30 XII 2026): w opisach stoją ogólniejsze słowa zamiast szczegółów, a fakty są spisane w 19.15 i w HISTORICAL_SOURCES.md.
+
+**Kto co widzi:**
+
+| Kiedy | Karta | Nasz premier | Nasi ministrowie u cudzego premiera | Poza rządem |
+|---|---|---|---|---|
+| II 1933 | Hitler kanclerzem Niemiec | strona | strona | strona |
+| III 1936 | Niemcy wracają nad Ren | strona | strona | strona |
+| IX 1936 | Pożyczka z Francji | 2 opcje | „Zagranica:” | „Zagranica:” |
+| X 1936 | Broń dla Hiszpanii / Pomoc dla Hiszpanii | 3 opcje rządu | 2 opcje partii | 2 opcje partii |
+| III 1938 | Austria przyłączona do Niemiec | strona | strona | strona |
+| III 1938 | „Na Kowno!” | 2 opcje | 4 opcje | „Zagranica:” |
+| X 1938 | Hitler zajmuje Sudety | strona | strona | strona |
+| X 1938 | Zaolzie | 2 opcje | 4 opcje | 2 opcje |
+| I 1939 | Żądania Hitlera | 2 opcje | 3 opcje | nic, rząd je ukrywa |
+| IV 1939 | Praga, gwarancje, Pożyczka Obrony Przeciwlotniczej | „Zagranica:” | „Zagranica:” | „Zagranica:” |
+| V 1939 | Hitler zrywa umowę | strona | strona | strona |
+| VIII 1939 | Ostatnie dni pokoju | 2 opcje | strona | strona |
+
+### 19.2. Strony z wiadomościami ze świata [F]
+
+Każda ma tytuł, trzy zdania i przycisk „Dalej”. Niczego nie zmienia. Gdy w tym samym miesiącu jest karta, strona pokazuje się przed nią. Gdy inne wydarzenie zabierze cały miesiąc (strajk, który PPS zaczyna od razu), strona przychodzi miesiąc później.
+
+- **Hitler kanclerzem Niemiec (luty 1933, rozdział III).** „Prezydent Niemiec powołał Adolfa Hitlera na kanclerza. Jego partia od lat zapowiada, że obali traktat wersalski i odbierze ziemie, które Niemcy straciły po wojnie, także na rzecz Polski. W Niemczech zaczynają się aresztowania komunistów i socjalistów.”
+- **Niemcy wracają nad Ren (marzec 1936).** „Hitler wprowadził wojsko do Nadrenii, choć traktaty zabraniały Niemcom trzymać żołnierzy przy granicy z Francją. Francja zaprotestowała w Lidze Narodów i na tym poprzestała. W Anglii mówi się, że Niemcy weszli tylko do własnego ogródka.”
+- **Austria przyłączona do Niemiec (marzec 1938).** „Niemieckie wojsko wkroczyło do Austrii, a Hitler ogłosił w Wiedniu, że przyłącza ją do Niemiec. Traktaty tego zabraniały, ale Francja i Anglia poprzestały na protestach. Niemcy otaczają teraz Czechosłowację z trzech stron.”
+- **Hitler zajmuje Sudety (październik 1938).** „Hitler zażądał od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i zagroził wojną. Na konferencji w Monachium Francja i Anglia zgodziły się na to bez udziału Pragi, choć Francję łączył z nią sojusz. Niemieckie wojsko zajmuje Sudety razem z czeskimi umocnieniami.”
+
+Karty o Nadrenii nie ma (decyzja R1 A): Francja nie ruszyła bez względu na Polskę, więc wybór niczego by nie zmieniał.
+
+### 19.3. Pożyczka z Francji [F]
+
+**Wrzesień 1936, tylko nasz premier.**
+
+> Od marca niemieckie wojsko znów stoi nad Renem, a Francja zabiega o sojuszników. Pożycza nam dwa miliardy franków na zbrojenia, ale najchętniej wypłaciłaby nam je w broni wyprodukowanej we francuskich fabrykach. Wolimy gotówkę na fabryki broni w kraju: w razie wojny transporty z Francji mogą do Polski nie dotrzeć.
+> - **Weź gotówkę na fabryki w kraju.** Koszt: 0 jednostek budżetu. Budowa daje pracę i bezrobocie spada. Wojsko dostanie stamtąd broń dopiero za dwa lata, ale tych dostaw nikt mu nie odetnie. Francja godzi się niechętnie. [bliskie F]
+> - **Zamów broń we Francji.** Koszt: 0 jednostek budżetu. Francja jest zadowolona i bardziej nam ufa, a pierwsze działa przychodzą jeszcze tej zimy. Reszta będzie przychodzić, dopóki Paryż będzie pewny, po czyjej stronie stoimy. [A]
+
+- **Bez nas:** „Zagranica: Francja pożycza Polsce dwa miliardy franków na zbrojenia.”
+- **Ukryte:** każda pożyczka: Zachód +5, stosunki z wojskiem +3. Fabryki: jedna jednostka robót publicznych do końca rozdziału, gotowość +5 od września 1938. Broń: Zachód jeszcze +3, gotowość +3 od razu i +5 w styczniu 1939, o ile Polska nie postawiła Pradze ultimatum. Rząd bez nas: Zachód +5, gotowość +4.
+- **Co wraca:** po zamówieniu broni ultimatum wobec Pragi (także cudzego rządu) zatrzymuje dalsze dostawy, a opcja ultimatum na karcie „Zaolzie” mówi o tym wprost.
+- **Fakty:** w nocie z 21 sierpnia 1936 Polska prosiła o 800 mln franków w towarze i 1,7 mld w gotówce na własny przemysł zbrojeniowy „z powodu położenia geograficznego Polski w czasie wojny”; Francuzi niechętnie dawali gotówkę (Mazur 2013, s. 43–44). Umowa z Rambouillet z 6 września: 2 mld, po dewaluacji 2,6 mld; do września 1939 kredyt towarowy wykonano w 13–15%, gotówkowy w całości (Stawecki, s. 56, 64–65). Zwłokę w dostawach polski attaché tłumaczył w 1938 roku zawodem Paryża w sprawie Pragi i Moskwy (Stawecki, s. 65–66). Wstrzymanie dostaw właśnie po ultimatum [U]. Pytanie premiera Francji o użycie broni przeciw Czechosłowacji (Stawecki, s. 60) autor kazał z karty usunąć.
+
+### 19.4. Hiszpania [F]
+
+**Październik 1936.** Gdy komuniści są w naszym rządzie albo go popierają, przychodzi istniejąca karta „Ochotnicy do Hiszpanii” (2.22), bez zmian.
+
+**„Pomoc dla Hiszpanii” — karta partii, gdy premier nie jest z PPS (poza rządem i z ministrami u cudzego premiera):**
+
+> W Hiszpanii prawicowi generałowie zbuntowali się przeciw lewicowemu rządowi Republiki i od lipca trwa tam wojna domowa. Międzynarodówka socjalistyczna wzywa partie i związki do zbiórek na rodziny poległych obrońców Republiki. Komuniści zbierają już pieniądze i werbują ochotników, choć jedno i drugie jest nielegalne. Prasa katolicka i narodowa trzyma stronę buntowników.
+> - **Rozpisz zbiórkę w związkach zawodowych.** Koszt: 1 jednostka środków. Listy składek krążą wśród członków związków, legalnie i bez komunistów. Niezadowolenie Lewicy PPS spada (−3), a socjaliści Europy przyjmują to z uznaniem. Stosunki z Kościołem się pogarszają (−3). [F]
+> - **Nie mieszaj partii do tej wojny.** Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje. Stosunki z Kościołem się nie psują i niezadowolenie Centrum PPS spada (−2). Niezadowolenie Lewicy PPS wzrasta (+4), a część robotników przechodzi do komunistów. [A]
+
+**„Broń dla Hiszpanii” — karta rządu, gdy premier jest z PPS:**
+
+> W Hiszpanii prawicowi generałowie zbuntowali się przeciw rządowi Republiki, a Hitler i Mussolini przysyłają im wsparcie. Polska razem z Francją i Anglią przystąpiła do umowy o nieinterwencji: żadne państwo nie ma sprzedawać broni żadnej ze stron. Republika prosi nas mimo to o zaopatrzenie lotnicze i jest gotowa płacić złotem. Wojsko podpowiada, że ma w magazynach dużo starego sprzętu, którego chętnie by się pozbyło.
+> - **Sprzedaj Republice po cichu stary sprzęt.** Koszt: 0 jednostek budżetu. Statki wypływają z papierami wystawionymi na inne państwo. Budżet zyskuje 1 jednostkę, a wojsko kupuje za hiszpańskie złoto nowszą broń. Jeśli sprawa się wyda, prawica zarzuci nam, że zbroimy czerwonych, a Francja i Anglia przestaną wierzyć naszemu podpisowi. [F, z tą różnicą, że rząd sprzedawał obu stronom]
+> - **Wypowiedz umowę i sprzedaj Republice samoloty.** Koszt: 1 jednostka budżetu. Samoloty idą na kredyt, a ochotnicy dostają paszporty. Niezadowolenie Lewicy PPS spada (−4), a socjaliści Europy przyjmują to z uznaniem. Stosunki z Kościołem się pogarszają (−5), wzburzenie prawicy wzrasta (+3), a Francja i Anglia mają nam za złe, że łamiemy wspólną umowę. [A]
+> - **Dotrzymaj umowy.** Koszt: 0 jednostek budżetu. Broń zostaje w magazynach, a straż graniczna zawraca ochotników. Prawica nie ma nam czego zarzucić, ale niezadowolenie Lewicy PPS wzrasta (+4), a socjaliści Europy są rozczarowani. [A]
+
+- **Gdy cicha sprzedaż się wyda** (jedna szansa na trzy, wiosną 1937): „Zagranica: Zagraniczne gazety opisały polską broń wysyłaną do Hiszpanii pod obcymi papierami. Prawica zarzuca rządowi, że zbroi czerwonych.” Wzburzenie prawicy +3, Zachód −3 [A].
+- **Ukryte:** zbiórka: Międzynarodówka +3. Cicha sprzedaż: gotowość +2. Otwarta pomoc: Międzynarodówka +8, Zachód −5. Dotrzymanie umowy: Międzynarodówka −5. Rząd bez nas sprzedaje po cichu obu stronom: gotowość +2.
+- **Fakty:** 15 sierpnia 1936 centrala związków bliskich PPS wezwała do zbiórki na rodziny poległych; do końca 1938 zebrano blisko 79 tys. zł; zbierać wolno było wśród członków związków, a zbiórki publiczne ścigano; w 1937 roku PPS i związki przestrzegały przed współpracą z komunistami (Zalega, s. 98, 118). Republika prosiła o 15 samolotów P.24 i chciała płacić złotem, Warszawa odpowiedziała wymijająco; mimo umowy o nieinterwencji sprzedawano obu stronom przestarzały sprzęt, razem za 190 mln zł, pod papierami innych państw (Kabaciński, s. 50–54). Konkretnej propozycji KPP dla PPS w sprawie Hiszpanii nie znaleziono, więc zdanie o niej wypadło z karty.
+
+### 19.5. „Na Kowno!” [F]
+
+**Marzec 1938.** Karta nie przychodzi, jeśli w 1927 roku otworzyliśmy granicę („Spór z Litwą”).
+
+> Hitler przyłączył właśnie Austrię do Niemiec. W tych samych dniach na granicy z Litwą zginął polski żołnierz, a w Warszawie i w Wilnie tłumy wołają „Na Kowno!”. Litwa nie pogodziła się z utratą Wilna i nie utrzymuje z nami żadnych stosunków: nie ma poselstw, pociągów ani poczty. Proponuje teraz wspólną komisję, która zbada strzelaninę, a minister spraw zagranicznych radzi postawić jej ultimatum.
+
+**Gdy premier jest z PPS:**
+
+> - **Postaw Litwie ultimatum.** Koszt: 0 jednostek środków. Litwa ma w dwa dni zgodzić się na wymianę posłów, inaczej wkroczy wojsko. Pochody ustają i wzburzenie prawicy spada (−3). Niezadowolenie Lewicy PPS wzrasta (+4), bo rząd socjalistów grozi małemu sąsiadowi wojną, a Francja i Anglia przyjmują to źle. [F]
+> - **Przyjmij komisję i zaproponuj rozmowy.** Koszt: 1 jednostka środków. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi. Niezadowolenie Lewicy PPS spada (−2). Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3). [A]
+
+**Nasi ministrowie u cudzego premiera:**
+
+> - **Zostaw decyzję rządowi.** Koszt: 0 jednostek środków. Rząd postawi Litwie ultimatum, a niezadowolenie Lewicy PPS wzrasta (+3).
+> - **Przekonaj rząd, żeby przyjął komisję.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi. Jeśli się zgodzi, Litwa dostanie propozycję rozmów zamiast ultimatum, a wzburzenie prawicy wzrośnie (+3).
+> - **Przekonaj rząd, żeby postawił ultimatum.** Koszt: 0 jednostek środków. Rząd i tak się ku temu skłania, więc głos naszych ministrów przeważa szalę. Stosunki z partią premiera się poprawiają (+3), ale niezadowolenie Lewicy PPS wyraźnie wzrasta (+5).
+> - **Zagroź wyjściem z rządu, jeśli rząd postawi ultimatum.** Koszt: 0 jednostek środków. Dalej zdania o groźbie jak na kartach z 2.29.
+
+- **Wynik:** po ultimatum Litwa ustępuje od razu. Po rozmowach odpowiedź przychodzi w czerwcu: w połowie przypadków Litwa zgadza się na stosunki (wzburzenie prawicy −2), w połowie zrywa rozmowy (wzburzenie prawicy +2).
+- **Bez nas:** „Zagranica: Po śmierci żołnierza na granicy Polska postawiła Litwie ultimatum. Litwa ustąpiła i oba państwa wymieniły posłów.”
+- **Ukryte:** ultimatum: Zachód −5. Rozmowy: Zachód +3.
+- **Fakty:** żołnierz zginął 11 marca; pochody w pięciu miastach i w Wilnie; w nocy z 14 na 15 marca Litwa zaproponowała przez posła Francji komisję mieszaną; ultimatum z 17 marca żądało tylko nawiązania stosunków w 48 godzin, a sprzeciwiał mu się wicepremier; Anglia ubolewała, ale razem z Francją radziła Litwie je przyjąć (Vitas 1984). „Robotnik” ocenił ultimatum źle, ale łagodnie (Żarnowski, s. 508), dlatego poza rządem nie ma karty. Zdanie „nie ma poselstw, pociągów ani poczty” pochodzi z wiedzy ogólnej; Vitas potwierdza wprost brak stosunków dyplomatycznych.
+
+### 19.6. Zaolzie [F]
+
+**Październik 1938.**
+
+**Opis, gdy mamy ministrów w rządzie (nasz premier albo cudzy):**
+
+> W Monachium Niemcy, Włochy, Francja i Anglia postanowiły bez udziału Pragi, że Czechosłowacja odda Hitlerowi Sudety. Prezydent Czechosłowacji obiecał nam w liście poprawkę granicy na Zaolziu, gdzie mieszka wielu Polaków, ale terminu nie podał. Tymczasem na mapie niemieckich żądań znalazły się też ziemie, o które upomina się Polska. Minister spraw zagranicznych radzi nie czekać i postawić Pradze ultimatum.
+
+**Gdy premier jest z PPS:**
+
+> - **Postaw ultimatum i zajmij Zaolzie.** Koszt: 0 jednostek środków. Praga ustąpi w ciągu doby i wojsko wejdzie na Zaolzie wśród wiwatów. Poparcie PPS rośnie, a wzburzenie prawicy spada (−4). Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem, a niezadowolenie Lewicy PPS wzrasta (+4). [F]
+> - **Rozmawiaj z Pragą o nowej granicy.** Koszt: 1 jednostka środków. Praga sama obiecała poprawkę granicy, więc zamiast ultimatum wysyłamy delegację. Rozmowy potrwają do zimy i mogą skończyć się niczym, a Niemcy mogą tymczasem zająć część tych ziem. Im lepiej żyliśmy z Pragą w poprzednich latach, tym większa szansa, że odda nam polskie gminy. Prawica nie chce czekać i jej wzburzenie wzrasta (+3). [A; to linia, której PPS wtedy żądała]
+
+Po zamówieniu broni we Francji pierwsza opcja ma jeszcze zdanie: „Francja wstrzyma też dostawy broni z pożyczki.”
+
+**Nasi ministrowie u cudzego premiera:**
+
+> - **Zostaw decyzję rządowi.** Koszt: 0 jednostek środków. Rząd postawi ultimatum i wojsko zajmie Zaolzie, a niezadowolenie Lewicy PPS wzrasta (+3).
+> - **Przekonaj rząd, żeby zajął Zaolzie.** Koszt: 0 jednostek środków. Rząd i tak się ku temu skłania, a nasi ministrowie dzielą z nim zasługę. Poparcie PPS trochę rośnie i stosunki z partią premiera się poprawiają (+3). Niezadowolenie Lewicy PPS wyraźnie wzrasta (+5), a socjaliści Europy się od nas odwracają.
+> - **Przekonaj rząd, żeby zamiast ultimatum rozmawiał z Pragą.** Koszt: 2 jednostki środków. Praga sama obiecała poprawkę granicy, więc można ją dostać przy stole, tylko później i bez pewności. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi.
+> - **Zagroź wyjściem z rządu, jeśli rząd postawi ultimatum.** Koszt: 0 jednostek środków. Dalej zdania o groźbie jak wyżej.
+
+**Poza rządem (karta przychodzi tylko wtedy, gdy rząd zajął Zaolzie):**
+
+> Rząd wysłał Pradze ultimatum, a wojsko zajęło Zaolzie, gdzie mieszka wielu Polaków. Na ulicach wiwatują tłumy. W tych samych dniach Hitler zajmuje Sudety, które oddały mu w Monachium Francja i Anglia. W partii jedni chcą świętować z całym krajem, a drudzy mówią, że Polska wzięła udział w rozbiorze sąsiada, który mógł bić się z Niemcami po naszej stronie.
+> - **Poprowadź związki w pochodach na cześć wojska.** Koszt: 0 jednostek środków. Sztandary PPS idą obok sztandarów organizacji rządowych. Poparcie PPS trochę rośnie i rząd jest nam życzliwszy (+5). Niezadowolenie Lewicy PPS wzrasta (+4), a socjaliści Europy się od nas odwracają. [A]
+> - **Potęp udział w rozbiorze Czechosłowacji.** Koszt: 0 jednostek środków. Rada Naczelna uchwala, że rząd poszedł ręka w rękę z Hitlerem, a cenzura zdejmuje uchwałę z gazet. Niezadowolenie Lewicy PPS spada (−4), a socjaliści Europy przyjmują nasz głos z uznaniem. Poparcie PPS spada, a rząd jest nam wyraźnie bardziej wrogi (−6). [A]
+
+Gdy w następnym miesiącu są wybory do Sejmu, drugie zdanie opisu brzmi: „Na ulicach wiwatują tłumy, a za miesiąc są wybory do Sejmu.” Cenzura zdejmuje uchwałę tylko pod rządem sanacji i pod rządem prawicy, który rządzi autorytarnie; pod innym rządem zdanie kończy się „a „Robotnik” drukuje uchwałę na pierwszej stronie”. Środkowej, historycznej opcji („Robotnik” wita powrót Zaolzia i gani ultimatum) autor kazał nie dawać.
+
+- **Wynik rozmów, w styczniu 1939:** sukces: „Zagranica: Praga oddała Polsce gminy na Zaolziu, w których większość mieszkańców to Polacy.” (poparcie +0,5 przy naszym premierze, wzburzenie prawicy −3); porażka: „Zagranica: Rozmowy z Pragą o Zaolziu skończyły się niczym.” (wzburzenie prawicy +2), a w marcu Zaolzie zajmują Niemcy razem z resztą Czech.
+- **Co wraca:** szansa rozmów zależy od umów z Pragą z lat 1925–1933 (40% i po 15 punktów za każdy szczebel drabinki oraz za pakt przyjaźni); po zamówieniu broni we Francji ultimatum zatrzymuje dostawy; poza rządem poparcie liczy się miesiąc później w wyborach, stosunki z rządem w marcu 1939 przy Rządzie Obrony Narodowej, a potępienie wraca na stronie z maja 1939.
+- **Ukryte:** ultimatum: Zachód −10, poparcie +0,5 (nasz premier) albo +0,3 (ministrowie, którzy do niego przekonali). Rozmowy: Zachód +3. Poza rządem: poparcie +0,3 / −0,5, Międzynarodówka −3 / +5.
+- **Fakty:** list prezydenta Czechosłowacji z 22 września obiecywał „poprawkę granicy”; mapa żądań niemieckich z Godesbergu obejmowała Bogumin; ultimatum zatwierdzono 30 września mimo sprzeciwu wicepremiera, a francuski minister nazwał je niedopuszczalnym (Kornat 2021, s. 143–144). Przed ultimatum PPS wzywała do polubownego załatwienia sprawy; po nim „Robotnik” wyraził zadowolenie, skrytykował sposób i wezwał do poparcia Czechosłowacji przeciw Niemcom; 4 października władze partii uchwaliły, że do Polski powinien wrócić „cały Śląsk” (Żarnowski, s. 512). Pochody związków, potępienie i konfiskata uchwały [A]. Liczba Polaków na Zaolziu [TBD], dlatego karta jej nie podaje.
+- **Do etapu 7:** oferta pomocy dla Pragi w zamian za Zaolzie; ultimatum wobec Pragi, z którą łączy nas sojusz.
+
+### 19.7. Żądania Hitlera [F]
+
+**Styczeń 1939.** Poza rządem nic: rząd żądania ukrywa.
+
+**Gdy premier jest z PPS:**
+
+> Hitler już trzeci raz zażądał w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecuje przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Odrzucamy te żądania. Francja i Anglia nic o nich nie wiedzą, a w kraju nie wie o nich nikt poza rządem.
+> - **Powiadom Francję i Anglię.** Koszt: 0 jednostek środków. Sojusznicy wiedzą, czego chce Hitler, i bardziej nam ufają. Wiadomość szybko trafia jednak do gazet: ludzie boją się wojny, wycofują oszczędności z banków i przez pół roku produkcja jest trochę niższa. [A]
+> - **Zachowaj żądania w tajemnicy.** Koszt: 0 jednostek środków. W kraju jest spokojnie. Gdy sprawa wyjdzie na jaw, sojusznicy zapytają, co jeszcze przed nimi ukryliśmy, a prawica zarzuci rządowi, że okłamał kraj. [F]
+
+Jeśli w 1934 roku umowy z Hitlerem nie podpisano, drugie zdanie brzmi: „W zamian obiecuje umowę o nieagresji na dwadzieścia pięć lat.”
+
+**Nasi ministrowie u cudzego premiera** (decyzja K1 A). Koniec opisu: „Rząd je odrzuca i trzyma w tajemnicy przed krajem i przed sojusznikami.”
+
+> - **Dochowaj tajemnicy.** Koszt: 0 jednostek środków. W kraju jest spokojnie, a sojusznicy o niczym nie wiedzą.
+> - **Przekonaj rząd, żeby powiadomił Francję i Anglię.** Koszt: 2 jednostki środków. Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi. Jeśli się zgodzi, sojusznicy dowiedzą się, czego chce Hitler, ale wiadomość trafi do gazet i przez pół roku produkcja będzie trochę niższa.
+> - **Ujawnij żądania w „Robotniku”.** Koszt: 0 jednostek środków. Kraj i sojusznicy dowiadują się prawdy, a nasza wiarygodność rośnie (+5). Ludzie boją się wojny i przez pół roku produkcja jest trochę niższa. Stosunki z partią premiera wyraźnie się pogarszają (−10), a premier usunie naszych ministrów z rządu, bo ma większość także bez nas. [A]
+
+Gdy premier nie ma bez nas większości, ostatnie zdanie mówi, że naszych ministrów nie usunie.
+
+- **Ukryte:** powiadomienie i ujawnienie: Zachód +5, produkcja −0,1 przez pół roku. Tajemnica: w maju Zachód −5, a przy naszym premierze także wzburzenie prawicy +3.
+- **Fakty:** żądania z 24 października 1938 (Gdańsk, eksterytorialna autostrada i wielotorowa kolej) powtórzono w listopadzie i w styczniu; minister ukrył je przed sojusznikami, a Londyn podejrzewał tajne porozumienie (Kornat 2021, s. 243–246, 288). Kornat ocenia, że tajemnica Polsce pomogła (s. 288–289), więc spór jest prawdziwy. Przedłużenie umowy do 25 lat za Polską Białą Księgą (nie czytano ponownie). Wycofywanie oszczędności po ujawnieniu [A]. Kiedy o żądaniach dowiedział się cały rząd [TBD].
+- **Do etapu 6:** przyjęcie żądań jako kolejna opcja tej karty (decyzja 3 A: etap 6 zaraz po tym etapie).
+
+### 19.8. Wiosna 1939: bez karty [F]
+
+Na stronie miesiąca z kwietnia 1939 stoją zdania „Zagranica:”:
+
+- „Niemieckie wojsko zajęło Pragę. Czechy i Morawy są odtąd pod władzą Hitlera.” (gdy rozmowy o Zaolziu skończyły się niczym, także: „Razem z nimi Niemcy zajęli Zaolzie.”)
+- „Anglia, a za nią Francja, obiecały Polsce pomoc, gdyby Niemcy zagroziły jej niepodległości.”
+- „Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej. PPS i związki weszły do jej komitetu i wezwały robotników do wpłat.” (przy naszym premierze: „Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej, a związki wezwały robotników do wpłat.”)
+
+**Ukryte:** gwarancja: Zachód +20 dla każdego rządu; pożyczka: gotowość +5. Karty o pożyczce nie ma (decyzja P1 A): od wiosny 1939 stosunki i niezadowolenie niczego już nie zmieniają, a pytanie, czy idziemy z rządem w obronie kraju, zadaje w tym samym czasie karta „Rząd Obrony Narodowej”.
+
+**Fakty:** zajęcie Pragi 15 marca; gwarancja 31 marca; dekret o pożyczce z 28 marca 1939; delegaci PPS i związków weszli do komitetu pożyczki (Żarnowski, s. 514–515).
+
+### 19.9. Hitler zrywa umowę [F]
+
+**Maj 1939, strona dla wszystkich, z przyciskiem „Dalej”.**
+
+> Hitler ogłosił, że umowa z 1934 roku już nie obowiązuje, bo Polska związała się z Anglią, i otwarcie zażądał Gdańska. Rząd odpowiedział, że Polska nie da się odepchnąć od Bałtyku.
+
+Jeśli w 1934 roku umowy nie podpisano, strona ma tytuł „Hitler żąda Gdańska” i zaczyna się: „Hitler ogłosił, że Polska związała się z Anglią przeciw Niemcom, i otwarcie zażądał Gdańska.”
+
+Pod spodem zdania o tym, co wraca:
+
+- Nasz rząd ukrył żądania: „Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn pyta, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).” (Zachód −5)
+- Ukrył je cudzy rząd: „Hitler ogłosił też, że Gdańska żądał już kilka miesięcy temu. Rząd ukrył to przed krajem i przed sojusznikami.” (Zachód −5)
+- W 1934 roku skrytykowaliśmy umowę w Sejmie: „Pięć lat temu PPS ostrzegała w Sejmie, że Hitler zerwie umowę, kiedy będzie mu wygodnie. Nasza wiarygodność rośnie (+3).”
+- Umowę podpisał nasz premier: „Pod umową jest podpis naszego rządu i prawica przypomina to na każdym wiecu. Nasza wiarygodność spada (−3).”
+- Potępiliśmy zajęcie Zaolzia: „W marcu Hitler zajął resztę Czech. Jesienią PPS mówiła, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).”
+
+**Fakty:** mowa Hitlera 28 kwietnia, odpowiedź w Sejmie 5 maja; o mowie z 5 maja „Robotnik” napisał „to właśnie nasze stanowisko” (Żarnowski, s. 514–515). Pretensje Londynu do naszego rządu [A].
+
+### 19.10. Ostatnie dni pokoju [F]
+
+**Sierpień 1939.**
+
+**Gdy premier jest z PPS:**
+
+> Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy. Generałowie chcą ogłosić powszechną mobilizację. Ambasadorowie Anglii i Francji proszą, żeby z nią zaczekać: Londyn spodziewa się lada dzień odpowiedzi Hitlera i nie chce, żeby Niemcy mogli powiedzieć, że to Polska zerwała rozmowy.
+> - **Ogłoś mobilizację od razu.** Koszt: 0 jednostek budżetu. Rezerwiści mają dzień więcej, żeby dojechać do pułków, a pułki, żeby dojść na pozycje. Sojusznicy mają nam za złe, że nie zaczekaliśmy. [A]
+> - **Zaczekaj, jak proszą sojusznicy.** Koszt: 0 jednostek budżetu. Nikt nie powie, że to Polska chciała wojny. Plakaty mobilizacyjne zawisną dzień później i część wojska nie zdąży dojść na pozycje. [F]
+
+**W każdej innej sytuacji** strona z przyciskiem „Dalej”:
+
+> Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy. Rząd zarządził powszechną mobilizację, na prośbę Anglii i Francji odwołał ją, a następnego dnia zarządził znowu. PPS i związki zawodowe wzywają robotników do obrony kraju.
+
+Gdy PPS nie ma ministrów, dochodzi zdanie: „Nasi przywódcy proponują naczelnemu wodzowi współpracę, ale odpowiedzi nie dostają.” [F]
+
+- **Ukryte:** mobilizacja od razu: gotowość +4, Zachód −4. Czekanie: bez zmian, tak jak rząd bez nas.
+- **Fakty:** pakt o nieagresji z 23 sierpnia ogłoszono od razu; tajny był tylko dołączony protokół. Mobilizację postanowiono 29 sierpnia, tego samego dnia cofnięto po interwencji Francji i Anglii i zarządzono znowu 30 sierpnia; rano 1 września była wykonana w około 66% (Zielony). Odezwa PPS i związków z 30 sierpnia i nieudane próby współpracy z naczelnym wodzem (Żarnowski, s. 516–517).
+
+### 19.11. Epilog [U]
+
+Decyzja K2 A: epilog zależy od tych kart, ale zatwierdzony tekst z 2.23 zostaje nietknięty i bez dat dziennych. Dochodzą dwie rzeczy:
+
+- **Akapit o obronie, gdy wojsko jest dobrze przygotowane** (gotowość od 40): „Polskie wojsko stawia twardy opór i na wielu odcinkach zatrzymuje niemieckie dywizje pancerne, a działa przeciwlotnicze bronią miast przed samolotami. Czołgi stają pod Warszawą dopiero po dwóch tygodniach.”
+- **Nowy akapit o sojusznikach i wschodzie, przed akapitem o Warszawie:**
+  - zwykle: „Francja i Anglia wypowiadają Niemcom wojnę, ale ich wojska nie ruszają Polsce na pomoc. W drugiej połowie września od wschodu wkracza Armia Czerwona.”
+  - słaby sojusz (Zachód poniżej 30): pierwsze zdanie brzmi „Francja i Anglia długo się wahają, zanim wypowiedzą Niemcom wojnę, a ich wojska nie ruszają Polsce na pomoc.”
+  - mocny sojusz (Zachód od 60): pierwsze zdanie brzmi „Francja i Anglia wypowiadają Niemcom wojnę i francuskie wojsko uderza na zachodzie, ale za słabo, żeby odciągnąć Niemców od Polski.”
+
+Epilog Polski radzieckiej się nie zmienia.
+
+### 19.12. Co dzieje się bez nas [U]
+
+| Kiedy | Co robi rząd | Zachód | Gotowość |
+|---|---|---|---|
+| IX 1936 | bierze pożyczkę | +5 | +4 |
+| X 1936 | po cichu sprzedaje broń do Hiszpanii | 0 | +2 |
+| III 1938 | stawia Litwie ultimatum | −5 | 0 |
+| X 1938 | zajmuje Zaolzie | −10 | 0 |
+| I 1939 | odmawia Hitlerowi i ukrywa to | −5 (w maju) | 0 |
+| III 1939 | dostaje gwarancje, rozpisuje pożyczkę | +20 | +5 |
+| VIII 1939 | odkłada mobilizację o dzień | 0 | 0 |
+| **Razem** | | **30 → 35** | **25 → 36** |
+
+Historia daje więc zwykłe wersje epilogu. Pomiar wariantów naszego premiera jest w 19.16.
+
+### 19.13. Z czego ten plan rezygnuje
+
+- **Karta o Nadrenii** (R1 A) i **karta o Pożyczce Obrony Przeciwlotniczej** (P1 A): jest strona i zdanie.
+- **Przerzut ochotników do Hiszpanii przez PPS**: źródła go nie potwierdzają, a autor chciał dwóch opcji partii.
+- **„Zrzeknij się Zaolzia”**: sama PPS chciała Zaolzia.
+- **Środkowa opcja o Zaolziu poza rządem** i **pytanie premiera Francji o Czechosłowację**: usunięte na życzenie autora.
+- **Przyjęcie żądań Hitlera**: etap 6.
+
+### 19.14. Decyzje autora (30 XII 2026)
+
+- **R1 A:** bez karty o Nadrenii; potem autor poprosił o strony informacyjne o Nadrenii, przyłączeniu Austrii, Sudetach i dojściu Hitlera do władzy, zawsze i dla wszystkich.
+- **K1 A:** trzecią opcją naszych ministrów przy żądaniach Hitlera jest ujawnienie ich w „Robotniku”.
+- **K2 A:** epilog zależy od kart, ale bez dat dziennych i bez dokładnych opisów; domyślny tekst z 2.23 zostaje.
+- **P1 A:** Pożyczka Obrony Przeciwlotniczej jest zdaniem, nie kartą.
+- **3 A:** etap 4 wychodzi bez opcji przyjęcia żądań Hitlera, a etap 6 (ustępstwa) idzie zaraz po nim, przed kartami wojska.
+- **Uwagi do tekstów:** „generalnie nie musimy się aż tak ściśle trzymać źródeł”; w rządzie cudzego premiera opcje mówią o rządzie i dają przekonywanie w obie strony; karta partii o Hiszpanii ma dwie opcje; poprawki zdań na kartach 1, 2, 4 i 5; karta „Zaolzie” poza rządem przychodzi tylko wtedy, gdy Polska zajmuje Zaolzie.
+
+### 19.15. Fakty sprawdzone do tego etapu (29–30 grudnia 2026)
+
+**Przeczytane w tekście 30 grudnia:** Stawecki, Mazur (2013 nr 2), Davion, Żarnowski, Kabaciński, Zalega, Vitas, Kornat (2021), Zielony, Krzyżanowski. **Wzięte z listy z 29 grudnia bez ponownego czytania:** Białe, Żółte i Niebieskie Księgi, FRUS, Pietrzak, Turek, Allen, Miszewski, skany „Robotnika”.
+
+**Poprawki względem wersji drugiej planu:**
+
+- **Nadrenia.** 7 marca 1936 polski minister sam wezwał ambasadora Francji, zapewnił o wierności sojuszowi i zaproponował ścisły kontakt; w odpowiedzi na pytanie Paryża depesza mówiła, że Polska dotrzyma podpisu „w razie napaści na Francję”. Francja nie pytała, czy może liczyć na Polskę w ataku na Niemcy (Stawecki, s. 52–53; Davion).
+- **Pożyczka.** To polski sztab chciał gotówki na przemysł w kraju, a Francja wolała dać towar ze swoich fabryk; sporu „wojsko chce czołgów, związkowcy fabryk” nie było (Mazur, s. 43–44).
+- **Hiszpania.** Republika prosiła Warszawę o samoloty i chciała płacić złotem (Kabaciński).
+
+**Lista źródeł:**
+
+- **Nadrenia.** A. Davion, „Krakowskie Studia Międzynarodowe” 2022 nr 2, s. 103–105; P. Stawecki, „Pożyczka francuska z 1936 r.”, „Kwartalnik Historyczny” 74 (1967) nr 1, s. 52–53; M. J. Zacharias, „Dzieje Najnowsze” 1973 nr 4, s. 73–75; FRUS 1936, t. I, dok. 202; „Robotnik” nr 78 z 10 marca 1936.
+- **Pożyczka.** Stawecki, jak wyżej, s. 56–66 (podział, dostawy, Rambouillet); W. Mazur, „Przegląd Historyczno-Wojskowy” 2013 nr 2, s. 29–52 (nota z 21 sierpnia, podział, nadzieje Paryża); „Robotnik” nr 281 z 8 września 1936.
+- **Hiszpania.** J. Kabaciński, „Przegląd Historyczno-Wojskowy” 2013 nr 3, s. 31–56 (sprzedaż broni, stanowiska stronnictw); J. Pietrzak, „Polscy uczestnicy hiszpańskiej wojny domowej”, 2016, s. 66–75; D. Zalega, rozprawa doktorska, Uniwersytet Śląski 2022, s. 97–118 i 200 (zbiórki PPS i związków, komuniści); „Robotnik” nr 255 z 14 sierpnia 1936; Dz.U. 1937 nr 51 poz. 390. Data przystąpienia Polski do umowy o nieinterwencji (27 sierpnia 1936) tylko z Wikipedii [TBD].
+- **Litwa.** R. Vitas, „Lituanus” 30 (1984) nr 2 i 31 (1985) nr 4; W. Turek, „Dzieje Najnowsze” 45 (2013) nr 1, s. 78–82; J. Żarnowski, „Przegląd Historyczny” 1961 nr 3, s. 508 (PPS).
+- **Zaolzie.** M. Kornat, „Poland and the Origins of the Second World War”, 2021, s. 143–144, 184, 190, 284; Żarnowski, jak wyżej, s. 512; D. Miszewski, „Wieki Stare i Nowe” 2018, s. 220 i 233; J. Januszewska-Jurkiewicz, 1992, s. 90–92. Liczba Polaków: 120 tysięcy według M. Błachuta, 76 tysięcy według spisu czechosłowackiego z 1930 roku (Wikipedia) [TBD].
+- **Żądania Hitlera.** Kornat, jak wyżej, s. 243–246, 265, 288–289; Polska Biała Księga, dok. 44–49; Francuska Żółta Księga, dok. 37, 42, 84 i 86; FRUS 1939, t. I, dok. 95 i 173.
+- **Wiosna 1939.** Brytyjska Niebieska Księga, dok. 13, 15, 17 i 18; FRUS 1939, t. I, dok. 78, 86 i 90; Żarnowski, jak wyżej, s. 514–515 (PPS); L. Krzyżanowski, „Czasopismo Prawno-Historyczne” 2025 nr 1, s. 168–171 (nacisk przy pożyczce).
+- **Sierpień i wrzesień 1939.** Brytyjska Niebieska Księga, dok. 19; M. Kornat, „Dzieje Najnowsze” 2000 nr 2; P. Zielony, przystanekhistoria.pl (mobilizacja); Żarnowski, s. 516–517; W. Mazur, „Kwartalnik Historyczny” 2017 nr 4, s. 711–728; A. Kołodziejczyk, „Niepodległość i Pamięć” 30 (2009), s. 120–122.
+- **Wypłaty z banków w 1938 roku.** W. A. Allen, „Materiały i Studia NBP” 328 (2020), s. 166 i 168.
+
+**Nie znaleziono:** propozycji KPP dla PPS w sprawie Hiszpanii; udziału PPS w przerzucie ochotników; stanowiska PPS wobec samej pożyczki z Rambouillet. **Nadal [TBD]:** kiedy o żądaniach Hitlera dowiedział się cały rząd; liczba Polaków na Zaolziu; data przystąpienia Polski do umowy o nieinterwencji.
+
+### 19.16. Wdrożone w 2.30 [U]
+
+Karty z 19.2–19.11 działają w grze (PL-CARDS-2.30, PL-FOREIGN-1936-39). Kod napisał Claude Opus według zatwierdzonych tekstów.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Strona z wiadomościami ma drugi miesiąc.** Gdy w marcu 1936 roku PPS od razu poprowadzi strajki z karty o strajkach, ten ruch zabiera miesiąc i strona „Niemcy wracają nad Ren” nie zdążyłaby się pokazać. Każda z czterech stron przychodzi więc także miesiąc później, jeśli gracz jej nie widział, i dopiero potem się zamyka. Karty z decyzją mają nadal jeden miesiąc: gdy przepadną, rząd idzie drogą historyczną, tak jak w 2.27–2.29.
+- **Cenzura tylko tam, gdzie rząd konfiskuje prasę.** Potępienie zajęcia Zaolzia zdejmuje z gazet cenzura sanacji albo prawicy, która rządzi autorytarnie. Pod innym rządem, na przykład ludowców, których popieramy z zewnątrz, „Robotnik” drukuje uchwałę na pierwszej stronie.
+- **Wybory „za miesiąc”.** Zdanie o wyborach na karcie „Zaolzie” poza rządem pokazuje się tylko wtedy, gdy wybory są w następnym miesiącu.
+- **Wstrzymane dostawy na stronie wyniku.** Gdy wcześniejszy premier z PPS zamówił broń we Francji, a ultimatum postawił już cudzy rząd, opcje nie zapowiadają wstrzymania dostaw. Mówi o tym strona wyniku: „Francja wstrzymuje dostawy broni z pożyczki.”
+- **Kościół i chadecja.** Zdania o Kościele wymieniają także chadecję, bo każda zmiana stosunków z Kościołem przenosi się na nią w połowie (reguła z 1.79): „Stosunki z Kościołem (−3) i chadecją (−2) się pogarszają.”
+- **Usunięcie ministrów po ujawnieniu żądań.** Premier partyjny albo bezpartyjny usuwa nas tak jak po groźbie w sprawie budżetu z 1.77 i rządzi dalej. Premier sanacji usuwa nas tak jak na karcie „Cena miejsca w rządzie”, a opcja mówi wtedy: „premier usunie naszych ministrów z rządu, bo sanacja może rządzić bez nas”. Sanacja nas nie usuwa tylko wtedy, gdy potrzebuje naszych głosów.
+- **Strona z maja 1939.** Zdanie o żądaniach ukrytych przez cudzy rząd pokazuje się, dopóki pod spodem są najwyżej dwa zdania; skutek (Zachód −5) liczy się zawsze. Zdania o Zaolziu zajętym przez Niemców tam nie ma, bo mówi o tym wiersz „Zagranica:” z kwietnia.
+- **Umowa z 1934 roku.** Gra uznaje, że umowa obowiązuje, chyba że nasz premier ją odrzucił albo cudzy premier został do tego przekonany czy zmuszony. Od tego zależy zdanie o przedłużeniu umowy na karcie żądań i tytuł strony z maja 1939.
+- **Karta „Sprawy zagraniczne”.** Po ultimatum w sprawie Zaolzia rozmowy z Pragą są niedostępne („Po ultimatum w sprawie Zaolzia Praga nie chce z nami rozmawiać.”), a od marca 1939 roku także z innego powodu („Czechosłowacji już nie ma: w Pradze rządzą Niemcy.”). Zdanie opisu o sąsiadach zmienia się razem z tym, co stało się z Zaolziem.
+- **Wojna domowa.** Dostawy z pożyczki i odpowiedzi Litwy oraz Pragi przychodzą także wtedy, gdy w kraju trwa wojna domowa; wiersza „Zagranica:” wtedy nie ma. Gwarancji i Pożyczki Obrony Przeciwlotniczej w takiej grze nie ma.
+- **Tworzenie rządu.** Gdy w miesiącu karty trwa tworzenie rządu, karta nie przychodzi i rząd idzie drogą historyczną; nasz premier, który nie odpowiedział na kartę pożyczki, dostaje pożyczkę taką jak cudzy rząd.
+- **Boty.** W kampaniach wzorcowych boty jako premier zamawiają broń we Francji, sprzedają po cichu stary sprzęt, stawiają oba ultimata, trzymają żądania w tajemnicy i czekają z mobilizacją; w cudzym rządzie zostawiają decyzję rządowi; poza rządem rozpisują zbiórkę. W przejściach rozdziałów III–IV po zajęciu Zaolzia potępiają rozbiór.
+- **Luka do etapu 7.** Sojusz z Pragą zawarty wcześniej na karcie „Sprawy zagraniczne” nie zmienia jeszcze strony o Sudetach ani nie blokuje ultimatum.
+
+**Pomiar.** 26 kampanii wzorcowych rozdziału I jest identycznych z 2.29 we wszystkich zapisanych polach. Z dziesięciu przejść rozdziałów III–IV jedno (republika rad, która kończy się czystką w kwietniu 1935) jest identyczne, a dziewięć ma od 1 do 9 stron i kart więcej (przejście rozdziału III w opozycji 47 → 55, przejście z naszym premierem i ludowcami 22 → 31). Rządy, mandaty, demokracja na końcu i wersja epilogu są wszędzie te same, nie ma błędu i żaden miesiąc nie dostał czwartej karty.
+
+Sondaż PPS na końcu przejść:
+
+- pod rządem sanacji 13,2 → 12,4. Z tego −0,5 to potępienie zajęcia Zaolzia, a −0,3 to ambony: stosunki z Kościołem były w tych przejściach na 27, zbiórka na Hiszpanię obniżyła je do 24, czyli poniżej progu 25, więc przez trzy miesiące przed wyborami z listopada 1938 księża wzywają, żeby nie głosować na PPS. To samo przejście z odpowiedziami „Nie mieszaj partii do tej wojny” i z pochodami kończy się na 13,4;
+- pod rządem prawicy 15,5 → 15,0 (potępienie; wiarygodność +3 w maju 1939 daje osiągnięcie za wiarygodność);
+- po czynie dla republiki ludowej 8,4 → 8,7 (pochody);
+- w trzech przejściach z naszym premierem 14,8 → 15,2, 15,3 → 15,8 i 15,5 → 16,1. Chodzący po kartach automat bierze tam gotówkę na fabryki, więc jednostka robót publicznych daje około +0,1 od grudnia 1936 i wzburzenie prawicy niższe o 2 przez cały 1937 rok; reszta to pochody po Zaolziu (+0,3) pod rządem wojskowych, którzy wcześniej w 1938 roku obalili nasz gabinet. Stosunek wojska do PPS jest w nich o 3 punkty wyższy (50 → 53, 40 → 43), a zsumowana szansa wojskowego zamachu niższa (9,6 → 3,9, 44,0 → 41,1, 40,1 → 36,2).
+
+Scenariusze gracza, miesiąc po miesiącu od września 1936 do sierpnia 1939, od zaufania Zachodu 30 i gotowości 25:
+
+| Gra | Zachód | Gotowość | Epilog |
+|---|---|---|---|
+| Rząd bez PPS | 35 | 36 | zwykły |
+| Ministrowie PPS, którzy wszystko zostawiają rządowi | 35 | 36 | zwykły |
+| Ministrowie PPS: dwie wygrane groźby i ujawnienie żądań | 66 | 36 | Francja uderza na zachodzie, za słabo |
+| Nasz premier: fabryki, cicha sprzedaż, oba ultimata, tajemnica, mobilizacja od razu | 31 | 41 | twardy opór |
+| Nasz premier: broń z Francji, cicha sprzedaż, udane rozmowy z Litwą i Pragą, powiadomienie, mobilizacja od razu | 65 | 44 | twardy opór i Francja uderza, za słabo |
+| Nasz premier: broń z Francji, dotrzymana umowa, udane rozmowy, powiadomienie, czekanie | 69 | 38 | Francja uderza, za słabo |
+| Nasz premier: fabryki, otwarta pomoc dla Hiszpanii, oba ultimata, tajemnica, mobilizacja od razu | 26 | 39 | sojusznicy długo się wahają |
+| Nasz premier: broń z Francji, potem ultimatum wobec Pragi | 38 | 35 | zwykły |
+
+Twardy opór wymaga więc naszego premiera, dobrze wydanej pożyczki i mobilizacji od razu. Uderzenie Francji wymaga rozmów zamiast ultimatów i jawności wobec sojuszników. Wahanie sojuszników grozi dopiero wtedy, gdy do obu ultimatów i tajemnicy dojdzie otwarta pomoc dla Hiszpanii.

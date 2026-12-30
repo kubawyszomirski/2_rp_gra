@@ -6431,6 +6431,20 @@
       'Wojna domowa jeszcze trwa, gdy 1 września 1939 roku o świcie wojska niemieckie bez wypowiedzenia wojny przekraczają granice Polski od zachodu, północy i południa.'],
     advance: ['The Polish army fights back, but the German armoured divisions advance fast, and their aircraft bomb the towns. After a week their tanks stand before Warsaw.',
       'Polskie wojsko stawia opór, ale niemieckie dywizje pancerne posuwają się szybko, a samoloty bombardują miasta. Po tygodniu czołgi stają pod Warszawą.'],
+    // Z — 2.30: what foreign policy leaves (S.foreign): the readiness of the army changes the second paragraph from `ready`, the trust of the West the
+    // sentence on the allies below `weak` and from `strong`. Without a recorded state the historical values hold.
+    foreign: Object.freeze({west: 35, army: 36, ready: 40, weak: 30, strong: 60}),
+    advance_ready: ['The Polish army puts up stiff resistance and in many places stops the German armoured divisions, and the anti-aircraft guns defend the towns against the aircraft. The tanks stand before Warsaw only after two weeks.',
+      'Polskie wojsko stawia twardy opór i na wielu odcinkach zatrzymuje niemieckie dywizje pancerne, a działa przeciwlotnicze bronią miast przed samolotami. Czołgi stają pod Warszawą dopiero po dwóch tygodniach.'],
+    allies: Object.freeze({
+      weak: ['France and Britain hesitate for a long time before they declare war on Germany, and their armies do not move to help Poland.',
+        'Francja i Anglia długo się wahają, zanim wypowiedzą Niemcom wojnę, a ich wojska nie ruszają Polsce na pomoc.'],
+      passive: ['France and Britain declare war on Germany, but their armies do not move to help Poland.',
+        'Francja i Anglia wypowiadają Niemcom wojnę, ale ich wojska nie ruszają Polsce na pomoc.'],
+      strong: ['France and Britain declare war on Germany, and the French army strikes in the west, but too weakly to draw the Germans away from Poland.',
+        'Francja i Anglia wypowiadają Niemcom wojnę i francuskie wojsko uderza na zachodzie, ale za słabo, żeby odciągnąć Niemców od Polski.'],
+    }),
+    red_army: [' In the second half of September the Red Army marches in from the east.', ' W drugiej połowie września od wschodu wkracza Armia Czerwona.'],
     government: Object.freeze({
       camp: ['The cabinet of the sanacja leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
         'Rząd sanacji opuszcza stolicę w pierwszym tygodniu wojny i przenosi się coraz dalej na południowy wschód, w stronę granicy z Rumunią.'],
@@ -6460,17 +6474,17 @@
     soviet_own: ['Nobody knows whether Germany will dare to strike at a Soviet Poland that has gone its own way, or whether the Soviet Union would then stand at its side.',
       'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką, która poszła własną drogą, ani czy Związek Sowiecki stanąłby wtedy u jej boku.'],
   });
-  // The page „Epilog”: the date and up to four paragraphs (pl_epi_1 … pl_epi_4).
+  // The page „Epilog”: the date and up to five paragraphs (pl_epi_1 … pl_epi_3, pl_epi_allies, pl_epi_4).
   function septemberView(Q) {
     const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
     if (regime === 'soviet') {
       const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own');
-      Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_4: ''});
+      Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_allies: '', pl_epi_4: ''});
       return regime;
     }
-    const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps';
-    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack), pl_epi_2: say(X.advance),
-      pl_epi_3: say(X.government[regime]), pl_epi_4: say(ours ? X.warsaw_ours : X.warsaw)});
+    const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps', A = X.foreign, F = S.foreign || A;
+    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack), pl_epi_2: say(F.army >= A.ready ? X.advance_ready : X.advance),
+      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army), pl_epi_4: say(ours ? X.warsaw_ours : X.warsaw)});
     return regime;
   }
   function chapterFourEntryDue(Q) {
@@ -12659,7 +12673,9 @@
     return choice;
   }
 
-  // Called by chapterThreeInputs: the district founded by our cabinet and the prices after a peasant strike left to die out.
+  // Z — 2.30 (P): the arms factories built with the loan from France (PolishForeign.loanChoose) give work from their month.
+  const LOAN_WORKS = Object.freeze({units: 1, output: 0.3});
+  // Called by chapterThreeInputs: the district founded by our cabinet, the factories of the French loan and the prices after a peasant strike left to die out.
   function oursInputs(S, t, inputs) {
     if (!fourthChapter(S)) return;
     const cop = c4Card(S, 'cop'), p = c4Card(S, 'peasants');
@@ -12668,6 +12684,11 @@
       inputs.works_units = (inputs.works_units || 0) + e.units;
       inputs.works_output_pp = (inputs.works_output_pp || 0) + e.units * e.output;
       inputs.orders_output_pp = (inputs.orders_output_pp || 0) + e.orders;
+    }
+    const F = S.foreign;
+    if (F && F.loan === 'factories' && t >= F.loan_at && chapterThreeRegime(S) !== 'camp') {
+      inputs.works_units = (inputs.works_units || 0) + LOAN_WORKS.units;
+      inputs.works_output_pp = (inputs.works_output_pp || 0) + LOAN_WORKS.units * LOAN_WORKS.output;
     }
     if (p && p.ours && p.choice === 'wait' && t >= p.t && t < p.t + PEASANTS_OURS.wait.months) inputs.price_shock = (inputs.price_shock || 0) + PEASANTS_OURS.wait.prices;
     sovietInputs(S, t, inputs);
@@ -12772,7 +12793,7 @@
   }
 
   const C4C_EXPORTS = {
-    POGROMS_OURS: POGROMS_OURS, BENCHES_OURS: BENCHES_OURS, COP_OURS: COP_OURS, PEASANTS_OURS: PEASANTS_OURS, ROD_OURS: ROD_OURS,
+    POGROMS_OURS: POGROMS_OURS, BENCHES_OURS: BENCHES_OURS, COP_OURS: COP_OURS, LOAN_WORKS: LOAN_WORKS, PEASANTS_OURS: PEASANTS_OURS, ROD_OURS: ROD_OURS,
     pogromsOursDue: pogromsOursDue, pogromsOursStatus: pogromsOursStatus, pogromsOursView: pogromsOursView, pogromsOursChoose: pogromsOursChoose,
     benchesOursDue: benchesOursDue, benchesOursStatus: benchesOursStatus, benchesOursView: benchesOursView, benchesOursChoose: benchesOursChoose,
     copDue: copDue, copStatus: copStatus, copView: copView, copChoose: copChoose,
@@ -13169,7 +13190,7 @@
 
   const kppGovDue = key => Q => !!Q.S && kppGovNext(Q) === key;
   const K22_EXPORTS = {
-    KPPG: KPPG, kppGovNext: kppGovNext, kppPostNow: kppPostNow,
+    KPPG: KPPG, kppGovVoters: kppGovVoters, kppGovNext: kppGovNext, kppPostNow: kppPostNow,
     kppPostsDue: kppGovDue('posts'), kppPostsStatus: kppPostsStatus, kppPostsView: kppPostsView, kppPostsChoose: kppPostsChoose,
     kppAlarmDue: kppGovDue('alarm'), kppAlarmStatus: kppAlarmStatus, kppAlarmView: kppAlarmView, kppAlarmChoose: kppAlarmChoose,
     kppAmnestyDue: kppGovDue('amnesty'), kppAmnestyStatus: kppAmnestyStatus, kppAmnestyView: kppAmnestyView, kppAmnestyChoose: kppAmnestyChoose,
@@ -13522,7 +13543,8 @@
   // law on the civilian control of the army, which irritates the officers but leaves fewer of them with the plotters (armyShares).
   // Z — 2.22 (K8A): the KPP backing the cabinet from outside −10; the police in the hands of the KPP −10, the full amnesty of the communists −5
   // and the pact of mutual assistance with the Soviet Union −5 (the cards of a cabinet with the communists, PL-CARDS-2.22).
-  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
+  // Z — 2.30: the loan from France taken by our premier for the army +3.
+  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
     front: -15, militia: -10, revolution: -15, strikes: -5,
     peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
   function armyRelation(S) {
@@ -13530,6 +13552,7 @@
     let n = X.start;
     if (card('builds').choice === 'support') n += X.builds;
     if (card('cop').choice) n += X.cop;
+    if (S.foreign && S.foreign.loan) n += X.loan;
     if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
     if (kppInCabinet(S)) n += X.kpp_cabinet;
     else if (kppBacksCabinet(S)) n += X.kpp_support;
@@ -15118,6 +15141,8 @@
     demandView: demandView,
     demandChoose: demandChoose,
     resistChance: resistChance,
+    // Z — 2.30: used by PolishForeign when a premier of the sanacja dismisses our ministers.
+    setPpsMode: setPpsMode,
     organisationsChance: organisationsChance,
     noConfidenceAvailable: noConfidenceAvailable,
     noConfidenceTally: noConfidenceTally,

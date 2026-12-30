@@ -1,0 +1,42 @@
+title: The Loan from France
+subtitle: France lends Poland money for armaments.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.loanDue(Q) !}
+on-arrival: {!
+// Event foreign.french_loan (Z — 2.30): September 1936 in chapter IV, once, with a premier of PPS; otherwise the cabinet takes the loan without us
+// (PolishForeign.settleMonth). Our premier takes the cash or orders arms (PolishForeign.loanChoose). Without the month's action.
+PolishForeign.loanView(Q);
+!}
+
+= The Loan from France
+
+Since March the German army has stood on the Rhine again, and France is looking for allies. It lends us two billion francs for armaments, but it would rather pay them out in arms made in French factories. We prefer cash for arms factories at home: in case of war the transports from France may not reach Poland.
+
+- @factories
+- @arms
+
+@factories
+title: Take the cash for factories at home
+subtitle: Cost: 0 budget units. The building gives work, and unemployment falls. The army will get arms from there only in two years, but nobody will cut off those deliveries. France agrees reluctantly.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.loanChoose(Q, 'factories');
+!}
+go-to: result
+
+@arms
+title: Order the arms in France
+subtitle: Cost: 0 budget units. France is pleased and trusts us more, and the first guns come this winter. The rest will keep coming as long as Paris is sure whose side we are on.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.loanChoose(Q, 'arms');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Loan from France
+
+[+ pl_fr_result +]
+
+- @root: Continue.

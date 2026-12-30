@@ -1,0 +1,23 @@
+title: Hitler Becomes Chancellor of Germany
+subtitle: A new government in Berlin.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.worldDue(Q, 'hitler_chancellor') !}
+on-arrival: {!
+// Event foreign.hitler_chancellor (Z — 2.30): February 1933 in chapter III, once, a page of news from the world that changes nothing, in every
+// situation of PPS (PolishForeign.worldSeen). Without the month's action.
+PolishForeign.worldView(Q);
+!}
+
+= Hitler Becomes Chancellor of Germany
+
+The President of Germany has appointed Adolf Hitler chancellor. For years his party has promised to overthrow the Treaty of Versailles and to take back the lands that Germany lost after the war, also those it lost to Poland. In Germany the arrests of communists and socialists begin.
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+PolishForeign.worldSeen(Q, 'hitler_chancellor');
+!}
+go-to: root

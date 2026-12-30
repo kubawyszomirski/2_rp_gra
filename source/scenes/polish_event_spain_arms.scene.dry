@@ -1,0 +1,53 @@
+title: Arms for Spain
+subtitle: The civil war in Spain.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.armsDue(Q) !}
+on-arrival: {!
+// Event foreign.spain_arms (Z — 2.30): October 1936 in chapter IV, once, with a premier of PPS and without the communists in or behind the cabinet,
+// which bring the card „Ochotnicy do Hiszpanii” instead (PolishForeign.armsChoose). Without the month's action.
+PolishForeign.armsView(Q);
+!}
+
+= Arms for Spain
+
+In Spain right-wing generals have rebelled against the government of the Republic, and Hitler and Mussolini send them support. Poland, together with France and Britain, has joined the agreement on non-intervention: no state is to sell arms to either side. The Republic asks us all the same for aircraft supplies and is ready to pay in gold. The army lets us know that its depots hold a lot of old equipment that it would gladly be rid of.
+
+- @quiet
+- @open
+- @keep
+
+@quiet
+title: Sell the Republic old equipment on the quiet
+subtitle: Cost: 0 budget units. The ships sail with papers made out to another state. The budget gains 1 unit, and the army buys newer arms for the Spanish gold. If the matter comes out, the right will accuse us of arming the reds, and France and Britain will stop believing our signature.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armsChoose(Q, 'quiet');
+!}
+go-to: result
+
+@open
+title: Denounce the agreement and sell the Republic aircraft
+subtitle: [+ pl_fr_open_line +]
+choose-if: {! return PolishForeign.armsStatus(Q, 'open').available !}
+unavailable-subtitle: [+ pl_fr_open_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armsChoose(Q, 'open');
+!}
+go-to: result
+
+@keep
+title: Keep the agreement
+subtitle: [+ pl_fr_keep_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armsChoose(Q, 'keep');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Arms for Spain
+
+[+ pl_fr_result +]
+
+- @root: Continue.

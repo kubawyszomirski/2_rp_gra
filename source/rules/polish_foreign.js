@@ -2,7 +2,9 @@
 // of chapter I (the recognition of the eastern border in 1923, the raid on Stołpce in 1924, Beneš in Warsaw and Locarno in 1925), the
 // two events of chapter II (Z — 2.28: the officers from Prague in April 1927 and the dispute with Lithuania in December 1927), the five events
 // of chapter III (Z — 2.29: the pact with Moscow in August 1932, the pact of friendship with Czechoslovakia in February 1933, the declaration
-// with Germany in February 1934, the minorities treaty in September 1934 and the eastern pact in October 1934), the card
+// with Germany in February 1934, the minorities treaty in September 1934 and the eastern pact in October 1934), the events of chapter IV
+// (Z — 2.30: the loan from France and Spain in the autumn of 1936, Lithuania in March 1938, Zaolzie in October 1938, the demands of Hitler, the
+// broken agreement and the last days of peace in 1939), four pages of news from the world, the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -44,10 +46,18 @@
     prague_staffs: Object.freeze([T(1927, 4), T(1927, 4)]), lithuania: Object.freeze([T(1927, 12), T(1927, 12)]),
     moscow_pact: Object.freeze([T(1932, 8), T(1932, 8)]), prague_friendship: Object.freeze([T(1933, 2), T(1933, 2)]),
     berlin_declaration: Object.freeze([T(1934, 2), T(1934, 2)]), minorities_treaty: Object.freeze([T(1934, 9), T(1934, 9)]),
-    eastern_pact: Object.freeze([T(1934, 10), T(1934, 10)])});
+    eastern_pact: Object.freeze([T(1934, 10), T(1934, 10)]),
+    // Z — 2.30: a page of news has a second month, for a game in which another event took its month (a strike that begins at once).
+    hitler_chancellor: Object.freeze([T(1933, 2), T(1933, 3)]), rhineland: Object.freeze([T(1936, 3), T(1936, 4)]),
+    french_loan: Object.freeze([T(1936, 9), T(1936, 9)]), spain_aid: Object.freeze([T(1936, 10), T(1936, 10)]), spain_arms: Object.freeze([T(1936, 10), T(1936, 10)]),
+    anschluss: Object.freeze([T(1938, 3), T(1938, 4)]), kowno: Object.freeze([T(1938, 3), T(1938, 3)]),
+    sudetes: Object.freeze([T(1938, 10), T(1938, 11)]), zaolzie: Object.freeze([T(1938, 10), T(1938, 10)]),
+    hitler_demands: Object.freeze([T(1939, 1), T(1939, 1)]), hitler_breaks: Object.freeze([T(1939, 5), T(1939, 5)]), last_days: Object.freeze([T(1939, 8), T(1939, 8)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
-    moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3});
+    moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
+    hitler_chancellor: 3, rhineland: 4, french_loan: 4, spain_aid: 4, spain_arms: 4, anschluss: 4, kowno: 4, sudetes: 4, zaolzie: 4,
+    hitler_demands: 4, hitler_breaks: 4, last_days: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -58,10 +68,23 @@
     Object.freeze({from: WINDOWS.prague_staffs[0], event: 'prague_staffs', set: Object.freeze({prague: 2, army: 25})}),
     Object.freeze({from: WINDOWS.lithuania[0], event: 'lithuania', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.moscow_pact[0], event: 'moscow_pact', set: Object.freeze({moscow: 1, west: 43})}),
+    Object.freeze({from: WINDOWS.hitler_chancellor[0], event: 'hitler_chancellor', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.prague_friendship[0], event: 'prague_friendship', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.berlin_declaration[0], event: 'berlin_declaration', set: Object.freeze({west: 38, prague: 1})}),
     Object.freeze({from: WINDOWS.minorities_treaty[0], event: 'minorities_treaty', set: Object.freeze({west: 35})}),
     Object.freeze({from: WINDOWS.eastern_pact[0], event: 'eastern_pact', set: Object.freeze({west: 30})}),
+    Object.freeze({from: WINDOWS.rhineland[0], event: 'rhineland', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.french_loan[0], event: 'french_loan', set: Object.freeze({west: 35, army: 29})}),
+    Object.freeze({from: WINDOWS.spain_aid[0], event: 'spain_aid', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.spain_arms[0], event: 'spain_arms', set: Object.freeze({army: 31})}),
+    Object.freeze({from: WINDOWS.anschluss[0], event: 'anschluss', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.kowno[0], event: 'kowno', set: Object.freeze({west: 30, lithuania_relations: true})}),
+    Object.freeze({from: WINDOWS.sudetes[0], event: 'sudetes', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.zaolzie[0], event: 'zaolzie', set: Object.freeze({west: 20, zaolzie: 'taken'})}),
+    Object.freeze({from: WINDOWS.hitler_demands[0], event: 'hitler_demands', set: Object.freeze({demands: 'secret'})}),
+    Object.freeze({from: T(1939, 3), event: 'spring_1939', set: Object.freeze({west: 40, army: 36})}),
+    Object.freeze({from: WINDOWS.hitler_breaks[0], event: 'hitler_breaks', set: Object.freeze({west: 35})}),
+    Object.freeze({from: WINDOWS.last_days[0], event: 'last_days', set: Object.freeze({})}),
   ]);
   function applyHistoricalCourse(F, t) {
     for (const step of HISTORICAL_COURSE) {
@@ -76,6 +99,9 @@
     if (!S.foreign) {
       S.foreign = applyHistoricalCourse(Object.assign({}, START, {moscow_talks: 0, prague_offer: false, prague_plan: false, prague_friendship: false, prague_blocked_until: null, kop: false,
         lithuania_open: false,
+        // Z — 2.30: chapter IV. A save of 2.27–2.29 has none of these fields, so every reader takes undefined as the default.
+        loan: null, loan_at: null, loan_delivered: false, loan_stopped: false, spain: null, spain_checked: false, lithuania_relations: false, kowno_talks: null,
+        zaolzie: null, zaolzie_talks: null, zaolzie_condemned: false, demands: null, demands_ours: false,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -808,6 +834,560 @@
     });
   }
 
+  // ---- Chapter IV: common conditions and steps (Z — 2.30) ----------------------------------------------------------------------------
+
+  // Under another premier PPS may also persuade the cabinet to the hard course (`urge`): free and certain, because the cabinet intends it
+  // anyway; PPS shares the credit and the blame.
+  const factionHere = (S, id) => { const f = S.actors.pps.factions[id]; return !!f && !f.spent; };
+  const centreHere = S => factionHere(S, 'centrum');
+  function centreDissent(Q, value, cause) {
+    if (centreHere(Q.S)) dissent(Q, [{faction: 'centrum', dissent: value}], cause);
+  }
+  const sentences = list => list.filter(Boolean).join(' ');
+  const capital = text => text.charAt(0).toUpperCase() + text.slice(1);
+  // The change of the relations with the Church as a clause that opens a sentence; '' without a recorded relation.
+  function churchClause(S, delta) {
+    if (!hasRelation(S, 'church')) return '';
+    const words = government.churchWords(delta);
+    return L('Our ' + words, capital(words));
+  }
+  // „with the premier’s party” or „with the sanacja”; '' without a recorded relation. Piłsudski stands for the sanacja, as in governingCamp.
+  function premierSide(S) {
+    return {party: L('with the premier’s party', 'z partią premiera'), sanacja: L('with the sanacja', 'z sanacją'), pilsudski: L('with the sanacja', 'z sanacją'), none: ''}[premierKind(S)];
+  }
+  const eventState = (S, id) => state(S, WINDOWS[id][0] - 1);
+
+  // ---- The news from the world: Hitler as chancellor, the Rhineland, Austria and the Sudetenland ----------------------------------------
+  // Z — 2.30. H: 30 I 1933, 7 III 1936, 12–13 III 1938 and the conference in Munich of 29–30 IX 1938. The pages come in every situation of PPS,
+  // also under quietAbroad and while a cabinet is being formed, and change nothing. A page that another event of its month pushed out (the
+  // strikes of March 1936 that PPS leads at once) comes in the next month.
+  const WORLD_PAGES = Object.freeze(['hitler_chancellor', 'rhineland', 'anschluss', 'sudetes']);
+  const worldDue = (Q, id) => WORLD_PAGES.indexOf(id) >= 0 && eventOpen(Q, id);
+  function worldView(Q) {
+    Q.pl_fr_result = '';
+  }
+  function worldSeen(Q, id) {
+    return answer(Q, id, 'seen', q => worldDue(q, id), (q, choice) => openStatus(q, ['seen'], choice), () => '');
+  }
+
+  // ---- The loan from France, September 1936 (chapter IV) ---------------------------------------------------------------------------------
+  // Z — 2.30. H: the agreement of Rambouillet of 6 IX 1936. P: the choice of our premier and the effects; the works of the factories are in
+  // oursInputs of PolishSecurity (LOAN_WORKS), the relation of the army in armyRelation.
+  const LOAN = Object.freeze({west: 5, arms_west: 3, arms_army: 3, delivery: 5, factories_at: T(1938, 9), arms_at: T(1939, 1), cabinet_army: 4});
+  const loanDue = Q => lateDue(Q, 'french_loan') && leads(Q.S);
+  const loanStatus = (Q, choice) => openStatus(Q, ['factories', 'arms'], choice);
+  function loanView(Q) {
+    Q.pl_fr_result = '';
+  }
+  function loanChoose(Q, choice) {
+    return answer(Q, 'french_loan', choice, loanDue, loanStatus, (F, cause) => {
+      const t = Q.time;
+      change(F, t, 'west', LOAN.west, cause);
+      F.loan = choice;
+      F.loan_at = t;
+      if (choice === 'factories') return L('France pays out the loan in cash. With this money the state begins to build arms and ammunition factories far from the borders.',
+        'Francja wypłaca pożyczkę w gotówce. Za te pieniądze państwo zaczyna budować fabryki broni i amunicji z dala od granic.');
+      change(F, t, 'west', LOAN.arms_west, cause);
+      change(F, t, 'army', LOAN.arms_army, cause);
+      return L('Poland orders guns and equipment for the army in French factories. The first transports come this winter.',
+        'Polska zamawia we francuskich fabrykach działa i sprzęt dla wojska. Pierwsze transporty przychodzą jeszcze tej zimy.');
+    });
+  }
+  // The second part of the arms from the loan has not come yet: France stops it after an ultimatum to Prague.
+  const deliveriesWait = F => !!F && F.loan === 'arms' && !F.loan_delivered && !F.loan_stopped;
+
+  // ---- Help for Spain, October 1936 (chapter IV): a card of the party without our premier -------------------------------------------------
+  // Z — 2.30. H: the civil war in Spain from VII 1936 and the collections of the International. P: the effects.
+  const AID = Object.freeze({collect: Object.freeze({cost: 1, lewica: -3, lsi: 3, church: -3}), aside: Object.freeze({centrum: -2, lewica: 4, kpp: 0.03})});
+  const aidDue = Q => lateDue(Q, 'spain_aid') && !leads(Q.S);
+  function aidStatus(Q, choice) {
+    return choice === 'collect' ? cash(Q.S, AID.collect.cost) : openStatus(Q, ['aside'], choice);
+  }
+  function aidView(Q) {
+    const S = Q.S, left = leftHere(S), church = churchClause(S, AID.collect.church);
+    Q.pl_fr_collect_line = sentences([
+      L('Cost: 1 resource. The lists of contributions go round among the members of the unions, legally and without the communists.',
+        'Koszt: 1 jednostka środków. Listy składek krążą wśród członków związków, legalnie i bez komunistów.'),
+      left ? L('The discontent of the Left of PPS falls (−3), and the socialists of Europe receive it with appreciation.', 'Niezadowolenie Lewicy PPS spada (−3), a socjaliści Europy przyjmują to z uznaniem.') :
+        L('The socialists of Europe receive it with appreciation.', 'Socjaliści Europy przyjmują to z uznaniem.'),
+      church && church + '.']);
+    Q.pl_fr_collect_why = aidStatus(Q, 'collect').reason;
+    Q.pl_fr_aside_line = sentences([
+      L('Cost: 0 resources. “Robotnik” writes about Spain, but the party organises nothing.', 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje.'),
+      centreHere(S) ? L('Our relations with the Church do not suffer, and the discontent of the Centre of PPS falls (−2).', 'Stosunki z Kościołem się nie psują i niezadowolenie Centrum PPS spada (−2).') :
+        L('Our relations with the Church do not suffer.', 'Stosunki z Kościołem się nie psują.'),
+      left ? L('The discontent of the Left of PPS rises (+4), and some of the workers go over to the communists.', 'Niezadowolenie Lewicy PPS wzrasta (+4), a część robotników przechodzi do komunistów.') :
+        L('Some of the workers go over to the communists.', 'Część robotników przechodzi do komunistów.')]);
+    Q.pl_fr_result = '';
+  }
+  function aidChoose(Q, choice) {
+    return answer(Q, 'spain_aid', choice, aidDue, aidStatus, (F, cause) => {
+      const e = AID[choice];
+      leftDissent(Q, e.lewica, cause);
+      if (choice === 'collect') {
+        pay(Q.S, e.cost);
+        security.lsiChange(Q, e.lsi, cause);
+        relate(Q, 'church', e.church, cause);
+        return L('The headquarters of the trade unions announces a collection for the families of the fallen defenders of the Republic. The contributions are collected only among the members of the unions.',
+          'Centrala związków zawodowych rozpisuje zbiórkę na rodziny poległych obrońców Republiki. Składki zbiera się tylko wśród członków związków.');
+      }
+      centreDissent(Q, e.centrum, cause);
+      security.kppGovVoters(Q, 'pps', 'kpp', e.kpp);
+      return L('“Robotnik” writes about the war in Spain, but the party organises neither collections nor departures. Only the communists recruit volunteers.',
+        '„Robotnik” pisze o wojnie w Hiszpanii, ale partia nie organizuje zbiórek ani wyjazdów. Ochotników werbują sami komuniści.');
+    });
+  }
+
+  // ---- Arms for Spain, October 1936 (chapter IV): a card of our premier ---------------------------------------------------------------------
+  // Z — 2.30. H: the agreement on non-intervention of VIII 1936 and the sales of old Polish arms to Spain. P: the effects and the chance that a
+  // quiet sale comes out. A cabinet with the communists has the card „Ochotnicy do Hiszpanii” (PolishSecurity.kppSpainDue) instead.
+  const ARMS = Object.freeze({
+    quiet: Object.freeze({budget: 1, army: 2}), exposed: Object.freeze({at: T(1937, 3), chance: 1 / 3, west: -3, right: 3}),
+    open: Object.freeze({budget: 1, lewica: -4, lsi: 8, church: -5, right: 3, west: -5}), keep: Object.freeze({lewica: 4, lsi: -5})});
+  const armsDue = Q => lateDue(Q, 'spain_arms') && leads(Q.S) && !security.kppInCabinet(Q.S) && !security.kppBacksCabinet(Q.S);
+  const armsStatus = (Q, choice) => (choice === 'open' ? projects.affordStatus(Q, ARMS.open.budget) : openStatus(Q, ['quiet', 'keep'], choice));
+  function armsView(Q) {
+    const S = Q.S, left = leftHere(S), church = churchClause(S, ARMS.open.church);
+    Q.pl_fr_open_line = sentences([
+      L('Cost: 1 budget unit. The aircraft go on credit, and the volunteers get passports.', 'Koszt: 1 jednostka budżetu. Samoloty idą na kredyt, a ochotnicy dostają paszporty.'),
+      left ? L('The discontent of the Left of PPS falls (−4), and the socialists of Europe receive it with appreciation.', 'Niezadowolenie Lewicy PPS spada (−4), a socjaliści Europy przyjmują to z uznaniem.') :
+        L('The socialists of Europe receive it with appreciation.', 'Socjaliści Europy przyjmują to z uznaniem.'),
+      church ? church + L(', the agitation of the right rises (+3), and France and Britain hold it against us that we break the common agreement.',
+        ', wzburzenie prawicy wzrasta (+3), a Francja i Anglia mają nam za złe, że łamiemy wspólną umowę.') :
+        L('The agitation of the right rises (+3), and France and Britain hold it against us that we break the common agreement.',
+          'Wzburzenie prawicy wzrasta (+3), a Francja i Anglia mają nam za złe, że łamiemy wspólną umowę.')]);
+    Q.pl_fr_open_why = armsStatus(Q, 'open').reason;
+    Q.pl_fr_keep_line = sentences([
+      L('Cost: 0 budget units. The arms stay in the depots, and the border guards turn the volunteers back.', 'Koszt: 0 jednostek budżetu. Broń zostaje w magazynach, a straż graniczna zawraca ochotników.'),
+      left ? L('The right has nothing to accuse us of, but the discontent of the Left of PPS rises (+4), and the socialists of Europe are disappointed.',
+        'Prawica nie ma nam czego zarzucić, ale niezadowolenie Lewicy PPS wzrasta (+4), a socjaliści Europy są rozczarowani.') :
+        L('The right has nothing to accuse us of, but the socialists of Europe are disappointed.', 'Prawica nie ma nam czego zarzucić, ale socjaliści Europy są rozczarowani.')]);
+    Q.pl_fr_result = '';
+  }
+  function armsChoose(Q, choice) {
+    return answer(Q, 'spain_arms', choice, armsDue, armsStatus, (F, cause) => {
+      const S = Q.S, t = Q.time, e = ARMS[choice];
+      if (choice === 'quiet') {
+        economy.changePool(S, e.budget, t, cause, 'Sales of arms to Spain', 'Sprzedaż broni do Hiszpanii');
+        change(F, t, 'army', e.army, cause);
+        F.spain = 'quiet';
+        return L('Ships with old rifles, guns and ammunition sail from Gdynia, and the papers name another state. The Republic pays in gold.',
+          'Z Gdyni wypływają statki ze starymi karabinami, działami i amunicją, a w papierach figuruje inne państwo. Republika płaci złotem.');
+      }
+      leftDissent(Q, e.lewica, cause);
+      security.lsiChange(Q, e.lsi, cause);
+      if (choice === 'keep') return L('Poland keeps the agreement on non-intervention. The arms stay in the depots, and the volunteers steal across the border illegally.',
+        'Polska dotrzymuje umowy o nieinterwencji. Broń zostaje w magazynach, a ochotnicy przekradają się przez granicę nielegalnie.');
+      economy.changePool(S, -e.budget, t, cause, 'Aircraft for the Spanish Republic', 'Samoloty dla Republiki Hiszpańskiej');
+      relate(Q, 'church', e.church, cause);
+      politics.rightMobilise(Q, e.right, cause);
+      change(F, t, 'west', e.west, cause);
+      return L('Poland denounces the agreement on non-intervention. Aircraft go to Spain, and the volunteers leave with passports in hand.',
+        'Polska wypowiada umowę o nieinterwencji. Do Hiszpanii płyną samoloty, a ochotnicy wyjeżdżają z paszportami w ręku.');
+    });
+  }
+
+  // ---- „To Kaunas!”, March 1938 (chapter IV) --------------------------------------------------------------------------------------------------
+  // Z — 2.30. H: the ultimatum to Lithuania of 17 III 1938 after the death of a soldier on the border. P: the talks and their chance.
+  const KOWNO = Object.freeze({west: -5, talks: Object.freeze({cost: 1, west: 3, right: 3, chance: 0.5, at: T(1938, 5), won: -2, lost: 2, lewica: -2}),
+    ultimatum: Object.freeze({right: -3, lewica: 4}), leave: Object.freeze({lewica: 3}), urge: Object.freeze({premier: 3, lewica: 5})});
+  const kownoDue = Q => lateDue(Q, 'kowno') && inCabinet(Q.S) && !(Q.S.foreign && Q.S.foreign.lithuania_open);
+  const kownoStatus = (Q, choice) => (choice === 'talks' && leads(Q.S) ? cash(Q.S, KOWNO.talks.cost) :
+    openStatus(Q, leads(Q.S) ? ['ultimatum'] : ['leave', 'persuade', 'urge', 'threat'], choice));
+  // `pl_fr_kowno`: 1 our premier decides, 2 another premier does.
+  function kownoView(Q) {
+    const S = Q.S, ours = leads(S), left = leftHere(S), side = premierSide(S);
+    Q.pl_fr_kowno = ours ? 1 : 2;
+    Q.pl_fr_ultimatum_line = sentences([
+      L('Cost: 0 resources. Lithuania has two days to agree to exchange envoys, or the army will march in. The marches stop, and the agitation of the right falls (−3).',
+        'Koszt: 0 jednostek środków. Litwa ma w dwa dni zgodzić się na wymianę posłów, inaczej wkroczy wojsko. Pochody ustają i wzburzenie prawicy spada (−3).'),
+      left ? L('The discontent of the Left of PPS rises (+4), because a cabinet of socialists threatens a small neighbour with war, and France and Britain take it badly.',
+        'Niezadowolenie Lewicy PPS wzrasta (+4), bo rząd socjalistów grozi małemu sąsiadowi wojną, a Francja i Anglia przyjmują to źle.') :
+        L('France and Britain take it badly.', 'Francja i Anglia przyjmują to źle.')]);
+    Q.pl_fr_talks_line = sentences([
+      L('Cost: 1 resource. Lithuania fears Germany too and may agree to relations without being forced, but it does not have to.',
+        'Koszt: 1 jednostka środków. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi.'),
+      left && L('The discontent of the Left of PPS falls (−2).', 'Niezadowolenie Lewicy PPS spada (−2).'),
+      L('The right cries that the cabinet has let the death of a soldier go unpunished, and its agitation rises (+3).', 'Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).')]);
+    Q.pl_fr_talks_why = ours ? kownoStatus(Q, 'talks').reason : '';
+    Q.pl_fr_leave_line = left ? L('Cost: 0 resources. The cabinet will give Lithuania an ultimatum, and the discontent of the Left of PPS rises (+3).',
+      'Koszt: 0 jednostek środków. Rząd postawi Litwie ultimatum, a niezadowolenie Lewicy PPS wzrasta (+3).') :
+      L('Cost: 0 resources. The cabinet will give Lithuania an ultimatum.', 'Koszt: 0 jednostek środków. Rząd postawi Litwie ultimatum.');
+    Q.pl_fr_urge_line = sentences([
+      L('Cost: 0 resources. The cabinet leans that way anyway, so the voice of our ministers tips the scale.', 'Koszt: 0 jednostek środków. Rząd i tak się ku temu skłania, więc głos naszych ministrów przeważa szalę.'),
+      side && left ? L('Our relations ' + side + ' improve (+3), but the discontent of the Left of PPS rises markedly (+5).', 'Stosunki ' + side + ' się poprawiają (+3), ale niezadowolenie Lewicy PPS wyraźnie wzrasta (+5).') :
+        side ? L('Our relations ' + side + ' improve (+3).', 'Stosunki ' + side + ' się poprawiają (+3).') :
+          left && L('The discontent of the Left of PPS rises markedly (+5).', 'Niezadowolenie Lewicy PPS wyraźnie wzrasta (+5).')]);
+    partnerView(Q, kownoStatus);
+    Q.pl_fr_result = '';
+  }
+  // Lithuania gives way before the ultimatum, whoever gives it.
+  function ultimatumToLithuania(F, t, cause) {
+    change(F, t, 'west', KOWNO.west, cause);
+    F.lithuania_relations = true;
+  }
+  // The outcome of the talks is rolled at once and comes in May (settleTalks).
+  function talksWithLithuania(Q, F, cause) {
+    const e = KOWNO.talks;
+    change(F, Q.time, 'west', e.west, cause);
+    politics.rightMobilise(Q, e.right, cause);
+    F.kowno_talks = {won: rules.roll(Q.S, 'foreign:kowno:talks') < e.chance};
+    leftDissent(Q, e.lewica, cause);
+  }
+  function kownoChoose(Q, choice) {
+    return answer(Q, 'kowno', choice, kownoDue, kownoStatus, (F, cause, record) => {
+      const t = Q.time, e = KOWNO[choice];
+      const cabinetThreatens = () => {
+        ultimatumToLithuania(F, t, cause);
+        return L('The cabinet gives Lithuania an ultimatum, and Lithuania gives way. A Polish envoy goes to Kaunas, and trains and post start across the border.',
+          'Rząd stawia Litwie ultimatum i Litwa ustępuje. Do Kowna jedzie polski poseł, a przez granicę ruszają pociągi i poczta.');
+      };
+      const cabinetTalks = () => {
+        talksWithLithuania(Q, F, cause);
+        return L('The cabinet accepts the commission and proposes to Lithuania talks on establishing relations. The answer will come in a few weeks.',
+          'Rząd przyjmuje komisję i proponuje Litwie rozmowy o nawiązaniu stosunków. Odpowiedź przyjdzie za kilka tygodni.');
+      };
+      if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'kowno', choice, record, cause, cabinetTalks, cabinetThreatens);
+      if (choice === 'talks') {
+        pay(Q.S, e.cost);
+        talksWithLithuania(Q, F, cause);
+        return L('Poland accepts the commission and proposes to Lithuania talks on establishing relations. The answer will come in a few weeks.',
+          'Polska przyjmuje komisję i proponuje Litwie rozmowy o nawiązaniu stosunków. Odpowiedź przyjdzie za kilka tygodni.');
+      }
+      leftDissent(Q, e.lewica, cause);
+      if (choice === 'urge') relate(Q, premierActor(Q.S), e.premier, cause);
+      if (choice !== 'ultimatum') return cabinetThreatens();
+      ultimatumToLithuania(F, t, cause);
+      politics.rightMobilise(Q, e.right, cause);
+      return L('Lithuania gives way before the ultimatum. A Polish envoy goes to Kaunas, and trains and post start across the border. Paris and London take it badly.',
+        'Litwa ustępuje przed ultimatum. Do Kowna jedzie polski poseł, a przez granicę ruszają pociągi i poczta. Paryż i Londyn przyjmują to źle.');
+    });
+  }
+
+  // ---- Zaolzie, October 1938 (chapter IV) --------------------------------------------------------------------------------------------------------
+  // Z — 2.30. H: the ultimatum to Prague of 30 IX 1938 and the entry of the army into Zaolzie. P: the talks, their chance and the reactions.
+  const ZAOLZIE = Object.freeze({west: -10,
+    talks: Object.freeze({cost: 1, west: 3, right: 3, chance: 0.40, prague: 0.15, friendship: 0.15, at: T(1938, 12), won_right: -3, won_voters: 0.5, lost_right: 2}),
+    ultimatum: Object.freeze({voters: 0.5, right: -4, lewica: 4}), leave: Object.freeze({lewica: 3}), urge: Object.freeze({voters: 0.3, premier: 3, lewica: 5, lsi: -3}),
+    march: Object.freeze({voters: 0.3, camp: 5, lewica: 4, lsi: -3}), condemn: Object.freeze({lewica: -4, lsi: 5, voters: -0.5, camp: -6})});
+  const ZAOLZIE_CHOICES = Object.freeze({1: Object.freeze(['ultimatum', 'talks']), 2: Object.freeze(['leave', 'urge', 'persuade', 'threat']), 3: Object.freeze(['march', 'condemn'])});
+  const zaolzieDue = Q => lateDue(Q, 'zaolzie');
+  // `pl_fr_zaolzie`: 1 our premier decides, 2 another premier does with us in the cabinet, 3 the cabinet without us has already taken Zaolzie.
+  const zaolzieVariant = S => (leads(S) ? 1 : partner(S) ? 2 : 3);
+  // The sanacja and a right that governs in an authoritarian way confiscate the press of the opposition.
+  const censored = S => sanacjaCabinet(S) || security.rightAuthoritarian(S);
+  const DELIVERIES_STOP = [' France stops the deliveries of arms from the loan.', ' Francja wstrzymuje dostawy broni z pożyczki.'];
+  function zaolzieStatus(Q, choice) {
+    const status = openStatus(Q, ZAOLZIE_CHOICES[zaolzieVariant(Q.S)], choice);
+    return status.available && choice === 'talks' ? cash(Q.S, ZAOLZIE.talks.cost) : status;
+  }
+  const zaolzieChance = F => clip(ZAOLZIE.talks.chance + ZAOLZIE.talks.prague * F.prague + (F.prague_friendship ? ZAOLZIE.talks.friendship : 0), 0.05, 0.95);
+  // The election of the Sejm is set for the next month.
+  function electionNear(Q) {
+    const next = Q.S.parliament.next_election;
+    return !!next && next.time === Q.time + 1;
+  }
+  function zaolzieView(Q) {
+    const S = Q.S, F = eventState(S, 'zaolzie'), left = leftHere(S), variant = zaolzieVariant(S);
+    Q.pl_fr_zaolzie = variant;
+    Q.pl_fr_vote = electionNear(Q) ? 1 : 0;
+    Q.pl_fr_ultimatum_line = sentences([
+      L('Cost: 0 resources. Prague will give way within a day, and the army will enter Zaolzie amid cheers. The support of PPS grows, and the agitation of the right falls (−4).',
+        'Koszt: 0 jednostek środków. Praga ustąpi w ciągu doby i wojsko wejdzie na Zaolzie wśród wiwatów. Poparcie PPS rośnie, a wzburzenie prawicy spada (−4).'),
+      left ? L('France and Britain will conclude that we are dividing Czechoslovakia together with Hitler, and the discontent of the Left of PPS rises (+4).',
+        'Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem, a niezadowolenie Lewicy PPS wzrasta (+4).') :
+        L('France and Britain will conclude that we are dividing Czechoslovakia together with Hitler.', 'Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem.'),
+      deliveriesWait(F) && L('France will also stop the deliveries of arms from the loan.', 'Francja wstrzyma też dostawy broni z pożyczki.')]);
+    Q.pl_fr_talks_why = variant === 1 ? zaolzieStatus(Q, 'talks').reason : '';
+    Q.pl_fr_leave_line = left ? L('Cost: 0 resources. The cabinet will give the ultimatum and the army will occupy Zaolzie, and the discontent of the Left of PPS rises (+3).',
+      'Koszt: 0 jednostek środków. Rząd postawi ultimatum i wojsko zajmie Zaolzie, a niezadowolenie Lewicy PPS wzrasta (+3).') :
+      L('Cost: 0 resources. The cabinet will give the ultimatum and the army will occupy Zaolzie.', 'Koszt: 0 jednostek środków. Rząd postawi ultimatum i wojsko zajmie Zaolzie.');
+    const side = premierSide(S);
+    Q.pl_fr_urge_line = sentences([
+      L('Cost: 0 resources. The cabinet leans that way anyway, and our ministers share the credit with it.', 'Koszt: 0 jednostek środków. Rząd i tak się ku temu skłania, a nasi ministrowie dzielą z nim zasługę.'),
+      side ? L('The support of PPS grows a little, and our relations ' + side + ' improve (+3).', 'Poparcie PPS trochę rośnie i stosunki ' + side + ' się poprawiają (+3).') :
+        L('The support of PPS grows a little.', 'Poparcie PPS trochę rośnie.'),
+      left ? L('The discontent of the Left of PPS rises markedly (+5), and the socialists of Europe turn away from us.', 'Niezadowolenie Lewicy PPS wyraźnie wzrasta (+5), a socjaliści Europy się od nas odwracają.') :
+        L('The socialists of Europe turn away from us.', 'Socjaliści Europy się od nas odwracają.')]);
+    const camp = variant === 3 ? governingCamp(S) : null;
+    Q.pl_fr_march_line = sentences([
+      L('Cost: 0 resources. The banners of PPS go beside the banners of the organisations of the government.', 'Koszt: 0 jednostek środków. Sztandary PPS idą obok sztandarów organizacji rządowych.'),
+      camp ? L('The support of PPS grows a little, and the cabinet is friendlier to us (+5).', 'Poparcie PPS trochę rośnie i rząd jest nam życzliwszy (+5).') :
+        L('The support of PPS grows a little.', 'Poparcie PPS trochę rośnie.'),
+      left ? L('The discontent of the Left of PPS rises (+4), and the socialists of Europe turn away from us.', 'Niezadowolenie Lewicy PPS wzrasta (+4), a socjaliści Europy się od nas odwracają.') :
+        L('The socialists of Europe turn away from us.', 'Socjaliści Europy się od nas odwracają.')]);
+    Q.pl_fr_condemn_line = sentences([
+      censored(S) ? L('Cost: 0 resources. The Supreme Council resolves that the cabinet has gone hand in hand with Hitler, and the censorship takes the resolution out of the newspapers.',
+        'Koszt: 0 jednostek środków. Rada Naczelna uchwala, że rząd poszedł ręka w rękę z Hitlerem, a cenzura zdejmuje uchwałę z gazet.') :
+        L('Cost: 0 resources. The Supreme Council resolves that the cabinet has gone hand in hand with Hitler, and “Robotnik” prints the resolution on its front page.',
+          'Koszt: 0 jednostek środków. Rada Naczelna uchwala, że rząd poszedł ręka w rękę z Hitlerem, a „Robotnik” drukuje uchwałę na pierwszej stronie.'),
+      left ? L('The discontent of the Left of PPS falls (−4), and the socialists of Europe receive our voice with appreciation.', 'Niezadowolenie Lewicy PPS spada (−4), a socjaliści Europy przyjmują nasz głos z uznaniem.') :
+        L('The socialists of Europe receive our voice with appreciation.', 'Socjaliści Europy przyjmują nasz głos z uznaniem.'),
+      camp ? L('The support of PPS falls, and the cabinet is markedly more hostile to us (−6).', 'Poparcie PPS spada, a rząd jest nam wyraźnie bardziej wrogi (−6).') :
+        L('The support of PPS falls.', 'Poparcie PPS spada.')]);
+    partnerView(Q, zaolzieStatus);
+    Q.pl_fr_result = '';
+  }
+  // Poland takes Zaolzie by an ultimatum; returns the sentence on the deliveries of the loan when they stop.
+  function takeZaolzie(F, t, cause) {
+    change(F, t, 'west', ZAOLZIE.west, cause);
+    F.zaolzie = 'taken';
+    if (!deliveriesWait(F)) return '';
+    F.loan_stopped = true;
+    return L(DELIVERIES_STOP[0], DELIVERIES_STOP[1]);
+  }
+  // The outcome of the talks is rolled at once and comes in December (settleTalks).
+  function talksWithPrague(Q, F, cause) {
+    change(F, Q.time, 'west', ZAOLZIE.talks.west, cause);
+    politics.rightMobilise(Q, ZAOLZIE.talks.right, cause);
+    F.zaolzie = 'talks';
+    F.zaolzie_talks = {won: rules.roll(Q.S, 'foreign:zaolzie:talks') < zaolzieChance(F)};
+  }
+  function zaolzieChoose(Q, choice) {
+    return answer(Q, 'zaolzie', choice, zaolzieDue, zaolzieStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time, e = ZAOLZIE[choice];
+      let stopped = '';
+      const cabinetTakes = () => {
+        stopped = takeZaolzie(F, t, cause);
+        return L('The cabinet gives Prague an ultimatum. Prague accepts it, and the army enters Zaolzie, greeted by crowds.',
+          'Rząd stawia Pradze ultimatum. Praga je przyjmuje i wojsko wkracza na Zaolzie, witane przez tłumy.') + stopped;
+      };
+      const cabinetTalks = () => {
+        talksWithPrague(Q, F, cause);
+        return L('The cabinet gives no ultimatum and sends a delegation to Prague. The talks on a new border will last until the winter.',
+          'Rząd nie stawia ultimatum i wysyła do Pragi delegację. Rozmowy o nowej granicy potrwają do zimy.');
+      };
+      if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'zaolzie', choice, record, cause, cabinetTalks, cabinetTakes);
+      if (choice === 'talks') {
+        pay(S, e.cost);
+        talksWithPrague(Q, F, cause);
+        return L('Poland gives no ultimatum and sends a delegation to Prague. The talks on a new border will last until the winter.',
+          'Polska nie stawia ultimatum i wysyła do Pragi delegację. Rozmowy o nowej granicy potrwają do zimy.');
+      }
+      const text = cabinetTakes();
+      leftDissent(Q, e.lewica, cause);
+      if (e.voters) moveVoters(Q, e.voters);
+      if (e.lsi) security.lsiChange(Q, e.lsi, cause);
+      if (e.right) politics.rightMobilise(Q, e.right, cause);
+      if (e.premier) relate(Q, premierActor(S), e.premier, cause);
+      if (e.camp) relate(Q, governingCamp(S), e.camp, cause);
+      if (choice === 'condemn') F.zaolzie_condemned = true;
+      if (choice === 'march') return L('The unions and the organisations of PPS march in honour of the army that has occupied Zaolzie.', 'Związki i organizacje PPS idą w pochodach na cześć wojska, które zajęło Zaolzie.') + stopped;
+      if (choice === 'condemn') {
+        return (censored(S) ? L('The Supreme Council of PPS resolves that Poland has taken part in the partition of Czechoslovakia. The censorship takes the resolution out of the newspapers, but leaflets with its text go round the factories.',
+          'Rada Naczelna PPS uchwala, że Polska wzięła udział w rozbiorze Czechosłowacji. Cenzura zdejmuje uchwałę z gazet, ale ulotki z jej tekstem krążą po fabrykach.') :
+          L('The Supreme Council of PPS resolves that Poland has taken part in the partition of Czechoslovakia. “Robotnik” prints the resolution on its front page.',
+            'Rada Naczelna PPS uchwala, że Polska wzięła udział w rozbiorze Czechosłowacji. „Robotnik” drukuje uchwałę na pierwszej stronie.')) + stopped;
+      }
+      if (choice !== 'ultimatum') return text;
+      return L('Prague accepts the ultimatum, and the army enters Zaolzie, greeted by crowds. Paris and London say that Poland has divided Czechoslovakia together with Hitler.',
+        'Praga przyjmuje ultimatum i wojsko wkracza na Zaolzie, witane przez tłumy. Paryż i Londyn mówią, że Polska podzieliła Czechosłowację razem z Hitlerem.') + stopped;
+    });
+  }
+
+  // ---- Hitler's demands, January 1939 (chapter IV) --------------------------------------------------------------------------------------------------
+  // Z — 2.30. H: the demands on Danzig and the motorway of X 1938, XI 1938 and I 1939, kept secret by the cabinet. P: the choices and the effects.
+  const DEMANDS = Object.freeze({west: 5, output: -0.1, months: 6, reveal: Object.freeze({credibility: 5, premier: -10})});
+  const demandsDue = Q => lateDue(Q, 'hitler_demands') && inCabinet(Q.S);
+  const demandsStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['tell', 'secret'] : ['keep', 'persuade', 'reveal'], choice);
+  // The declaration of 1934 stands unless our premier rejected it, another one was persuaded or forced to, or nothing happened that month.
+  function declarationSigned(F) {
+    const d = F && F.done && F.done.berlin_declaration;
+    if (!d) return true;
+    if (d.choice === 'persuade' || d.choice === 'threat') return !d.won;
+    return d.choice !== 'refuse' && d.choice !== 'none';
+  }
+  // The premier cannot govern without PPS: a cabinet of the sanacja by its need of our votes, another one by the majority.
+  const premierNeedsPPS = Q => (sanacjaCabinet(Q.S) ? security.resistChance(Q) >= 1 : !government.majorityWithoutPPS(Q.S));
+  function revealLine(Q) {
+    const S = Q.S, side = premierSide(S), needs = premierNeedsPPS(Q), sanacja = sanacjaCabinet(S);
+    const second = needs ? ['the premier will not remove our ministers, because he cannot govern without us.', 'premier nie usunie naszych ministrów, bo bez nas nie może rządzić.'] :
+      sanacja ? ['the premier will remove our ministers from the cabinet, because the sanacja can govern without us.', 'premier usunie naszych ministrów z rządu, bo sanacja może rządzić bez nas.'] :
+        ['the premier will remove our ministers from the cabinet, because he has a majority without us as well.', 'premier usunie naszych ministrów z rządu, bo ma większość także bez nas.'];
+    return sentences([
+      L('Cost: 0 resources. The country and the allies learn the truth, and our credibility grows (+5). People fear war, and for half a year production is a little lower.',
+        'Koszt: 0 jednostek środków. Kraj i sojusznicy dowiadują się prawdy, a nasza wiarygodność rośnie (+5). Ludzie boją się wojny i przez pół roku produkcja jest trochę niższa.'),
+      side ? L('Our relations ' + side + ' worsen markedly (−10), ' + (needs ? 'but ' : 'and ') + second[0], 'Stosunki ' + side + ' wyraźnie się pogarszają (−10), ' + (needs ? 'ale ' : 'a ') + second[1]) :
+        L(capital(second[0]), capital(second[1]))]);
+  }
+  // `pl_fr_demands`: 1 our premier decides, 2 another premier does; `pl_fr_signed`: the declaration of 1934 stands.
+  function demandsView(Q) {
+    Q.pl_fr_demands = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_signed = declarationSigned(eventState(Q.S, 'hitler_demands')) ? 1 : 0;
+    Q.pl_fr_reveal_line = Q.pl_fr_demands === 2 ? revealLine(Q) : '';
+    partnerView(Q, demandsStatus);
+    Q.pl_fr_result = '';
+  }
+  function tellAllies(S, F, t, cause) {
+    change(F, t, 'west', DEMANDS.west, cause);
+    economy.addShock(S.economy, {id: 'foreign_demands:output', channel: 'output', value: DEMANDS.output, starts_at: t, ends_at: t + DEMANDS.months});
+    F.demands = 'told';
+  }
+  // The premier dismisses our ministers and governs on, as after his threat on the budget (leaveCabinet, 1.77); a cabinet of the sanacja as on the
+  // card „Cena miejsca w rządzie” after a lost refusal (PolishSecurity.setPpsMode).
+  function dismissOurMinisters(Q) {
+    if (sanacjaCabinet(Q.S)) security.setPpsMode(Q, 'opposition');
+    else government.leaveCabinet(Q, 'pps', 'demands_revealed');
+    government.writeGovernmentMirrors(Q);
+  }
+  function demandsChoose(Q, choice) {
+    return answer(Q, 'hitler_demands', choice, demandsDue, demandsStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time;
+      const cabinetTells = () => {
+        tellAllies(S, F, t, cause);
+        return L('The cabinet informs Paris and London of Hitler’s demands. The news reaches the newspapers, and queues form in front of the banks.',
+          'Rząd powiadamia Paryż i Londyn o żądaniach Hitlera. Wiadomość trafia do gazet, a przed bankami ustawiają się kolejki.');
+      };
+      const cabinetHides = () => {
+        F.demands = 'secret';
+        return L('The cabinet rejects Hitler’s demands and keeps them secret. Our ministers are silent.', 'Rząd odrzuca żądania Hitlera i trzyma je w tajemnicy. Nasi ministrowie milczą.');
+      };
+      if (choice === 'keep') return cabinetHides();
+      if (choice === 'persuade') return pressPremier(Q, 'hitler_demands', choice, record, cause, cabinetTells, cabinetHides);
+      if (choice === 'secret') {
+        F.demands = 'secret';
+        F.demands_ours = true;
+        return L('The cabinet rejects Hitler’s demands and tells nobody of them.', 'Rząd odrzuca żądania Hitlera i nikomu o nich nie mówi.');
+      }
+      if (choice === 'tell') {
+        tellAllies(S, F, t, cause);
+        return L('Poland informs Paris and London of Hitler’s demands. The news reaches the newspapers, and queues form in front of the banks.',
+          'Polska powiadamia Paryż i Londyn o żądaniach Hitlera. Wiadomość trafia do gazet, a przed bankami ustawiają się kolejki.');
+      }
+      // Whether the premier needs us is read before the relation falls.
+      const needs = premierNeedsPPS(Q);
+      tellAllies(S, F, t, cause);
+      government.changeCredibility(Q, cause, DEMANDS.reveal.credibility, 'foreign_policy');
+      relate(Q, premierActor(S), DEMANDS.reveal.premier, cause);
+      record.dismissed = !needs;
+      if (!needs) dismissOurMinisters(Q);
+      return L('“Robotnik” prints Hitler’s demands on its front page. The news goes round the country and abroad, and queues form in front of the banks.',
+        '„Robotnik” drukuje żądania Hitlera na pierwszej stronie. Wiadomość obiega kraj i zagranicę, a przed bankami ustawiają się kolejki.') +
+        (needs ? L(' The premier is furious, but he cannot govern without our votes.', ' Premier jest wściekły, ale bez naszych głosów nie może rządzić.') :
+          L(' The premier removes our ministers from the cabinet.', ' Premier usuwa naszych ministrów z rządu.'));
+    });
+  }
+
+  // ---- Hitler breaks the agreement, May 1939 (chapter IV) --------------------------------------------------------------------------------------------
+  // Z — 2.30. H: the speech of Hitler of 28 IV 1939 and the answer of the Sejm of 5 V 1939. P: what returns from the earlier answers of PPS.
+  const BREAKS = Object.freeze({west: -5, right: 3, credibility: 3});
+  const breaksDue = Q => lateDue(Q, 'hitler_breaks');
+  const breaksStatus = (Q, choice) => openStatus(Q, ['seen'], choice);
+  // The sentences of the page; with `apply` also the effects of all that returns, also of what the page leaves out.
+  function whatReturns(Q, F, apply, cause) {
+    const t = Q.time, declaration = (F.done.berlin_declaration || {}).choice, secret = F.demands === 'secret', ours = secret && !!F.demands_ours, others = [];
+    const credibility = (id, delta) => { if (apply) government.changeCredibility(Q, cause + ':' + id, delta, 'foreign_policy'); };
+    if (secret && apply) {
+      change(F, t, 'west', BREAKS.west, cause);
+      if (ours) politics.rightMobilise(Q, BREAKS.right, cause);
+    }
+    if (declaration === 'criticise') {
+      credibility('declaration', BREAKS.credibility);
+      others.push(L('Five years ago PPS warned in the Sejm that Hitler would break the agreement as soon as it suited him. Our credibility grows (+3).',
+        'Pięć lat temu PPS ostrzegała w Sejmie, że Hitler zerwie umowę, kiedy będzie mu wygodnie. Nasza wiarygodność rośnie (+3).'));
+    }
+    if (declaration === 'sign') {
+      credibility('declaration', -BREAKS.credibility);
+      others.push(L('The agreement bears the signature of our cabinet, and the right recalls it at every rally. Our credibility falls (−3).',
+        'Pod umową jest podpis naszego rządu i prawica przypomina to na każdym wiecu. Nasza wiarygodność spada (−3).'));
+    }
+    if (F.zaolzie_condemned) {
+      credibility('zaolzie', BREAKS.credibility);
+      others.push(L('In March Hitler occupied the rest of the Czech lands. In the autumn PPS said how the partition of a neighbour would end: our credibility grows (+3).',
+        'W marcu Hitler zajął resztę Czech. Jesienią PPS mówiła, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).'));
+    }
+    const first = ours ? L('Hitler also announced that he had demanded Danzig from us several months ago. London asks why we hid it, and the agitation of the right rises (+3).',
+      'Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn pyta, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).') :
+      secret && others.length < 2 && L('Hitler also announced that he had demanded Danzig several months ago. The cabinet hid it from the country and from the allies.',
+        'Hitler ogłosił też, że Gdańska żądał już kilka miesięcy temu. Rząd ukrył to przed krajem i przed sojusznikami.');
+    return sentences([first].concat(others));
+  }
+  function breaksView(Q) {
+    const F = eventState(Q.S, 'hitler_breaks'), signed = declarationSigned(F);
+    Q.pl_fr_signed = signed ? 1 : 0;
+    Q.pl_fr_breaks_title = signed ? L('Hitler Breaks the Agreement', 'Hitler zrywa umowę') : L('Hitler Demands Danzig', 'Hitler żąda Gdańska');
+    Q.pl_fr_breaks_back = whatReturns(Q, F, false);
+    Q.pl_fr_result = '';
+  }
+  function breaksChoose(Q, choice) {
+    return answer(Q, 'hitler_breaks', choice, breaksDue, breaksStatus, (F, cause) => {
+      whatReturns(Q, F, true, cause);
+      return '';
+    });
+  }
+
+  // ---- The last days of peace, August 1939 (chapter IV) ------------------------------------------------------------------------------------------------
+  // Z — 2.30. H: the pact of 23 VIII 1939 and the mobilisation announced on 29 VIII, called off and announced again on 30 VIII. P: the effects.
+  const LAST = Object.freeze({army: 4, west: -4});
+  const lastDue = Q => lateDue(Q, 'last_days');
+  const lastStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['mobilise', 'wait'] : ['seen'], choice);
+  // `pl_fr_last`: 1 our premier decides, 2 the page only informs; `pl_fr_last_out`: PPS has no ministers.
+  function lastView(Q) {
+    Q.pl_fr_last = leads(Q.S) ? 1 : 2;
+    Q.pl_fr_last_out = Q.pl_fr_last === 2 && !inCabinet(Q.S) ? 1 : 0;
+    Q.pl_fr_result = '';
+  }
+  function lastChoose(Q, choice) {
+    return answer(Q, 'last_days', choice, lastDue, lastStatus, (F, cause) => {
+      if (choice === 'seen') return '';
+      if (choice === 'wait') return L('The cabinet puts off the mobilisation, as the allies asked. The posters go up on the walls a day later.',
+        'Rząd odkłada mobilizację, jak prosili sojusznicy. Plakaty zawisają na murach dzień później.');
+      change(F, Q.time, 'army', LAST.army, cause);
+      change(F, Q.time, 'west', LAST.west, cause);
+      return L('The mobilisation posters go up on the walls. Paris and London are displeased, but the reservists are already on their way to the regiments.',
+        'Na murach zawisają plakaty mobilizacyjne. Paryż i Londyn są niezadowolone, ale rezerwiści jadą już do pułków.');
+    });
+  }
+
+  // ---- The delayed steps of chapter IV, each once ----------------------------------------------------------------------------------------------------------
+  // Z — 2.30: the arms of the loan, the quiet sale to Spain, the answers of Lithuania and Prague. The news only in the very month.
+  function settleDelayed(Q, F, t, note) {
+    const S = Q.S, news = (at, id) => { if (t === at) note(id); };
+    const X = ARMS.exposed, K = KOWNO.talks, Z = ZAOLZIE.talks;
+    if (F.spain === 'quiet' && !F.spain_checked && t >= X.at) {
+      F.spain_checked = true;
+      if (rules.roll(S, 'foreign:spain:exposed') < X.chance) {
+        change(F, t, 'west', X.west, 'foreign:spain_exposed');
+        politics.rightMobilise(Q, X.right, 'foreign:spain_exposed');
+        news(X.at, 'spain_exposed');
+      }
+    }
+    if (F.kowno_talks && !F.kowno_talks.settled && t >= K.at) {
+      const won = F.kowno_talks.won;
+      if (won) F.lithuania_relations = true;
+      politics.rightMobilise(Q, won ? K.won : K.lost, 'foreign:kowno_answer');
+      news(K.at, won ? 'kowno_agreed' : 'kowno_refused');
+      F.kowno_talks.settled = true;
+    }
+    if (F.loan && !F.loan_delivered && !F.loan_stopped && t >= (F.loan === 'arms' ? LOAN.arms_at : LOAN.factories_at)) {
+      F.loan_delivered = true;
+      change(F, t, 'army', LOAN.delivery, 'foreign:loan_delivery');
+    }
+    if (F.zaolzie === 'talks' && t >= Z.at) {
+      const won = !!F.zaolzie_talks && F.zaolzie_talks.won;
+      F.zaolzie = won ? 'agreed' : 'lost';
+      politics.rightMobilise(Q, won ? Z.won_right : Z.lost_right, 'foreign:zaolzie_answer');
+      if (won && leads(S)) moveVoters(Q, Z.won_voters);
+      news(Z.at, won ? 'zaolzie_agreed' : 'zaolzie_failed');
+    }
+  }
+  // The spring of 1939, without a page. H: the Germans in Prague on 15 III, the British guarantee of 31 III, the Air Defence Loan of 28 III. P: the numbers.
+  const PRAGUE_FALLS = T(1939, 3);
+  const SPRING = Object.freeze({at: PRAGUE_FALLS, west: 20, army: 5});
+  function settleSpring(Q, F, t, note, quiet) {
+    if (t < SPRING.at || F.done.spring_1939) return;
+    const news = id => { if (t === SPRING.at) note(id); };
+    news('prague_taken');
+    if (F.zaolzie === 'lost') news('zaolzie_german');
+    if (!quiet) {
+      change(F, t, 'west', SPRING.west, 'foreign:guarantee');
+      news('guarantee');
+      change(F, t, 'army', SPRING.army, 'foreign:air_loan');
+      news(leads(Q.S) ? 'air_loan_ours' : 'air_loan');
+    }
+    F.done.spring_1939 = {t: t, choice: quiet ? 'none' : 'cabinet'};
+  }
+
   // ---- The card „Sprawy zagraniczne” -------------------------------------------------------------------------------------------------
   // Z — 2.27 (P): a permanent card of the Government deck while the premier is ours; one matter in twelve months, with the month's action, and
   // every decision builds reformism as on the ministry cards.
@@ -836,6 +1416,9 @@
   function pragueStatus(Q, F) {
     if (Q.time < CARD.prague.from) return no(L('The talks with Prague will begin in 1925.', 'Rozmowy z Pragą zaczną się w 1925 roku.'));
     if (F.prague >= 3) return no(L('The alliance with Czechoslovakia is already concluded.', 'Sojusz z Czechosłowacją jest już zawarty.'));
+    // Z — 2.30: after the occupation of Prague in March 1939 there is nobody to talk to; after an ultimatum over Zaolzie Prague does not talk.
+    if (Q.time >= PRAGUE_FALLS) return no(L('Czechoslovakia is no more: the Germans rule in Prague.', 'Czechosłowacji już nie ma: w Pradze rządzą Niemcy.'));
+    if (F.zaolzie === 'taken') return no(L('After the ultimatum over Zaolzie Prague does not want to talk with us.', 'Po ultimatum w sprawie Zaolzia Praga nie chce z nami rozmawiać.'));
     if (F.prague_blocked_until !== null && Q.time < F.prague_blocked_until) {
       return no(L('After the dispute over Zaolzie Prague does not want to talk for now.', 'Po sporze o Zaolzie Praga nie chce na razie rozmawiać.'));
     }
@@ -866,7 +1449,15 @@
     if (rules.chapterNumber(Q.S) === 1) return Q.S.coup ? 'officers' : null;
     return pilsudskiCounts(Q) ? 'pilsudski' : null;
   }
-  function descriptionText(t) {
+  // Z — 2.30: the sentence on the neighbours follows what happened to Zaolzie and to Czechoslovakia.
+  function neighboursText(t, F) {
+    const lithuania = L(', and from Lithuania we are divided by the dispute over Wilno.', ', a z Litwą dzieli nas spór o Wilno.');
+    if (t >= PRAGUE_FALLS) return L('Czechoslovakia is no more', 'Czechosłowacji już nie ma') + lithuania;
+    if (F && F.zaolzie === 'taken') return L('Czechoslovakia has not forgiven us the ultimatum over Zaolzie', 'Czechosłowacja nie wybaczyła nam ultimatum w sprawie Zaolzia') + lithuania;
+    if (F && F.zaolzie === 'agreed') return L('We have settled the dispute over Zaolzie with Czechoslovakia', 'Z Czechosłowacją zakończyliśmy spór o Zaolzie') + lithuania;
+    return L('We are divided from Czechoslovakia by the dispute over Zaolzie, and from Lithuania by the dispute over Wilno.', 'Z Czechosłowacją dzieli nas spór o Zaolzie, a z Litwą spór o Wilno.');
+  }
+  function descriptionText(t, F) {
     const hitler = t >= T(1933, 1);
     const first = hitler ? L('Poland lies between Germany, ruled by Hitler, and the Soviet Union.', 'Polska leży między Niemcami, w których rządzi Hitler, a Związkiem Sowieckim.') :
       t >= T(1925, 10) ? L('Poland lies between Germany, which at Locarno recognised its border with France but not with us, and the Soviet Union.',
@@ -875,8 +1466,7 @@
         'Polska leży między Niemcami, które nie pogodziły się z nową granicą, a Rosją Sowiecką, z którą dopiero co skończyła wojnę.');
     return first + ' ' + L('It has two alliances: with France in case of a war with Germany and with Romania in case of a war with Russia.',
       'Ma dwa sojusze: z Francją na wypadek wojny z Niemcami i z Rumunią na wypadek wojny z Rosją.') + ' ' +
-      (hitler ? L('We are divided from Czechoslovakia by the dispute over Zaolzie, and from Lithuania by the dispute over Wilno.',
-        'Z Czechosłowacją dzieli nas spór o Zaolzie, a z Litwą spór o Wilno.') :
+      (hitler ? neighboursText(t, F) :
         L('We are divided from Czechoslovakia by the dispute over Zaolzie, and from Lithuania by the dispute over Wilno, because of which the two states have no diplomatic relations.',
           'Z Czechosłowacją dzieli nas spór o Zaolzie, a z Litwą spór o Wilno, przez który oba państwa nie utrzymują stosunków dyplomatycznych.')) + ' ' +
       L('In a year the cabinet can take up one of these matters.', 'W ciągu roku rząd może zająć się jedną z tych spraw.');
@@ -885,7 +1475,7 @@
     const S = Q.S, F = state(S, Q.time), opponent = moscowOpponent(Q);
     Q.pl_gc_ministry = projects.ministryLine(Q, 'polish_gov_foreign');
     Q.pl_gc_budget = projects.budgetLine(S);
-    Q.pl_fr_text = descriptionText(Q.time);
+    Q.pl_fr_text = descriptionText(Q.time, F);
     for (const option of ['france', 'prague', 'moscow', 'trade']) Q['pl_fr_' + option + '_why'] = optionStatus(Q, option).reason;
     Q.pl_fr_prague_next = [L('The next step: a trade agreement and an arbitration treaty.', 'Następny krok: umowa handlowa i traktat arbitrażowy.'),
       L('The next step: the cooperation of the staffs.', 'Następny krok: współpraca sztabów.'), L('The next step: a defensive alliance.', 'Następny krok: sojusz obronny.')][Math.min(2, F.prague)];
@@ -1010,13 +1600,25 @@
       const acts = !quiet && holds;
       if (acts && act) act('foreign:cabinet_' + id);
       F.done[id] = {t: t, choice: acts ? 'cabinet' : 'none'};
-      if (acts && t === WINDOWS[id][0]) note(news);
+      if (acts && news && t === WINDOWS[id][0]) note(news);
     };
     course('moscow_pact', 'moscow_pact', F.moscow < 1, cause => cabinetSignsWithMoscow(F, t, cause));
     course('prague_friendship', 'friendship', F.prague < 3, null);
     course('berlin_declaration', 'declaration', true, cause => cabinetSignsWithBerlin(S, F, t, cause));
     course('minorities_treaty', 'minorities', true, cause => change(F, t, 'west', MINORITIES.west, cause));
     course('eastern_pact', 'eastern', true, cause => change(F, t, 'west', EASTERN.refuse_west, cause));
+    // Z — 2.30: chapter IV in the order of the dates. A page of news that was not read in its month comes in the next one and then closes.
+    for (const id of WORLD_PAGES) if (t >= WINDOWS[id][1] && !F.done[id]) F.done[id] = {t: t, choice: 'none'};
+    course('french_loan', 'loan', true, cause => { change(F, t, 'west', LOAN.west, cause); change(F, t, 'army', LOAN.cabinet_army, cause); });
+    course('spain_aid', null, false, null);
+    course('spain_arms', null, !leads(S), cause => change(F, t, 'army', ARMS.quiet.army, cause));
+    course('kowno', 'kowno', !F.lithuania_open, cause => ultimatumToLithuania(F, t, cause));
+    course('zaolzie', 'zaolzie', true, cause => takeZaolzie(F, t, cause));
+    settleDelayed(Q, F, t, note);
+    course('hitler_demands', null, true, () => { F.demands = 'secret'; });
+    settleSpring(Q, F, t, note, quiet);
+    course('hitler_breaks', null, true, cause => whatReturns(Q, F, true, cause));
+    course('last_days', null, true, null);
     return F;
   }
   const NEWS = Object.freeze({
@@ -1037,7 +1639,26 @@
     minorities: ['Poland has announced in Geneva that it will not answer to the League of Nations for its treatment of the minorities until the same obligations bind all states. Britain, France and Italy protest.',
       'Polska ogłosiła w Genewie, że nie będzie odpowiadać przed Ligą Narodów za traktowanie mniejszości, dopóki takie same zobowiązania nie obejmą wszystkich państw. Anglia, Francja i Włochy protestują.'],
     eastern: ['Poland has refused to take part in the eastern pact proposed by France and the Soviet Union.',
-      'Polska odmówiła udziału w pakcie wschodnim, który proponowały Francja i Związek Sowiecki.']});
+      'Polska odmówiła udziału w pakcie wschodnim, który proponowały Francja i Związek Sowiecki.'],
+    loan: ['France lends Poland two billion francs for armaments.', 'Francja pożycza Polsce dwa miliardy franków na zbrojenia.'],
+    spain_exposed: ['Foreign newspapers have described Polish arms sent to Spain under foreign papers. The right accuses the cabinet of arming the reds.',
+      'Zagraniczne gazety opisały polską broń wysyłaną do Hiszpanii pod obcymi papierami. Prawica zarzuca rządowi, że zbroi czerwonych.'],
+    kowno: ['After the death of a soldier on the border Poland gave Lithuania an ultimatum. Lithuania gave way, and the two states exchanged envoys.',
+      'Po śmierci żołnierza na granicy Polska postawiła Litwie ultimatum. Litwa ustąpiła i oba państwa wymieniły posłów.'],
+    kowno_agreed: ['Lithuania has agreed to establish relations with Poland. A Polish envoy goes to Kaunas, and trains and post start across the border.',
+      'Litwa zgodziła się nawiązać stosunki z Polską. Do Kowna jedzie polski poseł, a przez granicę ruszają pociągi i poczta.'],
+    kowno_refused: ['Lithuania has broken off the talks, and the border stays closed.', 'Litwa zerwała rozmowy i granica zostaje zamknięta.'],
+    zaolzie: ['The cabinet gave Prague an ultimatum, and the army occupied Zaolzie.', 'Rząd postawił Pradze ultimatum, a wojsko zajęło Zaolzie.'],
+    zaolzie_agreed: ['Prague has given up to Poland the communes of Zaolzie in which most of the inhabitants are Poles.',
+      'Praga oddała Polsce gminy na Zaolziu, w których większość mieszkańców to Polacy.'],
+    zaolzie_failed: ['The talks with Prague about Zaolzie have ended in nothing.', 'Rozmowy z Pragą o Zaolziu skończyły się niczym.'],
+    prague_taken: ['German troops have occupied Prague. Bohemia and Moravia are under Hitler’s rule from now on.', 'Niemieckie wojsko zajęło Pragę. Czechy i Morawy są odtąd pod władzą Hitlera.'],
+    zaolzie_german: ['Together with them the Germans have occupied Zaolzie.', 'Razem z nimi Niemcy zajęli Zaolzie.'],
+    guarantee: ['Britain, and France after it, have promised Poland help if Germany threatened its independence.', 'Anglia, a za nią Francja, obiecały Polsce pomoc, gdyby Niemcy zagroziły jej niepodległości.'],
+    air_loan: ['The cabinet has announced the Air Defence Loan. PPS and the unions have joined its committee and called on the workers to subscribe.',
+      'Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej. PPS i związki weszły do jej komitetu i wezwały robotników do wpłat.'],
+    air_loan_ours: ['The cabinet has announced the Air Defence Loan, and the unions have called on the workers to subscribe.',
+      'Rząd rozpisał Pożyczkę Obrony Przeciwlotniczej, a związki wezwały robotników do wpłat.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -1067,6 +1688,17 @@
     declarationView: declarationView, declarationChoose: declarationChoose,
     MINORITIES: MINORITIES, minoritiesDue: minoritiesDue, minoritiesStatus: minoritiesStatus, minoritiesView: minoritiesView, minoritiesChoose: minoritiesChoose,
     EASTERN: EASTERN, easternDue: easternDue, easternStatus: easternStatus, easternView: easternView, easternChoose: easternChoose,
+    centreHere: centreHere, declarationSigned: declarationSigned,
+    WORLD_PAGES: WORLD_PAGES, worldDue: worldDue, worldView: worldView, worldSeen: worldSeen,
+    LOAN: LOAN, loanDue: loanDue, loanStatus: loanStatus, loanView: loanView, loanChoose: loanChoose,
+    AID: AID, aidDue: aidDue, aidStatus: aidStatus, aidView: aidView, aidChoose: aidChoose,
+    ARMS: ARMS, armsDue: armsDue, armsStatus: armsStatus, armsView: armsView, armsChoose: armsChoose,
+    KOWNO: KOWNO, kownoDue: kownoDue, kownoStatus: kownoStatus, kownoView: kownoView, kownoChoose: kownoChoose,
+    ZAOLZIE: ZAOLZIE, zaolzieDue: zaolzieDue, zaolzieChance: zaolzieChance, zaolzieStatus: zaolzieStatus, zaolzieView: zaolzieView, zaolzieChoose: zaolzieChoose,
+    DEMANDS: DEMANDS, demandsDue: demandsDue, demandsStatus: demandsStatus, demandsView: demandsView, demandsChoose: demandsChoose,
+    BREAKS: BREAKS, breaksDue: breaksDue, breaksStatus: breaksStatus, breaksView: breaksView, breaksChoose: breaksChoose,
+    LAST: LAST, lastDue: lastDue, lastStatus: lastStatus, lastView: lastView, lastChoose: lastChoose,
+    SPRING: SPRING,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

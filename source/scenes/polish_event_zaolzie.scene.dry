@@ -1,0 +1,113 @@
+title: Zaolzie
+subtitle: Poland and Czechoslovakia after the conference in Munich.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.zaolzieDue(Q) !}
+on-arrival: {!
+// Event foreign.zaolzie (Z — 2.30): October 1938 in chapter IV, once. Our premier gives the ultimatum or talks with Prague; under another premier PPS leaves
+// the decision to the cabinet, persuades it to either course or threatens to leave; outside the cabinet Zaolzie is already taken, and PPS marches with the
+// others or condemns it (PolishForeign.zaolzieChoose). Without the month's action.
+PolishForeign.zaolzieView(Q);
+!}
+
+= Zaolzie
+
+[? if pl_fr_zaolzie < 3 : In Munich Germany, Italy, France and Britain decided, without Prague taking part, that Czechoslovakia will give up the Sudetenland to Hitler. The President of Czechoslovakia has promised us in a letter a correction of the border in Zaolzie, where many Poles live, but he named no date. Meanwhile the map of the German demands has come to include lands that Poland claims as well. The foreign minister advises not to wait and to give Prague an ultimatum. ?]
+
+[? if pl_fr_zaolzie = 3 : The cabinet has sent Prague an ultimatum, and the army has occupied Zaolzie, where many Poles live. [? if pl_fr_vote : Crowds cheer in the streets, and in a month there is an election of the Sejm. ?][? if pl_fr_vote = 0 : Crowds cheer in the streets. ?] In the same days Hitler occupies the Sudetenland, which France and Britain gave up to him in Munich. In the party some want to celebrate with the whole country, and others say that Poland has taken part in the partition of a neighbour that could have fought Germany at our side. ?]
+
+- @ultimatum
+- @talks
+- @leave
+- @urge
+- @persuade
+- @threat
+- @march
+- @condemn
+
+@ultimatum
+title: Give the ultimatum and occupy Zaolzie
+subtitle: [+ pl_fr_ultimatum_line +]
+view-if: pl_fr_zaolzie = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'ultimatum');
+!}
+go-to: result
+
+@talks
+title: Talk with Prague about a new border
+subtitle: Cost: 1 resource. Prague itself promised a correction of the border, so instead of an ultimatum we send a delegation. The talks will last until the winter and may end in nothing, and meanwhile Germany may occupy a part of those lands. The better we got on with Prague in the past years, the greater the chance that it gives us the Polish communes. The right does not want to wait, and its agitation rises (+3).
+view-if: pl_fr_zaolzie = 1
+choose-if: {! return PolishForeign.zaolzieStatus(Q, 'talks').available !}
+unavailable-subtitle: [+ pl_fr_talks_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'talks');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: [+ pl_fr_leave_line +]
+view-if: pl_fr_zaolzie = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'leave');
+!}
+go-to: result
+
+@urge
+title: Persuade the cabinet to occupy Zaolzie
+subtitle: [+ pl_fr_urge_line +]
+view-if: pl_fr_zaolzie = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'urge');
+!}
+go-to: result
+
+@persuade
+title: Persuade the cabinet to talk with Prague instead of giving an ultimatum
+subtitle: Cost: 2 resources. Prague itself promised a correction of the border, so it can be had at the table, only later and without certainty. [+ pl_fr_persuade_line +]
+view-if: pl_fr_zaolzie = 2
+choose-if: {! return PolishForeign.zaolzieStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if it gives the ultimatum
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Instead of an ultimatum there will be talks with Prague: they will last until the winter and may end in nothing. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_zaolzie = 2
+choose-if: {! return PolishForeign.zaolzieStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'threat');
+!}
+go-to: result
+
+@march
+title: Lead the unions in the marches in honour of the army
+subtitle: [+ pl_fr_march_line +]
+view-if: pl_fr_zaolzie = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'march');
+!}
+go-to: result
+
+@condemn
+title: Condemn the part taken in the partition of Czechoslovakia
+subtitle: [+ pl_fr_condemn_line +]
+view-if: pl_fr_zaolzie = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.zaolzieChoose(Q, 'condemn');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Zaolzie
+
+[+ pl_fr_result +]
+
+- @root: Continue.

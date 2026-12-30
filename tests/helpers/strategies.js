@@ -203,6 +203,19 @@ const PASSIVE_EVENTS = {
   polish_event_berlin_declaration: ['refuse', 'leave', 'criticise', 'seen'],
   polish_event_minorities_treaty: ['keep', 'leave'],
   polish_event_eastern_pact: ['refuse', 'leave'],
+  // Z — 2.30: the news from the world and foreign policy in chapter IV.
+  polish_event_hitler_chancellor: ['seen'],
+  polish_event_rhineland: ['seen'],
+  polish_event_anschluss: ['seen'],
+  polish_event_sudetes: ['seen'],
+  polish_event_hitler_breaks: ['seen'],
+  polish_event_french_loan: ['arms'],
+  polish_event_spain_aid: ['collect', 'aside'],
+  polish_event_spain_arms: ['quiet'],
+  polish_event_kowno: ['ultimatum', 'leave'],
+  polish_event_zaolzie: ['ultimatum', 'leave', 'march'],
+  polish_event_hitler_demands: ['secret', 'keep'],
+  polish_event_last_days: ['wait', 'seen'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

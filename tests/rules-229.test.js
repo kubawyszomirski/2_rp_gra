@@ -129,13 +129,14 @@ test('2.29: the state — the friendship with Prague, the five steps of the hist
   const values = t => { const F = PolishForeign.state({}, t); return [F.west, F.moscow, F.prague, F.prague_friendship, Object.keys(F.done).length]; };
   assert.deepEqual(values(T(1932, 7)), [45, 0, 2, false, 6]);
   assert.deepEqual(values(T(1932, 8)), [43, 1, 2, false, 7]);
-  assert.deepEqual(values(T(1933, 2)), [43, 1, 2, false, 8]);
-  assert.deepEqual(values(T(1934, 2)), [38, 1, 1, false, 9]);
-  assert.deepEqual(values(T(1934, 9)), [35, 1, 1, false, 10]);
-  assert.deepEqual(values(T(1934, 10)), [30, 1, 1, false, 11]);
-  assert.deepEqual(values(T(1935, 6)), [30, 1, 1, false, 11]);
-  assert.deepEqual(PolishForeign.HISTORICAL_COURSE.slice(6, 11), [{from: T(1932, 8), event: 'moscow_pact', set: {moscow: 1, west: 43}},
-    {from: T(1933, 2), event: 'prague_friendship', set: {}}, {from: T(1934, 2), event: 'berlin_declaration', set: {west: 38, prague: 1}},
+  // Z — 2.30: in February 1933 also the page of news on Hitler as chancellor.
+  assert.deepEqual(values(T(1933, 2)), [43, 1, 2, false, 9]);
+  assert.deepEqual(values(T(1934, 2)), [38, 1, 1, false, 10]);
+  assert.deepEqual(values(T(1934, 9)), [35, 1, 1, false, 11]);
+  assert.deepEqual(values(T(1934, 10)), [30, 1, 1, false, 12]);
+  assert.deepEqual(values(T(1935, 6)), [30, 1, 1, false, 12]);
+  assert.deepEqual(PolishForeign.HISTORICAL_COURSE.slice(6, 12), [{from: T(1932, 8), event: 'moscow_pact', set: {moscow: 1, west: 43}},
+    {from: T(1933, 2), event: 'hitler_chancellor', set: {}}, {from: T(1933, 2), event: 'prague_friendship', set: {}}, {from: T(1934, 2), event: 'berlin_declaration', set: {west: 38, prague: 1}},
     {from: T(1934, 9), event: 'minorities_treaty', set: {west: 35}}, {from: T(1934, 10), event: 'eastern_pact', set: {west: 30}}]);
   for (const id of Object.keys(EVENTS)) assert.deepEqual(PolishRules.EVENT_DEFINITIONS[EVENTS[id].scene], {definition_id: 'foreign.' + id, category: 6});
 });

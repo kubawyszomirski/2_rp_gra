@@ -126,6 +126,20 @@
     polish_event_berlin_declaration: Object.freeze({definition_id: 'foreign.berlin_declaration', category: 6}),
     polish_event_minorities_treaty: Object.freeze({definition_id: 'foreign.minorities_treaty', category: 6}),
     polish_event_eastern_pact: Object.freeze({definition_id: 'foreign.eastern_pact', category: 6}),
+    // Z — 2.30: four pages of news from the world (February 1933 in chapter III, the others in chapter IV) and foreign policy in chapter IV,
+    // 1936–1939 (PolishForeign), each once. Within a month the order of the ids puts the page of news before the card.
+    polish_event_hitler_chancellor: Object.freeze({definition_id: 'foreign.hitler_chancellor', category: 6}),
+    polish_event_rhineland: Object.freeze({definition_id: 'foreign.rhineland', category: 6}),
+    polish_event_french_loan: Object.freeze({definition_id: 'foreign.french_loan', category: 6}),
+    polish_event_spain_aid: Object.freeze({definition_id: 'foreign.spain_aid', category: 6}),
+    polish_event_spain_arms: Object.freeze({definition_id: 'foreign.spain_arms', category: 6}),
+    polish_event_anschluss: Object.freeze({definition_id: 'foreign.anschluss', category: 6}),
+    polish_event_kowno: Object.freeze({definition_id: 'foreign.kowno', category: 6}),
+    polish_event_sudetes: Object.freeze({definition_id: 'foreign.sudetes', category: 6}),
+    polish_event_zaolzie: Object.freeze({definition_id: 'foreign.zaolzie', category: 6}),
+    polish_event_hitler_demands: Object.freeze({definition_id: 'foreign.hitler_demands', category: 6}),
+    polish_event_hitler_breaks: Object.freeze({definition_id: 'foreign.hitler_breaks', category: 6}),
+    polish_event_last_days: Object.freeze({definition_id: 'foreign.last_days', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

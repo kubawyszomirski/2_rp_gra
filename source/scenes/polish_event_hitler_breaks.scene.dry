@@ -1,0 +1,25 @@
+title: Hitler Breaks the Agreement
+subtitle: Hitler’s speech and the answer of Poland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.breaksDue(Q) !}
+on-arrival: {!
+// Event foreign.hitler_breaks (Z — 2.30): May 1939 in chapter IV, once, in every situation of PPS: a page that shows what returns from the earlier answers of
+// PPS, with its effects (PolishForeign.breaksChoose). Without the month's action.
+PolishForeign.breaksView(Q);
+!}
+
+= [+ pl_fr_breaks_title +]
+
+[? if pl_fr_signed : Hitler has announced that the agreement of 1934 is no longer in force, because Poland has bound itself to Britain, and has openly demanded Danzig. The cabinet answered that Poland will not let itself be pushed away from the Baltic. ?][? if pl_fr_signed = 0 : Hitler has announced that Poland has bound itself to Britain against Germany, and has openly demanded Danzig. The cabinet answered that Poland will not let itself be pushed away from the Baltic. ?]
+
+[? if pl_fr_breaks_back : [+ pl_fr_breaks_back +] ?]
+
+- @seen
+
+@seen
+title: Continue.
+on-arrival: {!
+PolishForeign.breaksChoose(Q, 'seen');
+!}
+go-to: root

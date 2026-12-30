@@ -1,0 +1,91 @@
+title: “To Kaunas!”
+subtitle: The dispute with Lithuania after the death of a Polish soldier.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.kownoDue(Q) !}
+on-arrival: {!
+// Event foreign.kowno (Z — 2.30): March 1938 in chapter IV, once, with PPS in the cabinet and unless the border was opened in 1927; otherwise the cabinet
+// gives the ultimatum without us (PolishForeign.settleMonth). Our premier gives it or accepts the talks; under another premier PPS leaves the decision to
+// the cabinet, persuades it to either course or threatens to leave (PolishForeign.kownoChoose). Without the month's action.
+PolishForeign.kownoView(Q);
+!}
+
+= “To Kaunas!”
+
+Hitler has just joined Austria to Germany. In the same days a Polish soldier was killed on the border with Lithuania, and in Warsaw and in Wilno crowds shout “To Kaunas!”. Lithuania has not come to terms with the loss of Wilno and maintains no relations with us: there are no legations, no trains and no post. It now proposes a joint commission to look into the shooting, and the foreign minister advises giving it an ultimatum.
+
+- @ultimatum
+- @talks
+- @leave
+- @persuade
+- @urge
+- @threat
+
+@ultimatum
+title: Give Lithuania an ultimatum
+subtitle: [+ pl_fr_ultimatum_line +]
+view-if: pl_fr_kowno = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'ultimatum');
+!}
+go-to: result
+
+@talks
+title: Accept the commission and propose talks
+subtitle: [+ pl_fr_talks_line +]
+view-if: pl_fr_kowno = 1
+choose-if: {! return PolishForeign.kownoStatus(Q, 'talks').available !}
+unavailable-subtitle: [+ pl_fr_talks_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'talks');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: [+ pl_fr_leave_line +]
+view-if: pl_fr_kowno = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the cabinet to accept the commission
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If it agrees, Lithuania will get a proposal of talks instead of an ultimatum, and the agitation of the right will rise (+3).
+view-if: pl_fr_kowno = 2
+choose-if: {! return PolishForeign.kownoStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'persuade');
+!}
+go-to: result
+
+@urge
+title: Persuade the cabinet to give the ultimatum
+subtitle: [+ pl_fr_urge_line +]
+view-if: pl_fr_kowno = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'urge');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if it gives the ultimatum
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Lithuania will get a proposal of talks instead of an ultimatum, and the agitation of the right will rise (+3). ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_kowno = 2
+choose-if: {! return PolishForeign.kownoStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.kownoChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= “To Kaunas!”
+
+[+ pl_fr_result +]
+
+- @root: Continue.

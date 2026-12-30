@@ -1,0 +1,12 @@
+{
+  "source": "scenes/polish_event_hitler_breaks.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Hitler Breaks the Agreement": "title: Hitler zrywa umowę",
+    "subtitle: Hitler’s speech and the answer of Poland.": "subtitle: Mowa Hitlera i odpowiedź Polski.",
+    "= [+ pl_fr_breaks_title +]": "= [+ pl_fr_breaks_title +]",
+    "[? if pl_fr_signed : Hitler has announced that the agreement of 1934 is no longer in force, because Poland has bound itself to Britain, and has openly demanded Danzig. The cabinet answered that Poland will not let itself be pushed away from the Baltic. ?][? if pl_fr_signed = 0 : Hitler has announced that Poland has bound itself to Britain against Germany, and has openly demanded Danzig. The cabinet answered that Poland will not let itself be pushed away from the Baltic. ?]": "[? if pl_fr_signed : Hitler ogłosił, że umowa z 1934 roku już nie obowiązuje, bo Polska związała się z Anglią, i otwarcie zażądał Gdańska. Rząd odpowiedział, że Polska nie da się odepchnąć od Bałtyku. ?][? if pl_fr_signed = 0 : Hitler ogłosił, że Polska związała się z Anglią przeciw Niemcom, i otwarcie zażądał Gdańska. Rząd odpowiedział, że Polska nie da się odepchnąć od Bałtyku. ?]",
+    "[? if pl_fr_breaks_back : [+ pl_fr_breaks_back +] ?]": "[? if pl_fr_breaks_back : [+ pl_fr_breaks_back +] ?]",
+    "title: Continue.": "title: Dalej."
+  }
+}
