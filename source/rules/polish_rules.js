@@ -1191,6 +1191,25 @@
   const registerEventFilter = fn => { if (typeof fn === 'function') eventFilters.push(fn); };
   const registerCardBlock = fn => { if (typeof fn === 'function') cardBlocks.push(fn); };
   const cardBlocked = (Q, cardId) => cardBlocks.some(fn => fn(Q, cardId));
+  // Z — 2.39 (P3 A): in chapter IV a month has at most three event cards when a movable one can wait. A module registers for the scene of its movable event
+  // whether the event can still come next month; the other events are never held back. An event that waits leaves no trace in the queue.
+  const EVENTS_A_MONTH = 3;
+  const eventWaits = Object.create(null);
+  // `weight`: how many events the card counts for; 2 for a card whose answer may bring another page in the same month (the garrisons and the coup).
+  const registerEventWait = (sceneId, fn, weight) => {
+    if (typeof fn === 'function') eventWaits[sceneId] = {waits: fn, weight: typeof weight === 'function' ? weight : () => 1};
+  };
+  // The sorted candidates without the movable ones, taken from the end, that would make the month longer than three events.
+  function holdEventsBack(Q, candidates) {
+    if (chapterNumber(Q.S) < 4) return candidates;
+    const resolved = Q.S.events.resolved, shown = Object.keys(resolved).filter(key => resolved[key].resolved_at === Q.time).length, kept = candidates.slice();
+    const load = () => shown + kept.reduce((n, candidate) => n + (eventWaits[candidate.id] ? eventWaits[candidate.id].weight(Q) : 1), 0);
+    for (let i = kept.length - 1; i >= 0 && load() > EVENTS_A_MONTH; i--) {
+      const entry = eventWaits[kept[i].id];
+      if (entry && entry.waits(Q)) kept.splice(i, 1);
+    }
+    return kept;
+  }
   function nextEvent(Q, dueSceneIds, definitions) {
     const registry = definitions || EVENT_DEFINITIONS; // a test can pass its own definitions
     const events = Q.S.events, t = Q.time;
@@ -1200,7 +1219,7 @@
       }
       events.active = null;
     }
-    const candidates = [];
+    const due = [];
     for (const sceneId of dueSceneIds) {
       const definition = registry[sceneId];
       if (!definition) throw new Error('nextEvent: ' + sceneId + ' has no queue category (4.5)');
@@ -1221,9 +1240,10 @@
           ':' + Q.S.chapter_four.president_round : '') : sceneId + (Q.S.chapter_three && Q.S.chapter_three.president_round ? ':' + Q.S.chapter_three.president_round : '')) :
         sceneId;
       if (events.resolved[key]) continue;
-      candidates.push({id: sceneId, key: key, definition: definition});
+      due.push({id: sceneId, key: key, definition: definition});
     }
-    candidates.sort((a, b) => a.definition.category - b.definition.category || byId(a, b));
+    due.sort((a, b) => a.definition.category - b.definition.category || byId(a, b));
+    const candidates = holdEventsBack(Q, due);
     events.pending = candidates.slice(1).map(candidate => candidate.id);
     if (!candidates.length) return null;
     const chosen = candidates[0];
@@ -1677,7 +1697,7 @@
     pickCard: pickCard, CARD_DRAW_WEIGHTS: CARD_DRAW_WEIGHTS,
     agendaItems: agendaItems,
     nextEvent: nextEvent,
-    registerEventFilter: registerEventFilter, registerCardBlock: registerCardBlock, cardBlocked: cardBlocked,
+    registerEventFilter: registerEventFilter, registerEventWait: registerEventWait, EVENTS_A_MONTH: EVENTS_A_MONTH, registerCardBlock: registerCardBlock, cardBlocked: cardBlocked,
     markEventEntered: markEventEntered,
     PROFILE_IDS: PROFILE_IDS,
     skipCard: skipCard,

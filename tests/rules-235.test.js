@@ -430,7 +430,7 @@ test('2.35 „Garnizony Armii Czerwonej”: when it comes and its texts', () => 
   unsigned.F.done.berlin_declaration = {choice: 'refuse'};
   assert.ok(page(show(unsigned)).includes('Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.' + REST));
   assert.deepEqual(['accept', 'refuse'].map(id => title(unsigned, id)), ['Przyjmij garnizony Armii Czerwonej', 'Odmów: sowieckie dywizje nie wejdą do Polski']);
-  const YES = 'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej.';
+  const YES = 'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.';
   const NO = 'Koszt: 0 jednostek budżetu. Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. Rząd sowiecki uzna odmowę za zerwanie sojuszu, a jego lotnicy i doradcy są już w kraju, więc trzeba się liczyć z próbą obalenia rządu.';
   assert.deepEqual([sub(unsigned, 'accept'), sub(unsigned, 'refuse')], [YES, NO]);
   const without = show(lone(garrisons(), 'centrum'));
@@ -438,7 +438,8 @@ test('2.35 „Garnizony Armii Czerwonej”: when it comes and its texts', () => 
 });
 
 test('2.35: the garrisons accepted or refused', () => {
-  const yes = answer(garrisons(), 'accept');
+  // Z — 2.39: here the military do not answer the consent with a coup (rules-239).
+  const yes = answer(roll(garrisons(), 'garrisons:coup', 0.999), 'accept');
   assert.equal(page(yes), 'Garnizony Armii Czerwonej Sowieckie dywizje przekraczają granicę i zajmują wyznaczone im garnizony.');
   assert.deepEqual(changes(yes), {west: -10, moscow: 1, relation: -15, right: 8, centrum: 8});
   assert.deepEqual([yes.F.garrisons, yes.F.garrisons_t, yes.F.soviet_coup], ['accepted', T(1939, 5), null]);
@@ -824,6 +825,10 @@ test('2.35: played month by month — the regiments, the refusal of the garrison
   const c = roll(dissolved(game('none', {cabinet: 'alone', when: [1938, 10], foreign: PATH})), 'soviet_coup:t' + T(1939, 7), 0);
   Object.assign(c.S.parliament.clubs.find(x => x.id === 'pps'), {seats: 230});
   c.S.parliament.clubs.find(x => x.id === 'zln').seats = 10;
+  // Z — 2.39 (P3 A): two events of May 1939 are behind us and the game has had its coup of the military, so the card of the garrisons counts for one
+  // event and does not wait until June.
+  for (const id of ['hitler_breaks', 'paris_talks']) c.F.done[id] = {t: T(1938, 10), choice: 'none'};
+  c.S.chapter_four.army_coup = {case: 'ours', closed: true, outcome: 'government'};
   const refuseGarrisons = {soviet_garrisons: 'refuse'};
   const met = play(c, ['tell', 'accept', 'defend', 'talks', 'border', 'none', 'nothing', 'refuse'], x => {
     if (x.engine.state.sceneId === 'polish_event_soviet_garrisons' && refuseGarrisons.soviet_garrisons) { delete refuseGarrisons.soviet_garrisons; choose(x, 'refuse'); }
@@ -837,11 +842,13 @@ test('2.35: played month by month — the regiments, the refusal of the garrison
 });
 
 test('2.35: played month by month — the garrisons, no „Ostatnie dni pokoju” and the epilogue „Lato 1941”', () => {
-  const c = dissolved(game('none', {cabinet: 'alone', when: [1938, 10], foreign: PATH}));
+  // Z — 2.39: without the coup of the military; May 1939 has four other events and June two, and the card of the garrisons, whose consent may bring the
+  // page of a coup, counts for two, so it waits until July, the last month of its window.
+  const c = roll(dissolved(game('none', {cabinet: 'alone', when: [1938, 10], foreign: PATH})), 'garrisons:coup', 0.999);
   Object.assign(c.S.parliament.clubs.find(x => x.id === 'pps'), {seats: 230});
   c.S.parliament.clubs.find(x => x.id === 'zln').seats = 10;
   const met = play(c, ['tell', 'join', 'accept', 'talks', 'border', 'none', 'nothing', 'refuse']);
-  assert.ok(met.includes('1938-11 comintern') && met.includes('1939-02 soviet_air') && met.includes('1939-05 soviet_garrisons'), met.join());
+  assert.ok(met.includes('1938-11 comintern') && met.includes('1939-02 soviet_air') && met.includes('1939-07 soviet_garrisons'), met.join());
   assert.ok(!met.some(x => /last_days|soviet_coup/.test(x)), met.join());
   assert.deepEqual([c.S.chapter.reason, c.F.comintern], ['end_of_august_1939', 'joined']);
   assert.equal(PolishSecurity.septemberView(c.Q), 'garrisons');

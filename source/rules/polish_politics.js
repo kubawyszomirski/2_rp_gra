@@ -2118,6 +2118,9 @@
     Q.S.politics.due.polish_event_pils_criticism = speechDue(Q.S).id;
     return true;
   }
+  // Z — 2.39 (P3 A): in a crowded month of chapter IV the card waits, but not in its last month nor in August 1939, the last month of the game.
+  const criticismCanWait = Q => Q.time < criticismUntil(Q) && Q.time < rules.timeOf(1939, 8);
+  rules.registerEventWait('polish_event_pils_criticism', criticismCanWait);
   // Z — 1.05: the concordat is an urgent card of Parliament outside the cabinet and of the Government in it.
   rules.registerUrgentCard('polish_concordat_parliament', {deck: () => 'main.parliament', active: concordatParliamentActive});
   rules.registerUrgentCard('polish_concordat_government', {deck: () => 'main.govt', active: concordatGovernmentActive});

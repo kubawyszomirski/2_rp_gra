@@ -224,6 +224,8 @@ const LAW_OF_1922 = [{law: 'ordinary'}];
 // The game at the end of August 1939 under a premier of PPS, in a Sejm elected under the ordinary law; `accept` or `refuse` is played on the card of the garrisons.
 const august = (answer, foreign = {}, lang) => {
   const c = game('soviet_garrisons', {lang, when: [1939, 5], foreign: Object.assign({}, PATH, {air: 'accepted', air_t: T(1939, 2)}, foreign)});
+  // Z — 2.39: the military do not answer the consent with a coup.
+  c.S.rng.rolls['foreign:garrisons:coup'] = 0.999;
   if (answer) choose(show(c), answer);
   c.Q.sejm_results = LAW_OF_1922;
   c.S.achievements = {earned: {}};

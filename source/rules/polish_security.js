@@ -6526,6 +6526,14 @@
         'Policja zamyka lokale PPS i związków zawodowych, a „Robotnik” ukazuje się po raz ostatni. Do więzień i do obozu odosobnienia trafiają socjaliści, ludowcy i ci narodowcy, którzy nie pogodzili się z paktem.'],
       ['The party returns to the underground work that its older activists remember from the times of the tsars. This time it has against it its own government and that government’s German ally.',
         'Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu. Tym razem ma przeciw sobie własny rząd i jego niemieckiego sojusznika.']]),
+    // Z — 2.39 (D6 A): the same pact with a civil war still going on: the German ally helps the cabinet to end it. The last paragraph is that of `pact`.
+    pact_war: Object.freeze([
+      ['The civil war is still going on when in September 1939 the cabinet asks its German ally for help. German divisions enter Poland and together with the government troops strike at the towns that the workers defend.',
+        'Wojna domowa jeszcze trwa, gdy we wrześniu 1939 roku rząd prosi o pomoc niemieckiego sojusznika. Niemieckie dywizje wkraczają do Polski i razem z wojskiem rządowym uderzają na miasta, których bronią robotnicy.'],
+      ['The workers’ detachments have nothing with which to fight tanks and aircraft. After a few weeks the fighting dies down, and those who have survived go into hiding or cross the border.',
+        'Oddziały robotnicze nie mają czym walczyć z czołgami i lotnictwem. Po kilku tygodniach walki wygasają, a ci, którzy ocaleli, ukrywają się albo przechodzą przez granicę.'],
+      ['The German army stays in the country. The cabinet keeps itself in power, but the most important matters are from now on decided by the German command.',
+        'Niemieckie wojsko zostaje w kraju. Rząd utrzymuje się u władzy, ale o najważniejszych sprawach rozstrzyga odtąd niemieckie dowództwo.']]),
     // Z — 2.33 (A): the war of autumn 1938 in defence of Czechoslovakia, alone or with France; `ready`: the readiness of the army (WAR38 of PolishForeign).
     war38: Object.freeze({
       date: ['October 1938', 'Październik 1938'], ready: 35,
@@ -6622,6 +6630,8 @@
   // Z — 2.32: the ending of the alliance with Hitler: the cabinet that signed the pact still governs in September 1939; not during a civil war either.
   const hitlerPact = S => conceding(S) && !!S.foreign.concession.pact;
   const pactEnd = S => hitlerPact(S) && !warActive(S);
+  // Z — 2.39 (D6 A): during a civil war the pact has an ending of its own, in which Germany comes as the ally of the cabinet.
+  const pactWarEnd = S => hitlerPact(S) && warActive(S);
   // Z — 2.33: the ending of the mobilisation in defence of Czechoslovakia (PolishInstitutions.endChapterWar).
   const war38End = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'war_1938' && !!S.foreign && !!S.foreign.war38;
   // Z — 2.35 (A): the ending of the coup of the supporters of the Soviet Union (PolishInstitutions.endChapterSovietCoup), and that of the Soviet garrisons,
@@ -6643,7 +6653,7 @@
   // Z — 2.36: not with the garrisons of the Red Army in the country nor after the coup of the supporters of the Soviet Union, which have their own endings (2.35).
   function westEnd(S) {
     const F = S.foreign, X = SEPTEMBER.foreign;
-    return !!F && !war38End(S) && !pactEnd(S) && !concessionsEnd(S) && !warActive(S) && !garrisonsEnd(S) && !sovietCoupEnd(S) && ['pps', 'pps_member'].indexOf(septemberRegime(S)) >= 0 &&
+    return !!F && !war38End(S) && !pactEnd(S) && !pactWarEnd(S) && !concessionsEnd(S) && !warActive(S) && !garrisonsEnd(S) && !sovietCoupEnd(S) && ['pps', 'pps_member'].indexOf(septemberRegime(S)) >= 0 &&
       F.west >= X.sure && F.army >= X.hold && (!!F.convention || F.west >= X.neutral);
   }
   function septemberView(Q) {
@@ -6674,6 +6684,11 @@
       const P = X.pact;
       Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(P[0]), pl_epi_2: say(P[1]), pl_epi_3: say(P[2]), pl_epi_allies: '', pl_epi_4: '', pl_epi_5: ''});
       return 'pact';
+    }
+    if (pactWarEnd(S)) {
+      const P = X.pact_war;
+      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(P[0]), pl_epi_2: say(P[1]), pl_epi_3: say(P[2]), pl_epi_allies: '', pl_epi_4: say(X.pact[2]), pl_epi_5: ''});
+      return 'pact_war';
     }
     if (concessionsEnd(S)) {
       const C = X.concessions;
@@ -13980,12 +13995,13 @@
   // Z — 2.36 (decision Z4 A): the coup that answers the consent to the passage of the Red Army, against a cabinet with PPS outside the sanacja and only when
   // the game has had no coup of the military. PolishForeign rolls it on the card of August 1939; its result page announces it instead of the warning card, so
   // the record counts the warning as given a month ago, and the confrontation (armyCoupDue) comes at once in the same month.
+  // Z — 2.39 (D2 A): `reason` 'garrisons': the same coup in answer to the consent to the Soviet garrisons (May – July 1939).
   const passagePlotOpen = Q => c4Open(Q) && ourCabinet(Q.S) && !armyCoupOf(Q.S);
-  function passagePlot(Q) {
+  function passagePlot(Q, reason = 'passage') {
     if (!passagePlotOpen(Q)) throw new Error('passagePlot: no coup can follow');
-    const S = Q.S, C = {case: 'ours', warned_at: Q.time - 1, n: 1, stance: null, commitment: null, resolution: null, outcome: null, closed: false, passage: true};
+    const S = Q.S, C = {case: 'ours', warned_at: Q.time - 1, n: 1, stance: null, commitment: null, resolution: null, outcome: null, closed: false, [reason]: true};
     c4Record(S).army_coup = C;
-    S.history.reasons.push({t: Q.time, kind: 'army_coup_warning', case: C.case, passage: true});
+    S.history.reasons.push({t: Q.time, kind: 'army_coup_warning', case: C.case, [reason]: true});
     return C;
   }
   // The coup goes on against the cabinet it was prepared against.
@@ -14010,7 +14026,10 @@
     Q.pl_c4m_member = member ? 1 : 0;
     // Z — 2.36: the reason of the military, which the skipped warning card would have given.
     Q.pl_c4m_intro = (C.passage ? L('The military gathered around the General Inspector of the Armed Forces regard the consent to the entry of the Red Army as treason and want to overthrow the cabinet that gave it. ',
-      'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych uważają zgodę na wejście Armii Czerwonej za zdradę i chcą obalić rząd, który jej udzielił. ') : '') + (C.case === 'ours' ?
+      'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych uważają zgodę na wejście Armii Czerwonej za zdradę i chcą obalić rząd, który jej udzielił. ') :
+      // Z — 2.39 (D2 A): the coup that answers the consent to the garrisons.
+      C.garrisons ? L('The military gathered around the General Inspector of the Armed Forces regard the consent to the Soviet garrisons as treason and want to overthrow the cabinet that gave it. ',
+        'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych uważają zgodę na sowieckie garnizony za zdradę i chcą obalić rząd, który jej udzielił. ') : '') + (C.case === 'ours' ?
       L('Units loyal to the General Inspector of the Armed Forces occupy railway stations and offices in several towns and march on Warsaw. The military demand that our cabinet step down, and the cabinet refuses. ',
         'Oddziały wierne generalnemu inspektorowi sił zbrojnych zajmują dworce i urzędy w kilku miastach i maszerują na Warszawę. Wojskowi żądają ustąpienia naszego rządu, a rząd odmawia. ') :
       L('Units loyal to ' + rydz(S) + ' occupy railway stations and offices in several towns and march on Warsaw. The military demand that the President dismiss the cabinet and hand the power to them, and the President refuses. ',
@@ -14129,7 +14148,8 @@
     const S = Q.S, C = armyCoupOf(S), res = C.resolution, t = Q.time, r = c4Record(S), cause = 'chapter_four:army_coup:' + C.outcome;
     const defended = C.stance !== 'aside', out = [], sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
     // Z — 2.36: the coup that answers the consent of August 1939 has only days before the war, so its fighting is never told as weeks long.
-    const story = [res.long && !C.passage ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
+    // Z — 2.39: nor is that of the coup against the garrisons, which has to end before the Soviet divisions cross the border.
+    const story = [res.long && !C.passage && !C.garrisons ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
       'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, zarówno wojskowych, jak i cywilnych.') :
       L('The fighting lasted several days and cost hundreds of victims, soldiers and civilians alike.',
         'Walki trwały kilka dni i pochłonęły setki ofiar, zarówno wojskowych, jak i cywilnych.')];
@@ -14144,6 +14164,8 @@
         L('The units loyal to the President broke the plotters, and ' + rydz(S) + ' loses the post of the General Inspector of the Armed Forces.',
           'Oddziały wierne prezydentowi rozbiły zamachowców, a ' + (r.baton ? 'marszałek Rydz-Śmigły' : 'generał Rydz-Śmigły') + ' traci stanowisko generalnego inspektora sił zbrojnych.') +
           (prize ? ' ' + L('Our minister takes over ' + PRIZE_NAME[prize][0] + '.', 'Nasz minister obejmuje ' + PRIZE_NAME[prize][1] + '.') : ''));
+      // Z — 2.39 (D2 A): the consent to the garrisons stands with the cabinet.
+      if (C.garrisons) story.push(L('Soviet divisions cross the border and occupy the garrisons assigned to them.', 'Sowieckie dywizje przekraczają granicę i zajmują wyznaczone im garnizony.'));
       react(Q, {democracy: democracy}, cause);
       politics.violenceEffect(Q, cause + ':violence', D.violence, 'army_coup');
       out.push(L('democracy grows stronger (' + sign(democracy) + ')', 'demokracja się umacnia (' + sign(democracy) + ')'));
@@ -14170,6 +14192,11 @@
         S.foreign.passage = 'withdrawn';
         S.foreign.convention = false;
         story.push(L('The Military Government withdraws the consent to the entry of the Red Army into Poland.', 'Rząd wojskowy cofa zgodę na wejście Armii Czerwonej do Polski.'));
+      }
+      // Z — 2.39 (D2 A): the garrisons never come; the settlement of the month then ends the pact of mutual assistance (settleMoscow of PolishForeign).
+      if (C.garrisons && S.foreign) {
+        S.foreign.garrisons = 'withdrawn';
+        story.push(L('The Military Government withdraws the consent to the Soviet garrisons, and the Soviet divisions do not enter Poland.', 'Rząd wojskowy cofa zgodę na sowieckie garnizony i sowieckie dywizje nie wchodzą do Polski.'));
       }
       armyTakeover(Q);
       react(Q, {democracy: W.democracy}, cause);
@@ -14758,7 +14785,8 @@
   // strike against the rigged election, with better chances, because the ludowcy and part of the officers back it (P).
   const LAND_STRIKE = Object.freeze({cost: FRAUD.cost, min: 0.10, c4_gdansk: Object.freeze({bonus: 0.15, max: 0.75}), c4_pomorze: Object.freeze({bonus: 0.25, max: 0.80}),
     // Z — 2.32: the strike against the pact with Hitler; `front` after the declaration of the whole opposition.
-    c4_pact: Object.freeze({bonus: 0.05, front: 0.10, max: 0.75})});
+    // Z — 2.39 (D4 B): bonus −0.15 and at most 0.55 instead of 0.05 and 0.75, so the strike wins less often.
+    c4_pact: Object.freeze({bonus: -0.15, front: 0.10, max: 0.55})});
   const landStrikeChance = (S, id) => round(clip(precedentStrikeChance(S) + LAND_STRIKE[id].bonus +
     (LAND_STRIKE[id].front && S.foreign && S.foreign.pact_front === 'all' ? LAND_STRIKE[id].front : 0), LAND_STRIKE.min, LAND_STRIKE[id].max), 4);
   const strikeOdds = chance => (chance >= 0.45 ? L('an even chance', 'równe szanse') : chance >= 0.3 ? L('some chance', 'pewne szanse') : L('a small chance', 'małe szanse'));
@@ -14780,8 +14808,10 @@
   // Z — 2.32: the line of the strike against the pact with Hitler.
   function pactStrikeLine(Q) {
     const S = Q.S, arms = landArms(Q, RIGHT_LAW.lost_reach), odds = strikeOdds(landStrikeChance(S, PACT_STRIKE));
-    // After the declaration of the whole opposition the sentence names what it gave.
-    const front = !!S.foreign && S.foreign.pact_front === 'all';
+    // After the declaration of the whole opposition the sentence names what it gave. Z — 2.39 (D4 B): not when weak unions leave the chance at its minimum
+    // with the declaration too.
+    const front = !!S.foreign && S.foreign.pact_front === 'all' &&
+      landStrikeChance(S, PACT_STRIKE) > landStrikeChance(Object.assign({}, S, {foreign: Object.assign({}, S.foreign, {pact_front: null})}), PACT_STRIKE);
     return costLine(LAND_STRIKE.cost) + L('The strike has ' + odds + ' today' + (front ? ', better thanks to the declaration of the whole opposition' : '') + '. If it holds, the cabinet will resign, and its successors will denounce the pact. If the police break it up, the unions will lose part of their members (−' + RIGHT_LAW.lost_reach + ') and trust us less (' + signed(RIGHT_LAW.lost_trust) + ')' + (arms ? ', and the workers may take up arms' : '') + '.',
       'Strajk ma dziś ' + odds + (front ? ', większe dzięki odezwie całej opozycji' : '') + '. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy wypowiedzą pakt. Jeśli policja go rozbije, związki stracą część członków (−' + RIGHT_LAW.lost_reach + ') i będą nam mniej ufać (' + signed(RIGHT_LAW.lost_trust) + ')' + (arms ? ', a robotnicy mogą chwycić za broń' : '') + '.') + pactWarning(S);
   }
@@ -15448,7 +15478,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, sovietCoupEnd: sovietCoupEnd, garrisonsEnd: garrisonsEnd, westEnd: westEnd, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, pactWarEnd: pactWarEnd, war38End: war38End, sovietCoupEnd: sovietCoupEnd, garrisonsEnd: garrisonsEnd, westEnd: westEnd, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,

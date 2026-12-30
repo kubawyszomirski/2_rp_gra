@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.38.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11), z poprawkami z wersji 2.37 (rozdział 24.12). Etap 9, czyli mocny Zachód, działa od wersji 2.36 (rozdziały 25 i 25.8); etap 10, czyli pomiary całości, czeka na własny plan.
+**Stan — 30 grudnia 2026, referencja 2.39.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11), z poprawkami z wersji 2.37 (rozdział 24.12). Etap 9, czyli mocny Zachód, działa od wersji 2.36 (rozdziały 25 i 25.8); etap 10, czyli pomiary całości i poprawki po nich, zamknięto w wersji 2.39 (rozdział 26).
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -1462,7 +1462,7 @@ Strajk i odezwa są na osobnych kartach, żeby jedno nie wykluczało drugiego (u
 - **Ogłoś strajk powszechny przeciw paktowi z Hitlerem.** Koszt: 2 jednostki środków. Strajk ma dziś równe szanse. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy wypowiedzą pakt. Jeśli policja go rozbije, związki stracą część członków (−5) i będą nam mniej ufać (−5), a robotnicy mogą chwycić za broń.
 - **Odmów ogłoszenia strajku.** Koszt: 0 jednostek środków. Związki zachowują siły, a rząd pozostaje u władzy. Niezadowolenie Lewicy PPS i związkowców wzrasta (+4).
 
-Szansa strajku to szansa karty „Sfałszowany wybór prezydenta” i 5 punktów więcej, a po odezwie całej opozycji 15 punktów więcej, najwyżej 75%. Po odezwie całej opozycji opcja mówi: „Strajk ma dziś równe szanse, większe dzięki odezwie całej opozycji.”
+Szansa strajku to szansa karty „Sfałszowany wybór prezydenta” i 5 punktów więcej, a po odezwie całej opozycji 15 punktów więcej, najwyżej 75%. **Od 2.39 (decyzja D4 B, rozdział 26.6):** 15 punktów mniej, a po odezwie całej opozycji 5 punktów mniej, najwyżej 55%. Po odezwie całej opozycji opcja mówi: „Strajk ma dziś równe szanse, większe dzięki odezwie całej opozycji.”
 
 ### 21.4. Ustawy przeciw Żydom [A]
 
@@ -1526,7 +1526,7 @@ Karty z 21.2–21.6 działają w grze (PL-CARDS-2.32, PL-ANTICOMINTERN-1936-38).
 - **Karta wojskowych bez odpowiedzi.** Gdy PPS nie odpowie, oficerowie działają sami. Spisek przeciw rządowi, który już upadł, i spisek w czasie wojny domowej przepadają. Przewrót, którego strony nie otwarto, rozstrzyga się z końcem sierpnia i trafia do wiersza miesiąca.
 - **Przewrót przeciw rządowi paktu** nie zmienia poparcia dla demokracji, nie delegalizuje Milicji i nie zabiera partii członków, inaczej niż zamach wojskowych przeciw naszemu rządowi. Po nieudanym przewrocie, któremu pomogliśmy, związki tracą członków i zaufanie do nas.
 - **Ustawy przeciw Żydom** przychodzą pod każdym rządem prawicy z premierem z endecji, także pod Rządem Narodowym. Gdy sojusz zawrze rząd prawicy z premierem spoza endecji, karty nie ma.
-- **Epilog sojuszu** nie przychodzi w czasie wojny domowej: zostaje zwykły epilog wojny.
+- **Epilog sojuszu** nie przychodzi w czasie wojny domowej: zostaje zwykły epilog wojny. **Od 2.39 (decyzja D6 A, rozdział 26.5):** ta gra ma własny epilog, w którym rząd wzywa na pomoc niemieckiego sojusznika.
 - **Osiągnięcia.** W epilogu sojuszu gra nie przyznaje trzech osiągnięć z września 1939. Udany strajk przeciw paktowi daje osiągnięcie „Ani kroku dalej”.
 
 **Pomiar.** 26 kampanii wzorcowych rozdziału I jest identycznych z 2.31. Z dziesięciu przejść rozdziałów III–IV dziewięć jest identycznych; w przejściu pod rządem prawicy przychodzi w maju 1938 karta „Ustawy przeciw Żydom” i demokracja kończy na 0 zamiast 2, przy tych samych rządach i tym samym końcu. Z przypiętym rzutem sojuszu to samo przejście dochodzi przez strony paktu do Rządu wojskowego i zwykłego epilogu.
@@ -1998,7 +1998,7 @@ Przychodzi tylko po przyjęciu lotnictwa. Wzorem są pakty Związku Sowieckiego 
 
 (Gdy umowy z 1934 roku w grze nie podpisano, pierwsze zdanie brzmi: „Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.”)
 
-- **Przyjmij garnizony Armii Czerwonej.** Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej.
+- **Przyjmij garnizony Armii Czerwonej.** Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej. **Od 2.39 (26.6):** gdy zgodę może spotkać przewrót wojskowych, opcja kończy się słowami „i może odpowiedzieć przewrotem”.
 - **Odmów: sowieckie dywizje nie wejdą do Polski.** Koszt: 0 jednostek budżetu. Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. Rząd sowiecki uzna odmowę za zerwanie sojuszu, a jego lotnicy i doradcy są już w kraju, więc trzeba się liczyć z próbą obalenia rządu.
 
 ### 24.6. „Przewrót” [A]
@@ -2145,7 +2145,7 @@ Ten rozdział zastępuje punkt 7.5 tam, gdzie się od niego różni: karta rozm�
 
 Strony wyniku: „Rząd przyjmuje obietnicę Francji bez warunków.”; „Francja przyjmuje nasz warunek. Oba rządy podpisują umowę, która określa, ile francuskich dywizji uderzy na Niemcy i którego dnia wojny.”; „Francja odrzuca nasz warunek: nie zobowiąże się do niczego ponad to, co już obiecała. Rząd przyjmuje obietnicę w dotychczasowym brzmieniu.”
 
-Skutki ukryte [U]: szansa zgody to (zaufanie Zachodu − 40) / 40, nie mniej niż 10% i nie więcej niż 90% (decyzja Z2 A); zgoda podnosi zaufanie Zachodu o 10 i zmienia jedno zdanie epilogu, odmowa obniża je o 5.
+Skutki ukryte [U]: szansa zgody to (zaufanie Zachodu − 40) / 40, od wersji 2.39 (zaufanie Zachodu − 40) / 80 (decyzja D1 A, rozdział 26.6), nie mniej niż 10% i nie więcej niż 90% (decyzja Z2 A); zgoda podnosi zaufanie Zachodu o 10 i zmienia jedno zdanie epilogu, odmowa obniża je o 5.
 
 Wszyscy, którzy karty nie dostają, czytają w maju w wierszu „Zagranica:”: „Francuski sztab obiecał w Paryżu, że dwa tygodnie po wybuchu wojny Francja uderzy na Niemcy od zachodu.”
 
@@ -2249,3 +2249,105 @@ Scenariusze gracza korzystają z przejścia, w którym premier PPS rządzi z lud
 W 200 grach tą drogą, bez ustawionych losowań, do epilogu dochodzi 48%: w 18,5% rząd upada wcześniej (zamach narodowców 15,5%, przewrót wojskowych 3%), w 12,5% Francja odrzuca warunek, w 13% rząd sowiecki nie podpisuje układu, a w 8% wygrywa przewrót po zgodzie (wojskowi próbują go po 18% zgód i wygrywają 21 z 30 prób).
 
 Cztery użycia opcji „Zacieśniamy sojusz z Francją”, odmowa przemarszu i mobilizacja od razu kończą grę na 95 i 70, dokładnie na obu progach, epilogiem, w którym Związek Sowiecki czeka. W 100 grach tą drogą dochodzi do niego 65% (w 20% rząd upada wcześniej, w 15% Francja odrzuca warunek). Przy zatwierdzonych liczbach droga bez zgody jest więc pewniejsza dla gracza, który przejdzie ją bez błędu, niż droga ze zgodą; użytkownik zdecydował 30 grudnia 2026 roku zostawić te liczby bez zmian do pomiarów etapu 10.
+
+## 26. Etap 10: pomiary całości (30 XII 2026)
+
+Ostatni etap polityki zagranicznej. Nie dodaje kart: mierzy, jak często gra dochodzi do każdego zakończenia, i poprawia to, co pomiar pokazał. Wszystkie liczby tego rozdziału to wyniki skryptów, nie historia.
+
+### 26.1. Zasady pomiaru
+
+Decyzje autora do planu etapu (30 XII 2026):
+
+- **P1 A.** Najpierw pomiar i raport; liczby zmienia się dopiero po decyzjach autora.
+- **P2 A.** Gracz, który gra pod jedno wybrane zakończenie i nie popełnia błędów, powinien dochodzić do niego w 50–70% gier. Po raporcie autor poszerzył przedział do **40–70%**, bo „niektóre scenariusze powinny być bardziej prawdopodobne od innych”.
+- **P3 A.** Najwyżej trzy karty wydarzeń w miesiącu; nadmiarowa karta czeka miesiąc, jeśli jej data nie jest faktem historycznym.
+- **P4 A.** Do dziesięciu przejść wzorcowych, porównywanych przy każdym wydaniu, dochodzi sześć zakończeń polityki zagranicznej (26.9).
+- **P5 A.** Reguła z 2.37 zostaje: po odpartym przewrocie zwolenników Związku Sowieckiego PPS nie tworzy rządu z komunistami.
+- **P6 A.** Upadek naszego rządu koalicyjnego po przyjęciu żądań Hitlera rozstrzyga się po raporcie (decyzja D3 w 26.6).
+
+Każdy przypadek to 40 gier rozegranych miesiąc po miesiącu przez silnik gry, od czerwca albo listopada 1935 do sierpnia 1939 roku, z ustalonymi odpowiedziami na karty polityki zagranicznej. Razem przed poprawkami rozegrano 45 przypadków, około 1500 gier; żadna nie skończyła się błędem skryptu. „Gracz z zakupami” to rząd PPS, który odpowiada siłą na kartę „Prawica na ulicach”, bierze pożyczkę francuską na broń, kupuje samoloty, tworzy sztaby frontów i bataliony robotnicze, przyjmuje plan obrony na linii i ogłasza mobilizację w sierpniu 1939 roku.
+
+### 26.2. Gracz, który gra pod jedno zakończenie
+
+Rząd PPS ze Stronnictwem Ludowym od listopada 1935 roku, jeśli nie zaznaczono inaczej; liczba gier na 40, w których gra kończy się danym zakończeniem.
+
+| Zakończenie | Wersja 2.38 | Wersja 2.39 |
+|---|---|---|
+| „Wrzesień 1939” z premierem z PPS | 40 | 40 |
+| „Październik 1939”, przemarsz przyjęty | 31 (78%) | 23 (58%) |
+| „Październik 1939”, przemarsz odrzucony | 35 (88%) | 25 (63%) |
+| „Październik 1938”, bez kroków z rozdziałów I–III | 27 (68%) | 27 (68%) |
+| „Październik 1938”, z krokami z rozdziałów I–III | 40 (100%) | 40 (100%) |
+| „Lato 1941”, PPS i Stronnictwo Ludowe | 34 (85%) | 26 (65%) |
+| „Lato 1941”, PPS i PSL „Wyzwolenie” w Kominternie | 34 (85%) | 26 (65%) |
+| „Lato 1941”, front robotniczy | 17 (43%) | 15 (38%) |
+| Ustępstwa naszego premiera, PPS i Stronnictwo Ludowe | 0 | bez zmian |
+| Ustępstwa naszego premiera z własną większością | 5 (13%) | 5 (13%) |
+
+W wojnie 1938 roku Francja rusza w 5 z 27 gier bez wcześniejszych kroków i w 11 z 40 z nimi; pozostałe wojny Polska toczy bez Francji.
+
+Przewrót zwolenników Związku Sowieckiego po przyjęciu pułków i odmowie garnizonów: spiskowcy wygrywają w 9 z 34 gier (szansa 28%), przy froncie robotniczym w 6 z 14 (43%), a przewrót Kominternu po odmowie lotnisk w 7 z 35 (33%).
+
+### 26.3. Czego gracz nie wybiera
+
+- **Opozycja pod sanacją.** Wszystkie 80 gier kończy zwykły wrzesień 1939 z zaufaniem Zachodu 35 i gotowością wojska 36: opozycja nie ma wpływu na politykę zagraniczną sanacji.
+- **Prawica rządząca autorytarnie.** Pakt z Hitlerem zawiera w 25 z 40 gier. Gdy PPS tylko ogłasza odezwę, pakt trwa do końca w 12 grach, a w 13 obalają go wojskowi. Gdy PPS ogłasza strajk i obiecuje poparcie oficerom, w wersji 2.38 strajk wygrywał w 19 z 25 gier i pakt nie przetrwał w żadnej; po decyzji D4 B: strajk wygrywa w 14 z 25 gier, a z 11 przegranych w 7 pakt obalają wojskowi i w 4 trwa do końca. Przy silnej Milicji i silnych związkach przegrany strajk w 6 z 9 gier prowadzi do wojny domowej, która trwa do końca gry (nowy epilog, 26.5).
+- **Rząd PPS bez własnej polityki zagranicznej.** Premier z PPS rządzi we wrześniu 1939 w 40 z 40 gier (zaufanie Zachodu 43, gotowość 42), a bez odpowiedzi na kartę „Prawica na ulicach” w 36 z 40. Front robotniczy dotrwa w 21–26 z 40, rząd z poparciem komunistów z zewnątrz w 26–33 z 40.
+- **Skale.** Gotowość wojska: prawica 26–36, sanacja 36, PPS bez zakupów 42, PPS z zakupami 75–80; wszystkie cztery poziomy epilogu występują. Zaufanie Zachodu: prawica 16–20, sanacja 35, PPS 43–62, a przy corocznych zabiegach o Francję 90–99.
+
+### 26.4. Karty w miesiącu (P3 A)
+
+Miesiące z więcej niż trzema kartami wydarzeń zdarzały się w rozdziale IV rzadko, ale trzy układy się powtarzały: maj 1939 w rządzie z komunistami, który przyjął pułki (strona o mowie Hitlera, rozmowy w Paryżu, krytyka Sejmu i garnizony; 15 z 40 gier), marzec 1939 po zamachu narodowców (plan obrony, strajk przeciw paktowi, krytyka Sejmu i dwie inne; 2 z 40) oraz listopad 1936 (pieniądze dla wojska, pogrzeb, spisek narodowców i „Prawica na ulicach”; 3 z 40).
+
+Reguła od 2.39 **[U]**: w rozdziale IV karta, której data nie jest faktem historycznym i która może jeszcze przyjść w następnym miesiącu, czeka miesiąc, gdy razem z nią miesiąc miałby więcej niż trzy karty wydarzeń. Czekać mogą: krytyka Sejmu, cztery karty wojska (pieniądze, dowództwo, bataliony, plan obrony) i garnizony Armii Czerwonej. Pozostałe karty przychodzą w swoim miesiącu. Po zmianie: w 19 powtórzonych seriach (760 gier) miesiąc z więcej niż trzema kartami został tylko w jednej linii skryptu — rząd z poparciem komunistów, który na każdej karcie bierze pierwszą opcję — w 5 miesiącach na 1840 (maj i sierpień 1936, październik 1938), zawsze z kart o stałej dacie. Karta garnizonów liczy się za dwie, dopóki zgodę może spotkać przewrót wojskowych, bo strona przewrotu przychodzi w tym samym miesiącu; przy dwóch innych kartach czeka więc do czerwca albo lipca.
+
+### 26.5. Styki zakończeń
+
+- **Pakt z Hitlerem i wojna domowa [A].** Gdy prawica zawarła pakt, strajk przeciw niemu przegrał i wybuchła wojna domowa, która trwa do końca sierpnia 1939 roku, epilog mówił o niemieckim ataku na Polskę, czyli na własnego sojusznika (4 z 40 gier silnej PPS pod prawicą). Od 2.39 ta gra ma własny epilog (decyzja D6 A):
+  - „Wojna domowa jeszcze trwa, gdy we wrześniu 1939 roku rząd prosi o pomoc niemieckiego sojusznika. Niemieckie dywizje wkraczają do Polski i razem z wojskiem rządowym uderzają na miasta, których bronią robotnicy.”
+  - „Oddziały robotnicze nie mają czym walczyć z czołgami i lotnictwem. Po kilku tygodniach walki wygasają, a ci, którzy ocaleli, ukrywają się albo przechodzą przez granicę.”
+  - „Niemieckie wojsko zostaje w kraju. Rząd utrzymuje się u władzy, ale o najważniejszych sprawach rozstrzyga odtąd niemieckie dowództwo.”
+  - „Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu. Tym razem ma przeciw sobie własny rząd i jego niemieckiego sojusznika.”
+  Gra z tym epilogiem nie daje osiągnięć września 1939, tak jak gra z epilogiem paktu.
+- **Garnizony i wojsko [A].** Zgoda na przemarsz Armii Czerwonej mogła wywołać przewrót wojskowych, a przyjęcie stałych garnizonów nie. Od 2.39 wojskowi mogą odpowiedzieć przewrotem także na garnizony (decyzja D2 A, 26.6).
+- **Rząd tymczasowy do końca gry.** Gdy PPS przystępuje do Kominternu w koalicji ze zjednoczonym Stronnictwem Ludowym, ludowcy wychodzą, rząd upada, a w Sejmie nikt nie ma większości: po trzech nieudanych próbach rząd tymczasowy rządzi dalej, jak w każdym impasie od rozdziału I. Karta Kominternu zapowiada upadek rządu, więc niczego tu nie zmieniono.
+- W trzynastu różnych epilogach szczególnych i na stronach „Ostatnie dni pokoju” nie znaleziono innych zdań sprzecznych z przebiegiem gry.
+
+### 26.6. Decyzje autora po raporcie (30 XII 2026)
+
+- **D1 A. „Październik 1939” był za łatwy.** Francja trudniej przyjmuje warunek na karcie „Rozmowy sztabów w Paryżu”: szansa wynosi (zaufanie Zachodu − 40) / 80 zamiast (zaufanie − 40) / 40, w granicach 10–90%.
+- **D2 A. „Lato 1941” było za łatwe.** Po przyjęciu garnizonów wojskowi mogą odpowiedzieć przewrotem, tą samą regułą co po zgodzie na przemarsz: tylko przeciw rządowi z ministrami PPS poza sanacją i tylko wtedy, gdy w tej grze nie było jeszcze przewrotu wojskowych. Opcja uprzedza: „…a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.” Wynik: „Rząd podpisuje umowę o garnizonach. Na wiadomość o niej wojskowi skupieni wokół generalnego inspektora sił zbrojnych postanawiają obalić rząd, zanim sowieckie dywizje przekroczą granicę.” Gdy rząd się obroni, dywizje wchodzą („Sowieckie dywizje przekraczają granicę i zajmują wyznaczone im garnizony.”); gdy wygrają wojskowi: „Rząd wojskowy cofa zgodę na sowieckie garnizony i sowieckie dywizje nie wchodzą do Polski.”, a miesiąc później pakt o wzajemnej pomocy zostaje wypowiedziany.
+- **D3 A. Ustępstwa naszego premiera zostają prawie nieosiągalne.** Nasz rząd, który oddaje Gdańsk i Pomorze, prawie zawsze traci władzę.
+- **D4 B. Strajk przeciw paktowi z Hitlerem wygrywa rzadziej**, przy silnych związkach i odezwie całej opozycji w 55% zamiast w 75% prób.
+- **D5 A. „Październik 1938” po krokach z rozdziałów I–III zostaje pewny.** Kto od 1925 roku przygotowywał sojusz z Pragą, dostaje go na pewno.
+- **D6 A. Nowy epilog** paktu z Hitlerem w czasie wojny domowej (26.5).
+
+### 26.7. Czego nie zmierzono
+
+Skrypty nie mają ustawień dla PPS jako mniejszego partnera w cudzym rządzie ani dla rządu ludowców albo prawicy, która nie rządzi autorytarnie. Dla tych przypadków obowiązują liczby z wersji 2.31 i 2.33, liczone ze wzorów (20.9 i 22.9). Z 90 gałęzi epilogu września 1939 w seriach pokazały się 64; pozostałe należą do przypadków bez ustawień albo do rzadkich połączeń (umowa trzech mocarstw bez mocnego Zachodu, lotniska bez garnizonów pod innym rządem).
+
+### 26.8. Wdrożone w 2.39 [U]
+
+- `source/rules/polish_foreign.js`: `WEST39.paris.span` 80 (D1 A); `GARRISONS.accept.coup_base` 65, `coup_min` 5, `coup_max` 50, `garrisonsCoupChance`, zdanie opcji i wynik z przewrotem w `garrisonsView` i `garrisonsChoose`, cofnięcie szczebla sojuszu po wycofaniu zgody w `settleMoscow` (D2 A); rejestracja kart, które mogą czekać (P3 A).
+- `source/rules/polish_security.js`: `passagePlot(Q, 'garrisons')`, wstęp strony przewrotu i jego skutki w `armyCoupView` i `armyApply` (D2 A); `LAND_STRIKE.c4_pact` (D4 B) i zdanie o odezwie tylko wtedy, gdy odezwa naprawdę podnosi szansę; `SEPTEMBER.pact_war`, `pactWarEnd`, rodzaj epilogu `pact_war` (D6 A).
+- `source/rules/polish_rules.js`: `registerEventWait`, `EVENTS_A_MONTH`, `holdEventsBack` w `nextEvent` (P3 A); `source/rules/polish_politics.js`: karta krytyki Sejmu czeka, ale nie w ostatnim miesiącu swojego okna ani w sierpniu 1939 roku.
+- `source/rules/polish_topbar.js`: gra z epilogiem `pact_war` nie daje osiągnięć września 1939.
+- Szansę przewrotu po garnizonach ustawiono po pomiarze na 65 minus stosunek wojska (po zgodzie na przemarsz zostaje 75 minus stosunek): przy 75 rząd bez komunistów dochodził do „Lata 1941” w 23 z 40 gier, a front robotniczy w 14 z 40.
+- Front robotniczy dochodzi do „Lata 1941” w 15 z 40 gier (38%), tuż pod przedziałem 40–70%; to skutek kalibracji przetrwania rządu z komunistami z wersji 2.37, zgłoszony autorowi w raporcie.
+
+### 26.9. Przejścia wzorcowe zakończeń (P4 A)
+
+Obok dziesięciu przejść rozdziałów III i IV (`ppstools/c34/run.cjs`) przy każdym wydaniu porównuje się sześć przejść z ustalonym ziarnem (`ppstools/c34/ref6.sh`, lista w `ppstools/c34/ref6.txt`):
+
+| Przejście | Rząd | Zakończenie |
+|---|---|---|
+| `war_1938` | PPS i Stronnictwo Ludowe, kroki z rozdziałów I–III | „Październik 1938” z Francją |
+| `concessions` | PPS, PSL „Wyzwolenie” i NPR | ustępstwa naszego premiera |
+| `pact` | prawica rządząca autorytarnie, PPS bierna | sojusz z Hitlerem |
+| `summer_1941` | PPS i Stronnictwo Ludowe | „Lato 1941” |
+| `soviet_coup` | PPS i Stronnictwo Ludowe | przewrót zwolenników Związku Sowieckiego |
+| `october_1939` | PPS i Stronnictwo Ludowe | „Październik 1939” |
+| `pact_war` | prawica rządząca autorytarnie, silna PPS | pakt z Hitlerem w czasie wojny domowej (2.39) |
+| `garrisons_coup` | PPS i Stronnictwo Ludowe | przewrót wojskowych po zgodzie na garnizony (2.39) |
+
+Wynik dla wersji 2.39 jest w `ppstools/c34/foreign239.json`; wszystkie osiem przejść kończy się zapisanym zakończeniem bez błędu skryptu.

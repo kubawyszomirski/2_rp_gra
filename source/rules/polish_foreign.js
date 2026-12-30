@@ -2545,6 +2545,13 @@
       if (id === ARMY_YEARS[0] && gone && !quiet && t === WINDOWS[id][0]) F.army_note_t = t;
     }
   }
+  // Z — 2.39 (P3 A): the cards that wait a month when a month of chapter IV would have more than three events, while next month still lies in their window.
+  // The card on the money of the army has a window in each year; its settlement and that of the garrisons close only in the last month of the window.
+  const inWindowNext = (Q, id) => !!id && Q.time >= WINDOWS[id][0] && Q.time < WINDOWS[id][1];
+  rules.registerEventWait('polish_event_army_money', Q => inWindowNext(Q, moneyId(Q)));
+  for (const id of ['army_command', 'army_people', 'army_plan']) rules.registerEventWait('polish_event_' + id, Q => inWindowNext(Q, id));
+  // The consent to the garrisons may bring the page of the coup of the military in the same month (D2 A), so the card then counts for two events.
+  rules.registerEventWait('polish_event_soviet_garrisons', Q => inWindowNext(Q, 'soviet_garrisons'), Q => (security.passagePlotOpen(Q) ? 2 : 1));
   // The line „Wojsko” of the month page, in the month after the note.
   function armyNotice(Q) {
     const F = Q && Q.S && Q.S.foreign;
@@ -2606,9 +2613,10 @@
   // offensive of the main French forces from the fifteenth day of the mobilisation), not binding before the political agreement signed only on 4 IX 1939; the
   // military talks of France, Britain and the Soviet Union in Moscow from 12 VIII 1939, the Soviet demand of 14 VIII for the passage of its troops and the
   // Polish refusal of 18–20 VIII. A: the condition and the answer to it, the consent, the agreement of the three powers and the coup. P: all the numbers.
+  // Z — 2.39 (D1 A): span 80 instead of 40, so France accepts the condition less readily.
   // F.paris: null | 'accepted' | 'binding' | 'refused'; F.passage: null | 'refused' | 'agreed' | 'withdrawn'; F.convention: the three powers have signed.
   const WEST39 = Object.freeze({
-    paris: Object.freeze({gain: 10, loss: -5, pivot: 40, span: 40, min: 0.10, max: 0.90, likely: 0.65, even: 0.35}),
+    paris: Object.freeze({gain: 10, loss: -5, pivot: 40, span: 80, min: 0.10, max: 0.90, likely: 0.65, even: 0.35}),
     passage: Object.freeze({refuse_right: -2, right: 8, centre: 6, left: -3, army_shift: -20,
       moscow: Object.freeze([Object.freeze([45, 0.15]), Object.freeze([65, 0.35]), Object.freeze([85, 0.60]), Object.freeze([Infinity, 0.85])]),
       eastern: 0.10, no_pact: -0.20, min: 0.05, max: 0.95, probable: 0.55, possible: 0.30, coup_base: 75, coup_min: 5, coup_max: 50})});
@@ -2747,6 +2755,7 @@
   const LAST = Object.freeze({army: 4, west: -4});
   // Z — 2.31: not while the cabinet that gave up the land still governs.
   // Z — 2.35: nor with the garrisons of the Red Army in the country.
+  // Z — 2.39: 'withdrawn' (the Military Government took the consent back) is not a Red Army in the country.
   const redArmyIn = F => !!F && F.garrisons === 'accepted';
   // Z — 2.36: and only after the card on the passage of the Red Army, which falls earlier in the same month.
   const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S) && !redArmyIn(Q.S.foreign) && !passageDue(Q);
@@ -2798,7 +2807,9 @@
     merge: Object.freeze({resources: 4, west: -5, factions: Object.freeze({centrum: 15})}),
     refuse: Object.freeze({factions: Object.freeze({centrum: -4, lewica: 5})}), refuse_kpp: -8});
   const AIR = Object.freeze({accept: Object.freeze({army: 5, relation: -10, west: -5, right: 5}), planes: Object.freeze({budget: 2, army: 3}), refuse: Object.freeze({relation: 5, right: -2})});
-  const GARRISONS = Object.freeze({accept: Object.freeze({west: -10, relation: -15, right: 8, factions: Object.freeze({centrum: 8})}),
+  // Z — 2.39 (D2 A): F.garrisons: null | 'accepted' | 'refused' | 'withdrawn' (accepted, but the Military Government that won the coup in answer to the
+  // consent withdrew it before the divisions came); `coup_*`: the chance of that coup, coup_base less the relation of the army with PPS, in per cent.
+  const GARRISONS = Object.freeze({accept: Object.freeze({west: -10, relation: -15, right: 8, factions: Object.freeze({centrum: 8}), coup_base: 65, coup_min: 5, coup_max: 50}),
     refuse: Object.freeze({relation: 5, factions: Object.freeze({centrum: -4})})});
   const SOVIET_COUP = Object.freeze({after: 2, last: T(1939, 8), base: 0.40, comintern: 0.15, interior: 0.15, per_point: 0.01, neutral: 40, unions: -0.10, min: 0.15, max: 0.85,
     sure: 0.35, lost: 0.60});
@@ -3023,6 +3034,11 @@
   // The card „Garnizony Armii Czerwonej”, May – July 1939, in a later month than the regiments came.
   const garrisonsDue = Q => lateDue(Q, 'soviet_garrisons') && moscowPath(Q) && regimentsIn(Q.S.foreign) && !Q.S.foreign.garrisons && Q.time > (Q.S.foreign.air_t || 0);
   const garrisonsStatus = (Q, choice) => openStatus(Q, ['accept', 'refuse'], choice);
+  // Z — 2.39 (D2 A): the military answer the consent like that to the passage of the Red Army (passageCoupChance), once in a game.
+  function garrisonsCoupChance(Q) {
+    const X = GARRISONS.accept;
+    return security.passagePlotOpen(Q) ? clip(X.coup_base - security.armyRelation(Q.S), X.coup_min, X.coup_max) / 100 : 0;
+  }
   function garrisonsView(Q) {
     const F = Q.S.foreign, centre = centreHere(Q.S), since = rules.monthYear(F.air_t, 'gen').split(' ')[0];
     Q.pl_fr_garrisons_intro = sentences([
@@ -3032,7 +3048,9 @@
         'Rząd sowiecki proponuje rozmieścić w Polsce swoje dywizje, które w razie napaści staną do walki od pierwszego dnia; umowa ma zastrzegać, że ich obecność nie naruszy suwerenności ani ustroju Polski. Sowieccy lotnicy i doradcy są w kraju od ' + since + '.')]);
     Q.pl_fr_garrisons_accept_line = L('Cost: 0 budget units. Germany will not strike at a state in which the Red Army stands, but how long it stays and what it demands will from now on be decided by the Soviet government. The West stops counting on Poland, the agitation of the right rises (+8), ',
       'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), ') +
-      (centre ? L('the discontent of the Centre of PPS rises (+8), ', 'niezadowolenie Centrum PPS wzrasta (+8), ') : '') + L('and the army trusts the cabinet much less.', 'a wojsko ufa rządowi znacznie mniej.');
+      (centre ? L('the discontent of the Centre of PPS rises (+8), ', 'niezadowolenie Centrum PPS wzrasta (+8), ') : '') + (security.passagePlotOpen(Q) ?
+        L('and the army trusts the cabinet much less and may answer with a coup.', 'a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.') :
+        L('and the army trusts the cabinet much less.', 'a wojsko ufa rządowi znacznie mniej.'));
     Q.pl_fr_garrisons_refuse_line = L('Cost: 0 budget units. ', 'Koszt: 0 jednostek budżetu. ') +
       (centre ? L('The discontent of the Centre of PPS falls (−4), and the army regards the cabinet more kindly. ', 'Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. ') : L('The army regards the cabinet more kindly. ', 'Wojsko odnosi się do rządu lepiej. ')) +
       L('The Soviet government will take the refusal for the breaking of the alliance, and its airmen and advisers are already in the country, so an attempt to overthrow the cabinet must be reckoned with.',
@@ -3047,12 +3065,14 @@
     prepareCoup(F, t, 'air');
   }
   function garrisonsChoose(Q, choice) {
-    return answer(Q, 'soviet_garrisons', choice, garrisonsDue, garrisonsStatus, (F, cause) => {
+    return answer(Q, 'soviet_garrisons', choice, garrisonsDue, garrisonsStatus, (F, cause, record) => {
       const t = Q.time, X = GARRISONS.accept;
       if (choice === 'refuse') {
         refuseGarrisons(Q, F, t, cause);
         return L('The cabinet refuses, and the Soviet government takes it for the breaking of the alliance.', 'Rząd odmawia, a rząd sowiecki uznaje to za zerwanie sojuszu.');
       }
+      // Z — 2.39 (D2 A): the chance of the coup is read before the relation of the army falls.
+      const chance = garrisonsCoupChance(Q);
       F.garrisons = 'accepted';
       F.garrisons_t = t;
       change(F, t, 'moscow', 3 - F.moscow, cause);
@@ -3060,6 +3080,12 @@
       moveArmy(F, X.relation);
       politics.rightMobilise(Q, X.right, cause);
       factionsMood(Q, X.factions, cause);
+      record.coup = chance > 0 && rules.roll(Q.S, 'foreign:garrisons:coup') < chance;
+      if (record.coup) {
+        security.passagePlot(Q, 'garrisons');
+        return L('The cabinet signs the agreement on the garrisons. At the news of it the military gathered around the General Inspector of the Armed Forces decide to overthrow the cabinet before the Soviet divisions cross the border.',
+          'Rząd podpisuje umowę o garnizonach. Na wiadomość o niej wojskowi skupieni wokół generalnego inspektora sił zbrojnych postanawiają obalić rząd, zanim sowieckie dywizje przekroczą granicę.');
+      }
       return L('Soviet divisions cross the border and occupy the garrisons assigned to them.', 'Sowieckie dywizje przekraczają granicę i zajmują wyznaczone im garnizony.');
     });
   }
@@ -3142,6 +3168,8 @@
       change(F, t, 'moscow', 2 - F.moscow, 'foreign:mutual_of_an_older_save');
       F.mutual = {t: signed.t, by: security.kppInCabinet(S) || security.kppBacksCabinet(S) ? S.cabinet.id : null, via: 'kpp_card'};
     }
+    // Z — 2.39 (D2 A): the Military Government withdrew the consent to the garrisons; the ladder goes back to the pact alone, which the cabinet then denounces.
+    if (F.garrisons === 'withdrawn' && F.moscow === 3) change(F, t, 'moscow', -1, 'foreign:garrisons_withdrawn');
     // The cabinet of another premier that signed the pact on the card of the communists stays with it while the KPP backs it from outside.
     if (F.moscow === 2 && !over && cabinetActive(S) && !government.formationPending(Q) && !leads(S) && S.cabinet.party !== 'pps' && !security.kppInCabinet(S) && !(F.mutual && F.mutual.by === S.cabinet.id && security.kppBacksCabinet(S))) {
       note(endMutual(F, t, 'foreign:cabinet_denounces_mutual') ? 'mutual_denounced_air' : 'mutual_denounced');
@@ -3615,7 +3643,7 @@
     moscowPath: moscowPath, signMutual: signMutual, sovietCoupChance: sovietCoupChance,
     cominternDue: cominternDue, cominternStatus: cominternStatus, cominternView: cominternView, cominternChoose: cominternChoose,
     airDue: airDue, airStatus: airStatus, airView: airView, airChoose: airChoose,
-    garrisonsDue: garrisonsDue, garrisonsStatus: garrisonsStatus, garrisonsView: garrisonsView, garrisonsChoose: garrisonsChoose,
+    garrisonsDue: garrisonsDue, garrisonsStatus: garrisonsStatus, garrisonsCoupChance: garrisonsCoupChance, garrisonsView: garrisonsView, garrisonsChoose: garrisonsChoose,
     sovietCoupDue: sovietCoupDue, sovietCoupStatus: sovietCoupStatus, sovietCoupView: sovietCoupView, sovietCoupChoose: sovietCoupChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,

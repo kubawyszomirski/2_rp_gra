@@ -7,6 +7,7 @@ on-arrival: {!
 // Event foreign.soviet_garrisons (Z — 2.35, alternate history): May – July 1939 in chapter IV, once, under our premier when the Soviet air regiments stand in the
 // country. The garrisons lead to the epilogue of the summer of 1941, a refusal brings a coup two months later. Without the month's action
 // (PolishForeign.garrisonsChoose).
+// Z — 2.39 (D2 A): after the consent the military may begin a coup in the same month (PolishSecurity.passagePlot).
 PolishForeign.garrisonsView(Q);
 !}
 

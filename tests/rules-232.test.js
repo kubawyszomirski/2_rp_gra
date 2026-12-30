@@ -260,18 +260,19 @@ test('2.32, marzec: the card „Gdańsk w rękach Niemiec” comes in a later mo
   const same = pact('pact_strike'); same.F.done.pact.t = same.Q.time;
   assert.equal(due(same), false, 'not in the month of the declaration');
   const base = pact('pact_strike'), front = pact('pact_strike', {}, {front: 'all'}), chance = c => PolishSecurity.landStrikeChance(c.S, 'c4_pact');
-  close(chance(base), Math.max(0.10, PolishSecurity.precedentStrikeChance(base.S) + 0.05));
-  close(chance(front), Math.max(0.10, PolishSecurity.precedentStrikeChance(front.S) + 0.15));
+  // Z — 2.39 (D4 B): bonus −0.15 and at most 0.55 instead of 0.05 and 0.75.
+  close(chance(base), Math.max(0.10, PolishSecurity.precedentStrikeChance(base.S) - 0.15));
+  close(chance(front), Math.max(0.10, PolishSecurity.precedentStrikeChance(front.S) - 0.05));
   close(PolishSecurity.landStrikeChance(front.S, 'c4_gdansk'), PolishSecurity.landStrikeChance(base.S, 'c4_gdansk'), 'the other strikes do not change');
   for (const u of Object.values(front.S.unions)) Object.assign(u, {reach: 100, readiness: 100});
-  assert.equal(chance(front), 0.75);
+  assert.equal(chance(front), 0.55);
   const set = (value) => { const c = pact('pact_strike'); for (const u of Object.values(c.S.unions)) Object.assign(u, {reach: value, readiness: value}); return c; };
-  for (const [value, odds] of [[70, 'równe szanse'], [50, 'pewne szanse'], [10, 'małe szanse']]) {
+  for (const [value, odds] of [[85, 'równe szanse'], [70, 'pewne szanse'], [10, 'małe szanse']]) {
     const c = show(set(value));
     assert.ok(sub(c, 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś ' + odds + '. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy wypowiedzą pakt. Jeśli policja go rozbije, związki stracą część członków (−5) i będą nam mniej ufać (−5)'), sub(c, 'strike'));
   }
   // After the declaration of the whole opposition the line names what it gave.
-  assert.ok(sub(show(pact('pact_strike', {}, {front: 'all'})), 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś równe szanse, większe dzięki odezwie całej opozycji. Jeśli się utrzyma,'));
+  assert.ok(sub(show(pact('pact_strike', {}, {front: 'all'})), 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś pewne szanse, większe dzięki odezwie całej opozycji. Jeśli się utrzyma,'));
   const c = show(base);
   assert.equal(page(c).split(' Ogłoś')[0].trim(), 'Gdańsk w rękach Niemiec Wojska niemieckie wkraczają do Gdańska, a polscy urzędnicy, celnicy i pocztowcy opuszczają miasto. W wielu miastach dochodzi do demonstracji, a robotnicy w fabrykach domagają się strajku powszechnego.');
   const poor = pact('pact_strike'); poor.S.party_orgs.cash = 1;
@@ -601,9 +602,9 @@ test('2.32, epilog: the pact to the end — three paragraphs without a war and n
   c.engine.goToScene('polish_chapter_four');
   for (const p of text) assert.ok(page(c).includes(p), page(c));
   assert.equal(earned(c, 'september'), false);
-  // A civil war and an ended pact: the usual epilogue with the sentence on Gdańsk.
+  // Z — 2.39 (D6 A): a civil war has an ending of its own (rules-239); an ended pact: the usual epilogue with the sentence on Gdańsk.
   c.S.chapter_three.revolution = {status: 'war'};
-  assert.deepEqual([PolishSecurity.pactEnd(c.S), PolishSecurity.septemberView(c.Q)], [false, 'right']);
+  assert.deepEqual([PolishSecurity.pactEnd(c.S), PolishSecurity.septemberView(c.Q)], [false, 'pact_war']);
   c.S.chapter_three.revolution = null;
   c.F.concession.active = false;
   assert.equal(PolishSecurity.septemberView(c.Q), 'right');

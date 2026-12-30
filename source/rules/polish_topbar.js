@@ -217,7 +217,8 @@
   // and PPS goes underground (PolishSecurity.septemberView).
   const concededAll = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.concessionsEnd && sec.concessionsEnd(S); };
   // Z — 2.32: nor in the epilogue of the alliance with Hitler, in which PPS goes underground too.
-  const alliedToTheEnd = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.pactEnd && sec.pactEnd(S); };
+  // Z — 2.39 (D6 A): the same when the civil war still goes on and the German ally ends it.
+  const alliedToTheEnd = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && ((!!sec.pactEnd && sec.pactEnd(S)) || (!!sec.pactWarEnd && sec.pactWarEnd(S))); };
   // Z — 2.37 (O1 C): nor in the epilogue „Lato 1941”, in which garrisons of the Red Army stand in Poland; that ending has an achievement of its own.
   const garrisonsStand = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.garrisonsEnd && sec.garrisonsEnd(S) && !(sec.septemberRegime && sec.septemberRegime(S) === 'soviet'); };
   const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S) && !garrisonsStand(S);

@@ -166,18 +166,19 @@ test('2.36, Paryż: the page, the chance and the two answers', () => {
   assert.equal(sub(c, 'accept'), 'Koszt: 0 jednostek budżetu. Sojusz z Francją pozostaje taki, jaki jest. Nadal nie wiemy, czy francuskie uderzenie będzie dość silne, żeby odciągnąć Niemców od Polski.');
   assert.equal(title(c, 'condition'), 'Postaw warunek: umowa, która określa liczbę dywizji');
   const base = 'Koszt: 0 jednostek budżetu. Jeśli Francja się zgodzi, zobowiąże się na piśmie, ile dywizji uderzy na Niemcy, i sojusz stanie się znacznie pewniejszy; jeśli odmówi, uzna warunek za dowód nieufności i sojusz osłabnie. ';
-  const LINES = {44: [0.10, 'Francja unika dziś zobowiązań wobec Polski, więc najpewniej odmówi.'], 60: [0.5, 'Francja może się zgodzić, ale równie dobrze może odmówić.'], 76: [0.9, 'Francji zależy dziś na sojuszu z Polską, więc najpewniej się zgodzi.']};
+  // Z — 2.39 (D1 A): the span of the chance is 80 instead of 40.
+  const LINES = {44: [0.10, 'Francja unika dziś zobowiązań wobec Polski, więc najpewniej odmówi.'], 76: [0.45, 'Francja może się zgodzić, ale równie dobrze może odmówić.'], 96: [0.7, 'Francji zależy dziś na sojuszu z Polską, więc najpewniej się zgodzi.']};
   for (const [west, [chance, line]] of Object.entries(LINES)) {
     const x = at('paris_talks', {foreign: {west: Number(west)}});
     assert.equal(PolishForeign.parisChance(x.F), chance);
     assert.equal(sub(show(x), 'condition'), base + line);
   }
-  assert.deepEqual([0, 54, 66, 67, 100].map(west => { const x = at('paris_talks', {foreign: {west}}); show(x); return [PolishForeign.parisChance(x.F), Object.values(LINES).findIndex(l => l[1] === x.Q.pl_fr_paris_line)]; }),
-    [[0.1, 0], [0.35, 1], [0.65, 1], [0.675, 2], [0.9, 2]]);
+  assert.deepEqual([0, 67, 68, 92, 93, 100].map(west => { const x = at('paris_talks', {foreign: {west}}); show(x); return [PolishForeign.parisChance(x.F), Object.values(LINES).findIndex(l => l[1] === x.Q.pl_fr_paris_line)]; }),
+    [[0.1, 0], [0.3375, 0], [0.35, 1], [0.65, 1], [0.6625, 2], [0.75, 2]]);
   const a = answer(at('paris_talks'), 'accept');
   assert.deepEqual([a.F.paris, moved(a), page(a)], ['accepted', {}, 'Rozmowy sztabów w Paryżu Rząd przyjmuje obietnicę Francji bez warunków.']);
   once(a);
-  const won = answer(roll(at('paris_talks', {foreign: {west: 60}}), 'foreign:paris:condition', 0.499), 'condition');
+  const won = answer(roll(at('paris_talks', {foreign: {west: 60}}), 'foreign:paris:condition', 0.249), 'condition');
   assert.deepEqual([won.F.paris, moved(won), won.F.done.paris_talks.won], ['binding', {west: 10}, true]);
   assert.equal(page(won), 'Rozmowy sztabów w Paryżu Francja przyjmuje nasz warunek. Oba rządy podpisują umowę, która określa, ile francuskich dywizji uderzy na Niemcy i którego dnia wojny.');
   once(won);
