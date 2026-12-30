@@ -13900,7 +13900,10 @@
   // Z — 2.30: the loan from France taken by our premier for the army +3.
   // Z — 2.34 (W3 A): each calendar year of chapter IV with extra money from us +3 (at most +9), each with a cut −6, and the goodwill of the cards on the
   // command and on the arming of the people (S.foreign.army_goodwill).
-  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
+  // Z — 2.37 (the user's note of 30 XII 2026: a cabinet with the communists should lose power before the end of 1938 in about 3–4 of 6 games, not 5 of 6): the
+  // KPP in the cabinet −10 instead of −20, and the KPP backing it from outside −5 instead of −10, so that backing stays the milder choice (K8A of 2.22).
+  // Measured on 24 walks each: the workers' front is gone before November 1938 in 14 of 24 instead of 17, the cabinet backed from outside in 12 instead of 14.
+  const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -10, kpp_support: -5, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
     money: 3, money_max: 9, cut: -6,
     front: -15, militia: -10, revolution: -15, strikes: -5,
     peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});

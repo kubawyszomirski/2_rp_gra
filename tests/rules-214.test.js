@@ -379,12 +379,15 @@ test('2.14 the relation of the army with PPS: a hidden scale from 40, raised by 
   assert.equal(rel(), 50, 'the Government of National Defence');
   assert.equal(PolishSecurity.armyChance(S), 0, 'no coup at 50 or more');
   S.cabinet.partner_ids = S.cabinet.partner_ids.concat(['kpp']);
-  assert.equal(rel(), 30, 'the KPP in the cabinet (−20)');
+  assert.equal(rel(), 40, 'the KPP in the cabinet (−10)');
   S.chapter_four.cards.strikes = {choice: 'wide', t: 0};
   S.chapter_four.cards.peasants = {choice: 'strike', t: 0};
-  assert.equal(rel(), 20, 'the political strikes (−5 each)');
+  assert.equal(rel(), 30, 'the political strikes (−5 each)');
   Object.assign(S.militia, {banned: false, armed: true, strength: 600});
-  assert.equal(rel(), 10, 'an armed Milicja (−10)');
+  assert.equal(rel(), 20, 'an armed Milicja (−10)');
+  assert.equal(PolishSecurity.armyChance(S), 0.06, '0.002 for each point below 50');
+  S.cabinet.portfolios = Object.assign({}, S.cabinet.portfolios, {interior: 'kpp'});
+  assert.equal(rel(), 10, 'the police in the hands of the KPP (−10)');
   assert.equal(PolishSecurity.armyChance(S), 0.08, 'at most 0.08 a month');
   {
     const o = ours('en', 1937, 5);

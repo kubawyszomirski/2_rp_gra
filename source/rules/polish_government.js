@@ -973,7 +973,10 @@
   const KPP_PORTFOLIO_ORDER = Object.freeze(['economic', 'labor', 'agriculture', 'education', 'justice', 'finance', 'interior', 'foreign']);
   const kppFrontLine = t => typeof t === 'number' && t >= KPP_POPULAR_FRONT_AT;
   // The switch of the support of the KPP from outside: in the cabinets of the left once the front with the KPP is prepared (chapter II on).
-  const kppSupportAllowed = (S, configId) => KPP_SUPPORT_CONFIGURATIONS.indexOf(configId) >= 0 && kppFrontPrepared(S) && seatsOf(S, 'kpp') > 0;
+  // Z — 2.37: after the coup of the supporters of the Soviet Union was defeated (S.foreign.soviet_coup), PPS forms no cabinet with the communists and
+  // takes no support from them, although the popular-front line makes the KPP accept every offer of PPS.
+  const coupDefeated = S => !!S.foreign && !!S.foreign.soviet_coup && S.foreign.soviet_coup.outcome === 'defended';
+  const kppSupportAllowed = (S, configId) => KPP_SUPPORT_CONFIGURATIONS.indexOf(configId) >= 0 && kppFrontPrepared(S) && seatsOf(S, 'kpp') > 0 && !coupDefeated(S);
   const kppSupportOn = (S, draft) => !!draft && !!draft.kpp_support && draft.pps_mode === 'member' && kppSupportAllowed(S, draft.configuration_id);
   // The gates of an offer: none for the KPP from VIII 1935; for its support from outside 65 before.
   function offerGates(config, kppOut, t) {
@@ -1735,9 +1738,14 @@
     if (spSplit(S, config.members)) return {available: false, reason: SP_CABINET_REASON()};
     if (wyzwolenieInPps(S) && config.members.indexOf('psl_wyzwolenie') >= 0) return {available: false, reason: IN_PPS_REASON()};
     // Z — 2.35 (A): the ludowcy, who left the cabinet when PPS joined the Comintern, enter no cabinet with it while it belongs there.
+    // Z — 2.37: PSL Piast and the united Stronnictwo Ludowe; PSL Wyzwolenie as a separate party stayed and enters one.
     if (S.foreign && (S.foreign.comintern === 'joined' || S.foreign.comintern === 'merged') && config.members.indexOf('pps') >= 0 &&
-      config.members.some(id => id === 'psl_piast' || id === 'psl_wyzwolenie')) {
+      config.members.some(id => id === 'psl_piast' || (id === 'psl_wyzwolenie' && slUnited(S)))) {
+      if (!slUnited(S)) return {available: false, reason: L('PSL Piast will not enter a cabinet with a party that belongs to the Comintern.', 'PSL „Piast” nie wejdzie do rządu z partią, która należy do Kominternu.')};
       return {available: false, reason: L('The ludowcy will not enter a cabinet with a party that belongs to the Comintern.', 'Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.')};
+    }
+    if (coupDefeated(S) && config.members.indexOf('pps') >= 0 && config.members.indexOf('kpp') >= 0) {
+      return {available: false, reason: L('After the failed coup PPS forms no cabinet with the communists.', 'Po nieudanym przewrocie PPS nie utworzy rządu z komunistami.')};
     }
     // Z — 2.06 (6B): during the civil war, and while our leaders are in prison after a defeat, PPS enters no cabinet.
     const security = globalThis.PolishSecurity;

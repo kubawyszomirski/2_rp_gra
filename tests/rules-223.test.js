@@ -159,7 +159,7 @@ test('2.23 E1A, E5A: the pages of the epilogue and of the end, the achievements 
   choose(engine, '@achievements');
   assert.match(page(engine), /Osiągnięcia tej gry/);
   assert.match(page(engine), /Wrzesień 1939/);
-  assert.match(page(engine), /W tej grze: \d+ z 26/);
+  assert.match(page(engine), /W tej grze: \d+ z 27/);
   choose(engine, '@back');
   assert.equal(engine.state.sceneId, 'polish_chapter_four.end');
   // Without a browser the new game only shows its page; in the browser it begins the game anew.

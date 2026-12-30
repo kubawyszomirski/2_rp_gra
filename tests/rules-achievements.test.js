@@ -53,22 +53,22 @@ function fakeStorage(broken) {
   };
 }
 
-test('Osiągnięcia 1.36: twenty-six achievements in five groups (three of September 1939 since 2.23, the stopped concessions since 2.31, the word kept since 2.33, the front on the Vistula since 2.36), each with a name and a sentence in both languages; none at the opening', () => {
+test('Osiągnięcia 1.36: twenty-seven achievements in five groups (three of September 1939 since 2.23, the stopped concessions since 2.31, the word kept since 2.33, the front on the Vistula since 2.36, „Lato 1941” since 2.37), each with a name and a sentence in both languages; none at the opening', () => {
   const Q = game();
   const list = PolishTopbar.ACHIEVEMENTS;
-  assert.equal(list.length, 26);
-  assert.equal(new Set(list.map(a => a.id)).size, 26);
+  assert.equal(list.length, 27);
+  assert.equal(new Set(list.map(a => a.id)).size, 27);
   for (const a of list) {
     assert.ok(a.name[0] && a.name[1] && a.desc[0] && a.desc[1], a.id);
     assert.match(a.desc[1], /\.$/, a.id + ': a full sentence');
   }
-  assert.deepEqual(list.filter(a => a.end).map(a => a.id), ['no_coup', 'deterred', 'credible', 'no_split', 'september', 'elected_government', 'premier_september', 'front_vistula'], 'read only at the end of the chapter');
+  assert.deepEqual(list.filter(a => a.end).map(a => a.id), ['no_coup', 'deterred', 'credible', 'no_split', 'september', 'elected_government', 'premier_september', 'front_vistula', 'summer_1941'], 'read only at the end of the chapter');
   assert.equal(PolishTopbar.achievementsMonth(Q), '');
   assert.deepEqual(earned(Q), []);
   PolishTopbar.achievementsPage(Q, 'game');
   assert.equal((Q.pl_ach_page.match(/■/g) || []).length, 0);
-  assert.equal((Q.pl_ach_page.match(/□/g) || []).length, 26);
-  assert.equal(Q.pl_ach_count, 'In this game: 0 of 26; in all games: 0.');
+  assert.equal((Q.pl_ach_page.match(/□/g) || []).length, 27);
+  assert.equal(Q.pl_ach_count, 'In this game: 0 of 27; in all games: 0.');
 });
 
 test('Osiągnięcia 1.36: ministers of PPS in a cabinet give “In the cabinet” on the month page of that month only', () => {
@@ -171,13 +171,13 @@ test('Osiągnięcia 1.36: the browser keeps every achievement ever earned for th
     assert.deepEqual(JSON.parse(store.data['pps.achievements']), ['cabinet', 'socialist_action']);
     const menu = {};
     PolishTopbar.achievementsPage(menu, 'all');
-    assert.equal(menu.pl_ach_count, 'Earned: 2 of 26.');
+    assert.equal(menu.pl_ach_count, 'Earned: 2 of 27.');
     assert.equal((menu.pl_ach_page.match(/■/g) || []).length, 2);
     assert.match(menu.pl_ach_page, /■ <strong>In the cabinet\.<\/strong> Ministers of PPS sit in a cabinet\./);
     assert.match(menu.pl_ach_page, /^<em>Power<\/em><br>/);
     // In the Library of the second game only its own achievement is marked.
     PolishTopbar.achievementsPage(R, 'game');
-    assert.equal(R.pl_ach_count, 'In this game: 1 of 26; in all games: 2.');
+    assert.equal(R.pl_ach_count, 'In this game: 1 of 27; in all games: 2.');
     // A game loaded from a save: what it earned before reaches the browser at the next check.
     const L = game();
     globalThis.window = Object.assign({}, globalThis.window, { localStorage: store });
@@ -189,7 +189,7 @@ test('Osiągnięcia 1.36: the browser keeps every achievement ever earned for th
     const B = formed();
     assert.match(PolishTopbar.achievementsMonth(B), /In the cabinet/);
     PolishTopbar.achievementsPage(B, 'all');
-    assert.equal(B.pl_ach_count, 'Earned: 1 of 26.');
+    assert.equal(B.pl_ach_count, 'Earned: 1 of 27.');
   } finally {
     globalThis.window = saved;
   }

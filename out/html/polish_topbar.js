@@ -218,7 +218,9 @@
   const concededAll = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.concessionsEnd && sec.concessionsEnd(S); };
   // Z — 2.32: nor in the epilogue of the alliance with Hitler, in which PPS goes underground too.
   const alliedToTheEnd = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.pactEnd && sec.pactEnd(S); };
-  const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S);
+  // Z — 2.37 (O1 C): nor in the epilogue „Lato 1941”, in which garrisons of the Red Army stand in Poland; that ending has an achievement of its own.
+  const garrisonsStand = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.garrisonsEnd && sec.garrisonsEnd(S) && !(sec.septemberRegime && sec.septemberRegime(S) === 'soviet'); };
+  const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S) && !garrisonsStand(S);
   // Z — 2.35: the KPP may merge with PPS outside Soviet Poland too (S.chapter_four.pzpr).
   const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return (!!s && !!s.merged) || (!!S.chapter_four && !!S.chapter_four.pzpr); };
   // Z — 2.36: the ending in which the front holds and France fights.
@@ -287,6 +289,10 @@
     // Z — 2.36 (A): the epilogue „Październik 1939” (PolishSecurity.westEnd).
     {id: 'front_vistula', name: ['The front on the Vistula', 'Front na Wiśle'], desc: ['In October 1939 the Polish front holds on the Vistula, and France fights in the west.', 'W październiku 1939 roku polski front trzyma się na Wiśle, a Francja walczy na zachodzie.'], end: true,
       test: (Q, S) => septemberReached(S) && westHolds(S)},
+    // Z — 2.37 (O1 C): the game ends at the end of August 1939 with garrisons of the Red Army in the country.
+    {id: 'summer_1941', name: ['Summer 1941', 'Lato 1941'],
+      desc: ['Garrisons of the Red Army stand in Poland, and the war with Germany comes only in 1941.', 'W Polsce stoją garnizony Armii Czerwonej, a wojna z Niemcami przychodzi dopiero w 1941 roku.'], end: true,
+      test: (Q, S) => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && garrisonsStand(S)},
   ]);
   const ACHIEVEMENT_BY_ID = Object.freeze(ACHIEVEMENTS.reduce((m, a) => Object.assign(m, {[a.id]: a}), {}));
   const STORE_KEY = 'pps.achievements';
@@ -350,7 +356,7 @@
     ['Reforms', 'Reformy', ['first_reform', 'three_reforms', 'six_reforms', 'eight_hours', 'benefits']],
     ['The Republic and the coup', 'Republika i zamach', ['republic_defended', 'trains_stopped', 'with_pilsudski', 'no_coup', 'deterred']],
     ['The party and the labour movement', 'Partia i ruch robotniczy', ['character', 'credible', 'no_split', 'strike_won', 'socialist_action', 'fifty_mps']],
-    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further', 'word_kept', 'front_vistula']]]);
+    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further', 'word_kept', 'front_vistula', 'summer_1941']]]);
   function achievementsPage(Q, scope) {
     const S = Q && Q.S;
     if (S) checkAchievements(Q);

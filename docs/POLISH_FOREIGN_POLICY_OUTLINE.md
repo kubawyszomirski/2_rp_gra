@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.36.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11). Etap 9, czyli mocny Zachód, działa od wersji 2.36 (rozdziały 25 i 25.8); etap 10, czyli pomiary całości, czeka na własny plan.
+**Stan — 30 grudnia 2026, referencja 2.37.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11), z poprawkami z wersji 2.37 (rozdział 24.12). Etap 9, czyli mocny Zachód, działa od wersji 2.36 (rozdziały 25 i 25.8); etap 10, czyli pomiary całości, czeka na własny plan.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -1966,6 +1966,8 @@ Komintern skupiał partie, nie państwa, więc państwo podpisuje sojusz, a do K
 - **Połącz PPS z KPP w jedną partię.** Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, Lewica rośnie w siłę, ludowcy wychodzą z rządu, a Zachód ufa nam mniej.
 - **Odmów: PPS zostaje osobną partią.** Koszt: 0 jednostek środków. Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5). Stosunki z komunistami się pogarszają (−8). Po dwóch odmowach z rzędu komuniści odwołują swoich ministrów.
 
+**Od 2.37 (24.12):** PSL „Wyzwolenie” jako osobna partia zostaje w rządzie; wychodzą PSL „Piast” jako osobna partia i zjednoczone Stronnictwo Ludowe. Poniższe zdania dotyczą zjednoczonego Stronnictwa Ludowego.
+
 Ludowcy wychodzą z rządu na pewno; gdy tylko popierali rząd z zewnątrz, opcja mówi „ludowcy przestają popierać rząd”, a wynik „Ludowcy cofają rządowi poparcie na znak protestu.” Gdy rząd traci przez to większość, opcja uprzedza: „Bez ludowców rząd nie ma większości w Sejmie i upadnie.” Dopóki partia należy do Kominternu, nie utworzy rządu z ludowcami („Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.”) i nie dostaje karty „Rząd Obrony Narodowej”; tej karty nie dostaje też rząd, który przyjął sowieckie pułki lotnicze. Po przystąpieniu partia nie ma już karty Międzynarodówki Socjalistycznej. [U]
 
 ### 24.4. „Lotniska dla Armii Czerwonej”, luty 1939 [A]
@@ -2080,9 +2082,35 @@ Etap 8 działa od wersji 2.35 (PL-CARDS-2.35). Różnice wobec planu pokazanego 
 - **Karty bez odpowiedzi** zamykają się z końcem swojego okna bez wiadomości miesiąca, a przewrót, który nie zdążył przyjść do sierpnia 1939, przepada.
 - **Zapis z wersji 2.22–2.34**, w którym pakt podpisano na karcie komunistów, dostaje drugi szczebel drabinki przy pierwszym rozliczeniu miesiąca.
 - **Zjednoczenie poza Polską radziecką** korzysta z tej samej funkcji co „Jedna partia” z 2.20 (`kppMerge`): posłowie i wyborcy KPP przechodzą do PPS, a prognoza większości liczy posłów KPP, która była poza rządem.
-- **Osiągnięć nie dodano.** Epilog „Lato 1941” zostawia osiągnięcia „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”, bo ich opisy mówią o wrześniu 1939, a wtedy nasz rząd jeszcze rządzi; partia zjednoczona z KPP nie dostaje „Do września”. Przewrót kończy grę bez osiągnięć września.
+- **Osiągnięć nie dodano (zmienione w 2.37, rozdział 24.12).** Epilog „Lato 1941” zostawia osiągnięcia „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”, bo ich opisy mówią o wrześniu 1939, a wtedy nasz rząd jeszcze rządzi; partia zjednoczona z KPP nie dostaje „Do września”. Przewrót kończy grę bez osiągnięć września.
 
 Pomiary (przejścia skryptów, nie historia) są we wpisie PL-CARDS-2.35.
+
+### 24.12. Poprawki w 2.37 (30 XII 2026)
+
+Trzy zmiany po uwagach autora do raportu z wersji 2.35 i jedna poprawka po pomiarach (PL-CARDS-2.37).
+
+**1. „Wyzwolenie” zostaje w rządzie partii, która przystąpiła do Kominternu [A].** Uwaga autora: z „Wyzwoleniem” tak, a ze zjednoczonym Stronnictwem Ludowym albo z „Piastem” karta może przyjść, ale rząd prawie na pewno upadnie, jeśli się zgodzimy. Decyzja K1 A: „Piast” i Stronnictwo Ludowe wychodzą zawsze, bez losowania.
+
+- PSL „Wyzwolenie” jako osobna partia zostaje w rządzie albo popiera go dalej i może z partią w Kominternie utworzyć nowy rząd. Jest osobną partią, gdy ludowcy nie zjednoczyli się w rozdziale III albo gdy część chłopów odeszła z PPS po połączeniu z „Wyzwoleniem”.
+- PSL „Piast” jako osobna partia wychodzi z rządu albo przestaje go popierać. Karta nazywa go wtedy po imieniu: „PSL „Piast” wychodzi z rządu”, „PSL „Piast” przestaje popierać rząd”, „Bez PSL „Piast” rząd nie ma większości w Sejmie i upadnie.”, a w wyniku „PSL „Piast” opuszcza rząd na znak protestu.” albo „PSL „Piast” cofa rządowi poparcie na znak protestu.”
+- Zjednoczone Stronnictwo Ludowe wychodzi w całości, ze zdaniami z 24.3.
+- Zakaz tworzenia rządu obejmuje „Piasta” („PSL „Piast” nie wejdzie do rządu z partią, która należy do Kominternu.”) i zjednoczone Stronnictwo Ludowe (zdanie z 24.3).
+
+**2. Rząd z komunistami rzadziej pada przed końcem 1938 roku [A].** Uwaga autora: zamiast 5 z 6 gier ma to być na przykład 3 z 6 albo 4 z 6. Ukryty stosunek wojska do PPS spada o 10, gdy komuniści mają ministrów (było 20), i o 5, gdy tylko popierają rząd z zewnątrz (było 10); poparcie z zewnątrz zostaje więc łagodniejszym wyborem, jak w decyzji K8A z 2.22. Miesięczna szansa zamachu wojskowych przeciw frontowi robotniczemu spada z około 5,6% do około 3,6%.
+
+| Rząd | Traci władzę przed XI 1938, wersja 2.35 | Wersja 2.37 |
+|---|---|---|
+| PPS z ministrami KPP | 17 z 24 (12 zamachów wojskowych, 5 zamachów narodowców) | 14 z 24 (9 i 5) |
+| PPS i Stronnictwo Ludowe z poparciem KPP | 14 z 24 (9 i 5) | 12 z 24 (7 i 5) |
+
+Wynik „5 z 6” z raportu 2.35 pochodził z sześciu przejść. Zamachów narodowców ta zmiana nie dotyczy.
+
+**3. Osiągnięcia po garnizonach [A].** Decyzja O1 C: gra, która kończy się epilogiem „Lato 1941”, nie daje osiągnięć „Do września”, „Rząd z wyborów” ani „Premier z PPS we wrześniu”, ani osiągnięcia „Front na Wiśle” z wersji 2.36, tak jak nie daje ich po oddaniu Pomorza i po sojuszu z Hitlerem. Ma własne osiągnięcie w grupie „Wrzesień 1939”: **„Lato 1941”** — „W Polsce stoją garnizony Armii Czerwonej, a wojna z Niemcami przychodzi dopiero w 1941 roku.” Dostaje je także gra, w której pod koniec sierpnia 1939 rządzi już ktoś inny, bo garnizony zostają. Polska radziecka i przewrót zwolenników Związku Sowieckiego zostają bez zmian: gra, która kończy się w Polsce radzieckiej, tego osiągnięcia nie dostaje. Osiągnięć jest teraz 27.
+
+**4. Po odpartym przewrocie nie ma rządu z komunistami [A].** Pomiary pokazały lukę: miesiąc po odpartym przewrocie zwolenników Związku Sowieckiego gracz mógł znów utworzyć rząd z komunistami, bo od sierpnia 1935 roku KPP przyjmuje każdą ofertę PPS. Od 2.37 po takim przewrocie PPS nie utworzy rządu z komunistami („Po nieudanym przewrocie PPS nie utworzy rządu z komunistami.”) i nie skorzysta z ich poparcia z zewnątrz. Tę regułę dodano bez osobnej decyzji autora, jako załatanie luki; raport z wersji 2.37 zgłasza ją do potwierdzenia.
+
+Pomiary (przejścia skryptów, nie historia) są we wpisie PL-CARDS-2.37.
 
 ## 25. Etap 9: mocny Zachód (zatwierdzone 30 XII 2026)
 

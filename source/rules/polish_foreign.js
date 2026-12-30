@@ -2877,11 +2877,13 @@
   const kppExists = S => !security.kppGone(S);
   // The ludowcy who sit in the cabinet or back it.
   const peopleWith = S => security.peopleParties(S).filter(id => (S.cabinet.partner_ids || []).concat(S.cabinet.supporter_ids || []).indexOf(id) >= 0);
+  // Z — 2.37: the ludowcy who leave when PPS joins the Comintern — PSL Piast and the united Stronnictwo Ludowe; PSL Wyzwolenie as a separate party stays.
+  const peopleLeaving = S => peopleWith(S).filter(id => id !== 'psl_wyzwolenie' || security.slFormed(S));
   // Whether any of them has ministers: otherwise they only withdraw their support.
-  const peopleInside = S => peopleWith(S).some(id => (S.cabinet.partner_ids || []).indexOf(id) >= 0);
-  // Whether the cabinet falls without the ludowcy; the MPs of a KPP outside the cabinet come to PPS with the merger.
+  const peopleInside = S => peopleLeaving(S).some(id => (S.cabinet.partner_ids || []).indexOf(id) >= 0);
+  // Whether the cabinet falls without the ludowcy who leave; the MPs of a KPP outside the cabinet come to PPS with the merger.
   function peopleDecide(Q) {
-    const S = Q.S, C = S.cabinet, gone = peopleWith(S);
+    const S = Q.S, C = S.cabinet, gone = peopleLeaving(S);
     if (!gone.length) return false;
     const outside = kppExists(S) && (C.partner_ids || []).concat(C.supporter_ids || []).indexOf('kpp') < 0;
     return !government.majorityWithout(Q, gone, outside ? security.kppSeats(S) : 0);
@@ -2893,21 +2895,23 @@
       centre ? L('The discontent of the Centre of PPS falls (−4).', 'Niezadowolenie Centrum PPS spada (−4).') : left ? L('The discontent of the Left of PPS rises (+5).', 'Niezadowolenie Lewicy PPS wzrasta (+5).') : '';
   }
   function cominternView(Q) {
-    const S = Q.S, merger = kppExists(S), centre = centreHere(S), left = leftHere(S), people = peopleWith(S).length > 0;
+    const S = Q.S, merger = kppExists(S), centre = centreHere(S), left = leftHere(S), people = peopleLeaving(S).length > 0, united = security.slFormed(S);
     Q.pl_fr_comintern = merger ? 2 : 1;
     Q.pl_fr_comintern_title = merger ? L('Unification with the Communists', 'Zjednoczenie z komunistami') : L('A Place in the Comintern', 'Miejsce w Kominternie');
     Q.pl_fr_comintern_join = merger ? L('Merge PPS and the KPP into one party', 'Połącz PPS z KPP w jedną partię') : L('Join the Comintern', 'Przystąp do Kominternu');
     Q.pl_fr_comintern_refuse = merger ? L('Refuse: PPS stays a separate party', 'Odmów: PPS zostaje osobną partią') : L('Refuse and stay in the Socialist International', 'Odmów i zostań w Międzynarodówce Socjalistycznej');
     const clauses = [centre && L('the discontent of the Centre of PPS rises so much (+15) that the faction may leave the party', 'niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię'),
       left && (merger ? L('the Left grows stronger', 'Lewica rośnie w siłę') : centre ? L('the discontent of the Left falls (−6)', 'niezadowolenie Lewicy spada (−6)') : L('the discontent of the Left of PPS falls (−6)', 'niezadowolenie Lewicy PPS spada (−6)')),
-      people && (peopleInside(S) ? L('the ludowcy leave the cabinet', 'ludowcy wychodzą z rządu') : L('the ludowcy stop backing the cabinet', 'ludowcy przestają popierać rząd'))].filter(Boolean);
+      people && (united ? (peopleInside(S) ? L('the ludowcy leave the cabinet', 'ludowcy wychodzą z rządu') : L('the ludowcy stop backing the cabinet', 'ludowcy przestają popierać rząd')) :
+        peopleInside(S) ? L('PSL Piast leaves the cabinet', 'PSL „Piast” wychodzi z rządu') : L('PSL Piast stops backing the cabinet', 'PSL „Piast” przestaje popierać rząd'))].filter(Boolean);
     Q.pl_fr_join_line = sentences([
       merger ? L('Cost: 0 resources. The MPs and the voters of the KPP come over to us, and the party receives money for its work from the Comintern (+4 resources).',
         'Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków).') :
         L('Cost: 0 resources. PPS leaves the Socialist International and receives money for its work from the Comintern (+4 resources).',
           'Koszt: 0 jednostek środków. PPS występuje z Międzynarodówki Socjalistycznej i dostaje z Kominternu pieniądze na działalność (+4 jednostki środków).'),
       clauses.length ? capital(clauses.join(', ')) + L(', and the West trusts us less.', ', a Zachód ufa nam mniej.') : L('The West trusts us less.', 'Zachód ufa nam mniej.'),
-      people && peopleDecide(Q) && L('Without the ludowcy the cabinet has no majority in the Sejm and will fall.', 'Bez ludowców rząd nie ma większości w Sejmie i upadnie.')]);
+      people && peopleDecide(Q) && (united ? L('Without the ludowcy the cabinet has no majority in the Sejm and will fall.', 'Bez ludowców rząd nie ma większości w Sejmie i upadnie.') :
+        L('Without PSL Piast the cabinet has no majority in the Sejm and will fall.', 'Bez PSL „Piast” rząd nie ma większości w Sejmie i upadnie.'))]);
     Q.pl_fr_refuse_line = merger ?
       sentences([L('Cost: 0 resources.', 'Koszt: 0 jednostek środków.'), refusalMood(S), hasRelation(S, 'kpp') && L('Relations with the communists worsen (−8).', 'Stosunki z komunistami się pogarszają (−8).')]) +
         (security.kppWith(Q) ? security.kppRefusalLine(S) : '') :
@@ -2916,14 +2920,16 @@
   }
   // The ludowcy leave for certain, the way the partners do in partnersLeave.
   function peopleLeave(Q) {
-    const S = Q.S, C = S.cabinet, gone = peopleWith(S), inside = peopleInside(S);
+    const S = Q.S, C = S.cabinet, gone = peopleLeaving(S), inside = peopleInside(S), united = security.slFormed(S);
     if (!gone.length) return '';
     for (const id of gone) government.leaveCabinet(Q, id, 'comintern');
     const falls = !C.majority;
     if (falls) government.cabinetFalls(Q, 'lost_majority');
     else if (C.dismissal_motion && C.dismissal_motion.status === 'open') C.dismissal_motion.status = 'void';
-    return (inside ? L(' The ludowcy leave the cabinet in protest.', ' Ludowcy opuszczają rząd na znak protestu.') :
-      L(' The ludowcy withdraw their support from the cabinet in protest.', ' Ludowcy cofają rządowi poparcie na znak protestu.')) +
+    return (united ? (inside ? L(' The ludowcy leave the cabinet in protest.', ' Ludowcy opuszczają rząd na znak protestu.') :
+      L(' The ludowcy withdraw their support from the cabinet in protest.', ' Ludowcy cofają rządowi poparcie na znak protestu.')) :
+      inside ? L(' PSL Piast leaves the cabinet in protest.', ' PSL „Piast” opuszcza rząd na znak protestu.') :
+        L(' PSL Piast withdraws its support from the cabinet in protest.', ' PSL „Piast” cofa rządowi poparcie na znak protestu.')) +
       (falls ? L(' The cabinet no longer has a majority, and the Sejm dismisses it.', ' Rząd nie ma już większości i Sejm go odwołuje.') : L(' The cabinet keeps its majority in the Sejm.', ' Rząd zachowuje większość w Sejmie.'));
   }
   // The refusal, on the card or in the settlement; returns the sentence on the communists who leave.

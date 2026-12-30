@@ -123,7 +123,7 @@ test('2.22 (K2C) the switch of the communists on the summary: support from outsi
   assert.equal(PolishGovernment.formationView(Q).kpp_support.line, '+64 posłów za rządem, bez ministrów z KPP.');
 });
 
-test('2.22 (K2C, K6A, K8A) a cabinet backed by the KPP from outside: the army −10 instead of −20, and the KPP is not dissolved', () => {
+test('2.22 (K2C, K6A, K8A) a cabinet backed by the KPP from outside: the army −5 instead of −10 (−10 and −20 before 2.37), and the KPP is not dissolved', () => {
   const {Q, S} = fair('en');
   S.actors.relations.psl_piast = 90;
   formation(Q);
@@ -136,9 +136,9 @@ test('2.22 (K2C, K6A, K8A) a cabinet backed by the KPP from outside: the army �
   assert.equal(PolishSecurity.kppInCabinet(S), false);
   const base = PolishSecurity.armyRelation(S);
   S.cabinet.supporter_ids = [];
-  assert.equal(PolishSecurity.armyRelation(S) - base, 10);
+  assert.equal(PolishSecurity.armyRelation(S) - base, 5);
   S.cabinet.partner_ids = S.cabinet.partner_ids.concat(['kpp']);
-  assert.equal(base - PolishSecurity.armyRelation(S), 10, 'ministers of the KPP −20');
+  assert.equal(base - PolishSecurity.armyRelation(S), 5, 'ministers of the KPP −10');
   S.cabinet.partner_ids = S.cabinet.partner_ids.filter(id => id !== 'kpp');
   S.cabinet.supporter_ids = ['kpp'];
   Q.time = T(1938, 8);

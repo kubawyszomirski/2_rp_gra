@@ -250,11 +250,11 @@ test('2.35 „Miejsce w Kominternie”: after the KPP was dissolved', () => {
   assert.ok(page(c).startsWith('Miejsce w Kominternie W sierpniu 1938 roku Komintern rozwiązał Komunistyczną Partię Polski i nie ma odtąd w Polsce swojej partii. Jego władze proponują to miejsce PPS, która rządzi państwem sprzymierzonym ze Związkiem Sowieckim: partia wystąpiłaby z Międzynarodówki Socjalistycznej, a uchwały Kominternu stałyby się dla niej wiążące.'), page(c));
   assert.equal(title(c, 'join'), 'Przystąp do Kominternu');
   assert.equal(title(c, 'refuse'), 'Odmów i zostań w Międzynarodówce Socjalistycznej');
-  assert.equal(sub(c, 'join'), 'Koszt: 0 jednostek środków. PPS występuje z Międzynarodówki Socjalistycznej i dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, niezadowolenie Lewicy spada (−6), ludowcy wychodzą z rządu, a Zachód ufa nam mniej. Bez ludowców rząd nie ma większości w Sejmie i upadnie.');
+  assert.equal(sub(c, 'join'), 'Koszt: 0 jednostek środków. PPS występuje z Międzynarodówki Socjalistycznej i dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, niezadowolenie Lewicy spada (−6), PSL „Piast” wychodzi z rządu, a Zachód ufa nam mniej. Bez PSL „Piast” rząd nie ma większości w Sejmie i upadnie.');
   assert.equal(sub(c, 'refuse'), 'Koszt: 0 jednostek środków. PPS pozostaje samodzielną partią. Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5).');
   assert.equal(PolishSecurity.lsiCardAvailable(c.Q), true);
   choose(c, 'join');
-  assert.equal(page(c), 'Miejsce w Kominternie PPS występuje z Międzynarodówki Socjalistycznej i zostaje polską sekcją Kominternu. Ludowcy opuszczają rząd na znak protestu. Rząd nie ma już większości i Sejm go odwołuje.');
+  assert.equal(page(c), 'Miejsce w Kominternie PPS występuje z Międzynarodówki Socjalistycznej i zostaje polską sekcją Kominternu. PSL „Piast” opuszcza rząd na znak protestu. Rząd nie ma już większości i Sejm go odwołuje.');
   const lsi = c.start.lsi;
   assert.deepEqual(changes(c), {west: -5, cash: 4, lsi: -lsi, lewica: -6, centrum: 15});
   assert.deepEqual([c.F.comintern, c.F.comintern_t, c.S.cabinet.status, c.S.cabinet.partner_ids], ['joined', T(1938, 11), 'caretaker', ['pps', 'npr']]);
@@ -268,14 +268,14 @@ test('2.35 „Miejsce w Kominternie”: after the KPP was dissolved', () => {
   assert.equal(PolishForeign.cominternDue(no.Q), false);
 });
 
-test('2.35: the ludowcy leave with and without the majority, and the words follow who is there', () => {
+test('2.35: PSL „Piast” leaves with and without the majority, and the words follow who is there', () => {
   const wide = dissolved(comintern({cabinet: 'wide'}));
   Object.assign(wide.S.parliament.clubs.find(x => x.id === 'pps'), {seats: 170});
   wide.S.parliament.clubs.find(x => x.id === 'zln').seats = 70;
   show(wide);
-  assert.ok(sub(wide, 'join').endsWith('ludowcy wychodzą z rządu, a Zachód ufa nam mniej.'), sub(wide, 'join'));
+  assert.ok(sub(wide, 'join').endsWith('PSL „Piast” wychodzi z rządu, a Zachód ufa nam mniej.'), sub(wide, 'join'));
   choose(wide, 'join');
-  assert.ok(page(wide).endsWith(' Ludowcy opuszczają rząd na znak protestu. Rząd zachowuje większość w Sejmie.'), page(wide));
+  assert.ok(page(wide).endsWith(' PSL „Piast” opuszcza rząd na znak protestu. Rząd zachowuje większość w Sejmie.'), page(wide));
   assert.equal(wide.S.cabinet.status, 'active');
   assert.notEqual((wide.S.cabinet.dismissal_motion || {}).status, 'open');
   assert.equal(PolishForeign.moscowPath(wide.Q), true);
@@ -302,9 +302,9 @@ test('2.35 „Zjednoczenie z komunistami”: the merger', () => {
   assert.ok(page(c).startsWith('Zjednoczenie z komunistami Komintern chce mieć w Polsce jedną partię robotniczą. Komuniści proponują więc, żeby PPS i KPP połączyły się w Polską Zjednoczoną Partię Robotniczą, która wystąpi z Międzynarodówki Socjalistycznej i przystąpi do Kominternu.'), page(c));
   assert.equal(title(c, 'join'), 'Połącz PPS z KPP w jedną partię');
   assert.equal(title(c, 'refuse'), 'Odmów: PPS zostaje osobną partią');
-  assert.equal(sub(c, 'join'), 'Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, Lewica rośnie w siłę, ludowcy wychodzą z rządu, a Zachód ufa nam mniej. Bez ludowców rząd nie ma większości w Sejmie i upadnie.');
+  assert.equal(sub(c, 'join'), 'Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, Lewica rośnie w siłę, a Zachód ufa nam mniej.');
   choose(c, 'join');
-  assert.ok(page(c).startsWith('Zjednoczenie z komunistami PPS i KPP łączą się w Polską Zjednoczoną Partię Robotniczą (PZPR), która przystępuje do Kominternu. Ludowcy opuszczają rząd na znak protestu.'), page(c));
+  assert.equal(page(c), 'Zjednoczenie z komunistami PPS i KPP łączą się w Polską Zjednoczoną Partię Robotniczą (PZPR), która przystępuje do Kominternu.');
   const seats = id => c.S.parliament.clubs.find(x => x.id === id).seats;
   assert.deepEqual([seats('kpp'), seats('pps')], [0, 174]);
   const after = PolishElectorate.poll(c.S);
@@ -313,11 +313,10 @@ test('2.35 „Zjednoczenie z komunistami”: the merger', () => {
   close(after.pps, votes.pps + votes.kpp);
   assert.ok(c.S.actors.pps.factions.lewica.strength > left);
   const C = c.S.cabinet;
-  assert.deepEqual([C.partner_ids, C.portfolios.interior, C.kpp_refused], [['pps'], 'pps', 0]);
+  assert.deepEqual([C.partner_ids, C.portfolios.interior, C.kpp_refused, C.status], [['pps', 'psl_wyzwolenie'], 'pps', 0, 'active']);
   assert.deepEqual([c.F.comintern, c.S.chapter_four.pzpr, c.S.actors.communist_cooperation.active_agreement], ['merged', {t: T(1938, 11)}, null]);
   assert.equal(c.S.chapter_four.cards.front.ended, T(1938, 11));
   assert.equal(PolishSecurity.kppGone(c.S), true);
-  C.status = 'active';
   assert.equal(PolishSecurity.kppWith(c.Q), false);
   c.Q.time = T(1938, 9);
   assert.equal(PolishSecurity.kpp4Due(c.Q), false, 'no card „KPP rozwiązana” afterwards');
@@ -329,10 +328,10 @@ test('2.35: a merger with a KPP outside the cabinet or behind it counts its MPs 
   Object.assign(c.S.cabinet, {supporter_ids: ['psl_piast']});
   const clubs = id => c.S.parliament.clubs.find(x => x.id === id);
   clubs('pps').seats = 185; clubs('zln').seats = 55;
-  // 185 + 30 without the ludowcy, and 14 of the KPP: 229 of 444.
+  // 185 + 30 without PSL „Piast”, and 14 of the KPP: 229 of 444.
   assert.ok(!sub(show(c), 'join').includes('upadnie'), sub(c, 'join'));
   choose(c, 'join');
-  assert.ok(page(c).endsWith('Ludowcy cofają rządowi poparcie na znak protestu. Rząd zachowuje większość w Sejmie.'), page(c));
+  assert.ok(page(c).endsWith('PSL „Piast” cofa rządowi poparcie na znak protestu. Rząd zachowuje większość w Sejmie.'), page(c));
   assert.equal(c.S.cabinet.support_seats, 229);
   const backed = answer(comintern({cabinet: 'backed_by_kpp'}), 'join');
   assert.deepEqual(backed.S.cabinet.supporter_ids, []);
@@ -752,29 +751,29 @@ test('2.35: a save of 2.34 with the pact signed on the card of the communists ca
   assert.deepEqual([right.F.moscow, notes(right), right.F.log.filter(x => x.reason === 'foreign:mutual_of_an_older_save').length], [1, [], 1]);
 });
 
-test('2.35: the ludowcy who only back the cabinet withdraw their support', () => {
+test('2.35: PSL „Piast” that only backs the cabinet withdraws its support', () => {
   const c = show(comintern({cabinet: 'backed_by_kpp'}));
-  assert.ok(sub(c, 'join').includes('ludowcy przestają popierać rząd, a Zachód ufa nam mniej.'), sub(c, 'join'));
+  assert.ok(sub(c, 'join').includes('PSL „Piast” przestaje popierać rząd, a Zachód ufa nam mniej.'), sub(c, 'join'));
   choose(c, 'join');
-  assert.ok(page(c).includes(' Ludowcy cofają rządowi poparcie na znak protestu.'), page(c));
-  assert.ok(!page(c).includes('opuszczają rząd'), page(c));
+  assert.ok(page(c).includes(' PSL „Piast” cofa rządowi poparcie na znak protestu.'), page(c));
+  assert.ok(!/opuszcza(ją)? rząd/.test(page(c)), page(c));
   assert.equal(c.S.cabinet.supporter_ids.indexOf('psl_piast'), -1);
 });
 
 test('2.35: a party of the Comintern does not rebuild the cabinet with the ludowcy, and nobody enters its cabinet in 1939', () => {
-  const WHY = 'Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.';
+  const WHY = 'Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.', PIAST = 'PSL „Piast” nie wejdzie do rządu z partią, która należy do Kominternu.';
   const why = (c, id) => PolishGovernment.configurationStatus(c.Q, id).reason;
   const c = dissolved(comintern({cabinet: 'pps'}));
-  for (const id of ['centre', 'broad_centre', 'sl_left', 'national_unity']) assert.notEqual(why(c, id), WHY, id);
+  for (const id of ['centre', 'broad_centre', 'sl_left', 'national_unity']) assert.ok(![WHY, PIAST].includes(why(c, id)), id);
   answer(c, 'join');
-  for (const id of ['centre', 'broad_centre', 'national_unity', 'united_left']) assert.equal(why(c, id), WHY, id);
-  for (const id of ['workers_front', 'chjeno_piast']) assert.notEqual(why(c, id), WHY, id);
+  for (const id of ['centre', 'broad_centre', 'national_unity']) assert.equal(why(c, id), PIAST, id);
+  for (const id of ['workers_front', 'chjeno_piast', 'united_left']) assert.ok(![WHY, PIAST].includes(why(c, id)), id);
   PolishRules.setLanguage('en');
-  assert.equal(why(c, 'centre'), 'The ludowcy will not enter a cabinet with a party that belongs to the Comintern.');
+  assert.equal(why(c, 'centre'), 'PSL Piast will not enter a cabinet with a party that belongs to the Comintern.');
   PolishRules.setLanguage('pl');
   // The cabinet with the whole Stronnictwo Ludowe, once the ludowcy have united.
   c.S.chapter_three.peasants = {status: 'sl', t: T(1931, 3)};
-  assert.equal(why(c, 'sl_left'), WHY);
+  for (const id of ['sl_left', 'broad_centre', 'national_unity']) assert.equal(why(c, id), WHY, id);
   c.F.comintern = 'left';
   assert.notEqual(why(c, 'sl_left'), WHY);
   // „Rząd Obrony Narodowej” under our cabinet: not for a party of the Comintern, nor with Soviet regiments in the country.
