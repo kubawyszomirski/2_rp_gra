@@ -41,6 +41,8 @@ function september(lang = 'en') {
   const engine = dendry.restoreState(load(), lang), Q = engine.state.qualities, S = Q.S;
   Q.time = T(1939, 9);
   Object.assign(S.chapter, {status: 'ended', reason: 'end_of_august_1939', trigger_id: 'end_of_august_1939'});
+  // Z — 2.34: the readiness that the months of chapter IV without PPS leave (a save of 1935 taken straight to September has less).
+  PolishForeign.state(S, Q.time).army = 36;
   return {engine, Q, S};
 }
 const view = Q => { const regime = PolishSecurity.septemberView(Q); return {regime, text: [Q.pl_epi_date, Q.pl_epi_1, Q.pl_epi_2, Q.pl_epi_3, Q.pl_epi_4].join('\n')}; };

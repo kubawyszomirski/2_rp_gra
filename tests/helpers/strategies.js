@@ -230,6 +230,11 @@ const PASSIVE_EVENTS = {
   polish_event_prague_alliance: ['refuse', 'leave'],
   polish_event_prague_call: ['refuse', 'leave', 'wait'],
   polish_event_last_days: ['wait', 'seen'],
+  // Z — 2.34: the army.
+  polish_event_army_money: ['none'],
+  polish_event_army_command: ['leave'],
+  polish_event_army_people: ['propose', 'aside', 'none'],
+  polish_event_army_plan: ['border', 'leave'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

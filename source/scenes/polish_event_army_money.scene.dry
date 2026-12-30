@@ -1,0 +1,57 @@
+title: Extra Money for the Army
+subtitle: The cabinet draws up the budget and decides whether the army will get extra money.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.armyMoneyDue(Q) !}
+on-arrival: {!
+// Event foreign.army_money (Z — 2.34): November of 1936, 1937 and 1938 in chapter IV (open to December), once a year, with a premier of PPS or our minister of
+// military affairs outside a cabinet of the sanacja; otherwise nothing happens (PolishForeign.settleArmy). Without the month's action.
+PolishForeign.armyMoneyView(Q);
+!}
+
+= Extra Money for the Army
+
+[? if pl_fr_army_money = 1936 : The cabinet draws up the budget for the next year. The army has begun a six-year plan of its expansion, but from the ordinary budget it gets less than the plan requires, so new weapons reach the regiments slowly. We can grant it extra money for one of two purposes. ?]
+
+[? if pl_fr_army_money > 1936 : The cabinet draws up the budget again, and the army still lacks money for the plan of its expansion. We can grant it extra money for one of two purposes. [? if pl_fr_army_money = 1938 : Since Germany took the Sudetenland, nobody in the party objects to the armaments any more. ?] ?]
+
+- @air
+- @tanks
+- @none
+
+@air
+title: Order anti-aircraft guns and fighters to defend the towns
+subtitle: [+ pl_fr_air_line +]
+choose-if: {! return PolishForeign.armyMoneyStatus(Q, 'air').available !}
+unavailable-subtitle: [+ pl_fr_air_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyMoneyChoose(Q, 'air');
+!}
+go-to: result
+
+@tanks
+title: Order tanks and lorries in factories at home
+subtitle: [+ pl_fr_tanks_line +]
+choose-if: {! return PolishForeign.armyMoneyStatus(Q, 'tanks').available !}
+unavailable-subtitle: [+ pl_fr_tanks_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyMoneyChoose(Q, 'tanks');
+!}
+go-to: result
+
+@none
+title: Grant the army no extra money
+subtitle: [+ pl_fr_money_none_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyMoneyChoose(Q, 'none');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Extra Money for the Army
+
+[+ pl_fr_result +]
+
+- @root: Continue.

@@ -1380,11 +1380,46 @@
   // year (+0.15, as a recovery), so unemployment falls a little, and the army leans a little more to the legal authorities (+0.02).
   const ARMS_FACTORIES = Object.freeze({price: 2, output: 0.15, months: 12, loyalty: 0.02});
 
+  // Z — 2.34: what a decision of this month would still change in the readiness of the army and in its relation with PPS (PolishForeign).
+  const armySpendingLeft = Q => { const foreign = foreignModule(); return foreign ? foreign.armySpendingView(Q) : null; };
+  // From November 1938, after the Sudetenland, nobody in the party objects to the armaments.
+  const armsCalm = Q => { const foreign = foreignModule(); return !!foreign && Q.time >= foreign.ARMY.money.calm_from; };
+  // The effect sentences of the options and the flag of the first paragraph; the hidden scales have words only.
+  function militaryView(Q) {
+    const S = Q.S, foreign = foreignModule(), security = securityModule(), number = rules.chapterNumber(S);
+    const left = armySpendingLeft(Q) || {raise: {ready: false, favour: false}, cut: {ready: false, favour: false}, late: false}, ready = left.raise.ready, favour = left.raise.favour;
+    Q.pl_gc_army_late = left.late ? 1 : 0;
+    const relation = left.late && security ? security.armyRelation(S) : 0;
+    Q.pl_gc_army_stance = !left.late ? '' : relation >= 50 ? L('kindly', 'życzliwie') : relation >= 40 ? L('with distrust', 'nieufnie') : relation >= 30 ? L('with dislike', 'niechętnie') : L('with hostility', 'wrogo');
+    if (number <= 2) {
+      Q.pl_gc_army_raise = ready ? L('The officers are content and the pressure towards a coup falls (−5), and the army is a little better prepared for war, but the dissent of the Left of PPS rises (+5).',
+        'Oficerowie są zadowoleni i groźba zamachu maleje (−5), a wojsko jest nieco lepiej przygotowane do wojny, ale Lewica PPS protestuje (+5).') :
+        L('The officers are content and the pressure towards a coup falls (−5), but the dissent of the Left of PPS rises (+5).', 'Oficerowie są zadowoleni i groźba zamachu maleje (−5), ale Lewica PPS protestuje (+5).');
+      Q.pl_gc_army_cut = left.cut.ready ? L('Brings the budget 2 units at once. The officers are indignant and the pressure towards a coup rises (+5), and the army is worse prepared for war.',
+        'Budżet od razu zyskuje 2 jednostki. Oficerowie są oburzeni i groźba zamachu rośnie (+5), a wojsko jest gorzej przygotowane do wojny.') :
+        L('Brings the budget 2 units at once. The officers are indignant and the pressure towards a coup rises (+5).', 'Budżet od razu zyskuje 2 jednostki. Oficerowie są oburzeni i groźba zamachu rośnie (+5).');
+      return;
+    }
+    Q.pl_gc_army_raise = (ready && favour ? L('The money goes on pay, barracks and the exercises of the reservists: the army is a little better prepared for war, and the officers treat us more kindly.',
+      'Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów: wojsko jest nieco lepiej przygotowane do wojny, a oficerowie odnoszą się do nas życzliwiej.') :
+      favour ? L('The money goes on pay, barracks and the exercises of the reservists, and the officers treat us more kindly.', 'Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów, a oficerowie odnoszą się do nas życzliwiej.') :
+        L('The money goes on pay, barracks and the exercises of the reservists: the army is a little better prepared for war.', 'Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów: wojsko jest nieco lepiej przygotowane do wojny.')) +
+      (armsCalm(Q) || (foreign && !foreign.leftHere(S)) ? '' : L(' The discontent of the Left of PPS rises (+5).', ' Niezadowolenie Lewicy PPS wzrasta (+5).'));
+    Q.pl_gc_army_cut = left.cut.favour ? L('Brings the budget 2 units at once, but the army is worse prepared for war, and the officers will not forget it for a long time.',
+      'Budżet od razu zyskuje 2 jednostki, ale wojsko jest gorzej przygotowane do wojny, a oficerowie długo nam tego nie zapomną.') :
+      L('Brings the budget 2 units at once, but the army is worse prepared for war.', 'Budżet od razu zyskuje 2 jednostki, ale wojsko jest gorzej przygotowane do wojny.');
+  }
+
   function militaryOptionStatus(Q, option) {
     const S = Q.S, security = securityModule();
     if (!security || !S.security || !S.security.forces.length || !S.coup) return no(L('Needs the forces of the state of stage 7.', 'Ta decyzja nie jest teraz dostępna.'));
-    if (option === 'raise_spending') return affordStatus(Q, ARMY_SPENDING.price);
-    if (option === 'cut_spending') return OK;
+    // Z — 2.34 (decision W3 A): from chapter III on the money and the cuts count once a calendar year; in chapters I–II they still move the pressure.
+    const left = rules.chapterNumber(S) >= 3 ? armySpendingLeft(Q) : null;
+    if (option === 'raise_spending') {
+      if (left && !left.raise.ready && !left.raise.favour) return no(L('The army has already had extra money from us this year.', 'W tym roku wojsko otrzymało już od nas dodatkowe pieniądze.'));
+      return affordStatus(Q, ARMY_SPENDING.price);
+    }
+    if (option === 'cut_spending') return left && !left.cut.ready ? no(L('The spending on the army has already been cut this year.', 'W tym roku wydatki na wojsko zostały już obcięte.')) : OK;
     if (option === 'arms_factories') {
       if (S.history.reasons.some(r => r.kind === 'arms_factories')) return no(L('The state arms factories already work.', 'Państwowe zakłady zbrojeniowe już działają.'));
       return affordStatus(Q, ARMS_FACTORIES.price);
@@ -1398,10 +1433,16 @@
 
   function militaryChoose(Q, option) {
     const S = Q.S, t = Q.time, pol = politicsModule(), security = securityModule(), id = 'army_' + option + ':t' + t;
+    // Z — 2.34: the hidden readiness of the army; from chapter III on the results no longer speak of the pressure towards a coup.
+    const foreign = foreignModule(), later = rules.chapterNumber(S) >= 3;
+    const readiness = kind => { if (foreign) foreign.armySpending(Q, kind); };
     if (option === 'raise_spending') {
       economy.changePool(S, -profilePrice(S, null, ARMY_SPENDING.price, 'pps'), t, id, 'More money for the army', 'Więcej pieniędzy dla wojska');
       pol.applyImpulse(Q, id, ARMY_SPENDING.pressure, 'army_spending');
-      government.factionReaction(Q, 'lewica', {dissent: ARMY_SPENDING.lewica}, {id: id, kind: 'cabinet_policy', reverse: null});
+      if (!armsCalm(Q)) government.factionReaction(Q, 'lewica', {dissent: ARMY_SPENDING.lewica}, {id: id, kind: 'cabinet_policy', reverse: null});
+      readiness('raise');
+      if (later) return result(Q, L('The army gets more money for pay, barracks and the exercises of the reservists; it costs ' + unitsText(ARMY_SPENDING.price) + '.',
+        'Wojsko otrzymuje więcej pieniędzy na żołd, koszary i ćwiczenia rezerwistów; kosztuje to ' + unitsText(ARMY_SPENDING.price) + '.'));
       return result(Q, L('The army gets more money; it costs ' + unitsText(ARMY_SPENDING.price) + '. The officers are content and the pressure towards a coup falls (−' +
         Math.abs(ARMY_SPENDING.pressure) + '), but the Left of PPS protests (+' + ARMY_SPENDING.lewica + ').', 'Wojsko dostaje więcej pieniędzy; kosztuje to ' +
         unitsText(ARMY_SPENDING.price) + '. Oficerowie są zadowoleni i presja na zamach spada (−' + Math.abs(ARMY_SPENDING.pressure) + '), ale Lewica PPS ' +
@@ -1413,6 +1454,7 @@
       const army = security.forceOf(S, security.ARMY);
       const moved = army ? security.shiftLoyalty(army, 'loyalty_legal', ARMS_FACTORIES.loyalty) : 0;
       S.history.reasons.push({t: t, kind: 'arms_factories', moved: round(moved, 4)});
+      readiness('factories');
       return result(Q, L('The state takes over and builds arms factories; it costs ' + unitsText(ARMS_FACTORIES.price) + '. For a year output rises a little and ' +
         'unemployment falls with it, and the army leans a little more to the legal authorities.', 'Państwo przejmuje i buduje zakłady zbrojeniowe; kosztuje to ' +
         unitsText(ARMS_FACTORIES.price) + '. Przez rok produkcja trochę rośnie, a bezrobocie trochę spada, wojsko zaś bardziej sprzyja legalnym władzom.'));
@@ -1420,6 +1462,8 @@
     if (option === 'cut_spending') {
       economy.changePool(S, ARMY_CUT.pool, t, id, 'Cuts in the army', 'Cięcia w wojsku');
       pol.applyImpulse(Q, id, ARMY_CUT.pressure, 'army_spending');
+      readiness('cut');
+      if (later) return result(Q, L('The army gets less money; the budget gains ' + num(ARMY_CUT.pool) + ' units at once.', 'Wojsko otrzymuje mniej pieniędzy; budżet od razu zyskuje ' + num(ARMY_CUT.pool) + ' jednostki.'));
       return result(Q, L('The army gets less money; the budget gains ' + num(ARMY_CUT.pool) + ' units at once. The officers are indignant and the pressure towards a coup rises (+' +
         ARMY_CUT.pressure + ').', 'Wojsko dostaje mniej pieniędzy; budżet od razu zyskuje ' + num(ARMY_CUT.pool) + ' jednostki. Oficerowie są oburzeni, a presja na ' +
         'zamach rośnie (+' + ARMY_CUT.pressure + ').'));
@@ -6830,6 +6874,7 @@
       const sec = securityModule();
       Q.pl_gc_army_words = sec && sec.armyMoodWord ? sec.armyMoodWord(S) : '';
     }
+    if (cardId === 'military_policy') militaryView(Q);
     if (cardId === 'justice_policy' && S.politics) Q.pl_gc_democracy_words = band(S.politics.democracy, [45, 65], ['słabe', 'umiarkowane', 'silne']);
     if (cardId === 'labor_rights' && unions && S.unions) Q.pl_gc_collective_branch = unions.branchName(unions.collectiveTarget(Q) || 'industry').toLowerCase();
     Q.pl_gc_plants = unions && S.enterprises && (cardId === 'labor_rights' || cardId === 'industrial_policy') ? unions.plantsLine(S) : '';

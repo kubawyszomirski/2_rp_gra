@@ -1,0 +1,20 @@
+{
+  "source": "scenes/polish_event_army_people.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Arming the People": "title: Uzbrojenie ludu",
+    "subtitle: Who is to train the workers to defend the country.": "subtitle: Kto ma szkolić robotników do obrony kraju.",
+    "= Arming the People": "= Uzbrojenie ludu",
+    "[? if pl_fr_army_people = 1 : Since Germany took Austria, war has come closer. The programme of our party demands a defence based on the general arming of the people, and the staff intends to form at the regiments volunteer battalions of citizens who do not do military service. It has to be decided who is to train the workers. ?]": "[? if pl_fr_army_people = 1 : Po zajęciu Austrii przez Niemcy wojna stała się bliższa. Program naszej partii żąda obrony opartej na powszechnym uzbrojeniu ludu, a sztab zamierza tworzyć przy pułkach ochotnicze bataliony z obywateli, którzy nie odbywają służby. Trzeba rozstrzygnąć, kto ma szkolić robotników. ?]",
+    "[? if pl_fr_army_people = 2 : Since Germany took Austria, war has come closer. The army collects gifts from the citizens for the Fundusz Obrony Narodowej, from which it buys arms, and the programme of our party demands a defence based on the general arming of the people. We can propose to the army a voluntary military training of the workers under the direction of officers. ?]": "[? if pl_fr_army_people = 2 : Po zajęciu Austrii przez Niemcy wojna stała się bliższa. Wojsko zbiera od obywateli dary na Fundusz Obrony Narodowej, z którego kupuje broń, a program naszej partii żąda obrony opartej na powszechnym uzbrojeniu ludu. Możemy zaproponować wojsku ochotnicze szkolenie wojskowe robotników pod kierunkiem oficerów. ?]",
+    "title: Create workers’ battalions": "title: Utwórz bataliony robotnicze",
+    "subtitle: Cost: 1 budget unit. Volunteer battalions made up of workers are formed at the big plants: the trade unions put forward the volunteers, and officers command them. The army gains a trained reserve in the towns.": "subtitle: Koszt: 1 jednostka budżetu. Przy wielkich zakładach powstają ochotnicze bataliony złożone z robotników: ochotników zgłaszają związki zawodowe, a dowodzą nimi oficerowie. Wojsko zyskuje wyszkoloną rezerwę w miastach.",
+    "title: Arm the Milicja and entrust it with the training": "title: Uzbrój Milicję i powierz jej szkolenie",
+    "title: Create no workers’ units": "title: Nie twórz oddziałów robotniczych",
+    "title: Propose to the army the training of the workers": "title: Zaproponuj wojsku szkolenie robotników",
+    "title: Entrust the training of the workers to the Milicja": "title: Powierz szkolenie robotników Milicji",
+    "subtitle: Cost: 2 resources. We do not wait for the consent of the army: the instructors of the Milicja conduct the military training of the workers. The Milicja grows (+100 people), but the officers regard it as an army of the party.": "subtitle: Koszt: 2 jednostki środków. Nie czekamy na zgodę wojska: szkolenie wojskowe robotników prowadzą instruktorzy Milicji. Milicja rośnie (+100 ludzi), ale oficerowie uznają ją za partyjne wojsko.",
+    "title: Keep the party out of the affairs of the army": "title: Nie angażuj partii w sprawy wojska",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

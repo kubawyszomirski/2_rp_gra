@@ -1,0 +1,81 @@
+title: Who Is in Command
+subtitle: Who is to lead the armies in the event of war.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.armyCommandDue(Q) !}
+on-arrival: {!
+// Event foreign.army_command (Z — 2.34): January 1938 in chapter IV (open to February), once, with PPS in the cabinet. Our premier or our minister of military
+// affairs decides; under another premier PPS leaves the matter, persuades the cabinet or threatens to leave (PolishForeign.armyCommandChoose). Without the month's action.
+PolishForeign.armyCommandView(Q);
+!}
+
+= Who Is in Command
+
+In the event of war one man is to command all the armies in person: the general inspector of the armed forces, who will then become the commander-in-chief. Some of the senior officers warn that nobody will manage to lead so many armies at once by himself, and that their commanders are not prepared to act on their own. [? if pl_fr_army_command = 1 : The cabinet can demand changes or leave the matter to the army. ?][? if pl_fr_army_command = 2 : The cabinet does not intend to change anything in the command. ?]
+
+- @fronts
+- @staffs
+- @leave
+- @persuade
+- @threat
+
+@fronts
+title: Create commands of the fronts
+subtitle: Cost: 2 budget units. The armies are divided into two fronts, each led by a separate general with his own staff and radio stations; the commander-in-chief gives orders only to them. The army will be better prepared for war, but the general inspector will regard it as an interference of the cabinet in the command.
+view-if: pl_fr_army_command = 1
+choose-if: {! return PolishForeign.armyCommandStatus(Q, 'fronts').available !}
+unavailable-subtitle: [+ pl_fr_fronts_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyCommandChoose(Q, 'fronts');
+!}
+go-to: result
+
+@staffs
+title: Prepare the commanders of the armies to act on their own
+subtitle: Cost: 1 budget unit. The commander-in-chief still leads all the armies by himself, but every commander of an army gets already in peacetime a staff and guidelines in case the orders stop coming through. The army will be a little better prepared for war, and the general inspector will accept this change without objection.
+view-if: pl_fr_army_command = 1
+choose-if: {! return PolishForeign.armyCommandStatus(Q, 'staffs').available !}
+unavailable-subtitle: [+ pl_fr_army_staffs_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyCommandChoose(Q, 'staffs');
+!}
+go-to: result
+
+@leave
+title: [+ pl_fr_command_leave_title +]
+subtitle: [+ pl_fr_command_leave_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyCommandChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the cabinet to prepare the commanders of the armies to act on their own
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If it agrees, every commander of an army will get already in peacetime a staff and guidelines for the event of war, and the army will be a little better prepared.
+view-if: pl_fr_army_command = 2
+choose-if: {! return PolishForeign.armyCommandStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyCommandChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if it leaves the command unchanged
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : Every commander of an army will get already in peacetime a staff and guidelines for the event of war, and the army will be a little better prepared. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_army_command = 2
+choose-if: {! return PolishForeign.armyCommandStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyCommandChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Who Is in Command
+
+[+ pl_fr_result +]
+
+- @root: Continue.

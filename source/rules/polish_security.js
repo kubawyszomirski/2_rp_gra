@@ -6433,9 +6433,16 @@
       'Polskie wojsko stawia opór, ale niemieckie dywizje pancerne posuwają się szybko, a samoloty bombardują miasta. Po tygodniu czołgi stają pod Warszawą.'],
     // Z — 2.30: what foreign policy leaves (S.foreign): the readiness of the army changes the second paragraph from `ready`, the trust of the West the
     // sentence on the allies below `weak` and from `strong`. Without a recorded state the historical values hold.
-    foreign: Object.freeze({west: 35, army: 36, ready: 40, weak: 30, strong: 60}),
+    // Z — 2.34 (decision W4 A): four levels of the readiness — below `poor`, from `poor`, from `ready` and from `firm`; the plan of the rivers has its own paragraph.
+    foreign: Object.freeze({west: 35, army: 36, poor: 30, ready: 40, firm: 55, weak: 30, strong: 60}),
     advance_ready: ['The Polish army puts up stiff resistance and in many places stops the German armoured divisions, and the anti-aircraft guns defend the towns against the aircraft. The tanks stand before Warsaw only after two weeks.',
       'Polskie wojsko stawia twardy opór i na wielu odcinkach zatrzymuje niemieckie dywizje pancerne, a działa przeciwlotnicze bronią miast przed samolotami. Czołgi stają pod Warszawą dopiero po dwóch tygodniach.'],
+    advance_weak: ['The Polish army is too weak to stop the German armoured divisions, and the aircraft bomb the towns. After only a few days the tanks stand before Warsaw.',
+      'Polskie wojsko jest zbyt słabe, żeby zatrzymać niemieckie dywizje pancerne, a samoloty bombardują miasta. Już po kilku dniach czołgi stają pod Warszawą.'],
+    advance_firm: ['The Polish army puts up stiff resistance, and the anti-aircraft guns and the fighters defend the towns against the aircraft. The armies withdraw in order to the Vistula and the San, and the German tanks stand before Warsaw only in the third week of the war.',
+      'Polskie wojsko stawia twardy opór, a działa przeciwlotnicze i myśliwce bronią miast przed samolotami. Armie cofają się w porządku nad Wisłę i San, a niemieckie czołgi stają pod Warszawą dopiero w trzecim tygodniu wojny.'],
+    advance_rivers: ['In a few days the German troops take Pomerania, the Poznań region and Silesia, which only covering units defend. Only on the Narew, the Vistula and the San do the main Polish forces stop them.',
+      'Niemieckie wojska w kilka dni zajmują Pomorze, Poznańskie i Śląsk, których bronią tylko oddziały osłonowe. Dopiero nad Narwią, Wisłą i Sanem zatrzymują je główne siły polskie.'],
     allies: Object.freeze({
       weak: ['France and Britain hesitate for a long time before they declare war on Germany, and their armies do not move to help Poland.',
         'Francja i Anglia długo się wahają, zanim wypowiedzą Niemcom wojnę, a ich wojska nie ruszają Polsce na pomoc.'],
@@ -6467,6 +6474,11 @@
       'W Warszawie zostają żołnierze i mieszkańcy, a robotnicy z PPS tworzą ochotnicze bataliony. Stolica się broni.'],
     warsaw_ours: ['Our people stay in the capital: the workers of PPS and of the unions form volunteer battalions and defend the city together with the army.',
       'W stolicy zostają nasi ludzie: robotnicy z PPS i związków tworzą ochotnicze bataliony i razem z wojskiem bronią miasta.'],
+    // Z — 2.34 (A): the workers' battalions formed in June 1938 (S.foreign.battalions).
+    warsaw_battalions: ['Soldiers and the people of the city stay in Warsaw, and the workers’ battalions, trained since last year, defend the city together with the army from the first day. The capital defends itself.',
+      'W Warszawie zostają żołnierze i mieszkańcy, a robotnicze bataliony, szkolone od zeszłego roku, od pierwszego dnia bronią miasta razem z wojskiem. Stolica się broni.'],
+    warsaw_ours_battalions: ['Our people stay in the capital: the workers’ battalions, trained since last year, defend the city together with the army from the first day.',
+      'W stolicy zostają nasi ludzie: robotnicze bataliony, szkolone od zeszłego roku, od pierwszego dnia bronią miasta razem z wojskiem.'],
     // Z — 2.31 (A): the cabinet that gave up Pomerania still governs: Germany takes over without a war. The other two sentences close the first
     // paragraph of the usual epilogue after concessions that were stopped.
     concessions: Object.freeze([
@@ -6569,8 +6581,10 @@
       return 'concessions';
     }
     const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps', A = X.foreign, F = S.foreign || A;
-    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(F.army >= A.ready ? X.advance_ready : X.advance),
-      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army), pl_epi_4: say(ours ? X.warsaw_ours : X.warsaw)});
+    const advance = F.war_plan === 'rivers' ? X.advance_rivers : F.army < A.poor ? X.advance_weak : F.army < A.ready ? X.advance : F.army < A.firm ? X.advance_ready : X.advance_firm;
+    const warsaw = F.battalions ? (ours ? X.warsaw_ours_battalions : X.warsaw_battalions) : ours ? X.warsaw_ours : X.warsaw;
+    Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(advance),
+      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army), pl_epi_4: say(warsaw)});
     return regime;
   }
   function chapterFourEntryDue(Q) {
@@ -10128,6 +10142,8 @@
         'W pierwszych dniach wojsko i policja tłumią czyn rewolucyjny, zanim zdąży się rozlać. ') + revolutionDefeat(Q, cause);
     } else {
       S.militia.people_army = true;
+      // Z — 2.34 (P): a civil war weakens the army before the war with Germany, once at its start.
+      armyReadies(S, t, 'civil_war');
       Q.pl_rv_result = splitLine + L('The czyn rewolucyjny holds. In our districts the Tymczasowy Rząd Ludowy of ' + trlParties(W) + ' takes power, and the people of the Milicja form the Gwardia Ludowa. The government sends the army against us: the civil war begins.',
         'Czyn rewolucyjny się utrzymuje. W naszych okręgach władzę obejmuje Tymczasowy Rząd Ludowy' + (W.ludowcy || kppIn(W) ? ' (' + trlParties(W) + ')' : ' PPS') + ', a ludzie Milicji tworzą Gwardię Ludową. Rząd wysyła przeciw nam wojsko: zaczyna się wojna domowa.') +
         (defection(S) > 0 ? ' ' + L('Some soldiers go over to our side.', 'Część żołnierzy przechodzi na naszą stronę.') : '') +
@@ -12564,6 +12580,9 @@
     return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout;
   }
   const rod4Status = (Q, choice) => (rod4Due(Q) && (choice === 'appeal' || choice === 'refuse') ? OK : no(''));
+  // Z — 2.34 (P): the readiness of the army (PolishForeign.armyGain), reached only when it is called: foreign policy is loaded after this module.
+  const armyReadies = (S, t, key) => (globalThis.PolishForeign ? globalThis.PolishForeign.armyGain(S, t, key) : 0);
+  const rodArmyWords = () => L(' A common cabinet will prepare the army for war more efficiently.', ' Wspólny rząd sprawniej przygotuje wojsko do wojny.');
   // Z — 2.17 (3A): when our leaders are in prison after a czyn, entering a cabinet of the sanacja brings an amnesty.
   const amnestyWords = S => (leadersJailed(S) ? ' ' + L('The cabinet announces an amnesty, and our leaders leave prison.', 'Rząd ogłasza amnestię i nasi przywódcy wychodzą z więzienia.') : '');
   function rod4View(Q) {
@@ -12572,7 +12591,7 @@
       'Niemcy zajęły Czechy i żądają od Polski Gdańska. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną.');
     Q.pl_c4o_appeal_line = costLine(0) + (rodInvited(S) ?
       L('The cabinet is ready to widen itself: we enter the Rząd Obrony Narodowej with Labour and one more portfolio of our choice. The discontent of the Left of PPS rises (' + signed(D.joined.factions.lewica) + '), and that of the Centre falls (' + signed(D.joined.factions.centrum) + ').',
-        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodAlliesWords(S) + amnestyWords(S) :
+        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodArmyWords() + rodAlliesWords(S) + amnestyWords(S) :
       L('The cabinet will reject our demand, but our credibility rises (' + signed(D.refused.credibility) + '), because the country sees who wants unity in the face of the danger.',
         'Rząd odrzuci nasze żądanie, ale nasza wiarygodność rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
     Q.pl_c4o_refuse_line = costLine(0) + L('The cabinet grows more hostile (' + signed(D.refuse.government) + '), and the discontent of the Left of PPS falls (' + signed(D.refuse.factions.lewica) + ').',
@@ -12592,6 +12611,7 @@
       cabinet.supporter_ids = (cabinet.supporter_ids || []).filter(id => id !== 'pps');
       cabinet.partner_ids = (cabinet.partner_ids || []).filter(id => id !== 'pps').concat(['pps']);
       cabinet.portfolios.labor = 'pps';
+      armyReadies(S, t, 'rod');
       react(Q, {factions: factionsHere(S, D.joined.factions)}, cause);
       // Z — 2.17 (3A): the political amnesty frees the leaders of a czyn.
       releaseLeaders(Q, 'amnesty');
@@ -12783,8 +12803,8 @@
   }
   function copView(Q) {
     const C = COP_OURS;
-    Q.pl_c4d_intro = L('The idea arises of founding an industrial district between the Vistula and the San, far from the borders of the Republic. Steelworks, arms factories and power stations could give work to thousands of workers and give Poland more control over the strategic branches of industry.',
-      'Powstaje idea założenia okręgu przemysłowego między Wisłą a Sanem, z dala od granic Rzeczypospolitej. Huty, fabryki broni i elektrownie mogłyby dać pracę tysiącom robotników oraz zapewnić Polsce większą kontrolę nad strategicznymi gałęziami przemysłu.');
+    Q.pl_c4d_intro = L('The idea arises of founding an industrial district between the Vistula and the San, far from the borders of the Republic. Steelworks, arms factories and power stations could give work to thousands of workers and give Poland more control over the strategic branches of industry. Arms factories of its own far from the borders will prepare the army better for war.',
+      'Powstaje idea założenia okręgu przemysłowego między Wisłą a Sanem, z dala od granic Rzeczypospolitej. Huty, fabryki broni i elektrownie mogłyby dać pracę tysiącom robotników oraz zapewnić Polsce większą kontrolę nad strategicznymi gałęziami przemysłu. Własne fabryki broni z dala od granic lepiej przygotują wojsko do wojny.');
     Q.pl_c4d_public_line = budgetLine(C.public.budget) + L('The plants and their profits belong to the state. The discontent of the industrialists rises, because the state becomes their competitor, and the discontent of the Left of PPS falls (' + signed(C.public.factions.lewica) + ').',
       'Zakłady i ich zyski należą do państwa. Niezadowolenie przemysłowców rośnie, bo państwo staje się ich konkurentem, a niezadowolenie Lewicy PPS spada (' + signed(C.public.factions.lewica) + ').');
     Q.pl_c4d_public_why = copStatus(Q, 'public').reason;
@@ -12799,6 +12819,8 @@
     payBudget(S, e.budget);
     react(Q, {factions: factionsHere(S, e.factions)}, cause);
     if (globalThis.PolishEconomy) globalThis.PolishEconomy.changeBusinessPressure(S, e.business, cause, t, 'chapter_four_cop');
+    // Z — 2.34 (P): the district of our cabinet prepares the army better; the one of the sanacja or of the right is in the historical course.
+    armyReadies(S, t, 'cop');
     c4CardSet(S, 'cop', {choice: choice, t: t});
     S.history.reasons.push({t: t, kind: 'chapter_four_cop', choice: choice});
     party.writeMirrors(Q);
@@ -12926,12 +12948,12 @@
     Q.pl_c4o_intro = L('Germany has occupied the Czech lands and demands Gdańsk from Poland. Among the intelligentsia and the workers the pressure grows to widen the cabinet with the parties of the opposition and for a political amnesty.',
       'Niemcy zajęły Czechy i żądają od Polski Gdańska. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną.');
     Q.pl_c4o_all_line = costLine(0) + L(capital(rodNames(S, all)) + (rodMany(S, all) ? ' enter' : ' enters') + ' the cabinet.' + seats + ' The cabinet has almost the whole Sejm behind it and the right calms down, but the discontent of the Left of PPS rises (' + signed(D.all.factions.lewica) + ').',
-      'Do rządu ' + (rodMany(S, all) ? 'wchodzą ' : 'wchodzi ') + rodNames(S, all) + '.' + seats + ' Rząd ma za sobą prawie cały Sejm, a prawica się uspokaja, ale niezadowolenie Lewicy PPS wzrasta (' + signed(D.all.factions.lewica) + ').');
+      'Do rządu ' + (rodMany(S, all) ? 'wchodzą ' : 'wchodzi ') + rodNames(S, all) + '.' + seats + ' Rząd ma za sobą prawie cały Sejm, a prawica się uspokaja, ale niezadowolenie Lewicy PPS wzrasta (' + signed(D.all.factions.lewica) + ').') + rodArmyWords();
     Q.pl_c4o_all_why = rodOursStatus(Q, 'all').reason;
     Q.pl_c4o_dem_title = L('We widen the cabinet with ' + rodNames(S, dem) + (out.length ? ', without ' + rodNames(S, out) : ''),
       'Poszerzamy rząd o ' + listWords(rodUnique(dem.map(id => rodAcc(S, id)))) + (out.length ? ', bez ' + listWords(rodUnique(out.map(id => rodGen(S, id)))) : ''));
     Q.pl_c4o_dem_line = costLine(0) + L('The cabinet has a surer majority in the Sejm.' + seats + ' ' + capital(rodNames(S, out)) + ' hold' + (rodMany(S, out) ? '' : 's') + ' it against us (' + signed(D.democrats.left_out) + '), and the discontent of the Left of PPS rises a little (' + signed(D.democrats.factions.lewica) + ').',
-      'Rząd ma w Sejmie pewniejszą większość.' + seats + ' ' + capital(rodNames(S, out)) + ' ' + (rodMany(S, out) ? 'mają' : 'ma') + ' nam to za złe (' + signed(D.democrats.left_out) + '), a niezadowolenie Lewicy PPS trochę wzrasta (' + signed(D.democrats.factions.lewica) + ').');
+      'Rząd ma w Sejmie pewniejszą większość.' + seats + ' ' + capital(rodNames(S, out)) + ' ' + (rodMany(S, out) ? 'mają' : 'ma') + ' nam to za złe (' + signed(D.democrats.left_out) + '), a niezadowolenie Lewicy PPS trochę wzrasta (' + signed(D.democrats.factions.lewica) + ').') + rodArmyWords();
     Q.pl_c4o_stay_line = costLine(0) + L('We keep all our portfolios, and the discontent of the Left of PPS falls (' + signed(D.stay.factions.lewica) + '). The opposition holds it against us (' + signed(D.stay.opposition) + '), and the right grows more restless.',
       'Zachowujemy wszystkie resorty, a niezadowolenie Lewicy PPS spada (' + signed(D.stay.factions.lewica) + '). Opozycja ma nam to za złe (' + signed(D.stay.opposition) + '), a prawica jest bardziej wzburzona.');
   }
@@ -12970,6 +12992,7 @@
       react(Q, {relations: all.reduce((m, id) => Object.assign(m, {[id]: D.opposition}), {}), factions: factionsHere(S, D.factions)}, cause);
       rightMove(Q, D.right, cause);
     }
+    if (choice === 'all' || choice === 'democrats') armyReadies(S, t, 'rod');
     c4CardSet(S, 'rod', {choice: choice, t: t, ours: true, joined: joined});
     S.history.reasons.push({t: t, kind: 'chapter_four_rod', choice: choice, ours: true, joined: joined});
     party.writeMirrors(Q);
@@ -12987,6 +13010,8 @@
     peasantsOursDue: peasantsOursDue, peasantsOursStatus: peasantsOursStatus, peasantsOursView: peasantsOursView, peasantsOursChoose: peasantsOursChoose,
     debtRelieved: debtRelieved, peasantsContent: peasantsContent, oursInputs: oursInputs,
     rodOursDue: rodOursDue, rodOursStatus: rodOursStatus, rodOursView: rodOursView, rodOursChoose: rodOursChoose, rodOpposition: rodOpposition, kppInCabinet: kppInCabinet, kppBacksCabinet: kppBacksCabinet, notice: notice,
+    // Z — 2.34: used by PolishForeign.
+    unionsTrust: unionsTrust, budgetWhy: budgetWhy,
     conceding: conceding, rodNames: rodNames, rodMany: rodMany,
   };
   // ---- Z — 2.22 (the user's answers of 28 XII 2026, „Wszystkie siedem”): the cards of a cabinet of PPS with the communists ---------------
@@ -13733,7 +13758,10 @@
   // Z — 2.22 (K8A): the KPP backing the cabinet from outside −10; the police in the hands of the KPP −10, the full amnesty of the communists −5
   // and the pact of mutual assistance with the Soviet Union −5 (the cards of a cabinet with the communists, PL-CARDS-2.22).
   // Z — 2.30: the loan from France taken by our premier for the army +3.
+  // Z — 2.34 (W3 A): each calendar year of chapter IV with extra money from us +3 (at most +9), each with a cut −6, and the goodwill of the cards on the
+  // command and on the arming of the people (S.foreign.army_goodwill).
   const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -20, kpp_support: -10, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
+    money: 3, money_max: 9, cut: -6,
     front: -15, militia: -10, revolution: -15, strikes: -5,
     peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
   const armyShift = S => (S.foreign && S.foreign.army_shift) || 0;
@@ -13745,6 +13773,8 @@
     if (S.foreign && S.foreign.loan) n += X.loan;
     // Z — 2.31 (U2A): the concessions of a cabinet with PPS (−25 each) and the refusal of June 1939 by our premier (+15), counted by PolishForeign.
     n += armyShift(S);
+    const F = S.foreign || {};
+    n += (F.army_goodwill || 0) + Math.min(X.money_max, X.money * (F.army_money || []).length) + X.cut * (F.army_cuts || []).length;
     if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
     if (kppInCabinet(S)) n += X.kpp_cabinet;
     else if (kppBacksCabinet(S)) n += X.kpp_support;

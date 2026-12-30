@@ -1,0 +1,94 @@
+title: Arming the People
+subtitle: Who is to train the workers to defend the country.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.armyPeopleDue(Q) !}
+on-arrival: {!
+// Event foreign.army_people (Z — 2.34): June 1938 in chapter IV (open to July), once, in every game. Our premier or our minister of military affairs decides who trains
+// the workers; otherwise it is a card of the party (PolishForeign.armyPeopleChoose). Without the month's action.
+PolishForeign.armyPeopleView(Q);
+!}
+
+= Arming the People
+
+[? if pl_fr_army_people = 1 : Since Germany took Austria, war has come closer. The programme of our party demands a defence based on the general arming of the people, and the staff intends to form at the regiments volunteer battalions of citizens who do not do military service. It has to be decided who is to train the workers. ?]
+
+[? if pl_fr_army_people = 2 : Since Germany took Austria, war has come closer. The army collects gifts from the citizens for the Fundusz Obrony Narodowej, from which it buys arms, and the programme of our party demands a defence based on the general arming of the people. We can propose to the army a voluntary military training of the workers under the direction of officers. ?]
+
+- @battalions
+- @arm
+- @none
+- @propose
+- @train
+- @aside
+
+@battalions
+title: Create workers’ battalions
+subtitle: Cost: 1 budget unit. Volunteer battalions made up of workers are formed at the big plants: the trade unions put forward the volunteers, and officers command them. The army gains a trained reserve in the towns.
+view-if: pl_fr_army_people = 1
+choose-if: {! return PolishForeign.armyPeopleStatus(Q, 'battalions').available !}
+unavailable-subtitle: [+ pl_fr_battalions_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'battalions');
+!}
+go-to: result
+
+@arm
+title: Arm the Milicja and entrust it with the training
+subtitle: [+ pl_fr_arm_line +]
+view-if: pl_fr_army_people = 1
+choose-if: {! return PolishForeign.armyPeopleStatus(Q, 'arm').available !}
+unavailable-subtitle: [+ pl_fr_arm_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'arm');
+!}
+go-to: result
+
+@none
+title: Create no workers’ units
+subtitle: [+ pl_fr_people_none_line +]
+view-if: pl_fr_army_people = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'none');
+!}
+go-to: result
+
+@propose
+title: Propose to the army the training of the workers
+subtitle: [+ pl_fr_propose_line +]
+view-if: pl_fr_army_people = 2
+choose-if: {! return PolishForeign.armyPeopleStatus(Q, 'propose').available !}
+unavailable-subtitle: [+ pl_fr_propose_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'propose');
+!}
+go-to: result
+
+@train
+title: Entrust the training of the workers to the Milicja
+subtitle: Cost: 2 resources. We do not wait for the consent of the army: the instructors of the Milicja conduct the military training of the workers. The Milicja grows (+100 people), but the officers regard it as an army of the party.
+view-if: pl_fr_army_people = 2
+choose-if: {! return PolishForeign.armyPeopleStatus(Q, 'train').available !}
+unavailable-subtitle: [+ pl_fr_train_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'train');
+!}
+go-to: result
+
+@aside
+title: Keep the party out of the affairs of the army
+subtitle: [+ pl_fr_people_aside_line +]
+view-if: pl_fr_army_people = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPeopleChoose(Q, 'aside');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Arming the People
+
+[+ pl_fr_result +]
+
+- @root: Continue.

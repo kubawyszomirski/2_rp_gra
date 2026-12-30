@@ -156,6 +156,12 @@
     polish_event_olza: Object.freeze({definition_id: 'foreign.olza', category: 6}),
     polish_event_prague_alliance: Object.freeze({definition_id: 'foreign.prague_alliance', category: 6}),
     polish_event_prague_call: Object.freeze({definition_id: 'foreign.prague_call', category: 6}),
+    // Z — 2.34: the army in chapter IV — the extra money (November of 1936, 1937 and 1938, so keyed by the year), the command (January 1938), the workers'
+    // battalions (June 1938) and the plan of war (March 1939).
+    polish_event_army_money: Object.freeze({definition_id: 'foreign.army_money', category: 6, keyed_by: 'chapter_year'}),
+    polish_event_army_command: Object.freeze({definition_id: 'foreign.army_command', category: 6}),
+    polish_event_army_people: Object.freeze({definition_id: 'foreign.army_people', category: 6}),
+    polish_event_army_plan: Object.freeze({definition_id: 'foreign.army_plan', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

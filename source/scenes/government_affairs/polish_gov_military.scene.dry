@@ -16,7 +16,9 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_military');
 
 *[+ pl_gc_ministry +]*
 
-The army answers to the minister of military affairs, but many officers listen above all to Piłsudski. The pressure towards a coup stands at [+ pl_gc_coup_pressure +] of 100; the mood of the officers is described on the State tab.
+[? if pl_gc_army_late = 0 : The army answers to the minister of military affairs, but many officers listen above all to Piłsudski. The pressure towards a coup stands at [+ pl_gc_coup_pressure +] of 100; the mood of the officers is described on the State tab. ?]
+
+[? if pl_gc_army_late : The army answers to the minister of military affairs, but the general inspector of the armed forces decides on its preparation for war. The officers treat our party [+ pl_gc_army_stance +]. ?]
 
 [+ pl_gc_budget +]
 
@@ -30,7 +32,7 @@ The army answers to the minister of military affairs, but many officers listen a
 
 @raise_spending
 title: Raise the spending on the army
-subtitle: Cost: [+ pl_cost2 +]. The officers are content and the pressure towards a coup falls (−5), but the dissent of the Left of PPS rises (+5).
+subtitle: Cost: [+ pl_cost2 +]. [+ pl_gc_army_raise +]
 choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'raise_spending').available !}
 unavailable-subtitle: [+ pl_military_policy_raise_spending_why +]
 on-arrival: {!
@@ -40,7 +42,7 @@ go-to: result
 
 @cut_spending
 title: Cut the spending on the army
-subtitle: Cost: 0 budget units. Brings the budget 2 units at once. The officers are indignant and the pressure towards a coup rises (+5).
+subtitle: Cost: 0 budget units. [+ pl_gc_army_cut +]
 choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'cut_spending').available !}
 unavailable-subtitle: [+ pl_military_policy_cut_spending_why +]
 on-arrival: {!
@@ -61,7 +63,7 @@ go-to: result
 # Z — 1.59: the pair of etatism and militarism.
 @arms_factories
 title: Build state arms factories
-subtitle: Cost: [+ pl_cost2 +]. Once. For a year output rises a little and unemployment falls a little, and the army leans a little more to the legal authorities (+2 percentage points). Available thanks to etatism and militarism.
+subtitle: Cost: [+ pl_cost2 +]. Once. For a year output rises a little and unemployment falls a little. The army is better prepared for war and leans more to the legal authorities (+2 percentage points). Available thanks to etatism and militarism.
 view-if: {! return PolishProjects.pairOptionShown(Q, 'military_policy', 'arms_factories') !}
 choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'arms_factories').available !}
 unavailable-subtitle: [+ pl_military_policy_arms_factories_why +]

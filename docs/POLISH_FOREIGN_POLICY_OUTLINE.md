@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.33.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9); pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.34.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9); pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -158,6 +158,8 @@ PPS nie bierze tego ministerstwa (decyzja 5A z 24 października 2026; decyzja M1
 Gdy premier nie jest nasz, karta nie przychodzi, a Zachód rośnie sam o 3 rocznie przy premierze z ludowców albo centrum.
 
 ### 5.2. Wojsko [U]
+
+**Wdrożone w 2.34 inaczej (rozdział 23):** zakupy mają różne ceny i różne skutki, karta „Kto dowodzi” ma trzy wybory, karta „Uzbrojenie ludu” wersję rządową i partyjną, a liczby są mniejsze niż niżej. Poniższy opis zostaje jako zapis pierwszego zamysłu.
 
 Istniejąca karta „Sprawy wojskowe” zostaje w całej grze. Więcej pieniędzy dla wojska i państwowe zakłady zbrojeniowe dają dodatkowo gotowość +5, a cięcia −5. Do 1935 roku gotowość nie przekracza 40, bo sprzęt z lat dwudziestych się starzeje. Od rozdziału IV dochodzą cztery nowe karty:
 
@@ -370,7 +372,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 2. **Rozdział II — wdrożone w 2.28:** dwie karty z 1927 roku, „Oficerowie z Pragi” i „Spór z Litwą”; zamach na sowieckiego posła bez karty (rozdział 16).
 3. **Rozdział III — wdrożone w 2.29:** pięć kart z lat 1932–1934, „Pakt o nieagresji z Moskwą”, „Pakt przyjaźni z Czechosłowacją”, „Umowa z Hitlerem”, „Liga Narodów i mniejszości” i „Pakt wschodni” (rozdział 18).
 4. **Rozdział IV na drodze podstawowej — wdrożone w 2.30:** osiem wydarzeń z lat 1936–1939 (pożyczka z Francji, Hiszpania, Litwa, Zaolzie, żądania Hitlera, zerwanie umowy, ostatnie dni pokoju), cztery strony z wiadomościami ze świata, gwarancje i pożyczka przeciwlotnicza w wierszu „Zagranica:” oraz epilog zależny od obu skal (rozdział 19).
-5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
+5. **Wojsko — wdrożone w 2.34:** cztery karty z lat 1936–1939 („Dodatkowe pieniądze dla wojska”, „Kto dowodzi”, „Uzbrojenie ludu”, „Plan wojny”), gotowość wojska z istniejących kart, stosunki wojska z PPS i epilog z czterema poziomami (rozdział 23).
 6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców — **wdrożony w 2.32:** decyzja rządu w styczniu 1939, karty „Pakt z Hitlerem”, „Gdańsk w rękach Niemiec” i „Wojskowi przeciw paktowi”, strona „Przewrót wojskowych”, karta „Ustawy przeciw Żydom” i epilog sojuszu (rozdział 21).
 7. **Praga — wdrożone w 2.33:** karta „Polacy za Olzą”, propozycja Pragi z kwietnia 1938 („Sojusz z Czechosłowacją”), karta „Praga wzywa sojusznika” z września 1938 w trzech wariantach, rząd ludowców bez prawicy, który idzie tą drogą sam, dwa epilogi „Październik 1938” i osiągnięcie „Dotrzymane słowo” (rozdział 22).
 8. **Moskwa:** Komintern, wojska sowieckie, przewrót, epilogi.
@@ -494,7 +496,7 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 - **Plan „Zachód”:** wytyczne w II–III 1939; założenia: pierwszy cios w Polskę, wejście Francji piętnastego dnia, neutralność Związku Sowieckiego. Nigdy nie powstał w całości na piśmie. Wódz naczelny nie powołał wyższych dowództw i chciał sam kierować armiami; nie przygotowano łączności na czas odwrotu.
   - Źródła: [E] A. Wingert, https://przystanekhistoria.pl/pa2/teksty/72596,Czy-Polska-w-1939-roku-miala-plan-wojny-z-Niemcami.html ; [E] M. Zakrzewski, https://eng.ipn.gov.pl/en/digital-resources/articles/7180,Plan-West-The-plan-that-never-was.html
 - **Studium sztabu ze stycznia 1938** uznało współpracę z Czechosłowacją za pożądaną, a samodzielną wojnę z Niemcami za niemożliwą (Zakrzewski, wyżej).
-- **Plan rozbudowy armii:** do 1939 roku wykonano 33,5% planowanych wydatków, całość miała być gotowa do 1942.
+- **Plan rozbudowy armii:** sześcioletni, od 1936 roku; w 1938 rozłożony na dziesięć lat, bo budżet dawał 480–490 mln zł rocznie zamiast 600 mln. Do wybuchu wojny wydano 2011,2 mln zł z planowanych 4759–5122 mln, czyli około 40% (PL-ARMY-1936-39: Koreś, Deszczyński). Podawanej wcześniej liczby 33,5% prace naukowe nie potwierdzają; pochodziła z artykułu prasowego:
   - Źródło: [J] https://www.rp.pl/plus-minus/art9654141-dlaczego-cop-los-ur-nie-wystarczyly-by-wygrac-wojne
 - **Fundusz Obrony Narodowej:** dekret z 9 IV 1936. Źródło: [W] https://en.wikipedia.org/wiki/Fundusz_Obrony_Narodowej
 
@@ -520,7 +522,7 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 - co dokładnie Polska proponowała Niemcom w zamian w marcu 1939 roku;
 - data i przebieg odmowy w sprawie przemarszu Armii Czerwonej w sierpniu 1939 roku;
 - liczba dywizji niemieckich na zachodzie we wrześniu 1939 roku; znalezione liczby są rozbieżne (od 23 do 44), więc w grze ich nie podajemy;
-- brak korpusów między armiami i dywizjami: sprawdzone źródła mówią o braku wyższych dowództw, o korpusach wprost nie;
+- wojsko 1936–1939 (rozdział 23.8): kto i do kogo skierował propozycję PPS z czerwca 1938 roku, czy przed wojną ktokolwiek proponował dowództwa frontów, udział przemysłu i ludności na zachód od Wisły, rady francuskich generałów; brak korpusów i grup armii w planie potwierdził Kosiński (PL-ARMY-1936-39);
 - bazy sowieckie w państwach bałtyckich jako wzór dla drogi z Moskwą;
 - pakt stalowy z 22 maja 1939 roku: data z notatek, źródło do dodania;
 - żądanie Hitlera w sprawie całego Pomorza w ostatnich dniach sierpnia 1939 roku.
@@ -1742,3 +1744,174 @@ Ten sam rząd bez naszych ministrów zawiera sojusz w 26% gier:
 | brak odpowiedzi | 10% |
 
 Pod rządem ludowców z endecją, z naszymi ministrami lub bez nich, i pod sanacją nic z tego się nie dzieje (0% w 300 grach), a sanacja, która odziedziczyła sojusz, we wrześniu odmawia.
+
+## 23. Etap 5: wojsko (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Faktami są: sześcioletni plan rozbudowy armii z 1936 roku i brak pieniędzy na jego wykonanie, zamiar generalnego inspektora, żeby w razie wojny osobiście dowodzić wszystkimi armiami, propozycja PPS z czerwca 1938 roku w sprawie szkolenia wojskowego robotników i prace nad planem „Zachód” od marca 1939 roku (PL-ARMY-1936-39). Wszystkie decyzje rządu na tych kartach są przebiegiem alternatywnym, a wszystkie liczby wartościami gry.
+
+Ten rozdział zastępuje punkt 5.2 tam, gdzie się od niego różni: zakupy mają różne ceny i różne skutki, karta „Kto dowodzi” ma trzy wybory, a karta „Uzbrojenie ludu” dwie wersje.
+
+### 23.1. Zasady
+
+- **Kto decyduje** (decyzja W1 A z uwagą autora). Karty rządowe przychodzą naszemu premierowi albo naszemu ministrowi spraw wojskowych w rządzie, który nie jest rządem sanacji; pod sanacją PPS tej teki nie obejmuje. Nasi ministrowie bez tej teki pod cudzym premierem nie mają karty „Dodatkowe pieniądze dla wojska”, karty „Kto dowodzi” i „Plan wojny” przychodzą im według wzoru z etapu 4 (zostaw decyzję rządowi, przekonaj za 2 jednostki środków, zagroź wyjściem z rządu), a karta „Uzbrojenie ludu” w wersji partyjnej.
+- **PPS poza rządem** (decyzja W2 A) ma tylko partyjną wersję karty „Uzbrojenie ludu”. Dowodzenie i plan wojny są tajne, więc nie ma o nich ani karty, ani wiadomości.
+- **Kiedy.** Każda karta przychodzi raz, bez akcji miesiąca, z oknem dwóch miesięcy: „Dodatkowe pieniądze dla wojska” w listopadzie 1936, 1937 i 1938, „Kto dowodzi” w styczniu 1938, „Uzbrojenie ludu” w czerwcu 1938, „Plan wojny” w marcu 1939. Nie przychodzą w czasie wojny domowej ani po zwycięskiej rewolucji, a „Plan wojny” także rządowi, który przyjął żądania Hitlera, i pod paktem z Hitlerem.
+- **Rząd bez nas** idzie drogą historyczną i gotowość wojska kończy się na 36, jak w 2.31.
+- **Boty** nie przyznają dodatkowych pieniędzy, pozostawiają dowodzenie i plan bez zmian, a poza rządem składają wojsku propozycję, jak PPS w 1938 roku.
+
+### 23.2. Dodatkowe pieniądze dla wojska, listopad 1936, 1937 i 1938 [F plan, A pieniądze]
+
+Dawny tytuł z punktu 5.2 to „Na co idą pieniądze dla wojska”. Karta ma trzy wybory zamiast czterech: radiostacje przeszły do kosztu dowództw frontów na karcie „Kto dowodzi”. Każde zamówienie można w następnym roku powtórzyć z tym samym skutkiem.
+
+Opis 1936: „Rząd układa budżet na przyszły rok. Wojsko rozpoczęło sześcioletni plan rozbudowy, ale ze zwykłego budżetu otrzymuje mniej, niż ten plan wymaga, więc nowa broń trafia do pułków powoli. Możemy przyznać mu dodatkowe pieniądze na jeden z dwóch celów.”
+
+Opis 1937 i 1938: „Rząd ponownie układa budżet, a wojsku nadal brakuje pieniędzy na plan rozbudowy. Możemy przyznać mu dodatkowe pieniądze na jeden z dwóch celów.” W 1938 dodatkowo: „Po zajęciu Sudetów przez Niemcy nikt w partii nie sprzeciwia się już zbrojeniom.”
+
+- „Zamów działa przeciwlotnicze i myśliwce do obrony miast”: „Koszt: 2 jednostki budżetu. Miasta i fabryki otrzymują obronę przed bombowcami: baterie dział przeciwlotniczych i nowe samoloty myśliwskie. To zamówienie najszybciej poprawia przygotowanie wojska do wojny; niezadowolenie Lewicy PPS wzrasta (+3).”
+- „Zamów czołgi i ciężarówki w krajowych fabrykach”: „Koszt: 3 jednostki budżetu. Wojsko otrzymuje czołgi, a część piechoty ciężarówki, więc jest lepiej przygotowane do wojny i szybciej zmienia pozycje. Fabryki mają zamówienia na rok i produkcja rośnie; niezadowolenie Lewicy PPS wzrasta (+5).”
+- „Nie przyznawaj wojsku dodatkowych pieniędzy”: „Koszt: 0 jednostek budżetu. Wojsko wykonuje plan w dotychczasowym tempie, a pieniądze pozostają na roboty publiczne i zasiłki. Niezadowolenie Lewicy PPS spada (−3).”
+
+W 1938 zdania o Lewicy znikają ze wszystkich opcji.
+
+Liczby ukryte: gotowość: działa i myśliwce +5, czołgi i ciężarówki +4 (za każde zamówienie). Czołgi i ciężarówki: produkcja +0,10 przez 12 miesięcy i zapis zamówienia dla karty „Plan wojny” (plan pośredni daje wtedy +5 zamiast +2). Stosunki wojska z PPS: +3 za każdy rok z dodatkowymi pieniędzmi, razem z kartą „Sprawy wojskowe” najwyżej +9.
+
+Wiersz dla pozostałych (XI 1936): „Wojsko: rząd rozpoczyna sześcioletni plan rozbudowy armii; pieniądze otrzymują przede wszystkim nowe fabryki broni, lotnictwo i obrona przeciwlotnicza.”
+
+Oznaczenia: [F] plan sześcioletni, w 1938 rozłożony na dziesięć lat, bo budżet dawał 480–490 mln zł rocznie zamiast 600 mln (Koreś, PHW 2011 nr 2, s. 118); [F] spór o czołgi w styczniu 1937, część generałów uważała je za zbyt drogie (Koreś, s. 122–123); [F] telefon i drut jako podstawowe środki łączności (Koreś, s. 112); [F] krytyka budżetu wojska na kongresie radomskim (Żarnowski, NDP 1961, s. 106–107); [U] ten sam plan pod każdym rządem, miesiąc listopad, wybór jednego zakupu przez rząd, ceny 1, 2 i 3 jednostki; [A] dodatkowe pieniądze.
+
+### 23.3. Kto dowodzi, styczeń 1938 [F dowodzenie, A decyzja rządu]
+
+Opis: „W razie wojny wszystkimi armiami ma dowodzić osobiście jeden człowiek: generalny inspektor sił zbrojnych, który zostanie wtedy naczelnym wodzem. Część wyższych oficerów ostrzega, że nikt nie zdoła sam kierować tyloma armiami naraz, a ich dowódcy nie są przygotowani do samodzielnego działania. Rząd może zażądać zmian albo pozostawić tę sprawę wojsku.”
+
+- „Utwórz dowództwa frontów”: „Koszt: 2 jednostki budżetu. Armie zostają podzielone na dwa fronty, a każdym kieruje osobny generał z własnym sztabem i radiostacjami; naczelny wódz wydaje rozkazy tylko im. Wojsko będzie lepiej przygotowane do wojny, ale generalny inspektor uzna to za ingerencję rządu w dowodzenie.”
+- „Przygotuj dowódców armii do samodzielnego działania”: „Koszt: 1 jednostka budżetu. Naczelny wódz nadal kieruje wszystkimi armiami sam, ale każdy dowódca armii już w czasie pokoju otrzymuje sztab i wytyczne na wypadek, gdyby rozkazy przestały docierać. Wojsko będzie nieco lepiej przygotowane do wojny, a generalny inspektor przyjmie tę zmianę bez sprzeciwu.”
+- „Pozostaw dowodzenie generalnemu inspektorowi”: „Koszt: 0 jednostek budżetu. Rząd niczego nie zmienia w dowodzeniu. Oficerowie widzą, że nie ingerujemy w sprawy wojska, i odnoszą się do nas życzliwiej.”
+
+Liczby ukryte: fronty: gotowość +8; stosunki wojska z PPS −5. Przygotowanie dowódców armii: gotowość +3. Pozostaw: stosunki wojska z PPS +5.
+
+Wersja dla naszych ministrów pod cudzym premierem (wzór z etapu 4). Opis: pierwsze dwa zdania jak wyżej, a trzecie: „Rząd nie zamierza niczego zmieniać w dowodzeniu.”
+
+- „Zostaw decyzję rządowi”: „Koszt: 0 jednostek środków. Dowodzenie pozostanie bez zmian: naczelny wódz będzie kierował wszystkimi armiami sam.”
+- „Przekonaj rząd, żeby przygotował dowódców armii do samodzielnego działania”: „Koszt: 2 jednostki środków. [zdanie o szansie, jak w etapie 4] Jeśli się zgodzi, każdy dowódca armii już w czasie pokoju otrzyma sztab i wytyczne na wypadek wojny, a wojsko będzie nieco lepiej przygotowane.”
+- „Zagroź wyjściem z rządu, jeśli rząd pozostawi dowodzenie bez zmian”: „Koszt: 0 jednostek środków. [zdanie o groźbie, jak w etapie 4] Każdy dowódca armii już w czasie pokoju otrzyma sztab i wytyczne na wypadek wojny, a wojsko będzie nieco lepiej przygotowane.”
+
+Dowództwa frontów może utworzyć tylko nasz premier albo nasz minister spraw wojskowych. Pod cudzym premierem zmiana nie kosztuje budżetu.
+
+Poza rządem: bez karty i bez wiadomości (sprawa tajna).
+
+Oznaczenia: [F] generalny inspektor jako generał przewidziany na naczelnego wodza (Dz.U. 1926 nr 79 poz. 445; Dz.U. 1936 nr 38 poz. 286); [F] studium Kutrzeby i Mossora ze stycznia 1938 o braku środków łączności, sieci dowodzenia i kwater głównych (Stawecki, KH 1991 nr 1, s. 61, 75); [F] plan nie przewidywał grup armii ani korpusów, a fronty powstały dopiero 10–11 IX 1939 (Kosiński, Biuletyn IPN, s. 23, 27; Stawecki, PHW 2014 nr 2, s. 67); [F] inspektorzy armii bez zadań operacyjnych (Stawecki 2014, s. 60); [A] wszystkie trzy opcje jako decyzja rządu; [U] ten sam zamiar generalnego inspektora w każdej grze; [U] rząd przeprowadza zmianę, choć według konstytucji z 1935 r. mógł ją wprowadzić tylko dekret prezydenta. TBD — historical research required: czy przed wojną ktokolwiek proponował dowództwa frontów.
+
+### 23.4. Uzbrojenie ludu, czerwiec 1938 [F propozycja PPS, A bataliony]
+
+Wersja rządowa. Opis: „Po zajęciu Austrii przez Niemcy wojna stała się bliższa. Program naszej partii żąda obrony opartej na powszechnym uzbrojeniu ludu, a sztab zamierza tworzyć przy pułkach ochotnicze bataliony z obywateli, którzy nie odbywają służby. Trzeba rozstrzygnąć, kto ma szkolić robotników.”
+
+- „Utwórz bataliony robotnicze”: „Koszt: 1 jednostka budżetu. Przy wielkich zakładach powstają ochotnicze bataliony złożone z robotników: ochotników zgłaszają związki zawodowe, a dowodzą nimi oficerowie. Wojsko zyskuje wyszkoloną rezerwę w miastach.”
+- „Uzbrój Milicję i powierz jej szkolenie”: „Koszt: 1 jednostka budżetu. Milicja otrzymuje karabiny z magazynów wojska i sama szkoli robotników. Milicja rośnie (+100 ludzi) i jest odtąd uzbrojona, niezadowolenie Lewicy PPS spada (−5), ale oficerowie uznają ją za partyjne wojsko, a wzburzenie prawicy rośnie (+5).”
+- „Nie twórz oddziałów robotniczych”: „Koszt: 0 jednostek budżetu. Nic się nie zmienia: wojsko samo dobiera ochotników do swoich batalionów, bez udziału związków i partii. Oficerowie widzą, że nie budujemy własnej siły zbrojnej, i odnoszą się do nas życzliwiej; niezadowolenie Lewicy PPS wzrasta (+3).”
+
+Wersja partyjna. Opis: „Po zajęciu Austrii przez Niemcy wojna stała się bliższa. Wojsko zbiera od obywateli dary na Fundusz Obrony Narodowej, z którego kupuje broń, a program naszej partii żąda obrony opartej na powszechnym uzbrojeniu ludu. Możemy zaproponować wojsku ochotnicze szkolenie wojskowe robotników pod kierunkiem oficerów.”
+
+- „Zaproponuj wojsku szkolenie robotników”: „Koszt: 1 jednostka środków. Zgłaszamy udział partii i związków w zbiórkach na fundusz i proponujemy wojsku szkolenie robotników w ich własnych oddziałach.” Pod sanacją, prawicą rządzącą autorytarnie i rządem wojskowych dalej: „Rząd, który nam nie ufa, pozostawi propozycję bez odpowiedzi, ale oficerowie zapamiętają nasz gest; niezadowolenie Lewicy PPS wzrasta (+3), a zaufanie związków do partii spada (−3).” Pod innym rządem: „Rząd może się zgodzić, a szansa jest tym większa, im lepsze są nasze stosunki z partią premiera; niezadowolenie Lewicy PPS wzrasta (+3), a zaufanie związków do partii spada (−3).”
+- „Powierz szkolenie robotników Milicji”: „Koszt: 2 jednostki środków. Nie czekamy na zgodę wojska: szkolenie wojskowe robotników prowadzą instruktorzy Milicji. Milicja rośnie (+100 ludzi), ale oficerowie uznają ją za partyjne wojsko.” Opcja jest niedostępna, gdy Milicja jest zakazana.
+- „Nie angażuj partii w sprawy wojska”: „Koszt: 0 jednostek środków. Nie zbieramy pieniędzy i niczego wojsku nie proponujemy: obrona kraju pozostaje sprawą rządu. Niezadowolenie Lewicy PPS spada (−3).”
+
+Liczby ukryte. Rządowa: bataliony: gotowość +3 i zdanie w epilogu (bez zmiany zaufania związków); Milicja: gotowość +3, znacznik uzbrojenia (obowiązuje istniejąca reguła: uzbrojona Milicja od 400 ludzi to −10 w stosunkach wojska z PPS); bez oddziałów: stosunki wojska z PPS +3. Partyjna: propozycja: stosunki wojska z PPS +3, zaufanie związków −3 (pod każdym rządem), a pod rządem, który nie jest nam wrogi, szansa zgody równa naszym stosunkom z partią premiera (zgoda: gotowość +3 i zdanie w epilogu); Milicja: gotowość +1, stosunki wojska z PPS −3.
+
+Oznaczenia: [F] w czerwcu 1938 PPS zgłosiła udział w zbiórkach na FON i zaproponowała przysposobienie wojskowe robotników, władze przyjęły to podejrzliwie (Żarnowski, PH 1961 nr 3, s. 511, za meldunkiem dla GISZ z 8 VI 1938); [F] program radomski: plan obrony oparty o zasadę powszechnego uzbrojenia ludu (tekst programu; Żarnowski, NDP 1961, s. 122); [F] FON z darami i zapisami, dekret z 9 IV 1936 (Dz.U. 1936 nr 28 poz. 225); [F] Obrona Narodowa: ochotnicy przy jednostkach wojska, decyzja z 5 XII 1936, 82 bataliony w sierpniu 1939 (Margielewicz, s. 223–232); [F] okólnik CKW z 7 IV 1938 o wzmocnieniu Akcji Socjalistycznej (Żarnowski, PH, s. 508); [F] we wrześniu 1939 dowództwo obrony Warszawy długo nie ufało batalionom robotniczym (Kołodziejczyk, „Niepodległość i Pamięć” 2009 nr 2, s. 120–121); [A] bataliony przy zakładach, zgoda rządu, uzbrojenie Milicji; [U] nazwa Milicja zamiast Akcji Socjalistycznej. TBD — historical research required: kto, w jakiej formie i do kogo skierował propozycję z 1938 r.; robotnicze przysposobienie wojskowe Pużaka z 1939 r.
+
+### 23.5. Plan wojny, marzec 1939 [F plan „Zachód”, A wytyczne rządu]
+
+Opis: „Po odrzuceniu żądań Hitlera sztab opracowuje plan wojny z Niemcami i oczekuje wytycznych rządu. Na zachód od Wisły leżą kopalnie Śląska i fabryki Łodzi i tam mobilizuje się ponad połowa wojska, ale front wzdłuż granicy byłby o kilkaset kilometrów dłuższy niż linia Narwi, Wisły i Sanu. Sztab liczy się też z tym, że Hitler poprzestanie na zajęciu ziem zachodnich, a Francja i Anglia uznają wtedy spór za zakończony.”
+
+- „Broń całej granicy”: „Koszt: 0 jednostek budżetu. To plan najbardziej ryzykowny: armie zajmują pozycje wzdłuż całej granicy, z niewielkimi odwodami, żeby żadna ziemia nie została oddana bez walki, a mobilizacja na zachodzie przebiegła do końca. Nikt nie zarzuci rządowi, że oddaje Niemcom polskie miasta.”
+- „Stocz bitwę przy granicy i przygotuj linię Wisły”: „Koszt: 1 jednostka budżetu. To plan pośredni: armie zajmują pozycje przy granicy, ale saperzy już teraz przygotowują mosty, umocnienia i składy nad Narwią, Wisłą i Sanem, dokąd wojsko ma się wycofać po pierwszej bitwie.” Bez ciężarówek: „Sztab ostrzega, że piechota bez samochodów może nie zdążyć z odwrotem przed niemieckimi czołgami.” Z ciężarówkami: „Ciężarówki zamówione w [rok] roku pozwolą piechocie oderwać się od nieprzyjaciela.”
+- „Ustaw główne siły za Narwią, Wisłą i Sanem”: „Koszt: 1 jednostka budżetu. To plan najostrożniejszy: przy granicy pozostają tylko oddziały osłonowe, a urzędy, składy i część maszyn wywozimy z zachodu już teraz, czego nie można ukryć. Front będzie krótszy, ale Zachód może uznać zajęcie ziem zachodnich za koniec sporu, a prawica oskarża rząd o oddanie Poznania i Pomorza bez walki: tracimy część wyborców, a wzburzenie prawicy rośnie (+8).”
+
+Liczby ukryte: granica: bez zmian. Linia przygotowana: gotowość +5 z ciężarówkami, +2 bez. Główne siły za rzekami: gotowość +7, zaufanie Zachodu −6, poparcie −2 punkty, własny akapit epilogu.
+
+Wersja dla naszych ministrów pod cudzym premierem (wzór z etapu 4). Opis: „Po odrzuceniu żądań Hitlera sztab opracowuje plan wojny z Niemcami. Rząd zamierza bronić całej granicy, bo na zachód od Wisły leżą kopalnie Śląska i fabryki Łodzi i tam mobilizuje się ponad połowa wojska. Front wzdłuż granicy będzie jednak o kilkaset kilometrów dłuższy niż linia Narwi, Wisły i Sanu, a odwrotu na tę linię nikt nie przygotowuje.”
+
+- „Zostaw decyzję rządowi”: „Koszt: 0 jednostek środków. Armie zajmą pozycje wzdłuż całej granicy, a linii rzek nikt nie przygotuje.”
+- „Przekonaj rząd, żeby przygotował linię Wisły”: „Koszt: 2 jednostki środków. [zdanie o szansie, jak w etapie 4] Jeśli się zgodzi, saperzy już teraz zaczną przygotowywać mosty, umocnienia i składy nad Narwią, Wisłą i Sanem, dokąd wojsko ma się wycofać po pierwszej bitwie.”
+- „Zagroź wyjściem z rządu, jeśli rząd nie przygotuje linii Wisły”: „Koszt: 0 jednostek środków. [zdanie o groźbie, jak w etapie 4] Saperzy już teraz zaczną przygotowywać mosty, umocnienia i składy nad Narwią, Wisłą i Sanem, dokąd wojsko ma się wycofać po pierwszej bitwie.”
+
+Główne siły za rzekami może ustawić tylko nasz premier albo nasz minister spraw wojskowych. Pod cudzym premierem przygotowanie linii nie kosztuje budżetu.
+
+Poza rządem: bez karty i bez wiadomości (plan jest tajny); wiersz z kwietnia 1939 zostaje.
+
+Oznaczenia: [F] prace nad planem „Zachód” od 4 III 1939, dowódcy armii dostali zadania 23 III 1939, całości nie spisano (Stawecki 2014, s. 65–66; Wysocki, „Saeculum Christianum” 2020 nr 1, s. 223–224); [F] obawa przed zajęciem Gdańska, Pomorza, Poznańskiego i Śląska i nową konferencją mocarstw (relacja gen. Stachiewicza u Wysockiego, s. 225); [F] zachód kraju jako baza mobilizacyjna i materiałowa, ponad połowa sił (Wysocki, s. 228; Gnat-Wieteska, „Niepodległość i Pamięć” 2009 nr 30, s. 92); [F] front na Wiśle i Sanie krótszy o 200–300 km, armia niezmotoryzowana nie zdążyłaby się wycofać (Gnat-Wieteska, s. 91–92); [F] odwrót na linię rzek przewidywano, ale go nie przygotowano (Wysocki, s. 231–232); [A] wytyczne rządu i wszystkie trzy opcje; [U] sztab czeka na rząd (w historii decydował generalny inspektor). TBD — historical research required: udział przemysłu i ludności na zachód od Wisły w liczbach; rady francuskich generałów przed wojną.
+
+### 23.6. Istniejące karty, stosunki wojska z PPS i epilog [U]
+
+**Gotowość wojska** (decyzje W3 A i W6 A) podnoszą także: „Zwiększ wydatki na wojsko” o 2, liczone raz w roku kalendarzowym; „Buduj państwowe zakłady zbrojeniowe” o 4, raz w grze; okręg przemysłowy zbudowany przez rząd z naszymi ministrami o 4 (okręg sanacji i prawicy jest już w drodze historycznej); Rząd Obrony Narodowej z naszym udziałem o 3. Obniżają ją „Obetnij wydatki na wojsko” o 3, liczone raz w roku, i wybuch wojny domowej o 5.
+
+**Karta „Sprawy wojskowe”.** Od rozdziału III zdanie o groźbie zamachu, której gra po 1930 roku już nie czyta, zastępuje prawdziwy skutek: „Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów: wojsko jest nieco lepiej przygotowane do wojny, a oficerowie odnoszą się do nas życzliwiej.” Cięcia: „Budżet od razu zyskuje 2 jednostki, ale wojsko jest gorzej przygotowane do wojny, a oficerowie długo nam tego nie zapomną.” W rozdziale IV karta zaczyna się od zdań: „Wojsko podlega ministrowi spraw wojskowych, ale o jego przygotowaniu do wojny decyduje generalny inspektor sił zbrojnych. Oficerowie odnoszą się do naszej partii życzliwie” (od 50 punktów stosunków; „nieufnie” od 40, „niechętnie” od 30, „wrogo” poniżej).
+
+**Stosunki wojska z PPS**, od których zależy zamach wojskowych: +3 za każdy rok kalendarzowy rozdziału IV, w którym wojsko otrzymało od nas dodatkowe pieniądze, razem najwyżej +9; −6 za rok z cięciami; karta „Kto dowodzi”: dowództwa frontów −5, pozostawienie dowodzenia +5; karta „Uzbrojenie ludu”: bez oddziałów robotniczych +3, propozycja partii +3, szkolenie w Milicji −3, a uzbrojona Milicja −10 według dotychczasowej zasady. Sama gotowość zamachu nie zmienia.
+
+**Epilog** (decyzja W4 A) ma cztery poziomy drugiego akapitu zamiast dwóch:
+
+- poniżej 30: „Polskie wojsko jest zbyt słabe, żeby zatrzymać niemieckie dywizje pancerne, a samoloty bombardują miasta. Już po kilku dniach czołgi stają pod Warszawą.”
+- od 30: akapit z 2.30 („Po tygodniu czołgi stają pod Warszawą.”);
+- od 40: akapit z 2.30 o twardym oporze („dopiero po dwóch tygodniach”);
+- od 55: „Polskie wojsko stawia twardy opór, a działa przeciwlotnicze i myśliwce bronią miast przed samolotami. Armie cofają się w porządku nad Wisłę i San, a niemieckie czołgi stają pod Warszawą dopiero w trzecim tygodniu wojny.”
+- plan „główne siły za rzekami”, zamiast powyższych: „Niemieckie wojska w kilka dni zajmują Pomorze, Poznańskie i Śląsk, których bronią tylko oddziały osłonowe. Dopiero nad Narwią, Wisłą i Sanem zatrzymują je główne siły polskie.”
+- bataliony robotnicze, w ostatnim akapicie: „W Warszawie zostają żołnierze i mieszkańcy, a robotnicze bataliony, szkolone od zeszłego roku, od pierwszego dnia bronią miasta razem z wojskiem. Stolica się broni.”
+
+Etap 9 (mocny Zachód) będzie wymagał gotowości co najmniej 70 i zaufania Zachodu co najmniej 85.
+
+### 23.7. Decyzje autora (30 XII 2026)
+
+- **W1 A** z uwagą: karty „Kto dowodzi” i „Plan wojny” przychodzą naszym ministrom pod cudzym premierem według wzoru z etapu 4.
+- **W2 A:** partia poza rządem ma własną wersję karty „Uzbrojenie ludu”.
+- **W3 A:** gotowość podnosi tylko okręg przemysłowy zbudowany przez rząd z naszymi ministrami.
+- **W4 A:** cztery poziomy epilogu, akapit linii rzek i zdanie o batalionach robotniczych.
+- **W5 A:** główne siły za rzekami obniżają zaufanie Zachodu.
+- **W6 A:** dodatkowe pieniądze idą dwiema drogami, przez kartę „Sprawy wojskowe” i przez kartę listopadową.
+- Uwagi do pierwszej wersji: zakupy mają różne ceny i różne skutki, karta listopadowa ma nowy tytuł, zdanie o studium oficerów jest prostsze, propozycja dla wojska obniża zaufanie związków, a plany wojny są nazwane od najbardziej ryzykownego do najostrożniejszego.
+- Uwagi do drugiej wersji: trzy wybory zamiast czterech na karcie listopadowej, karta „Kto dowodzi” napisana jaśniej, bataliony robotnicze bez wzrostu zaufania związków, a w tekstach żadnych potocznych czasowników.
+
+### 23.8. Fakty sprawdzone do tego etapu (30 grudnia 2026)
+
+Fakty i źródła zapisuje wpis PL-ARMY-1936-39 w rejestrze źródeł: plan rozbudowy (Koreś, Deszczyński, Wojtaszak), dowodzenie (Dziennik Ustaw, Stawecki, Kosiński), PPS i obrona kraju (Żarnowski, Kołodziejczyk), Fundusz Obrony Narodowej i Obrona Narodowa (Dziennik Ustaw, Margielewicz), plan „Zachód” (Wysocki, Gnat-Wieteska, Stawecki). Dwie poprawki do rozdziałów 13 i 14: liczby 33,5% wykonania planu nie potwierdzają prace naukowe (Deszczyński podaje 2011,2 mln zł z 4759–5122 mln, czyli około 40%), a brak korpusów i grup armii w planie potwierdza Kosiński.
+
+Pytania badawcze — TBD — historical research required: kto, w jakiej formie i do kogo skierował propozycję z czerwca 1938 roku; robotnicze przysposobienie wojskowe organizowane przez kierownictwo PPS w 1939 roku; czy przed wojną ktokolwiek proponował dowództwa frontów; udział przemysłu i ludności na zachód od Wisły w liczbach; rady francuskich generałów przed wojną.
+
+### 23.9. Wdrożone w 2.34 [U]
+
+Kod napisał agent z modelem Opus według zatwierdzonych tekstów wersji trzeciej; przegląd, poprawki, pomiary i dokumentacja powstały w głównej sesji. Nowe sceny: `polish_event_army_money` (z kluczem roku, więc przychodzi w trzech kolejnych listopadach), `polish_event_army_command`, `polish_event_army_people` i `polish_event_army_plan`; reguły w `source/rules/polish_foreign.js` (blok „The army, 1936–1939”), zmiany w `polish_security.js` (stosunki wojska z PPS, epilog, okręg przemysłowy, Rząd Obrony Narodowej, wojna domowa) i `polish_projects.js` (karta „Sprawy wojskowe”); testy w `tests/rules-234.test.js`. Wydanie powstało na wersji 2.32 i zostało przeniesione na 2.33, czyli na sojusz z Czechosłowacją, który trafił na główną gałąź wcześniej; stąd numer 2.34 i rozdział 23.
+
+**Odstępstwa od zatwierdzonego planu, zgłoszone użytkownikowi:**
+
+1. Opcje bez ceny mają wiersz „Koszt: 0 jednostek budżetu.” albo „Koszt: 0 jednostek środków.”, jak na pozostałych kartach, zamiast samego „Koszt: 0.”.
+2. Oba opisy karty „Plan wojny” mówią „ponad połowa wojska” zamiast „blisko połowa wojska”, bo według źródeł na zachód od Wisły mobilizowała się większość dywizji.
+3. Granica +6 gotowości ze zwiększania wydatków na karcie „Sprawy wojskowe” obowiązuje tylko w rozdziałach I–II. Od rozdziału III liczy się każdy rok kalendarzowy, raz, a drugie zwiększenie albo drugie cięcie w tym samym roku jest wyszarzone z podanym powodem, żeby opcja nie obiecywała skutku, którego nie ma.
+4. Stosunki wojska z PPS rosną o 3 za każdy rok kalendarzowy rozdziału IV z dodatkowymi pieniędzmi z którejkolwiek z dwóch kart (najwyżej +9) i spadają o 6 za rok z cięciami.
+5. Od listopada 1938 roku zwiększenie wydatków na karcie „Sprawy wojskowe” nie podnosi już niezadowolenia Lewicy PPS, tak jak na karcie dodatkowych pieniędzy.
+6. Opcje karty „Sprawy wojskowe”, zakładów zbrojeniowych, okręgu przemysłowego i Rządu Obrony Narodowej nazywają słowami skutek dla przygotowania wojska; strona „Spraw wojskowych” w rozdziale IV mówi, jak oficerowie odnoszą się do partii (życzliwie, nieufnie, niechętnie albo wrogo).
+7. Zdanie epilogu o Warszawie ma osobną odmianę dla batalionów robotniczych pod naszym rządem.
+8. Wiersz „Wojsko:” z grudnia 1936 roku stoi w dotychczasowym wierszu strony miesiąca, przed wierszem „Kraj:”.
+9. Karty pobierają całą cenę z budżetu, bez zniżki, którą daje charakterystyka reformizmu.
+10. Wojna domowa odbiera 5 punktów gotowości tylko wtedy, gdy naprawdę się zaczyna; czyn stłumiony w pierwszych dniach niczego nie odbiera.
+11. Pod premierem bezpartyjnym propozycja partii ma zdanie „Rząd może się zgodzić, a szanse na to są równe”.
+12. Powodem wyszarzenia opcji, która wymaga Milicji, jest istniejące zdanie „Tylko gdy PPS ma Milicję.”.
+13. Rząd, który w pierwszym miesiącu okna dopiero się tworzy, dostaje kartę w drugim miesiącu.
+14. Opcja „Powierz szkolenie robotników Milicji” zachowuje ukryte +1 gotowości bez słowa w tekście, tak jak w zatwierdzonym planie.
+
+**Pomiary.** 26 kampanii rozdziału I jest identycznych z 2.33. Dziesięć przejść rozdziałów III–IV kończy się bez błędu, z tymi samymi rządami i tą samą demokracją na końcu. W trzech przejściach w opozycji i w przejściu republiki ludowej dochodzi jedna karta („Uzbrojenie ludu” w czerwcu 1938), a propozycja dla wojska podnosi stosunki wojska z PPS o 3; gotowość rządu bez PPS zostaje na 36. W trzech przejściach z rządem PPS dochodzą cztery karty przed zamachem wojskowych z 1938 roku; skrypt bierze pierwszą dostępną opcję, więc gotowość kończy na 59, 57 i 57 zamiast 37, 35 i 35, a łączne ryzyko zamachu wojskowych spada z 3,9% do 0,4%, z 41,1% do 37,2% i z 36,2% do 31,8%. Przejścia z wojną domową kończą z gotowością niższą o 5.
+
+Scenariusze gracza (premier z PPS z Stronnictwem Ludowym, który rządzi do września 1939 roku; losowania zamachu wojskowych przypięte):
+
+| Wybory | Budżet | Gotowość | Stosunki wojska z PPS | Łączne ryzyko zamachu | Sondaż końcowy |
+|---|---|---|---|---|---|
+| wydanie 2.33, bez kart wojska | — | 41 | 53 | 8,4% | 16,8 |
+| same opcje bez kosztu | 0 | 48 | 61 | 3,2% | 16,8 |
+| sztaby dowódców armii i bataliony robotnicze | 2 | 54 | 53 | 8,4% | 16,8 |
+| działa co roku, sztaby, bataliony, plan pośredni | 9 | 71 | 62 | 0% | 16,2 |
+| czołgi co roku i plan pośredni | 10 | 65 | 70 | 0% | 15,2 |
+| działa co roku, dowództwa frontów, bataliony, główne siły za rzekami | 10 | 81 | 57 | 2,0% | 13,3 |
+| uzbrojenie Milicji, reszta bez kosztu | 1 | 51 | 48 | 16,1% | 16,8 |
+
+Plan „główne siły za rzekami” obniża zaufanie Zachodu z 41 do 35 i kosztuje w tym przejściu około 3 punktów sondażu. Epilog: gotowość 36 rządu bez PPS daje dotychczasowy akapit, 48 i 54 akapit o twardym oporze z 2.30, a od 55 nowy akapit o odwrocie w porządku nad Wisłę i San. Pod rządami sanacji propozycja partii zmienia tylko stosunki wojska z PPS (40 → 43), a szkolenie w Milicji daje 100 ludzi, gotowość 37 i stosunki 37. Gotowość zdobyta na kartach wojska przed wrześniem 1938 roku liczy się także w wojnie jesienią 1938 roku z wydania 2.33, której akapit epilogu zmienia się od gotowości 35. Pomiary powtórzone na połączonym kodzie i na samym 2.33 dają te same liczby co na 2.32.
+
+**Sprawdzenia.** `npm run build` bez nieprzetłumaczonych i nieaktualnych wierszy, `npm test` (1445 testów), wszystkie skrypty `analysis/*/check.cjs`, cztery karty i „Sprawy wojskowe” obejrzane w przeglądarce po polsku bez błędów silnika.

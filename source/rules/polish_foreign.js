@@ -7,7 +7,8 @@
 // broken agreement and the last days of peace in 1939), four pages of news from the world, the concessions to Hitler (Z — 2.31, alternate
 // history: Gdańsk in the winter and Pomerania in the summer of 1939), the alliance of the authoritarian right with Hitler (Z — 2.32, alternate
 // history: the pact of January 1939 and the four events that follow it), the alliance with Czechoslovakia and the war of autumn 1938 (Z — 2.33,
-// alternate history: the Poles beyond the Olza, the proposal of Prague and its call), the card
+// alternate history: the Poles beyond the Olza, the proposal of Prague and its call), the army (Z — 2.34: the four
+// cards of 1936–1939 on its readiness), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -62,13 +63,17 @@
     pact: Object.freeze([T(1939, 2), T(1939, 3)]), pact_strike: Object.freeze([T(1939, 3), T(1939, 4)]),
     pact_officers: Object.freeze([T(1939, 6), T(1939, 7)]), pact_coup: Object.freeze([T(1939, 7), T(1939, 8)]),
     // Z — 2.33: the alliance with Czechoslovakia; the accord on the Poles beyond the Olza has no fixed month.
-    olza: Object.freeze([T(1935, 7), T(1938, 7)]), prague_alliance: Object.freeze([T(1938, 4), T(1938, 5)]), prague_call: Object.freeze([T(1938, 9), T(1938, 9)])});
+    olza: Object.freeze([T(1935, 7), T(1938, 7)]), prague_alliance: Object.freeze([T(1938, 4), T(1938, 5)]), prague_call: Object.freeze([T(1938, 9), T(1938, 9)]),
+    // Z — 2.34: the army; each card has two months.
+    army_money_36: Object.freeze([T(1936, 11), T(1936, 12)]), army_money_37: Object.freeze([T(1937, 11), T(1937, 12)]), army_money_38: Object.freeze([T(1938, 11), T(1938, 12)]),
+    army_command: Object.freeze([T(1938, 1), T(1938, 2)]), army_people: Object.freeze([T(1938, 6), T(1938, 7)]), army_plan: Object.freeze([T(1939, 3), T(1939, 4)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
     moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
     hitler_chancellor: 3, rhineland: 4, french_loan: 4, spain_aid: 4, spain_arms: 4, anschluss: 4, kowno: 4, sudetes: 4, zaolzie: 4,
     hitler_demands: 4, hitler_breaks: 4, last_days: 4, gdansk_ceded: 4, pomerania_demand: 4, pomerania_ceded: 4,
-    pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4, olza: 4, prague_alliance: 4, prague_call: 4});
+    pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4, olza: 4, prague_alliance: 4, prague_call: 4,
+    army_money_36: 4, army_money_37: 4, army_money_38: 4, army_command: 4, army_people: 4, army_plan: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -130,6 +135,9 @@
         ally: null, pact_front: null, pact_plot: null,
         // Z — 2.33: the alliance with Czechoslovakia; a save of 2.27–2.32 has none of these fields, and undefined means the default.
         olza: null, olza_by: null, alliance_closed: false, prague_proposal: null, prague_call: null, war38: null,
+        // Z — 2.34: the army; a save of 2.27–2.33 has none of these fields, and undefined means the default.
+        army_orders: [], army_raise_years: [], army_cut_years: [], army_early: 0, army_money: [], army_cuts: [], army_goodwill: 0, army_command: null,
+        battalions: false, war_plan: null, army_note_t: null,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -2206,6 +2214,327 @@
     }
   }
 
+  // ---- The army, 1936–1939 (chapter IV; Z — 2.34) ---------------------------------------------------------------------------------------------------------
+  // Z — 2.34 (the user's decisions W1–W6 A of 30 XII 2026). H: the six-year plan of the army of 1936 and its shortage of money; the general inspector as the
+  // designated commander-in-chief without commands of army groups, and the warning of senior officers of January 1938; the collections for the Fundusz Obrony
+  // Narodowej and the proposal of PPS to train the workers of June 1938, the volunteer battalions of Obrona Narodowa; the work on the plan „Zachód” from
+  // March 1939. A: the extra money, the changes in the command, the battalions at the plants, the arming of the Milicja and the guidelines of the cabinet for
+  // the plan of war. P: the months, the prices and all the numbers. `army` is the readiness (hidden); `goodwill` the relation of the army with PPS
+  // (armyRelation of PolishSecurity reads F.army_goodwill, F.army_money and F.army_cuts). F.army_shift is not used here: its sign means a concession.
+  const ARMY = Object.freeze({
+    money: Object.freeze({air: Object.freeze({budget: 2, army: 5, lewica: 3}), tanks: Object.freeze({budget: 3, army: 4, lewica: 5, output: 0.10, months: 12}),
+      none: Object.freeze({lewica: -3}), calm_from: T(1938, 11)}),
+    command: Object.freeze({fronts: Object.freeze({budget: 2, army: 8, goodwill: -5}), staffs: Object.freeze({budget: 1, army: 3}), leave: Object.freeze({goodwill: 5})}),
+    people: Object.freeze({battalions: Object.freeze({budget: 1, army: 3}), arm: Object.freeze({budget: 1, army: 3, militia: 100, lewica: -5, right: 5}),
+      none: Object.freeze({goodwill: 3, lewica: 3}), propose: Object.freeze({cost: 1, goodwill: 3, unions: -3, lewica: 3, army: 3}),
+      train: Object.freeze({cost: 2, militia: 100, army: 1, goodwill: -3}), aside: Object.freeze({lewica: -3})}),
+    plan: Object.freeze({line: Object.freeze({budget: 1, army: 2, army_lorries: 5}), rivers: Object.freeze({budget: 1, army: 7, west: -6, voters: -2, right: 8})}),
+    spending: Object.freeze({raise: 2, cut: -3, factories: 4, early_cap: 6}), cop: 4, rod: 3, civil_war: -5});
+  const ARMY_YEARS = Object.freeze(['army_money_36', 'army_money_37', 'army_money_38']);
+  const ARMY_EVENTS = Object.freeze(ARMY_YEARS.concat(['army_command', 'army_people', 'army_plan']));
+  // Our premier, or our minister of military affairs in a cabinet that is not the sanacja's.
+  const armyOurs = S => leads(S) || (inCabinet(S) && !S.cabinet.sanacja && (S.cabinet.portfolios || {}).reichswehr === 'pps');
+  // A list or a number that a save of an earlier release does not have.
+  const listOf = (F, key) => (F && F[key]) || [];
+  const goodwill = (F, delta) => { F.army_goodwill = (F.army_goodwill || 0) + delta; };
+  function addYear(F, key, year) {
+    if (listOf(F, key).indexOf(year) < 0) F[key] = listOf(F, key).concat([year]);
+  }
+  // The whole price is checked: reformism does not make these orders cheaper (affordStatus would count its discount).
+  function budgetStatus(Q, n) {
+    const why = security.budgetWhy(Q.S, n);
+    return why ? no(why) : OK;
+  }
+  const payState = (Q, n, cause, en, pl) => economy.changePool(Q.S, -n, Q.time, cause, en, pl);
+
+  // The card „Dodatkowe pieniądze dla wojska”, November of 1936, 1937 and 1938: one scene, the id of the open year.
+  const moneyId = Q => ARMY_YEARS.find(id => eventOpen(Q, id)) || null;
+  const armyMoneyDue = Q => { const id = moneyId(Q); return !!id && lateDue(Q, id) && armyOurs(Q.S); };
+  function armyMoneyStatus(Q, choice) {
+    return choice === 'air' || choice === 'tanks' ? budgetStatus(Q, ARMY.money[choice].budget) : openStatus(Q, ['none'], choice);
+  }
+  // After the Sudetenland nobody in the party objects to the armaments.
+  const leftMinds = Q => leftHere(Q.S) && Q.time < ARMY.money.calm_from;
+  // `pl_fr_army_money`: the year of the budget debate.
+  function armyMoneyView(Q) {
+    const left = leftMinds(Q);
+    Q.pl_fr_army_money = rules.yearOf(Q.time);
+    Q.pl_fr_air_line = L('Cost: 2 budget units. The towns and the factories get a defence against bombers: batteries of anti-aircraft guns and new fighter aircraft. This order improves the readiness of the army for war the fastest',
+      'Koszt: 2 jednostki budżetu. Miasta i fabryki otrzymują obronę przed bombowcami: baterie dział przeciwlotniczych i nowe samoloty myśliwskie. To zamówienie najszybciej poprawia przygotowanie wojska do wojny') +
+      (left ? L('; the discontent of the Left of PPS rises (+3).', '; niezadowolenie Lewicy PPS wzrasta (+3).') : '.');
+    Q.pl_fr_air_why = armyMoneyStatus(Q, 'air').reason;
+    Q.pl_fr_tanks_line = L('Cost: 3 budget units. The army gets tanks, and a part of the infantry lorries, so it is better prepared for war and changes its positions faster. The factories have orders for a year and production grows',
+      'Koszt: 3 jednostki budżetu. Wojsko otrzymuje czołgi, a część piechoty ciężarówki, więc jest lepiej przygotowane do wojny i szybciej zmienia pozycje. Fabryki mają zamówienia na rok i produkcja rośnie') +
+      (left ? L('; the discontent of the Left of PPS rises (+5).', '; niezadowolenie Lewicy PPS wzrasta (+5).') : '.');
+    Q.pl_fr_tanks_why = armyMoneyStatus(Q, 'tanks').reason;
+    Q.pl_fr_money_none_line = sentences([
+      L('Cost: 0 budget units. The army carries out the plan at the present pace, and the money stays for public works and benefits.',
+        'Koszt: 0 jednostek budżetu. Wojsko wykonuje plan w dotychczasowym tempie, a pieniądze pozostają na roboty publiczne i zasiłki.'),
+      left && L('The discontent of the Left of PPS falls (−3).', 'Niezadowolenie Lewicy PPS spada (−3).')]);
+    Q.pl_fr_result = '';
+  }
+  function armyMoneyChoose(Q, choice) {
+    return answer(Q, moneyId(Q) || ARMY_YEARS[0], choice, armyMoneyDue, armyMoneyStatus, (F, cause) => {
+      const t = Q.time, e = ARMY.money[choice], year = rules.yearOf(t);
+      if (leftMinds(Q)) leftDissent(Q, e.lewica, cause);
+      if (choice === 'none') return L('The army gets no extra money and carries out the plan of its expansion at the present pace.', 'Wojsko nie otrzymuje dodatkowych pieniędzy i wykonuje plan rozbudowy w dotychczasowym tempie.');
+      F.army_orders = listOf(F, 'army_orders').concat([{t: t, year: year, kind: choice}]);
+      addYear(F, 'army_money', year);
+      change(F, t, 'army', e.army, cause);
+      if (choice === 'air') {
+        payState(Q, e.budget, cause, 'Anti-aircraft guns and fighter aircraft', 'Działa przeciwlotnicze i myśliwce');
+        return L('The cabinet orders batteries of anti-aircraft guns and fighter aircraft to defend the towns and the factories.', 'Rząd zamawia baterie dział przeciwlotniczych i samoloty myśliwskie do obrony miast i fabryk.');
+      }
+      payState(Q, e.budget, cause, 'Tanks and lorries for the army', 'Czołgi i ciężarówki dla wojska');
+      economy.addShock(Q.S.economy, {id: 'foreign_army_tanks:' + year + ':output', channel: 'output', value: e.output, starts_at: t, ends_at: t + e.months});
+      return L('The cabinet orders tanks and lorries for the army in factories at home. The plants have orders for a year.', 'Rząd zamawia w krajowych fabrykach czołgi i ciężarówki dla wojska. Zakłady mają zamówienia na rok.');
+    });
+  }
+
+  // The card „Kto dowodzi”, January 1938. `pl_fr_army_command`: 1 we decide, 2 our ministers under another premier.
+  const armyCommandDue = Q => lateDue(Q, 'army_command') && inCabinet(Q.S);
+  function armyCommandStatus(Q, choice) {
+    if (!armyOurs(Q.S)) return openStatus(Q, PARTNER_CHOICES, choice);
+    return choice === 'fronts' || choice === 'staffs' ? budgetStatus(Q, ARMY.command[choice].budget) : openStatus(Q, ['leave'], choice);
+  }
+  function armyCommandView(Q) {
+    const ours = armyOurs(Q.S);
+    Q.pl_fr_army_command = ours ? 1 : 2;
+    Q.pl_fr_fronts_why = ours ? armyCommandStatus(Q, 'fronts').reason : '';
+    Q.pl_fr_army_staffs_why = ours ? armyCommandStatus(Q, 'staffs').reason : '';
+    Q.pl_fr_command_leave_title = ours ? L('Leave the command to the general inspector', 'Pozostaw dowodzenie generalnemu inspektorowi') : L('Leave the decision to the cabinet', 'Zostaw decyzję rządowi');
+    Q.pl_fr_command_leave_line = ours ? L('Cost: 0 budget units. The cabinet changes nothing in the command. The officers see that we do not interfere in the affairs of the army and treat us more kindly.',
+      'Koszt: 0 jednostek budżetu. Rząd niczego nie zmienia w dowodzeniu. Oficerowie widzą, że nie ingerujemy w sprawy wojska, i odnoszą się do nas życzliwiej.') :
+      L('Cost: 0 resources. The command will stay unchanged: the commander-in-chief will lead all the armies by himself.', 'Koszt: 0 jednostek środków. Dowodzenie pozostanie bez zmian: naczelny wódz będzie kierował wszystkimi armiami sam.');
+    partnerView(Q, armyCommandStatus);
+    Q.pl_fr_result = '';
+  }
+  function armyCommandChoose(Q, choice) {
+    return answer(Q, 'army_command', choice, armyCommandDue, armyCommandStatus, (F, cause, record) => {
+      const t = Q.time, X = ARMY.command;
+      const staffs = () => {
+        change(F, t, 'army', X.staffs.army, cause);
+        F.army_command = 'staffs';
+        return L('Every commander of an army gets a staff and guidelines for the event of war.', 'Każdy dowódca armii otrzymuje sztab i wytyczne na wypadek wojny.');
+      };
+      const unchanged = () => L('The cabinet changes nothing in the command.', 'Rząd niczego nie zmienia w dowodzeniu.');
+      if (!armyOurs(Q.S)) return choice === 'leave' ? unchanged() : pressPremier(Q, 'army_command', choice, record, cause, staffs, unchanged);
+      if (choice === 'leave') {
+        goodwill(F, X.leave.goodwill);
+        return L('The cabinet leaves the command to the general inspector.', 'Rząd pozostawia dowodzenie generalnemu inspektorowi.');
+      }
+      if (choice === 'staffs') {
+        payState(Q, X.staffs.budget, cause, 'Staffs of the commanders of the armies', 'Sztaby dowódców armii');
+        return staffs() + L(' The general inspector accepts this change without objection.', ' Generalny inspektor przyjmuje tę zmianę bez sprzeciwu.');
+      }
+      payState(Q, X.fronts.budget, cause, 'Commands of the fronts', 'Dowództwa frontów');
+      change(F, t, 'army', X.fronts.army, cause);
+      goodwill(F, X.fronts.goodwill);
+      F.army_command = 'fronts';
+      return L('The cabinet creates the commands of two fronts with their own staffs and radio stations. The general inspector regards it as an interference of the cabinet in the command.',
+        'Rząd tworzy dowództwa dwóch frontów z własnymi sztabami i radiostacjami. Generalny inspektor uznaje to za ingerencję rządu w dowodzenie.');
+    });
+  }
+
+  // The card „Uzbrojenie ludu”, June 1938, in every game. `pl_fr_army_people`: 1 we decide, 2 a card of the party.
+  const armyPeopleDue = Q => lateDue(Q, 'army_people');
+  // The cabinets that answer no proposal of PPS: the sanacja, an authoritarian right, the victors of a coup.
+  const armyHostile = S => sanacjaCabinet(S) || (!!S.cabinet && (S.cabinet.imposed === 'army_coup' || S.cabinet.imposed === 'national_coup')) || security.rightAuthoritarian(S);
+  function militiaStatus(S) {
+    if (S.militia && S.militia.banned) return no(L('Milicja is banned.', 'Milicja jest zakazana.'));
+    return security.militiaAlive(S) ? OK : no(L('Only with the Milicja of PPS.', 'Tylko gdy PPS ma Milicję.'));
+  }
+  function armyPeopleStatus(Q, choice) {
+    const S = Q.S, X = ARMY.people;
+    if (armyOurs(S)) {
+      if (choice === 'battalions') return budgetStatus(Q, X.battalions.budget);
+      if (choice !== 'arm') return openStatus(Q, ['none'], choice);
+      const militia = militiaStatus(S);
+      return militia.available ? budgetStatus(Q, X.arm.budget) : militia;
+    }
+    if (choice === 'propose') return cash(S, X.propose.cost);
+    if (choice !== 'train') return openStatus(Q, ['aside'], choice);
+    const militia = militiaStatus(S);
+    return militia.available ? cash(S, X.train.cost) : militia;
+  }
+  function armyPeopleView(Q) {
+    const S = Q.S, ours = armyOurs(S), left = leftHere(S), armed = !!S.militia && !!S.militia.armed, why = choice => armyPeopleStatus(Q, choice).reason;
+    Q.pl_fr_army_people = ours ? 1 : 2;
+    Q.pl_fr_battalions_why = ours ? why('battalions') : '';
+    Q.pl_fr_arm_line = L('Cost: 1 budget unit. The Milicja gets rifles from the depots of the army and trains the workers itself. The Milicja grows (+100 people)',
+      'Koszt: 1 jednostka budżetu. Milicja otrzymuje karabiny z magazynów wojska i sama szkoli robotników. Milicja rośnie (+100 ludzi)') +
+      (armed ? '' : L(' and is armed from now on', ' i jest odtąd uzbrojona')) +
+      (left ? L(', the discontent of the Left of PPS falls (−5)', ', niezadowolenie Lewicy PPS spada (−5)') : '') +
+      L(', but the officers regard it as an army of the party, and the agitation of the right rises (+5).', ', ale oficerowie uznają ją za partyjne wojsko, a wzburzenie prawicy rośnie (+5).');
+    Q.pl_fr_arm_why = ours ? why('arm') : '';
+    Q.pl_fr_people_none_line = L('Cost: 0 budget units. Nothing changes: the army itself picks the volunteers for its battalions, without the unions and the party. The officers see that we do not build an armed force of our own and treat us more kindly',
+      'Koszt: 0 jednostek budżetu. Nic się nie zmienia: wojsko samo dobiera ochotników do swoich batalionów, bez udziału związków i partii. Oficerowie widzą, że nie budujemy własnej siły zbrojnej, i odnoszą się do nas życzliwiej') +
+      (left ? L('; the discontent of the Left of PPS rises (+3).', '; niezadowolenie Lewicy PPS wzrasta (+3).') : '.');
+    const answerOf = armyHostile(S) ? L('The cabinet, which does not trust us, will leave the proposal unanswered, but the officers will remember our gesture; ',
+      'Rząd, który nam nie ufa, pozostawi propozycję bez odpowiedzi, ale oficerowie zapamiętają nasz gest; ') :
+      // A premier without a party has no relation to speak of: the chances are even (persuadeChance).
+      premierKind(S) === 'none' ? L('The cabinet may agree, and the chances of it are even; ', 'Rząd może się zgodzić, a szanse na to są równe; ') :
+        L('The cabinet may agree, and the better our relations with the party of the premier, the greater the chance; ', 'Rząd może się zgodzić, a szansa jest tym większa, im lepsze są nasze stosunki z partią premiera; ');
+    Q.pl_fr_propose_line = L('Cost: 1 resource. We declare that the party and the unions will take part in the collections for the fund and propose to the army to train the workers in units of their own. ',
+      'Koszt: 1 jednostka środków. Zgłaszamy udział partii i związków w zbiórkach na fundusz i proponujemy wojsku szkolenie robotników w ich własnych oddziałach. ') + answerOf +
+      (left ? L('the discontent of the Left of PPS rises (+3), and the trust of the unions in the party falls (−3).', 'niezadowolenie Lewicy PPS wzrasta (+3), a zaufanie związków do partii spada (−3).') :
+        L('the trust of the unions in the party falls (−3).', 'zaufanie związków do partii spada (−3).'));
+    Q.pl_fr_propose_why = ours ? '' : why('propose');
+    Q.pl_fr_train_why = ours ? '' : why('train');
+    Q.pl_fr_people_aside_line = sentences([
+      L('Cost: 0 resources. We collect no money and propose nothing to the army: the defence of the country stays a matter of the cabinet.',
+        'Koszt: 0 jednostek środków. Nie zbieramy pieniędzy i niczego wojsku nie proponujemy: obrona kraju pozostaje sprawą rządu.'),
+      left && L('The discontent of the Left of PPS falls (−3).', 'Niezadowolenie Lewicy PPS spada (−3).')]);
+    Q.pl_fr_result = '';
+  }
+  function armyPeopleChoose(Q, choice) {
+    return answer(Q, 'army_people', choice, armyPeopleDue, armyPeopleStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time, e = ARMY.people[choice];
+      if (e.cost) pay(S, e.cost);
+      if (e.lewica) leftDissent(Q, e.lewica, cause);
+      if (e.goodwill) goodwill(F, e.goodwill);
+      if (e.militia) S.militia.strength = (S.militia.strength || 0) + e.militia;
+      if (choice === 'propose') {
+        const proposed = L('We declare that we will take part in the collections for the Fundusz Obrony Narodowej and propose to the army to train the workers. ', 'Zgłaszamy udział w zbiórkach na Fundusz Obrony Narodowej i proponujemy wojsku szkolenie robotników. ');
+        security.unionsTrust(S, e.unions);
+        const hostile = armyHostile(S);
+        record.consent = !hostile && rules.roll(S, 'foreign:army_people:consent') < persuadeChance(S);
+        if (hostile) return proposed + L('The cabinet leaves the proposal unanswered.', 'Rząd pozostawia propozycję bez odpowiedzi.');
+        if (!record.consent) return proposed + L('The cabinet rejects the proposal.', 'Rząd odrzuca propozycję.');
+        change(F, t, 'army', e.army, cause);
+        F.battalions = true;
+        return proposed + L('The cabinet accepts the proposal: volunteer workers’ battalions under the command of officers are formed at the big plants.', 'Rząd przyjmuje propozycję: przy wielkich zakładach powstają ochotnicze bataliony robotnicze pod dowództwem oficerów.');
+      }
+      if (e.army) change(F, t, 'army', e.army, cause);
+      if (choice === 'battalions') {
+        payState(Q, e.budget, cause, 'Workers’ battalions', 'Bataliony robotnicze');
+        F.battalions = true;
+        return L('Volunteer workers’ battalions are formed at the big plants: the trade unions put forward the volunteers, and officers command them.', 'Przy wielkich zakładach powstają ochotnicze bataliony robotnicze: ochotników zgłaszają związki zawodowe, a dowodzą nimi oficerowie.');
+      }
+      if (choice === 'arm') {
+        payState(Q, e.budget, cause, 'Arms and training of the Milicja', 'Uzbrojenie i szkolenie Milicji');
+        S.militia.armed = true;
+        politics.rightMobilise(Q, e.right, cause);
+        return L('The Milicja gets rifles from the depots of the army and begins to train the workers. The officers regard it as an army of the party.', 'Milicja otrzymuje karabiny z magazynów wojska i rozpoczyna szkolenie robotników. Oficerowie uznają ją za partyjne wojsko.');
+      }
+      if (choice === 'train') return L('The instructors of the Milicja begin the military training of the workers. The officers regard the Milicja as an army of the party.', 'Instruktorzy Milicji rozpoczynają szkolenie wojskowe robotników. Oficerowie uznają Milicję za partyjne wojsko.');
+      if (choice === 'aside') return L('The party takes no part in the collections and proposes nothing to the army.', 'Partia nie bierze udziału w zbiórkach i niczego wojsku nie proponuje.');
+      return L('The army itself picks the volunteers for its battalions, without the unions and the party.', 'Wojsko samo dobiera ochotników do swoich batalionów, bez udziału związków i partii.');
+    });
+  }
+
+  // The card „Plan wojny”, March 1939, not in a cabinet that gave way to Hitler. `pl_fr_army_plan`: 1 we decide, 2 our ministers under another premier.
+  const armyPlanDue = Q => lateDue(Q, 'army_plan') && inCabinet(Q.S) && !security.conceding(Q.S);
+  function armyPlanStatus(Q, choice) {
+    if (!armyOurs(Q.S)) return openStatus(Q, PARTNER_CHOICES, choice);
+    return choice === 'line' || choice === 'rivers' ? budgetStatus(Q, ARMY.plan[choice].budget) : openStatus(Q, ['border'], choice);
+  }
+  const firstTanks = F => listOf(F, 'army_orders').find(o => o.kind === 'tanks') || null;
+  function armyPlanView(Q) {
+    const S = Q.S, ours = armyOurs(S), tanks = firstTanks(eventState(S, 'army_plan'));
+    Q.pl_fr_army_plan = ours ? 1 : 2;
+    Q.pl_fr_plan_line = L('Cost: 1 budget unit. This is the middle plan: the armies take positions at the border, but the sappers already prepare bridges, fortifications and depots on the Narew, the Vistula and the San, where the army is to withdraw after the first battle.',
+      'Koszt: 1 jednostka budżetu. To plan pośredni: armie zajmują pozycje przy granicy, ale saperzy już teraz przygotowują mosty, umocnienia i składy nad Narwią, Wisłą i Sanem, dokąd wojsko ma się wycofać po pierwszej bitwie.') +
+      (tanks ? L(' The lorries ordered in ' + tanks.year + ' will let the infantry break away from the enemy.', ' Ciężarówki zamówione w ' + tanks.year + ' roku pozwolą piechocie oderwać się od nieprzyjaciela.') :
+        L(' The staff warns that infantry without motor vehicles may not manage to withdraw before the German tanks.', ' Sztab ostrzega, że piechota bez samochodów może nie zdążyć z odwrotem przed niemieckimi czołgami.'));
+    Q.pl_fr_line_why = ours ? armyPlanStatus(Q, 'line').reason : '';
+    Q.pl_fr_rivers_why = ours ? armyPlanStatus(Q, 'rivers').reason : '';
+    partnerView(Q, armyPlanStatus);
+    Q.pl_fr_result = '';
+  }
+  function armyPlanChoose(Q, choice) {
+    return answer(Q, 'army_plan', choice, armyPlanDue, armyPlanStatus, (F, cause, record) => {
+      const t = Q.time, X = ARMY.plan;
+      const line = () => {
+        change(F, t, 'army', firstTanks(F) ? X.line.army_lorries : X.line.army, cause);
+        F.war_plan = 'line';
+        return L('The sappers begin the work on the Narew, the Vistula and the San.', 'Saperzy rozpoczynają prace nad Narwią, Wisłą i Sanem.');
+      };
+      if (!armyOurs(Q.S)) {
+        const border = () => {
+          F.war_plan = 'border';
+          return L('The cabinet orders the staff to defend the whole border, and nobody prepares the line of the rivers.', 'Rząd poleca sztabowi bronić całej granicy, a linii rzek nikt nie przygotowuje.');
+        };
+        if (choice !== 'leave') return pressPremier(Q, 'army_plan', choice, record, cause, line, border);
+        F.war_plan = 'border';
+        return L('The cabinet orders the staff to defend the whole border.', 'Rząd poleca sztabowi bronić całej granicy.');
+      }
+      if (choice === 'border') {
+        F.war_plan = 'border';
+        return L('The cabinet orders the staff to defend the whole border. The armies will take positions along the border with Germany.', 'Rząd poleca sztabowi bronić całej granicy. Armie zajmą pozycje wzdłuż granicy z Niemcami.');
+      }
+      if (choice === 'line') {
+        payState(Q, X.line.budget, cause, 'Fortifications on the Narew, the Vistula and the San', 'Umocnienia nad Narwią, Wisłą i Sanem');
+        line();
+        return L('The cabinet orders the staff to fight a battle at the border and to prepare the withdrawal: the sappers begin the work on the Narew, the Vistula and the San.',
+          'Rząd poleca sztabowi stoczyć bitwę przy granicy i przygotować odwrót: saperzy rozpoczynają prace nad Narwią, Wisłą i Sanem.');
+      }
+      payState(Q, X.rivers.budget, cause, 'The line of the Narew, the Vistula and the San', 'Linia Narwi, Wisły i Sanu');
+      change(F, t, 'army', X.rivers.army, cause);
+      change(F, t, 'west', X.rivers.west, cause);
+      F.war_plan = 'rivers';
+      moveVoters(Q, X.rivers.voters, 10);
+      politics.rightMobilise(Q, X.rivers.right, cause);
+      return L('The cabinet orders the staff to place the main forces behind the Narew, the Vistula and the San. Offices and depots leave the west, and the right accuses the cabinet of giving up Poznań and Pomerania without a fight.',
+        'Rząd poleca sztabowi ustawić główne siły za Narwią, Wisłą i Sanem. Z zachodu wyjeżdżają urzędy i składy, a prawica oskarża rząd o oddanie Poznania i Pomorza bez walki.');
+    });
+  }
+
+  // The card „Sprawy wojskowe” (PolishProjects): what a decision of this month would still change. Reads only; a game without the state has the defaults.
+  function armySpendingView(Q) {
+    const S = Q.S, F = S.foreign || {}, year = rules.yearOf(Q.time), number = rules.chapterNumber(S), late = number === 4, has = key => listOf(F, key).indexOf(year) >= 0;
+    return {
+      raise: {ready: !has('army_raise_years') && (number > 2 || (F.army_early || 0) < ARMY.spending.early_cap), favour: late && !has('army_money') && listOf(F, 'army_money').length < 3},
+      cut: {ready: !has('army_cut_years'), favour: late && !has('army_cuts')},
+      late: late};
+  }
+  // `kind`: 'raise', 'cut' or 'factories'; the hidden effects of a decision that PolishProjects carries out.
+  function armySpending(Q, kind) {
+    const S = Q.S, t = Q.time, F = state(S, t - 1), v = armySpendingView(Q), year = rules.yearOf(t), X = ARMY.spending, cause = 'foreign:army_spending:' + kind;
+    if (kind === 'factories') change(F, t, 'army', X.factories, cause);
+    if (kind === 'raise') {
+      if (v.raise.ready) {
+        change(F, t, 'army', X.raise, cause);
+        addYear(F, 'army_raise_years', year);
+        if (rules.chapterNumber(S) <= 2) F.army_early = (F.army_early || 0) + X.raise;
+      }
+      if (v.late) addYear(F, 'army_money', year);
+    }
+    if (kind === 'cut') {
+      if (v.cut.ready) {
+        change(F, t, 'army', X.cut, cause);
+        addYear(F, 'army_cut_years', year);
+      }
+      if (v.late) addYear(F, 'army_cuts', year);
+    }
+    return v;
+  }
+  // Called by PolishSecurity: the industrial district of our cabinet ('cop'), the Government of National Defence with PPS ('rod'), a civil war ('civil_war').
+  const armyGain = (S, t, key) => change(state(S, t - 1), t, 'army', ARMY[key], 'foreign:army_' + key);
+
+  // The settlement: a card that does not belong to PPS now closes at once, an unanswered one at the end of its window; neither changes anything.
+  function armyAsks(S, id) {
+    if (id === 'army_people') return true;
+    if (id === 'army_command') return inCabinet(S);
+    return id === 'army_plan' ? inCabinet(S) && !security.conceding(S) : armyOurs(S);
+  }
+  function settleArmy(Q, F, t, quiet) {
+    for (const id of ARMY_EVENTS) {
+      if (t < WINDOWS[id][0] || F.done[id]) continue;
+      // A cabinet that is still being formed in the first month of the window may get the card in the second one.
+      const gone = quiet || (!armyAsks(Q.S, id) && !(t < WINDOWS[id][1] && government.formationPending(Q)));
+      if (!gone && t < WINDOWS[id][1]) continue;
+      F.done[id] = {t: t, choice: 'none'};
+      if (id === ARMY_YEARS[0] && gone && !quiet && t === WINDOWS[id][0]) F.army_note_t = t;
+    }
+  }
+  // The line „Wojsko” of the month page, in the month after the note.
+  function armyNotice(Q) {
+    const F = Q && Q.S && Q.S.foreign;
+    return F && F.army_note_t && F.army_note_t === Q.time - 1 ? L('The cabinet begins a six-year plan of the expansion of the army; the money goes above all to new arms factories, the air force and the anti-aircraft defence.',
+      'Rząd rozpoczyna sześcioletni plan rozbudowy armii; pieniądze otrzymują przede wszystkim nowe fabryki broni, lotnictwo i obrona przeciwlotnicza.') : '';
+  }
+
   // ---- Hitler breaks the agreement, May 1939 (chapter IV) --------------------------------------------------------------------------------------------
   // Z — 2.30. H: the speech of Hitler of 28 IV 1939 and the answer of the Sejm of 5 V 1939. P: what returns from the earlier answers of PPS.
   const BREAKS = Object.freeze({west: -5, right: 3, credibility: 3});
@@ -2585,6 +2914,8 @@
     settleSpring(Q, F, t, note, quiet);
     course('hitler_breaks', null, landGiven(F) < 1, cause => whatReturns(Q, F, true, cause));
     course('last_days', null, !security.conceding(S), null);
+    // Z — 2.34: the cards of the army; a cabinet without PPS follows the historical course.
+    settleArmy(Q, F, t, quiet);
     return F;
   }
   const NEWS = Object.freeze({
@@ -2699,6 +3030,11 @@
     olzaDue: olzaDue, olzaStatus: olzaStatus, olzaView: olzaView, olzaChoose: olzaChoose,
     allianceDue: allianceDue, allianceStatus: allianceStatus, allianceView: allianceView, allianceChoose: allianceChoose,
     callDue: callDue, callStatus: callStatus, callVariant: callVariant, callView: callView, callChoose: callChoose,
+    ARMY: ARMY, armyOurs: armyOurs, armyGain: armyGain, armySpending: armySpending, armySpendingView: armySpendingView, armyNotice: armyNotice,
+    armyMoneyDue: armyMoneyDue, armyMoneyStatus: armyMoneyStatus, armyMoneyView: armyMoneyView, armyMoneyChoose: armyMoneyChoose,
+    armyCommandDue: armyCommandDue, armyCommandStatus: armyCommandStatus, armyCommandView: armyCommandView, armyCommandChoose: armyCommandChoose,
+    armyPeopleDue: armyPeopleDue, armyPeopleStatus: armyPeopleStatus, armyPeopleView: armyPeopleView, armyPeopleChoose: armyPeopleChoose,
+    armyPlanDue: armyPlanDue, armyPlanStatus: armyPlanStatus, armyPlanView: armyPlanView, armyPlanChoose: armyPlanChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

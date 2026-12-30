@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_army_money.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Extra Money for the Army": "title: Dodatkowe pieniądze dla wojska",
+    "subtitle: The cabinet draws up the budget and decides whether the army will get extra money.": "subtitle: Rząd układa budżet i rozstrzyga, czy wojsko otrzyma dodatkowe pieniądze.",
+    "= Extra Money for the Army": "= Dodatkowe pieniądze dla wojska",
+    "[? if pl_fr_army_money = 1936 : The cabinet draws up the budget for the next year. The army has begun a six-year plan of its expansion, but from the ordinary budget it gets less than the plan requires, so new weapons reach the regiments slowly. We can grant it extra money for one of two purposes. ?]": "[? if pl_fr_army_money = 1936 : Rząd układa budżet na przyszły rok. Wojsko rozpoczęło sześcioletni plan rozbudowy, ale ze zwykłego budżetu otrzymuje mniej, niż ten plan wymaga, więc nowa broń trafia do pułków powoli. Możemy przyznać mu dodatkowe pieniądze na jeden z dwóch celów. ?]",
+    "[? if pl_fr_army_money > 1936 : The cabinet draws up the budget again, and the army still lacks money for the plan of its expansion. We can grant it extra money for one of two purposes. [? if pl_fr_army_money = 1938 : Since Germany took the Sudetenland, nobody in the party objects to the armaments any more. ?] ?]": "[? if pl_fr_army_money > 1936 : Rząd ponownie układa budżet, a wojsku nadal brakuje pieniędzy na plan rozbudowy. Możemy przyznać mu dodatkowe pieniądze na jeden z dwóch celów. [? if pl_fr_army_money = 1938 : Po zajęciu Sudetów przez Niemcy nikt w partii nie sprzeciwia się już zbrojeniom. ?] ?]",
+    "title: Order anti-aircraft guns and fighters to defend the towns": "title: Zamów działa przeciwlotnicze i myśliwce do obrony miast",
+    "title: Order tanks and lorries in factories at home": "title: Zamów czołgi i ciężarówki w krajowych fabrykach",
+    "title: Grant the army no extra money": "title: Nie przyznawaj wojsku dodatkowych pieniędzy",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1,0 +1,94 @@
+title: The Plan of War
+subtitle: The staff awaits the guidelines of the cabinet for the plan of war with Germany.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.armyPlanDue(Q) !}
+on-arrival: {!
+// Event foreign.army_plan (Z — 2.34): March 1939 in chapter IV (open to April), once, with PPS in a cabinet that has not given way to Hitler. Our premier or our minister
+// of military affairs decides; under another premier PPS leaves the matter, persuades the cabinet or threatens to leave (PolishForeign.armyPlanChoose). Without the month's action.
+PolishForeign.armyPlanView(Q);
+!}
+
+= The Plan of War
+
+[? if pl_fr_army_plan = 1 : After the rejection of Hitler’s demands the staff works out a plan of war with Germany and awaits the guidelines of the cabinet. West of the Vistula lie the mines of Silesia and the factories of Łódź, and more than half of the army mobilises there, but a front along the border would be several hundred kilometres longer than the line of the Narew, the Vistula and the San. The staff also reckons with Hitler stopping at the seizure of the western lands, and France and Britain then regarding the dispute as closed. ?]
+
+[? if pl_fr_army_plan = 2 : After the rejection of Hitler’s demands the staff works out a plan of war with Germany. The cabinet intends to defend the whole border, because west of the Vistula lie the mines of Silesia and the factories of Łódź, and more than half of the army mobilises there. A front along the border will, however, be several hundred kilometres longer than the line of the Narew, the Vistula and the San, and nobody prepares a withdrawal to that line. ?]
+
+- @border
+- @line
+- @rivers
+- @leave
+- @persuade
+- @threat
+
+@border
+title: Defend the whole border
+subtitle: Cost: 0 budget units. This is the riskiest plan: the armies take positions along the whole border, with small reserves, so that no land is given up without a fight and the mobilisation in the west is carried out to the end. Nobody will accuse the cabinet of giving Polish towns up to Germany.
+view-if: pl_fr_army_plan = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'border');
+!}
+go-to: result
+
+@line
+title: Fight a battle at the border and prepare the line of the Vistula
+subtitle: [+ pl_fr_plan_line +]
+view-if: pl_fr_army_plan = 1
+choose-if: {! return PolishForeign.armyPlanStatus(Q, 'line').available !}
+unavailable-subtitle: [+ pl_fr_line_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'line');
+!}
+go-to: result
+
+@rivers
+title: Place the main forces behind the Narew, the Vistula and the San
+subtitle: Cost: 1 budget unit. This is the most cautious plan: only covering units stay at the border, and offices, depots and a part of the machines are moved out of the west already now, which cannot be hidden. The front will be shorter, but the West may regard the seizure of the western lands as the end of the dispute, and the right accuses the cabinet of giving up Poznań and Pomerania without a fight: we lose some of the voters, and the agitation of the right rises (+8).
+view-if: pl_fr_army_plan = 1
+choose-if: {! return PolishForeign.armyPlanStatus(Q, 'rivers').available !}
+unavailable-subtitle: [+ pl_fr_rivers_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'rivers');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: Cost: 0 resources. The armies will take positions along the whole border, and nobody will prepare the line of the rivers.
+view-if: pl_fr_army_plan = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the cabinet to prepare the line of the Vistula
+subtitle: Cost: 2 resources. [+ pl_fr_persuade_line +] If it agrees, the sappers will begin already now to prepare bridges, fortifications and depots on the Narew, the Vistula and the San, where the army is to withdraw after the first battle.
+view-if: pl_fr_army_plan = 2
+choose-if: {! return PolishForeign.armyPlanStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: Threaten to leave the cabinet if it does not prepare the line of the Vistula
+subtitle: Cost: 0 resources. [? if pl_fr_threat_open : [+ pl_fr_threat_line +] ?][? if pl_fr_threat_sure : The sappers will begin already now to prepare bridges, fortifications and depots on the Narew, the Vistula and the San, where the army is to withdraw after the first battle. ?][? if pl_fr_threat_sure = 0 : [+ pl_fr_threat_after +] ?]
+view-if: pl_fr_army_plan = 2
+choose-if: {! return PolishForeign.armyPlanStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.armyPlanChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Plan of War
+
+[+ pl_fr_result +]
+
+- @root: Continue.
