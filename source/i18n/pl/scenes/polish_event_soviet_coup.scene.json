@@ -1,0 +1,13 @@
+{
+  "source": "scenes/polish_event_soviet_coup.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Coup": "title: Przewrót",
+    "subtitle: The supporters of the Soviet Union try to overthrow the cabinet.": "subtitle: Zwolennicy Związku Sowieckiego próbują obalić rząd.",
+    "= The Coup": "= Przewrót",
+    "title: Call the army, the police and the workers to defend the cabinet": "title: Wezwij wojsko, policję i robotników do obrony rządu",
+    "title: Give way, so that there is no fighting and the Red Army does not march in": "title: Ustąp, żeby nie doszło do walk ani do wkroczenia Armii Czerwonej",
+    "subtitle: Cost: 0 budget units. The cabinet resigns, the committee takes power, and the game ends.": "subtitle: Koszt: 0 jednostek budżetu. Rząd podaje się do dymisji, władzę przejmuje komitet i gra się kończy.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

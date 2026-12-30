@@ -1,0 +1,45 @@
+title: A Place in the Comintern
+subtitle: The proposal of the Comintern.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.cominternDue(Q) !}
+on-arrival: {!
+// Event foreign.comintern (Z — 2.35, alternate history): November 1938 – January 1939 in chapter IV, once, under our premier while the pact of mutual assistance
+// with the Soviet Union lasts. After the KPP was dissolved PPS is offered its place in the Comintern (pl_fr_comintern 1); while the KPP exists, a merger with it
+// (2). Without the month's action (PolishForeign.cominternChoose).
+PolishForeign.cominternView(Q);
+!}
+
+= [+ pl_fr_comintern_title +]
+
+[? if pl_fr_comintern = 1 : In August 1938 the Comintern dissolved the Communist Party of Poland and since then has had no party of its own in Poland. Its authorities offer this place to PPS, which governs a state allied with the Soviet Union: the party would leave the Socialist International, and the resolutions of the Comintern would become binding on it. ?]
+
+[? if pl_fr_comintern = 2 : The Comintern wants to have one workers’ party in Poland. The communists therefore propose that PPS and the KPP merge into the Polska Zjednoczona Partia Robotnicza, which will leave the Socialist International and join the Comintern. ?]
+
+- @join
+- @refuse
+
+@join
+title: [+ pl_fr_comintern_join +]
+subtitle: [+ pl_fr_join_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.cominternChoose(Q, 'join');
+!}
+go-to: result
+
+@refuse
+title: [+ pl_fr_comintern_refuse +]
+subtitle: [+ pl_fr_refuse_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.cominternChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= [+ pl_fr_comintern_title +]
+
+[+ pl_fr_result +]
+
+- @root: Continue.

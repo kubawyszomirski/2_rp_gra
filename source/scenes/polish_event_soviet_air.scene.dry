@@ -1,0 +1,53 @@
+title: Airfields for the Red Army
+subtitle: The Soviet government proposes to send its air force to Poland.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.airDue(Q) !}
+on-arrival: {!
+// Event foreign.soviet_air (Z — 2.35, alternate history): February – April 1939 in chapter IV, once, under our premier while the pact of mutual assistance with the
+// Soviet Union lasts. A refusal by a party that belongs to the Comintern brings a coup two months later. Without the month's action (PolishForeign.airChoose).
+PolishForeign.airView(Q);
+!}
+
+= Airfields for the Red Army
+
+Hitler has demanded Danzig and a road across Pomerania. The Soviet government, invoking the pact of mutual assistance, proposes to send air regiments and military advisers to Poland; the aircraft would be stationed at Polish airfields under Soviet command. The General Staff warns that foreign troops, once let in, cannot easily be made to leave.
+
+- @accept
+- @planes
+- @refuse
+
+@accept
+title: Accept the Soviet air regiments and advisers
+subtitle: Cost: 0 budget units. The army is better prepared for war, but it trusts the cabinet less, and so does the West. The agitation of the right rises (+5).
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.airChoose(Q, 'accept');
+!}
+go-to: result
+
+@planes
+title: Buy Soviet aircraft, but without Soviet crews
+subtitle: [+ pl_fr_planes_line +]
+choose-if: {! return PolishForeign.airStatus(Q, 'planes').available !}
+unavailable-subtitle: [+ pl_fr_planes_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.airChoose(Q, 'planes');
+!}
+go-to: result
+
+@refuse
+title: Reject the proposal: a foreign air force will not stand in Poland
+subtitle: [+ pl_fr_air_refuse_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.airChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Airfields for the Red Army
+
+[+ pl_fr_result +]
+
+- @root: Continue.

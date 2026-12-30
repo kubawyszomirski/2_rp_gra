@@ -219,7 +219,8 @@
   // Z — 2.32: nor in the epilogue of the alliance with Hitler, in which PPS goes underground too.
   const alliedToTheEnd = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.pactEnd && sec.pactEnd(S); };
   const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S);
-  const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return !!s && !!s.merged; };
+  // Z — 2.35: the KPP may merge with PPS outside Soviet Poland too (S.chapter_four.pzpr).
+  const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return (!!s && !!s.merged) || (!!S.chapter_four && !!S.chapter_four.pzpr); };
   // A cabinet of a Sejm elected under the ordinary law: not imposed by a coup, not Soviet, the last election neither under the law of the
   // sanacja nor under that of the right.
   const electedCabinet = (Q, S) => {

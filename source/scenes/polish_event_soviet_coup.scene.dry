@@ -1,0 +1,43 @@
+title: The Coup
+subtitle: The supporters of the Soviet Union try to overthrow the cabinet.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.sovietCoupDue(Q) !}
+on-arrival: {!
+// Event foreign.soviet_coup (Z — 2.35, alternate history): April – August 1939 in chapter IV, once, two months after our premier refused the Soviet government
+// something it could take for the end of the alliance. A lost coup or a yielding ends the game in the settlement of the month (PolishForeign.sovietCoupChoose,
+// PolishInstitutions.endChapterSovietCoup). Without the month's action.
+PolishForeign.sovietCoupView(Q);
+!}
+
+= The Coup
+
+[+ pl_fr_soviet_coup_intro +]
+
+- @defend
+- @yield
+
+@defend
+title: Call the army, the police and the workers to defend the cabinet
+subtitle: [+ pl_fr_defend_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.sovietCoupChoose(Q, 'defend');
+!}
+go-to: result
+
+@yield
+title: Give way, so that there is no fighting and the Red Army does not march in
+subtitle: Cost: 0 budget units. The cabinet resigns, the committee takes power, and the game ends.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.sovietCoupChoose(Q, 'yield');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Coup
+
+[+ pl_fr_result +]
+
+- @root: Continue.

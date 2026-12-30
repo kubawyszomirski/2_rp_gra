@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.34.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9); pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.35.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11); pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -250,6 +250,8 @@ W obu przypadkach gra kończy się w październiku 1938 roku własnym epilogiem 
 
 ### 7.4. Sojusz z Moskwą [A]
 
+**Wdrożone w 2.35 inaczej (rozdział 24):** pakt może zaproponować każdy premier z PPS, o ile nasze stosunki z komunistami nie są wrogie, a partia nie potępia modelu sowieckiego; gdy KPP istnieje, karta Kominternu jest propozycją zjednoczenia w PZPR; przewrót przychodzi nie po dwóch odmowach, tylko wtedy, gdy coś od Związku Sowieckiego przyjęliśmy, a potem odmówiliśmy; ludowcy wychodzą z rządu po przystąpieniu partii do Kominternu; Niemcy atakują latem 1941 roku, a Polska radziecka, która poszła własną drogą, jest atakowana we wrześniu 1939 z obu stron.
+
 **Kto:** Polska radziecka, my z komunistami albo my sami, gdy solidaryzujemy się z modelem sowieckim.
 
 **Uwaga historyczna.** Komintern skupiał partie, nie państwa. Dlatego państwo podpisuje sojusz, a do Kominternu wstępuje partia. To dwie osobne decyzje (decyzja P6).
@@ -375,7 +377,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 5. **Wojsko — wdrożone w 2.34:** cztery karty z lat 1936–1939 („Dodatkowe pieniądze dla wojska”, „Kto dowodzi”, „Uzbrojenie ludu”, „Plan wojny”), gotowość wojska z istniejących kart, stosunki wojska z PPS i epilog z czterema poziomami (rozdział 23).
 6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców — **wdrożony w 2.32:** decyzja rządu w styczniu 1939, karty „Pakt z Hitlerem”, „Gdańsk w rękach Niemiec” i „Wojskowi przeciw paktowi”, strona „Przewrót wojskowych”, karta „Ustawy przeciw Żydom” i epilog sojuszu (rozdział 21).
 7. **Praga — wdrożone w 2.33:** karta „Polacy za Olzą”, propozycja Pragi z kwietnia 1938 („Sojusz z Czechosłowacją”), karta „Praga wzywa sojusznika” z września 1938 w trzech wariantach, rząd ludowców bez prawicy, który idzie tą drogą sam, dwa epilogi „Październik 1938” i osiągnięcie „Dotrzymane słowo” (rozdział 22).
-8. **Moskwa:** Komintern, wojska sowieckie, przewrót, epilogi.
+8. **Moskwa — wdrożone w 2.35:** pakt o wzajemnej pomocy na karcie komunistów i na karcie „Sprawy zagraniczne”, karta Kominternu w dwóch wariantach („Miejsce w Kominternie”, „Zjednoczenie z komunistami”), karty „Lotniska dla Armii Czerwonej”, „Garnizony Armii Czerwonej” i „Przewrót”, epilogi „Lato 1941” i przewrotu oraz nowe epilogi Polski radzieckiej (rozdział 24).
 9. **Mocny Zachód:** rozmowy sztabów, przemarsz, ostatni epilog.
 10. **Pomiary całości:** częstość dróg, liczba kart w miesiącu, próby gracza, który świadomie dąży do każdej drogi.
 
@@ -1915,3 +1917,167 @@ Scenariusze gracza (premier z PPS z Stronnictwem Ludowym, który rządzi do wrze
 Plan „główne siły za rzekami” obniża zaufanie Zachodu z 41 do 35 i kosztuje w tym przejściu około 3 punktów sondażu. Epilog: gotowość 36 rządu bez PPS daje dotychczasowy akapit, 48 i 54 akapit o twardym oporze z 2.30, a od 55 nowy akapit o odwrocie w porządku nad Wisłę i San. Pod rządami sanacji propozycja partii zmienia tylko stosunki wojska z PPS (40 → 43), a szkolenie w Milicji daje 100 ludzi, gotowość 37 i stosunki 37. Gotowość zdobyta na kartach wojska przed wrześniem 1938 roku liczy się także w wojnie jesienią 1938 roku z wydania 2.33, której akapit epilogu zmienia się od gotowości 35. Pomiary powtórzone na połączonym kodzie i na samym 2.33 dają te same liczby co na 2.32.
 
 **Sprawdzenia.** `npm run build` bez nieprzetłumaczonych i nieaktualnych wierszy, `npm test` (1445 testów), wszystkie skrypty `analysis/*/check.cjs`, cztery karty i „Sprawy wojskowe” obejrzane w przeglądarce po polsku bez błędów silnika.
+
+## 24. Sojusz ze Związkiem Sowieckim (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Cała droga jest przebiegiem alternatywnym: Polska nie zawarła ze Związkiem Sowieckim paktu o wzajemnej pomocy, a PPS była takiemu sojuszowi przeciwna (PL-FOREIGN-1936-39). Faktem jest tylko tło: pakty Francji i Czechosłowacji z 1935 roku, rozwiązanie KPP przez Komintern w sierpniu 1938, pakt Hitlera i Stalina z sierpnia 1939 oraz pakty Związku Sowieckiego z Estonią, Łotwą i Litwą z jesieni 1939, które skończyły się w czerwcu 1940 narzuconymi rządami (PL-MOSCOW-1935-41). Rozdział rozwija szkic 7.4.
+
+### 24.1. Zasady
+
+1. **Kto idzie tą drogą.** Tylko rząd z premierem z PPS. Sanacja, prawica i ludowcy nie idą dalej niż pakt o nieagresji. Wszystko dzieje się w rozdziale IV i nigdy w czasie wojny domowej, pod rządem rewolucji ani w Polsce radzieckiej. [U]
+2. **Wejście na drogę** to pakt o wzajemnej pomocy, drugi szczebel drabinki stosunków ze Związkiem Sowieckim. Rząd sowiecki zgadza się zawsze. [A]
+3. **Trzy propozycje**, każda raz, bez decyzji miesiąca: Komintern (XI 1938 – I 1939), lotnictwo (II – IV 1939), garnizony (V – VII 1939, tylko po przyjęciu lotnictwa). Przychodzą, dopóki rządzi nasz premier, pakt obowiązuje, a rząd nie ustąpił Hitlerowi. Karta bez odpowiedzi oznacza odmowę. [A]
+4. **Przewrót** przychodzi, gdy coś od Związku Sowieckiego przyjęliśmy, a potem odmówiliśmy następnej propozycji (decyzja S3): po przyjętym Kominternie i odrzuconym lotnictwie albo po przyjętym lotnictwie i odrzuconych garnizonach, dwa miesiące po odmowie, najpóźniej w sierpniu 1939. Sam pakt się nie liczy: kto po pakcie odmówił wszystkiego, nie ma przewrotu. [A]
+5. **Garnizony przyjęte:** wrzesień 1939 mija bez wojny, a gra kończy się po sierpniu 1939 epilogiem „Lato 1941” (decyzje P7 i S4 A). Od tej chwili paktu nie da się wypowiedzieć, wojskowi nie obalają naszego rządu i nie przychodzi strona „Ostatnie dni pokoju”. [A]
+6. **Pakt na papierze:** kto po pakcie odmówił, kończy grę zwykłym wrześniem 1939, w którym pakt „okazał się nic niewart”. [A]
+7. **Wypowiedzenie.** Rząd, którym nie kieruje PPS i w którym nie ma komunistów, wypowiada pakt w miesiącu, w którym obejmuje władzę (wiadomość miesiąca); sowieckie pułki lotnicze wtedy odlatują. Wyjątkiem jest rząd innego premiera, który sam podpisał pakt na karcie komunistów i nadal ma ich poparcie. Drugiego paktu nie ma. [U]
+8. **Boty** odmawiają na wszystkich trzech kartach, a przed przewrotem się bronią; żaden nie wybiera paktu na karcie „Sprawy zagraniczne”.
+
+### 24.2. Pakt o wzajemnej pomocy [A, tło F]
+
+Dwie drogi do tego samego szczebla:
+
+- **Rząd z komunistami** podpisuje pakt na istniejącej karcie „Pakt ze Związkiem Sowieckim” (2.22). Gdy rządem kieruje PPS, opcja podpisu mówi na końcu: „Rząd sowiecki będzie odtąd występował z dalszymi propozycjami.” Po pakcie zawartym inną drogą komuniści nie wysuwają już tego żądania.
+- **Premier z PPS** ma w rozdziale IV na karcie „Sprawy zagraniczne” nową opcję w miejscu zamkniętej opcji o pakcie o nieagresji (decyzja S1 w brzmieniu autora: nie wtedy, gdy nasze stosunki z komunistami są wrogie):
+
+> **Zaproponuj Moskwie pakt o wzajemnej pomocy.** Koszt: 1 jednostka środków. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. Wzburzenie prawicy wzrasta (+3), stosunki z endecją (−5), chadecją (−3) i sanacją (−5) się pogarszają, wojsko mniej ufa rządowi, niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).
+
+Opcja jest zamknięta, gdy pakt już jest („Pakt o wzajemnej pomocy jest już podpisany.”), gdy został wypowiedziany („Po wypowiedzeniu paktu rząd sowiecki nie wróci do takich rozmów.”), gdy rząd ustąpił Hitlerowi („Rząd, który ustąpił Hitlerowi, nie zawrze takiego paktu.”), od kwietnia 1939 („Rząd sowiecki nie podejmuje już takich rozmów.”), gdy partia potępia model sowiecki („PPS potępia model sowiecki, więc nie zaproponuje takiego paktu.”) i gdy stosunki z komunistami są poniżej 20 („Nasze stosunki z komunistami są wrogie, więc rząd sowiecki nie przyjmie takiej propozycji.”). Wynik: „Polska i Związek Sowiecki podpisują pakt o wzajemnej pomocy: w razie napaści na jedno z państw drugie przyjdzie mu z pomocą.” Opis karty dostaje zdanie „Ze Związkiem Sowieckim łączy nas pakt o wzajemnej pomocy.”
+
+Sam pakt nie zmienia zaufania Zachodu, bo taki pakt ma też Francja; obniżają je dopiero Komintern, lotnictwo i garnizony. [U]
+
+### 24.3. Karta Kominternu, listopad 1938 [A, tło F]
+
+Komintern skupiał partie, nie państwa, więc państwo podpisuje sojusz, a do Kominternu wstępuje partia (decyzja P6). Karta ma dwa warianty.
+
+**„Miejsce w Kominternie”, gdy KPP jest rozwiązana.**
+
+> W sierpniu 1938 roku Komintern rozwiązał Komunistyczną Partię Polski i nie ma odtąd w Polsce swojej partii. Jego władze proponują to miejsce PPS, która rządzi państwem sprzymierzonym ze Związkiem Sowieckim: partia wystąpiłaby z Międzynarodówki Socjalistycznej, a uchwały Kominternu stałyby się dla niej wiążące.
+
+- **Przystąp do Kominternu.** Koszt: 0 jednostek środków. PPS występuje z Międzynarodówki Socjalistycznej i dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, niezadowolenie Lewicy spada (−6), ludowcy wychodzą z rządu, a Zachód ufa nam mniej.
+- **Odmów i zostań w Międzynarodówce Socjalistycznej.** Koszt: 0 jednostek środków. PPS pozostaje samodzielną partią. Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5).
+
+**„Zjednoczenie z komunistami”, gdy KPP istnieje** (decyzja S2 A).
+
+> Komintern chce mieć w Polsce jedną partię robotniczą. Komuniści proponują więc, żeby PPS i KPP połączyły się w Polską Zjednoczoną Partię Robotniczą, która wystąpi z Międzynarodówki Socjalistycznej i przystąpi do Kominternu.
+
+- **Połącz PPS z KPP w jedną partię.** Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków). Niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię, Lewica rośnie w siłę, ludowcy wychodzą z rządu, a Zachód ufa nam mniej.
+- **Odmów: PPS zostaje osobną partią.** Koszt: 0 jednostek środków. Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5). Stosunki z komunistami się pogarszają (−8). Po dwóch odmowach z rzędu komuniści odwołują swoich ministrów.
+
+Ludowcy wychodzą z rządu na pewno; gdy tylko popierali rząd z zewnątrz, opcja mówi „ludowcy przestają popierać rząd”, a wynik „Ludowcy cofają rządowi poparcie na znak protestu.” Gdy rząd traci przez to większość, opcja uprzedza: „Bez ludowców rząd nie ma większości w Sejmie i upadnie.” Dopóki partia należy do Kominternu, nie utworzy rządu z ludowcami („Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.”) i nie dostaje karty „Rząd Obrony Narodowej”; tej karty nie dostaje też rząd, który przyjął sowieckie pułki lotnicze. Po przystąpieniu partia nie ma już karty Międzynarodówki Socjalistycznej. [U]
+
+### 24.4. „Lotniska dla Armii Czerwonej”, luty 1939 [A]
+
+> Hitler zażądał Gdańska i drogi przez Pomorze. Rząd sowiecki, powołując się na pakt o wzajemnej pomocy, proponuje przysłać do Polski pułki lotnicze i doradców wojskowych; samoloty stacjonowałyby na polskich lotniskach pod sowieckim dowództwem. Sztab Główny ostrzega, że obcego wojska, raz wpuszczonego, nie da się łatwo wyprosić.
+
+- **Przyjmij sowieckie pułki lotnicze i doradców.** Koszt: 0 jednostek budżetu. Wojsko jest lepiej przygotowane do wojny, ale ufa rządowi mniej, podobnie jak Zachód. Wzburzenie prawicy wzrasta (+5).
+- **Kup sowieckie samoloty, ale bez sowieckich załóg.** Koszt: 2 jednostki budżetu. Polskie lotnictwo dostaje nowe maszyny i wojsko jest nieco lepiej przygotowane do wojny. Rząd sowiecki uzna to za odmowę i nie zaproponuje już przysłania wojsk.
+- **Odrzuć propozycję: obce lotnictwo nie stanie w Polsce.** Koszt: 0 jednostek budżetu. Wojsko odnosi się do rządu lepiej, a wzburzenie prawicy spada (−2). Rząd sowiecki nie zaproponuje już przysłania wojsk i pakt zostaje na papierze.
+
+Gdy partia należy do Kominternu, obie odmowy kończą się ostrzeżeniem zamiast zdania o pakcie na papierze: „Rząd sowiecki uzna odmowę za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.”
+
+### 24.5. „Garnizony Armii Czerwonej”, maj 1939 [A, wzór F]
+
+Przychodzi tylko po przyjęciu lotnictwa. Wzorem są pakty Związku Sowieckiego z państwami bałtyckimi z jesieni 1939 roku, które też zastrzegały suwerenność [F, słabe źródło].
+
+> Hitler wypowiedział umowę z 1934 roku i wojna wydaje się bliska. Rząd sowiecki proponuje rozmieścić w Polsce swoje dywizje, które w razie napaści staną do walki od pierwszego dnia; umowa ma zastrzegać, że ich obecność nie naruszy suwerenności ani ustroju Polski. Sowieccy lotnicy i doradcy są w kraju od lutego.
+
+(Gdy umowy z 1934 roku w grze nie podpisano, pierwsze zdanie brzmi: „Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.”)
+
+- **Przyjmij garnizony Armii Czerwonej.** Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej.
+- **Odmów: sowieckie dywizje nie wejdą do Polski.** Koszt: 0 jednostek budżetu. Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. Rząd sowiecki uzna odmowę za zerwanie sojuszu, a jego lotnicy i doradcy są już w kraju, więc trzeba się liczyć z próbą obalenia rządu.
+
+### 24.6. „Przewrót” [A]
+
+Dwa miesiące po odmowie, o której mowa w zasadzie 4. Po przyjętym lotnictwie:
+
+> Nocą uzbrojone oddziały komunistów, dowodzone przez sowieckich oficerów, zajmują w Warszawie radiostację, centralę telefoniczną i kilka ministerstw. Ich komitet ogłasza, że rząd zerwał sojusz ze Związkiem Sowieckim, i wzywa Armię Czerwoną na pomoc.
+
+Po samym Kominternie pierwsze zdanie brzmi: „Nocą uzbrojone oddziały wierne Kominternowi, złożone z członków naszej partii i Milicji, zajmują w Warszawie radiostację, centralę telefoniczną i kilka ministerstw.”
+
+- **Wezwij wojsko, policję i robotników do obrony rządu.** Koszt: 0 jednostek budżetu. Zdanie o szansach, a po nim: „Jeśli przewrót się załamie, sowieckie pułki odlecą, a sojusz przestanie istnieć; jeśli się powiedzie, gra się skończy.”
+- **Ustąp, żeby nie doszło do walk ani do wkroczenia Armii Czerwonej.** Koszt: 0 jednostek budżetu. Rząd podaje się do dymisji, władzę przejmuje komitet i gra się kończy.
+
+Szansa spiskowców, gdy się bronimy: 40%; +15, gdy partia należy do Kominternu; +15, gdy komunista kieruje MSW; −1 za każdy punkt stosunku wojska do PPS powyżej 40 i +1 za każdy punkt poniżej; −10 przy silnym związku kolejarzy albo przemysłu; od 15% do 85%. Trzy zdania o szansach: do 35% „Wojsko i policja stoją za rządem, więc przewrót najpewniej się załamie.”, od 60% „Wojsko nie stanie w obronie naszego rządu, więc przewrót najpewniej się powiedzie.”, pomiędzy „Wojsko nie ufa naszemu rządowi, ale przewrotu z sowiecką pomocą chce jeszcze mniej: szanse są wyrównane.” [U]
+
+Odparty przewrót: „Wojsko odbija radiostację i ministerstwa, a przywódcy przewrotu zostają aresztowani. Rząd sowiecki odwołuje swoje pułki i wypowiada pakt o wzajemnej pomocy.” Partia, która była w Kominternie, z nim zrywa. Gdy komuniści zasiadali w rządzie albo go popierali, opcja obrony zapowiada „a komuniści odejdą z rządu” albo „a komuniści przestaną popierać rząd”, wynik dodaje „Stosunki z komunistami zostają zerwane.”, a rozliczenie miesiąca wyprowadza ich z rządu. Udany przewrót albo ustąpienie kończą grę w tym samym miesiącu.
+
+### 24.7. Epilogi [A]
+
+**„Lato 1941”** (garnizony przyjęte; decyzje S4 A i S5 C):
+
+> Koniec sierpnia 1939 roku. Hitler i Stalin podpisują pakt o nieagresji i dzielą Europę Wschodnią na strefy wpływów; Polska, w której stoją sowieckie garnizony, przypada Związkowi Sowieckiemu. Wojny z Niemcami na razie nie ma.
+
+Drugi akapit, gdy partia odmówiła Kominternowi:
+
+> W 1940 roku Hitler pokonuje Francję. Związek Sowiecki, pewny, że żadne mocarstwo nie ujmie się już za Polską, żąda dymisji naszego rządu i sam wyznacza następny, a jego dywizje, które miały bronić kraju przed Niemcami, zajmują Warszawę. PPS zostaje rozwiązana, a jej przywódcy trafiają do więzień albo schodzą do konspiracji.
+
+Drugi akapit, gdy partia należy do Kominternu:
+
+> W 1940 roku Hitler pokonuje Francję. Nasza partia, od jesieni 1938 roku sekcja Kominternu, pozostaje u władzy, ale o wojsku, policji i polityce zagranicznej rozstrzyga już rząd sowiecki, a ci jej przywódcy, którzy protestują, zostają wywiezieni na wschód.
+
+Gdy w sierpniu 1939 nie rządzi już nasz premier, drugi akapit mówi „żąda dymisji rządu” zamiast „naszego rządu”, a dla partii w Kominternie: „Związek Sowiecki, pewny, że żadne mocarstwo nie ujmie się już za Polską, żąda dymisji rządu i oddaje władzę naszej partii, od jesieni 1938 roku sekcji Kominternu. O wojsku, policji i polityce zagranicznej rozstrzyga jednak rząd sowiecki, a ci przywódcy partii, którzy protestują, zostają wywiezieni na wschód.” Słowa „od jesieni 1938 roku” zmieniają się na „od grudnia 1938 roku” albo „od stycznia 1939 roku” według miesiąca przystąpienia.
+
+> Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce. Kraj, który miał wojny uniknąć, staje się jej polem dwa lata później, a jego obrona należy do Armii Czerwonej.
+
+**Epilog przewrotu** (przewrót udany albo rząd ustąpił), z datą miesiąca przewrotu:
+
+> Komitet, który przejął władzę, ogłasza Polskę republiką rad i prosi Związek Sowiecki o pomoc. Sowieckie dywizje przekraczają granicę w ciągu kilku dni, a wojsko, pozostawione bez rozkazów, w większości składa broń.
+>
+> Członkowie naszego rządu zostają aresztowani. PPS zostaje rozwiązana, a ci jej działacze, których nie aresztowano, schodzą do konspiracji.
+>
+> (Partia w Kominternie: „Członkowie naszego rządu zostają aresztowani. Władze partii obejmują ludzie wyznaczeni przez Komintern, a działacze, którzy stanęli po stronie rządu, trafiają do więzień.”)
+>
+> Pod koniec sierpnia Hitler i Stalin podpisują pakt o nieagresji. Wojna, której Europa spodziewała się tego lata, jeszcze nie wybucha.
+
+**Zwykły wrzesień 1939 po pakcie na papierze:** po zdaniu o wkroczeniu Armii Czerwonej epilog dodaje „Pakt o wzajemnej pomocy, który łączył Polskę ze Związkiem Sowieckim, okazał się nic niewart.”, a strona „Ostatnie dni pokoju” zaczyna się od słów „Hitler i Stalin podpisali pakt o nieagresji, choć Związek Sowiecki łączy z Polską pakt o wzajemnej pomocy.”
+
+**Polska radziecka** (decyzje P7 i S6 A; zmienia epilog z 2.23). Pod zwierzchnictwem Związku Sowieckiego epilog nosi datę „Lato 1941”: „…Polska radziecka należy do strefy sowieckiej. Wojny z Niemcami na razie nie ma.” i „Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce radzieckiej. Jej wojsko walczy pod dowództwem Armii Czerwonej.” Polska radziecka, która poszła własną drogą, ma epilog „Wrzesień 1939”: „Polski radzieckiej, która poszła własną drogą, żadne z mocarstw nie broni.” i „We wrześniu wojska niemieckie uderzają na Polskę od zachodu, a w drugiej połowie miesiąca od wschodu wkracza Armia Czerwona. Po kilku tygodniach walk kraj zostaje podzielony między Niemcy i Związek Sowiecki.”
+
+### 24.8. Liczby [U]
+
+| Decyzja | Zachód | Gotowość wojska | Stosunek wojska do PPS | Inne |
+|---|---|---|---|---|
+| pakt na karcie „Sprawy zagraniczne” | 0 | 0 | −5 | prawica +3, endecja −5, chadecja −3, sanacja −5, Centrum +4, Lewica −3, 1 jednostka środków |
+| Komintern albo zjednoczenie | −5 | 0 | 0 | Międzynarodówka do zera, Centrum +15, Lewica −6 (przy zjednoczeniu Lewica rośnie w siłę), +4 jednostki środków, ludowcy wychodzą z rządu |
+| odmowa Kominternowi | 0 | 0 | 0 | Centrum −4, Lewica +5; przy istniejącej KPP stosunki z nią −8 i jedna odmowa z dwóch |
+| lotnictwo | −5 | +5 | −10 | prawica +5 |
+| samoloty bez załóg | 0 | +3 | 0 | 2 jednostki budżetu |
+| odmowa lotnictwa | 0 | 0 | +5 | prawica −2 |
+| garnizony | −10 | 0 | −15 | prawica +8, Centrum +8, koniec zamachów wojskowych |
+| odmowa garnizonów | 0 | 0 | +5 | Centrum −4 |
+
+### 24.9. Decyzje autora (30 XII 2026)
+
+- **S1 w brzmieniu autora:** pakt bez komunistów w rządzie może zaproponować każdy premier z PPS, ale nie wtedy, gdy nasze stosunki z komunistami są wrogie. Do tego partia nie może potępiać modelu sowieckiego.
+- **S2 A:** gdy KPP istnieje, karta Kominternu jest propozycją zjednoczenia w PZPR.
+- **S3 w brzmieniu autora:** przewrót przychodzi, gdy coś od Związku Sowieckiego przyjęliśmy, a potem mu odmówiliśmy. Szkic 7.4 mówił o dwóch odmowach.
+- **S4 A:** Niemcy atakują latem 1941 roku.
+- **S5 C:** po przyjęciu garnizonów partia w Kominternie zostaje u władzy z nazwy, a partia poza nim jest w 1940 roku usuwana.
+- **S6 A:** Polska radziecka, która poszła własną drogą, jest we wrześniu 1939 atakowana z obu stron.
+- **Uwagi autora do tekstów:** zdanie o oddziałach przewrotu, pierwszy i drugi akapit epilogu „Lato 1941” („Wojny z Niemcami na razie nie ma.” jest jego zdaniem), słowo „doradcy” tam, gdzie mowa o tych, którzy rozstrzygają.
+
+### 24.10. Czego nie potwierdzono
+
+- Klauzula o suwerenności i liczby wojsk w paktach z państwami bałtyckimi z 1939 roku: znane tylko z angielskiej Wikipedii. TBD — historical research required.
+- Treść warunków przyjęcia do Kominternu (uchwały wiążące partie) i los przywódców KPP: znane tylko z Wikipedii. TBD — historical research required.
+- Sowiecka oferta pomocy złożona wprost Polsce wiosną 1939 roku: nie znaleziono, więc żadna karta o niej nie mówi. TBD — historical research required.
+
+### 24.11. Wdrożone w 2.35
+
+Etap 8 działa od wersji 2.35 (PL-CARDS-2.35). Różnice wobec planu pokazanego autorowi:
+
+- **Numer wydania** to 2.35, bo etap 5 (wojsko) wyszedł wcześniej jako 2.34.
+- **Zdanie o paktach z 1935 roku** brzmi „Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja”, a nie „mają od 1935 roku”, bo w marcu 1939 Czechosłowacji już nie ma.
+- **Karta garnizonów** przychodzi tylko po przyjęciu lotnictwa i w późniejszym miesiącu niż ono; przewrót przychodzi dwa miesiące po odmowie, najpóźniej w sierpniu 1939; opcja paktu na karcie „Sprawy zagraniczne” zamyka się po marcu 1939.
+- **Po garnizonach gra toczy się do końca sierpnia 1939**, więc epilog „Lato 1941” ma dwa dodatkowe warianty drugiego akapitu na wypadek, gdyby na końcu rządził ktoś inny (24.7).
+- **Ludowcy, którzy tylko popierają rząd,** „przestają popierać rząd” i „cofają rządowi poparcie”.
+- **Partia w Kominternie nie odtworzy koalicji z ludowcami** i nie dostaje karty „Rząd Obrony Narodowej”, podobnie jak rząd z sowieckimi pułkami w kraju. Bez tej reguły gracz mógł w tym samym miesiącu utworzyć ten sam rząd, a wiosną 1939 przyjąć do niego endecję i sanację.
+- **Po odpartym przewrocie komuniści, którzy byli w rządzie albo go popierali, tracą z nami stosunki** i odchodzą przy rozliczeniu miesiąca; opcja obrony to zapowiada.
+- **Rząd innego premiera, który podpisał pakt na karcie komunistów,** nie wypowiada własnego paktu, dopóki komuniści go popierają.
+- **Karty bez odpowiedzi** zamykają się z końcem swojego okna bez wiadomości miesiąca, a przewrót, który nie zdążył przyjść do sierpnia 1939, przepada.
+- **Zapis z wersji 2.22–2.34**, w którym pakt podpisano na karcie komunistów, dostaje drugi szczebel drabinki przy pierwszym rozliczeniu miesiąca.
+- **Zjednoczenie poza Polską radziecką** korzysta z tej samej funkcji co „Jedna partia” z 2.20 (`kppMerge`): posłowie i wyborcy KPP przechodzą do PPS, a prognoza większości liczy posłów KPP, która była poza rządem.
+- **Osiągnięć nie dodano.** Epilog „Lato 1941” zostawia osiągnięcia „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”, bo ich opisy mówią o wrześniu 1939, a wtedy nasz rząd jeszcze rządzi; partia zjednoczona z KPP nie dostaje „Do września”. Przewrót kończy grę bez osiągnięć września.
+
+Pomiary (przejścia skryptów, nie historia) są we wpisie PL-CARDS-2.35.

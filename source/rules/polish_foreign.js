@@ -8,7 +8,8 @@
 // history: Gdańsk in the winter and Pomerania in the summer of 1939), the alliance of the authoritarian right with Hitler (Z — 2.32, alternate
 // history: the pact of January 1939 and the four events that follow it), the alliance with Czechoslovakia and the war of autumn 1938 (Z — 2.33,
 // alternate history: the Poles beyond the Olza, the proposal of Prague and its call), the army (Z — 2.34: the four
-// cards of 1936–1939 on its readiness), the card
+// cards of 1936–1939 on its readiness), the alliance with the Soviet Union (Z — 2.35, alternate history: the pact of mutual assistance, the
+// Comintern, the air force, the garrisons and the coup), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -40,7 +41,8 @@
   // ---- The hidden state ----------------------------------------------------------------------------------------------
 
   // Z — 2.27 (P): `west` (the alliance with the West) and `army` (the readiness of the army) are 0–100; the ladders are 0–3 — `prague`:
-  // 1 the trade and arbitration agreements, 2 the cooperation of the staffs, 3 a defensive alliance; `moscow`: 1 the non-aggression pact;
+  // 1 the trade and arbitration agreements, 2 the cooperation of the staffs, 3 a defensive alliance; `moscow`: 1 the non-aggression pact,
+  // 2 the pact of mutual assistance, 3 the garrisons of the Red Army (Z — 2.35);
   // `berlin` (Z — 2.31): 1 Gdańsk and the road across Pomerania given up to Germany, 2 all Pomerania given up.
   const START = Object.freeze({west: 50, army: 20, prague: 0, moscow: 0, berlin: 0});
   const LIMITS = Object.freeze({west: 100, army: 100, prague: 3, moscow: 3, berlin: 3});
@@ -66,14 +68,18 @@
     olza: Object.freeze([T(1935, 7), T(1938, 7)]), prague_alliance: Object.freeze([T(1938, 4), T(1938, 5)]), prague_call: Object.freeze([T(1938, 9), T(1938, 9)]),
     // Z — 2.34: the army; each card has two months.
     army_money_36: Object.freeze([T(1936, 11), T(1936, 12)]), army_money_37: Object.freeze([T(1937, 11), T(1937, 12)]), army_money_38: Object.freeze([T(1938, 11), T(1938, 12)]),
-    army_command: Object.freeze([T(1938, 1), T(1938, 2)]), army_people: Object.freeze([T(1938, 6), T(1938, 7)]), army_plan: Object.freeze([T(1939, 3), T(1939, 4)])});
+    army_command: Object.freeze([T(1938, 1), T(1938, 2)]), army_people: Object.freeze([T(1938, 6), T(1938, 7)]), army_plan: Object.freeze([T(1939, 3), T(1939, 4)]),
+    // Z — 2.35: the alliance with the Soviet Union.
+    comintern: Object.freeze([T(1938, 11), T(1939, 1)]), soviet_air: Object.freeze([T(1939, 2), T(1939, 4)]), soviet_garrisons: Object.freeze([T(1939, 5), T(1939, 7)]),
+    soviet_coup: Object.freeze([T(1939, 4), T(1939, 8)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
     moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
     hitler_chancellor: 3, rhineland: 4, french_loan: 4, spain_aid: 4, spain_arms: 4, anschluss: 4, kowno: 4, sudetes: 4, zaolzie: 4,
     hitler_demands: 4, hitler_breaks: 4, last_days: 4, gdansk_ceded: 4, pomerania_demand: 4, pomerania_ceded: 4,
     pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4, olza: 4, prague_alliance: 4, prague_call: 4,
-    army_money_36: 4, army_money_37: 4, army_money_38: 4, army_command: 4, army_people: 4, army_plan: 4});
+    army_money_36: 4, army_money_37: 4, army_money_38: 4, army_command: 4, army_people: 4, army_plan: 4,
+    comintern: 4, soviet_air: 4, soviet_garrisons: 4, soviet_coup: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -138,6 +144,9 @@
         // Z — 2.34: the army; a save of 2.27–2.33 has none of these fields, and undefined means the default.
         army_orders: [], army_raise_years: [], army_cut_years: [], army_early: 0, army_money: [], army_cuts: [], army_goodwill: 0, army_command: null,
         battalions: false, war_plan: null, army_note_t: null,
+        // Z — 2.35: the alliance with the Soviet Union; a save of 2.27–2.34 has none of these fields, and undefined means the default.
+        mutual: null, mutual_closed: false, comintern: null, comintern_t: null, air: null, air_t: null, air_gone: null, garrisons: null, garrisons_t: null,
+        soviet_coup: null, army_moscow: 0,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -2588,11 +2597,19 @@
   // Z — 2.30. H: the pact of 23 VIII 1939 and the mobilisation announced on 29 VIII, called off and announced again on 30 VIII. P: the effects.
   const LAST = Object.freeze({army: 4, west: -4});
   // Z — 2.31: not while the cabinet that gave up the land still governs.
-  const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S);
+  // Z — 2.35: nor with the garrisons of the Red Army in the country.
+  const redArmyIn = F => !!F && F.garrisons === 'accepted';
+  const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S) && !redArmyIn(Q.S.foreign);
   const lastStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['mobilise', 'wait'] : ['seen'], choice);
   // `pl_fr_last`: 1 our premier decides, 2 the page only informs; `pl_fr_last_out`: PPS has no ministers.
   function lastView(Q) {
     Q.pl_fr_last = leads(Q.S) ? 1 : 2;
+    // Z — 2.35: the opening sentence, with the pact of mutual assistance still in force.
+    const F = eventState(Q.S, 'last_days'), pact = F.moscow === 2, ours = Q.pl_fr_last === 1;
+    Q.pl_fr_last_open = pact ? L('Hitler and Stalin have signed a non-aggression pact, although a pact of mutual assistance binds the Soviet Union to Poland. ', 'Hitler i Stalin podpisali pakt o nieagresji, choć Związek Sowiecki łączy z Polską pakt o wzajemnej pomocy. ') +
+      (ours ? L('The German divisions already stand on our border.', 'Niemieckie dywizje stoją już przy naszej granicy.') : L('The German divisions stand on the Polish border.', 'Niemieckie dywizje stoją przy polskiej granicy.')) :
+      ours ? L('Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy.') :
+        L('Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy.');
     Q.pl_fr_last_out = Q.pl_fr_last === 2 && !inCabinet(Q.S) ? 1 : 0;
     Q.pl_fr_result = '';
   }
@@ -2606,6 +2623,375 @@
       return L('The mobilisation posters go up on the walls. Paris and London are displeased, but the reservists are already on their way to the regiments.',
         'Na murach zawisają plakaty mobilizacyjne. Paryż i Londyn są niezadowolone, ale rezerwiści jadą już do pułków.');
     });
+  }
+
+  // ---- The alliance with the Soviet Union, 1935–1939 (chapter IV) ------------------------------------------------------------------------------------------
+  // Z — 2.35 (the user's decisions S1–S6 of 30 XII 2026). A: the whole path; Poland concluded no pact of mutual assistance with the Soviet Union, and PPS opposed
+  // such an alliance. H: the Soviet pacts of mutual assistance with France and Czechoslovakia of V 1935 and the dissolution of the KPP by the Comintern in VIII
+  // 1938; the model of the garrisons are the Soviet pacts with Estonia, Latvia and Lithuania of the autumn of 1939 and their end in VI 1940. P: the months,
+  // the chances and all the numbers. The pact (F.moscow 2) is signed on the card of the communists (KPPG of PolishSecurity) or on „Sprawy zagraniczne”; three
+  // proposals of the Soviet government follow, and a refusal after an earlier consent brings a coup. `relation` shifts the relation of the army with PPS
+  // (F.army_moscow, read by armyRelation of PolishSecurity), `army` is the readiness.
+  const MUTUAL = Object.freeze({cost: 1, until: T(1939, 3), kpp_min: 20, right: 3, relations: Object.freeze({zln: -5, pschd: -3, bbwr: -5}),
+    factions: Object.freeze({centrum: 4, lewica: -3}), army: -5});
+  const COMINTERN = Object.freeze({join: Object.freeze({resources: 4, west: -5, factions: Object.freeze({centrum: 15, lewica: -6})}),
+    merge: Object.freeze({resources: 4, west: -5, factions: Object.freeze({centrum: 15})}),
+    refuse: Object.freeze({factions: Object.freeze({centrum: -4, lewica: 5})}), refuse_kpp: -8});
+  const AIR = Object.freeze({accept: Object.freeze({army: 5, relation: -10, west: -5, right: 5}), planes: Object.freeze({budget: 2, army: 3}), refuse: Object.freeze({relation: 5, right: -2})});
+  const GARRISONS = Object.freeze({accept: Object.freeze({west: -10, relation: -15, right: 8, factions: Object.freeze({centrum: 8})}),
+    refuse: Object.freeze({relation: 5, factions: Object.freeze({centrum: -4})})});
+  const SOVIET_COUP = Object.freeze({after: 2, last: T(1939, 8), base: 0.40, comintern: 0.15, interior: 0.15, per_point: 0.01, neutral: 40, unions: -0.10, min: 0.15, max: 0.85,
+    sure: 0.35, lost: 0.60});
+  // Our premier, the pact in force without the garrisons, and a cabinet that has not given way to Hitler.
+  function moscowPath(Q) {
+    const S = Q.S, F = S.foreign;
+    return !!F && leads(S) && F.moscow === 2 && !F.mutual_closed && !security.conceding(S) && landGiven(F) < 1;
+  }
+  const inComintern = F => !!F && (F.comintern === 'joined' || F.comintern === 'merged');
+  // The Soviet air regiments stand at Polish airfields.
+  const regimentsIn = F => !!F && F.air === 'accepted' && !F.air_gone;
+  const moveArmy = (F, value) => { F.army_moscow = (F.army_moscow || 0) + value; };
+  const factionsMood = (Q, spec, cause) => dissent(Q, Object.keys(spec).filter(id => factionHere(Q.S, id)).map(id => ({faction: id, dissent: spec[id]})), cause);
+  // The ladder of the pact, whichever card signs it.
+  function signMutual(Q, via, cause) {
+    const S = Q.S, F = state(S, Q.time - 1);
+    if (F.moscow >= 2) return F;
+    change(F, Q.time, 'moscow', 2 - F.moscow, cause);
+    F.mutual = {t: Q.time, by: S.cabinet ? S.cabinet.id : null, via: via};
+    return F;
+  }
+  // The pact ends, by a later cabinet or by the Soviet government; returns whether the regiments left with it.
+  function endMutual(F, t, cause) {
+    const flown = regimentsIn(F);
+    change(F, t, 'moscow', 1 - F.moscow, cause);
+    if (F.mutual) F.mutual.denounced = t;
+    F.mutual_closed = true;
+    if (flown) {
+      F.air_gone = t;
+      change(F, t, 'army', -AIR.accept.army, cause);
+    }
+    return flown;
+  }
+
+  // The option of the card „Sprawy zagraniczne”, in chapter IV in place of the pact of non-aggression that is already signed.
+  const mutualShown = Q => rules.chapterNumber(Q.S) === 4 && !!Q.S.foreign && Q.S.foreign.moscow >= 1;
+  function mutualStatus(Q, F) {
+    const S = Q.S;
+    if (!mutualShown(Q)) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (F.moscow >= 2) return no(L('The pact of mutual assistance is already signed.', 'Pakt o wzajemnej pomocy jest już podpisany.'));
+    if (F.mutual_closed) return no(L('After the denunciation of the pact the Soviet government will not return to such talks.', 'Po wypowiedzeniu paktu rząd sowiecki nie wróci do takich rozmów.'));
+    if (security.conceding(S) || landGiven(F) >= 1) return no(L('A cabinet that gave way to Hitler will not conclude such a pact.', 'Rząd, który ustąpił Hitlerowi, nie zawrze takiego paktu.'));
+    if (Q.time > MUTUAL.until) return no(L('The Soviet government no longer takes up such talks.', 'Rząd sowiecki nie podejmuje już takich rozmów.'));
+    if (security.ussrCondemned(S)) return no(L('PPS condemns the Soviet model, so it will not propose such a pact.', 'PPS potępia model sowiecki, więc nie zaproponuje takiego paktu.'));
+    if (hasRelation(S, 'kpp') && S.actors.relations.kpp < MUTUAL.kpp_min) return no(L('Our relations with the communists are hostile, so the Soviet government will not accept such a proposal.',
+      'Nasze stosunki z komunistami są wrogie, więc rząd sowiecki nie przyjmie takiej propozycji.'));
+    return cash(S, MUTUAL.cost);
+  }
+  // Only the actors and the factions that the state knows. „chadecją” is the Stronnictwo Pracy once it is formed, then each name has its preposition.
+  function mutualLine(S) {
+    const labour = security.labourFormed(S), centre = centreHere(S), left = leftHere(S);
+    const names = [['zln', 'the National Democrats (−5)', 'endecją (−5)'], ['pschd', labour ? 'the Labour Party (−3)' : 'the Christian Democrats (−3)', labour ? 'Stronnictwem Pracy (−3)' : 'chadecją (−3)'],
+      ['bbwr', 'the sanacja (−5)', 'sanacją (−5)']].filter(x => hasRelation(S, x[0]));
+    const relations = names.length ? L('relations with ' + security.listWords(names.map(x => x[1])) + ' worsen',
+      'stosunki ' + (labour ? security.listWords(names.map(x => (x[0] === 'pschd' ? 'ze ' : 'z ') + x[2])) : 'z ' + security.listWords(names.map(x => x[2]))) + ' się pogarszają') : '';
+    const mood = centre && left ? L(', the discontent of the Centre of PPS rises (+4), and that of the Left falls (−3).', ', niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).') :
+      centre ? L(', and the discontent of the Centre of PPS rises (+4).', ', a niezadowolenie Centrum PPS wzrasta (+4).') : left ? L(', and the discontent of the Left of PPS falls (−3).', ', a niezadowolenie Lewicy PPS spada (−3).') : '';
+    return L('Cost: 1 resource. France and Czechoslovakia concluded such a pact with the Soviet Union in 1935: the states promise each other help if they are attacked. The Soviet government will certainly agree and will then come forward with further proposals. ',
+      'Koszt: 1 jednostka środków. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. ') +
+      L('The agitation of the right rises (+3)', 'Wzburzenie prawicy wzrasta (+3)') + (relations ? ', ' + relations : '') +
+      (mood ? L(', the army trusts the cabinet less', ', wojsko mniej ufa rządowi') + mood : L(', and the army trusts the cabinet less.', ', a wojsko mniej ufa rządowi.'));
+  }
+  function mutualTalk(Q, cause) {
+    const F = signMutual(Q, 'foreign_card', cause);
+    politics.rightMobilise(Q, MUTUAL.right, cause);
+    for (const id of Object.keys(MUTUAL.relations)) relate(Q, id, MUTUAL.relations[id], cause);
+    factionsMood(Q, MUTUAL.factions, cause);
+    moveArmy(F, MUTUAL.army);
+    return L('Poland and the Soviet Union sign a pact of mutual assistance: if one of the states is attacked, the other will come to its help.',
+      'Polska i Związek Sowiecki podpisują pakt o wzajemnej pomocy: w razie napaści na jedno z państw drugie przyjdzie mu z pomocą.');
+  }
+
+  // The card of the Comintern, November 1938 – January 1939: a place in the Comintern after the KPP was dissolved, or one party with the KPP.
+  const cominternDue = Q => lateDue(Q, 'comintern') && moscowPath(Q) && !Q.S.foreign.comintern;
+  const cominternStatus = (Q, choice) => openStatus(Q, ['join', 'refuse'], choice);
+  const kppExists = S => !security.kppGone(S);
+  // The ludowcy who sit in the cabinet or back it.
+  const peopleWith = S => security.peopleParties(S).filter(id => (S.cabinet.partner_ids || []).concat(S.cabinet.supporter_ids || []).indexOf(id) >= 0);
+  // Whether any of them has ministers: otherwise they only withdraw their support.
+  const peopleInside = S => peopleWith(S).some(id => (S.cabinet.partner_ids || []).indexOf(id) >= 0);
+  // Whether the cabinet falls without the ludowcy; the MPs of a KPP outside the cabinet come to PPS with the merger.
+  function peopleDecide(Q) {
+    const S = Q.S, C = S.cabinet, gone = peopleWith(S);
+    if (!gone.length) return false;
+    const outside = kppExists(S) && (C.partner_ids || []).concat(C.supporter_ids || []).indexOf('kpp') < 0;
+    return !government.majorityWithout(Q, gone, outside ? security.kppSeats(S) : 0);
+  }
+  // „Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5).” with the factions still in the party.
+  function refusalMood(S) {
+    const centre = centreHere(S), left = leftHere(S);
+    return centre && left ? L('The discontent of the Centre of PPS falls (−4), and that of the Left rises (+5).', 'Niezadowolenie Centrum PPS spada (−4), a Lewicy wzrasta (+5).') :
+      centre ? L('The discontent of the Centre of PPS falls (−4).', 'Niezadowolenie Centrum PPS spada (−4).') : left ? L('The discontent of the Left of PPS rises (+5).', 'Niezadowolenie Lewicy PPS wzrasta (+5).') : '';
+  }
+  function cominternView(Q) {
+    const S = Q.S, merger = kppExists(S), centre = centreHere(S), left = leftHere(S), people = peopleWith(S).length > 0;
+    Q.pl_fr_comintern = merger ? 2 : 1;
+    Q.pl_fr_comintern_title = merger ? L('Unification with the Communists', 'Zjednoczenie z komunistami') : L('A Place in the Comintern', 'Miejsce w Kominternie');
+    Q.pl_fr_comintern_join = merger ? L('Merge PPS and the KPP into one party', 'Połącz PPS z KPP w jedną partię') : L('Join the Comintern', 'Przystąp do Kominternu');
+    Q.pl_fr_comintern_refuse = merger ? L('Refuse: PPS stays a separate party', 'Odmów: PPS zostaje osobną partią') : L('Refuse and stay in the Socialist International', 'Odmów i zostań w Międzynarodówce Socjalistycznej');
+    const clauses = [centre && L('the discontent of the Centre of PPS rises so much (+15) that the faction may leave the party', 'niezadowolenie Centrum PPS wzrasta tak bardzo (+15), że frakcja może opuścić partię'),
+      left && (merger ? L('the Left grows stronger', 'Lewica rośnie w siłę') : centre ? L('the discontent of the Left falls (−6)', 'niezadowolenie Lewicy spada (−6)') : L('the discontent of the Left of PPS falls (−6)', 'niezadowolenie Lewicy PPS spada (−6)')),
+      people && (peopleInside(S) ? L('the ludowcy leave the cabinet', 'ludowcy wychodzą z rządu') : L('the ludowcy stop backing the cabinet', 'ludowcy przestają popierać rząd'))].filter(Boolean);
+    Q.pl_fr_join_line = sentences([
+      merger ? L('Cost: 0 resources. The MPs and the voters of the KPP come over to us, and the party receives money for its work from the Comintern (+4 resources).',
+        'Koszt: 0 jednostek środków. Posłowie i wyborcy KPP przechodzą do nas, a partia dostaje z Kominternu pieniądze na działalność (+4 jednostki środków).') :
+        L('Cost: 0 resources. PPS leaves the Socialist International and receives money for its work from the Comintern (+4 resources).',
+          'Koszt: 0 jednostek środków. PPS występuje z Międzynarodówki Socjalistycznej i dostaje z Kominternu pieniądze na działalność (+4 jednostki środków).'),
+      clauses.length ? capital(clauses.join(', ')) + L(', and the West trusts us less.', ', a Zachód ufa nam mniej.') : L('The West trusts us less.', 'Zachód ufa nam mniej.'),
+      people && peopleDecide(Q) && L('Without the ludowcy the cabinet has no majority in the Sejm and will fall.', 'Bez ludowców rząd nie ma większości w Sejmie i upadnie.')]);
+    Q.pl_fr_refuse_line = merger ?
+      sentences([L('Cost: 0 resources.', 'Koszt: 0 jednostek środków.'), refusalMood(S), hasRelation(S, 'kpp') && L('Relations with the communists worsen (−8).', 'Stosunki z komunistami się pogarszają (−8).')]) +
+        (security.kppWith(Q) ? security.kppRefusalLine(S) : '') :
+      sentences([L('Cost: 0 resources. PPS remains an independent party.', 'Koszt: 0 jednostek środków. PPS pozostaje samodzielną partią.'), refusalMood(S)]);
+    Q.pl_fr_result = '';
+  }
+  // The ludowcy leave for certain, the way the partners do in partnersLeave.
+  function peopleLeave(Q) {
+    const S = Q.S, C = S.cabinet, gone = peopleWith(S), inside = peopleInside(S);
+    if (!gone.length) return '';
+    for (const id of gone) government.leaveCabinet(Q, id, 'comintern');
+    const falls = !C.majority;
+    if (falls) government.cabinetFalls(Q, 'lost_majority');
+    else if (C.dismissal_motion && C.dismissal_motion.status === 'open') C.dismissal_motion.status = 'void';
+    return (inside ? L(' The ludowcy leave the cabinet in protest.', ' Ludowcy opuszczają rząd na znak protestu.') :
+      L(' The ludowcy withdraw their support from the cabinet in protest.', ' Ludowcy cofają rządowi poparcie na znak protestu.')) +
+      (falls ? L(' The cabinet no longer has a majority, and the Sejm dismisses it.', ' Rząd nie ma już większości i Sejm go odwołuje.') : L(' The cabinet keeps its majority in the Sejm.', ' Rząd zachowuje większość w Sejmie.'));
+  }
+  // The refusal, on the card or in the settlement; returns the sentence on the communists who leave.
+  function refuseComintern(Q, F, t, cause) {
+    const S = Q.S, merger = kppExists(S);
+    F.comintern = 'refused';
+    F.comintern_t = t;
+    factionsMood(Q, COMINTERN.refuse.factions, cause);
+    if (!merger) return '';
+    relate(Q, 'kpp', COMINTERN.refuse_kpp, cause);
+    return security.kppWith(Q) && security.kppCountAnswer(S, true) ? security.kppLeavesLine(S) : '';
+  }
+  function cominternChoose(Q, choice) {
+    return answer(Q, 'comintern', choice, cominternDue, cominternStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time, merger = kppExists(S);
+      record.merger = merger;
+      if (choice === 'refuse') {
+        const leaves = refuseComintern(Q, F, t, cause);
+        return merger ? L('PPS rejects the unification and remains a separate party.', 'PPS odrzuca zjednoczenie i pozostaje osobną partią.') + leaves :
+          L('PPS rejects the proposal and remains in the Socialist International.', 'PPS odrzuca propozycję i pozostaje w Międzynarodówce Socjalistycznej.');
+      }
+      const X = merger ? COMINTERN.merge : COMINTERN.join;
+      F.comintern = merger ? 'merged' : 'joined';
+      F.comintern_t = t;
+      pay(S, -X.resources);
+      security.lsiLeave(Q, cause);
+      change(F, t, 'west', X.west, cause);
+      factionsMood(Q, X.factions, cause);
+      if (merger) {
+        security.kppMerge(Q, cause);
+        government.recountCabinet(Q);
+      }
+      const left = peopleLeave(Q);
+      government.writeGovernmentMirrors(Q);
+      return (merger ? L('PPS and the KPP merge into the Polska Zjednoczona Partia Robotnicza (PZPR), which joins the Comintern.', 'PPS i KPP łączą się w Polską Zjednoczoną Partię Robotniczą (PZPR), która przystępuje do Kominternu.') :
+        L('PPS leaves the Socialist International and becomes the Polish section of the Comintern.', 'PPS występuje z Międzynarodówki Socjalistycznej i zostaje polską sekcją Kominternu.')) + left;
+    });
+  }
+
+  // A refusal that the Soviet government takes for the end of the alliance: the coup is prepared, F.soviet_coup = {due, kind, outcome}.
+  function prepareCoup(F, t, kind) {
+    F.soviet_coup = {due: Math.min(t + SOVIET_COUP.after, SOVIET_COUP.last), kind: kind, outcome: null};
+  }
+
+  // The card „Lotniska dla Armii Czerwonej”, February – April 1939.
+  const airDue = Q => lateDue(Q, 'soviet_air') && moscowPath(Q) && !Q.S.foreign.air && !Q.S.foreign.soviet_coup;
+  const airStatus = (Q, choice) => (choice === 'planes' ? budgetStatus(Q, AIR.planes.budget) : openStatus(Q, ['accept', 'refuse'], choice));
+  function airView(Q) {
+    const member = inComintern(Q.S.foreign);
+    Q.pl_fr_planes_line = L('Cost: 2 budget units. The Polish air force gets new machines, and the army is a little better prepared for war. ', 'Koszt: 2 jednostki budżetu. Polskie lotnictwo dostaje nowe maszyny i wojsko jest nieco lepiej przygotowane do wojny. ') +
+      (member ? L('The Soviet government will take it for a refusal and for the breaking of the alliance, and in a party that belongs to the Comintern it has enough supporters to try to overthrow the cabinet.',
+        'Rząd sowiecki uzna to za odmowę i za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.') :
+        L('The Soviet government will take it for a refusal and will no longer propose to send troops.', 'Rząd sowiecki uzna to za odmowę i nie zaproponuje już przysłania wojsk.'));
+    Q.pl_fr_planes_why = airStatus(Q, 'planes').reason;
+    Q.pl_fr_air_refuse_line = L('Cost: 0 budget units. The army regards the cabinet more kindly, and the agitation of the right falls (−2). ', 'Koszt: 0 jednostek budżetu. Wojsko odnosi się do rządu lepiej, a wzburzenie prawicy spada (−2). ') +
+      (member ? L('The Soviet government will take the refusal for the breaking of the alliance, and in a party that belongs to the Comintern it has enough supporters to try to overthrow the cabinet.',
+        'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.') :
+        L('The Soviet government will no longer propose to send troops, and the pact remains on paper.', 'Rząd sowiecki nie zaproponuje już przysłania wojsk i pakt zostaje na papierze.'));
+    Q.pl_fr_result = '';
+  }
+  function refuseAir(Q, F, t, cause) {
+    F.air = 'refused';
+    F.air_t = t;
+    moveArmy(F, AIR.refuse.relation);
+    politics.rightMobilise(Q, AIR.refuse.right, cause);
+    if (inComintern(F)) prepareCoup(F, t, 'comintern');
+  }
+  function airChoose(Q, choice) {
+    return answer(Q, 'soviet_air', choice, airDue, airStatus, (F, cause) => {
+      const t = Q.time, X = AIR[choice];
+      if (choice === 'refuse') {
+        refuseAir(Q, F, t, cause);
+        return L('The cabinet rejects the proposal, and the Soviet air force does not come to Poland.', 'Rząd odrzuca propozycję i sowieckie lotnictwo nie przylatuje do Polski.');
+      }
+      change(F, t, 'army', X.army, cause);
+      F.air_t = t;
+      if (choice === 'planes') {
+        payState(Q, X.budget, cause, 'Soviet aircraft for the Polish air force', 'Sowieckie samoloty dla polskiego lotnictwa');
+        F.air = 'planes';
+        if (inComintern(F)) prepareCoup(F, t, 'comintern');
+        return L('The cabinet buys Soviet aircraft and trains the crews itself. The Soviet government does not renew its proposal.', 'Rząd kupuje sowieckie samoloty, a załogi szkoli sam. Rząd sowiecki nie ponawia propozycji.');
+      }
+      F.air = 'accepted';
+      moveArmy(F, X.relation);
+      change(F, t, 'west', X.west, cause);
+      politics.rightMobilise(Q, X.right, cause);
+      return L('Soviet air regiments land at Polish airfields, and Soviet advisers arrive at the staffs.', 'Sowieckie pułki lotnicze lądują na polskich lotniskach, a do sztabów przyjeżdżają sowieccy doradcy.');
+    });
+  }
+
+  // The card „Garnizony Armii Czerwonej”, May – July 1939, in a later month than the regiments came.
+  const garrisonsDue = Q => lateDue(Q, 'soviet_garrisons') && moscowPath(Q) && regimentsIn(Q.S.foreign) && !Q.S.foreign.garrisons && Q.time > (Q.S.foreign.air_t || 0);
+  const garrisonsStatus = (Q, choice) => openStatus(Q, ['accept', 'refuse'], choice);
+  function garrisonsView(Q) {
+    const F = Q.S.foreign, centre = centreHere(Q.S), since = rules.monthYear(F.air_t, 'gen').split(' ')[0];
+    Q.pl_fr_garrisons_intro = sentences([
+      declarationSigned(F) ? L('Hitler has denounced the agreement of 1934, and war seems near.', 'Hitler wypowiedział umowę z 1934 roku i wojna wydaje się bliska.') :
+        L('Hitler has publicly demanded Danzig, and war seems near.', 'Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.'),
+      L('The Soviet government proposes to station its divisions in Poland, which would join the fight from the first day if the country is attacked; the agreement is to provide that their presence will not infringe the sovereignty or the political system of Poland. Soviet airmen and advisers have been in the country since ' + since + '.',
+        'Rząd sowiecki proponuje rozmieścić w Polsce swoje dywizje, które w razie napaści staną do walki od pierwszego dnia; umowa ma zastrzegać, że ich obecność nie naruszy suwerenności ani ustroju Polski. Sowieccy lotnicy i doradcy są w kraju od ' + since + '.')]);
+    Q.pl_fr_garrisons_accept_line = L('Cost: 0 budget units. Germany will not strike at a state in which the Red Army stands, but how long it stays and what it demands will from now on be decided by the Soviet government. The West stops counting on Poland, the agitation of the right rises (+8), ',
+      'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), ') +
+      (centre ? L('the discontent of the Centre of PPS rises (+8), ', 'niezadowolenie Centrum PPS wzrasta (+8), ') : '') + L('and the army trusts the cabinet much less.', 'a wojsko ufa rządowi znacznie mniej.');
+    Q.pl_fr_garrisons_refuse_line = L('Cost: 0 budget units. ', 'Koszt: 0 jednostek budżetu. ') +
+      (centre ? L('The discontent of the Centre of PPS falls (−4), and the army regards the cabinet more kindly. ', 'Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. ') : L('The army regards the cabinet more kindly. ', 'Wojsko odnosi się do rządu lepiej. ')) +
+      L('The Soviet government will take the refusal for the breaking of the alliance, and its airmen and advisers are already in the country, so an attempt to overthrow the cabinet must be reckoned with.',
+        'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a jego lotnicy i doradcy są już w kraju, więc trzeba się liczyć z próbą obalenia rządu.');
+    Q.pl_fr_result = '';
+  }
+  function refuseGarrisons(Q, F, t, cause) {
+    F.garrisons = 'refused';
+    F.garrisons_t = t;
+    moveArmy(F, GARRISONS.refuse.relation);
+    factionsMood(Q, GARRISONS.refuse.factions, cause);
+    prepareCoup(F, t, 'air');
+  }
+  function garrisonsChoose(Q, choice) {
+    return answer(Q, 'soviet_garrisons', choice, garrisonsDue, garrisonsStatus, (F, cause) => {
+      const t = Q.time, X = GARRISONS.accept;
+      if (choice === 'refuse') {
+        refuseGarrisons(Q, F, t, cause);
+        return L('The cabinet refuses, and the Soviet government takes it for the breaking of the alliance.', 'Rząd odmawia, a rząd sowiecki uznaje to za zerwanie sojuszu.');
+      }
+      F.garrisons = 'accepted';
+      F.garrisons_t = t;
+      change(F, t, 'moscow', 3 - F.moscow, cause);
+      change(F, t, 'west', X.west, cause);
+      moveArmy(F, X.relation);
+      politics.rightMobilise(Q, X.right, cause);
+      factionsMood(Q, X.factions, cause);
+      return L('Soviet divisions cross the border and occupy the garrisons assigned to them.', 'Sowieckie dywizje przekraczają granicę i zajmują wyznaczone im garnizony.');
+    });
+  }
+
+  // The coup, April – August 1939: `air` with the airmen and the advisers in the country, `comintern` from within a party that belongs to the Comintern.
+  const sovietCoupPending = F => !!F && !!F.soviet_coup && F.soviet_coup.outcome === null;
+  const sovietCoupDue = Q => lateDue(Q, 'soviet_coup') && moscowPath(Q) && sovietCoupPending(Q.S.foreign) && Q.time >= Q.S.foreign.soviet_coup.due;
+  const sovietCoupStatus = (Q, choice) => openStatus(Q, ['defend', 'yield'], choice);
+  // The communists who sit in our cabinet ('in') or back it ('behind') when their coup comes: after its defeat the relations with them break, and
+  // the settlement of the month takes them out of the cabinet (PolishGovernment.settleKppPartner).
+  const kppSide = Q => (security.kppWith(Q) ? (security.kppInCabinet(Q.S) ? 'in' : 'behind') : null);
+  // The chance of the plotters when the cabinet defends itself.
+  function sovietCoupChance(S) {
+    const X = SOVIET_COUP, chance = X.base + (inComintern(S.foreign) ? X.comintern : 0) + (((S.cabinet && S.cabinet.portfolios) || {}).interior === 'kpp' ? X.interior : 0) -
+      X.per_point * (security.armyRelation(S) - X.neutral) + (security.railStrong(S) || security.industryStrong(S) ? X.unions : 0);
+    return Math.round(clip(chance, X.min, X.max) * 1e4) / 1e4;
+  }
+  function sovietCoupView(Q) {
+    const S = Q.S, F = S.foreign, air = F.soviet_coup.kind === 'air', member = inComintern(F), p = sovietCoupChance(S), kpp = kppSide(Q);
+    Q.pl_fr_soviet_coup_intro = (air ? L('In the night armed detachments of the communists, commanded by Soviet officers, occupy the radio station, the telephone exchange and several ministries in Warsaw.',
+      'Nocą uzbrojone oddziały komunistów, dowodzone przez sowieckich oficerów, zajmują w Warszawie radiostację, centralę telefoniczną i kilka ministerstw.') :
+      security.militiaAlive(S) ? L('In the night armed detachments loyal to the Comintern, made up of members of our party and of the Milicja, occupy the radio station, the telephone exchange and several ministries in Warsaw.',
+        'Nocą uzbrojone oddziały wierne Kominternowi, złożone z członków naszej partii i Milicji, zajmują w Warszawie radiostację, centralę telefoniczną i kilka ministerstw.') :
+        L('In the night armed detachments loyal to the Comintern, made up of members of our party, occupy the radio station, the telephone exchange and several ministries in Warsaw.',
+          'Nocą uzbrojone oddziały wierne Kominternowi, złożone z członków naszej partii, zajmują w Warszawie radiostację, centralę telefoniczną i kilka ministerstw.')) +
+      L(' Their committee announces that the cabinet has broken the alliance with the Soviet Union and calls on the Red Army for help.', ' Ich komitet ogłasza, że rząd zerwał sojusz ze Związkiem Sowieckim, i wzywa Armię Czerwoną na pomoc.');
+    Q.pl_fr_defend_line = sentences([L('Cost: 0 budget units.', 'Koszt: 0 jednostek budżetu.'),
+      p <= SOVIET_COUP.sure ? L('The army and the police stand behind the cabinet, so the coup will most probably collapse.', 'Wojsko i policja stoją za rządem, więc przewrót najpewniej się załamie.') :
+        p >= SOVIET_COUP.lost ? L('The army will not stand up for our cabinet, so the coup will most probably succeed.', 'Wojsko nie stanie w obronie naszego rządu, więc przewrót najpewniej się powiedzie.') :
+          L('The army does not trust our cabinet, but it wants a coup with Soviet help even less: the chances are even.', 'Wojsko nie ufa naszemu rządowi, ale przewrotu z sowiecką pomocą chce jeszcze mniej: szanse są wyrównane.'),
+      !air ? L('If the coup collapses, the alliance will cease to exist, and the party will break with the Comintern; if it succeeds, the game will end.',
+        'Jeśli przewrót się załamie, sojusz przestanie istnieć, a partia zerwie z Kominternem; jeśli się powiedzie, gra się skończy.') :
+        member ? L('If the coup collapses, the Soviet regiments will fly away, the alliance will cease to exist, and the party will break with the Comintern; if it succeeds, the game will end.',
+          'Jeśli przewrót się załamie, sowieckie pułki odlecą, sojusz przestanie istnieć, a partia zerwie z Kominternem; jeśli się powiedzie, gra się skończy.') :
+          kpp === 'in' ? L('If the coup collapses, the Soviet regiments will fly away, the alliance will cease to exist, and the communists will leave the cabinet; if it succeeds, the game will end.',
+            'Jeśli przewrót się załamie, sowieckie pułki odlecą, sojusz przestanie istnieć, a komuniści odejdą z rządu; jeśli się powiedzie, gra się skończy.') :
+            kpp === 'behind' ? L('If the coup collapses, the Soviet regiments will fly away, the alliance will cease to exist, and the communists will stop backing the cabinet; if it succeeds, the game will end.',
+              'Jeśli przewrót się załamie, sowieckie pułki odlecą, sojusz przestanie istnieć, a komuniści przestaną popierać rząd; jeśli się powiedzie, gra się skończy.') :
+              L('If the coup collapses, the Soviet regiments will fly away, and the alliance will cease to exist; if it succeeds, the game will end.',
+                'Jeśli przewrót się załamie, sowieckie pułki odlecą, a sojusz przestanie istnieć; jeśli się powiedzie, gra się skończy.')]);
+    Q.pl_fr_result = '';
+  }
+  // Once, on the page or in the settlement; true when the cabinet holds. A lost coup ends the game in the settlement (PolishInstitutions.endChapterSovietCoup).
+  function resolveSovietCoup(Q, F, t, cause) {
+    const C = F.soviet_coup;
+    C.t = t;
+    C.chance = sovietCoupChance(Q.S);
+    if (rules.roll(Q.S, 'foreign:soviet_coup:t' + t) < C.chance) { C.outcome = 'won'; return false; }
+    C.outcome = 'defended';
+    C.kpp = kppSide(Q);
+    if (C.kpp && hasRelation(Q.S, 'kpp')) relate(Q, 'kpp', -Q.S.actors.relations.kpp, cause);
+    endMutual(F, t, cause);
+    if (inComintern(F)) F.comintern = 'left';
+    return true;
+  }
+  function sovietCoupChoose(Q, choice) {
+    return answer(Q, 'soviet_coup', choice, sovietCoupDue, sovietCoupStatus, (F, cause, record) => {
+      const C = F.soviet_coup, member = inComintern(F);
+      if (choice === 'yield') {
+        Object.assign(C, {outcome: 'yielded', t: Q.time});
+        return L('The cabinet resigns, and the committee takes power in Warsaw.', 'Rząd podaje się do dymisji, a władzę w Warszawie przejmuje komitet.');
+      }
+      record.won = resolveSovietCoup(Q, F, Q.time, cause);
+      if (!record.won) return L('The army does not carry out the orders of the cabinet, and the detachments of the coup occupy one building after another. The ministers are arrested.',
+        'Wojsko nie wykonuje rozkazów rządu, a oddziały przewrotu zajmują kolejne gmachy. Ministrowie zostają aresztowani.');
+      return L('The army recaptures the radio station and the ministries, and the leaders of the coup are arrested. ', 'Wojsko odbija radiostację i ministerstwa, a przywódcy przewrotu zostają aresztowani. ') +
+        (C.kind !== 'air' ? L('The Soviet government denounces the pact of mutual assistance, and the party breaks with the Comintern.', 'Rząd sowiecki wypowiada pakt o wzajemnej pomocy, a partia zrywa z Kominternem.') :
+          L('The Soviet government recalls its regiments and denounces the pact of mutual assistance.', 'Rząd sowiecki odwołuje swoje pułki i wypowiada pakt o wzajemnej pomocy.') + (member ? L(' The party breaks with the Comintern.', ' Partia zrywa z Kominternem.') : '') +
+            (C.kpp ? L(' Our relations with the communists are broken off.', ' Stosunki z komunistami zostają zerwane.') : ''));
+    });
+  }
+
+  // The settlement: a later cabinet without PPS at its head and without the communists denounces the pact, but not once the garrisons stand in the country;
+  // a page left without an answer closes at the end of its window with a refusal, the coup with the defence.
+  function settleMoscow(Q, F, t, note, quiet) {
+    const S = Q.S, W = WINDOWS, over = !!F.soviet_coup && (F.soviet_coup.outcome === 'won' || F.soviet_coup.outcome === 'yielded');
+    // A save of 2.22–2.34 in which the pact was signed on the card of the communists: the ladder catches up, as signMutual would have set it.
+    const signed = security.kppPactSigned(S);
+    if (signed && F.moscow < 2 && !F.mutual && !F.mutual_closed) {
+      change(F, t, 'moscow', 2 - F.moscow, 'foreign:mutual_of_an_older_save');
+      F.mutual = {t: signed.t, by: security.kppInCabinet(S) || security.kppBacksCabinet(S) ? S.cabinet.id : null, via: 'kpp_card'};
+    }
+    // The cabinet of another premier that signed the pact on the card of the communists stays with it while the KPP backs it from outside.
+    if (F.moscow === 2 && !over && cabinetActive(S) && !government.formationPending(Q) && !leads(S) && S.cabinet.party !== 'pps' && !security.kppInCabinet(S) && !(F.mutual && F.mutual.by === S.cabinet.id && security.kppBacksCabinet(S))) {
+      note(endMutual(F, t, 'foreign:cabinet_denounces_mutual') ? 'mutual_denounced_air' : 'mutual_denounced');
+      if (sovietCoupPending(F)) Object.assign(F.soviet_coup, {outcome: 'cancelled', t: t});
+    }
+    const path = !quiet && !government.formationPending(Q) && moscowPath(Q);
+    const close = (id, holds, act) => {
+      if (t < W[id][1] || F.done[id]) return;
+      if (holds) act('foreign:unanswered_' + id);
+      F.done[id] = {t: t, choice: holds ? (id === 'soviet_coup' ? 'defend' : 'refuse') : 'none'};
+    };
+    close('comintern', path && !F.comintern, cause => refuseComintern(Q, F, t, cause));
+    close('soviet_air', path && !F.air && !F.soviet_coup, cause => refuseAir(Q, F, t, cause));
+    close('soviet_garrisons', path && regimentsIn(F) && !F.garrisons && !F.soviet_coup && t > (F.air_t || 0), cause => refuseGarrisons(Q, F, t, cause));
+    close('soviet_coup', path && sovietCoupPending(F) && t >= F.soviet_coup.due, cause => resolveSovietCoup(Q, F, t, cause));
+    if (t >= W.soviet_coup[1] && sovietCoupPending(F)) Object.assign(F.soviet_coup, {outcome: 'cancelled', t: t});
   }
 
   // ---- The delayed steps of chapter IV, each once ----------------------------------------------------------------------------------------------------------
@@ -2708,6 +3094,7 @@
       if (Q.time < CARD.moscow.from) return no(L('Moscow is not ready for such talks yet.', 'Moskwa nie jest jeszcze gotowa do takich rozmów.'));
       return cash(S, CARD.moscow.cost);
     }
+    if (option === 'mutual') return mutualStatus(Q, F);
     if (option === 'trade') return cash(S, CARD.trade.cost);
     return no(L('Unknown option.', 'Nieznana opcja.'));
   }
@@ -2744,6 +3131,8 @@
       (hitler ? neighboursText(t, F) :
         L('We are divided from Czechoslovakia by the dispute over Zaolzie, and from Lithuania by the dispute over Wilno, because of which the two states have no diplomatic relations.',
           'Z Czechosłowacją dzieli nas spór o Zaolzie, a z Litwą spór o Wilno, przez który oba państwa nie utrzymują stosunków dyplomatycznych.')) + ' ' +
+      // Z — 2.35.
+      (F && F.moscow >= 2 ? L('We are bound to the Soviet Union by a pact of mutual assistance.', 'Ze Związkiem Sowieckim łączy nas pakt o wzajemnej pomocy.') + ' ' : '') +
       L('In a year the cabinet can take up one of these matters.', 'W ciągu roku rząd może zająć się jedną z tych spraw.');
   }
   function cardView(Q) {
@@ -2762,6 +3151,10 @@
           L('The next step: a defensive alliance. If Prague agrees, the agitation of the right will rise (+4).', 'Następny krok: sojusz obronny. Jeśli Praga się zgodzi, wzburzenie prawicy wzrośnie (+4).'),
         accordSigned(F) && L('After the accord on the Poles beyond the Olza Prague will agree more readily.', 'Po umowie o Polakach za Olzą Praga zgodzi się chętniej.')]);
     }
+    // Z — 2.35: in chapter IV the pact of mutual assistance takes the place of the pact of non-aggression that is already signed.
+    Q.pl_fr_mutual = mutualShown(Q) ? 1 : 0;
+    Q.pl_fr_mutual_line = Q.pl_fr_mutual ? mutualLine(S) : '';
+    Q.pl_fr_mutual_why = Q.pl_fr_mutual ? optionStatus(Q, 'mutual').reason : '';
     Q.pl_fr_moscow_opponent = opponent === 'officers' ? L(' and alarms the officers (the threat of a coup +2),', ' i niepokoi oficerów (groźba zamachu +2),') :
       opponent === 'pilsudski' ? L(' and with Piłsudski (−3),', ' i z Piłsudskim (−3),') : ',';
     Q.pl_fr_result = '';
@@ -2775,7 +3168,7 @@
     rules.seedProfile(Q, 'reformism', 1, 'foreign_affairs.' + option);
     rules.commitMainAction(Q, 'government.foreign_affairs.' + option, {card: 'foreign_affairs', option: option});
     F.card_used_at = t;
-    const spec = CARD[option];
+    const spec = option === 'mutual' ? MUTUAL : CARD[option];
     if (spec.cost) pay(S, spec.cost);
     let text;
     if (option === 'france') {
@@ -2786,6 +3179,8 @@
         'Sztaby Polski i Francji wracają do rozmów, a wojsko zamawia broń we francuskich zakładach. Paryż pewniej liczy się z Polską.');
     } else if (option === 'prague') {
       text = pragueTalk(Q, F, spec, cause);
+    } else if (option === 'mutual') {
+      text = mutualTalk(Q, cause);
     } else if (option === 'moscow') {
       const opponent = moscowOpponent(Q);
       government.changeRelation(Q, 'zln', spec.zln, cause);
@@ -2913,7 +3308,9 @@
     course('pomerania_demand', null, landGiven(F) === 1 && !pactMade(F), cause => settlePomerania(Q, F, t, note, cause));
     settleSpring(Q, F, t, note, quiet);
     course('hitler_breaks', null, landGiven(F) < 1, cause => whatReturns(Q, F, true, cause));
-    course('last_days', null, !security.conceding(S), null);
+    course('last_days', null, !security.conceding(S) && !redArmyIn(F), null);
+    // Z — 2.35: the alliance with the Soviet Union.
+    settleMoscow(Q, F, t, note, quiet);
     // Z — 2.34: the cards of the army; a cabinet without PPS follows the historical course.
     settleArmy(Q, F, t, quiet);
     return F;
@@ -2975,7 +3372,11 @@
       'Rząd przyjął propozycję Pragi. Polska i Czechosłowacja zawarły sojusz obronny.'],
     alliance_declined: ['The cabinet has rejected the alliance that Prague proposed.', 'Rząd odrzucił propozycję sojuszu, z którą wystąpiła Praga.'],
     prague_refused: ['The cabinet has declared that Poland will not go to war in defence of Czechoslovakia. The alliance with Prague has ceased to exist.',
-      'Rząd oświadczył, że Polska nie przystąpi do wojny w obronie Czechosłowacji. Sojusz z Pragą przestał istnieć.']});
+      'Rząd oświadczył, że Polska nie przystąpi do wojny w obronie Czechosłowacji. Sojusz z Pragą przestał istnieć.'],
+    // Z — 2.35 (A).
+    mutual_denounced: ['The new cabinet denounces the pact of mutual assistance with the Soviet Union.', 'Nowy rząd wypowiada pakt o wzajemnej pomocy ze Związkiem Sowieckim.'],
+    mutual_denounced_air: ['The new cabinet denounces the pact of mutual assistance with the Soviet Union, and the Soviet air regiments leave Poland.',
+      'Nowy rząd wypowiada pakt o wzajemnej pomocy ze Związkiem Sowieckim, a sowieckie pułki lotnicze opuszczają Polskę.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -3035,6 +3436,12 @@
     armyCommandDue: armyCommandDue, armyCommandStatus: armyCommandStatus, armyCommandView: armyCommandView, armyCommandChoose: armyCommandChoose,
     armyPeopleDue: armyPeopleDue, armyPeopleStatus: armyPeopleStatus, armyPeopleView: armyPeopleView, armyPeopleChoose: armyPeopleChoose,
     armyPlanDue: armyPlanDue, armyPlanStatus: armyPlanStatus, armyPlanView: armyPlanView, armyPlanChoose: armyPlanChoose,
+    MUTUAL: MUTUAL, COMINTERN: COMINTERN, AIR: AIR, GARRISONS: GARRISONS, SOVIET_COUP: SOVIET_COUP,
+    moscowPath: moscowPath, signMutual: signMutual, sovietCoupChance: sovietCoupChance,
+    cominternDue: cominternDue, cominternStatus: cominternStatus, cominternView: cominternView, cominternChoose: cominternChoose,
+    airDue: airDue, airStatus: airStatus, airView: airView, airChoose: airChoose,
+    garrisonsDue: garrisonsDue, garrisonsStatus: garrisonsStatus, garrisonsView: garrisonsView, garrisonsChoose: garrisonsChoose,
+    sovietCoupDue: sovietCoupDue, sovietCoupStatus: sovietCoupStatus, sovietCoupView: sovietCoupView, sovietCoupChoose: sovietCoupChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

@@ -162,6 +162,12 @@
     polish_event_army_command: Object.freeze({definition_id: 'foreign.army_command', category: 6}),
     polish_event_army_people: Object.freeze({definition_id: 'foreign.army_people', category: 6}),
     polish_event_army_plan: Object.freeze({definition_id: 'foreign.army_plan', category: 6}),
+    // Z — 2.35 (A): the alliance with the Soviet Union — the proposal of the Comintern (November 1938 – January 1939), the air force (February – April),
+    // the garrisons (May – July) and the coup (April – August 1939), each once.
+    polish_event_comintern: Object.freeze({definition_id: 'foreign.comintern', category: 6}),
+    polish_event_soviet_air: Object.freeze({definition_id: 'foreign.soviet_air', category: 6}),
+    polish_event_soviet_garrisons: Object.freeze({definition_id: 'foreign.soviet_garrisons', category: 6}),
+    polish_event_soviet_coup: Object.freeze({definition_id: 'foreign.soviet_coup', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

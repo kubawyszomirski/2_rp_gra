@@ -1,0 +1,12 @@
+{
+  "source": "scenes/polish_event_soviet_garrisons.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Garrisons of the Red Army": "title: Garnizony Armii Czerwonej",
+    "subtitle: The Soviet government proposes to station its divisions in Poland.": "subtitle: Rząd sowiecki proponuje rozmieścić w Polsce swoje dywizje.",
+    "= Garrisons of the Red Army": "= Garnizony Armii Czerwonej",
+    "title: Accept the garrisons of the Red Army": "title: Przyjmij garnizony Armii Czerwonej",
+    "title: Refuse: the Soviet divisions will not enter Poland": "title: Odmów: sowieckie dywizje nie wejdą do Polski",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

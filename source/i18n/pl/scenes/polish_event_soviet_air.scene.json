@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_soviet_air.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Airfields for the Red Army": "title: Lotniska dla Armii Czerwonej",
+    "subtitle: The Soviet government proposes to send its air force to Poland.": "subtitle: Rząd sowiecki proponuje przysłać do Polski swoje lotnictwo.",
+    "= Airfields for the Red Army": "= Lotniska dla Armii Czerwonej",
+    "Hitler has demanded Danzig and a road across Pomerania. The Soviet government, invoking the pact of mutual assistance, proposes to send air regiments and military advisers to Poland; the aircraft would be stationed at Polish airfields under Soviet command. The General Staff warns that foreign troops, once let in, cannot easily be made to leave.": "Hitler zażądał Gdańska i drogi przez Pomorze. Rząd sowiecki, powołując się na pakt o wzajemnej pomocy, proponuje przysłać do Polski pułki lotnicze i doradców wojskowych; samoloty stacjonowałyby na polskich lotniskach pod sowieckim dowództwem. Sztab Główny ostrzega, że obcego wojska, raz wpuszczonego, nie da się łatwo wyprosić.",
+    "title: Accept the Soviet air regiments and advisers": "title: Przyjmij sowieckie pułki lotnicze i doradców",
+    "subtitle: Cost: 0 budget units. The army is better prepared for war, but it trusts the cabinet less, and so does the West. The agitation of the right rises (+5).": "subtitle: Koszt: 0 jednostek budżetu. Wojsko jest lepiej przygotowane do wojny, ale ufa rządowi mniej, podobnie jak Zachód. Wzburzenie prawicy wzrasta (+5).",
+    "title: Buy Soviet aircraft, but without Soviet crews": "title: Kup sowieckie samoloty, ale bez sowieckich załóg",
+    "title: Reject the proposal: a foreign air force will not stand in Poland": "title: Odrzuć propozycję: obce lotnictwo nie stanie w Polsce",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

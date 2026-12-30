@@ -6533,16 +6533,56 @@
         strong: ['The defence holds.', 'Obrona się utrzymuje.'],
         moscow: ['Germany began a war with one state and is fighting four. Moscow offers Prague its help and demands consent to the passage of its troops through Poland, and the government in Warsaw delays its answer.',
           'Niemcy zaczęły wojnę z jednym państwem, a walczą z czterema. Moskwa ofiarowuje Pradze pomoc i żąda zgody na przemarsz swoich wojsk przez Polskę, a rząd w Warszawie zwleka z odpowiedzią.'],
+        // Z — 2.35 (A): Poland has a pact of mutual assistance with the Soviet Union as well.
+        moscow_pact: ['Germany began a war with one state and is fighting four. The Soviet Union, bound to Prague and to Warsaw by pacts of mutual assistance, proposes to send troops and demands consent to their passage through Poland, and the government in Warsaw delays its answer.',
+          'Niemcy zaczęły wojnę z jednym państwem, a walczą z czterema. Związek Sowiecki, którego z Pragą i z Warszawą łączą pakty o wzajemnej pomocy, proponuje przysłać wojska i żąda zgody na ich przemarsz przez Polskę, a rząd w Warszawie zwleka z odpowiedzią.'],
         home: ['In the factories the trade unions introduce work in three shifts, and workers volunteer for the battalions. Nobody knows how long this war will last or who will win it.',
           'W fabrykach związki zawodowe wprowadzają pracę na trzy zmiany, a robotnicy zgłaszają się do ochotniczych batalionów. Nikt nie wie, jak długo potrwa ta wojna ani kto ją wygra.']})}),
     ceded: Object.freeze({1: [' Danzig, given up to them in the winter, has served them as a base for months.', ' Gdańsk, oddany im zimą, od miesięcy służy im za bazę.'],
       2: [' They also strike from Pomerania, which Poland gave up to them in the summer.', ' Uderzają także z Pomorza, które Polska oddała im latem.']}),
-    soviet_date: ['August 1939', 'Sierpień 1939'],
-    soviet_open: ['The end of August 1939. All over Europe people talk of war.', 'Koniec sierpnia 1939 roku. W całej Europie mówi się o wojnie.'],
-    soviet_end: ['Nobody knows whether Germany will dare to strike at Soviet Poland, or whether the Soviet Union will then stand at its side.',
-      'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką i czy Związek Sowiecki stanie wtedy u jej boku.'],
-    soviet_own: ['Nobody knows whether Germany will dare to strike at a Soviet Poland that has gone its own way, or whether the Soviet Union would then stand at its side.',
-      'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką, która poszła własną drogą, ani czy Związek Sowiecki stanąłby wtedy u jej boku.'],
+    // Z — 2.35 (P7 and S6 A): Soviet Poland under the Soviet Union until the summer of 1941, or on its own path in September 1939.
+    // H: the pact of Hitler and Stalin of VIII 1939 and the German attack on the Soviet Union in the summer of 1941. A: the rest.
+    soviet: Object.freeze({
+      under: Object.freeze([['Summer 1941', 'Lato 1941'],
+        ['The end of August 1939. Hitler and Stalin sign a non-aggression pact and divide Eastern Europe into spheres of influence; Soviet Poland belongs to the Soviet sphere. For now there is no war with Germany.',
+          'Koniec sierpnia 1939 roku. Hitler i Stalin podpisują pakt o nieagresji i dzielą Europę Wschodnią na strefy wpływów; Polska radziecka należy do strefy sowieckiej. Wojny z Niemcami na razie nie ma.'],
+        ['In the summer of 1941 Germany strikes at the Soviet Union, and the first battles of this war are fought in Soviet Poland. Its army fights under the command of the Red Army.',
+          'Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce radzieckiej. Jej wojsko walczy pod dowództwem Armii Czerwonej.']]),
+      own: Object.freeze([['September 1939', 'Wrzesień 1939'],
+        ['The end of August 1939. Hitler and Stalin sign a non-aggression pact and divide Eastern Europe into spheres of influence. Neither of the powers defends the Soviet Poland that has gone its own way.',
+          'Koniec sierpnia 1939 roku. Hitler i Stalin podpisują pakt o nieagresji i dzielą Europę Wschodnią na strefy wpływów. Polski radzieckiej, która poszła własną drogą, żadne z mocarstw nie broni.'],
+        ['In September German troops strike at Poland from the west, and in the second half of the month the Red Army marches in from the east. After a few weeks of fighting the country is divided between Germany and the Soviet Union.',
+          'We wrześniu wojska niemieckie uderzają na Polskę od zachodu, a w drugiej połowie miesiąca od wschodu wkracza Armia Czerwona. Po kilku tygodniach walk kraj zostaje podzielony między Niemcy i Związek Sowiecki.']])}),
+    // Z — 2.35 (A): the pact of mutual assistance still in force in September 1939, without the garrisons; `air`: the Soviet regiments were in the country.
+    mutual: [' The pact of mutual assistance that bound Poland to the Soviet Union proved worthless.', ' Pakt o wzajemnej pomocy, który łączył Polskę ze Związkiem Sowieckim, okazał się nic niewart.'],
+    mutual_air: [' The pact of mutual assistance that bound Poland to the Soviet Union proved worthless, and the Soviet air regiments flew away before the outbreak of the war.',
+      ' Pakt o wzajemnej pomocy, który łączył Polskę ze Związkiem Sowieckim, okazał się nic niewart, a sowieckie pułki lotnicze odleciały przed wybuchem wojny.'],
+    // Z — 2.35 (A): the coup of the supporters of the Soviet Union that overthrew our cabinet.
+    coup: Object.freeze({
+      open: ['The committee that has taken power proclaims Poland a republic of councils and asks the Soviet Union for help. Soviet divisions cross the border within a few days, and most of the army, left without orders, lays down its arms.',
+        'Komitet, który przejął władzę, ogłasza Polskę republiką rad i prosi Związek Sowiecki o pomoc. Sowieckie dywizje przekraczają granicę w ciągu kilku dni, a wojsko, pozostawione bez rozkazów, w większości składa broń.'],
+      party: ['The members of our cabinet are arrested. PPS is dissolved, and those of its activists who have not been arrested go underground.',
+        'Członkowie naszego rządu zostają aresztowani. PPS zostaje rozwiązana, a ci jej działacze, których nie aresztowano, schodzą do konspiracji.'],
+      comintern: ['The members of our cabinet are arrested. The leadership of the party is taken over by people appointed by the Comintern, and the activists who stood by the cabinet are sent to prison.',
+        'Członkowie naszego rządu zostają aresztowani. Władze partii obejmują ludzie wyznaczeni przez Komintern, a działacze, którzy stanęli po stronie rządu, trafiają do więzień.'],
+      end: ['At the end of August Hitler and Stalin sign a non-aggression pact. The war that Europe expected this summer does not break out yet.',
+        'Pod koniec sierpnia Hitler i Stalin podpisują pakt o nieagresji. Wojna, której Europa spodziewała się tego lata, jeszcze nie wybucha.']}),
+    // Z — 2.35 (A, on the model of Estonia, Latvia and Lithuania in 1939–40): the Red Army stood in its garrisons in Poland in August 1939.
+    garrisons: Object.freeze({date: ['Summer 1941', 'Lato 1941'],
+      open: ['The end of August 1939. Hitler and Stalin sign a non-aggression pact and divide Eastern Europe into spheres of influence; Poland, in which Soviet garrisons stand, falls to the Soviet Union. For now there is no war with Germany.',
+        'Koniec sierpnia 1939 roku. Hitler i Stalin podpisują pakt o nieagresji i dzielą Europę Wschodnią na strefy wpływów; Polska, w której stoją sowieckie garnizony, przypada Związkowi Sowieckiemu. Wojny z Niemcami na razie nie ma.'],
+      ours: ['In 1940 Hitler defeats France. The Soviet Union, certain that no power will stand up for Poland any more, demands the resignation of our cabinet and appoints the next one itself, and its divisions, which were to defend the country against Germany, occupy Warsaw. PPS is dissolved, and its leaders are sent to prison or go underground.',
+        'W 1940 roku Hitler pokonuje Francję. Związek Sowiecki, pewny, że żadne mocarstwo nie ujmie się już za Polską, żąda dymisji naszego rządu i sam wyznacza następny, a jego dywizje, które miały bronić kraju przed Niemcami, zajmują Warszawę. PPS zostaje rozwiązana, a jej przywódcy trafiają do więzień albo schodzą do konspiracji.'],
+      other: ['In 1940 Hitler defeats France. The Soviet Union, certain that no power will stand up for Poland any more, demands the resignation of the cabinet and appoints the next one itself, and its divisions, which were to defend the country against Germany, occupy Warsaw. PPS is dissolved, and its leaders are sent to prison or go underground.',
+        'W 1940 roku Hitler pokonuje Francję. Związek Sowiecki, pewny, że żadne mocarstwo nie ujmie się już za Polską, żąda dymisji rządu i sam wyznacza następny, a jego dywizje, które miały bronić kraju przed Niemcami, zajmują Warszawę. PPS zostaje rozwiązana, a jej przywódcy trafiają do więzień albo schodzą do konspiracji.'],
+      // In the Comintern: the text before and after the words on its month (`since`).
+      ours_comintern: [['In 1940 Hitler defeats France. Our party, ', ' a section of the Comintern, stays in power, but the army, the police and foreign policy are now decided by the Soviet government, and those of its leaders who protest are deported to the east.'],
+        ['W 1940 roku Hitler pokonuje Francję. Nasza partia, ', ' sekcja Kominternu, pozostaje u władzy, ale o wojsku, policji i polityce zagranicznej rozstrzyga już rząd sowiecki, a ci jej przywódcy, którzy protestują, zostają wywiezieni na wschód.']],
+      other_comintern: [['In 1940 Hitler defeats France. The Soviet Union, certain that no power will stand up for Poland any more, demands the resignation of the cabinet and hands power to our party, ', ' a section of the Comintern. The army, the police and foreign policy are, however, decided by the Soviet government, and those leaders of the party who protest are deported to the east.'],
+        ['W 1940 roku Hitler pokonuje Francję. Związek Sowiecki, pewny, że żadne mocarstwo nie ujmie się już za Polską, żąda dymisji rządu i oddaje władzę naszej partii, ', ' sekcji Kominternu. O wojsku, policji i polityce zagranicznej rozstrzyga jednak rząd sowiecki, a ci przywódcy partii, którzy protestują, zostają wywiezieni na wschód.']],
+      since: Object.freeze([['since the autumn of 1938', 'od jesieni 1938 roku'], ['since December 1938', 'od grudnia 1938 roku'], ['since January 1939', 'od stycznia 1939 roku']]),
+      end: ['In the summer of 1941 Germany strikes at the Soviet Union, and the first battles of this war are fought in Poland. The country that was to avoid the war becomes its battlefield two years later, and its defence belongs to the Red Army.',
+        'Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce. Kraj, który miał wojny uniknąć, staje się jej polem dwa lata później, a jego obrona należy do Armii Czerwonej.']}),
   });
   // The page „Epilog”: the date and up to five paragraphs (pl_epi_1 … pl_epi_3, pl_epi_allies, pl_epi_4).
   // Z — 2.31: the ending of the concessions: the cabinet that gave up Pomerania still governs in September 1939. Not during a civil war, in which the
@@ -6556,18 +6596,40 @@
   const pactEnd = S => hitlerPact(S) && !warActive(S);
   // Z — 2.33: the ending of the mobilisation in defence of Czechoslovakia (PolishInstitutions.endChapterWar).
   const war38End = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'war_1938' && !!S.foreign && !!S.foreign.war38;
+  // Z — 2.35 (A): the ending of the coup of the supporters of the Soviet Union (PolishInstitutions.endChapterSovietCoup), and that of the Soviet garrisons,
+  // whoever governs at the end of August 1939.
+  const sovietCoupEnd = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'soviet_coup' && !!S.foreign && !!S.foreign.soviet_coup;
+  const garrisonsEnd = S => !!S.foreign && S.foreign.garrisons === 'accepted';
+  const inComintern = S => !!S.foreign && (S.foreign.comintern === 'joined' || S.foreign.comintern === 'merged');
+  const capitalised = text => text.charAt(0).toUpperCase() + text.slice(1);
+  function garrisonsText(S, regime) {
+    const G = SEPTEMBER.garrisons, ours = regime === 'pps';
+    if (!inComintern(S)) return L((ours ? G.ours : G.other)[0], (ours ? G.ours : G.other)[1]);
+    const text = ours ? G.ours_comintern : G.other_comintern, since = G.since[clip((S.foreign.comintern_t || 0) - rules.timeOf(1938, 11), 0, 2)];
+    return L(text[0][0] + since[0] + text[0][1], text[1][0] + since[1] + text[1][1]);
+  }
   function septemberView(Q) {
     const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
     if (war38End(S)) {
       const A = X.war38, war = S.foreign.war38, V = war.france ? A.france : A.alone;
       Object.assign(Q, {pl_epi_date: say(A.date), pl_epi_1: say(V.open), pl_epi_2: say(V.fight) + say(S.foreign.army >= A.ready ? V.strong : V.weak),
-        pl_epi_3: say(war.france ? V.moscow : V.terms), pl_epi_allies: '', pl_epi_4: say(war.france ? V.home : V.role[war.role])});
+        pl_epi_3: say(war.france ? (S.foreign.moscow >= 2 ? V.moscow_pact : V.moscow) : V.terms), pl_epi_allies: '', pl_epi_4: say(war.france ? V.home : V.role[war.role])});
       return 'war_1938';
     }
+    if (sovietCoupEnd(S)) {
+      const C = X.coup;
+      Object.assign(Q, {pl_epi_date: capitalised(rules.monthYear(S.foreign.soviet_coup.t)), pl_epi_1: say(C.open), pl_epi_2: say(inComintern(S) ? C.comintern : C.party), pl_epi_3: say(C.end), pl_epi_allies: '', pl_epi_4: ''});
+      return 'soviet_coup';
+    }
     if (regime === 'soviet') {
-      const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own');
-      Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_allies: '', pl_epi_4: ''});
+      const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own'), V = own ? X.soviet.own : X.soviet.under;
+      Object.assign(Q, {pl_epi_date: say(V[0]), pl_epi_1: say(V[1]), pl_epi_2: sovietGovText(S), pl_epi_3: say(V[2]), pl_epi_allies: '', pl_epi_4: ''});
       return regime;
+    }
+    if (garrisonsEnd(S)) {
+      const G = X.garrisons;
+      Object.assign(Q, {pl_epi_date: say(G.date), pl_epi_1: say(G.open), pl_epi_2: garrisonsText(S, regime), pl_epi_3: say(G.end), pl_epi_allies: '', pl_epi_4: ''});
+      return 'garrisons';
     }
     const ceded = X.ceded[S.foreign && S.foreign.berlin] || null;
     if (pactEnd(S)) {
@@ -6584,7 +6646,8 @@
     const advance = F.war_plan === 'rivers' ? X.advance_rivers : F.army < A.poor ? X.advance_weak : F.army < A.ready ? X.advance : F.army < A.firm ? X.advance_ready : X.advance_firm;
     const warsaw = F.battalions ? (ours ? X.warsaw_ours_battalions : X.warsaw_battalions) : ours ? X.warsaw_ours : X.warsaw;
     Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(advance),
-      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army), pl_epi_4: say(warsaw)});
+      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army) +
+        (F.moscow === 2 ? say(F.air === 'accepted' && !F.air_gone ? X.mutual_air : X.mutual) : ''), pl_epi_4: say(warsaw)});
     return regime;
   }
   function chapterFourEntryDue(Q) {
@@ -6641,6 +6704,11 @@
     if (state && state.soviet) return (state.soviet.purged ? '' : L('August 1939 is over. ', 'Skończył się sierpień 1939 roku. ')) + sovietEndText(S);
     if (war38End(S)) return L('In September 1938 Poland proclaimed mobilisation in defence of Czechoslovakia, and the war with Germany began.',
       'We wrześniu 1938 roku Polska ogłosiła mobilizację w obronie Czechosłowacji i zaczęła się wojna z Niemcami.');
+    if (sovietCoupEnd(S)) {
+      const month = rules.monthYear(S.foreign.soviet_coup.t, 'loc');
+      return S.foreign.soviet_coup.outcome === 'yielded' ? L('In ' + month + ' our cabinet gave way before the coup of the supporters of the Soviet Union.', 'W ' + month + ' roku nasz rząd ustąpił przed przewrotem zwolenników Związku Sowieckiego.') :
+        L('In ' + month + ' the supporters of the Soviet Union overthrew our cabinet.', 'W ' + month + ' roku zwolennicy Związku Sowieckiego obalili nasz rząd.');
+    }
     if (state && state.revolution) {
       return L('The revolution has won, and the Tymczasowy Rząd Ludowy governs Poland. ', 'Rewolucja zwyciężyła, a Polską rządzi Tymczasowy Rząd Ludowy. ') +
         (state.revolution.kpp_leads ? L('The communists have the upper hand in it.', 'Przewagę mają w nim komuniści.') : L('PPS leads it.', 'Kieruje nim PPS.'));
@@ -10933,11 +11001,20 @@
   const lsiHas = (S, id) => { const X = S && S.actors && S.actors.lsi; return !!X && X.contacts.some(c => c.id === id); };
   function lsiChange(Q, delta, cause) {
     const X = lsiState(Q.S);
-    if (!X || !delta) return X ? X.relation : null;
+    // Z — 2.35: a party that left the International has no relations with it any more (lsiLeave).
+    if (!X || !delta || X.left) return X ? X.relation : null;
     const before = X.relation;
     X.relation = clip(X.relation + delta, 0, 100);
     X.log.push({t: Q.time, delta: round(X.relation - before, 2), cause: cause});
     return X.relation;
+  }
+  // Z — 2.35 (A): PPS joins the Comintern and leaves the Socialist International for good: the relation falls to zero, and the card of the International no
+  // longer comes.
+  function lsiLeave(Q, cause) {
+    const X = lsiState(Q.S);
+    if (!X || X.left) return;
+    lsiChange(Q, -X.relation, cause);
+    X.left = Q.time;
   }
   // Z — 2.07 (the user's note of 26 XII 2026): from the debate of XI 1934 the International lets each party decide on a united front with the
   // communists, so the dealings with them (the money from Moscow, the revolution, the squads of the KPP) no longer change the relations.
@@ -11092,6 +11169,7 @@
     const r = c3Record(S);
     if (lateChapter(S) && !lateOpen(S)) return false;
     const X = S.actors && S.actors.lsi;
+    if (X && X.left) return false;
     return Q.time >= Math.max(LSI.from, X ? X.card.rest_until || 0 : 0);
   }
   // The contact of this year: drawn once per cycle from those not yet made and possible now.
@@ -12406,9 +12484,10 @@
     close: Object.freeze({voters: 0.2, factions: Object.freeze({centrum: -3, lewica: 6})}),
   });
   // Z — 2.20: also after the KPP merged with PPS in Soviet Poland.
-  const kppGone = S => !!S && (!!c4Card(S, 'kpp') || (!!sovietRec(S) && !!sovietRec(S).merged));
+  // Z — 2.35: and after the merger outside Soviet Poland (S.chapter_four.pzpr).
+  const kppGone = S => !!S && (!!c4Card(S, 'kpp') || (!!sovietRec(S) && !!sovietRec(S).merged) || (!!c4Record(S) && !!c4Record(S).pzpr));
   // Z — 2.13 (the user's note): while the KPP sits in the cabinet Moscow does not dissolve it. Z — 2.22 (K6A): nor while it backs it from outside.
-  const kpp4Due = Q => c4Open(Q) && c4bIn(Q, 'kpp') && !c4Card(Q.S, 'kpp') && !kppInCabinet(Q.S) && !kppBacksCabinet(Q.S);
+  const kpp4Due = Q => c4Open(Q) && c4bIn(Q, 'kpp') && !kppGone(Q.S) && !kppInCabinet(Q.S) && !kppBacksCabinet(Q.S);
   const kpp4Status = (Q, choice) => (kpp4Due(Q) && KPP4[choice] ? OK : no(''));
   const kppSeats = S => { const c = (S.parliament.clubs || []).find(x => x.id === 'kpp'); return c ? c.seats : 0; };
   function kpp4View(Q) {
@@ -12910,7 +12989,9 @@
     all: Object.freeze({joined: 5, right: -3, factions: Object.freeze({lewica: 6, centrum: -2})}),
     democrats: Object.freeze({joined: 5, left_out: -3, factions: Object.freeze({lewica: 2})}),
     stay: Object.freeze({opposition: -3, right: 2, factions: Object.freeze({lewica: -2})})});
-  const rodOursDue = Q => c4Open(Q) && !conceding(Q.S) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && ourCabinet(Q.S) && rodOpposition(Q.S).length > 0;
+  // Z — 2.35 (A): no party of the opposition enters the cabinet of a party that belongs to the Comintern, nor one that let Soviet regiments into the country.
+  const sovietTies = S => inComintern(S) || (!!S.foreign && S.foreign.air === 'accepted' && !S.foreign.air_gone);
+  const rodOursDue = Q => c4Open(Q) && !conceding(Q.S) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && ourCabinet(Q.S) && rodOpposition(Q.S).length > 0 && !sovietTies(Q.S);
   // After the union of the ludowcy (Stronnictwo Ludowe) its two clubs are one party: both go in or neither.
   const peopleClub = id => id === 'psl_piast' || id === 'psl_wyzwolenie';
   function rodOpposition(S) {
@@ -13076,7 +13157,9 @@
     if (typeof last === 'number' && t < last + KPPG.gap) return null;
     if (!kppGovCard(S, 'purge') && t >= KPPG.purge_from && t <= KPPG.purge_to) return 'purge';
     if (!kppGovCard(S, 'spain') && t >= KPPG.spain_from && t <= KPPG.spain_to && t >= since + KPPG.first_demand) return 'spain';
-    const demand = KPPG_DEMANDS.find(key => !kppGovCard(S, key));
+    // Z — 2.35: no demand for a pact that is already signed (the card „Sprawy zagraniczne”) or was denounced for good.
+    const F = S.foreign || {}, settled = key => key === 'pact' && (F.moscow >= 2 || !!F.mutual_closed);
+    const demand = KPPG_DEMANDS.find(key => !kppGovCard(S, key) && !settled(key));
     return demand && t >= since + KPPG.first_demand ? demand : null;
   }
   // The refusals in a row and the sentence of a refusal: „Po dwóch odmowach z rzędu komuniści wycofają się z rządu.”
@@ -13120,6 +13203,11 @@
     electorate.writeClassMirrors(Q);
     return moved;
   }
+  // The answer to a demand: a refusal is one more in a row, any other answer clears the count; true when the communists leave next month.
+  function kppCountAnswer(S, refusal) {
+    S.cabinet.kpp_refused = refusal ? kppRefused(S) + 1 : 0;
+    return S.cabinet.kpp_refused >= KPPG.refusals;
+  }
   // Records the card, the month of the last card and, for a demand, the refusals in a row.
   function kppGovDone(Q, key, choice, e, extra) {
     const S = Q.S, t = Q.time;
@@ -13127,8 +13215,7 @@
     kppGovRecord(S).last = t;
     let leaves = false;
     if (key === 'spain' || KPPG_DEMANDS.indexOf(key) >= 0) {
-      S.cabinet.kpp_refused = e.refusal ? kppRefused(S) + 1 : 0;
-      leaves = S.cabinet.kpp_refused >= KPPG.refusals;
+      leaves = kppCountAnswer(S, e.refusal);
     }
     S.history.reasons.push({t: t, kind: 'chapter_four_kpp_gov', card: key, choice: choice, refused: kppRefused(S)});
     government.writeGovernmentMirrors(Q);
@@ -13284,7 +13371,9 @@
     Q.pl_kg3_intro = L('The communists press us to sign a pact of mutual assistance with the Soviet Union, like the ones France and Czechoslovakia concluded in 1935. So far Poland is bound only by the pact of non-aggression of 1932.',
       'Komuniści naciskają, byśmy podpisali ze Związkiem Sowieckim pakt o wzajemnej pomocy, taki jak te, które w 1935 roku zawarły Francja i Czechosłowacja. Dotąd Polskę wiąże z nim tylko pakt o nieagresji z 1932 roku.');
     Q.pl_kg3_sign_line = costLine(0) + L('Poland and the Soviet Union promise each other help if attacked.', 'Polska i Związek Sowiecki obiecują sobie pomoc w razie napaści.') + ' ' +
-      kppSentence([kppRelsOf(A.sign), L('the right grows stronger', 'prawica rośnie w siłę'), L('the army trusts the cabinet less', 'wojsko mniej ufa rządowi')].concat(kppFactionWords(S, A.sign.factions)));
+      kppSentence([kppRelsOf(A.sign), L('the right grows stronger', 'prawica rośnie w siłę'), L('the army trusts the cabinet less', 'wojsko mniej ufa rządowi')].concat(kppFactionWords(S, A.sign.factions))) +
+      // Z — 2.35 (A): the proposals of the Soviet government come only to a premier of PPS (PolishForeign.moscowPath).
+      (S.cabinet.party === 'pps' ? L(' From now on the Soviet government will come forward with further proposals.', ' Rząd sowiecki będzie odtąd występował z dalszymi propozycjami.') : '');
     Q.pl_kg3_keep_line = costLine(0) + L('We keep the pact of non-aggression and promise Moscow nothing more.', 'Zostajemy przy pakcie o nieagresji i nie obiecujemy Związkowi Sowieckiemu niczego więcej.') + ' ' +
       kppSentence([kppRelsOf(A.keep)].concat(kppFactionWords(S, A.keep.factions))) + kppRefusalLine(S);
   }
@@ -13292,6 +13381,8 @@
     if (!kppPactStatus(Q, choice).available) throw new Error('kppPactChoose: ' + choice);
     const S = Q.S, e = KPPG.pact[choice];
     kppGovApply(Q, e, 'chapter_four:kpp_pact:' + choice);
+    // Z — 2.35: the pact is the second step of the ladder of PolishForeign.
+    if (choice === 'sign' && globalThis.PolishForeign) globalThis.PolishForeign.signMutual(Q, 'kpp_card', 'chapter_four:kpp_pact:sign');
     const leaves = kppGovDone(Q, 'pact', choice, e);
     Q.pl_kg3_result = (choice === 'sign' ?
       L('The minister of foreign affairs signs the pact. The right says that we have opened the road to Poland for the Red Army.', 'Minister spraw zagranicznych podpisuje pakt. Prawica mówi, że otworzyliśmy Armii Czerwonej drogę do Polski.') :
@@ -13403,7 +13494,7 @@
 
   const kppGovDue = key => Q => !!Q.S && kppGovNext(Q) === key;
   const K22_EXPORTS = {
-    KPPG: KPPG, kppGovVoters: kppGovVoters, kppGovNext: kppGovNext, kppPostNow: kppPostNow,
+    KPPG: KPPG, kppWith: kppWith, kppPactSigned: S => { const card = kppGovCard(S, 'pact'); return card && card.choice === 'sign' ? card : null; }, kppRefusalLine: kppRefusalLine, kppLeavesLine: kppLeavesLine, kppCountAnswer: kppCountAnswer, kppMerge: kppMerge, kppSeats: kppSeats, kppGovVoters: kppGovVoters, kppGovNext: kppGovNext, kppPostNow: kppPostNow,
     kppPostsDue: kppGovDue('posts'), kppPostsStatus: kppPostsStatus, kppPostsView: kppPostsView, kppPostsChoose: kppPostsChoose,
     kppAlarmDue: kppGovDue('alarm'), kppAlarmStatus: kppAlarmStatus, kppAlarmView: kppAlarmView, kppAlarmChoose: kppAlarmChoose,
     kppAmnestyDue: kppGovDue('amnesty'), kppAmnestyStatus: kppAmnestyStatus, kppAmnestyView: kppAmnestyView, kppAmnestyChoose: kppAmnestyChoose,
@@ -13773,6 +13864,8 @@
     if (S.foreign && S.foreign.loan) n += X.loan;
     // Z — 2.31 (U2A): the concessions of a cabinet with PPS (−25 each) and the refusal of June 1939 by our premier (+15), counted by PolishForeign.
     n += armyShift(S);
+    // Z — 2.35 (A): the pact with the Soviet Union and the answers to its proposals.
+    n += (S.foreign && S.foreign.army_moscow) || 0;
     const F = S.foreign || {};
     n += (F.army_goodwill || 0) + Math.min(X.money_max, X.money * (F.army_money || []).length) + X.cut * (F.army_cuts || []).length;
     if (rod.ours ? ['all', 'democrats'].indexOf(rod.choice) >= 0 : rod.choice === 'appeal') n += X.rod;
@@ -13800,6 +13893,8 @@
     if (!r || armyCoupOf(S) || !c) return null;
     if (r.president_split && presidentCamp(S) && Q.time >= r.president_split.t + ARMY_COUP.after) return 'president';
     // Z — 2.31 (U2A): after Pomerania was given up by a cabinet with PPS ministers the plot is certain from its month, while that cabinet governs.
+    // Z — 2.35 (A): with the Red Army in the country the military start no coup against our cabinet.
+    if (S.foreign && S.foreign.garrisons === 'accepted') return null;
     if (ourCabinet(S) && conceding(S) && S.foreign.plot_due && Q.time >= S.foreign.plot_due) return 'ours';
     if (ourCabinet(S) && Q.time >= C4D.coup_ours.from && Q.time <= (armyShift(S) < 0 ? C4D.coup_ours.conceded : C4D.coup_ours.to) &&
       rules.roll(S, 'chapter_four:army_coup:t' + Q.time) < armyChance(S)) return 'ours';
@@ -14890,9 +14985,12 @@
     Q.pl_mo_refuse_line = costLine(0) + refusalWords(S);
   }
   // The KPP merges into PPS: its voters and MPs come over, the Left grows, the communists' portfolios become ours.
-  function sovietMerge(Q, cause) {
+  // Z — 2.35 (A): also outside Soviet Poland, at the proposal of the Comintern; an agreement with the KPP, a pact or its support for the cabinet end too.
+  function kppMerge(Q, cause) {
     const S = Q.S, t = Q.time, seats = kppSeats(S), C = S.cabinet, E = MOSCOW4.one_party;
     if (S.actors.communist_cooperation && S.actors.communist_cooperation.active_agreement) S.actors.communist_cooperation.active_agreement = null;
+    if (pactLasts(S)) c4CardSet(S, 'front', Object.assign({}, c4Card(S, 'front'), {ended: t}));
+    if (S.actors.kpp_channel) S.actors.kpp_channel.contact_open = false;
     kppVoters(Q, 1);
     if (globalThis.PolishElectorate) globalThis.PolishElectorate.recomputeSupport(Q);
     const club = (S.parliament.clubs || []).find(x => x.id === 'kpp');
@@ -14910,9 +15008,15 @@
     memberShift(S, E.members);
     lsiChange(Q, E.lsi, cause);
     C.partner_ids = (C.partner_ids || []).filter(p => p !== 'kpp');
+    C.supporter_ids = (C.supporter_ids || []).filter(p => p !== 'kpp');
+    C.kpp_refused = 0;
     for (const key of Object.keys(C.portfolios)) if (C.portfolios[key] === 'kpp') C.portfolios[key] = 'pps';
     if (C.party === 'kpp') C.party = 'pps';
-    sovietRec(S).merged = t;
+    if (sovietRec(S)) sovietRec(S).merged = t;
+    else {
+      c4Record(S).pzpr = {t: t};
+      S.history.reasons.push({t: t, kind: 'chapter_four_pzpr', seats: seats});
+    }
   }
   function moscowYield(Q, id, cause) {
     const S = Q.S, s = demandsOf(S), E = MOSCOW4[id];
@@ -14927,7 +15031,7 @@
     if (E.members && id !== 'one_party') memberShift(S, E.members);
     if (id === 'advisers') s.advisers = Q.time;
     if (id === 'kolkhozes') s.kolkhozes = Q.time;
-    if (id === 'one_party') sovietMerge(Q, cause);
+    if (id === 'one_party') kppMerge(Q, cause);
   }
   function moscowChoose(Q, id, choice) {
     const status = moscowStatus(Q, id, choice);
@@ -15164,7 +15268,7 @@
     peasantsDepart: peasantsDepart, pplpSeats: pplpSeats, slFormed: slFormed, pplpFormed: pplpFormed, wyzwolenieJoined: wyzwolenieJoined,
     peasantsAlliances: peasantsAlliances, pplpReady: pplpReady, peasantsReady: peasantsReady, peasantsSettle: peasantsSettle, peasantsMonth: peasantsMonth,
     // Z — 2.07: the Socialist International.
-    LSI: LSI, lsiState: lsiState, lsiRelation: lsiRelation, lsiHas: lsiHas, lsiChange: lsiChange, lsiSettle: lsiSettle, softerKeep: softerKeep,
+    LSI: LSI, lsiState: lsiState, lsiRelation: lsiRelation, lsiHas: lsiHas, lsiChange: lsiChange, lsiLeave: lsiLeave, lsiSettle: lsiSettle, softerKeep: softerKeep,
     viennaDue: viennaDue, viennaStatus: viennaStatus, viennaView: viennaView, viennaChoose: viennaChoose,
     frontDue: frontDue, frontStatus: frontStatus, frontView: frontView, frontChoose: frontChoose, frontOpen: frontOpen, lsiCommunist: lsiCommunist,
     lsiCardAvailable: lsiCardAvailable, lsiOffer: lsiOffer, lsiCardStatus: lsiCardStatus, lsiCardView: lsiCardView, lsiCardChoose: lsiCardChoose,
@@ -15272,7 +15376,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, sovietCoupEnd: sovietCoupEnd, garrisonsEnd: garrisonsEnd, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,
@@ -15469,7 +15573,7 @@
     coupDeterred: coupDeterred,
     premierCardAvailable: premierCardAvailable, premierView: premierView,
     legalPresidentProfile: legalPresidentProfile,
-    railStrong: railStrong,
+    railStrong: railStrong, industryStrong: industryStrong, ussrCondemned: ussrCondemned,
     militiaStrong: militiaStrong,
     militiaArmed: militiaArmed,
     workersGuard: workersGuard,

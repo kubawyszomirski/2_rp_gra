@@ -96,21 +96,22 @@ test('2.23: a civil war still going on when the Germans attack', () => {
   assert.match(Q.pl_epi_1, /^Wojna domowa jeszcze trwa, gdy 1 września 1939 roku o świcie wojska niemieckie/);
 });
 
-test('2.23 E4A: in Soviet Poland the end of August 1939 without the attack', () => {
+// Z — 2.35: the end of Soviet Poland is told to the summer of 1941, or to September 1939 on its own path (rules-235).
+test('2.23 E4A, 2.35: in Soviet Poland the end of August 1939 without the usual attack', () => {
   const {Q, S} = september('pl');
   S.chapter_three.soviet = {since: T(1936, 5), chapter: 4, kpp_leads: false, refusals: 0, cards: {}, merged: false, own_path: false, purge: null};
   Object.assign(S.cabinet, {soviet: true, sanacja: false, party: 'pps', status: 'active'});
   const v = view(Q);
   assert.equal(v.regime, 'soviet');
-  assert.equal(Q.pl_epi_date, 'Sierpień 1939');
-  assert.equal(Q.pl_epi_1, 'Koniec sierpnia 1939 roku. W całej Europie mówi się o wojnie.');
+  assert.equal(Q.pl_epi_date, 'Lato 1941');
+  assert.equal(Q.pl_epi_1, 'Koniec sierpnia 1939 roku. Hitler i Stalin podpisują pakt o nieagresji i dzielą Europę Wschodnią na strefy wpływów; Polska radziecka należy do strefy sowieckiej. Wojny z Niemcami na razie nie ma.');
   assert.equal(Q.pl_epi_2, 'Polska jest państwem radzieckim, a rządzi nią Tymczasowy Rząd Ludowy. Kieruje nim PPS, a komuniści są w nim mniejszym partnerem.');
-  assert.equal(Q.pl_epi_3, 'Nikt nie wie, czy Niemcy odważą się uderzyć na Polskę radziecką i czy Związek Sowiecki stanie wtedy u jej boku.');
+  assert.equal(Q.pl_epi_3, 'Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce radzieckiej. Jej wojsko walczy pod dowództwem Armii Czerwonej.');
   assert.equal(Q.pl_epi_4, '');
   assert.doesNotMatch(v.text, /1 września|przekraczają granice/);
   S.chapter_three.soviet.purge = {outcome: 'own'};
   view(Q);
-  assert.match(Q.pl_epi_3, /która poszła własną drogą/);
+  assert.match(Q.pl_epi_1, /która poszła własną drogą/);
 });
 
 test('2.23 E6: three achievements of September 1939, read at the end of chapter IV', () => {

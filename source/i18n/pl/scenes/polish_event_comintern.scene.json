@@ -1,0 +1,11 @@
+{
+  "source": "scenes/polish_event_comintern.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Place in the Comintern": "title: Miejsce w Kominternie",
+    "subtitle: The proposal of the Comintern.": "subtitle: Propozycja Kominternu.",
+    "[? if pl_fr_comintern = 1 : In August 1938 the Comintern dissolved the Communist Party of Poland and since then has had no party of its own in Poland. Its authorities offer this place to PPS, which governs a state allied with the Soviet Union: the party would leave the Socialist International, and the resolutions of the Comintern would become binding on it. ?]": "[? if pl_fr_comintern = 1 : W sierpniu 1938 roku Komintern rozwiązał Komunistyczną Partię Polski i nie ma odtąd w Polsce swojej partii. Jego władze proponują to miejsce PPS, która rządzi państwem sprzymierzonym ze Związkiem Sowieckim: partia wystąpiłaby z Międzynarodówki Socjalistycznej, a uchwały Kominternu stałyby się dla niej wiążące. ?]",
+    "[? if pl_fr_comintern = 2 : The Comintern wants to have one workers’ party in Poland. The communists therefore propose that PPS and the KPP merge into the Polska Zjednoczona Partia Robotnicza, which will leave the Socialist International and join the Comintern. ?]": "[? if pl_fr_comintern = 2 : Komintern chce mieć w Polsce jedną partię robotniczą. Komuniści proponują więc, żeby PPS i KPP połączyły się w Polską Zjednoczoną Partię Robotniczą, która wystąpi z Międzynarodówki Socjalistycznej i przystąpi do Kominternu. ?]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

@@ -1734,6 +1734,11 @@
     if (slSplit(S, config.members)) return {available: false, reason: L('The People’s Party enters a cabinet only as a whole.', 'Stronnictwo Ludowe wchodzi do rządu tylko w całości.')};
     if (spSplit(S, config.members)) return {available: false, reason: SP_CABINET_REASON()};
     if (wyzwolenieInPps(S) && config.members.indexOf('psl_wyzwolenie') >= 0) return {available: false, reason: IN_PPS_REASON()};
+    // Z — 2.35 (A): the ludowcy, who left the cabinet when PPS joined the Comintern, enter no cabinet with it while it belongs there.
+    if (S.foreign && (S.foreign.comintern === 'joined' || S.foreign.comintern === 'merged') && config.members.indexOf('pps') >= 0 &&
+      config.members.some(id => id === 'psl_piast' || id === 'psl_wyzwolenie')) {
+      return {available: false, reason: L('The ludowcy will not enter a cabinet with a party that belongs to the Comintern.', 'Ludowcy nie wejdą do rządu z partią, która należy do Kominternu.')};
+    }
     // Z — 2.06 (6B): during the civil war, and while our leaders are in prison after a defeat, PPS enters no cabinet.
     const security = globalThis.PolishSecurity;
     if (security && security.ppsBarred && security.ppsBarred(S)) return {available: false, reason: security.barredWhy(S)};
@@ -4466,6 +4471,21 @@
       lead_party: cabinet.party, configuration_id: cabinet.configuration_id, candidate_id: cabinet.pm};
   }
 
+  // Z — 2.35: whether the cabinet would keep its majority after the parties `gone` leave it, with `extra` votes that come to a party that stays
+  // (the MPs of the KPP after a merger); and the recount of its votes after such a merger. The arithmetic of leaveCabinet.
+  function majorityWithout(Q, gone, extra) {
+    const S = Q.S, offer = cabinetAsOffer(S), stays = id => gone.indexOf(id) < 0;
+    offer.members = offer.members.filter(stays);
+    offer.supporters = offer.supporters.filter(stays);
+    return forecast(Q, offer, offer.members.concat(offer.supporters)).yes + (extra || 0) >= majorityRequired(S);
+  }
+  function recountCabinet(Q) {
+    const S = Q.S, cabinet = S.cabinet, fc = forecast(Q, cabinetAsOffer(S), cabinet.partner_ids.concat(cabinet.supporter_ids));
+    cabinet.support_seats = fc.yes;
+    cabinet.majority = fc.majority;
+    return cabinet.majority;
+  }
+
   function cabinetFalls(Q, reason) {
     const S = Q.S, cabinet = S.cabinet;
     // Z — 1.50: on the path of Sanacja the cabinet of the camp of Piłsudski does not fall by the arithmetic of the Sejm; the President keeps it
@@ -6115,7 +6135,7 @@
     setFulfillment: setFulfillment,
     weightedFulfillment: weightedFulfillment,
     settleAgreements: settleAgreements,
-    leaveCabinet: leaveCabinet,
+    leaveCabinet: leaveCabinet, majorityWithout: majorityWithout, recountCabinet: recountCabinet,
     // Z — 2.22: the communists elected in a fair election in a cabinet of PPS.
     settleKppPartner: settleKppPartner, kppSupportView: kppSupportView, kppFrontLine: kppFrontLine, KPP_POPULAR_FRONT_AT: KPP_POPULAR_FRONT_AT,
     competingOffer: competingOffer,

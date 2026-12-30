@@ -235,6 +235,11 @@ const PASSIVE_EVENTS = {
   polish_event_army_command: ['leave'],
   polish_event_army_people: ['propose', 'aside', 'none'],
   polish_event_army_plan: ['border', 'leave'],
+  // Z — 2.35: the alliance with the Soviet Union — the bots accept nothing.
+  polish_event_comintern: ['refuse'],
+  polish_event_soviet_air: ['refuse'],
+  polish_event_soviet_garrisons: ['refuse'],
+  polish_event_soviet_coup: ['defend'],
   // Z — 1.61: the open letter of the KPP in April 1923 and 1926 — the bots refuse, as PPS did in 1923.
   polish_event_kpp_letter: ['refuse'],
   // Z — 1.69 (decision 3O): the committees of the unemployed — a passive PPS does nothing.

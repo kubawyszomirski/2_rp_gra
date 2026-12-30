@@ -21,6 +21,7 @@ PolishForeign.cardView(Q);
 - @france
 - @prague
 - @moscow
+- @mutual
 - @trade
 - @nothing
 - @easy_discard
@@ -49,10 +50,22 @@ go-to: result
 @moscow
 title: Negotiate a non-aggression pact with Moscow
 subtitle: Cost: 1 resource. Both states are to undertake not to attack each other and not to help an aggressor. The signing needs two talks in two successive years. Each worsens our relations with the National Democrats (−4)[+ pl_fr_moscow_opponent +] but improves those with the KPP (+3). After the pact is signed the raids on the eastern border stop and political violence falls (−2).
+view-if: pl_fr_mutual = 0
 choose-if: {! return PolishForeign.optionStatus(Q, 'moscow').available !}
 unavailable-subtitle: [+ pl_fr_moscow_why +]
 on-arrival: {!
 PolishForeign.chooseOption(Q, 'moscow');
+!}
+go-to: result
+
+@mutual
+title: Propose to Moscow a pact of mutual assistance
+subtitle: [+ pl_fr_mutual_line +]
+view-if: pl_fr_mutual = 1
+choose-if: {! return PolishForeign.optionStatus(Q, 'mutual').available !}
+unavailable-subtitle: [+ pl_fr_mutual_why +]
+on-arrival: {!
+PolishForeign.chooseOption(Q, 'mutual');
 !}
 go-to: result
 
