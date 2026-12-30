@@ -168,6 +168,10 @@
     polish_event_soviet_air: Object.freeze({definition_id: 'foreign.soviet_air', category: 6}),
     polish_event_soviet_garrisons: Object.freeze({definition_id: 'foreign.soviet_garrisons', category: 6}),
     polish_event_soviet_coup: Object.freeze({definition_id: 'foreign.soviet_coup', category: 6}),
+    // Z — 2.36: the strong West — the talks of the staffs in Paris (May 1939) and the passage of the Red Army (August 1939, before the last days of peace),
+    // each once.
+    polish_event_paris_talks: Object.freeze({definition_id: 'foreign.paris_talks', category: 6}),
+    polish_event_passage: Object.freeze({definition_id: 'foreign.passage', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

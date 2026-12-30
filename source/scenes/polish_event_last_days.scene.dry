@@ -5,7 +5,8 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.lastDue(Q) !}
 on-arrival: {!
 // Event foreign.last_days (Z — 2.30): August 1939, the last month of chapter IV, once. Our premier announces mobilisation at once or waits; in every other
-// situation the page only informs (PolishForeign.lastChoose). Without the month's action.
+// situation the page only informs (PolishForeign.lastChoose). Without the month's action. Z — 2.36: after the card on the passage of the Red Army; the first
+// sentence depends on the agreement of the three powers (PolishForeign.lastView).
 PolishForeign.lastView(Q);
 !}
 

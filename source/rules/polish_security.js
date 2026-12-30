@@ -6434,13 +6434,15 @@
     // Z — 2.30: what foreign policy leaves (S.foreign): the readiness of the army changes the second paragraph from `ready`, the trust of the West the
     // sentence on the allies below `weak` and from `strong`. Without a recorded state the historical values hold.
     // Z — 2.34 (decision W4 A): four levels of the readiness — below `poor`, from `poor`, from `ready` and from `firm`; the plan of the rivers has its own paragraph.
-    foreign: Object.freeze({west: 35, army: 36, poor: 30, ready: 40, firm: 55, weak: 30, strong: 60}),
+    foreign: Object.freeze({west: 35, army: 36, poor: 30, ready: 40, firm: 55, weak: 30, strong: 60,
+      // Z — 2.36 (P): the ending „Październik 1939” — the trust of the West from `sure` and the readiness from `hold`; from `neutral` the Soviet Union waits.
+      sure: 85, hold: 70, neutral: 95}),
     advance_ready: ['The Polish army puts up stiff resistance and in many places stops the German armoured divisions, and the anti-aircraft guns defend the towns against the aircraft. The tanks stand before Warsaw only after two weeks.',
       'Polskie wojsko stawia twardy opór i na wielu odcinkach zatrzymuje niemieckie dywizje pancerne, a działa przeciwlotnicze bronią miast przed samolotami. Czołgi stają pod Warszawą dopiero po dwóch tygodniach.'],
     advance_weak: ['The Polish army is too weak to stop the German armoured divisions, and the aircraft bomb the towns. After only a few days the tanks stand before Warsaw.',
       'Polskie wojsko jest zbyt słabe, żeby zatrzymać niemieckie dywizje pancerne, a samoloty bombardują miasta. Już po kilku dniach czołgi stają pod Warszawą.'],
-    advance_firm: ['The Polish army puts up stiff resistance, and the anti-aircraft guns and the fighters defend the towns against the aircraft. The armies withdraw in order to the Vistula and the San, and the German tanks stand before Warsaw only in the third week of the war.',
-      'Polskie wojsko stawia twardy opór, a działa przeciwlotnicze i myśliwce bronią miast przed samolotami. Armie cofają się w porządku nad Wisłę i San, a niemieckie czołgi stają pod Warszawą dopiero w trzecim tygodniu wojny.'],
+    advance_firm: ['The Polish army puts up stiff resistance, and the anti-aircraft guns and the fighters defend the towns against the aircraft. The armies withdraw to the Vistula and the San without being broken, and the German tanks stand before Warsaw only in the third week of the war.',
+      'Polskie wojsko stawia twardy opór, a działa przeciwlotnicze i myśliwce bronią miast przed samolotami. Armie wycofują się nad Wisłę i San, nie dając się rozbić, a niemieckie czołgi stają pod Warszawą dopiero w trzecim tygodniu wojny.'],
     advance_rivers: ['In a few days the German troops take Pomerania, the Poznań region and Silesia, which only covering units defend. Only on the Narew, the Vistula and the San do the main Polish forces stop them.',
       'Niemieckie wojska w kilka dni zajmują Pomorze, Poznańskie i Śląsk, których bronią tylko oddziały osłonowe. Dopiero nad Narwią, Wisłą i Sanem zatrzymują je główne siły polskie.'],
     allies: Object.freeze({
@@ -6451,6 +6453,32 @@
       strong: ['France and Britain declare war on Germany, and the French army strikes in the west, but too weakly to draw the Germans away from Poland.',
         'Francja i Anglia wypowiadają Niemcom wojnę i francuskie wojsko uderza na zachodzie, ale za słabo, żeby odciągnąć Niemców od Polski.'],
     }),
+    // Z — 2.36 (A): France strikes with all its strength, but the ending `west` does not come.
+    allies_sure: ['France and Britain declare war on Germany, and the French army strikes in the west with all its strength.',
+      'Francja i Anglia wypowiadają Niemcom wojnę, a francuskie wojsko uderza na zachodzie całą siłą.'],
+    red_army_sure: [' The Polish armies stop the Germans on the line of the Vistula, but in the second half of September the Red Army marches in from the east, and the front, attacked from behind, collapses within a few days.',
+      ' Polskie armie zatrzymują Niemców na linii Wisły, ale w drugiej połowie września od wschodu wkracza Armia Czerwona i front, zaatakowany od tyłu, załamuje się w ciągu kilku dni.'],
+    red_army_convention: [' The Soviet Union, bound by the agreement with France and Britain, does not strike at Poland. In the second half of September the Red Army enters by the roads appointed in the August agreement and occupies the eastern voivodeships. Whether it leaves them will now be decided by the Soviet government.',
+      ' Związek Sowiecki, związany układem z Francją i Anglią, nie uderza na Polskę. W drugiej połowie września Armia Czerwona wchodzi drogami wyznaczonymi w sierpniowej umowie i zajmuje wschodnie województwa. O tym, czy z nich odejdzie, rozstrzygnie już rząd sowiecki.'],
+    // Z — 2.36 (A): the front holds on the Vistula and France fights (westEnd).
+    west: Object.freeze({
+      date: ['October 1939', 'Październik 1939'],
+      hold: ['The Polish army falls back fighting, but it does not let itself be broken, and the anti-aircraft guns and the fighters defend the towns. The armies withdraw behind the Narew, the Vistula and the San and there go over to the defence. In the third week of the war the German offensive stops on the line of these rivers.',
+        'Polskie wojsko cofa się w walce, ale nie daje się rozbić, a działa przeciwlotnicze i myśliwce bronią miast. Armie wycofują się za Narew, Wisłę i San i tam przechodzą do obrony. W trzecim tygodniu wojny niemieckie natarcie zatrzymuje się na linii tych rzek.'],
+      france: ['France and Britain declare war on Germany on the third day. In the middle of September French divisions strike at the German fortifications on the Saar, and Hitler has to send back to the west a part of the troops and aircraft that were to take Warsaw.',
+        'Francja i Anglia wypowiadają Niemcom wojnę trzeciego dnia. W połowie września francuskie dywizje uderzają na niemieckie umocnienia nad Saarą, a Hitler musi odesłać na zachód część wojsk i samolotów, które miały zdobywać Warszawę.'],
+      france_binding: ['France and Britain declare war on Germany on the third day. In the middle of September, on the day written down in the agreement, French divisions strike at the German fortifications on the Saar, and Hitler has to send back to the west a part of the troops and aircraft that were to take Warsaw.',
+        'Francja i Anglia wypowiadają Niemcom wojnę trzeciego dnia. W połowie września, w dniu zapisanym w umowie, francuskie dywizje uderzają na niemieckie umocnienia nad Saarą, a Hitler musi odesłać na zachód część wojsk i samolotów, które miały zdobywać Warszawę.'],
+      convention: ['The Soviet Union, bound by the agreement with France and Britain, does not strike at Poland. The Red Army enters by the roads appointed in the August agreement and takes positions on the northern and the southern wing of the front. Nobody knows whether after the war it will leave by the same roads.',
+        'Związek Sowiecki, związany układem z Francją i Anglią, nie uderza na Polskę. Armia Czerwona wchodzi drogami wyznaczonymi w sierpniowej umowie i zajmuje stanowiska na północnym i południowym skrzydle frontu. Nikt nie wie, czy po wojnie odejdzie tymi samymi drogami.'],
+      waits: ['The Soviet Union, which signed a pact with Hitler in August, waits. As long as the Polish front holds and the French attack, the Red Army does not cross the border.',
+        'Związek Sowiecki, który w sierpniu podpisał pakt z Hitlerem, czeka. Dopóki polski front się trzyma, a Francuzi nacierają, Armia Czerwona nie przekracza granicy.'],
+      government: Object.freeze({pps: ['Our cabinet stays in Warsaw and from there leads the state and the war, ', 'Nasz rząd zostaje w Warszawie i stamtąd kieruje państwem i wojną, '],
+        pps_member: ['The cabinet in which our ministers sit stays in Warsaw and from there leads the state and the war, ', 'Rząd, w którym zasiadają nasi ministrowie, zostaje w Warszawie i stamtąd kieruje państwem i wojną, ']}),
+      workers: ['and the workers of PPS and of the unions form volunteer battalions which defend the crossings of the Vistula.', 'a robotnicy z PPS i związków tworzą ochotnicze bataliony, które bronią przepraw na Wiśle.'],
+      battalions: ['and the workers’ battalions, trained since last year, defend the crossings of the Vistula together with the army.', 'a robotnicze bataliony, szkolone od zeszłego roku, bronią przepraw na Wiśle razem z wojskiem.'],
+      end: ['In October the Polish front stands on the Vistula, and French divisions fight between the Saar and the Rhine. The war is not won, and nobody knows how long it will last. But Poland has not lost it: it has a government in the capital, an army in the field and allies who are fighting.',
+        'W październiku polski front stoi na Wiśle, a francuskie dywizje walczą między Saarą a Renem. Wojna nie jest wygrana i nikt nie wie, jak długo potrwa. Polska jej jednak nie przegrała: ma rząd w stolicy, wojsko w polu i sojuszników, którzy walczą.']}),
     red_army: [' In the second half of September the Red Army marches in from the east.', ' W drugiej połowie września od wschodu wkracza Armia Czerwona.'],
     government: Object.freeze({
       camp: ['The cabinet of the sanacja leaves the capital in the first week of the war and moves further and further to the south-east, towards the border with Romania.',
@@ -6584,7 +6612,7 @@
       end: ['In the summer of 1941 Germany strikes at the Soviet Union, and the first battles of this war are fought in Poland. The country that was to avoid the war becomes its battlefield two years later, and its defence belongs to the Red Army.',
         'Latem 1941 roku Niemcy uderzają na Związek Sowiecki, a pierwsze bitwy tej wojny toczą się w Polsce. Kraj, który miał wojny uniknąć, staje się jej polem dwa lata później, a jego obrona należy do Armii Czerwonej.']}),
   });
-  // The page „Epilog”: the date and up to five paragraphs (pl_epi_1 … pl_epi_3, pl_epi_allies, pl_epi_4).
+  // The page „Epilog”: the date and up to six paragraphs (pl_epi_1 … pl_epi_3, pl_epi_allies, pl_epi_4, pl_epi_5).
   // Z — 2.31: the ending of the concessions: the cabinet that gave up Pomerania still governs in September 1939. Not during a civil war, in which the
   // usual epilogue of the war holds, with the sentence on Pomerania.
   function concessionsEnd(S) {
@@ -6608,46 +6636,67 @@
     const text = ours ? G.ours_comintern : G.other_comintern, since = G.since[clip((S.foreign.comintern_t || 0) - rules.timeOf(1938, 11), 0, 2)];
     return L(text[0][0] + since[0] + text[0][1], text[1][0] + since[1] + text[1][1]);
   }
+  // Z — 2.35: the pact of mutual assistance that proved worthless, with the air regiments that flew away before the war.
+  const mutualNote = F => { if (!F || F.moscow !== 2) return ''; const text = F.air === 'accepted' && !F.air_gone ? SEPTEMBER.mutual_air : SEPTEMBER.mutual; return L(text[0], text[1]); };
+  // Z — 2.36: the ending „Październik 1939”, instead of the usual epilogue: PPS in the cabinet, a sure West, an army ready to hold and a Soviet Union that
+  // does not attack, because it has signed the agreement with France and Britain (decision Z3 A) or because the West is strong enough (decision Z5 A).
+  // Z — 2.36: not with the garrisons of the Red Army in the country nor after the coup of the supporters of the Soviet Union, which have their own endings (2.35).
+  function westEnd(S) {
+    const F = S.foreign, X = SEPTEMBER.foreign;
+    return !!F && !war38End(S) && !pactEnd(S) && !concessionsEnd(S) && !warActive(S) && !garrisonsEnd(S) && !sovietCoupEnd(S) && ['pps', 'pps_member'].indexOf(septemberRegime(S)) >= 0 &&
+      F.west >= X.sure && F.army >= X.hold && (!!F.convention || F.west >= X.neutral);
+  }
   function septemberView(Q) {
     const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
     if (war38End(S)) {
       const A = X.war38, war = S.foreign.war38, V = war.france ? A.france : A.alone;
       Object.assign(Q, {pl_epi_date: say(A.date), pl_epi_1: say(V.open), pl_epi_2: say(V.fight) + say(S.foreign.army >= A.ready ? V.strong : V.weak),
-        pl_epi_3: say(war.france ? (S.foreign.moscow >= 2 ? V.moscow_pact : V.moscow) : V.terms), pl_epi_allies: '', pl_epi_4: say(war.france ? V.home : V.role[war.role])});
+        pl_epi_3: say(war.france ? (S.foreign.moscow >= 2 ? V.moscow_pact : V.moscow) : V.terms), pl_epi_allies: '', pl_epi_4: say(war.france ? V.home : V.role[war.role]), pl_epi_5: ''});
       return 'war_1938';
     }
     if (sovietCoupEnd(S)) {
       const C = X.coup;
-      Object.assign(Q, {pl_epi_date: capitalised(rules.monthYear(S.foreign.soviet_coup.t)), pl_epi_1: say(C.open), pl_epi_2: say(inComintern(S) ? C.comintern : C.party), pl_epi_3: say(C.end), pl_epi_allies: '', pl_epi_4: ''});
+      Object.assign(Q, {pl_epi_date: capitalised(rules.monthYear(S.foreign.soviet_coup.t)), pl_epi_1: say(C.open), pl_epi_2: say(inComintern(S) ? C.comintern : C.party), pl_epi_3: say(C.end), pl_epi_allies: '', pl_epi_4: '', pl_epi_5: ''});
       return 'soviet_coup';
     }
     if (regime === 'soviet') {
       const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own'), V = own ? X.soviet.own : X.soviet.under;
-      Object.assign(Q, {pl_epi_date: say(V[0]), pl_epi_1: say(V[1]), pl_epi_2: sovietGovText(S), pl_epi_3: say(V[2]), pl_epi_allies: '', pl_epi_4: ''});
+      Object.assign(Q, {pl_epi_date: say(V[0]), pl_epi_1: say(V[1]), pl_epi_2: sovietGovText(S), pl_epi_3: say(V[2]), pl_epi_allies: '', pl_epi_4: '', pl_epi_5: ''});
       return regime;
     }
     if (garrisonsEnd(S)) {
       const G = X.garrisons;
-      Object.assign(Q, {pl_epi_date: say(G.date), pl_epi_1: say(G.open), pl_epi_2: garrisonsText(S, regime), pl_epi_3: say(G.end), pl_epi_allies: '', pl_epi_4: ''});
+      Object.assign(Q, {pl_epi_date: say(G.date), pl_epi_1: say(G.open), pl_epi_2: garrisonsText(S, regime), pl_epi_3: say(G.end), pl_epi_allies: '', pl_epi_4: '', pl_epi_5: ''});
       return 'garrisons';
     }
     const ceded = X.ceded[S.foreign && S.foreign.berlin] || null;
     if (pactEnd(S)) {
       const P = X.pact;
-      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(P[0]), pl_epi_2: say(P[1]), pl_epi_3: say(P[2]), pl_epi_allies: '', pl_epi_4: ''});
+      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(P[0]), pl_epi_2: say(P[1]), pl_epi_3: say(P[2]), pl_epi_allies: '', pl_epi_4: '', pl_epi_5: ''});
       return 'pact';
     }
     if (concessionsEnd(S)) {
       const C = X.concessions;
-      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(C[0]), pl_epi_2: say(C[1]), pl_epi_3: say(C[2]), pl_epi_allies: '', pl_epi_4: say(C[3])});
+      Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(C[0]), pl_epi_2: say(C[1]), pl_epi_3: say(C[2]), pl_epi_allies: '', pl_epi_4: say(C[3]), pl_epi_5: ''});
       return 'concessions';
+    }
+    if (westEnd(S)) {
+      const V = X.west, F = S.foreign;
+      Object.assign(Q, {pl_epi_date: say(V.date), pl_epi_1: say(X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(F.war_plan === 'rivers' ? X.advance_rivers : V.hold),
+        pl_epi_3: say(F.paris === 'binding' ? V.france_binding : V.france), pl_epi_allies: say(F.convention ? V.convention : V.waits) + (F.convention ? '' : mutualNote(F)),
+        pl_epi_4: say(V.government[regime]) + say(F.battalions ? V.battalions : V.workers), pl_epi_5: say(V.end)});
+      return 'west';
     }
     const W = revOf(S), war = !!W && W.status === 'war', ours = regime === 'pps', A = X.foreign, F = S.foreign || A;
     const advance = F.war_plan === 'rivers' ? X.advance_rivers : F.army < A.poor ? X.advance_weak : F.army < A.ready ? X.advance : F.army < A.firm ? X.advance_ready : X.advance_firm;
     const warsaw = F.battalions ? (ours ? X.warsaw_ours_battalions : X.warsaw_battalions) : ours ? X.warsaw_ours : X.warsaw;
+    // Z — 2.36: a sure West and an army ready to hold, but the Soviet Union attacks or PPS does not govern; not during a civil war, in which no front holds
+    // on the Vistula.
+    const sure = !war && !F.convention && F.west >= A.sure && F.army >= A.hold;
+    const allies = say(sure ? X.allies_sure : X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(F.convention ? X.red_army_convention : sure ? X.red_army_sure : X.red_army);
     Object.assign(Q, {pl_epi_date: say(X.date), pl_epi_1: say(war ? X.attack_war : X.attack) + (ceded ? say(ceded) : ''), pl_epi_2: say(advance),
-      pl_epi_3: say(X.government[regime]), pl_epi_allies: say(X.allies[F.west < A.weak ? 'weak' : F.west < A.strong ? 'passive' : 'strong']) + say(X.red_army) +
-        (F.moscow === 2 ? say(F.air === 'accepted' && !F.air_gone ? X.mutual_air : X.mutual) : ''), pl_epi_4: say(warsaw)});
+      // Z — 2.35: the pact of mutual assistance that proved worthless; Z — 2.36: not after the agreement of the three powers, by which the Red Army came as agreed.
+      pl_epi_3: say(X.government[regime]), pl_epi_allies: allies + (F.convention ? '' : mutualNote(F)), pl_epi_4: say(warsaw), pl_epi_5: ''});
     return regime;
   }
   function chapterFourEntryDue(Q) {
@@ -13925,6 +13974,17 @@
     S.history.reasons.push({t: Q.time, kind: 'army_coup_warning', case: kind});
     return kind;
   }
+  // Z — 2.36 (decision Z4 A): the coup that answers the consent to the passage of the Red Army, against a cabinet with PPS outside the sanacja and only when
+  // the game has had no coup of the military. PolishForeign rolls it on the card of August 1939; its result page announces it instead of the warning card, so
+  // the record counts the warning as given a month ago, and the confrontation (armyCoupDue) comes at once in the same month.
+  const passagePlotOpen = Q => c4Open(Q) && ourCabinet(Q.S) && !armyCoupOf(Q.S);
+  function passagePlot(Q) {
+    if (!passagePlotOpen(Q)) throw new Error('passagePlot: no coup can follow');
+    const S = Q.S, C = {case: 'ours', warned_at: Q.time - 1, n: 1, stance: null, commitment: null, resolution: null, outcome: null, closed: false, passage: true};
+    c4Record(S).army_coup = C;
+    S.history.reasons.push({t: Q.time, kind: 'army_coup_warning', case: C.case, passage: true});
+    return C;
+  }
   // The coup goes on against the cabinet it was prepared against.
   function armyTarget(S, C) {
     return C.case === 'president' ? presidentCamp(S) : ourCabinet(S);
@@ -13945,7 +14005,9 @@
     if (!C) return;
     const member = armyMember(S), shares = C.shares || armyShares(S, C);
     Q.pl_c4m_member = member ? 1 : 0;
-    Q.pl_c4m_intro = (C.case === 'ours' ?
+    // Z — 2.36: the reason of the military, which the skipped warning card would have given.
+    Q.pl_c4m_intro = (C.passage ? L('The military gathered around the General Inspector of the Armed Forces regard the consent to the entry of the Red Army as treason and want to overthrow the cabinet that gave it. ',
+      'Wojskowi skupieni wokół generalnego inspektora sił zbrojnych uważają zgodę na wejście Armii Czerwonej za zdradę i chcą obalić rząd, który jej udzielił. ') : '') + (C.case === 'ours' ?
       L('Units loyal to the General Inspector of the Armed Forces occupy railway stations and offices in several towns and march on Warsaw. The military demand that our cabinet step down, and the cabinet refuses. ',
         'Oddziały wierne generalnemu inspektorowi sił zbrojnych zajmują dworce i urzędy w kilku miastach i maszerują na Warszawę. Wojskowi żądają ustąpienia naszego rządu, a rząd odmawia. ') :
       L('Units loyal to ' + rydz(S) + ' occupy railway stations and offices in several towns and march on Warsaw. The military demand that the President dismiss the cabinet and hand the power to them, and the President refuses. ',
@@ -14063,7 +14125,8 @@
   function armyApply(Q) {
     const S = Q.S, C = armyCoupOf(S), res = C.resolution, t = Q.time, r = c4Record(S), cause = 'chapter_four:army_coup:' + C.outcome;
     const defended = C.stance !== 'aside', out = [], sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
-    const story = [res.long ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
+    // Z — 2.36: the coup that answers the consent of August 1939 has only days before the war, so its fighting is never told as weeks long.
+    const story = [res.long && !C.passage ? L('The fighting lasted several weeks and cost over a thousand victims, soldiers and civilians alike.',
       'Walki trwały kilka tygodni i pochłonęły ponad tysiąc ofiar, zarówno wojskowych, jak i cywilnych.') :
       L('The fighting lasted several days and cost hundreds of victims, soldiers and civilians alike.',
         'Walki trwały kilka dni i pochłonęły setki ofiar, zarówno wojskowych, jak i cywilnych.')];
@@ -14099,6 +14162,12 @@
         L('The President stays in the Castle, but the people of ' + rydz(S) + ' form the cabinet, and the club ' + zpdName() + ' falls apart.',
           'Prezydent zostaje na Zamku, ale rząd tworzą ludzie ' + rydz(S) + ', a klub ' + zpdName() + ' się rozpada.'));
       story.push(L('PPS is in opposition, and the police arrest our activists.', 'PPS jest w opozycji, a policja aresztuje naszych działaczy.'));
+      // Z — 2.36: the Military Government withdraws the consent, and the agreement of the three powers is void with it.
+      if (C.passage && S.foreign) {
+        S.foreign.passage = 'withdrawn';
+        S.foreign.convention = false;
+        story.push(L('The Military Government withdraws the consent to the entry of the Red Army into Poland.', 'Rząd wojskowy cofa zgodę na wejście Armii Czerwonej do Polski.'));
+      }
       armyTakeover(Q);
       react(Q, {democracy: W.democracy}, cause);
       politics.violenceEffect(Q, cause + ':violence', W.violence, 'army_coup');
@@ -14224,7 +14293,7 @@
     offerPickStatus: offerPickStatus, offerPickView: offerPickView, offerPickChoose: offerPickChoose,
     oznDue: oznDue, oznView: oznView, oznDone: oznDone, oznChance: oznChance, splitShare: splitShare,
     presidentVotes: presidentVotes, presidentAlliance: presidentAlliance,
-    armyWarningDue: armyWarningDue, armyWarningView: armyWarningView, armyWarningDone: armyWarningDone, armyCoupCase: armyCoupCase,
+    armyWarningDue: armyWarningDue, armyWarningView: armyWarningView, armyWarningDone: armyWarningDone, passagePlotOpen: passagePlotOpen, passagePlot: passagePlot, armyCoupCase: armyCoupCase,
     armyCoupDue: armyCoupDue, armyCoupView: armyCoupView, armyStanceStatus: armyStanceStatus, armyCoupStance: armyCoupStance,
     armyCommitStatus: armyCommitStatus, armyCoupCommit: armyCoupCommit, armyCoupClose: armyCoupClose, armyShares: armyShares,
     ARMY4: ARMY4, armyRelation: armyRelation, armyChance: armyChance, armyCoupAuto: armyCoupAuto,
@@ -15376,7 +15445,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, sovietCoupEnd: sovietCoupEnd, garrisonsEnd: garrisonsEnd, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, sovietCoupEnd: sovietCoupEnd, garrisonsEnd: garrisonsEnd, westEnd: westEnd, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,

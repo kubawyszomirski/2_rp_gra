@@ -55,6 +55,8 @@ if (typeof PolishSecurity !== 'undefined' && Q.S && PolishSecurity.septemberView
 
 [? if pl_epi_4 : [+ pl_epi_4 +] ?]
 
+[? if pl_epi_5 : [+ pl_epi_5 +] ?]
+
 - @end: Continue.
 
 @end

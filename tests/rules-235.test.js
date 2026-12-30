@@ -84,6 +84,8 @@ function game(id, {cabinet = 'pps', lang = 'pl', foreign = {}, when = [1939, 2],
   delete S.foreign;
   Object.assign(PolishForeign.state(S, Q.time - 1), {west: 45, army: 36, moscow: 2}, foreign);
   delete S.foreign.done[id];
+  // Z — 2.36: the card on the passage of the Red Army comes before the last days of peace; here it has been answered (rules-236).
+  if (id === 'last_days') S.foreign.done.passage = {t: Q.time, choice: 'refuse'};
   const c = {engine, Q, S, F: S.foreign, id};
   c.start = snapshot(c);
   return c;

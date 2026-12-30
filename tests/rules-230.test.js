@@ -97,6 +97,8 @@ function at(id, { cabinet = 'pps', lang = 'pl', left = true, centre = true, fore
   PolishParty.writeMirrors(Q);
   delete S.foreign;
   Object.assign(PolishForeign.state(S, T(year, month) - 1), foreign);
+  // Z — 2.36: the card on the passage of the Red Army comes before the last days of peace; here it has been answered (rules-236).
+  if (id === 'last_days') S.foreign.done.passage = {t: Q.time, choice: 'refuse'};
   // Z — 2.31: here every cabinet rejects the demands, as in 2.30; the cabinets that accept them have their own tests (rules-231).
   S.rng.rolls['foreign:concede:1939'] = 0.999;
   const c = {engine, Q, S, F: S.foreign, id, rel: S.actors.relations};
@@ -123,7 +125,8 @@ function moved(c) {
 }
 const settle = (c, t = c.Q.time) => PolishForeign.settleMonth(c.Q, {t});
 // The events of the other cards of the same month, so that only this one is open.
-const alone = c => { for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) if (id !== c.id) c.F.done[id] = c.F.done[id] || {}; c.F.done.prague_friendship = c.F.done.prague_friendship || {}; return c; };
+// Z — 2.36: also the talks in Paris, with their news of May 1939 (rules-236).
+const alone = c => { c.F.done.paris_talks = c.F.done.paris_talks || {}; for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) if (id !== c.id) c.F.done[id] = c.F.done[id] || {}; c.F.done.prague_friendship = c.F.done.prague_friendship || {}; return c; };
 // The answer left the month's action free; the settlement of the month repeats nothing and brings no news.
 function settledOnce(c, choice) {
   assert.deepEqual([c.Q.month_actions, c.F.done[c.id].choice, c.S.history.actions.at(-1).cost_t], [0, choice, 0]);
@@ -176,7 +179,7 @@ test('2.30: the state — the new fields, the steps of the historical course and
   assert.deepEqual(values(1939, 8), [35, 36, 'taken', 'secret', true]);
   const course = PolishForeign.HISTORICAL_COURSE, steps = course.map(s => s.from);
   assert.deepEqual(steps, steps.slice().sort((a, b) => a - b), 'in the order of the dates');
-  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'prague_alliance', 'olza', 'prague_call', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'pact', 'spring_1939', 'pact_strike', 'hitler_breaks', 'pomerania_demand', 'pact_officers', 'pomerania_ceded', 'pact_coup', 'last_days']);
+  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'prague_alliance', 'olza', 'prague_call', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'pact', 'spring_1939', 'pact_strike', 'hitler_breaks', 'paris_talks', 'pomerania_demand', 'pact_officers', 'pomerania_ceded', 'pact_coup', 'passage', 'last_days']);
   assert.equal(course.find(s => s.event === 'hitler_chancellor').from, T(1933, 2));
   for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) assert.deepEqual(PolishRules.EVENT_DEFINITIONS['polish_event_' + id], {definition_id: 'foreign.' + id, category: 6});
   // The silent course month by month reaches the same values as the list.

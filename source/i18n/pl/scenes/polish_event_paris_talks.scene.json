@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_paris_talks.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Talks of the Staffs in Paris": "title: Rozmowy sztabów w Paryżu",
+    "subtitle: May 1939.": "subtitle: Maj 1939 roku.",
+    "= The Talks of the Staffs in Paris": "= Rozmowy sztabów w Paryżu",
+    "The French staff has promised our generals in Paris that if Germany attacks Poland, France will strike at Germany from the west two weeks after the outbreak of the war. It has not said, however, how large the forces taking part in this strike will be, and the French government keeps putting off the signing of the agreement without which this promise does not bind it.": "Francuski sztab obiecał w Paryżu naszym generałom, że jeśli Niemcy napadną na Polskę, Francja dwa tygodnie po wybuchu wojny uderzy na Niemcy od zachodu. Nie określił jednak, jak wielkie siły wezmą udział w tym uderzeniu, a francuski rząd odkłada podpisanie umowy, bez której ta obietnica go nie wiąże.",
+    "title: Accept the promise without conditions": "title: Przyjmij obietnicę bez warunków",
+    "subtitle: Cost: 0 budget units. The alliance with France stays as it is. We still do not know whether the French strike will be strong enough to draw the Germans away from Poland.": "subtitle: Koszt: 0 jednostek budżetu. Sojusz z Francją pozostaje taki, jaki jest. Nadal nie wiemy, czy francuskie uderzenie będzie dość silne, żeby odciągnąć Niemców od Polski.",
+    "title: Set a condition: an agreement that lays down the number of divisions": "title: Postaw warunek: umowa, która określa liczbę dywizji",
+    "subtitle: Cost: 0 budget units. If France agrees, it will commit itself in writing to how many divisions will strike at Germany, and the alliance will become much surer; if it refuses, it will take the condition as proof of distrust, and the alliance will weaken. [+ pl_fr_paris_line +]": "subtitle: Koszt: 0 jednostek budżetu. Jeśli Francja się zgodzi, zobowiąże się na piśmie, ile dywizji uderzy na Niemcy, i sojusz stanie się znacznie pewniejszy; jeśli odmówi, uzna warunek za dowód nieufności i sojusz osłabnie. [+ pl_fr_paris_line +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

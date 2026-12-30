@@ -221,6 +221,8 @@
   const septemberReached = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'end_of_august_1939' && !concededAll(S) && !alliedToTheEnd(S);
   // Z — 2.35: the KPP may merge with PPS outside Soviet Poland too (S.chapter_four.pzpr).
   const mergedAway = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'), s = sec && sec.sovietRec ? sec.sovietRec(S) : null; return (!!s && !!s.merged) || (!!S.chapter_four && !!S.chapter_four.pzpr); };
+  // Z — 2.36: the ending in which the front holds and France fights.
+  const westHolds = S => { const sec = moduleOf('PolishSecurity', './polish_security.js'); return !!sec && !!sec.westEnd && sec.westEnd(S); };
   // A cabinet of a Sejm elected under the ordinary law: not imposed by a coup, not Soviet, the last election neither under the law of the
   // sanacja nor under that of the right.
   const electedCabinet = (Q, S) => {
@@ -282,6 +284,9 @@
     // Z — 2.33 (A): the mobilisation of September 1938 in defence of Czechoslovakia, by our premier or with the consent of PPS.
     {id: 'word_kept', name: ['A word kept', 'Dotrzymane słowo'], desc: ['In September 1938 Poland stands by Czechoslovakia, and PPS supports that decision.', 'We wrześniu 1938 roku Polska staje przy Czechosłowacji, a PPS popiera tę decyzję.'],
       test: (Q, S) => !!S.foreign && !!S.foreign.war38 && ['premier', 'member', 'support'].indexOf(S.foreign.war38.role) >= 0},
+    // Z — 2.36 (A): the epilogue „Październik 1939” (PolishSecurity.westEnd).
+    {id: 'front_vistula', name: ['The front on the Vistula', 'Front na Wiśle'], desc: ['In October 1939 the Polish front holds on the Vistula, and France fights in the west.', 'W październiku 1939 roku polski front trzyma się na Wiśle, a Francja walczy na zachodzie.'], end: true,
+      test: (Q, S) => septemberReached(S) && westHolds(S)},
   ]);
   const ACHIEVEMENT_BY_ID = Object.freeze(ACHIEVEMENTS.reduce((m, a) => Object.assign(m, {[a.id]: a}), {}));
   const STORE_KEY = 'pps.achievements';
@@ -345,7 +350,7 @@
     ['Reforms', 'Reformy', ['first_reform', 'three_reforms', 'six_reforms', 'eight_hours', 'benefits']],
     ['The Republic and the coup', 'Republika i zamach', ['republic_defended', 'trains_stopped', 'with_pilsudski', 'no_coup', 'deterred']],
     ['The party and the labour movement', 'Partia i ruch robotniczy', ['character', 'credible', 'no_split', 'strike_won', 'socialist_action', 'fifty_mps']],
-    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further', 'word_kept']]]);
+    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further', 'word_kept', 'front_vistula']]]);
   function achievementsPage(Q, scope) {
     const S = Q && Q.S;
     if (S) checkAchievements(Q);

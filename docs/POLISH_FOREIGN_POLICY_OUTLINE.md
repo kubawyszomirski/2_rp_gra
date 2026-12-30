@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.35.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11); pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.36.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9). Etap 5, czyli wojsko, działa od wersji 2.34 (rozdziały 23 i 23.9). Etap 8, czyli sojusz ze Związkiem Sowieckim, działa od wersji 2.35 (rozdziały 24 i 24.11). Etap 9, czyli mocny Zachód, działa od wersji 2.36 (rozdziały 25 i 25.8); etap 10, czyli pomiary całości, czeka na własny plan.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -115,7 +115,7 @@ Tę tabelę, starszą niż decyzja M1 A, zastępuje rozdział 18; karty działaj
 
 ### Rozdział IV do wiosny 1938
 
-Tę tabelę i następną zastąpił rozdział 19, którego karty działają w grze od wersji 2.30. Rozmowy sztabów w Paryżu i przemarsz Armii Czerwonej należą do etapu 9, a pytanie Pragi do etapu 7.
+Tę tabelę i następną zastąpił rozdział 19, którego karty działają w grze od wersji 2.30. Rozmowy sztabów w Paryżu i przemarsz Armii Czerwonej należą do etapu 9 (rozdział 25), a pytanie Pragi do etapu 7.
 
 | Kiedy | Karta | W opozycji | Gdy rządzimy | Skutek |
 |---|---|---|---|---|
@@ -268,6 +268,8 @@ W obu przypadkach gra kończy się w październiku 1938 roku własnym epilogiem 
 
 ### 7.5. Mocny sojusz z Zachodem [A]
 
+**Wdrożone w 2.36 inaczej (rozdział 25):** karta rozmów sztabów ma dwa wybory, a Francja zgadza się z szansą zależną od zaufania Zachodu; zgoda na przemarsz nie przesądza o układzie trzech mocarstw, a wojsko może na nią odpowiedzieć przewrotem; zerwanie paktu o nieagresji tylko zmniejsza szansę układu.
+
 **Kto:** tylko my. Najtrudniejsza droga: trzeba na nią pracować od początku rządów i nie stracić władzy.
 
 Trzy warunki we wrześniu 1939 roku:
@@ -275,7 +277,7 @@ Trzy warunki we wrześniu 1939 roku:
 - **Gotowość wojska co najmniej 70.** Armia musi wytrzymać do ofensywy na zachodzie.
 - **Związek Sowiecki nie atakuje.** Do tego trzeba nie zerwać paktu o nieagresji i zgodzić się na przemarsz Armii Czerwonej na naszych warunkach albo doprowadzić sojusz z Zachodem do 95.
 
-**Dlaczego przemarsz.** Naczelny wódz Francji uważał, że polski opór ma sens tylko jako część trwałego frontu wschodniego, przy co najmniej życzliwej neutralności Moskwy [F]. Rozmowy w Moskwie rozbiły się w sierpniu 1939 roku między innymi o przemarsz przez Polskę [F]. PPS była przeciw niemu [F], więc zgoda kosztuje: Centrum i prawica protestują, a ryzyko, że Armia Czerwona nie wyjdzie, wraca w epilogu.
+**Dlaczego przemarsz.** Sztaby francuski i angielski uznały 4 maja 1939 roku, że polski opór ma sens tylko jako część trwałego frontu wschodniego, przy co najmniej życzliwej neutralności Moskwy [F]. Rozmowy w Moskwie rozbiły się w sierpniu 1939 roku między innymi o przemarsz przez Polskę [F]. PPS była przeciw niemu [F], więc zgoda kosztuje: Centrum i prawica protestują, a ryzyko, że Armia Czerwona nie wyjdzie, wraca w epilogu.
 
 **Rozmowy sztabów w Paryżu.** To najlepsza karta całej drogi, bo opiera się na prawdziwym nieporozumieniu. W protokole z 19 maja 1939 roku Francuzi obiecali uderzyć piętnastego dnia mobilizacji „siłami głównymi”. Po francusku znaczyło to część sił, a w Warszawie zrozumiano, że ruszy cała armia [F]. Kto zażąda dokładnych słów, ryzykuje odmowę, gdy sojusz jest słaby, a dostaje prawdziwe zobowiązanie, gdy jest mocny (Zachód +10).
 
@@ -378,7 +380,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców — **wdrożony w 2.32:** decyzja rządu w styczniu 1939, karty „Pakt z Hitlerem”, „Gdańsk w rękach Niemiec” i „Wojskowi przeciw paktowi”, strona „Przewrót wojskowych”, karta „Ustawy przeciw Żydom” i epilog sojuszu (rozdział 21).
 7. **Praga — wdrożone w 2.33:** karta „Polacy za Olzą”, propozycja Pragi z kwietnia 1938 („Sojusz z Czechosłowacją”), karta „Praga wzywa sojusznika” z września 1938 w trzech wariantach, rząd ludowców bez prawicy, który idzie tą drogą sam, dwa epilogi „Październik 1938” i osiągnięcie „Dotrzymane słowo” (rozdział 22).
 8. **Moskwa — wdrożone w 2.35:** pakt o wzajemnej pomocy na karcie komunistów i na karcie „Sprawy zagraniczne”, karta Kominternu w dwóch wariantach („Miejsce w Kominternie”, „Zjednoczenie z komunistami”), karty „Lotniska dla Armii Czerwonej”, „Garnizony Armii Czerwonej” i „Przewrót”, epilogi „Lato 1941” i przewrotu oraz nowe epilogi Polski radzieckiej (rozdział 24).
-9. **Mocny Zachód:** rozmowy sztabów, przemarsz, ostatni epilog.
+9. **Mocny Zachód — wdrożone w 2.36:** karta „Rozmowy sztabów w Paryżu” z maja 1939, karta „Przemarsz Armii Czerwonej” z sierpnia 1939, układ Francji, Anglii i Związku Sowieckiego, przewrót wojskowych po zgodzie na przemarsz, epilog „Październik 1939” i osiągnięcie „Front na Wiśle” (rozdział 25).
 10. **Pomiary całości:** częstość dróg, liczba kart w miesiącu, próby gracza, który świadomie dąży do każdej drogi.
 
 Po etapie 4 gra jest już spójna od 1922 do 1939 roku.
@@ -493,7 +495,7 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 
 ### Wojsko
 
-- **Protokół z 19 V 1939:** natychmiast lotnictwo, trzeciego dnia działania o ograniczonym celu, piętnastego dnia siły główne (*les gros*), co po francusku oznaczało część sił. Gamelin cenił polski opór tylko jako część trwałego frontu przy życzliwej neutralności Moskwy. 12 IX 1939 w Abbeville zatwierdzono wstrzymanie ofensywy.
+- **Protokół z 19 V 1939:** natychmiast lotnictwo, trzeciego dnia działania o ograniczonym celu, piętnastego dnia siły główne (*les gros*), co po francusku oznaczało część sił. Sztaby francuski i angielski uznały 4 maja 1939 roku, że polski opór ma wartość tylko jako część trwałego frontu przy życzliwej neutralności Moskwy (PL-WEST-1939). 12 IX 1939 w Abbeville zatwierdzono wstrzymanie ofensywy.
   - Źródła: [S] W. Mazur, https://apcz.umk.pl/KH/article/view/KH.2017.124.4.03 ; [W] https://en.wikipedia.org/wiki/Abbeville_Conference
 - **Plan „Zachód”:** wytyczne w II–III 1939; założenia: pierwszy cios w Polskę, wejście Francji piętnastego dnia, neutralność Związku Sowieckiego. Nigdy nie powstał w całości na piśmie. Wódz naczelny nie powołał wyższych dowództw i chciał sam kierować armiami; nie przygotowano łączności na czas odwrotu.
   - Źródła: [E] A. Wingert, https://przystanekhistoria.pl/pa2/teksty/72596,Czy-Polska-w-1939-roku-miala-plan-wojny-z-Niemcami.html ; [E] M. Zakrzewski, https://eng.ipn.gov.pl/en/digital-resources/articles/7180,Plan-West-The-plan-that-never-was.html
@@ -522,7 +524,7 @@ Oznaczenia źródeł: [S] praca naukowa, [P] źródło z epoki albo Dziennik Ust
 - liczba Polaków na Zaolziu w 1938 roku (źródła podają od 76 do 120 tysięcy);
 - stanowisko ludowców wobec ultimatum dla Litwy i endecji wobec zajęcia Zaolzia;
 - co dokładnie Polska proponowała Niemcom w zamian w marcu 1939 roku;
-- data i przebieg odmowy w sprawie przemarszu Armii Czerwonej w sierpniu 1939 roku;
+- przemarsz Armii Czerwonej w sierpniu 1939 roku (rozdział 25.7): daty i przebieg odmowy zapisuje wpis PL-WEST-1939; otwarte zostają dokładne brzmienie sowieckiego pytania z 14 sierpnia, losy formuły z 23 sierpnia oraz stanowisko PPS i ludowców wobec przemarszu;
 - liczba dywizji niemieckich na zachodzie we wrześniu 1939 roku; znalezione liczby są rozbieżne (od 23 do 44), więc w grze ich nie podajemy;
 - wojsko 1936–1939 (rozdział 23.8): kto i do kogo skierował propozycję PPS z czerwca 1938 roku, czy przed wojną ktokolwiek proponował dowództwa frontów, udział przemysłu i ludności na zachód od Wisły, rady francuskich generałów; brak korpusów i grup armii w planie potwierdził Kosiński (PL-ARMY-1936-39);
 - bazy sowieckie w państwach bałtyckich jako wzór dla drogi z Moskwą;
@@ -2081,3 +2083,131 @@ Etap 8 działa od wersji 2.35 (PL-CARDS-2.35). Różnice wobec planu pokazanego 
 - **Osiągnięć nie dodano.** Epilog „Lato 1941” zostawia osiągnięcia „Do września”, „Rząd z wyborów” i „Premier z PPS we wrześniu”, bo ich opisy mówią o wrześniu 1939, a wtedy nasz rząd jeszcze rządzi; partia zjednoczona z KPP nie dostaje „Do września”. Przewrót kończy grę bez osiągnięć września.
 
 Pomiary (przejścia skryptów, nie historia) są we wpisie PL-CARDS-2.35.
+
+## 25. Etap 9: mocny Zachód (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Faktami są: rozmowy sztabów w Paryżu z maja 1939 roku i obietnica francuskiego uderzenia, którą francuski rząd uważał za niewiążącą do czasu podpisania umowy politycznej, rozmowy Francji, Anglii i Związku Sowieckiego w Moskwie w sierpniu 1939 roku, sowieckie żądanie przemarszu przez Polskę i polska odmowa (PL-WEST-1939). Warunek postawiony Francji, zgoda na przemarsz, układ trzech mocarstw, przewrót wojskowych i cały epilog „Październik 1939” są przebiegiem alternatywnym, a wszystkie liczby wartościami gry.
+
+Ten rozdział zastępuje punkt 7.5 tam, gdzie się od niego różni: karta rozmów sztabów ma dwa wybory i szansę zamiast progu, zgoda na przemarsz nie przesądza o układzie, a wojsko może na nią odpowiedzieć przewrotem.
+
+### 25.1. Zasady
+
+- Kartę „Rozmowy sztabów w Paryżu” dostaje tylko nasz premier, tak jak „Pożyczkę z Francji” i „Ostatnie dni pokoju”. Kartę „Przemarsz Armii Czerwonej” dostaje nasz premier, a w dwóch opcjach także nasi ministrowie pod cudzym premierem. Partia poza rządem nie dostaje żadnej z nich i czyta zdania na stronach (decyzja Z1 A).
+- Obie karty przychodzą raz i bez akcji miesiąca: pierwsza w maju 1939 roku po stronie „Hitler zrywa umowę” (rząd, który w maju dopiero się tworzy, dostaje ją w czerwcu), druga w sierpniu 1939 roku przed stroną „Ostatnie dni pokoju”.
+- Kart nie ma w czasie wojny domowej, w Polsce radzieckiej, pod rządem, który ustąpił Hitlerowi, ani pod paktem z Hitlerem.
+- Rząd bez naszych ministrów idzie drogą historyczną: przyjmuje obietnicę bez warunków i odmawia przemarszu, a zaufanie Zachodu i gotowość wojska kończą się na 35 i 36, jak dotąd.
+- Na kartach „Sprawy zagraniczne” i „Sprawy wojskowe” nie ma zdań o tym, ile brakuje do mocnego sojuszu ani do gotowości wojska (decyzja Z6 B).
+
+### 25.2. Rozmowy sztabów w Paryżu, maj 1939 [F obietnica, A warunek]
+
+> Francuski sztab obiecał w Paryżu naszym generałom, że jeśli Niemcy napadną na Polskę, Francja dwa tygodnie po wybuchu wojny uderzy na Niemcy od zachodu. Nie określił jednak, jak wielkie siły wezmą udział w tym uderzeniu, a francuski rząd odkłada podpisanie umowy, bez której ta obietnica go nie wiąże.
+
+- „Przyjmij obietnicę bez warunków” [F]: „Koszt: 0 jednostek budżetu. Sojusz z Francją pozostaje taki, jaki jest. Nadal nie wiemy, czy francuskie uderzenie będzie dość silne, żeby odciągnąć Niemców od Polski.”
+- „Postaw warunek: umowa, która określa liczbę dywizji” [A]: „Koszt: 0 jednostek budżetu. Jeśli Francja się zgodzi, zobowiąże się na piśmie, ile dywizji uderzy na Niemcy, i sojusz stanie się znacznie pewniejszy; jeśli odmówi, uzna warunek za dowód nieufności i sojusz osłabnie.” Trzecie zdanie zależy od szansy: „Francji zależy dziś na sojuszu z Polską, więc najpewniej się zgodzi.” (powyżej 65%), „Francja może się zgodzić, ale równie dobrze może odmówić.” (od 35%) albo „Francja unika dziś zobowiązań wobec Polski, więc najpewniej odmówi.”
+
+Strony wyniku: „Rząd przyjmuje obietnicę Francji bez warunków.”; „Francja przyjmuje nasz warunek. Oba rządy podpisują umowę, która określa, ile francuskich dywizji uderzy na Niemcy i którego dnia wojny.”; „Francja odrzuca nasz warunek: nie zobowiąże się do niczego ponad to, co już obiecała. Rząd przyjmuje obietnicę w dotychczasowym brzmieniu.”
+
+Skutki ukryte [U]: szansa zgody to (zaufanie Zachodu − 40) / 40, nie mniej niż 10% i nie więcej niż 90% (decyzja Z2 A); zgoda podnosi zaufanie Zachodu o 10 i zmienia jedno zdanie epilogu, odmowa obniża je o 5.
+
+Wszyscy, którzy karty nie dostają, czytają w maju w wierszu „Zagranica:”: „Francuski sztab obiecał w Paryżu, że dwa tygodnie po wybuchu wojny Francja uderzy na Niemcy od zachodu.”
+
+### 25.3. Przemarsz Armii Czerwonej, sierpień 1939 [F żądanie i odmowa, A zgoda]
+
+Nasz premier:
+
+> W Moskwie Francja i Anglia rozmawiają ze Związkiem Sowieckim o wspólnej wojnie przeciw Niemcom. Rząd sowiecki żąda, żeby Armia Czerwona mogła w razie wojny wejść na Wileńszczyznę i do Małopolski Wschodniej, i od naszej zgody uzależnia podpisanie układu. Ambasadorowie Francji i Anglii nalegają, żebyśmy się zgodzili; Sztab Główny ostrzega, że wojsk sowieckich, raz wpuszczonych, nikt nie zmusi do odejścia.
+
+- „Odmów: obce wojsko nie wejdzie do Polski” [F]: „Koszt: 0 jednostek budżetu. Francja i Anglia nie mają w Moskwie czego zaproponować i rozmowy trzech mocarstw utkną. W kraju nikt nie zarzuci rządowi, że wpuścił obce wojsko: wzburzenie prawicy spada (−2).”
+- „Zgódź się pod warunkami: dopiero po napaści Niemiec i tylko wyznaczonymi drogami” [A]: „Koszt: 0 jednostek budżetu. Rząd sowiecki podpisze układ z Francją i Anglią tylko wtedy, gdy uzna zachodni sojusz za pewny; dziś trudno na to liczyć. Wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+6), a Lewicy PPS spada (−3); wojsko uzna zgodę za zdradę i może odpowiedzieć przewrotem.” Zamiast „dziś trudno na to liczyć” opcja mówi „dziś jest to możliwe, ale niepewne” albo „dziś jest to prawdopodobne”, zależnie od szansy.
+
+Strony wyniku: „Rząd odpowiada sojusznikom, że obce wojsko nie wejdzie do Polski. Rozmowy w Moskwie zostają przerwane.”; „Francuska delegacja przedstawia w Moskwie polską zgodę i jej warunki. Po kilku dniach trzy mocarstwa podpisują układ wojskowy: w razie niemieckiej napaści Armia Czerwona wejdzie do Polski wyznaczonymi drogami.”; „Francuska delegacja przedstawia w Moskwie polską zgodę, ale rząd sowiecki przerywa rozmowy. Polska odmowa nie była powodem, tylko pretekstem.”
+
+Nasi ministrowie pod cudzym premierem czytają te same dwa pierwsze zdania i trzecie: „Ambasadorowie Francji i Anglii nalegają na zgodę, ale rząd zamierza odmówić.”
+
+- „Zostaw decyzję rządowi”: „Koszt: 0 jednostek środków. Rząd odmówi, a rozmowy trzech mocarstw utkną.”
+- „Przekonaj rząd, żeby zgodził się pod warunkami”: „Koszt: 2 jednostki środków.”, zdanie o szansie według stosunków z partią premiera i: „Jeśli rząd się zgodzi, o układzie rozstrzygnie rząd sowiecki, wzburzenie prawicy wzrośnie (+8), niezadowolenie Centrum PPS wzrośnie (+6), a Lewicy PPS spadnie (−3).” Pod rządem sanacji i pod premierem z endecji opcja jest wyszarzona z powodem „Ten rząd nie zgodzi się na to pod żadnym warunkiem.” Groźby wyjścia z rządu na tej karcie nie ma.
+
+Skutki ukryte [U]:
+
+- Zgoda pogarsza stosunki wojska z PPS o 20.
+- Szansa, że rząd sowiecki podpisze układ (decyzja Z3 A): 15% przy zaufaniu Zachodu poniżej 45, 35% od 45, 60% od 65, 85% od 85; o 10 punktów więcej, gdy Polska przystąpiła w 1934 roku do paktu wschodniego, o 20 mniej bez paktu o nieagresji; nie mniej niż 5% i nie więcej niż 95%.
+- Szansa próby przewrotu (decyzja Z4 A): 75 minus stosunki wojska z PPS sprzed zgody, nie mniej niż 5% i nie więcej niż 50%, raz, tylko przeciw rządowi z naszymi ministrami, który nie jest rządem sanacji, i tylko w grze, w której przewrotu wojskowych jeszcze nie było. Przewrót zaczyna się w tym samym miesiącu, bez karty ostrzeżenia, i toczy się jak przewrót wojskowych z wersji 2.14. Zwycięski Rząd Wojskowy cofa zgodę, a układ przestaje obowiązywać; po przewrocie odpartym zgoda i układ zostają.
+- Zgoda wywalczona przez naszych ministrów pod cudzym premierem nie zmienia stosunków wojska z PPS i nie prowadzi do przewrotu.
+
+### 25.4. Strona „Ostatnie dni pokoju” [U]
+
+Po układzie trzech mocarstw pierwsze zdanie brzmi: „Układ Francji, Anglii i Związku Sowieckiego nie powstrzymał Hitlera: niemieckie dywizje stoją już przy naszej granicy.” Gdy karta „Przemarsz Armii Czerwonej” w tej grze nie przyszła, strona zaczyna się od zdania: „Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane po tym, jak rząd odmówił zgody na wejście Armii Czerwonej do Polski.”
+
+### 25.5. Epilog „Październik 1939” [A]
+
+Warunki: gra dochodzi do końca sierpnia 1939 roku bez wojny domowej, PPS jest w rządzie, zaufanie Zachodu wynosi co najmniej 85, gotowość wojska co najmniej 70, a Związek Sowiecki nie uderza: po układzie trzech mocarstw albo, bez układu, przy zaufaniu Zachodu od 95 (decyzja Z5 A).
+
+> 1 września 1939 roku o świcie wojska niemieckie bez wypowiedzenia wojny przekraczają granice Polski od zachodu, północy i południa.
+>
+> Polskie wojsko cofa się w walce, ale nie daje się rozbić, a działa przeciwlotnicze i myśliwce bronią miast. Armie wycofują się za Narew, Wisłę i San i tam przechodzą do obrony. W trzecim tygodniu wojny niemieckie natarcie zatrzymuje się na linii tych rzek.
+>
+> Francja i Anglia wypowiadają Niemcom wojnę trzeciego dnia. W połowie września francuskie dywizje uderzają na niemieckie umocnienia nad Saarą, a Hitler musi odesłać na zachód część wojsk i samolotów, które miały zdobywać Warszawę.
+>
+> Związek Sowiecki, związany układem z Francją i Anglią, nie uderza na Polskę. Armia Czerwona wchodzi drogami wyznaczonymi w sierpniowej umowie i zajmuje stanowiska na północnym i południowym skrzydle frontu. Nikt nie wie, czy po wojnie odejdzie tymi samymi drogami.
+>
+> Nasz rząd zostaje w Warszawie i stamtąd kieruje państwem i wojną, a robotnicy z PPS i związków tworzą ochotnicze bataliony, które bronią przepraw na Wiśle.
+>
+> W październiku polski front stoi na Wiśle, a francuskie dywizje walczą między Saarą a Renem. Wojna nie jest wygrana i nikt nie wie, jak długo potrwa. Polska jej jednak nie przegrała: ma rząd w stolicy, wojsko w polu i sojuszników, którzy walczą.
+
+Odmiany: przy planie „główne siły za rzekami” drugi akapit jest akapitem tego planu z wersji 2.34; po umowie z Paryża trzeci akapit mówi „W połowie września, w dniu zapisanym w umowie, francuskie dywizje uderzają…”; bez układu trzech mocarstw czwarty akapit brzmi „Związek Sowiecki, który w sierpniu podpisał pakt z Hitlerem, czeka. Dopóki polski front się trzyma, a Francuzi nacierają, Armia Czerwona nie przekracza granicy.”; po batalionach robotniczych z 1938 roku piąty akapit kończy się „…a robotnicze bataliony, szkolone od zeszłego roku, bronią przepraw na Wiśle razem z wojskiem.”; gdy premier nie jest nasz, piąty akapit zaczyna się „Rząd, w którym zasiadają nasi ministrowie, zostaje w Warszawie…”.
+
+Osiągnięcie „Front na Wiśle”: „W październiku 1939 roku polski front trzyma się na Wiśle, a Francja walczy na zachodzie.”
+
+Zwykły epilog dostaje dwie nowe odmiany akapitu o sojusznikach. Po układzie trzech mocarstw, gdy sojusz albo wojsko były za słabe: „Związek Sowiecki, związany układem z Francją i Anglią, nie uderza na Polskę. W drugiej połowie września Armia Czerwona wchodzi drogami wyznaczonymi w sierpniowej umowie i zajmuje wschodnie województwa. O tym, czy z nich odejdzie, rozstrzygnie już rząd sowiecki.” Przy mocnym sojuszu i gotowym wojsku, ale bez układu i poniżej 95: „Francja i Anglia wypowiadają Niemcom wojnę, a francuskie wojsko uderza na zachodzie całą siłą. Polskie armie zatrzymują Niemców na linii Wisły, ale w drugiej połowie września od wschodu wkracza Armia Czerwona i front, zaatakowany od tyłu, załamuje się w ciągu kilku dni.”
+
+### 25.6. Decyzje autora (30 XII 2026)
+
+- **Z1 A:** karta rozmów sztabów tylko dla naszego premiera, karta przemarszu także dla naszych ministrów pod cudzym premierem, w dwóch opcjach.
+- **Z2 A:** Francja zgadza się z szansą zależną od zaufania Zachodu, a nie od sztywnego progu.
+- **Z3 A:** zgoda na przemarsz daje układ trzech mocarstw z szansą zależną od siły sojuszu, nie na pewno.
+- **Z4 A:** wojsko może odpowiedzieć na zgodę przewrotem, jeden raz.
+- **Z5 A:** przy zaufaniu Zachodu od 95 Związek Sowiecki nie uderza także bez układu.
+- **Z6 B:** bez zdań o sojuszu i gotowości na kartach ministerstw.
+- Uwagi do pierwszej wersji: prostszy opis karty rozmów sztabów, inne wybory, bez czterech zdań o stanie sojuszu, poprawione zdanie epilogu o odwrocie armii.
+- Uwaga do drugiej wersji: jeden warunek zamiast dwóch na karcie rozmów sztabów.
+
+### 25.7. Fakty sprawdzone do tego etapu (30 grudnia 2026)
+
+Fakty i źródła zapisuje wpis PL-WEST-1939 w rejestrze źródeł: protokół z 19 maja 1939 roku i jego trzy stopnie pomocy (Polish Documents on Foreign Policy, Mazur), umowa polityczna odkładana do 4 września 1939 roku (te same dokumenty, FRUS), wnioski sztabów francuskiego i angielskiego z 4 maja 1939 roku (Mazur), działania nad Saarą we wrześniu 1939 roku i kredyty z sierpnia (Mazur), rozmowy w Moskwie od 12 sierpnia, żądanie z 14 sierpnia, naciski z 18–20 sierpnia i polska odmowa (Carley, Kornat, FRUS), obawa, że Armia Czerwona nie odejdzie (Kornat), przedłużenie paktu o nieagresji do końca 1945 roku (Dziennik Ustaw) i stanowisko PPS (Żarnowski). Poprawka do punktu 7.5: pogląd, że polski opór ma sens tylko jako część trwałego frontu wschodniego, to wnioski sztabów francuskiego i angielskiego z 4 maja 1939 roku, a nie zdanie samego naczelnego wodza Francji.
+
+Pytania badawcze — TBD — historical research required: czy strona polska kiedykolwiek domagała się dokładniejszych słów protokołu z maja 1939 roku (w przeczytanych pracach nie ma potwierdzenia, więc warunek na karcie jest przebiegiem alternatywnym); dokładne brzmienie sowieckiego pytania z 14 sierpnia 1939 roku; czy formuła z 23 sierpnia dotarła do strony sowieckiej; stanowisko PPS wobec przemarszu w 1939 roku; stanowisko ludowców wobec sowieckiej pomocy; jak daleko doszło francuskie natarcie nad Saarą.
+
+### 25.8. Wdrożone w 2.36 [U]
+
+Kod napisał agent z modelem Opus według zatwierdzonych tekstów wersji trzeciej; przegląd, poprawki, pomiary i dokumentacja powstały w głównej sesji. Nowe sceny: `polish_event_paris_talks` i `polish_event_passage`; reguły w `source/rules/polish_foreign.js` (blok „The strong West”, stała `WEST39`, zmiany strony „Ostatnie dni pokoju”) i w `source/rules/polish_security.js` (`westEnd`, nowe teksty i progi w `SEPTEMBER`, `passagePlot`, cofnięcie zgody po zwycięskim przewrocie); osiągnięcie w `source/rules/polish_topbar.js`; testy w `tests/rules-236.test.js`. Nowe pola `S.foreign`: `paris` (`accepted`, `binding`, `refused`), `passage` (`refused`, `agreed`, `withdrawn`) i `convention`. Poprawki po przeglądzie: pisownia „Rząd wojskowy”, zdanie epilogu o froncie na Wiśle tylko poza wojną domową, walki przewrotu z sierpnia 1939 roku zawsze kilkudniowe i wyszarzona opcja przekonywania bez zdania o szansie.
+
+**Styk z sojuszem ze Związkiem Sowieckim z wersji 2.35 (rozdział 24).** Plan tego etapu powstał przed wdrożeniem etapu 8, więc poniższe reguły (`moscowBound` w `polish_foreign.js`, `mutualNote` w `polish_security.js`) są wyborem z przeniesienia wydania i czekają na potwierdzenie autora:
+
+- Pakt o wzajemnej pomocy, który został na papierze, nie zmienia tekstów ani szans obu kart.
+- Karta „Przemarsz Armii Czerwonej” nie przychodzi, gdy w kraju stoją sowieckie pułki lotnicze albo garnizony, ani gdy rząd sowiecki zerwał z naszym rządem (przewrót przygotowany, odparty albo odwołany). Taki rząd nie odmawia też przemarszu sam, a strona „Ostatnie dni pokoju” nie mówi wtedy o przerwanych rozmowach.
+- „Rozmowy sztabów w Paryżu” nie przychodzą po przyjęciu garnizonów; nie ma wtedy także zdania w wierszu „Zagranica:”.
+- Na stronie „Ostatnie dni pokoju” zdanie o układzie trzech mocarstw ma pierwszeństwo przed zdaniem o pakcie o wzajemnej pomocy.
+- Epilog „Lato 1941” i epilog przewrotu zwolenników Związku Sowieckiego mają pierwszeństwo przed „Październikiem 1939”.
+- Zdanie z wersji 2.35 „Pakt o wzajemnej pomocy, który łączył Polskę ze Związkiem Sowieckim, okazał się nic niewart.” nie pojawia się po układzie trzech mocarstw, bo Armia Czerwona weszła wtedy zgodnie z umową. W epilogu „Październik 1939” bez układu stoi po zdaniu o Związku Sowieckim, który czeka, a w zwykłym epilogu po zdaniu o Armii Czerwonej, która łamie front na Wiśle.
+- Test strony „Ostatnie dni pokoju” z wersji 2.35 ustawia odpowiedź na kartę przemarszu, bo ta karta przychodzi teraz wcześniej.
+
+**Odstępstwa od zatwierdzonego planu, zgłoszone użytkownikowi:**
+
+1. Zdanie o Paryżu dla tych, którzy karty nie dostają, stoi w wierszu „Zagranica:” na stronie czerwca, jak każda wiadomość z miesiąca właśnie zamkniętego, a na stronie lipca, gdy karta czekała do czerwca i nie została rozstrzygnięta.
+2. Strona wyniku przewrotu pisze „Rząd wojskowy” małą literą, jak reszta gry.
+3. W partii, która straciła Centrum albo Lewicę, opcje obu wersji karty przemarszu wymieniają tylko frakcje, które zostały: „wzburzenie prawicy wzrośnie (+8), a niezadowolenie Centrum PPS wzrośnie (+6).”, „wzburzenie prawicy wzrośnie (+8), a niezadowolenie Lewicy PPS spadnie (−3).” albo „a wzburzenie prawicy wzrośnie (+8).”.
+4. Pod rządem sanacji i pod premierem z endecji wyszarzona opcja przekonywania nie ma zdania o szansie, żeby nie obiecywała tego, czemu przeczy powód pod nią.
+5. Przewrót po zgodzie zaczyna się w tym samym miesiącu, bez karty ostrzeżenia. Jego strona zaczyna się od powodu wojskowych, a walki są zawsze opisane jako kilkudniowe, bo 1 września wybucha wojna. Gorsze stosunki wojska z PPS zwiększają też część wojska, która idzie za zamachowcami; samą szansę przewrotu gra odczytuje przed zgodą.
+6. Opcja wspomina o przewrocie tylko wtedy, gdy może do niego dojść: przeciw rządowi z naszymi ministrami, który nie jest rządem sanacji, w grze bez wcześniejszego przewrotu wojskowych.
+7. Zdanie zwykłego epilogu o froncie na Wiśle, który załamuje się po wejściu Armii Czerwonej, pojawia się pod każdym rządem przy tych wartościach, ale nie w czasie wojny domowej.
+8. Osiągnięcie „Front na Wiśle” stoi w grupie „Wrzesień 1939”.
+9. Zapis, który trafia na to wydanie po maju albo sierpniu 1939 roku, ma oba wydarzenia zamknięte według przebiegu historycznego.
+10. Wydanie powstało na wersji 2.34 i zostało przeniesione na 2.35, czyli na sojusz ze Związkiem Sowieckim, który trafił na główną gałąź wcześniej; stąd numer 2.36 i rozdział 25. Wszystkie pomiary powtórzono na połączonym kodzie.
+
+**Pomiary.** 26 kampanii rozdziału I jest identycznych z 2.35 we wszystkich zapisywanych polach. Dziesięć przejść rozdziałów III–IV kończy się bez błędu i różni się od 2.35 tylko poprawionym zdaniem epilogu w trzech przejściach, w których rząd PPS rozbudował wojsko: żadne przejście nie trafia na nową kartę, bo rządy PPS z przejść upadają w przewrocie wojskowych 1938 roku, a w pozostałych PPS nie ma ministrów; rząd bez PPS kończy na zaufaniu Zachodu 35 i gotowości 36.
+
+Scenariusze gracza korzystają z przejścia, w którym premier PPS rządzi z ludowcami od listopada 1935 roku i nie podpisuje paktu o wzajemnej pomocy. Pożyczka z Francji wzięta jako broń zamówiona we Francji, rozmowy z Litwą i z Pragą, żądania Hitlera przekazane sojusznikom, działa w każdym z trzech listopadów, dowództwa frontów, bataliony robotnicze, dwa użycia opcji „Zacieśniamy sojusz z Francją” (listopad 1937 i 1938), warunek przyjęty przez Francję, zgoda na przemarsz i podpis rządu sowieckiego: gra kończy się na zaufaniu Zachodu 89 i gotowości 71 (85 i 75 przy mobilizacji od razu) epilogiem „Październik 1939”. Budżet tego przejścia nie wystarcza już na przygotowaną linię rzek ani na główne siły za rzekami. Bez warunku zaufanie kończy się na 79, po odmowie Francji na 74, przy jednym użyciu karty na 80, a bez zakupów gotowość kończy się na 45; żadna z tych gier nie dochodzi do nowego epilogu. Po odmowie przemarszu albo bez podpisu rządu sowieckiego zwykły epilog mówi o francuskim uderzeniu całą siłą i o Armii Czerwonej, która łamie front na Wiśle.
+
+W 200 grach tą drogą, bez ustawionych losowań, do epilogu dochodzi 48%: w 18,5% rząd upada wcześniej (zamach narodowców 15,5%, przewrót wojskowych 3%), w 12,5% Francja odrzuca warunek, w 13% rząd sowiecki nie podpisuje układu, a w 8% wygrywa przewrót po zgodzie (wojskowi próbują go po 18% zgód i wygrywają 21 z 30 prób).
+
+Cztery użycia opcji „Zacieśniamy sojusz z Francją”, odmowa przemarszu i mobilizacja od razu kończą grę na 95 i 70, dokładnie na obu progach, epilogiem, w którym Związek Sowiecki czeka. W 100 grach tą drogą dochodzi do niego 65% (w 20% rząd upada wcześniej, w 15% Francja odrzuca warunek). Przy zatwierdzonych liczbach droga bez zgody jest więc pewniejsza dla gracza, który przejdzie ją bez błędu, niż droga ze zgodą; użytkownik zdecydował 30 grudnia 2026 roku zostawić te liczby bez zmian do pomiarów etapu 10.

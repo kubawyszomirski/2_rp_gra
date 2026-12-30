@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_passage.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Passage of the Red Army": "title: Przemarsz Armii Czerwonej",
+    "subtitle: August 1939.": "subtitle: Sierpień 1939 roku.",
+    "= The Passage of the Red Army": "= Przemarsz Armii Czerwonej",
+    "[? if pl_fr_passage = 1 : In Moscow France and Britain are talking with the Soviet Union about a common war against Germany. The Soviet government demands that in case of war the Red Army be allowed to enter the Wilno region and Eastern Galicia, and makes the signing of the agreement depend on our consent. The ambassadors of France and Britain press us to agree; the General Staff warns that Soviet troops, once let in, cannot be made to leave by anyone. ?]": "[? if pl_fr_passage = 1 : W Moskwie Francja i Anglia rozmawiają ze Związkiem Sowieckim o wspólnej wojnie przeciw Niemcom. Rząd sowiecki żąda, żeby Armia Czerwona mogła w razie wojny wejść na Wileńszczyznę i do Małopolski Wschodniej, i od naszej zgody uzależnia podpisanie układu. Ambasadorowie Francji i Anglii nalegają, żebyśmy się zgodzili; Sztab Główny ostrzega, że wojsk sowieckich, raz wpuszczonych, nikt nie zmusi do odejścia. ?]",
+    "[? if pl_fr_passage = 2 : In Moscow France and Britain are talking with the Soviet Union about a common war against Germany. The Soviet government demands that in case of war the Red Army be allowed to enter the Wilno region and Eastern Galicia, and makes the signing of the agreement depend on the consent of Poland. The ambassadors of France and Britain press for consent, but the cabinet intends to refuse. ?]": "[? if pl_fr_passage = 2 : W Moskwie Francja i Anglia rozmawiają ze Związkiem Sowieckim o wspólnej wojnie przeciw Niemcom. Rząd sowiecki żąda, żeby Armia Czerwona mogła w razie wojny wejść na Wileńszczyznę i do Małopolski Wschodniej, i od zgody Polski uzależnia podpisanie układu. Ambasadorowie Francji i Anglii nalegają na zgodę, ale rząd zamierza odmówić. ?]",
+    "title: Refuse: no foreign army will enter Poland": "title: Odmów: obce wojsko nie wejdzie do Polski",
+    "subtitle: Cost: 0 budget units. France and Britain have nothing to offer in Moscow, and the talks of the three powers will come to a standstill. At home nobody will accuse the cabinet of having let a foreign army in: the agitation of the right falls (−2).": "subtitle: Koszt: 0 jednostek budżetu. Francja i Anglia nie mają w Moskwie czego zaproponować i rozmowy trzech mocarstw utkną. W kraju nikt nie zarzuci rządowi, że wpuścił obce wojsko: wzburzenie prawicy spada (−2).",
+    "title: Agree on conditions: only after a German attack and only by appointed roads": "title: Zgódź się pod warunkami: dopiero po napaści Niemiec i tylko wyznaczonymi drogami",
+    "title: Leave the decision to the cabinet": "title: Zostaw decyzję rządowi",
+    "subtitle: Cost: 0 resources. The cabinet will refuse, and the talks of the three powers will come to a standstill.": "subtitle: Koszt: 0 jednostek środków. Rząd odmówi, a rozmowy trzech mocarstw utkną.",
+    "title: Persuade the cabinet to agree on conditions": "title: Przekonaj rząd, żeby zgodził się pod warunkami",
+    "subtitle: Cost: 2 resources. [+ pl_fr_passage_after +]": "subtitle: Koszt: 2 jednostki środków. [+ pl_fr_passage_after +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

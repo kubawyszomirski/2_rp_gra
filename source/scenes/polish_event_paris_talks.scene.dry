@@ -1,0 +1,43 @@
+title: The Talks of the Staffs in Paris
+subtitle: May 1939.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.parisDue(Q) !}
+on-arrival: {!
+// Event foreign.paris_talks (Z — 2.36): May 1939 in chapter IV (June for a cabinet still being formed in May), once, with our premier, after the guarantee of
+// the spring and not in a cabinet that gave way to Hitler; everyone else reads a sentence on the month page (PolishForeign.settleMonth). Our premier accepts the
+// promise of the French staff or sets a condition (PolishForeign.parisChoose). Without the month's action.
+PolishForeign.parisView(Q);
+!}
+
+= The Talks of the Staffs in Paris
+
+The French staff has promised our generals in Paris that if Germany attacks Poland, France will strike at Germany from the west two weeks after the outbreak of the war. It has not said, however, how large the forces taking part in this strike will be, and the French government keeps putting off the signing of the agreement without which this promise does not bind it.
+
+- @accept
+- @condition
+
+@accept
+title: Accept the promise without conditions
+subtitle: Cost: 0 budget units. The alliance with France stays as it is. We still do not know whether the French strike will be strong enough to draw the Germans away from Poland.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.parisChoose(Q, 'accept');
+!}
+go-to: result
+
+@condition
+title: Set a condition: an agreement that lays down the number of divisions
+subtitle: Cost: 0 budget units. If France agrees, it will commit itself in writing to how many divisions will strike at Germany, and the alliance will become much surer; if it refuses, it will take the condition as proof of distrust, and the alliance will weaken. [+ pl_fr_paris_line +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.parisChoose(Q, 'condition');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Talks of the Staffs in Paris
+
+[+ pl_fr_result +]
+
+- @root: Continue.

@@ -9,7 +9,8 @@
 // history: the pact of January 1939 and the four events that follow it), the alliance with Czechoslovakia and the war of autumn 1938 (Z — 2.33,
 // alternate history: the Poles beyond the Olza, the proposal of Prague and its call), the army (Z — 2.34: the four
 // cards of 1936–1939 on its readiness), the alliance with the Soviet Union (Z — 2.35, alternate history: the pact of mutual assistance, the
-// Comintern, the air force, the garrisons and the coup), the card
+// Comintern, the air force, the garrisons and the coup), the strong West (Z — 2.36, alternate history: the talks of the staffs in Paris in May 1939
+// and the passage of the Red Army in August 1939), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -71,7 +72,9 @@
     army_command: Object.freeze([T(1938, 1), T(1938, 2)]), army_people: Object.freeze([T(1938, 6), T(1938, 7)]), army_plan: Object.freeze([T(1939, 3), T(1939, 4)]),
     // Z — 2.35: the alliance with the Soviet Union.
     comintern: Object.freeze([T(1938, 11), T(1939, 1)]), soviet_air: Object.freeze([T(1939, 2), T(1939, 4)]), soviet_garrisons: Object.freeze([T(1939, 5), T(1939, 7)]),
-    soviet_coup: Object.freeze([T(1939, 4), T(1939, 8)])});
+    soviet_coup: Object.freeze([T(1939, 4), T(1939, 8)]),
+    // Z — 2.36: the strong West; the talks in Paris have a second month for a cabinet that is still being formed in the first one.
+    paris_talks: Object.freeze([T(1939, 5), T(1939, 6)]), passage: Object.freeze([T(1939, 8), T(1939, 8)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
     moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
@@ -79,7 +82,8 @@
     hitler_demands: 4, hitler_breaks: 4, last_days: 4, gdansk_ceded: 4, pomerania_demand: 4, pomerania_ceded: 4,
     pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4, olza: 4, prague_alliance: 4, prague_call: 4,
     army_money_36: 4, army_money_37: 4, army_money_38: 4, army_command: 4, army_people: 4, army_plan: 4,
-    comintern: 4, soviet_air: 4, soviet_garrisons: 4, soviet_coup: 4});
+    comintern: 4, soviet_air: 4, soviet_garrisons: 4, soviet_coup: 4,
+    paris_talks: 4, passage: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -113,10 +117,12 @@
     Object.freeze({from: T(1939, 3), event: 'spring_1939', set: Object.freeze({west: 40, army: 36, guarantee: T(1939, 3)})}),
     Object.freeze({from: WINDOWS.pact_strike[0], event: 'pact_strike', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.hitler_breaks[0], event: 'hitler_breaks', set: Object.freeze({west: 35})}),
+    Object.freeze({from: WINDOWS.paris_talks[0], event: 'paris_talks', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.pomerania_demand[0], event: 'pomerania_demand', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.pact_officers[0], event: 'pact_officers', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.pomerania_ceded[0], event: 'pomerania_ceded', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.pact_coup[0], event: 'pact_coup', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.passage[0], event: 'passage', set: Object.freeze({passage: 'refused'})}),
     Object.freeze({from: WINDOWS.last_days[0], event: 'last_days', set: Object.freeze({})}),
   ]);
   function applyHistoricalCourse(F, t) {
@@ -147,6 +153,8 @@
         // Z — 2.35: the alliance with the Soviet Union; a save of 2.27–2.34 has none of these fields, and undefined means the default.
         mutual: null, mutual_closed: false, comintern: null, comintern_t: null, air: null, air_t: null, air_gone: null, garrisons: null, garrisons_t: null,
         soviet_coup: null, army_moscow: 0,
+        // Z — 2.36: the strong West; a save of 2.27–2.35 has none of these fields, and undefined means the default.
+        paris: null, passage: null, convention: false,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -2593,23 +2601,175 @@
     });
   }
 
+  // ---- The strong West: Paris in May and the passage of the Red Army in August 1939 (chapter IV) -------------------------------------------------------------
+  // Z — 2.36 (the user's decisions Z1–Z5 A and Z6 B of 30 XII 2026). H: the talks of the staffs in Paris of 15–17 V 1939 and the protocol of 19 V (an
+  // offensive of the main French forces from the fifteenth day of the mobilisation), not binding before the political agreement signed only on 4 IX 1939; the
+  // military talks of France, Britain and the Soviet Union in Moscow from 12 VIII 1939, the Soviet demand of 14 VIII for the passage of its troops and the
+  // Polish refusal of 18–20 VIII. A: the condition and the answer to it, the consent, the agreement of the three powers and the coup. P: all the numbers.
+  // F.paris: null | 'accepted' | 'binding' | 'refused'; F.passage: null | 'refused' | 'agreed' | 'withdrawn'; F.convention: the three powers have signed.
+  const WEST39 = Object.freeze({
+    paris: Object.freeze({gain: 10, loss: -5, pivot: 40, span: 40, min: 0.10, max: 0.90, likely: 0.65, even: 0.35}),
+    passage: Object.freeze({refuse_right: -2, right: 8, centre: 6, left: -3, army_shift: -20,
+      moscow: Object.freeze([Object.freeze([45, 0.15]), Object.freeze([65, 0.35]), Object.freeze([85, 0.60]), Object.freeze([Infinity, 0.85])]),
+      eastern: 0.10, no_pact: -0.20, min: 0.05, max: 0.95, probable: 0.55, possible: 0.30, coup_base: 75, coup_min: 5, coup_max: 50})});
+  const round4 = value => Math.round(value * 1e4) / 1e4;
+
+  // The card „Rozmowy sztabów w Paryżu”: only our premier, after the guarantee of the spring; not with the garrisons of the Red Army in the country (2.35),
+  // after which the West no longer counts on Poland.
+  const parisDue = Q => lateDue(Q, 'paris_talks') && leads(Q.S) && !!Q.S.foreign && !!Q.S.foreign.guarantee && !security.conceding(Q.S) && !redArmyIn(Q.S.foreign);
+  const parisStatus = (Q, choice) => openStatus(Q, ['accept', 'condition'], choice);
+  const parisChance = F => { const X = WEST39.paris; return round4(clip((F.west - X.pivot) / X.span, X.min, X.max)); };
+  function parisView(Q) {
+    const chance = parisChance(eventState(Q.S, 'paris_talks')), X = WEST39.paris;
+    Q.pl_fr_paris_line = chance > X.likely ? L('The alliance with Poland matters to France today, so it will most probably agree.', 'Francji zależy dziś na sojuszu z Polską, więc najpewniej się zgodzi.') :
+      chance >= X.even ? L('France may agree, but it may just as well refuse.', 'Francja może się zgodzić, ale równie dobrze może odmówić.') :
+        L('France avoids commitments to Poland today, so it will most probably refuse.', 'Francja unika dziś zobowiązań wobec Polski, więc najpewniej odmówi.');
+    Q.pl_fr_result = '';
+  }
+  function parisChoose(Q, choice) {
+    return answer(Q, 'paris_talks', choice, parisDue, parisStatus, (F, cause, record) => {
+      const X = WEST39.paris;
+      if (choice === 'accept') {
+        F.paris = 'accepted';
+        return L('The cabinet accepts the promise of France without conditions.', 'Rząd przyjmuje obietnicę Francji bez warunków.');
+      }
+      const chance = parisChance(F);
+      record.won = rules.roll(Q.S, 'foreign:paris:condition') < chance;
+      F.paris = record.won ? 'binding' : 'refused';
+      change(F, Q.time, 'west', record.won ? X.gain : X.loss, cause);
+      return record.won ? L('France accepts our condition. The two governments sign an agreement which lays down how many French divisions will strike at Germany and on which day of the war.',
+        'Francja przyjmuje nasz warunek. Oba rządy podpisują umowę, która określa, ile francuskich dywizji uderzy na Niemcy i którego dnia wojny.') :
+        L('France rejects our condition: it will not commit itself to anything beyond what it has already promised. The cabinet accepts the promise in its present wording.',
+          'Francja odrzuca nasz warunek: nie zobowiąże się do niczego ponad to, co już obiecała. Rząd przyjmuje obietnicę w dotychczasowym brzmieniu.');
+    });
+  }
+  // The settlement: the event stays open to June for our premier and for a cabinet that is still being formed; whoever does not get the card reads one
+  // sentence on the month page (the historical course, without a change of the values).
+  function settleParis(Q, F, t, note, quiet) {
+    if (t < WINDOWS.paris_talks[0] || F.done.paris_talks) return;
+    const promised = !quiet && !security.conceding(Q.S) && !!F.guarantee && !redArmyIn(F), last = WINDOWS.paris_talks[1];
+    if (promised && t < last && (leads(Q.S) || government.formationPending(Q))) return;
+    F.done.paris_talks = {t: t, choice: promised ? 'cabinet' : 'none'};
+    if (promised && t <= last) note('paris');
+  }
+
+  // The card „Przemarsz Armii Czerwonej”. `pl_fr_passage`: 1 our premier decides, 2 our ministers under another premier.
+  // Not on the path of the alliance with the Soviet Union (2.35) once the Soviet forces stand in the country, the air regiments or the garrisons, or once the
+  // Soviet government has broken with our cabinet (a coup prepared, attempted or called off): the talks of the three powers no longer turn on the consent
+  // of Poland. A pact of mutual assistance that stayed on paper changes nothing here.
+  const moscowBound = F => !!F && (redArmyIn(F) || regimentsIn(F) || !!F.soviet_coup);
+  const passageDue = Q => lateDue(Q, 'passage') && inCabinet(Q.S) && !security.conceding(Q.S) && !moscowBound(Q.S.foreign);
+  // The sanacja and the national democrats do not let themselves be persuaded.
+  const neverConsents = S => sanacjaCabinet(S) || S.cabinet.party === 'zln';
+  function passageStatus(Q, choice) {
+    if (leads(Q.S)) return openStatus(Q, ['refuse', 'agree'], choice);
+    if (choice === 'persuade' && neverConsents(Q.S)) return no(L('This cabinet will not agree to it under any condition.', 'Ten rząd nie zgodzi się na to pod żadnym warunkiem.'));
+    return openStatus(Q, ['leave', 'persuade'], choice);
+  }
+  // PPS joined the eastern pact in 1934 itself or brought another premier to it.
+  function joinedEastern(F) {
+    const r = F.done.eastern_pact || {};
+    return r.choice === 'join' || ((r.choice === 'persuade' || r.choice === 'threat') && !!r.won);
+  }
+  function moscowChance(F) {
+    const X = WEST39.passage, base = X.moscow.find(level => F.west < level[0])[1];
+    return round4(clip(base + (joinedEastern(F) ? X.eastern : 0) + (F.moscow < 1 ? X.no_pact : 0), X.min, X.max));
+  }
+  // The military answer the consent of a cabinet with PPS outside the sanacja, once in a game (PolishSecurity.passagePlotOpen).
+  function passageCoupChance(Q) {
+    const X = WEST39.passage;
+    return security.passagePlotOpen(Q) ? clip(X.coup_base - security.armyRelation(Q.S), X.coup_min, X.coup_max) / 100 : 0;
+  }
+  function passageView(Q) {
+    const S = Q.S, X = WEST39.passage, chance = moscowChance(eventState(S, 'passage')), centre = centreHere(S), left = leftHere(S);
+    Q.pl_fr_passage = leads(S) ? 1 : 2;
+    const today = chance >= X.probable ? L('today that is probable', 'dziś jest to prawdopodobne') : chance >= X.possible ? L('today that is possible, but uncertain', 'dziś jest to możliwe, ale niepewne') :
+      L('today it is hard to count on it', 'dziś trudno na to liczyć');
+    const factions = centre && left ? L(', the discontent of the Centre of PPS rises (+6), and that of the Left of PPS falls (−3)', ', niezadowolenie Centrum PPS wzrasta (+6), a Lewicy PPS spada (−3)') :
+      centre ? L(', the discontent of the Centre of PPS rises (+6)', ', niezadowolenie Centrum PPS wzrasta (+6)') :
+        left ? L(', the discontent of the Left of PPS falls (−3)', ', niezadowolenie Lewicy PPS spada (−3)') : '';
+    Q.pl_fr_agree_line = L('Cost: 0 budget units. The Soviet government will sign the agreement with France and Britain only if it regards the western alliance as certain; ',
+      'Koszt: 0 jednostek budżetu. Rząd sowiecki podpisze układ z Francją i Anglią tylko wtedy, gdy uzna zachodni sojusz za pewny; ') + today +
+      L('. The agitation of the right rises (+8)', '. Wzburzenie prawicy wzrasta (+8)') + factions +
+      L('; the army will regard the consent as treason', '; wojsko uzna zgodę za zdradę') +
+      (security.passagePlotOpen(Q) ? L(' and may answer with a coup.', ' i może odpowiedzieć przewrotem.') : '.');
+    // The sentence on the chance of persuading stands only where the cabinet can be persuaded at all; a greyed option does not promise a chance.
+    partnerView(Q, passageStatus);
+    const right = L('If the cabinet agrees, the Soviet government will decide on the agreement, ', 'Jeśli rząd się zgodzi, o układzie rozstrzygnie rząd sowiecki, ');
+    Q.pl_fr_passage_after = (Q.pl_fr_passage === 2 && !neverConsents(S) ? Q.pl_fr_persuade_line + ' ' : '') + right + (centre && left ? L('the agitation of the right will rise (+8), the discontent of the Centre of PPS will rise (+6), and that of the Left of PPS will fall (−3).',
+      'wzburzenie prawicy wzrośnie (+8), niezadowolenie Centrum PPS wzrośnie (+6), a Lewicy PPS spadnie (−3).') :
+      centre ? L('the agitation of the right will rise (+8), and the discontent of the Centre of PPS will rise (+6).', 'wzburzenie prawicy wzrośnie (+8), a niezadowolenie Centrum PPS wzrośnie (+6).') :
+        left ? L('the agitation of the right will rise (+8), and the discontent of the Left of PPS will fall (−3).', 'wzburzenie prawicy wzrośnie (+8), a niezadowolenie Lewicy PPS spadnie (−3).') :
+          L('and the agitation of the right will rise (+8).', 'a wzburzenie prawicy wzrośnie (+8).'));
+    Q.pl_fr_result = '';
+  }
+  function passageChoose(Q, choice) {
+    return answer(Q, 'passage', choice, passageDue, passageStatus, (F, cause, record) => {
+      const S = Q.S, X = WEST39.passage;
+      const refusal = () => {
+        F.passage = 'refused';
+        return L('The cabinet answers the allies that no foreign army will enter Poland. The talks in Moscow are broken off.',
+          'Rząd odpowiada sojusznikom, że obce wojsko nie wejdzie do Polski. Rozmowy w Moskwie zostają przerwane.');
+      };
+      const consent = () => {
+        F.passage = 'agreed';
+        politics.rightMobilise(Q, X.right, cause);
+        centreDissent(Q, X.centre, cause);
+        leftDissent(Q, X.left, cause);
+      };
+      const moscow = () => {
+        F.convention = record.signed = rules.roll(S, 'foreign:passage:moscow') < moscowChance(F);
+        return F.convention ? L('The French delegation presents in Moscow the Polish consent and its conditions. After a few days the three powers sign a military agreement: in case of a German attack the Red Army will enter Poland by the appointed roads.',
+          'Francuska delegacja przedstawia w Moskwie polską zgodę i jej warunki. Po kilku dniach trzy mocarstwa podpisują układ wojskowy: w razie niemieckiej napaści Armia Czerwona wejdzie do Polski wyznaczonymi drogami.') :
+          L('The French delegation presents the Polish consent in Moscow, but the Soviet government breaks off the talks. The Polish refusal was not the reason, only a pretext.',
+            'Francuska delegacja przedstawia w Moskwie polską zgodę, ale rząd sowiecki przerywa rozmowy. Polska odmowa nie była powodem, tylko pretekstem.');
+      };
+      if (choice === 'refuse') politics.rightMobilise(Q, X.refuse_right, cause);
+      if (choice === 'refuse' || choice === 'leave') return refusal();
+      if (choice === 'persuade') return pressPremier(Q, 'passage', choice, record, cause, () => { consent(); return moscow(); }, refusal);
+      consent();
+      // The chance of the coup is read before the relation of the army falls. The fall is added to army_shift like that of a concession; the window that
+      // its sign prolongs (C4D.coup_ours of PolishSecurity) has closed before August.
+      const chance = passageCoupChance(Q);
+      record.coup = chance > 0 && rules.roll(S, 'foreign:passage:coup') < chance;
+      F.army_shift = (F.army_shift || 0) + X.army_shift;
+      const text = moscow();
+      if (record.coup) security.passagePlot(Q);
+      return sentences([text, record.coup && L('At the news of the consent the military gathered around the General Inspector of the Armed Forces decide to overthrow the cabinet.',
+        'Na wiadomość o zgodzie wojskowi skupieni wokół generalnego inspektora sił zbrojnych postanawiają obalić rząd.')]);
+    });
+  }
+  // PPS answered the card in this game; a record of the settlement or of the historical course is no answer.
+  const passageAnswered = F => ['refuse', 'agree', 'leave', 'persuade'].indexOf((F.done.passage || {}).choice) >= 0;
+
   // ---- The last days of peace, August 1939 (chapter IV) ------------------------------------------------------------------------------------------------
   // Z — 2.30. H: the pact of 23 VIII 1939 and the mobilisation announced on 29 VIII, called off and announced again on 30 VIII. P: the effects.
   const LAST = Object.freeze({army: 4, west: -4});
   // Z — 2.31: not while the cabinet that gave up the land still governs.
   // Z — 2.35: nor with the garrisons of the Red Army in the country.
   const redArmyIn = F => !!F && F.garrisons === 'accepted';
-  const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S) && !redArmyIn(Q.S.foreign);
+  // Z — 2.36: and only after the card on the passage of the Red Army, which falls earlier in the same month.
+  const lastDue = Q => lateDue(Q, 'last_days') && !security.conceding(Q.S) && !redArmyIn(Q.S.foreign) && !passageDue(Q);
   const lastStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['mobilise', 'wait'] : ['seen'], choice);
-  // `pl_fr_last`: 1 our premier decides, 2 the page only informs; `pl_fr_last_out`: PPS has no ministers.
+  // `pl_fr_last`: 1 our premier decides, 2 the page only informs; `pl_fr_last_out`: PPS has no ministers. Z — 2.36: `pl_fr_last_open`, the first sentence:
+  // the agreement of the three powers or the pact of Hitler with Stalin, and before the pact the refusal of a cabinet that PPS had no part in.
   function lastView(Q) {
+    const F = eventState(Q.S, 'last_days');
     Q.pl_fr_last = leads(Q.S) ? 1 : 2;
-    // Z — 2.35: the opening sentence, with the pact of mutual assistance still in force.
-    const F = eventState(Q.S, 'last_days'), pact = F.moscow === 2, ours = Q.pl_fr_last === 1;
-    Q.pl_fr_last_open = pact ? L('Hitler and Stalin have signed a non-aggression pact, although a pact of mutual assistance binds the Soviet Union to Poland. ', 'Hitler i Stalin podpisali pakt o nieagresji, choć Związek Sowiecki łączy z Polską pakt o wzajemnej pomocy. ') +
-      (ours ? L('The German divisions already stand on our border.', 'Niemieckie dywizje stoją już przy naszej granicy.') : L('The German divisions stand on the Polish border.', 'Niemieckie dywizje stoją przy polskiej granicy.')) :
-      ours ? L('Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy.') :
-        L('Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy.');
+    // Z — 2.35: the opening sentence, with the pact of mutual assistance still in force. Z — 2.36: after the agreement of the three powers, and under a
+    // cabinet that refused the passage of the Red Army by itself, with the talks that were broken off.
+    const pact = F.moscow === 2, ours = Q.pl_fr_last === 1;
+    const border = ours ? L('The German divisions already stand on our border.', 'Niemieckie dywizje stoją już przy naszej granicy.') : L('The German divisions stand on the Polish border.', 'Niemieckie dywizje stoją przy polskiej granicy.');
+    Q.pl_fr_last_open = F.convention ?
+      (ours ? L('The agreement of France, Britain and the Soviet Union has not held Hitler back: the German divisions already stand on our border.',
+        'Układ Francji, Anglii i Związku Sowieckiego nie powstrzymał Hitlera: niemieckie dywizje stoją już przy naszej granicy.') :
+        L('The agreement of France, Britain and the Soviet Union has not held Hitler back: the German divisions stand on the Polish border.',
+          'Układ Francji, Anglii i Związku Sowieckiego nie powstrzymał Hitlera: niemieckie dywizje stoją przy polskiej granicy.')) :
+      pact ? L('Hitler and Stalin have signed a non-aggression pact, although a pact of mutual assistance binds the Soviet Union to Poland. ', 'Hitler i Stalin podpisali pakt o nieagresji, choć Związek Sowiecki łączy z Polską pakt o wzajemnej pomocy. ') + border :
+        ours ? L('Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy.') :
+          sentences([!passageAnswered(F) && !moscowBound(F) && L('The talks of France and Britain with the Soviet government were broken off after the cabinet refused to let the Red Army enter Poland.',
+            'Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane po tym, jak rząd odmówił zgody na wejście Armii Czerwonej do Polski.'),
+          L('Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy.')]);
     Q.pl_fr_last_out = Q.pl_fr_last === 2 && !inCabinet(Q.S) ? 1 : 0;
     Q.pl_fr_result = '';
   }
@@ -3308,6 +3468,10 @@
     course('pomerania_demand', null, landGiven(F) === 1 && !pactMade(F), cause => settlePomerania(Q, F, t, note, cause));
     settleSpring(Q, F, t, note, quiet);
     course('hitler_breaks', null, landGiven(F) < 1, cause => whatReturns(Q, F, true, cause));
+    // Z — 2.36: a cabinet without a card in August refuses the passage of the Red Army; not when the Soviet forces stand in the country or the Soviet
+    // government has broken with the cabinet (moscowBound), for then the talks of the three powers do not turn on the consent of Poland.
+    settleParis(Q, F, t, note, quiet);
+    course('passage', null, !security.conceding(S) && !moscowBound(F), () => { F.passage = 'refused'; });
     course('last_days', null, !security.conceding(S) && !redArmyIn(F), null);
     // Z — 2.35: the alliance with the Soviet Union.
     settleMoscow(Q, F, t, note, quiet);
@@ -3376,7 +3540,10 @@
     // Z — 2.35 (A).
     mutual_denounced: ['The new cabinet denounces the pact of mutual assistance with the Soviet Union.', 'Nowy rząd wypowiada pakt o wzajemnej pomocy ze Związkiem Sowieckim.'],
     mutual_denounced_air: ['The new cabinet denounces the pact of mutual assistance with the Soviet Union, and the Soviet air regiments leave Poland.',
-      'Nowy rząd wypowiada pakt o wzajemnej pomocy ze Związkiem Sowieckim, a sowieckie pułki lotnicze opuszczają Polskę.']});
+      'Nowy rząd wypowiada pakt o wzajemnej pomocy ze Związkiem Sowieckim, a sowieckie pułki lotnicze opuszczają Polskę.'],
+    // Z — 2.36 (H).
+    paris: ['The French staff has promised in Paris that two weeks after the outbreak of the war France will strike at Germany from the west.',
+      'Francuski sztab obiecał w Paryżu, że dwa tygodnie po wybuchu wojny Francja uderzy na Niemcy od zachodu.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -3415,6 +3582,8 @@
     ZAOLZIE: ZAOLZIE, zaolzieDue: zaolzieDue, zaolzieChance: zaolzieChance, zaolzieStatus: zaolzieStatus, zaolzieView: zaolzieView, zaolzieChoose: zaolzieChoose,
     DEMANDS: DEMANDS, demandsDue: demandsDue, demandsStatus: demandsStatus, demandsView: demandsView, demandsChoose: demandsChoose,
     BREAKS: BREAKS, breaksDue: breaksDue, breaksStatus: breaksStatus, breaksView: breaksView, breaksChoose: breaksChoose,
+    WEST39: WEST39, parisDue: parisDue, parisStatus: parisStatus, parisChance: parisChance, parisView: parisView, parisChoose: parisChoose,
+    passageDue: passageDue, passageStatus: passageStatus, moscowChance: moscowChance, passageCoupChance: passageCoupChance, passageView: passageView, passageChoose: passageChoose,
     LAST: LAST, lastDue: lastDue, lastStatus: lastStatus, lastView: lastView, lastChoose: lastChoose,
     SPRING: SPRING,
     CONCEDE: CONCEDE, CEDE1: CEDE1, CEDE2: CEDE2, REFUSE2: REFUSE2, LAND: LAND,

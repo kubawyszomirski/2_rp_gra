@@ -1,0 +1,69 @@
+title: The Passage of the Red Army
+subtitle: August 1939.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.passageDue(Q) !}
+on-arrival: {!
+// Event foreign.passage (Z — 2.36): August 1939 in chapter IV, once, with PPS in a cabinet that has not given way to Hitler, before the page of the last days of
+// peace. Our premier refuses or agrees on conditions, after which the military may begin a coup in the same month (PolishSecurity.passagePlot); under another
+// premier PPS leaves the matter or persuades the cabinet (PolishForeign.passageChoose). Without the month's action.
+PolishForeign.passageView(Q);
+!}
+
+= The Passage of the Red Army
+
+[? if pl_fr_passage = 1 : In Moscow France and Britain are talking with the Soviet Union about a common war against Germany. The Soviet government demands that in case of war the Red Army be allowed to enter the Wilno region and Eastern Galicia, and makes the signing of the agreement depend on our consent. The ambassadors of France and Britain press us to agree; the General Staff warns that Soviet troops, once let in, cannot be made to leave by anyone. ?]
+
+[? if pl_fr_passage = 2 : In Moscow France and Britain are talking with the Soviet Union about a common war against Germany. The Soviet government demands that in case of war the Red Army be allowed to enter the Wilno region and Eastern Galicia, and makes the signing of the agreement depend on the consent of Poland. The ambassadors of France and Britain press for consent, but the cabinet intends to refuse. ?]
+
+- @refuse
+- @agree
+- @leave
+- @persuade
+
+@refuse
+title: Refuse: no foreign army will enter Poland
+subtitle: Cost: 0 budget units. France and Britain have nothing to offer in Moscow, and the talks of the three powers will come to a standstill. At home nobody will accuse the cabinet of having let a foreign army in: the agitation of the right falls (−2).
+view-if: pl_fr_passage = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.passageChoose(Q, 'refuse');
+!}
+go-to: result
+
+@agree
+title: Agree on conditions: only after a German attack and only by appointed roads
+subtitle: [+ pl_fr_agree_line +]
+view-if: pl_fr_passage = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.passageChoose(Q, 'agree');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: Cost: 0 resources. The cabinet will refuse, and the talks of the three powers will come to a standstill.
+view-if: pl_fr_passage = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.passageChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: Persuade the cabinet to agree on conditions
+subtitle: Cost: 2 resources. [+ pl_fr_passage_after +]
+view-if: pl_fr_passage = 2
+choose-if: {! return PolishForeign.passageStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.passageChoose(Q, 'persuade');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Passage of the Red Army
+
+[+ pl_fr_result +]
+
+- @root: Continue.
