@@ -52,7 +52,7 @@ go-to: result
 
 @promote_officers
 title: Promote officers loyal to the government
-subtitle: Cost: 1 budget unit. The army leans less towards Piłsudski (−3 percentage points), but relations with Piłsudski worsen (−10) and the Piłsudczycy in PPS protest (+8).
+subtitle: Cost: 1 budget unit. [+ pl_gc_army_promote +]
 choose-if: {! return PolishProjects.optionStatus(Q, 'military_policy', 'promote_officers').available !}
 unavailable-subtitle: [+ pl_military_policy_promote_officers_why +]
 on-arrival: {!

@@ -1384,9 +1384,26 @@
   const armySpendingLeft = Q => { const foreign = foreignModule(); return foreign ? foreign.armySpendingView(Q) : null; };
   // From November 1938, after the Sudetenland, nobody in the party objects to the armaments.
   const armsCalm = Q => { const foreign = foreignModule(); return !!foreign && Q.time >= foreign.ARMY.money.calm_from; };
+  // Z — 2.38: after the death of Piłsudski (chapter IV) the promotions no longer speak of him: the officers tied to the sanacja lose their
+  // influence, the relation with the dead Marshal is not changed, and the Piłsudczycy of PPS are named only while they are in the party.
+  const marshalGone = S => rules.chapterNumber(S) >= 4 || !!(S.actors && S.actors.pilsudski && S.actors.pilsudski.died_at);
+  function pilsudczycyHere(S) {
+    const factions = S.actors && S.actors.pps && S.actors.pps.factions;
+    return !factions || (!!factions.pilsudczycy && !factions.pilsudczycy.spent);
+  }
+  function promotionLine(S) {
+    const points = Math.round(100 * PROMOTION.loyalty), relation = Math.abs(PROMOTION.relation), faction = pilsudczycyHere(S);
+    if (marshalGone(S)) return L('Officers loyal to the legal authorities take the higher posts in the army, and the officers tied to the sanacja lose their influence.',
+      'Wyższe stanowiska w wojsku obejmują oficerowie wierni legalnym władzom, a oficerowie związani z sanacją tracą wpływy.') +
+      (faction ? L(' The discontent of the Piłsudczycy in PPS rises (+' + PROMOTION.pilsudczycy + ').', ' Niezadowolenie piłsudczyków w PPS wzrasta (+' + PROMOTION.pilsudczycy + ').') : '');
+    return L('The army leans less towards Piłsudski (−' + points + ' percentage points), but relations with Piłsudski worsen (−' + relation + ')',
+      'Wojsko słabiej sprzyja Piłsudskiemu (−' + points + '), ale stosunki z Piłsudskim się psują (−' + relation + ')') +
+      (faction ? L(' and the Piłsudczycy in PPS protest (+' + PROMOTION.pilsudczycy + ').', ', a piłsudczycy w PPS protestują (+' + PROMOTION.pilsudczycy + ').') : '.');
+  }
   // The effect sentences of the options and the flag of the first paragraph; the hidden scales have words only.
   function militaryView(Q) {
     const S = Q.S, foreign = foreignModule(), security = securityModule(), number = rules.chapterNumber(S);
+    Q.pl_gc_army_promote = promotionLine(S);
     const left = armySpendingLeft(Q) || {raise: {ready: false, favour: false}, cut: {ready: false, favour: false}, late: false}, ready = left.raise.ready, favour = left.raise.favour;
     Q.pl_gc_army_late = left.late ? 1 : 0;
     const relation = left.late && security ? security.armyRelation(S) : 0;
@@ -1425,7 +1442,8 @@
       return affordStatus(Q, ARMS_FACTORIES.price);
     }
     if (option === 'promote_officers') {
-      if (!security.promotionTarget(S)) return no(L('The army no longer leans towards Piłsudski.', 'Wojsko nie sprzyja już Piłsudskiemu.'));
+      if (!security.promotionTarget(S)) return no(marshalGone(S) ? L('The army no longer leans towards the sanacja.', 'Wojsko nie sprzyja już sanacji.') :
+        L('The army no longer leans towards Piłsudski.', 'Wojsko nie sprzyja już Piłsudskiemu.'));
       return affordStatus(Q, PROMOTION.price);
     }
     return no(L('Unknown option.', 'Nieznana opcja.'));
@@ -1468,16 +1486,19 @@
         ARMY_CUT.pressure + ').', 'Wojsko dostaje mniej pieniędzy; budżet od razu zyskuje ' + num(ARMY_CUT.pool) + ' jednostki. Oficerowie są oburzeni, a presja na ' +
         'zamach rośnie (+' + ARMY_CUT.pressure + ').'));
     }
-    const force = security.promotionTarget(S);
+    const force = security.promotionTarget(S), gone = marshalGone(S), faction = pilsudczycyHere(S);
     economy.changePool(S, -PROMOTION.price, t, id, 'Promotions of officers loyal to the government', 'Awanse oficerów wiernych rządowi');
     const moved = security.promoteOfficers(Q, force, PROMOTION.loyalty);
-    government.changeRelation(Q, 'pilsudski', PROMOTION.relation, id);
+    // Z — 2.38: the relation with Piłsudski is not changed after his death, when nothing reads it any more.
+    if (!gone) government.changeRelation(Q, 'pilsudski', PROMOTION.relation, id);
     government.factionReaction(Q, 'pilsudczycy', {dissent: PROMOTION.pilsudczycy}, {id: id, kind: 'cabinet_policy', reverse: null});
+    if (gone) return result(Q, L('Officers loyal to the government are promoted; it costs ' + unitsText(PROMOTION.price) + '. The officers tied to the sanacja lose their ' +
+      'influence.', 'Awansują oficerowie wierni rządowi; kosztuje to ' + unitsText(PROMOTION.price) + '. Oficerowie związani z sanacją tracą wpływy.') +
+      (faction ? L(' The discontent of the Piłsudczycy in PPS rises (+' + PROMOTION.pilsudczycy + ').', ' Niezadowolenie piłsudczyków w PPS wzrasta (+' + PROMOTION.pilsudczycy + ').') : ''));
     return result(Q, L('Officers loyal to the government are promoted; it costs ' + unitsText(PROMOTION.price) + '. The army leans less towards Piłsudski (−' +
-      Math.round(100 * moved) + ' pp). Relations with Piłsudski worsen (−' + Math.abs(PROMOTION.relation) + ') and the Piłsudczycy of PPS protest (+' +
-      PROMOTION.pilsudczycy + ').', 'Awansują oficerowie wierni rządowi; kosztuje to ' + unitsText(PROMOTION.price) + '. Wojsko słabiej sprzyja Piłsudskiemu (−' +
-      Math.round(100 * moved) + '). Stosunki z Piłsudskim się psują (−' + Math.abs(PROMOTION.relation) + '), a piłsudczycy w PPS protestują (+' +
-      PROMOTION.pilsudczycy + ').'));
+      Math.round(100 * moved) + ' pp). Relations with Piłsudski worsen (−' + Math.abs(PROMOTION.relation) + ')', 'Awansują oficerowie wierni rządowi; kosztuje to ' +
+      unitsText(PROMOTION.price) + '. Wojsko słabiej sprzyja Piłsudskiemu (−' + Math.round(100 * moved) + '). Stosunki z Piłsudskim się psują (−' + Math.abs(PROMOTION.relation) + ')') +
+      (faction ? L(' and the Piłsudczycy of PPS protest (+' + PROMOTION.pilsudczycy + ').', ', a piłsudczycy w PPS protestują (+' + PROMOTION.pilsudczycy + ').') : '.'));
   }
 
   // The last law of a project failed and the project is prepared again (12.2): its variant can be changed (Z — 0.57).
