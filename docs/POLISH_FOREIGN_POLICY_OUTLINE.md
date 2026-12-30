@@ -1,6 +1,6 @@
 # Konspekt polityki zagranicznej (cała gra, 1922–1939)
 
-**Stan — 30 grudnia 2026, referencja 2.32.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8); pozostałe etapy czekają na własne plany kart.
+**Stan — 30 grudnia 2026, referencja 2.33.** Kierunek zatwierdzony przez autora 29 grudnia 2026 (rozdział 11). Etap 1, czyli rozdział I, działa w grze od wersji 2.27 (rozdziały 15 i 15.7), a etap 2, czyli dwie karty rozdziału II, od wersji 2.28 (rozdziały 16 i 16.6). O polityce zagranicznej decyduje premier, a PPS nie bierze teki Spraw Zagranicznych (rozdział 17, decyzje M1 A, M2 B, M3 A, Z1 A). Etap 3, czyli pięć kart rozdziału III, działa od wersji 2.29 (rozdziały 18 i 18.10). Etap 4, czyli rozdział IV na drodze podstawowej, działa od wersji 2.30 (rozdziały 19 i 19.16). Etap 6, czyli ustępstwa wobec Hitlera, działa od wersji 2.31 (rozdziały 20 i 20.9), a sojusz z Hitlerem prawicy rządzącej autorytarnie i karta „Ustawy przeciw Żydom” od wersji 2.32 (rozdziały 21 i 21.8). Etap 7, czyli sojusz z Czechosłowacją i wojna jesienią 1938 roku, działa od wersji 2.33 (rozdziały 22 i 22.9); pozostałe etapy czekają na własne plany kart.
 
 Konspekt powstał z notatek autora z 29 grudnia 2026, ze sprawdzenia faktów (rozdział 13) i z propozycji do notatek. Obejmuje całą grę, od lipca 1922 do września 1939 roku. Uzupełnia [konspekt rozdziału II](POLISH_CHAPTER2_OUTLINE.md) i [konspekt rozdziałów III i IV](POLISH_CHAPTER3_4_OUTLINE.md), w którym polityka zagraniczna była odłożona. Liczby są punktem wyjścia do pomiarów.
 
@@ -230,6 +230,8 @@ Wzorem jest los Czechosłowacji: w pół roku od oddania Sudetów do wejścia Ni
 
 ### 7.3. Sojusz z Czechosłowacją [A]
 
+**Wdrożone w 2.33 inaczej (rozdział 22):** umowa o Polakach za Olzą jest osobną kartą po współpracy sztabów, a nie pierwszym krokiem; Praga sama proponuje sojusz w kwietniu 1938; rząd ludowców idzie tą drogą tylko wtedy, gdy nie ma w nim nikogo na prawo od chadecji; szanse i skutki są w rozdziałach 22.2–22.9.
+
 **Kto:** my albo rząd z premierem z ludowców.
 
 Ta droga ma najmocniejsze oparcie w źródłach. Oba wojska zbliżały się do siebie od 1924 roku, a politycy w Pradze hamowali [F]. W 1933 roku Beneš proponował pakt przyjaźni, a Beck chciał prawdziwego sojuszu, i każdy bał się, że drugi wciągnie go w wojnę [F]. W latach 1937–1938 sojuszu z Pragą chcieli PPS i ludowcy [F]. We wrześniu 1938 roku szef sztabu Czechosłowacji mówił, że może się bić tylko razem z Polską [F].
@@ -370,7 +372,7 @@ Najpierw droga podstawowa przez całą grę, potem alternatywy po jednej. Każda
 4. **Rozdział IV na drodze podstawowej — wdrożone w 2.30:** osiem wydarzeń z lat 1936–1939 (pożyczka z Francji, Hiszpania, Litwa, Zaolzie, żądania Hitlera, zerwanie umowy, ostatnie dni pokoju), cztery strony z wiadomościami ze świata, gwarancje i pożyczka przeciwlotnicza w wierszu „Zagranica:” oraz epilog zależny od obu skal (rozdział 19).
 5. **Wojsko:** cztery nowe karty i zmiany w istniejących.
 6. **Ustępstwa wobec Hitlera — wdrożone w 2.31:** trzy kroki 1939 roku (Gdańsk z drogą przez Pomorze, całe Pomorze, rząd uzgodniony z Berlinem), strajk powszechny w obronie Gdańska i Pomorza, rozpad naszego rządu, spisek wojskowych i epilog ustępstw (rozdział 20). **Sojusz z Hitlerem** prawicy rządzącej autorytarnie i rządu po zamachu narodowców — **wdrożony w 2.32:** decyzja rządu w styczniu 1939, karty „Pakt z Hitlerem”, „Gdańsk w rękach Niemiec” i „Wojskowi przeciw paktowi”, strona „Przewrót wojskowych”, karta „Ustawy przeciw Żydom” i epilog sojuszu (rozdział 21).
-7. **Praga:** sojusz, wojna 1938 roku, dwa epilogi.
+7. **Praga — wdrożone w 2.33:** karta „Polacy za Olzą”, propozycja Pragi z kwietnia 1938 („Sojusz z Czechosłowacją”), karta „Praga wzywa sojusznika” z września 1938 w trzech wariantach, rząd ludowców bez prawicy, który idzie tą drogą sam, dwa epilogi „Październik 1938” i osiągnięcie „Dotrzymane słowo” (rozdział 22).
 8. **Moskwa:** Komintern, wojska sowieckie, przewrót, epilogi.
 9. **Mocny Zachód:** rozmowy sztabów, przemarsz, ostatni epilog.
 10. **Pomiary całości:** częstość dróg, liczba kart w miesiącu, próby gracza, który świadomie dąży do każdej drogi.
@@ -1232,7 +1234,7 @@ Karty z 19.2–19.11 działają w grze (PL-CARDS-2.30, PL-FOREIGN-1936-39). Kod 
 - **Wojna domowa.** Dostawy z pożyczki i odpowiedzi Litwy oraz Pragi przychodzą także wtedy, gdy w kraju trwa wojna domowa; wiersza „Zagranica:” wtedy nie ma. Gwarancji i Pożyczki Obrony Przeciwlotniczej w takiej grze nie ma.
 - **Tworzenie rządu.** Gdy w miesiącu karty trwa tworzenie rządu, karta nie przychodzi i rząd idzie drogą historyczną; nasz premier, który nie odpowiedział na kartę pożyczki, dostaje pożyczkę taką jak cudzy rząd.
 - **Boty.** W kampaniach wzorcowych boty jako premier zamawiają broń we Francji, sprzedają po cichu stary sprzęt, stawiają oba ultimata, trzymają żądania w tajemnicy i czekają z mobilizacją; w cudzym rządzie zostawiają decyzję rządowi; poza rządem rozpisują zbiórkę. W przejściach rozdziałów III–IV po zajęciu Zaolzia potępiają rozbiór.
-- **Luka do etapu 7.** Sojusz z Pragą zawarty wcześniej na karcie „Sprawy zagraniczne” nie zmienia jeszcze strony o Sudetach ani nie blokuje ultimatum.
+- **Luka do etapu 7 — zamknięta w 2.33.** Sojusz z Pragą zawarty wcześniej na karcie „Sprawy zagraniczne” prowadzi we wrześniu 1938 do karty „Praga wzywa sojusznika”: mobilizacja kończy grę w październiku 1938, a odmowa kończy sojusz, zanim przyjdą strona o Sudetach i karta „Zaolzie” (rozdział 22).
 
 **Pomiar.** 26 kampanii wzorcowych rozdziału I jest identycznych z 2.29 we wszystkich zapisanych polach. Z dziesięciu przejść rozdziałów III–IV jedno (republika rad, która kończy się czystką w kwietniu 1935) jest identyczne, a dziewięć ma od 1 do 9 stron i kart więcej (przejście rozdziału III w opozycji 47 → 55, przejście z naszym premierem i ludowcami 22 → 31). Rządy, mandaty, demokracja na końcu i wersja epilogu są wszędzie te same, nie ma błędu i żaden miesiąc nie dostał czwartej karty.
 
@@ -1553,3 +1555,190 @@ Szanse w stanie z początku rozdziału IV: strajk 47%, po odezwie całej opozycj
 Karta „Ustawy przeciw Żydom” bez sojuszu przychodzi w 53% gier z premierem z endecji: w 1938 roku, a gdy endecja obejmuje rząd później, w 1939. Pod sanacją nie przychodzi nigdy.
 
 Gra miesiąc po miesiącu przez silnik od grudnia 1938 do września 1939 dochodzi w trzech scenariuszach do końca bez martwych stron: sojusz trwa do epilogu, wojskowi wygrywają w lipcu, strajk z marca obala rząd i powstaje nowy.
+
+## 22. Sojusz z Czechosłowacją i wojna jesienią 1938 roku (zatwierdzone 30 XII 2026)
+
+Oznaczenia jak w rozdziale 19: [F] fakt, [A] przebieg alternatywny, [U] uproszczenie gry. Cała droga jest przebiegiem alternatywnym: Polska i Czechosłowacja nigdy nie zawarły sojuszu, a w 1938 roku w Warszawie nie powstał żaden plan sojuszu z zagrożoną Czechosłowacją [F, Kornat 2025, s. 108]. Faktem jest tylko tło: wojskowi obu państw chcieli współpracy, a politycy w Pradze jej unikali (PL-PRAGUE-1933-38). Rozdział rozwija szkic 7.3 i zamyka lukę zapisaną w 19.16: sojusz można było zawrzeć na karcie „Sprawy zagraniczne”, ale nic z niego nie wynikało.
+
+### 22.1. Zasady
+
+1. **Kto idzie tą drogą.** Nasz premier albo rząd z premierem z ludowców, w którym nie zasiada nikt na prawo od chadecji: ani narodowcy, ani konserwatyści, ani sanacja (dalej: rząd przychylny Pradze), z naszymi ministrami lub bez nich. Nikt inny nie zawiera sojuszu nigdy. Wszystko dzieje się w rozdziale IV i nigdy w czasie wojny domowej ani pod rządem rewolucji. [U]
+2. **Drabinka się nie zmienia:** umowy z 1925 roku, współpraca sztabów, sojusz. Każdy krok to jedna rozmowa na karcie „Sprawy zagraniczne” (1 jednostka środków, jedna sprawa na 12 miesięcy), a o zgodzie Pragi rozstrzyga los. Trzy dawne kroki (propozycja z 1925, wspólny plan z 1927, pakt przyjaźni z 1933) podnoszą szansę zgody na sojusz, każdy o 15 punktów, jak od 2.27–2.29. Rozmowy o sojuszu są otwarte do sierpnia 1938 roku (decyzja C3 A).
+3. **Zaolzie.** Polska się go nie zrzeka (19.13). Umowa o Polakach za Olzą daje im szkoły, język w urzędach i samorząd gmin, a oba państwa zobowiązują się nie zmieniać granicy siłą (decyzja C2 A). [A]
+4. **Rząd przychylny Pradze** pół roku po objęciu władzy sam odnawia współpracę sztabów i sam podpisuje umowę o Polakach za Olzą (decyzja C7 A; wiadomość miesiąca). [U]
+5. **Praga sama proponuje sojusz** w kwietniu 1938 roku, po przyłączeniu Austrii, jeśli sojuszu jeszcze nie ma, umowa o Polakach za Olzą jest podpisana, a sztaby współpracują co najmniej od roku (zasada autora: Praga proponuje, gdy stosunki są dobre i układaliśmy się z nią wcześniej). U rządu przychylnego Pradze wystarcza, że zrobił oba kroki. [A]
+6. **Sojusz jest zawsze ogłoszony** (decyzja C4 B). W rozdziale IV podnosi wzburzenie prawicy (+4), a naszemu premierowi pogarsza stosunki z sanacją (−4), bo Pragę łączy z Moskwą pakt o wzajemnej pomocy z 1935 roku [F].
+7. **Wrzesień 1938.** Praga wzywa do wykonania sojuszu. Mobilizacja oznacza wojnę i koniec gry w październiku 1938 jednym z dwóch epilogów (decyzja P3). Odmowa zawraca grę na drogę podstawową. Trzeciej odpowiedzi nie ma (decyzja C5 A).
+8. **PPS bez ministrów** dostaje własną kartę tylko we wrześniu 1938 i tylko pod rządem przychylnym Pradze (decyzja C1 B z warunkiem autora); każdy inny rząd bez nas, który odziedziczył sojusz, odmawia sam.
+9. **Boty** odrzucają umowę o Polakach za Olzą, odrzucają propozycję Pragi i odmawiają we wrześniu; jako ministrowie zostawiają decyzję rządowi, a bez ministrów żądają czekania na Francję.
+
+### 22.2. „Polacy za Olzą” [A, tło F]
+
+Dla naszego premiera, miesiąc po tym, jak sztaby zaczęły współpracować (najwcześniej w lipcu 1935, najpóźniej w lipcu 1938), raz w grze. Podtytuł: „Umowa z Pragą o polskich szkołach i urzędach.”
+
+> Od 1920 roku część Śląska Cieszyńskiego za rzeką Olzą należy do Czechosłowacji, a polscy posłowie w praskim parlamencie od lat upominają się tam o polskie szkoły i o prawa języka polskiego. Teraz, gdy sztaby obu państw współpracują, rząd czechosłowacki proponuje umowę, która ma zakończyć ten spór: państwo utrzyma polskie szkoły, urzędy będą przyjmować pisma po polsku, a gminy z polską większością dostaną samorząd. W zamian oba państwa zobowiążą się nie zmieniać granicy siłą.
+> - **Podpisz umowę o prawach Polaków za Olzą.** Koszt: 0 jednostek budżetu. Polska nie zrzeka się Zaolzia, ale zobowiązuje się nie sięgać po nie siłą; Praga chętniej zgodzi się potem na sojusz i na rozmowy o granicy. Wzburzenie prawicy wzrasta (+3), bo prawica żąda ziemi, a nie szkół.
+> - **Odrzuć umowę i zażądaj rozmów o granicy.** Koszt: 0 jednostek budżetu. Wzburzenie prawicy spada (−2), a Polska zachowuje wolną rękę wobec Zaolzia. Praga odmawia rozmów o granicy i o sojusz będzie równie trudno jak dotąd.
+
+Ukryte: podpis podnosi szansę zgody Pragi na sojusz o 20 punktów i szansę rozmów o granicy na karcie „Zaolzie” o 15 punktów. Podział z 1920 roku i skargi posłów [F, słabe źródło]; propozycja Pragi i treść umowy [A].
+
+### 22.3. Sojusz [A, tło F]
+
+**Karta „Sprawy zagraniczne”, opcja „Negocjuj z Pragą” w rozdziale IV.** Ostatnie zdanie, gdy następnym krokiem jest sojusz: „Następny krok: sojusz obronny. Jeśli Praga się zgodzi, wzburzenie prawicy wzrośnie (+4), a stosunki z sanacją się pogorszą (−4).”, a po podpisanej umowie także: „Po umowie o Polakach za Olzą Praga zgodzi się chętniej.” Wynik, gdy Praga się zgadza: „Polska i Czechosłowacja zawierają sojusz obronny: napaść Niemiec na jedno z państw oznacza wojnę z oboma. Zaufanie Zachodu rośnie, wojsko jest lepiej przygotowane do wojny, wzburzenie prawicy wzrasta (+4), a stosunki z sanacją się pogarszają (−4).” Od września 1938: „Rozmowy z Pragą są zamknięte.”; po odrzuconej propozycji: „Po odrzuconej propozycji Praga nie wraca do rozmów o sojuszu.”
+
+Ukryte: szansa zgody Pragi jak w kodzie (10%, od 1933 roku 25%, od III 1936 40%, od III 1938 60%, po 15 punktów za każdy z trzech dawnych kroków), do tego 20 punktów za umowę o Polakach za Olzą; najwyżej 95%. Sojusz: Zachód +5, gotowość +3, prawica +4, sanacja −4.
+
+**Karta „Sojusz z Czechosłowacją”, kwiecień 1938: Praga proponuje sama.** Podtytuł: „Praga proponuje sojusz obronny.”
+
+Nasz premier:
+
+> W marcu Hitler przyłączył Austrię do Niemiec, które otaczają odtąd Czechosłowację z trzech stron. Sztaby Polski i Czechosłowacji współpracują od ponad roku, a umowa o Polakach za Olzą zakończyła spór o szkoły i urzędy. Rząd czechosłowacki proponuje teraz Polsce sojusz obronny: napaść Niemiec na jedno z państw będzie oznaczała wojnę z oboma.
+> - **Przyjmij propozycję i zawrzyj sojusz.** Koszt: 0 jednostek budżetu. Zaufanie Zachodu rośnie, a wojsko dzięki wspólnym planom i czechosłowackiej broni jest lepiej przygotowane do wojny. Wzburzenie prawicy wzrasta (+4), a stosunki z sanacją się pogarszają (−4), bo Pragę łączy pakt o wzajemnej pomocy także z Moskwą.
+> - **Odrzuć propozycję i poprzestań na współpracy sztabów.** Koszt: 0 jednostek budżetu. Polska nie zobowiązuje się do wojny w obronie Czechosłowacji, a sztaby współpracują jak dotąd. Praga nie ponowi propozycji, a niezadowolenie Lewicy PPS wzrasta (+3), bo Lewica chce sojuszu przeciw Hitlerowi.
+
+Nasi ministrowie w rządzie przychylnym Pradze: karta mówi, co rząd zamierza (sam przyjmuje propozycję w 25% gier), i daje trzy odpowiedzi według zasad z 2.27:
+
+> W marcu Hitler przyłączył Austrię do Niemiec, które otaczają odtąd Czechosłowację z trzech stron. Rząd czechosłowacki, z którym Polska podpisała umowę o Polakach za Olzą, proponuje Polsce sojusz obronny: napaść Niemiec na jedno z państw będzie oznaczała wojnę z oboma. [Rząd zamierza przyjąć propozycję. / Rząd zamierza ją odrzucić.]
+> - **Zostaw decyzję rządowi.** Koszt: 0 jednostek środków. [Rząd odrzuci propozycję, a sztaby będą współpracować jak dotąd. / Polska i Czechosłowacja zawrą sojusz obronny: zaufanie Zachodu wzrośnie, wojsko będzie lepiej przygotowane do wojny, a wzburzenie prawicy wzrośnie (+4).]
+> - **Przekonaj rząd, żeby przyjął propozycję Pragi.** / **Przekonaj rząd, żeby odrzucił propozycję.** Koszt: 2 jednostki środków. [Jeśli się zgodzi, Polska i Czechosłowacja zawrą sojusz obronny, a wzburzenie prawicy wzrośnie (+4). / Jeśli się zgodzi, sojuszu nie będzie i Polska nie zobowiąże się do wojny w obronie Czechosłowacji.]
+> - **Zagroź wyjściem z rządu, jeśli rząd odrzuci propozycję.** / **Zagroź wyjściem z rządu, jeśli rząd przyjmie propozycję.** Koszt: 0 jednostek środków. [Po zawarciu sojuszu wzburzenie prawicy wzrasta (+4).]
+
+PPS bez ministrów pod rządem przychylnym Pradze dostaje wiadomość miesiąca: „Rząd przyjął propozycję Pragi. Polska i Czechosłowacja zawarły sojusz obronny.” albo „Rząd odrzucił propozycję sojuszu, z którą wystąpiła Praga.” Odrzucona propozycja zamyka rozmowy o sojuszu do końca gry.
+
+### 22.4. „Praga wzywa sojusznika”, wrzesień 1938 [A, tło F]
+
+Podtytuł: „Hitler żąda Sudetów i grozi wojną.” Nasz premier:
+
+> Hitler żąda od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i grozi wojną. Czechosłowacja ogłosiła mobilizację, a Francja i Anglia nakłaniają ją, żeby ustąpiła bez walki. Praga oczekuje odpowiedzi, czy Polska dotrzyma sojuszu.
+> - **Ogłoś mobilizację i stań przy Czechosłowacji.** Koszt: 0 jednostek budżetu. Mobilizacja oznacza wojnę z Niemcami jeszcze tej jesieni. [zdanie o Francji]
+> - **Odmów pomocy i nakłoń Pragę do ustępstw.** Koszt: 0 jednostek budżetu. Pokój trwa, a sojusz z Pragą przestaje istnieć. Nasza wiarygodność spada (−5), niezadowolenie Lewicy PPS wzrasta (+6), a Zachód i Międzynarodówka ufają nam mniej. Wojsko, które nie chciało tej wojny, odnosi się do naszego rządu lepiej.
+
+Zdanie o Francji zależy od jej ukrytej szansy: poniżej 20% „Francja i Anglia najpewniej pozostaną z boku i oba państwa będą walczyć same.”, przy 20–29% „Francja i Anglia mogą pozostać z boku, a wtedy oba państwa będą walczyć same.”, od 30% „Francja się waha: może przyjść z pomocą, ale może też pozostać z boku.”
+
+Ukryte przy odmowie: wiarygodność −5, Lewica +6, Zachód −5, Międzynarodówka −5, stosunek wojska do PPS +5, drabinka wraca na stopień 1, rozmowy z Pragą zamknięte. Ulga wojska ma podstawę w fakcie: szef Sztabu Głównego uważał, że wystąpienie po stronie Czechosłowacji przyniosłoby osamotnienie i klęskę [F, Kornat 2025, s. 114].
+
+Nasi ministrowie u innego premiera, którego rząd ma sojusz (także odziedziczony po naszym): rząd zamierza dotrzymać sojuszu z szansą 50%, o punkt więcej za każdy punkt zaufania Zachodu powyżej 45 i o punkt mniej poniżej, od 25% do 75%. Opis kończy się słowami „a rząd zamierza ogłosić mobilizację” albo „a rząd skłania się do odmowy”, a odpowiedzi to: zostawić decyzję rządowi (po odmowie rządu niezadowolenie Lewicy PPS +4), przekonać go (2 jednostki środków) albo zagrozić wyjściem z rządu. Kto przekona rząd do odmowy albo wymusi ją groźbą, traci wiarygodność (−3), a niezadowolenie Lewicy PPS wzrasta (+6); opcja groźby za mobilizacją powtarza, że mobilizacja oznacza wojnę jeszcze tej jesieni.
+
+PPS bez ministrów pod rządem przychylnym Pradze, który zawarł sojusz:
+
+> Hitler żąda od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i grozi wojną. Czechosłowacja ogłosiła mobilizację i wzywa Polskę do wykonania sojuszu, a Francja i Anglia nakłaniają Pragę, żeby ustąpiła bez walki. Rząd waha się i przed decyzją chce znać stanowisko klubów sejmowych.
+> - **Ogłoś, że PPS poprze mobilizację.** Koszt: 0 jednostek środków. Klub zapowiada głosowanie za kredytami wojennymi, a związki klasowe zawieszają strajki. Rząd chętniej dotrzyma sojuszu, a to oznacza wojnę z Niemcami jeszcze tej jesieni. Nasza wiarygodność rośnie (+3).
+> - **Zażądaj, żeby Polska nie przystępowała do wojny bez Francji.** Koszt: 0 jednostek środków. Rząd chętniej odmówi Pradze, a wtedy pokój trwa i sojusz przestaje istnieć. Niezadowolenie Lewicy PPS wzrasta (+4), a Międzynarodówka ufa nam mniej.
+
+Ukryte: nasze stanowisko przesuwa szansę rządu o 15 punktów, a o 25, gdy rząd nie ma bez naszych głosów większości w Sejmie.
+
+Każdy inny rząd bez naszych ministrów odmawia sam: „Rząd oświadczył, że Polska nie przystąpi do wojny w obronie Czechosłowacji. Sojusz z Pragą przestał istnieć.”
+
+### 22.5. Wojna jesienią 1938 roku i dwa epilogi [A]
+
+Mobilizacja oznacza wojnę: Hitler się nie cofa. Gra kończy się z rozliczeniem września 1938 bilansem rozdziału i epilogiem „Październik 1938”. Francja rusza z szansą 10% przy zaufaniu Zachodu 35 lub niższym, o punkt więcej za każdy punkt powyżej, najwyżej 40%. Gotowość wojska (od 35) zmienia jedno zdanie. Trzech osiągnięć z września 1939 gra nie przyznaje; nowe osiągnięcie „Dotrzymane słowo” dostaje PPS, która nie sprzeciwiała się mobilizacji.
+
+**Sami:**
+
+> Wojska niemieckie uderzają na Czechosłowację, a Polska, zgodnie z sojuszem, przystępuje do wojny. Francja i Anglia wzywają do rozejmu i proponują konferencję, ale żadna z nich nie wypowiada Niemcom wojny. Związek Sowiecki składa protest i na tym poprzestaje.
+>
+> Czechosłowackie umocnienia w górach wytrzymują pierwsze natarcia, a polskie dywizje walczą na Śląsku, aby osłonić Morawy od północy. Niemcy mają jednak przewagę w czołgach i lotnictwie i uderzają także od południa, z dawnej Austrii. [Po trzech tygodniach przełamują obronę obu armii i odcinają Czechy od Słowacji. / Obie armie bronią się do końca miesiąca, dłużej, niż oczekiwano, ale Niemcy odcinają w końcu Czechy od Słowacji.]
+>
+> Praga kapituluje pierwsza, a kilka dni później o rozejm prosi Warszawa. Warunki dyktuje Berlin: Polska traci Pomorze, Śląsk i swoje prawa w Gdańsku, a jej rząd ma odtąd uzgadniać politykę zagraniczną z Niemcami.
+>
+> Rząd PPS podaje się do dymisji, zanim rozejm zostanie podpisany. Partia wraca do konspiracji z przekonaniem, że dotrzymała słowa, i bez odpowiedzi na pytanie, czy było ono warte tej ceny.
+
+Ostatni akapit ma jeszcze pięć wersji (piąta, dla PPS, która nie odpowiedziała na kartę klubów, jest w 22.9): dla ministrów („Ministrowie PPS odchodzą z rządu, zanim rozejm zostanie podpisany.” i dalej jak wyżej), dla ministrów, którzy próbowali powstrzymać mobilizację, i dla PPS bez ministrów, która żądała czekania na Francję („… PPS, która przestrzegała przed wojną bez Francji, wraca do konspiracji razem z tymi, którzy tej wojny chcieli.”), oraz dla PPS bez ministrów, która poparła mobilizację („Rząd podaje się do dymisji, zanim rozejm zostanie podpisany. PPS, która poparła mobilizację, wraca do konspiracji bez odpowiedzi na pytanie, czy dotrzymane słowo było warte tej ceny.”).
+
+**Francja rusza:**
+
+> Wojska niemieckie uderzają na Czechosłowację, a Polska, zgodnie z sojuszem, przystępuje do wojny. Po kilku dniach wahania Francja ogłasza mobilizację powszechną i wypowiada Niemcom wojnę, a za nią Anglia.
+>
+> Niemcy muszą zatrzymać część dywizji nad Renem. Czechosłowackie umocnienia w górach wytrzymują, a polskie dywizje walczą na Śląsku, aby osłonić Morawy od północy. [Obrona się utrzymuje. / Polskie wojsko cofa się, ale Niemcy nie przełamują obrony.]
+>
+> Niemcy zaczęły wojnę z jednym państwem, a walczą z czterema. Moskwa ofiarowuje Pradze pomoc i żąda zgody na przemarsz swoich wojsk przez Polskę, a rząd w Warszawie zwleka z odpowiedzią.
+>
+> W fabrykach związki zawodowe wprowadzają pracę na trzy zmiany, a robotnicy zgłaszają się do ochotniczych batalionów. Nikt nie wie, jak długo potrwa ta wojna ani kto ją wygra.
+
+Zdania o Moskwie są przebiegiem alternatywnym opartym na pakcie z 1935 roku i na obawie Warszawy przed przemarszem Armii Czerwonej [F, Kornat 2025, s. 113 i 120].
+
+### 22.6. Karta „Zaolzie” po tej drodze [U]
+
+Po podpisanej umowie o Polakach za Olzą rozmowy o granicy mają o 15 punktów większą szansę, a ultimatum naszego premiera kosztuje dodatkowo zaufanie Zachodu i Międzynarodówki („Ultimatum łamie umowę o Polakach za Olzą, więc Zachód i Międzynarodówka przyjmą je gorzej.”). Po wrześniowej odmowie ultimatum zostaje możliwe (decyzja C6 A), ale nasza wiarygodność spada dodatkowo (−2), a rozmowy o granicy mają o 20 punktów mniejszą szansę („Po wrześniowej odmowie Praga ufa nam mniej.”).
+
+### 22.7. Decyzje autora (30 XII 2026)
+
+- **C1 B z warunkiem:** rząd ludowców bez naszych ministrów może sam zawrzeć sojusz i pójść na wojnę, ale tylko gdy nie ma w nim nikogo na prawo od chadecji.
+- **C2 A:** osobna karta „Polacy za Olzą”; umowa nie jest warunkiem sojuszu, tylko podnosi szansę zgody Pragi.
+- **C3 A:** sojusz można zawrzeć do sierpnia 1938 roku, nie do maja jak w szkicu 7.3.
+- **C4 B:** sojusz jest zawsze ogłoszony; tajnej konwencji nie ma.
+- **C5 A:** we wrześniu 1938 nie ma odpowiedzi „Staniemy, jeśli stanie Francja”.
+- **C6 A:** ultimatum w sprawie Zaolzia po wrześniowej odmowie zostaje możliwe, ale drożej.
+- **C7 A:** rząd ludowców z naszymi ministrami sam odnawia współpracę sztabów i sam podpisuje umowę.
+- **Zasada autora:** jeśli sami nie zaproponowaliśmy sojuszu, Praga proponuje go sama, gdy stosunki są dobre i układaliśmy się z nią wcześniej.
+- **Uwagi autora do tekstów:** zdanie o propozycji umowy na karcie „Polacy za Olzą”, tytuł „Odmów pomocy i nakłoń Pragę do ustępstw”, pięć zdań epilogów.
+
+### 22.8. Czego nie potwierdzono
+
+- Treść skarg Polaków za Olzą w latach 1935–1938 i treść umowy z 1925 roku: TBD — historical research required. Karta mówi tylko o szkołach i prawach języka, co potwierdza słabe źródło.
+- Stanowisko prawicy wobec Zaolzia w latach 1935–1937: TBD — historical research required. Zdanie „prawica żąda ziemi, a nie szkół” jest skutkiem w grze.
+- Czy pomoc sowiecka z paktu z 1935 roku zależała od wystąpienia Francji: TBD — historical research required. Epilog mówi tylko, że Związek Sowiecki składa protest.
+- Siły obu armii jesienią 1938 roku: TBD — historical research required. Epilogi nie podają liczb.
+
+### 22.9. Wdrożone w 2.33 [U]
+
+Karty z 22.2–22.6 działają w grze (PL-CARDS-2.33, PL-PRAGUE-1933-38). Kod napisał Claude Opus według zatwierdzonych tekstów; przegląd, poprawki i pomiary są moje.
+
+**Co działa inaczej, niż zapisano wyżej, albo czego wyżej nie było:**
+
+- **Kto stoi na prawo od chadecji.** Gra liczy tu endecję, sanację (BBWR, potem OZN), obóz Prezydenta, który z niej wyszedł („Zjednoczenie Pracy i Demokracji”), dawną Frakcję Rewolucyjną i drobne listy głosujące z prawicą. Sprawdzana jest partia premiera i partie z ministrami, a nie te, które rząd tylko popierają.
+- **Zdania kart.** W pierwszym zdaniu karty „Polacy za Olzą” jest „o prawa języka polskiego”, bo źródło potwierdza skargi na szkoły i sprawy języka, a nie na urzędy. Kwietniowa karta ministrów mówi „z którym Polska podpisała umowę”, bo umowę mógł podpisać wcześniejszy rząd, a karta naszego premiera mówi „od roku”, gdy sztaby współpracują dokładnie dwanaście miesięcy.
+- **Przekonywanie i groźba.** Opcje mówią, co nastąpi: po sojuszu wzburzenie prawicy wzrasta (+4), mobilizacja oznacza wojnę jeszcze tej jesieni, a kto powstrzyma mobilizację, traci wiarygodność (−3) i ma większe niezadowolenie Lewicy PPS (+6), także wtedy, gdy zrobi to groźbą.
+- **Groźba, która zawsze działa.** Zgodnie z zasadą z 2.27 rząd, który nie ma bez naszych głosów większości, zawsze ustępuje przed groźbą wyjścia naszych ministrów. Na obu kartach ministrowie PPS mogą więc wymusić sojusz i mobilizację albo je zatrzymać, za cenę stosunków z partią premiera.
+- **Karty bez odpowiedzi.** Jak na innych kartach zagranicznych rząd idzie wtedy drogą historii: propozycja z kwietnia przepada w maju, a we wrześniu rząd odmawia Pradze, bez kosztów naszej własnej odmowy. Wyjątkiem jest karta klubów: rząd przychylny Pradze rozstrzyga wtedy sam, bez naszego głosu, a po mobilizacji epilog kończy zdanie „Rząd podaje się do dymisji, zanim rozejm zostanie podpisany, a PPS wraca do konspiracji.”
+- **Zmiana rządu po mobilizacji.** Jeśli rząd upadnie między mobilizacją a końcem września, wojna i tak wybucha, a epilog opisuje rolę PPS z chwili decyzji.
+- **Karta „Sprawy zagraniczne”** mówi po umowie „Z Czechosłowacją podpisaliśmy umowę o Polakach za Olzą”, a po sojuszu „Z Czechosłowacją łączy nas sojusz obronny”.
+- **Umowa z Hitlerem z 1934 roku.** Gdy rząd bez naszego premiera podpisuje ją, a sojusz z Pragą już istnieje (możliwe od 2.27, bardzo rzadkie), wiadomość miesiąca i wynik karty dodają: „Praga uznaje sojusz z Polską za zerwany.”
+- **Osiągnięcie „Dotrzymane słowo”** stoi na stronie osiągnięć w grupie „Wrzesień 1939”.
+- **Stare zapisy** grają dalej: brak nowych pól znaczy, że umowy nie ma, a rozmowy są otwarte.
+
+**Pomiar.** 26 kampanii wzorcowych rozdziału I i dziesięć przejść rozdziałów III–IV jest identycznych z 2.32: boty odrzucają umowę i propozycję i odmawiają we wrześniu, a w żadnym przejściu rząd ludowców bez prawicy nie trwa pół roku. Dwa dodatkowe przejścia przez cały silnik z ustawionymi losami: nasz premier od listopada 1935, który co roku rozmawia z Pragą, dostaje współpracę sztabów w listopadzie 1935, kartę „Polacy za Olzą” w grudniu 1935, sojusz w listopadzie 1936 i wezwanie we wrześniu 1938, ogłasza mobilizację i gra kończy się w październiku 1938 epilogiem i osiągnięciem; gdy Praga dwa razy odmówi, przychodzi kwietniowa propozycja, a po wrześniowej odmowie gra toczy się zwykłą drogą do września 1939.
+
+Nasz premier, drabinka na stopniu 1, co roku w czerwcu rozmowa z Pragą, podpisana umowa, przyjęta propozycja, mobilizacja; po 300 losowań:
+
+| Gracz | Sojusz do sierpnia 1938 | Ze wzoru |
+|---|---|---|
+| zaczyna w VI 1935, podpisuje umowę | 87% | 85% |
+| to samo, ale odrzuca umowę | 70% | 69% |
+| zaczyna w VI 1935 i ma trzy dawne kroki | 97% | 95% |
+| zaczyna w VI 1936 | 73% | 70% |
+| zaczyna w VI 1937 | 39% | 40% |
+
+Na tej drodze zaufanie Zachodu we wrześniu 1938 wynosi 35, więc Francja rusza mniej więcej w jednej wojnie na dziesięć. Gracz, który doprowadzi do sojuszu i ogłosi mobilizację, kończy więc grę zwykle przegraną wojną w październiku 1938 roku, chyba że wcześniej podniósł zaufanie Zachodu.
+
+| Zaufanie Zachodu we wrześniu 1938 | Francja rusza | Zdanie na karcie |
+|---|---|---|
+| 35 i mniej | 10% (zmierzone 10,7%) | „Francja i Anglia najpewniej pozostaną z boku i oba państwa będą walczyć same.” |
+| 45 | 20% (18,7%) | „Francja i Anglia mogą pozostać z boku, a wtedy oba państwa będą walczyć same.” |
+| 55 | 30% (27,3%) | „Francja się waha: może przyjść z pomocą, ale może też pozostać z boku.” |
+| 65 i więcej | 40% (39,7%) | jak wyżej |
+
+Rząd ludowców bez prawicy z naszymi ministrami, od czerwca 1935; rząd sam odnawia współpracę sztabów i podpisuje umowę w każdej grze:
+
+| Ministrowie PPS | Sojusz | Wojna |
+|---|---|---|
+| przekonują do sojuszu i do mobilizacji, stosunki 30 | 50% | 30% |
+| to samo, stosunki 50 | 62% | 44% |
+| to samo, stosunki 70 | 79% | 63% |
+| grożą wyjściem z rządu, który nie ma bez nas większości | 100% | 100% |
+| zostawiają obie decyzje rządowi | 26% | 11% |
+| przekonują przeciw sojuszowi | 14% | 6% |
+| chcą sojuszu, ale we wrześniu przekonują do odmowy | 62% | 14% |
+| chcą sojuszu, ale we wrześniu grożą wyjściem przeciw mobilizacji | 62% | 0% |
+
+Ten sam rząd bez naszych ministrów zawiera sojusz w 26% gier:
+
+| Stanowisko PPS we wrześniu 1938 | Wojna, wszystkie gry |
+|---|---|
+| poparcie mobilizacji, rząd potrzebuje naszych głosów | 15% |
+| poparcie mobilizacji, rząd ma własną większość | 14% |
+| żądanie czekania na Francję, rząd potrzebuje naszych głosów | 4% |
+| żądanie czekania na Francję, rząd ma własną większość | 7% |
+| brak odpowiedzi | 10% |
+
+Pod rządem ludowców z endecją, z naszymi ministrami lub bez nich, i pod sanacją nic z tego się nie dzieje (0% w 300 grach), a sanacja, która odziedziczyła sojusz, we wrześniu odmawia.

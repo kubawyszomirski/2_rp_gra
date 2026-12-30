@@ -6486,6 +6486,43 @@
         'Policja zamyka lokale PPS i związków zawodowych, a „Robotnik” ukazuje się po raz ostatni. Do więzień i do obozu odosobnienia trafiają socjaliści, ludowcy i ci narodowcy, którzy nie pogodzili się z paktem.'],
       ['The party returns to the underground work that its older activists remember from the times of the tsars. This time it has against it its own government and that government’s German ally.',
         'Partia wraca do konspiracji, którą jej starsi działacze pamiętają z czasów caratu. Tym razem ma przeciw sobie własny rząd i jego niemieckiego sojusznika.']]),
+    // Z — 2.33 (A): the war of autumn 1938 in defence of Czechoslovakia, alone or with France; `ready`: the readiness of the army (WAR38 of PolishForeign).
+    war38: Object.freeze({
+      date: ['October 1938', 'Październik 1938'], ready: 35,
+      alone: Object.freeze({
+        open: ['German troops strike at Czechoslovakia, and Poland, true to the alliance, joins the war. France and Britain call for an armistice and propose a conference, but neither of them declares war on Germany. The Soviet Union lodges a protest and leaves it at that.',
+          'Wojska niemieckie uderzają na Czechosłowację, a Polska, zgodnie z sojuszem, przystępuje do wojny. Francja i Anglia wzywają do rozejmu i proponują konferencję, ale żadna z nich nie wypowiada Niemcom wojny. Związek Sowiecki składa protest i na tym poprzestaje.'],
+        fight: ['The Czechoslovak fortifications in the mountains withstand the first assaults, and Polish divisions fight in Silesia to shield Moravia from the north. The Germans have the advantage in tanks and aircraft, however, and strike from the south as well, from the former Austria. ',
+          'Czechosłowackie umocnienia w górach wytrzymują pierwsze natarcia, a polskie dywizje walczą na Śląsku, aby osłonić Morawy od północy. Niemcy mają jednak przewagę w czołgach i lotnictwie i uderzają także od południa, z dawnej Austrii. '],
+        weak: ['After three weeks they break the defence of both armies and cut Bohemia off from Slovakia.', 'Po trzech tygodniach przełamują obronę obu armii i odcinają Czechy od Słowacji.'],
+        strong: ['Both armies hold out until the end of the month, longer than expected, but in the end the Germans cut Bohemia off from Slovakia.',
+          'Obie armie bronią się do końca miesiąca, dłużej, niż oczekiwano, ale Niemcy odcinają w końcu Czechy od Słowacji.'],
+        terms: ['Prague capitulates first, and a few days later Warsaw asks for an armistice. Berlin dictates the terms: Poland loses Pomerania, Silesia and its rights in Danzig, and its government is from now on to agree its foreign policy with Germany.',
+          'Praga kapituluje pierwsza, a kilka dni później o rozejm prosi Warszawa. Warunki dyktuje Berlin: Polska traci Pomorze, Śląsk i swoje prawa w Gdańsku, a jej rząd ma odtąd uzgadniać politykę zagraniczną z Niemcami.'],
+        role: Object.freeze({
+          premier: ['The cabinet of PPS resigns before the armistice is signed. The party returns to underground work with the conviction that it kept its word, and without an answer to the question whether it was worth the price.',
+            'Rząd PPS podaje się do dymisji, zanim rozejm zostanie podpisany. Partia wraca do konspiracji z przekonaniem, że dotrzymała słowa, i bez odpowiedzi na pytanie, czy było ono warte tej ceny.'],
+          member: ['The ministers of PPS leave the cabinet before the armistice is signed. The party returns to underground work with the conviction that it kept its word, and without an answer to the question whether it was worth the price.',
+            'Ministrowie PPS odchodzą z rządu, zanim rozejm zostanie podpisany. Partia wraca do konspiracji z przekonaniem, że dotrzymała słowa, i bez odpowiedzi na pytanie, czy było ono warte tej ceny.'],
+          member_against: ['The ministers of PPS leave the cabinet before the armistice is signed. PPS, which warned against a war without France, returns to underground work together with those who wanted this war.',
+            'Ministrowie PPS odchodzą z rządu, zanim rozejm zostanie podpisany. PPS, która przestrzegała przed wojną bez Francji, wraca do konspiracji razem z tymi, którzy tej wojny chcieli.'],
+          support: ['The cabinet resigns before the armistice is signed. PPS, which supported the mobilisation, returns to underground work without an answer to the question whether the word kept was worth the price.',
+            'Rząd podaje się do dymisji, zanim rozejm zostanie podpisany. PPS, która poparła mobilizację, wraca do konspiracji bez odpowiedzi na pytanie, czy dotrzymane słowo było warte tej ceny.'],
+          against: ['The cabinet resigns before the armistice is signed. PPS, which warned against a war without France, returns to underground work together with those who wanted this war.',
+            'Rząd podaje się do dymisji, zanim rozejm zostanie podpisany. PPS, która przestrzegała przed wojną bez Francji, wraca do konspiracji razem z tymi, którzy tej wojny chcieli.'],
+          // The card of the clubs left without an answer.
+          silent: ['The cabinet resigns before the armistice is signed, and PPS returns to underground work.', 'Rząd podaje się do dymisji, zanim rozejm zostanie podpisany, a PPS wraca do konspiracji.']})}),
+      france: Object.freeze({
+        open: ['German troops strike at Czechoslovakia, and Poland, true to the alliance, joins the war. After a few days of hesitation France proclaims a general mobilisation and declares war on Germany, and Britain follows it.',
+          'Wojska niemieckie uderzają na Czechosłowację, a Polska, zgodnie z sojuszem, przystępuje do wojny. Po kilku dniach wahania Francja ogłasza mobilizację powszechną i wypowiada Niemcom wojnę, a za nią Anglia.'],
+        fight: ['The Germans have to keep part of their divisions on the Rhine. The Czechoslovak fortifications in the mountains hold, and Polish divisions fight in Silesia to shield Moravia from the north. ',
+          'Niemcy muszą zatrzymać część dywizji nad Renem. Czechosłowackie umocnienia w górach wytrzymują, a polskie dywizje walczą na Śląsku, aby osłonić Morawy od północy. '],
+        weak: ['The Polish army falls back, but the Germans do not break the defence.', 'Polskie wojsko cofa się, ale Niemcy nie przełamują obrony.'],
+        strong: ['The defence holds.', 'Obrona się utrzymuje.'],
+        moscow: ['Germany began a war with one state and is fighting four. Moscow offers Prague its help and demands consent to the passage of its troops through Poland, and the government in Warsaw delays its answer.',
+          'Niemcy zaczęły wojnę z jednym państwem, a walczą z czterema. Moskwa ofiarowuje Pradze pomoc i żąda zgody na przemarsz swoich wojsk przez Polskę, a rząd w Warszawie zwleka z odpowiedzią.'],
+        home: ['In the factories the trade unions introduce work in three shifts, and workers volunteer for the battalions. Nobody knows how long this war will last or who will win it.',
+          'W fabrykach związki zawodowe wprowadzają pracę na trzy zmiany, a robotnicy zgłaszają się do ochotniczych batalionów. Nikt nie wie, jak długo potrwa ta wojna ani kto ją wygra.']})}),
     ceded: Object.freeze({1: [' Danzig, given up to them in the winter, has served them as a base for months.', ' Gdańsk, oddany im zimą, od miesięcy służy im za bazę.'],
       2: [' They also strike from Pomerania, which Poland gave up to them in the summer.', ' Uderzają także z Pomorza, które Polska oddała im latem.']}),
     soviet_date: ['August 1939', 'Sierpień 1939'],
@@ -6505,8 +6542,16 @@
   // Z — 2.32: the ending of the alliance with Hitler: the cabinet that signed the pact still governs in September 1939; not during a civil war either.
   const hitlerPact = S => conceding(S) && !!S.foreign.concession.pact;
   const pactEnd = S => hitlerPact(S) && !warActive(S);
+  // Z — 2.33: the ending of the mobilisation in defence of Czechoslovakia (PolishInstitutions.endChapterWar).
+  const war38End = S => !!S.chapter && S.chapter.status === 'ended' && S.chapter.reason === 'war_1938' && !!S.foreign && !!S.foreign.war38;
   function septemberView(Q) {
     const S = Q.S, X = SEPTEMBER, regime = septemberRegime(S), say = pair => L(pair[0], pair[1]);
+    if (war38End(S)) {
+      const A = X.war38, war = S.foreign.war38, V = war.france ? A.france : A.alone;
+      Object.assign(Q, {pl_epi_date: say(A.date), pl_epi_1: say(V.open), pl_epi_2: say(V.fight) + say(S.foreign.army >= A.ready ? V.strong : V.weak),
+        pl_epi_3: say(war.france ? V.moscow : V.terms), pl_epi_allies: '', pl_epi_4: say(war.france ? V.home : V.role[war.role])});
+      return 'war_1938';
+    }
     if (regime === 'soviet') {
       const s = sovietRec(S), own = !!s.own_path || (!!s.purge && s.purge.outcome === 'own');
       Object.assign(Q, {pl_epi_date: say(X.soviet_date), pl_epi_1: say(X.soviet_open), pl_epi_2: sovietGovText(S), pl_epi_3: say(own ? X.soviet_own : X.soviet_end), pl_epi_allies: '', pl_epi_4: ''});
@@ -6580,6 +6625,8 @@
   // The turning point of the balance of chapter IV.
   function chapterFourEndText(S, state) {
     if (state && state.soviet) return (state.soviet.purged ? '' : L('August 1939 is over. ', 'Skończył się sierpień 1939 roku. ')) + sovietEndText(S);
+    if (war38End(S)) return L('In September 1938 Poland proclaimed mobilisation in defence of Czechoslovakia, and the war with Germany began.',
+      'We wrześniu 1938 roku Polska ogłosiła mobilizację w obronie Czechosłowacji i zaczęła się wojna z Niemcami.');
     if (state && state.revolution) {
       return L('The revolution has won, and the Tymczasowy Rząd Ludowy governs Poland. ', 'Rewolucja zwyciężyła, a Polską rządzi Tymczasowy Rząd Ludowy. ') +
         (state.revolution.kpp_leads ? L('The communists have the upper hand in it.', 'Przewagę mają w nim komuniści.') : L('PPS leads it.', 'Kieruje nim PPS.'));
@@ -15195,7 +15242,7 @@
     chapterThreeEnter: chapterThreeEnter,
     // Z — 2.10: chapter IV.
     C4_START: C4_START, C4_END: C4_END, fourthChapter: fourthChapter, lateChapter: lateChapter, lateOpen: lateOpen,
-    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
+    chapterFourEnter: chapterFourEnter, chapterFourNext: chapterFourNext, SEPTEMBER: SEPTEMBER, septemberRegime: septemberRegime, septemberView: septemberView, concessionsEnd: concessionsEnd, pactEnd: pactEnd, war38End: war38End, peopleParties: peopleParties, chapterFourEntryDue: chapterFourEntryDue, chapterFourMonthDue: chapterFourMonthDue,
     chapterFourPassMonth: chapterFourPassMonth, chapterFourOpeningView: chapterFourOpeningView, chapterFourOpeningDone: chapterFourOpeningDone,
     chapterFourEndText: chapterFourEndText, campNameMonth: campNameMonth, c4Elections: c4Elections, pilsudskiDies: pilsudskiDies, installRecoveryFour: installRecoveryFour,
     chapterThreeNext: chapterThreeNext,

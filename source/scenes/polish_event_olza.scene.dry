@@ -1,0 +1,42 @@
+title: Poles beyond the Olza
+subtitle: An accord with Prague on Polish schools and offices.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.olzaDue(Q) !}
+on-arrival: {!
+// Event foreign.olza (Z — 2.33, alternate history): July 1935 – July 1938 in chapter IV, once, for our premier, a month after the staffs of Poland and
+// Czechoslovakia begin to cooperate at the earliest (PolishForeign.olzaChoose). Without the month's action.
+PolishForeign.olzaView(Q);
+!}
+
+= Poles beyond the Olza
+
+Since 1920 the part of Cieszyn Silesia beyond the river Olza has belonged to Czechoslovakia, and the Polish deputies in the parliament in Prague have for years demanded Polish schools and the rights of the Polish language there. Now that the staffs of both states cooperate, the Czechoslovak government proposes an accord that is to end this dispute: the state will maintain the Polish schools, the offices will accept letters in Polish, and the communes with a Polish majority will receive self-government. In return both states will undertake not to change the border by force.
+
+- @sign
+- @reject
+
+@sign
+title: Sign the accord on the rights of the Poles beyond the Olza
+subtitle: Cost: 0 budget units. Poland does not renounce Zaolzie, but undertakes not to reach for it by force; Prague will later agree more readily to an alliance and to talks about the border. The agitation of the right rises (+3), because the right demands land, not schools.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.olzaChoose(Q, 'sign');
+!}
+go-to: result
+
+@reject
+title: Reject the accord and demand talks about the border
+subtitle: Cost: 0 budget units. The agitation of the right falls (−2), and Poland keeps a free hand towards Zaolzie. Prague refuses talks about the border, and an alliance will be as hard to obtain as before.
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.olzaChoose(Q, 'reject');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Poles beyond the Olza
+
+[+ pl_fr_result +]
+
+- @root: Continue.

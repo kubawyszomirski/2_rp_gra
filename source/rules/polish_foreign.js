@@ -6,7 +6,8 @@
 // (Z — 2.30: the loan from France and Spain in the autumn of 1936, Lithuania in March 1938, Zaolzie in October 1938, the demands of Hitler, the
 // broken agreement and the last days of peace in 1939), four pages of news from the world, the concessions to Hitler (Z — 2.31, alternate
 // history: Gdańsk in the winter and Pomerania in the summer of 1939), the alliance of the authoritarian right with Hitler (Z — 2.32, alternate
-// history: the pact of January 1939 and the four events that follow it), the card
+// history: the pact of January 1939 and the four events that follow it), the alliance with Czechoslovakia and the war of autumn 1938 (Z — 2.33,
+// alternate history: the Poles beyond the Olza, the proposal of Prague and its call), the card
 // „Sprawy zagraniczne” of our premier and the news from abroad on the month page. The premier decides on foreign policy: PPS itself
 // with its own premier; under another one it leaves the matter to him, persuades him or threatens to leave the cabinet. The numbers are gameplay simplifications (P), never
 // shown to the player.
@@ -59,13 +60,15 @@
     gdansk_ceded: Object.freeze([T(1939, 2), T(1939, 3)]), pomerania_demand: Object.freeze([T(1939, 6), T(1939, 6)]), pomerania_ceded: Object.freeze([T(1939, 7), T(1939, 8)]),
     // Z — 2.32: the alliance of the authoritarian right with Hitler.
     pact: Object.freeze([T(1939, 2), T(1939, 3)]), pact_strike: Object.freeze([T(1939, 3), T(1939, 4)]),
-    pact_officers: Object.freeze([T(1939, 6), T(1939, 7)]), pact_coup: Object.freeze([T(1939, 7), T(1939, 8)])});
+    pact_officers: Object.freeze([T(1939, 6), T(1939, 7)]), pact_coup: Object.freeze([T(1939, 7), T(1939, 8)]),
+    // Z — 2.33: the alliance with Czechoslovakia; the accord on the Poles beyond the Olza has no fixed month.
+    olza: Object.freeze([T(1935, 7), T(1938, 7)]), prague_alliance: Object.freeze([T(1938, 4), T(1938, 5)]), prague_call: Object.freeze([T(1938, 9), T(1938, 9)])});
   // Z — 2.28: the chapter in which an event may come; the others belong to chapter I.
   const EVENT_CHAPTER = Object.freeze({prague_staffs: 2, lithuania: 2,
     moscow_pact: 3, prague_friendship: 3, berlin_declaration: 3, minorities_treaty: 3, eastern_pact: 3,
     hitler_chancellor: 3, rhineland: 4, french_loan: 4, spain_aid: 4, spain_arms: 4, anschluss: 4, kowno: 4, sudetes: 4, zaolzie: 4,
     hitler_demands: 4, hitler_breaks: 4, last_days: 4, gdansk_ceded: 4, pomerania_demand: 4, pomerania_ceded: 4,
-    pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4});
+    pact: 4, pact_strike: 4, pact_officers: 4, pact_coup: 4, olza: 4, prague_alliance: 4, prague_call: 4});
   // The historical course for a game that meets this module later (an older save): what each date has already settled. Its event is marked
   // as done, so that it does not come again with the same effect. Later releases extend the list.
   const HISTORICAL_COURSE = Object.freeze([
@@ -87,6 +90,10 @@
     Object.freeze({from: WINDOWS.spain_arms[0], event: 'spain_arms', set: Object.freeze({army: 31})}),
     Object.freeze({from: WINDOWS.anschluss[0], event: 'anschluss', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.kowno[0], event: 'kowno', set: Object.freeze({west: 30, lithuania_relations: true})}),
+    Object.freeze({from: WINDOWS.prague_alliance[0], event: 'prague_alliance', set: Object.freeze({})}),
+    // Z — 2.33: the accord on the Poles beyond the Olza may come until the end of its window, so only then is it settled.
+    Object.freeze({from: WINDOWS.olza[1], event: 'olza', set: Object.freeze({})}),
+    Object.freeze({from: WINDOWS.prague_call[0], event: 'prague_call', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.sudetes[0], event: 'sudetes', set: Object.freeze({})}),
     Object.freeze({from: WINDOWS.zaolzie[0], event: 'zaolzie', set: Object.freeze({west: 20, zaolzie: 'taken'})}),
     Object.freeze({from: WINDOWS.hitler_demands[0], event: 'hitler_demands', set: Object.freeze({demands: 'secret'})}),
@@ -121,6 +128,8 @@
         concession: null, concede: null, concede2: null, army_shift: 0, plot_due: null, guarantee: null,
         // Z — 2.32: the pact with Hitler; a save of 2.27–2.31 has none of these fields, and undefined means no pact.
         ally: null, pact_front: null, pact_plot: null,
+        // Z — 2.33: the alliance with Czechoslovakia; a save of 2.27–2.32 has none of these fields, and undefined means the default.
+        olza: null, olza_by: null, alliance_closed: false, prague_proposal: null, prague_call: null, war38: null,
         card_used_at: null, done: {}, log: [], notes: [], notes_t: null}), t || 0);
     }
     return S.foreign;
@@ -749,10 +758,13 @@
         return L('Poland rejects the proposal of Berlin. Paris sees that Poland holds to its alliance with France.',
           'Polska odrzuca propozycję Berlina. Paryż widzi, że Polska trzyma się sojuszu z Francją.');
       };
+      // Z — 2.33: an alliance with Prague ends with the signature, and every result says so.
+      const allied = F.prague === 3;
+      const pragueLeaves = text => sentences([text, allied && L('Prague regards its alliance with Poland as broken.', 'Praga uznaje sojusz z Polską za zerwany.')]);
       const cabinetSigns = () => {
         cabinetSignsWithBerlin(S, F, t, cause);
-        return L('The cabinet signs with Germany a declaration on the non-use of force for ten years. Germany lifts the duties and bans of the customs war, and Paris receives the news badly.',
-          'Rząd podpisuje z Niemcami deklarację o niestosowaniu przemocy na dziesięć lat. Niemcy znoszą cła i zakazy z czasów wojny celnej, a Paryż przyjmuje tę wiadomość źle.');
+        return pragueLeaves(L('The cabinet signs with Germany a declaration on the non-use of force for ten years. Germany lifts the duties and bans of the customs war, and Paris receives the news badly.',
+          'Rząd podpisuje z Niemcami deklarację o niestosowaniu przemocy na dziesięć lat. Niemcy znoszą cła i zakazy z czasów wojny celnej, a Paryż przyjmuje tę wiadomość źle.'));
       };
       if (choice === 'refuse') return rejects();
       if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'berlin_declaration', choice, record, cause, rejects, cabinetSigns);
@@ -768,11 +780,11 @@
       if (choice === 'seen') return '';
       leftDissent(Q, spec.lewica, cause);
       if (choice === 'leave') return text;
-      if (choice === 'silent') return L('The club of PPS does not speak on the agreement. The declaration comes into force.', 'Klub PPS nie zabiera głosu w sprawie umowy. Deklaracja wchodzi w życie.');
+      if (choice === 'silent') return pragueLeaves(L('The club of PPS does not speak on the agreement. The declaration comes into force.', 'Klub PPS nie zabiera głosu w sprawie umowy. Deklaracja wchodzi w życie.'));
       security.lsiChange(Q, spec.lsi, cause);
       relate(Q, governingCamp(S), spec.camp, cause);
-      return L('Our deputy says from the rostrum of the Sejm that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. The cabinet does not change its mind, and the declaration comes into force.',
-        'Nasz poseł mówi z trybuny Sejmu, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Rząd nie zmienia zdania i deklaracja wchodzi w życie.');
+      return pragueLeaves(L('Our deputy says from the rostrum of the Sejm that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. The cabinet does not change its mind, and the declaration comes into force.',
+        'Nasz poseł mówi z trybuny Sejmu, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Rząd nie zmienia zdania i deklaracja wchodzi w życie.'));
     });
   }
 
@@ -1084,6 +1096,315 @@
     });
   }
 
+  // ---- The alliance with Czechoslovakia and the war of autumn 1938 (chapter IV) ----------------------------------------------------------------------------
+  // Z — 2.33 (the user's decisions C1 B with a condition, C2 A – C7 A of 30 XII 2026). A: Poland and Czechoslovakia never concluded an alliance, and the
+  // accord on the Poles beyond the Olza is invented. H: the division of Cieszyn Silesia of 1920, the Anschluss of III 1938, the pact of Prague with
+  // Moscow of 16 V 1935, the demand for the Sudetenland and the Czechoslovak mobilisation of 23 IX 1938. P: all the numbers.
+  // F.olza: null | 'signed' | 'rejected', F.olza_by: 'pps' | 'cabinet'; F.alliance_closed; F.prague_proposal: {t, intent}; F.prague_call: {t, intent,
+  // mobilised, stance}; F.war38: {t, role, france}.
+  const OLZA = Object.freeze({right_sign: 3, right_reject: -2, alliance: 0.20, talks: 0.15});
+  const ALLIANCE = Object.freeze({right: 4, sanacja: -4, friendly: 0.25, refuse: Object.freeze({lewica: 3}), staffs_by: T(1937, 4), months: 6, until: T(1938, 3), max: 0.95});
+  const CALL = Object.freeze({refuse: Object.freeze({credibility: -5, lewica: 6, west: -5, lsi: -5, army: 5}), leave: Object.freeze({lewica: 4}),
+    dissuade: Object.freeze({credibility: -3, lewica: 6}), cabinet_west: -5, support: Object.freeze({credibility: 3}), wait: Object.freeze({lewica: 4, lsi: -3}),
+    push: 0.15, push_needed: 0.25, base: 0.50, pivot: 45, min: 0.25, max: 0.75});
+  const WAR38 = Object.freeze({base: 0.10, pivot: 35, max: 0.40, ready: 35});
+  // The card „Zaolzie” after a signed accord (accord) and after the refusal of September (refusal).
+  const AFTER38 = Object.freeze({accord: Object.freeze({west: -3, lsi: -3}), refusal: Object.freeze({chance: -0.20, credibility: -2})});
+  // Who stands to the right of the Christian Democrats (pschd): the National Democrats, the camp of Piłsudski (BBWR, later OZN), the camp of the President
+  // that left it, the former Revolutionary Faction that votes with the sanacja, and the small lists (other), which vote with the right and the sanacja.
+  const RIGHT_OF_CHADECJA = Object.freeze(['zln', 'bbwr', 'zpd', 'pps_dfr', 'other']);
+  // A cabinet of the ludowcy with nobody to the right of the Christian Democrats: the only one besides ours that comes to terms with Prague.
+  function friendlyCabinet(S) {
+    if (!cabinetActive(S) || quietAbroad(S) || sanacjaCabinet(S) || government.imposedCabinet(S)) return false;
+    const c = S.cabinet;
+    return security.peopleParties(S).indexOf(c.party) >= 0 && !(c.partner_ids || []).some(id => RIGHT_OF_CHADECJA.indexOf(id) >= 0);
+  }
+  // The month in which the ladder last rose to the cooperation of the staffs, read back from the log; null when it came with the historical course.
+  function staffsSince(F) {
+    let after = F.prague;
+    for (let i = F.log.length - 1; i >= 0; i -= 1) {
+      const e = F.log[i];
+      if (e.key !== 'prague') continue;
+      const before = after - e.delta;
+      if (after >= 2 && before < 2) return e.t;
+      after = before;
+    }
+    return null;
+  }
+  const fourthRuns = S => !!S && !!S.chapter && S.chapter.status !== 'ended' && rules.chapterNumber(S) === 4;
+  const campKnown = S => hasRelation(S, 'bbwr');
+  const accordSigned = F => !!F && F.olza === 'signed';
+  const callRefused = F => !!F && !!F.prague_call && F.prague_call.mobilised === false;
+  // The alliance and, in chapter IV, its price; with `ours` our premier concludes it, so the sanacja holds it against PPS.
+  function concludeAlliance(Q, F, t, cause, ours) {
+    change(F, t, 'prague', 3 - F.prague, cause);
+    change(F, t, 'west', CARD.prague.alliance_west, cause);
+    change(F, t, 'army', CARD.prague.alliance_army, cause);
+    if (rules.chapterNumber(Q.S) !== 4) return;
+    politics.rightMobilise(Q, ALLIANCE.right, cause);
+    if (ours) relate(Q, 'bbwr', ALLIANCE.sanacja, cause);
+  }
+
+  // The accord on the Poles beyond the Olza, July 1935 – July 1938, a month after the staffs begin to cooperate at the earliest.
+  function olzaDue(Q) {
+    const F = Q.S && Q.S.foreign;
+    if (!F || F.prague !== 2 || F.olza || !lateDue(Q, 'olza') || !leads(Q.S)) return false;
+    const since = staffsSince(F);
+    return since === null || Q.time > since;
+  }
+  const olzaStatus = (Q, choice) => openStatus(Q, ['sign', 'reject'], choice);
+  function olzaView(Q) {
+    Q.pl_fr_result = '';
+  }
+  function olzaChoose(Q, choice) {
+    return answer(Q, 'olza', choice, olzaDue, olzaStatus, (F, cause) => {
+      F.olza_by = 'pps';
+      if (choice === 'sign') {
+        F.olza = 'signed';
+        politics.rightMobilise(Q, OLZA.right_sign, cause);
+        return L('Poland and Czechoslovakia sign an accord on the rights of the Poles beyond the Olza. Both states undertake not to change the border by force.',
+          'Polska i Czechosłowacja podpisują umowę o prawach Polaków za Olzą. Oba państwa zobowiązują się nie zmieniać granicy siłą.');
+      }
+      F.olza = 'rejected';
+      politics.rightMobilise(Q, OLZA.right_reject, cause);
+      return L('Poland rejects the accord and demands talks about the border. Prague refuses.', 'Polska odrzuca umowę i żąda rozmów o granicy. Praga odmawia.');
+    });
+  }
+
+  // The proposal of Prague, April 1938: to our premier after a year of the cooperation of the staffs, or to a cabinet friendly to Prague.
+  function pragueProposes(S, F, t) {
+    if (!fourthRuns(S) || quietAbroad(S) || !cabinetActive(S) || !F || F.prague !== 2 || !accordSigned(F) || F.alliance_closed || F.zaolzie === 'taken') return false;
+    if (t < WINDOWS.prague_alliance[0] || t > WINDOWS.prague_alliance[1]) return false;
+    if (!leads(S)) return friendlyCabinet(S);
+    const since = staffsSince(F);
+    return since === null || since <= ALLIANCE.staffs_by;
+  }
+  const allianceDue = Q => lateDue(Q, 'prague_alliance') && inCabinet(Q.S) && pragueProposes(Q.S, Q.S.foreign, Q.time);
+  // The decision of a friendly cabinet, made once.
+  function acceptsProposal(S, F, t) {
+    if (!F.prague_proposal) F.prague_proposal = {t: t, intent: rules.roll(S, 'foreign:prague_alliance:intent') < ALLIANCE.friendly};
+    return F.prague_proposal.intent;
+  }
+  const allianceStatus = (Q, choice) => openStatus(Q, leads(Q.S) ? ['accept', 'refuse'] : PARTNER_CHOICES, choice);
+  // The subtitles of the two options against another premier, from the mirrors of partnerView (call it first).
+  const persuadeSubtitle = (Q, then) => sentences([L('Cost: 2 resources.', 'Koszt: 2 jednostki środków.'), Q.pl_fr_persuade_line, then]);
+  const threatSubtitle = (Q, then) => sentences([L('Cost: 0 resources.', 'Koszt: 0 jednostek środków.'), Q.pl_fr_threat_line, Q.pl_fr_threat_open ? then : '', Q.pl_fr_threat_after]);
+  // `pl_fr_alliance`: 1 our premier decides, 2 a friendly cabinet does with our ministers; `pl_fr_intent`: 1 that cabinet intends to accept.
+  function allianceView(Q) {
+    const S = Q.S, ours = leads(S), intent = !ours && acceptsProposal(S, S.foreign, Q.time);
+    Q.pl_fr_alliance = ours ? 1 : 2;
+    // 1 when the staffs have cooperated for more than a year, 0 when for exactly a year.
+    const since = staffsSince(S.foreign);
+    Q.pl_fr_long = since === null || Q.time - since > 12 ? 1 : 0;
+    Q.pl_fr_intent = intent ? 1 : 0;
+    partnerView(Q, allianceStatus);
+    Q.pl_fr_accept_line = sentences([
+      L('Cost: 0 budget units. The trust of the West grows, and the army is better prepared for war thanks to the joint plans and the Czechoslovak arms.',
+        'Koszt: 0 jednostek budżetu. Zaufanie Zachodu rośnie, a wojsko dzięki wspólnym planom i czechosłowackiej broni jest lepiej przygotowane do wojny.'),
+      campKnown(S) ? L('The agitation of the right rises (+4), and relations with the sanacja worsen (−4), because Prague is bound by a pact of mutual assistance with Moscow as well.',
+        'Wzburzenie prawicy wzrasta (+4), a stosunki z sanacją się pogarszają (−4), bo Pragę łączy pakt o wzajemnej pomocy także z Moskwą.') :
+        L('The agitation of the right rises (+4), because Prague is bound by a pact of mutual assistance with Moscow as well.', 'Wzburzenie prawicy wzrasta (+4), bo Pragę łączy pakt o wzajemnej pomocy także z Moskwą.')]);
+    Q.pl_fr_refuse_line = sentences([
+      L('Cost: 0 budget units. Poland does not undertake to go to war in defence of Czechoslovakia, and the staffs cooperate as before.',
+        'Koszt: 0 jednostek budżetu. Polska nie zobowiązuje się do wojny w obronie Czechosłowacji, a sztaby współpracują jak dotąd.'),
+      leftHere(S) ? L('Prague will not repeat the proposal, and the discontent of the Left of PPS rises (+3), because the Left wants an alliance against Hitler.',
+        'Praga nie ponowi propozycji, a niezadowolenie Lewicy PPS wzrasta (+3), bo Lewica chce sojuszu przeciw Hitlerowi.') : L('Prague will not repeat the proposal.', 'Praga nie ponowi propozycji.')]);
+    Q.pl_fr_leave_line = intent ? L('Cost: 0 resources. Poland and Czechoslovakia will conclude a defensive alliance: the trust of the West will grow, the army will be better prepared for war, and the agitation of the right will rise (+4).',
+      'Koszt: 0 jednostek środków. Polska i Czechosłowacja zawrą sojusz obronny: zaufanie Zachodu wzrośnie, wojsko będzie lepiej przygotowane do wojny, a wzburzenie prawicy wzrośnie (+4).') :
+      L('Cost: 0 resources. The cabinet will reject the proposal, and the staffs will cooperate as before.', 'Koszt: 0 jednostek środków. Rząd odrzuci propozycję, a sztaby będą współpracować jak dotąd.');
+    Q.pl_fr_persuade_title = intent ? L('Persuade the cabinet to reject the proposal', 'Przekonaj rząd, żeby odrzucił propozycję') :
+      L('Persuade the cabinet to accept the proposal of Prague', 'Przekonaj rząd, żeby przyjął propozycję Pragi');
+    Q.pl_fr_persuade_sub = persuadeSubtitle(Q, intent ? L('If he agrees, there will be no alliance, and Poland will not undertake to go to war in defence of Czechoslovakia.',
+      'Jeśli się zgodzi, sojuszu nie będzie i Polska nie zobowiąże się do wojny w obronie Czechosłowacji.') :
+      L('If he agrees, Poland and Czechoslovakia will conclude a defensive alliance, and the agitation of the right will rise (+4).', 'Jeśli się zgodzi, Polska i Czechosłowacja zawrą sojusz obronny, a wzburzenie prawicy wzrośnie (+4).'));
+    Q.pl_fr_threat_title = intent ? L('Threaten to leave the cabinet if it accepts the proposal', 'Zagroź wyjściem z rządu, jeśli rząd przyjmie propozycję') :
+      L('Threaten to leave the cabinet if it rejects the proposal', 'Zagroź wyjściem z rządu, jeśli rząd odrzuci propozycję');
+    Q.pl_fr_threat_sub = threatSubtitle(Q, !intent && L('Once the alliance is concluded, the agitation of the right rises (+4).', 'Po zawarciu sojuszu wzburzenie prawicy wzrasta (+4).'));
+    Q.pl_fr_result = '';
+  }
+  function allianceChoose(Q, choice) {
+    return answer(Q, 'prague_alliance', choice, allianceDue, allianceStatus, (F, cause, record) => {
+      const t = Q.time;
+      if (choice === 'accept') {
+        concludeAlliance(Q, F, t, cause, true);
+        return allianceText();
+      }
+      if (choice === 'refuse') {
+        F.alliance_closed = true;
+        leftDissent(Q, ALLIANCE.refuse.lewica, cause);
+        return L('Poland rejects the proposal of Prague. The staffs of both armies cooperate as before.', 'Polska odrzuca propozycję Pragi. Sztaby obu armii współpracują jak dotąd.');
+      }
+      const accepts = () => {
+        concludeAlliance(Q, F, t, cause, false);
+        return L('The cabinet accepts the proposal of Prague. Poland and Czechoslovakia conclude a defensive alliance.', 'Rząd przyjmuje propozycję Pragi. Polska i Czechosłowacja zawierają sojusz obronny.');
+      };
+      const rejects = () => {
+        F.alliance_closed = true;
+        return L('The cabinet rejects the proposal of Prague. The staffs of both armies cooperate as before.', 'Rząd odrzuca propozycję Pragi. Sztaby obu armii współpracują jak dotąd.');
+      };
+      const intent = acceptsProposal(Q.S, F, t), course = intent ? accepts : rejects;
+      return choice === 'leave' ? course() : pressPremier(Q, 'prague_alliance', choice, record, cause, intent ? rejects : accepts, course);
+    });
+  }
+
+  // The call of Prague, September 1938. `pl_fr_call`: 1 our premier decides, 2 another premier does with our ministers, 3 a friendly cabinet asks the
+  // clubs of the Sejm; 0 no card.
+  const callVariant = S => (leads(S) ? 1 : partner(S) ? 2 : friendlyCabinet(S) ? 3 : 0);
+  const CALL_CHOICES = Object.freeze({0: Object.freeze([]), 1: Object.freeze(['mobilise', 'refuse']), 2: PARTNER_CHOICES, 3: Object.freeze(['support', 'wait'])});
+  const callDue = Q => lateDue(Q, 'prague_call') && !!Q.S.foreign && Q.S.foreign.prague >= 3 && callVariant(Q.S) > 0;
+  const callStatus = (Q, choice) => openStatus(Q, CALL_CHOICES[callVariant(Q.S)], choice);
+  // The chance that a cabinet without our premier keeps the alliance, and that France goes to war: both grow with the trust of the West.
+  const callChance = F => clip(CALL.base + (F.west - CALL.pivot) / 100, CALL.min, CALL.max);
+  const franceChance = F => clip(WAR38.base + Math.max(0, F.west - WAR38.pivot) / 100, WAR38.base, WAR38.max);
+  const callPush = S => (government.majorityWithoutPPS(S) ? CALL.push : CALL.push_needed);
+  function franceLine(F) {
+    const chance = franceChance(F);
+    return chance < 0.20 ? L('France and Britain will most likely stay aside, and the two states will fight alone.', 'Francja i Anglia najpewniej pozostaną z boku i oba państwa będą walczyć same.') :
+      chance < 0.30 ? L('France and Britain may stay aside, and then the two states will fight alone.', 'Francja i Anglia mogą pozostać z boku, a wtedy oba państwa będą walczyć same.') :
+        L('France hesitates: it may come to help, but it may also stay aside.', 'Francja się waha: może przyjść z pomocą, ale może też pozostać z boku.');
+  }
+  // What the cabinet of another premier means to do, decided once.
+  function callIntent(S, F, t) {
+    if (!F.prague_call) F.prague_call = {t: t, intent: rules.roll(S, 'foreign:prague_call:intent') < callChance(F), mobilised: null, stance: null};
+    return F.prague_call.intent;
+  }
+  const recordCall = (F, t, mobilised, stance) => { F.prague_call = {t: t, intent: F.prague_call ? F.prague_call.intent : null, mobilised: mobilised, stance: stance}; };
+  // The alliance with Prague ends.
+  function refusePrague(F, t, cause, west) {
+    change(F, t, 'west', west, cause);
+    change(F, t, 'prague', 1 - F.prague, cause);
+    F.alliance_closed = true;
+  }
+  // A cabinet without our premier keeps the alliance or breaks it; both return the text.
+  function cabinetMobilises(F, t, role, stance) {
+    recordCall(F, t, true, stance);
+    F.war38 = {t: t, role: role, france: null};
+    return L('The cabinet proclaims a general mobilisation and declares that it will regard an attack on Czechoslovakia as an attack on Poland.',
+      'Rząd ogłasza mobilizację powszechną i oświadcza, że napaść na Czechosłowację uzna za napaść na Polskę.');
+  }
+  function cabinetRefusesPrague(F, t, cause, stance) {
+    recordCall(F, t, false, stance);
+    refusePrague(F, t, cause, CALL.cabinet_west);
+    return L('The cabinet declares that Poland will not go to war without France and Britain. The alliance with Czechoslovakia ceases to exist.',
+      'Rząd oświadcza, że Polska nie przystąpi do wojny bez Francji i Anglii. Sojusz z Czechosłowacją przestaje istnieć.');
+  }
+  const cabinetKeepsWord = (S, F, push) => rules.roll(S, 'foreign:prague_call:cabinet') < clip(callChance(F) + push, 0.05, 0.95);
+  function callView(Q) {
+    const S = Q.S, F = S.foreign, left = leftHere(S), variant = callVariant(S), intent = variant === 2 && callIntent(S, F, Q.time), france = franceLine(F);
+    Q.pl_fr_call = variant;
+    Q.pl_fr_intent = intent ? 1 : 0;
+    partnerView(Q, callStatus);
+    Q.pl_fr_mobilise_line = sentences([L('Cost: 0 budget units. Mobilisation means war with Germany this very autumn.', 'Koszt: 0 jednostek budżetu. Mobilizacja oznacza wojnę z Niemcami jeszcze tej jesieni.'), france]);
+    Q.pl_fr_refuse_line = sentences([L('Cost: 0 budget units. Peace lasts, and the alliance with Prague ceases to exist.', 'Koszt: 0 jednostek budżetu. Pokój trwa, a sojusz z Pragą przestaje istnieć.'),
+      left ? L('Our credibility falls (−5), the discontent of the Left of PPS rises (+6), and the West and the International trust us less.',
+        'Nasza wiarygodność spada (−5), niezadowolenie Lewicy PPS wzrasta (+6), a Zachód i Międzynarodówka ufają nam mniej.') :
+        L('Our credibility falls (−5), and the West and the International trust us less.', 'Nasza wiarygodność spada (−5), a Zachód i Międzynarodówka ufają nam mniej.'),
+      L('The army, which did not want this war, is better disposed towards our cabinet.', 'Wojsko, które nie chciało tej wojny, odnosi się do naszego rządu lepiej.')]);
+    Q.pl_fr_leave_line = intent ? sentences([L('Cost: 0 resources. The cabinet will proclaim mobilisation, and that means war with Germany this very autumn.',
+      'Koszt: 0 jednostek środków. Rząd ogłosi mobilizację, a to oznacza wojnę z Niemcami jeszcze tej jesieni.'), france]) :
+      sentences([L('Cost: 0 resources. Peace lasts, the alliance with Prague ceases to exist, and the West trusts Poland less.', 'Koszt: 0 jednostek środków. Pokój trwa, sojusz z Pragą przestaje istnieć, a Zachód ufa Polsce mniej.'),
+        left && L('The discontent of the Left of PPS rises (+4).', 'Niezadowolenie Lewicy PPS wzrasta (+4).')]);
+    Q.pl_fr_persuade_title = intent ? L('Persuade the cabinet to refuse Prague', 'Przekonaj rząd, żeby odmówił Pradze') : L('Persuade the cabinet to keep the alliance', 'Przekonaj rząd, żeby dotrzymał sojuszu');
+    Q.pl_fr_persuade_sub = persuadeSubtitle(Q, intent ? sentences([
+      L('If he agrees, peace lasts, the alliance ceases to exist, and the West trusts Poland less.', 'Jeśli się zgodzi, pokój trwa, sojusz przestaje istnieć, a Zachód ufa Polsce mniej.'),
+      left ? L('Our credibility falls (−3), and the discontent of the Left of PPS rises (+6).', 'Nasza wiarygodność spada (−3), a niezadowolenie Lewicy PPS wzrasta (+6).') :
+        L('Our credibility falls (−3).', 'Nasza wiarygodność spada (−3).')]) :
+      L('If he agrees, the cabinet will proclaim mobilisation, and that means war with Germany this very autumn.', 'Jeśli się zgodzi, rząd ogłosi mobilizację, a to oznacza wojnę z Niemcami jeszcze tej jesieni.'));
+    Q.pl_fr_threat_title = intent ? L('Threaten to leave the cabinet if it proclaims mobilisation', 'Zagroź wyjściem z rządu, jeśli rząd ogłosi mobilizację') :
+      L('Threaten to leave the cabinet if it refuses Prague', 'Zagroź wyjściem z rządu, jeśli rząd odmówi Pradze');
+    // A threat that stops the mobilisation costs what the persuasion does; one that forces it means war.
+    Q.pl_fr_threat_sub = threatSubtitle(Q, !intent ? L('Mobilisation means war with Germany this very autumn.', 'Mobilizacja oznacza wojnę z Niemcami jeszcze tej jesieni.') : (left ?
+      L('When the cabinet refuses Prague, our credibility falls (−3), and the discontent of the Left of PPS rises (+6).', 'Gdy rząd odmówi Pradze, nasza wiarygodność spada (−3), a niezadowolenie Lewicy PPS wzrasta (+6).') :
+      L('When the cabinet refuses Prague, our credibility falls (−3).', 'Gdy rząd odmówi Pradze, nasza wiarygodność spada (−3).')));
+    Q.pl_fr_wait_line = sentences([L('Cost: 0 resources. The cabinet will be more willing to refuse Prague, and then peace lasts and the alliance ceases to exist.',
+      'Koszt: 0 jednostek środków. Rząd chętniej odmówi Pradze, a wtedy pokój trwa i sojusz przestaje istnieć.'),
+      left ? L('The discontent of the Left of PPS rises (+4), and the International trusts us less.', 'Niezadowolenie Lewicy PPS wzrasta (+4), a Międzynarodówka ufa nam mniej.') :
+        L('The International trusts us less.', 'Międzynarodówka ufa nam mniej.')]);
+    Q.pl_fr_result = '';
+  }
+  function callChoose(Q, choice) {
+    return answer(Q, 'prague_call', choice, callDue, callStatus, (F, cause, record) => {
+      const S = Q.S, t = Q.time;
+      const mobilises = role => () => cabinetMobilises(F, t, role, choice), refuses = () => cabinetRefusesPrague(F, t, cause, choice);
+      if (choice === 'mobilise') {
+        recordCall(F, t, true, choice);
+        F.war38 = {t: t, role: 'premier', france: null};
+        return L('The cabinet proclaims a general mobilisation and declares in Berlin, Paris and London that it will regard an attack on Czechoslovakia as an attack on Poland.',
+          'Rząd ogłasza mobilizację powszechną i oświadcza w Berlinie, Paryżu i Londynie, że napaść na Czechosłowację uzna za napaść na Polskę.');
+      }
+      if (choice === 'refuse') {
+        const e = CALL.refuse;
+        recordCall(F, t, false, choice);
+        refusePrague(F, t, cause, e.west);
+        government.changeCredibility(Q, cause, e.credibility, 'foreign_policy');
+        leftDissent(Q, e.lewica, cause);
+        security.lsiChange(Q, e.lsi, cause);
+        F.army_shift = (F.army_shift || 0) + e.army;
+        return L('Poland declares that without France and Britain it will not go to war. The alliance with Czechoslovakia ceases to exist.',
+          'Polska oświadcza, że bez Francji i Anglii nie przystąpi do wojny. Sojusz z Czechosłowacją przestaje istnieć.');
+      }
+      if (choice === 'support') {
+        government.changeCredibility(Q, cause, CALL.support.credibility, 'foreign_policy');
+        return cabinetKeepsWord(S, F, callPush(S)) ? mobilises('support')() : refuses();
+      }
+      if (choice === 'wait') {
+        leftDissent(Q, CALL.wait.lewica, cause);
+        security.lsiChange(Q, CALL.wait.lsi, cause);
+        return cabinetKeepsWord(S, F, -callPush(S)) ? mobilises('against')() : refuses();
+      }
+      const intent = callIntent(S, F, t);
+      if (choice === 'leave') {
+        if (intent) return mobilises('member')();
+        leftDissent(Q, CALL.leave.lewica, cause);
+        return refuses();
+      }
+      if (!intent) return pressPremier(Q, 'prague_call', choice, record, cause, mobilises('member'), refuses);
+      return pressPremier(Q, 'prague_call', choice, record, cause, () => {
+        government.changeCredibility(Q, cause, CALL.dissuade.credibility, 'foreign_policy');
+        leftDissent(Q, CALL.dissuade.lewica, cause);
+        return refuses();
+      }, mobilises('member_against'));
+    });
+  }
+
+  // The month: what a friendly cabinet does by itself, the proposal and the call of Prague without a card, and France once Poland has mobilised. The end of
+  // the game follows in the same settlement (PolishInstitutions.endChapterWar).
+  function settlePrague(Q, F, t, note, quiet) {
+    const S = Q.S, runs = fourthRuns(S) && !quiet, P = WINDOWS.prague_alliance, C = WINDOWS.prague_call;
+    if (runs && t <= ALLIANCE.until && !F.zaolzie && !F.alliance_closed && friendlyCabinet(S) && t - (S.cabinet.formed_at || 0) >= ALLIANCE.months) {
+      const staffs = F.prague === 1;
+      if (staffs) intelligenceWithPrague(F, t, 'foreign:friendly_staffs');
+      if (!accordSigned(F)) {
+        F.olza = 'signed';
+        F.olza_by = 'cabinet';
+        note(staffs ? 'olza_cabinet' : 'olza_cabinet_only');
+      }
+    }
+    if (t >= WINDOWS.olza[1] && !F.done.olza) F.done.olza = {t: t, choice: 'none'};
+    if (t >= P[0] && !F.done.prague_alliance) {
+      const proposes = runs && pragueProposes(S, F, t), decides = proposes && !inCabinet(S);
+      if (decides && acceptsProposal(S, F, t)) {
+        concludeAlliance(Q, F, t, 'foreign:cabinet_prague_alliance', false);
+        note('alliance_cabinet');
+      } else if (decides || (proposes && t >= P[1])) {
+        F.alliance_closed = true;
+        note('alliance_declined');
+      }
+      if (decides || t >= P[1]) F.done.prague_alliance = {t: t, choice: decides ? 'cabinet' : 'none'};
+    }
+    if (t >= C[0] && !F.done.prague_call) {
+      const called = runs && t === C[0] && F.prague >= 3;
+      // The card of the clubs left without an answer: the cabinet decides without a push.
+      if (called && callVariant(S) === 3 && cabinetKeepsWord(S, F, 0)) cabinetMobilises(F, t, 'silent', null);
+      else if (called) {
+        cabinetRefusesPrague(F, t, 'foreign:cabinet_prague_call', null);
+        note('prague_refused');
+      }
+      F.done.prague_call = {t: t, choice: called ? 'cabinet' : 'none'};
+    }
+    if (F.war38 && F.war38.france === null) F.war38.france = rules.roll(S, 'foreign:war38:france') < franceChance(F);
+  }
+
   // ---- Zaolzie, October 1938 (chapter IV) --------------------------------------------------------------------------------------------------------
   // Z — 2.30. H: the ultimatum to Prague of 30 IX 1938 and the entry of the army into Zaolzie. P: the talks, their chance and the reactions.
   const ZAOLZIE = Object.freeze({west: -10,
@@ -1101,7 +1422,10 @@
     const status = openStatus(Q, ZAOLZIE_CHOICES[zaolzieVariant(Q.S)], choice);
     return status.available && choice === 'talks' ? cash(Q.S, ZAOLZIE.talks.cost) : status;
   }
-  const zaolzieChance = F => clip(ZAOLZIE.talks.chance + ZAOLZIE.talks.prague * F.prague + (F.prague_friendship ? ZAOLZIE.talks.friendship : 0), 0.05, 0.95);
+  const zaolzieChance = F => clip(ZAOLZIE.talks.chance + ZAOLZIE.talks.prague * F.prague + (F.prague_friendship ? ZAOLZIE.talks.friendship : 0) +
+    (accordSigned(F) ? OLZA.talks : 0) + (callRefused(F) ? AFTER38.refusal.chance : 0), 0.05, 0.95);
+  // Z — 2.33: our own premier refused Prague in September 1938.
+  const weRefusedPrague = F => callRefused(F) && F.prague_call.stance === 'refuse';
   // The election of the Sejm is set for the next month.
   function electionNear(Q) {
     const next = Q.S.parliament.next_election;
@@ -1117,7 +1441,11 @@
       left ? L('France and Britain will conclude that we are dividing Czechoslovakia together with Hitler, and the discontent of the Left of PPS rises (+4).',
         'Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem, a niezadowolenie Lewicy PPS wzrasta (+4).') :
         L('France and Britain will conclude that we are dividing Czechoslovakia together with Hitler.', 'Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem.'),
-      deliveriesWait(F) && L('France will also stop the deliveries of arms from the loan.', 'Francja wstrzyma też dostawy broni z pożyczki.')]);
+      deliveriesWait(F) && L('France will also stop the deliveries of arms from the loan.', 'Francja wstrzyma też dostawy broni z pożyczki.'),
+      accordSigned(F) && L('The ultimatum breaks the accord on the Poles beyond the Olza, so the West and the International will receive it worse.',
+        'Ultimatum łamie umowę o Polakach za Olzą, więc Zachód i Międzynarodówka przyjmą je gorzej.'),
+      weRefusedPrague(F) && L('After the refusal of September our credibility falls again (−2).', 'Po wrześniowej odmowie nasza wiarygodność znów spada (−2).')]);
+    Q.pl_fr_talks_refused = callRefused(F) ? 1 : 0;
     Q.pl_fr_talks_why = variant === 1 ? zaolzieStatus(Q, 'talks').reason : '';
     Q.pl_fr_leave_line = left ? L('Cost: 0 resources. The cabinet will give the ultimatum and the army will occupy Zaolzie, and the discontent of the Left of PPS rises (+3).',
       'Koszt: 0 jednostek środków. Rząd postawi ultimatum i wojsko zajmie Zaolzie, a niezadowolenie Lewicy PPS wzrasta (+3).') :
@@ -1200,6 +1528,11 @@
             'Rada Naczelna PPS uchwala, że Polska wzięła udział w rozbiorze Czechosłowacji. „Robotnik” drukuje uchwałę na pierwszej stronie.')) + stopped;
       }
       if (choice !== 'ultimatum') return text;
+      if (accordSigned(F)) {
+        change(F, t, 'west', AFTER38.accord.west, cause);
+        security.lsiChange(Q, AFTER38.accord.lsi, cause);
+      }
+      if (weRefusedPrague(F)) government.changeCredibility(Q, cause, AFTER38.refusal.credibility, 'foreign_policy');
       return L('Prague accepts the ultimatum, and the army enters Zaolzie, greeted by crowds. Paris and London say that Poland has divided Czechoslovakia together with Hitler.',
         'Praga przyjmuje ultimatum i wojsko wkracza na Zaolzie, witane przez tłumy. Paryż i Londyn mówią, że Polska podzieliła Czechosłowację razem z Hitlerem.') + stopped;
     });
@@ -2017,7 +2350,8 @@
     const P = CARD.prague, offer = F.prague_offer ? P.offer : 0;
     if (F.prague < 1) return 1;
     if (F.prague === 1) return P.staffs + offer;
-    return P.alliance + offer + (F.prague_plan ? P.plan : 0) + (F.prague_friendship ? P.friendship : 0) + P.threat.filter(e => t >= e[0]).reduce((n, e) => n + e[1], 0);
+    // Z — 2.33: after the accord on the Poles beyond the Olza Prague agrees more readily.
+    return Math.min(ALLIANCE.max, P.alliance + offer + (accordSigned(F) ? OLZA.alliance : 0) + (F.prague_plan ? P.plan : 0) + (F.prague_friendship ? P.friendship : 0) + P.threat.filter(e => t >= e[0]).reduce((n, e) => n + e[1], 0));
   }
   function pragueStatus(Q, F) {
     if (Q.time < CARD.prague.from) return no(L('The talks with Prague will begin in 1925.', 'Rozmowy z Pragą zaczną się w 1925 roku.'));
@@ -2025,6 +2359,9 @@
     // Z — 2.30: after the occupation of Prague in March 1939 there is nobody to talk to; after an ultimatum over Zaolzie Prague does not talk.
     if (Q.time >= PRAGUE_FALLS) return no(L('Czechoslovakia is no more: the Germans rule in Prague.', 'Czechosłowacji już nie ma: w Pradze rządzą Niemcy.'));
     if (F.zaolzie === 'taken') return no(L('After the ultimatum over Zaolzie Prague does not want to talk with us.', 'Po ultimatum w sprawie Zaolzia Praga nie chce z nami rozmawiać.'));
+    // Z — 2.33: after the refusal of September 1938 Prague does not talk at all; the alliance is out of reach from that month and after a rejected proposal.
+    if (callRefused(F) || (F.prague === 2 && Q.time >= WINDOWS.prague_call[0])) return no(L('The talks with Prague are closed.', 'Rozmowy z Pragą są zamknięte.'));
+    if (F.prague === 2 && F.alliance_closed) return no(L('After the rejected proposal Prague does not return to the talks about an alliance.', 'Po odrzuconej propozycji Praga nie wraca do rozmów o sojuszu.'));
     if (F.prague_blocked_until !== null && Q.time < F.prague_blocked_until) {
       return no(L('After the dispute over Zaolzie Prague does not want to talk for now.', 'Po sporze o Zaolzie Praga nie chce na razie rozmawiać.'));
     }
@@ -2061,6 +2398,9 @@
     if (t >= PRAGUE_FALLS) return L('Czechoslovakia is no more', 'Czechosłowacji już nie ma') + lithuania;
     if (F && F.zaolzie === 'taken') return L('Czechoslovakia has not forgiven us the ultimatum over Zaolzie', 'Czechosłowacja nie wybaczyła nam ultimatum w sprawie Zaolzia') + lithuania;
     if (F && F.zaolzie === 'agreed') return L('We have settled the dispute over Zaolzie with Czechoslovakia', 'Z Czechosłowacją zakończyliśmy spór o Zaolzie') + lithuania;
+    // Z — 2.33: the alliance and the accord on the Poles beyond the Olza.
+    if (F && F.prague >= 3) return L('We are bound to Czechoslovakia by a defensive alliance', 'Z Czechosłowacją łączy nas sojusz obronny') + lithuania;
+    if (accordSigned(F)) return L('We have signed with Czechoslovakia an accord on the Poles beyond the Olza', 'Z Czechosłowacją podpisaliśmy umowę o Polakach za Olzą') + lithuania;
     return L('We are divided from Czechoslovakia by the dispute over Zaolzie, and from Lithuania by the dispute over Wilno.', 'Z Czechosłowacją dzieli nas spór o Zaolzie, a z Litwą spór o Wilno.');
   }
   function descriptionText(t, F) {
@@ -2085,6 +2425,14 @@
     for (const option of ['france', 'prague', 'moscow', 'trade']) Q['pl_fr_' + option + '_why'] = optionStatus(Q, option).reason;
     Q.pl_fr_prague_next = [L('The next step: a trade agreement and an arbitration treaty.', 'Następny krok: umowa handlowa i traktat arbitrażowy.'),
       L('The next step: the cooperation of the staffs.', 'Następny krok: współpraca sztabów.'), L('The next step: a defensive alliance.', 'Następny krok: sojusz obronny.')][Math.min(2, F.prague)];
+    // Z — 2.33: in chapter IV the alliance stirs the right and the sanacja.
+    if (F.prague === 2 && rules.chapterNumber(S) === 4) {
+      Q.pl_fr_prague_next = sentences([
+        campKnown(S) ? L('The next step: a defensive alliance. If Prague agrees, the agitation of the right will rise (+4), and relations with the sanacja will worsen (−4).',
+          'Następny krok: sojusz obronny. Jeśli Praga się zgodzi, wzburzenie prawicy wzrośnie (+4), a stosunki z sanacją się pogorszą (−4).') :
+          L('The next step: a defensive alliance. If Prague agrees, the agitation of the right will rise (+4).', 'Następny krok: sojusz obronny. Jeśli Praga się zgodzi, wzburzenie prawicy wzrośnie (+4).'),
+        accordSigned(F) && L('After the accord on the Poles beyond the Olza Prague will agree more readily.', 'Po umowie o Polakach za Olzą Praga zgodzi się chętniej.')]);
+    }
     Q.pl_fr_moscow_opponent = opponent === 'officers' ? L(' and alarms the officers (the threat of a coup +2),', ' i niepokoi oficerów (groźba zamachu +2),') :
       opponent === 'pilsudski' ? L(' and with Piłsudski (−3),', ' i z Piłsudskim (−3),') : ',';
     Q.pl_fr_result = '';
@@ -2137,23 +2485,28 @@
     return {text: text};
   }
   // One talk with Prague is one step of the ladder, with its chance; a refusal still costs the resource and the year.
+  const allianceText = () => L('Poland and Czechoslovakia conclude a defensive alliance: an attack by Germany on one of the states means war with both.',
+    'Polska i Czechosłowacja zawierają sojusz obronny: napaść Niemiec na jedno z państw oznacza wojnę z oboma.');
   function pragueTalk(Q, F, spec, cause) {
     const S = Q.S, t = Q.time, step = F.prague + 1, chance = pragueChance(F, t);
     if (chance < 1 && rules.roll(S, 'foreign:prague:' + step + ':t' + t) >= chance) {
       return step === 2 ? L('Prague puts off the talks of the staffs: Beneš does not want to irritate Germany.', 'Praga odkłada rozmowy sztabów: Beneš nie chce drażnić Niemiec.') :
         L('Prague refuses an alliance: Beneš prefers not to bind himself to Poland against Germany.', 'Praga odmawia sojuszu: Beneš woli nie wiązać się z Polską przeciw Niemcom.');
     }
+    if (step === 3) {
+      concludeAlliance(Q, F, t, cause, true);
+      if (rules.chapterNumber(S) !== 4) return allianceText();
+      return sentences([allianceText(), campKnown(S) ?
+        L('The trust of the West grows, the army is better prepared for war, the agitation of the right rises (+4), and relations with the sanacja worsen (−4).',
+          'Zaufanie Zachodu rośnie, wojsko jest lepiej przygotowane do wojny, wzburzenie prawicy wzrasta (+4), a stosunki z sanacją się pogarszają (−4).') :
+        L('The trust of the West grows, the army is better prepared for war, and the agitation of the right rises (+4).',
+          'Zaufanie Zachodu rośnie, wojsko jest lepiej przygotowane do wojny, a wzburzenie prawicy wzrasta (+4).')]);
+    }
     change(F, t, 'prague', 1, cause);
     if (step === 1) return L('Poland and Czechoslovakia sign a trade agreement and an arbitration treaty.', 'Polska i Czechosłowacja podpisują umowę handlową i traktat arbitrażowy.');
-    if (step === 2) {
-      change(F, t, 'army', spec.staffs_army, cause);
-      return L('The staffs of both armies begin to exchange information about the German army, and the army orders arms in Czechoslovak factories.',
-        'Sztaby obu armii zaczynają wymieniać wiadomości o armii niemieckiej, a wojsko zamawia broń w czechosłowackich zakładach.');
-    }
-    change(F, t, 'west', spec.alliance_west, cause);
-    change(F, t, 'army', spec.alliance_army, cause);
-    return L('Poland and Czechoslovakia conclude a defensive alliance: an attack by Germany on one of the states means war with both.',
-      'Polska i Czechosłowacja zawierają sojusz obronny: napaść Niemiec na jedno z państw oznacza wojnę z oboma.');
+    change(F, t, 'army', spec.staffs_army, cause);
+    return L('The staffs of both armies begin to exchange information about the German army, and the army orders arms in Czechoslovak factories.',
+      'Sztaby obu armii zaczynają wymieniać wiadomości o armii niemieckiej, a wojsko zamawia broń w czechosłowackich zakładach.');
   }
 
   // ---- The month ---------------------------------------------------------------------------------------------------------------------
@@ -2212,7 +2565,8 @@
     };
     course('moscow_pact', 'moscow_pact', F.moscow < 1, cause => cabinetSignsWithMoscow(F, t, cause));
     course('prague_friendship', 'friendship', F.prague < 3, null);
-    course('berlin_declaration', 'declaration', true, cause => cabinetSignsWithBerlin(S, F, t, cause));
+    // Z — 2.33: the signature ends an alliance with Prague as well (cabinetSignsWithBerlin).
+    course('berlin_declaration', F.prague === 3 ? 'declaration_alliance' : 'declaration', true, cause => cabinetSignsWithBerlin(S, F, t, cause));
     course('minorities_treaty', 'minorities', true, cause => change(F, t, 'west', MINORITIES.west, cause));
     course('eastern_pact', 'eastern', true, cause => change(F, t, 'west', EASTERN.refuse_west, cause));
     // Z — 2.30: chapter IV in the order of the dates. A page of news that was not read in its month comes in the next one and then closes.
@@ -2222,6 +2576,7 @@
     course('spain_aid', null, false, null);
     course('spain_arms', null, !leads(S), cause => change(F, t, 'army', ARMS.quiet.army, cause));
     course('kowno', 'kowno', !F.lithuania_open, cause => ultimatumToLithuania(F, t, cause));
+    settlePrague(Q, F, t, note, quiet);
     course('zaolzie', 'zaolzie', true, cause => takeZaolzie(F, t, cause));
     settleDelayed(Q, F, t, note);
     course('hitler_demands', null, true, cause => settleDemands(Q, F, t, cause));
@@ -2278,7 +2633,18 @@
       'Pakt z Hitlerem został wypowiedziany. Hitler zerwał umowę o nieagresji i grozi Polsce wojną.'],
     pact_coup_won: ['The military have overthrown the cabinet that signed the pact with Hitler. Power has passed to the Military Government.',
       'Wojskowi obalili rząd, który zawarł pakt z Hitlerem. Władzę objął Rząd wojskowy.'],
-    pact_coup_lost: ['The military tried to overthrow the cabinet, but the coup failed.', 'Wojskowi próbowali obalić rząd, ale przewrót się nie udał.']});
+    pact_coup_lost: ['The military tried to overthrow the cabinet, but the coup failed.', 'Wojskowi próbowali obalić rząd, ale przewrót się nie udał.'],
+    // Z — 2.33 (A).
+    declaration_alliance: ['Poland and Germany have signed in Berlin a declaration on the non-use of force for ten years. Prague regards its alliance with Poland as broken.',
+      'Polska i Niemcy podpisały w Berlinie deklarację o niestosowaniu przemocy na dziesięć lat. Praga uznaje sojusz z Polską za zerwany.'],
+    olza_cabinet: ['The cabinet has come to terms with Prague on the Polish schools beyond the Olza, and the staffs of both armies again exchange information about the German army.',
+      'Rząd porozumiał się z Pragą w sprawie polskich szkół za Olzą, a sztaby obu armii znów wymieniają wiadomości o armii niemieckiej.'],
+    olza_cabinet_only: ['The cabinet has signed with Prague an accord on the Polish schools and offices beyond the Olza.', 'Rząd podpisał z Pragą umowę o polskich szkołach i urzędach za Olzą.'],
+    alliance_cabinet: ['The cabinet has accepted the proposal of Prague. Poland and Czechoslovakia have concluded a defensive alliance.',
+      'Rząd przyjął propozycję Pragi. Polska i Czechosłowacja zawarły sojusz obronny.'],
+    alliance_declined: ['The cabinet has rejected the alliance that Prague proposed.', 'Rząd odrzucił propozycję sojuszu, z którą wystąpiła Praga.'],
+    prague_refused: ['The cabinet has declared that Poland will not go to war in defence of Czechoslovakia. The alliance with Prague has ceased to exist.',
+      'Rząd oświadczył, że Polska nie przystąpi do wojny w obronie Czechosłowacji. Sojusz z Pragą przestał istnieć.']});
   // The line of the month page: the news of the month just settled.
   function notice(Q) {
     if (!Q || !Q.S || !Q.S.chapter) return '';
@@ -2328,6 +2694,11 @@
     pactStrikeDue: pactStrikeDue, pactStrikeStatus: pactStrikeStatus, pactStrikeView: pactStrikeView, pactStrikeChoose: pactStrikeChoose,
     officersDue: officersDue, officersStatus: officersStatus, officersView: officersView, officersChoose: officersChoose,
     plotChance: plotChance, coupDue: coupDue, coupStatus: coupStatus, coupView: coupView, coupChoose: coupChoose,
+    OLZA: OLZA, ALLIANCE: ALLIANCE, CALL: CALL, WAR38: WAR38, AFTER38: AFTER38, RIGHT_OF_CHADECJA: RIGHT_OF_CHADECJA,
+    friendlyCabinet: friendlyCabinet, staffsSince: staffsSince, pragueProposes: pragueProposes, callChance: callChance, franceChance: franceChance,
+    olzaDue: olzaDue, olzaStatus: olzaStatus, olzaView: olzaView, olzaChoose: olzaChoose,
+    allianceDue: allianceDue, allianceStatus: allianceStatus, allianceView: allianceView, allianceChoose: allianceChoose,
+    callDue: callDue, callStatus: callStatus, callVariant: callVariant, callView: callView, callChoose: callChoose,
     CARD: CARD, CARD_REST: CARD_REST, cardAvailable: cardAvailable, optionStatus: optionStatus, cardView: cardView, chooseOption: chooseOption,
     pragueChance: pragueChance,
     settleMonth: settleMonth,

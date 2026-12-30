@@ -36,7 +36,7 @@ go-to: result
 
 @talks
 title: Talk with Prague about a new border
-subtitle: Cost: 1 resource. Prague itself promised a correction of the border, so instead of an ultimatum we send a delegation. The talks will last until the winter and may end in nothing, and meanwhile Germany may occupy a part of those lands. The better we got on with Prague in the past years, the greater the chance that it gives us the Polish communes. The right does not want to wait, and its agitation rises (+3).
+subtitle: Cost: 1 resource. Prague itself promised a correction of the border, so instead of an ultimatum we send a delegation. The talks will last until the winter and may end in nothing, and meanwhile Germany may occupy a part of those lands. The better we got on with Prague in the past years, the greater the chance that it gives us the Polish communes. [? if pl_fr_talks_refused : After the refusal of September Prague trusts us less. ?] The right does not want to wait, and its agitation rises (+3).
 view-if: pl_fr_zaolzie = 1
 choose-if: {! return PolishForeign.zaolzieStatus(Q, 'talks').available !}
 unavailable-subtitle: [+ pl_fr_talks_why +]

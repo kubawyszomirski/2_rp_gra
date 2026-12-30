@@ -151,6 +151,11 @@
     polish_event_pact_strike: Object.freeze({definition_id: 'foreign.pact_strike', category: 6}),
     polish_event_pact_officers: Object.freeze({definition_id: 'foreign.pact_officers', category: 6}),
     polish_event_pact_coup: Object.freeze({definition_id: 'foreign.pact_coup', category: 6}),
+    // Z — 2.33 (A): the alliance with Czechoslovakia — the accord on the Poles beyond the Olza (July 1935 – July 1938), the proposal of Prague
+    // (April–May 1938) and its call (September 1938), each once.
+    polish_event_olza: Object.freeze({definition_id: 'foreign.olza', category: 6}),
+    polish_event_prague_alliance: Object.freeze({definition_id: 'foreign.prague_alliance', category: 6}),
+    polish_event_prague_call: Object.freeze({definition_id: 'foreign.prague_call', category: 6}),
     // Z — 1.61: the open letter of the KPP in April 1923 and in April 1926 — background (category 6), one instance per letter.
     polish_event_kpp_letter: Object.freeze({definition_id: 'party.kpp_letter', category: 6, keyed_by: 'politics'}),
     // Z — 1.69 (decision 3O of 10 XII 2026): the committees of the unemployed of the KPP, once in chapter I — a conditional crisis (category 5).

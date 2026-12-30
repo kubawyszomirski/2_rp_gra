@@ -1,0 +1,80 @@
+title: The Alliance with Czechoslovakia
+subtitle: Prague proposes a defensive alliance.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.allianceDue(Q) !}
+on-arrival: {!
+// Event foreign.prague_alliance (Z — 2.33, alternate history): April–May 1938 in chapter IV, once, after the accord on the Poles beyond the Olza: Prague itself
+// proposes the alliance to our premier or to a friendly cabinet with our ministers (PolishForeign.allianceChoose). Without the month's action.
+PolishForeign.allianceView(Q);
+!}
+
+= The Alliance with Czechoslovakia
+
+[? if pl_fr_alliance = 1 : In March Hitler joined Austria to Germany, which has since surrounded Czechoslovakia on three sides. The staffs of Poland and Czechoslovakia have cooperated for [? if pl_fr_long : over a year, ?][? if pl_fr_long = 0 : a year, ?] and the accord on the Poles beyond the Olza has ended the dispute over schools and offices. The Czechoslovak government now proposes a defensive alliance to Poland: an attack by Germany on one of the states will mean war with both. ?]
+
+[? if pl_fr_alliance = 2 : In March Hitler joined Austria to Germany, which has since surrounded Czechoslovakia on three sides. The Czechoslovak government, with which Poland signed an accord on the Poles beyond the Olza, proposes a defensive alliance to Poland: an attack by Germany on one of the states will mean war with both. [? if pl_fr_intent : The cabinet intends to accept the proposal. ?][? if pl_fr_intent = 0 : The cabinet intends to reject it. ?] ?]
+
+- @accept
+- @refuse
+- @leave
+- @persuade
+- @threat
+
+@accept
+title: Accept the proposal and conclude the alliance
+subtitle: [+ pl_fr_accept_line +]
+view-if: pl_fr_alliance = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.allianceChoose(Q, 'accept');
+!}
+go-to: result
+
+@refuse
+title: Reject the proposal and keep to the cooperation of the staffs
+subtitle: [+ pl_fr_refuse_line +]
+view-if: pl_fr_alliance = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.allianceChoose(Q, 'refuse');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: [+ pl_fr_leave_line +]
+view-if: pl_fr_alliance = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.allianceChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: [+ pl_fr_persuade_title +]
+subtitle: [+ pl_fr_persuade_sub +]
+view-if: pl_fr_alliance = 2
+choose-if: {! return PolishForeign.allianceStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.allianceChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: [+ pl_fr_threat_title +]
+subtitle: [+ pl_fr_threat_sub +]
+view-if: pl_fr_alliance = 2
+choose-if: {! return PolishForeign.allianceStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.allianceChoose(Q, 'threat');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Alliance with Czechoslovakia
+
+[+ pl_fr_result +]
+
+- @root: Continue.

@@ -82,6 +82,8 @@ function at(id, { cabinet = 'pps', lang = 'pl', left = true, centre = true, fore
     partner_ids: camp ? (inside ? ['pps'] : []) : inside ? ['pps', 'psl_piast', 'npr'] : cabinet === 'right' ? ['zln'] : ['psl_piast'],
     supporter_ids: cabinet === 'support' ? ['pps'] : [], agreement_ids: [], pps_threat_discounted: false});
   const SEATS = {bbwr: 120, pps: 110, psl_wyzwolenie: 60, psl_piast: 50, npr: 20, pschd: 20, zln: 40, jewish_rep: 8, other_minorities_rep: 12, kpp: 4};
+  // Z — 2.33: a cabinet of this month, so that the ludowcy do not yet come to terms with Prague by themselves (rules-233).
+  S.cabinet.formed_at = Q.time;
   S.parliament.clubs.forEach(c => { c.seats = SEATS[c.id] || 0; });
   Object.assign(S.actors.relations, {psl_piast: 50, psl_wyzwolenie: 50, zln: 50, pilsudski: 50, bbwr: 50, kpp: 50, pschd: 50, npr: 50, church: 50});
   for (const f of Object.values(S.actors.pps.factions)) Object.assign(f, {dissent: 30, spent: false});
@@ -174,7 +176,7 @@ test('2.30: the state — the new fields, the steps of the historical course and
   assert.deepEqual(values(1939, 8), [35, 36, 'taken', 'secret', true]);
   const course = PolishForeign.HISTORICAL_COURSE, steps = course.map(s => s.from);
   assert.deepEqual(steps, steps.slice().sort((a, b) => a - b), 'in the order of the dates');
-  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'pact', 'spring_1939', 'pact_strike', 'hitler_breaks', 'pomerania_demand', 'pact_officers', 'pomerania_ceded', 'pact_coup', 'last_days']);
+  assert.deepEqual(course.slice(12).map(s => s.event), ['rhineland', 'french_loan', 'spain_aid', 'spain_arms', 'anschluss', 'kowno', 'prague_alliance', 'olza', 'prague_call', 'sudetes', 'zaolzie', 'hitler_demands', 'gdansk_ceded', 'pact', 'spring_1939', 'pact_strike', 'hitler_breaks', 'pomerania_demand', 'pact_officers', 'pomerania_ceded', 'pact_coup', 'last_days']);
   assert.equal(course.find(s => s.event === 'hitler_chancellor').from, T(1933, 2));
   for (const id of Object.keys(CARDS).concat(Object.keys(WORLD))) assert.deepEqual(PolishRules.EVENT_DEFINITIONS['polish_event_' + id], {definition_id: 'foreign.' + id, category: 6});
   // The silent course month by month reaches the same values as the list.

@@ -1,0 +1,103 @@
+title: Prague Calls on Its Ally
+subtitle: Hitler demands the Sudetenland and threatens war.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_politics_rules && PolishForeign.callDue(Q) !}
+on-arrival: {!
+// Event foreign.prague_call (Z — 2.33, alternate history): September 1938 in chapter IV, once, while the alliance with Czechoslovakia lasts. Our premier keeps
+// it or refuses; our ministers press another premier; without ministers PPS answers a friendly cabinet that asks the clubs. A mobilisation ends the game in the
+// settlement of the month (PolishForeign.callChoose, PolishInstitutions.endChapterWar). Without the month's action.
+PolishForeign.callView(Q);
+!}
+
+= Prague Calls on Its Ally
+
+[? if pl_fr_call = 1 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation, and France and Britain urge it to give way without a fight. Prague awaits the answer whether Poland will keep the alliance. ?]
+
+[? if pl_fr_call = 2 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation, and France and Britain urge it to give way without a fight. Prague awaits the answer whether Poland will keep the alliance, and the cabinet [? if pl_fr_intent : intends to proclaim mobilisation. ?][? if pl_fr_intent = 0 : leans towards a refusal. ?] ?]
+
+[? if pl_fr_call = 3 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation and calls on Poland to carry out the alliance, and France and Britain urge Prague to give way without a fight. The cabinet hesitates and wants to know the position of the clubs of the Sejm before it decides. ?]
+
+- @mobilise
+- @refuse
+- @leave
+- @persuade
+- @threat
+- @support
+- @wait
+
+@mobilise
+title: Proclaim mobilisation and stand by Czechoslovakia
+subtitle: [+ pl_fr_mobilise_line +]
+view-if: pl_fr_call = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'mobilise');
+!}
+go-to: result
+
+@refuse
+title: Refuse help and urge Prague to make concessions
+subtitle: [+ pl_fr_refuse_line +]
+view-if: pl_fr_call = 1
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'refuse');
+!}
+go-to: result
+
+@leave
+title: Leave the decision to the cabinet
+subtitle: [+ pl_fr_leave_line +]
+view-if: pl_fr_call = 2
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'leave');
+!}
+go-to: result
+
+@persuade
+title: [+ pl_fr_persuade_title +]
+subtitle: [+ pl_fr_persuade_sub +]
+view-if: pl_fr_call = 2
+choose-if: {! return PolishForeign.callStatus(Q, 'persuade').available !}
+unavailable-subtitle: [+ pl_fr_persuade_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'persuade');
+!}
+go-to: result
+
+@threat
+title: [+ pl_fr_threat_title +]
+subtitle: [+ pl_fr_threat_sub +]
+view-if: pl_fr_call = 2
+choose-if: {! return PolishForeign.callStatus(Q, 'threat').available !}
+unavailable-subtitle: [+ pl_fr_threat_why +]
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'threat');
+!}
+go-to: result
+
+@support
+title: Announce that PPS will support the mobilisation
+subtitle: Cost: 0 resources. The club announces that it will vote for the war credits, and the class unions suspend strikes. The cabinet will be more willing to keep the alliance, and that means war with Germany this very autumn. Our credibility grows (+3).
+view-if: pl_fr_call = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'support');
+!}
+go-to: result
+
+@wait
+title: Demand that Poland should not go to war without France
+subtitle: [+ pl_fr_wait_line +]
+view-if: pl_fr_call = 3
+on-arrival: {!
+Q.pl_fr_result = PolishForeign.callChoose(Q, 'wait');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Prague Calls on Its Ally
+
+[+ pl_fr_result +]
+
+- @root: Continue.

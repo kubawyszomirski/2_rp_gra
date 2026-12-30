@@ -1228,6 +1228,8 @@
     if (S.chapter.status === 'ended') return S.chapter;
     const security = globalThis.PolishSecurity;
     const won = !!(security && security.revolutionWon && security.revolutionWon(S));
+    // Z — 2.33 (A): the war of autumn 1938 ends the game in the settlement of its month, once PolishForeign has settled what France does.
+    if (!won && S.foreign && S.foreign.war38 && typeof S.foreign.war38.france === 'boolean') return endChapterWar(Q);
     if (!won && (Q.time < CHAPTER_FOUR_END || Q.sejm_election_in_progress)) return null;
     S.chapter.status = 'ended';
     S.chapter.reason = won ? 'revolution' : 'end_of_august_1939';
@@ -1246,6 +1248,16 @@
     S.chapter.trigger_id = 'purge_' + Q.time;
     S.chapter.report = buildReport(Q, latestElection(Q), null, true);
     if (security && security.sovietReport) S.chapter.report.state.soviet = security.sovietReport(S);
+    return S.chapter;
+  }
+  // Z — 2.33: the mobilisation in defence of Czechoslovakia ends the game at once, with the balance of the chapter and the epilogue of October 1938.
+  function endChapterWar(Q) {
+    const S = Q.S;
+    if (S.chapter.status === 'ended') return S.chapter;
+    S.chapter.status = 'ended';
+    S.chapter.reason = 'war_1938';
+    S.chapter.trigger_id = 'war_1938';
+    S.chapter.report = buildReport(Q, latestElection(Q), null, true);
     return S.chapter;
   }
 
@@ -1543,7 +1555,7 @@
   return Object.freeze({
     VOTES_1919: VOTES_1919,
     votes1919Text: votes1919Text,
-    personNameText: personNameText, endChapterPurge: endChapterPurge,
+    personNameText: personNameText, endChapterPurge: endChapterPurge, endChapterWar: endChapterWar,
     // Z — 2.18: a generic person without a name (the texts leave such a Marshal unnamed).
     genericPerson: name => !!PEOPLE_PL[name],
     CHZJN: CHZJN,

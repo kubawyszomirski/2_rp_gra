@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_olza.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Poles beyond the Olza": "title: Polacy za Olzą",
+    "subtitle: An accord with Prague on Polish schools and offices.": "subtitle: Umowa z Pragą o polskich szkołach i urzędach.",
+    "= Poles beyond the Olza": "= Polacy za Olzą",
+    "Since 1920 the part of Cieszyn Silesia beyond the river Olza has belonged to Czechoslovakia, and the Polish deputies in the parliament in Prague have for years demanded Polish schools and the rights of the Polish language there. Now that the staffs of both states cooperate, the Czechoslovak government proposes an accord that is to end this dispute: the state will maintain the Polish schools, the offices will accept letters in Polish, and the communes with a Polish majority will receive self-government. In return both states will undertake not to change the border by force.": "Od 1920 roku część Śląska Cieszyńskiego za rzeką Olzą należy do Czechosłowacji, a polscy posłowie w praskim parlamencie od lat upominają się tam o polskie szkoły i o prawa języka polskiego. Teraz, gdy sztaby obu państw współpracują, rząd czechosłowacki proponuje umowę, która ma zakończyć ten spór: państwo utrzyma polskie szkoły, urzędy będą przyjmować pisma po polsku, a gminy z polską większością dostaną samorząd. W zamian oba państwa zobowiążą się nie zmieniać granicy siłą.",
+    "title: Sign the accord on the rights of the Poles beyond the Olza": "title: Podpisz umowę o prawach Polaków za Olzą",
+    "subtitle: Cost: 0 budget units. Poland does not renounce Zaolzie, but undertakes not to reach for it by force; Prague will later agree more readily to an alliance and to talks about the border. The agitation of the right rises (+3), because the right demands land, not schools.": "subtitle: Koszt: 0 jednostek budżetu. Polska nie zrzeka się Zaolzia, ale zobowiązuje się nie sięgać po nie siłą; Praga chętniej zgodzi się potem na sojusz i na rozmowy o granicy. Wzburzenie prawicy wzrasta (+3), bo prawica żąda ziemi, a nie szkół.",
+    "title: Reject the accord and demand talks about the border": "title: Odrzuć umowę i zażądaj rozmów o granicy",
+    "subtitle: Cost: 0 budget units. The agitation of the right falls (−2), and Poland keeps a free hand towards Zaolzie. Prague refuses talks about the border, and an alliance will be as hard to obtain as before.": "subtitle: Koszt: 0 jednostek budżetu. Wzburzenie prawicy spada (−2), a Polska zachowuje wolną rękę wobec Zaolzia. Praga odmawia rozmów o granicy i o sojusz będzie równie trudno jak dotąd.",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

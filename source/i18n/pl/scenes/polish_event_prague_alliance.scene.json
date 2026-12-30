@@ -1,0 +1,15 @@
+{
+  "source": "scenes/polish_event_prague_alliance.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Alliance with Czechoslovakia": "title: Sojusz z Czechosłowacją",
+    "subtitle: Prague proposes a defensive alliance.": "subtitle: Praga proponuje sojusz obronny.",
+    "= The Alliance with Czechoslovakia": "= Sojusz z Czechosłowacją",
+    "[? if pl_fr_alliance = 1 : In March Hitler joined Austria to Germany, which has since surrounded Czechoslovakia on three sides. The staffs of Poland and Czechoslovakia have cooperated for [? if pl_fr_long : over a year, ?][? if pl_fr_long = 0 : a year, ?] and the accord on the Poles beyond the Olza has ended the dispute over schools and offices. The Czechoslovak government now proposes a defensive alliance to Poland: an attack by Germany on one of the states will mean war with both. ?]": "[? if pl_fr_alliance = 1 : W marcu Hitler przyłączył Austrię do Niemiec, które otaczają odtąd Czechosłowację z trzech stron. Sztaby Polski i Czechosłowacji współpracują od [? if pl_fr_long : ponad roku, ?][? if pl_fr_long = 0 : roku, ?] a umowa o Polakach za Olzą zakończyła spór o szkoły i urzędy. Rząd czechosłowacki proponuje teraz Polsce sojusz obronny: napaść Niemiec na jedno z państw będzie oznaczała wojnę z oboma. ?]",
+    "[? if pl_fr_alliance = 2 : In March Hitler joined Austria to Germany, which has since surrounded Czechoslovakia on three sides. The Czechoslovak government, with which Poland signed an accord on the Poles beyond the Olza, proposes a defensive alliance to Poland: an attack by Germany on one of the states will mean war with both. [? if pl_fr_intent : The cabinet intends to accept the proposal. ?][? if pl_fr_intent = 0 : The cabinet intends to reject it. ?] ?]": "[? if pl_fr_alliance = 2 : W marcu Hitler przyłączył Austrię do Niemiec, które otaczają odtąd Czechosłowację z trzech stron. Rząd czechosłowacki, z którym Polska podpisała umowę o Polakach za Olzą, proponuje Polsce sojusz obronny: napaść Niemiec na jedno z państw będzie oznaczała wojnę z oboma. [? if pl_fr_intent : Rząd zamierza przyjąć propozycję. ?][? if pl_fr_intent = 0 : Rząd zamierza ją odrzucić. ?] ?]",
+    "title: Accept the proposal and conclude the alliance": "title: Przyjmij propozycję i zawrzyj sojusz",
+    "title: Reject the proposal and keep to the cooperation of the staffs": "title: Odrzuć propozycję i poprzestań na współpracy sztabów",
+    "title: Leave the decision to the cabinet": "title: Zostaw decyzję rządowi",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

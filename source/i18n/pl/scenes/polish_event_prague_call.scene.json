@@ -1,0 +1,19 @@
+{
+  "source": "scenes/polish_event_prague_call.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Prague Calls on Its Ally": "title: Praga wzywa sojusznika",
+    "subtitle: Hitler demands the Sudetenland and threatens war.": "subtitle: Hitler żąda Sudetów i grozi wojną.",
+    "= Prague Calls on Its Ally": "= Praga wzywa sojusznika",
+    "[? if pl_fr_call = 1 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation, and France and Britain urge it to give way without a fight. Prague awaits the answer whether Poland will keep the alliance. ?]": "[? if pl_fr_call = 1 : Hitler żąda od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i grozi wojną. Czechosłowacja ogłosiła mobilizację, a Francja i Anglia nakłaniają ją, żeby ustąpiła bez walki. Praga oczekuje odpowiedzi, czy Polska dotrzyma sojuszu. ?]",
+    "[? if pl_fr_call = 2 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation, and France and Britain urge it to give way without a fight. Prague awaits the answer whether Poland will keep the alliance, and the cabinet [? if pl_fr_intent : intends to proclaim mobilisation. ?][? if pl_fr_intent = 0 : leans towards a refusal. ?] ?]": "[? if pl_fr_call = 2 : Hitler żąda od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i grozi wojną. Czechosłowacja ogłosiła mobilizację, a Francja i Anglia nakłaniają ją, żeby ustąpiła bez walki. Praga oczekuje odpowiedzi, czy Polska dotrzyma sojuszu, a rząd [? if pl_fr_intent : zamierza ogłosić mobilizację. ?][? if pl_fr_intent = 0 : skłania się do odmowy. ?] ?]",
+    "[? if pl_fr_call = 3 : Hitler demands from Czechoslovakia the Sudetenland, a borderland inhabited by Germans, and threatens war. Czechoslovakia has proclaimed mobilisation and calls on Poland to carry out the alliance, and France and Britain urge Prague to give way without a fight. The cabinet hesitates and wants to know the position of the clubs of the Sejm before it decides. ?]": "[? if pl_fr_call = 3 : Hitler żąda od Czechosłowacji Sudetów, pogranicza zamieszkanego przez Niemców, i grozi wojną. Czechosłowacja ogłosiła mobilizację i wzywa Polskę do wykonania sojuszu, a Francja i Anglia nakłaniają Pragę, żeby ustąpiła bez walki. Rząd waha się i przed decyzją chce znać stanowisko klubów sejmowych. ?]",
+    "title: Proclaim mobilisation and stand by Czechoslovakia": "title: Ogłoś mobilizację i stań przy Czechosłowacji",
+    "title: Refuse help and urge Prague to make concessions": "title: Odmów pomocy i nakłoń Pragę do ustępstw",
+    "title: Leave the decision to the cabinet": "title: Zostaw decyzję rządowi",
+    "title: Announce that PPS will support the mobilisation": "title: Ogłoś, że PPS poprze mobilizację",
+    "subtitle: Cost: 0 resources. The club announces that it will vote for the war credits, and the class unions suspend strikes. The cabinet will be more willing to keep the alliance, and that means war with Germany this very autumn. Our credibility grows (+3).": "subtitle: Koszt: 0 jednostek środków. Klub zapowiada głosowanie za kredytami wojennymi, a związki klasowe zawieszają strajki. Rząd chętniej dotrzyma sojuszu, a to oznacza wojnę z Niemcami jeszcze tej jesieni. Nasza wiarygodność rośnie (+3).",
+    "title: Demand that Poland should not go to war without France": "title: Zażądaj, żeby Polska nie przystępowała do wojny bez Francji",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

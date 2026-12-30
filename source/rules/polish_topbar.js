@@ -278,6 +278,9 @@
     {id: 'not_a_step_further', name: ['Not a step further', 'Ani kroku dalej'], desc: ['After Danzig has been given up we stop further concessions to Hitler.', 'Po oddaniu Gdańska zatrzymujemy dalsze ustępstwa wobec Hitlera.'],
       test: (Q, S) => { const d = (S.foreign && S.foreign.done) || {};
         return (!!d.pomerania_demand && d.pomerania_demand.choice === 'refuse') || ['gdansk_ceded', 'pomerania_ceded', 'pact_strike'].some(id => !!d[id] && d[id].choice === 'strike' && !!d[id].won); }},
+    // Z — 2.33 (A): the mobilisation of September 1938 in defence of Czechoslovakia, by our premier or with the consent of PPS.
+    {id: 'word_kept', name: ['A word kept', 'Dotrzymane słowo'], desc: ['In September 1938 Poland stands by Czechoslovakia, and PPS supports that decision.', 'We wrześniu 1938 roku Polska staje przy Czechosłowacji, a PPS popiera tę decyzję.'],
+      test: (Q, S) => !!S.foreign && !!S.foreign.war38 && ['premier', 'member', 'support'].indexOf(S.foreign.war38.role) >= 0},
   ]);
   const ACHIEVEMENT_BY_ID = Object.freeze(ACHIEVEMENTS.reduce((m, a) => Object.assign(m, {[a.id]: a}), {}));
   const STORE_KEY = 'pps.achievements';
@@ -341,7 +344,7 @@
     ['Reforms', 'Reformy', ['first_reform', 'three_reforms', 'six_reforms', 'eight_hours', 'benefits']],
     ['The Republic and the coup', 'Republika i zamach', ['republic_defended', 'trains_stopped', 'with_pilsudski', 'no_coup', 'deterred']],
     ['The party and the labour movement', 'Partia i ruch robotniczy', ['character', 'credible', 'no_split', 'strike_won', 'socialist_action', 'fifty_mps']],
-    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further']]]);
+    ['September 1939', 'Wrzesień 1939', ['september', 'elected_government', 'premier_september', 'not_a_step_further', 'word_kept']]]);
   function achievementsPage(Q, scope) {
     const S = Q && Q.S;
     if (S) checkAchievements(Q);
