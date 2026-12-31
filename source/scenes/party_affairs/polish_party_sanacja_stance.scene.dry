@@ -12,7 +12,7 @@ on-arrival: {!
 PolishSecurity.sanacjaStanceView(Q);
 !}
 
-= Towards the rule of Piłsudski
+= [+ pl_c2_s_title +]
 
 [+ pl_c2_s_intro +] In the party some want to work with the cabinet, and others see the camp as a danger to democracy.
 
@@ -23,7 +23,7 @@ PolishSecurity.sanacjaStanceView(Q);
 
 @enter
 title: [? if pl_c2_s_mode = 2 : Stay in the cabinet ?][? if pl_c2_s_mode = 1 : Join the cabinet ?][? if pl_c2_s_mode = 0 : Join the cabinet ?]
-subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : PPS keeps its portfolios; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 1 : PPS joins the cabinet and chooses two portfolios; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?][? if pl_c2_s_mode = 0 : PPS joins the cabinet and chooses two portfolios; the relation with Piłsudski improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?]
+subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : PPS keeps its portfolios; the relation with [+ pl_c2_s_whom +] improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 1 : PPS joins the cabinet and chooses two portfolios; the relation with [+ pl_c2_s_whom +] improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?][? if pl_c2_s_mode = 0 : PPS joins the cabinet and chooses two portfolios; the relation with [+ pl_c2_s_whom +] improves (+4), but the dissent of the Centre and the Left rises (+3, +4). ?]
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'enter').available !}
 unavailable-subtitle: [+ pl_c2_s_enter_why +]
 on-arrival: {!
@@ -33,7 +33,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; result if pl_c2_pf
 
 @support
 title: [? if pl_c2_s_mode = 2 : Leave the cabinet and back it from outside ?][? if pl_c2_s_mode = 1 : Go on backing the cabinet from outside ?][? if pl_c2_s_mode = 0 : Back the cabinet from outside ?]
-subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : Our ministers leave, and PPS votes for the cabinet; the relation with Piłsudski worsens (−2) and the dissent of the Piłsudczycy rises (+4). ?][? if pl_c2_s_mode = 1 : PPS votes for the cabinet without ministers of its own; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 0 : PPS votes for the cabinet without ministers of its own; the relation with Piłsudski improves (+2), but the Left is displeased (+2). ?]
+subtitle: Cost: 0 resources. [? if pl_c2_s_mode = 2 : Our ministers leave, and PPS votes for the cabinet; the relation with [+ pl_c2_s_whom +] worsens (−2) and the dissent of the Piłsudczycy rises (+4). ?][? if pl_c2_s_mode = 1 : PPS votes for the cabinet without ministers of its own; the relation with [+ pl_c2_s_whom +] improves (+2), but the Left is displeased (+2). ?][? if pl_c2_s_mode = 0 : PPS votes for the cabinet without ministers of its own; the relation with [+ pl_c2_s_whom +] improves (+2), but the Left is displeased (+2). ?]
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'support').available !}
 unavailable-subtitle: [+ pl_c2_s_support_why +]
 on-arrival: {!
@@ -43,7 +43,7 @@ go-to: result
 
 @opposition
 title: [? if pl_c2_s_opposition = 1 : Stay in opposition ?][? if pl_c2_s_opposition = 0 : Go into opposition ?]
-subtitle: Cost: 0 resources. [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with Piłsudski worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]
+subtitle: Cost: 0 resources. [? if pl_c2_s_opposition = 1 : PPS keeps its course; the Piłsudczycy are a little displeased (+2). ?][? if pl_c2_s_opposition = 0 : The relation with [+ pl_c2_s_whom +] worsens (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 choose-if: {! return PolishSecurity.sanacjaStanceStatus(Q, 'opposition').available !}
 unavailable-subtitle: [+ pl_c2_s_opposition_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 @result
 new-page: true
 
-= Towards the rule of Piłsudski
+= [+ pl_c2_s_title +]
 
 [+ pl_c2_s_result +]
 

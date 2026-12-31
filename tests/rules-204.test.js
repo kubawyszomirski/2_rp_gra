@@ -243,7 +243,7 @@ test('2.04 (5A) the nationalists win: democracy −15, the Milicja banned, a new
   assert.equal(S.cabinet.imposed, 'national_coup');
   assert.equal(S.cabinet.pps_mode, 'opposition');
   assert.equal(PolishSecurity.chapterThreeRegime(S), 'right');
-  assert.equal(Q.chancellor, 'Rząd Narodowy');
+  assert.equal(Q.chancellor, 'Rząd narodowców');
   assert.equal(S.chapter_three.right_since, Q.time);
   assert.equal(PolishGovernment.imposedCabinet(S), true);
   const id = S.cabinet.id;

@@ -13,10 +13,13 @@ process.chdir(root);
 const quiet = console.log;
 console.log = (...a) => { if (!String(a[0]).startsWith('new dissent')) quiet(...a); };
 const H = require(path.join(root, 'tests/helpers/strategies.js'));
+// Z — 2.40 (decision J3 A of 30 XII 2026): chapter I is played by the player of the whole game (tests/helpers/player.js), the one script
+// that plays 1922–1939, here with the historical strategy of chapter I and stopped before the coup of May 1926.
+const player = require(path.join(root, 'tests/helpers/player.js'));
 const T = (y, m) => globalThis.PolishRules.timeOf(y, m);
 H.STRATEGIES.historical = Object.assign({}, H.STRATEGIES.N_H, {id: 'historical', label: 'the historical course of chapter I',
   events: Object.assign({}, H.STRATEGIES.N_H.events, {polish_gov_budget_cuts: ['leave']})});
-const run = H.runCampaign('historical', 1922, {stopWhen: Q => Q.time >= T(1926, 5) || (Q.S && Q.S.coup && Q.S.coup.attempt_id !== null) ||
+const run = player.runGame('historical/historical+none', 1922, {stopWhen: Q => Q.time >= T(1926, 5) || (Q.S && Q.S.coup && Q.S.coup.attempt_id !== null) ||
   (Q.S && Q.S.chapter && Q.S.chapter.status === 'ended')});
 const engine = run.engine, Q = engine.state.qualities, S = Q.S;
 if (Q.time !== T(1926, 5) || S.chapter.status === 'ended' || S.coup.attempt_id !== null) {

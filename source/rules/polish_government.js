@@ -2694,7 +2694,33 @@
     thugutt: 'Stanisława Thugutta', daszynski: 'Ignacego Daszyńskiego', moraczewski: 'Jędrzeja Moraczewskiego', czapinski: 'Kazimierza Czapińskiego', niedzialkowski: 'Mieczysława Niedziałkowskiego',
     pilsudski: 'Józefa Piłsudskiego',
     // Z — 1.99: the prime ministers of the camp in chapter III (PolishSecurity.campPremier).
-    slawek: 'Walerego Sławka', prystor: 'Aleksandra Prystora', jedrzejewicz: 'Janusza Jędrzejewicza', kozlowski: 'Leona Kozłowskiego'});
+    slawek: 'Walerego Sławka', prystor: 'Aleksandra Prystora', jedrzejewicz: 'Janusza Jędrzejewicza', kozlowski: 'Leona Kozłowskiego',
+    // Z — 2.40: the other premiers of the sanacja, whose cabinets a Polish sentence names too.
+    bartel: 'Kazimierza Bartla', switalski: 'Kazimierza Świtalskiego', koscialkowski: 'Mariana Zyndrama-Kościałkowskiego',
+    skladkowski: 'Felicjana Sławoja Składkowskiego'});
+  // Z — 2.40 (found by the whole games of tests/helpers/player.js): a cabinet imposed by a coup has no premier, and its English name
+  // („the National Government”) stood in Polish sentences. A Polish sentence names a cabinet through cabinetPl in the case it needs:
+  // „rząd Walerego Sławka”, „rząd narodowców”, „rząd wojskowy”, or „rząd, na którego czele stoi …” for a premier without a recorded genitive.
+  const IMPOSED_PL = Object.freeze({
+    national_coup: Object.freeze({nom: 'rząd narodowców', gen: 'rządu narodowców', dat: 'rządowi narodowców', acc: 'rząd narodowców', ins: 'rządem narodowców'}),
+    army_coup: Object.freeze({nom: 'rząd wojskowy', gen: 'rządu wojskowego', dat: 'rządowi wojskowemu', acc: 'rząd wojskowy', ins: 'rządem wojskowym'})});
+  const RZAD_PL = Object.freeze({nom: 'rząd', gen: 'rządu', dat: 'rządowi', acc: 'rząd', ins: 'rządem'});
+  // By the premier's id too (`national_coup`, `army_coup`): a cabinet that resigns is no longer marked as imposed (cabinetResigns).
+  const imposedPl = (cabinet, kase) => {
+    const words = cabinet && cabinet.pm_name_pl ? IMPOSED_PL[cabinet.imposed] || IMPOSED_PL[cabinet.pm] : null;
+    return words ? words[kase || 'nom'] : '';
+  };
+  function cabinetPl(cabinet, kase) {
+    const k = RZAD_PL[kase] ? kase : 'nom';
+    if (!cabinet) return RZAD_PL[k];
+    if (imposedPl(cabinet, k)) return imposedPl(cabinet, k);
+    if (NAME_GEN_PL[cabinet.pm]) return RZAD_PL[k] + ' ' + NAME_GEN_PL[cabinet.pm];
+    const name = cabinet.pm_name_pl || cabinet.pm_name;
+    return name ? RZAD_PL[k] + ', na którego czele stoi ' + name : RZAD_PL[k];
+  }
+  // The English words of the same: „the cabinet of Walery Sławek”, „the National Government”.
+  const cabinetEn = cabinet => (!cabinet ? 'the cabinet' : imposedPl(cabinet) ? cabinet.pm_name : 'the cabinet of ' + cabinet.pm_name);
+  const upperFirst = text => text.charAt(0).toUpperCase() + text.slice(1);
   const FALLBACK_KIND = Object.freeze({expert: ['cabinet of experts', 'rząd fachowców'], chjeno_piast: ['Chjeno-Piast cabinet', 'rząd Chjeno-Piasta']});
   // Z — 0.80: the cabinet in words ("a cabinet of PPS, PSL Wyzwolenie and the National Workers' Party"), not the list of abbreviations.
   const cabinetWords = configId => CABINET_OF[configId] ? L('a cabinet of ' + CABINET_OF[configId][0], 'rząd ' + CABINET_OF[configId][1]) :
@@ -2908,8 +2934,8 @@
     if (reason === 'post_election') {
       // Z — 1.67 (decision 1A of 5 XII 2026): plain sentences, the cabinet named by its prime minister.
       const pmId = S.cabinet && S.cabinet.pm;
-      const gen = pmId && NAME_GEN_PL[pmId] ? 'gabinet ' + NAME_GEN_PL[pmId] : 'gabinet, na którego czele stoi ' + fallen;
-      why = L('After the election the Sejm has a new composition, so a new cabinet is needed. Until it is formed, the present cabinet of ' + fallen + ' stays in office.',
+      const gen = imposedPl(S.cabinet) || (pmId && NAME_GEN_PL[pmId] ? 'gabinet ' + NAME_GEN_PL[pmId] : 'gabinet, na którego czele stoi ' + fallen);
+      why = L('After the election the Sejm has a new composition, so a new cabinet is needed. Until it is formed, ' + (imposedPl(S.cabinet) ? fallen : 'the present cabinet of ' + fallen) + ' stays in office.',
         'Po wyborach Sejm ma nowy skład, więc potrzebny jest nowy rząd. Dopóki nie powstanie, urzęduje dotychczasowy ' + gen + '.');
     } else if (reason === 'initiative') {
       why = L('A cabinet crisis is open. PPS can make its own offer.',
@@ -2917,8 +2943,9 @@
     } else {
       // Z — 1.71 (decision 5A of 10 XII 2026): two plain sentences, the cabinet named by its prime minister.
       const pmId = S.cabinet && S.cabinet.pm;
-      const fell = pmId && NAME_GEN_PL[pmId] ? 'Rząd ' + NAME_GEN_PL[pmId] + ' upadł.' : 'Rząd, na którego czele stał ' + fallen + ', upadł.';
-      why = L('The cabinet of ' + fallen + ' has fallen. Until a new cabinet is appointed, it carries on as a caretaker cabinet.',
+      const fell = imposedPl(S.cabinet) ? upperFirst(imposedPl(S.cabinet)) + ' upadł.' :
+        pmId && NAME_GEN_PL[pmId] ? 'Rząd ' + NAME_GEN_PL[pmId] + ' upadł.' : 'Rząd, na którego czele stał ' + fallen + ', upadł.';
+      why = L((imposedPl(S.cabinet) ? upperFirst(fallen) : 'The cabinet of ' + fallen) + ' has fallen. Until a new cabinet is appointed, it carries on as a caretaker cabinet.',
         fell + ' Do czasu powołania nowego rządu pełni obowiązki jako rząd tymczasowy.');
     }
     const head = Q.polish_presidency && Q.polish_presidency.current;
@@ -6193,7 +6220,7 @@
     supportLeverageText: supportLeverageText, reassureTargets: reassureTargets, reassureStatus: reassureStatus, reassureCabinet: reassureCabinet,
     REASSURE_RELATION: REASSURE_RELATION,
     legalCompetingDue: legalCompetingDue, legalOppositionClubs: legalOppositionClubs,
-    sanacjaCabinet: sanacjaCabinet, imposedCabinet: imposedCabinet, revolutionCabinet: revolutionCabinet, pmName: pmName,
+    sanacjaCabinet: sanacjaCabinet, imposedCabinet: imposedCabinet, revolutionCabinet: revolutionCabinet, pmName: pmName, cabinetPl: cabinetPl, cabinetEn: cabinetEn,
     campName: campName,
     syncCampLabel: syncCampLabel,
     coalitionCardAvailable: coalitionCardAvailable,

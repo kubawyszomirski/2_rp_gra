@@ -285,6 +285,11 @@
   const CONCESSION_NAMES_PL = Object.freeze({military_function: 'funkcja wojskowa pod kontrolą cywilną',
     inspectorate: 'niezależny inspektorat ze swobodniejszymi nominacjami', pils_premier: 'Piłsudski jako premier legalnego gabinetu'});
   const concessionName = variant => L(CONCESSIONS[variant].name, CONCESSION_NAMES_PL[variant]);
+  // Z — 2.40 (found by the whole games): what Piłsudski holds under the agreement, as a whole Polish sentence (the name alone stood in the
+  // nominative after „ma”).
+  const CONCESSION_HELD_PL = Object.freeze({military_function: 'Na mocy porozumienia Piłsudski pełni funkcję wojskową pod kontrolą cywilną.',
+    inspectorate: 'Na mocy porozumienia Piłsudski kieruje niezależnym inspektoratem ze swobodniejszymi nominacjami.',
+    pils_premier: 'Na mocy porozumienia Piłsudski jest premierem legalnego gabinetu.'});
   const REVIEW_MONTHS = 6;
 
   // Piłsudski's score of an offer (8.3 with his profile): 0.25 relation + 0.35 fit + 0.20 demands met + 0.10 PPS
@@ -1116,7 +1121,7 @@
     Q.pl_c2_o_state = year + (S.cabinet && S.cabinet.status === 'active' && Q.chancellor ? L(', and the cabinet of ' + Q.chancellor + ' stays in office.', ', a rząd, na którego czele stoi ' + Q.chancellor + ', pozostaje u władzy.') :
       L(', and the country waits for a new cabinet.', ', a kraj czeka na nowy rząd.'));
     const a = S.actors.pilsudski && S.actors.pilsudski.agreement_id ? S.agreements[S.actors.pilsudski.agreement_id] : null;
-    const role = a && a.status === 'active' ? L('Piłsudski holds ' + concessionName(a.variant) + ' under the agreement with him.', 'Piłsudski ma na mocy porozumienia ' + concessionName(a.variant) + '.') :
+    const role = a && a.status === 'active' ? L('Piłsudski holds ' + concessionName(a.variant) + ' under the agreement with him.', CONCESSION_HELD_PL[a.variant] || 'Piłsudski ma na mocy porozumienia ' + concessionName(a.variant) + '.') :
       L('Piłsudski stays out of power, but the army looks to him.', 'Piłsudski pozostaje poza władzą, ale wojsko patrzy na niego.');
     Q.pl_c2_o_pils = role + L(' The mood in the army: ', ' Nastroje w wojsku: ') + armyMoodWord(S) + '.';
     record.opening_seen = true;
@@ -1232,7 +1237,8 @@
   // entries of its journal, K4A), democracy and the credibility of PPS.
   function react(Q, spec, cause) {
     const S = Q.S, P = S.politics;
-    if (spec.relation) government.changeRelation(Q, 'pilsudski', spec.relation, cause);
+    // Z — 2.40 (W3 A): `relation_actor` names another camp than Piłsudski himself (the sanacja after his death).
+    if (spec.relation) government.changeRelation(Q, spec.relation_actor && S.actors.relations[spec.relation_actor] !== undefined ? spec.relation_actor : 'pilsudski', spec.relation, cause);
     for (const actor of Object.keys(spec.relations || {})) {
       if (S.actors.relations[actor] !== undefined) government.changeRelation(Q, actor, spec.relations[actor], cause);
     }
@@ -1650,6 +1656,8 @@
   const STANCE_CHOICES = Object.freeze(['enter', 'support', 'opposition']);
   // Z — 1.97: in chapter III the card comes while the cabinet of the camp governs (campRuleThree).
   function sanacjaStanceAvailable(Q) {
+    // Z — 2.40 (W2 A of 31 XII 2026): not under the government of the military, which counts as a cabinet of the sanacja.
+    if (Q.S.cabinet && Q.S.cabinet.imposed === 'army_coup') return false;
     return ((playingS(Q) && !!Q.S.chapter_two.government_choice) || campRuleThree(Q)) && rules.cooldownRemaining(Q, SANACJA_STANCE_KEY) === 0 &&
       !portfolioPickPending(Q);
   }
@@ -1674,11 +1682,18 @@
     if (choice === 'enter' && ppsModeOf(Q.S) !== 'member' && ppsBarred(Q.S)) return no(barredWhy(Q.S));
     return OK;
   }
+  const stanceLate = S => !!(S && S.actors && S.actors.pilsudski && S.actors.pilsudski.died_at);
   function sanacjaStanceView(Q) {
     const S = Q.S, mode = ppsModeOf(S);
     const own = S.cabinet ? SANACJA_PORTFOLIOS.filter(key => S.cabinet.portfolios[key] === 'pps') : [];
+    // Z — 2.40 (W3 A of 31 XII 2026): after the death of Piłsudski the card is „Stosunek do rządów sanacji” and speaks of our relation with
+    // the sanacja (stanceLate); the title in the hand comes from PolishRules.cardTitle.
+    Q.pl_c2_s_title = stanceLate(S) ? L('Towards the rule of the sanacja', 'Stosunek do rządów sanacji') : L('Towards the rule of Piłsudski', 'Stosunek do rządów Piłsudskiego');
+    Q.pl_c2_s_whom = stanceLate(S) ? L('the sanacja', 'sanacją') : L('Piłsudski', 'Piłsudskim');
     // Z — 1.60 (audit of chapter II): one sentence about the cabinet and our votes, so that the card keeps two sentences on top.
-    Q.pl_c2_s_intro = L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs, and PPS ', 'Rządzi gabinet sanacji, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + ', a PPS ') +
+    // Z — 2.40: the government of the military after its coup has no premier to name.
+    Q.pl_c2_s_intro = (S.cabinet && S.cabinet.imposed === 'army_coup' ? L('The Military Government rules, and PPS ', 'Władzę sprawuje rząd wojskowy, a PPS ') :
+      L('The cabinet of the camp of Piłsudski, headed by ' + (S.cabinet ? S.cabinet.pm_name : '') + ', governs, and PPS ', 'Rządzi gabinet sanacji, na którego czele stoi ' + (S.cabinet ? S.cabinet.pm_name : '') + ', a PPS ')) +
       (mode === 'member' ? (own.length ? L('sits in it and holds ' + portfolioList(own), 'w nim zasiada i kieruje resortami: ' + portfolioList(own)) : L('sits in it', 'w nim zasiada')) :
         mode === 'external_support' ? L('backs it from outside', 'popiera go z zewnątrz') : L('is in opposition', 'jest w opozycji')) +
       '; ' + (sanacjaNeedsPPS(Q) ? (fourthChapter(S) ? L('the sanacja needs our votes.', 'sanacja potrzebuje naszych głosów.') : L('Piłsudski needs our votes.', 'Piłsudski potrzebuje naszych głosów.')) : L('the camp of Piłsudski can do without our votes.', 'sanacja może się obejść bez naszych głosów.'));
@@ -1704,7 +1719,8 @@
     if (key === 'enter') beginPortfolioPick(Q, 'stance');
     else if (key === 'support' || key === 'leave') setPpsMode(Q, 'external_support');
     else if (key === 'opposition') setPpsMode(Q, 'opposition');
-    react(Q, STANCE_EFFECTS[key], cause);
+    // Z — 2.40 (W3 A): after the death of Piłsudski the relation that changes is the one with the sanacja.
+    react(Q, stanceLate(S) && govActor(S) ? Object.assign({}, STANCE_EFFECTS[key], {relation_actor: govActor(S)}) : STANCE_EFFECTS[key], cause);
     S.cooldowns[SANACJA_STANCE_KEY] = Q.time + SANACJA_STANCE_COOLDOWN;
     stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: choice, effect: key, t: Q.time}]);
     Q.pl_c2_s_result = text;
@@ -3217,6 +3233,12 @@
     // Z — 2.20: the balance of a chapter that ended in Soviet Poland.
     if (sovietRule(S)) return L('Poland became a Soviet state: there is no President, and the Sejm of a single list only approves the decisions of the government',
       'Polska stała się państwem radzieckim: nie ma prezydenta, a Sejm z jednej listy tylko zatwierdza decyzje rządu');
+    // Z — 2.40 (found by the whole games): a cabinet imposed by a coup of the nationalists or of the military ended the parliamentary rule,
+    // on every path; the balance said that the Republic had kept it.
+    if (S.cabinet && S.cabinet.status === 'active' && S.cabinet.imposed === 'national_coup') return L('the nationalists seized power in a coup and govern without the control of the Sejm',
+      'narodowcy przejęli władzę w zamachu stanu i rządzą bez kontroli Sejmu');
+    if (S.cabinet && S.cabinet.status === 'active' && S.cabinet.imposed === 'army_coup') return L('the military overthrew the government in a coup and govern without the control of the Sejm',
+      'wojskowi obalili rząd w zamachu stanu i rządzą bez kontroli Sejmu');
     // Z — 1.55 (9A): on the path L the Sejm governs; it may only have been dissolved after a long crisis of the cabinets.
     if (S.chapter_two && S.chapter_two.path === 'L') {
       return dissolved(S) ? L('the Republic kept its parliamentary rule, but the Sejm was dissolved after a long crisis of the cabinets',
@@ -9236,7 +9258,9 @@
   // May 1926 (resolveCoup, K3): the share of the army each side moves, a hidden turnout, the Milicja and the strike of the railway workers. A PPS
   // in the cabinet sends all its organisations to the side of the government (10b); otherwise it decides on two pages (4A). The values are game
   // values (P).
-  const NAT = Object.freeze({notice: 10, violence: 15, rallies: 22, calm: 10, per_point: 0.002, chance_max: 0.08, gap: 6, cards: 2, from: rules.timeOf(1932, 1)});
+  // Z — 2.40 (W4 B of 31 XII 2026, „trochę rzadziej”: in 350 whole games from 1922 the nationalists took power in 91): 0.0015 for each point
+  // and at most 0.06 a month, instead of 0.002 and 0.08.
+  const NAT = Object.freeze({notice: 10, violence: 15, rallies: 22, calm: 10, per_point: 0.0015, chance_max: 0.06, gap: 6, cards: 2, from: rules.timeOf(1932, 1)});
   const NAT_SCENES = Object.freeze({violence: 'polish_event_right_violence', rallies: 'polish_event_right_rallies', plot: 'polish_event_national_plot'});
   const unitWord = n => rules.plural(n, 'jednostka', 'jednostki', 'jednostek');
   const costLine = n => L('Cost: ' + n + (n === 1 ? ' resource. ' : ' resources. '), 'Koszt: ' + n + ' ' + unitWord(n) + ' środków. ');
@@ -9280,7 +9304,7 @@
   const ppsInterior = S => ppsMember(S) && !!S.cabinet.portfolios && S.cabinet.portfolios.interior === 'pps';
   const membersLeave = (S, factor) => { S.party_orgs.apparatus.member_index = round(S.party_orgs.apparatus.member_index * factor, 4); };
 
-  // The chance that the plot of this month is made: none up to the agitation of 10, then 0.002 for each point, at most 0.08.
+  // The chance that the plot of this month is made: none up to the agitation of 10, then 0.0015 for each point, at most 0.06 (2.40).
   function nationalChance(S) {
     const mob = politics.rightState(S).mobilisation;
     return mob <= NAT.calm ? 0 : round(Math.min(NAT.chance_max, NAT.per_point * (mob - NAT.calm)), 4);
@@ -9621,7 +9645,8 @@
     return {kept: false, previous: head ? head.holder_name : '', name: right.name, id: right.id};
   }
   // The cabinet of the victors governs until the end of the chapter and answers to no Sejm (government.cabinetFalls keeps it).
-  const NAT_CABINET = Object.freeze({pm: 'national_coup', name: ['the National Government', 'Rząd Narodowy'], partners: ['zln', 'pschd']});
+  // Z — 2.40 (the user's note of 31 XII 2026: „powinniśmy unikać sformułowania »rząd narodowy«”): in Polish the cabinet is „rząd narodowców”.
+  const NAT_CABINET = Object.freeze({pm: 'national_coup', name: ['the National Government', 'Rząd narodowców'], partners: ['zln', 'pschd']});
   function natApply(Q) {
     const S = Q.S, C = natCoupOf(S), res = C.resolution, t = Q.time, cause = 'chapter_three:national_coup:' + C.outcome;
     const defended = C.stance !== 'aside', out = [], sign = n => (n > 0 ? '+' : '−') + Math.abs(n);
@@ -10919,7 +10944,8 @@
         stamp: L('in the Rząd Ludowy', 'w Rządzie Ludowym'), detail: ''};
     }
     if (!W || W.status !== 'war') return null;
-    return {pm: 'Tymczasowy Rząd Ludowy', cabinet: trlParties(W) + L(', at war with the government of ', ' w wojnie z rządem, na którego czele stoi ') + (S.cabinet && S.cabinet.pm_name ? S.cabinet.pm_name : ''),
+    return {pm: 'Tymczasowy Rząd Ludowy', cabinet: trlParties(W) + L(', at war with ' + (government.cabinetEn(S.cabinet).indexOf('the cabinet') === 0 ? 'the government of ' + (S.cabinet && S.cabinet.pm_name ? S.cabinet.pm_name : '') : government.cabinetEn(S.cabinet)),
+      ' w wojnie z ' + government.cabinetPl(S.cabinet, 'ins')),
       stamp: L('in the Rząd Ludowy', 'w Rządzie Ludowym'), detail: frontWords(W.front)};
   }
   const warMirrors = Q => { Q.pl_war_active = Q.S && warActive(Q.S) ? 1 : 0; return Q.pl_war_active; };
@@ -12706,7 +12732,8 @@
   const ROD4 = Object.freeze({hostile: 20, bloc: 12, good: 60, turnout: LAW38.invite, refused: Object.freeze({credibility: 3}),
     joined: Object.freeze({factions: Object.freeze({lewica: 3, centrum: -2})}), refuse: Object.freeze({government: -5, factions: Object.freeze({lewica: -3})}),
     portfolios: Object.freeze(['finance', 'economic', 'justice', 'agriculture', 'education'])});
-  const rodCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party !== 'pps' && !ppsMember(S);
+  // Z — 2.40 (W1 A of 31 XII 2026): not under the government of the military, which has just overthrown a cabinet by a coup.
+  const rodCabinet = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party !== 'pps' && !ppsMember(S) && S.cabinet.imposed !== 'army_coup';
   // Z — 2.31 (A): the cabinet that gave Gdańsk (or Pomerania) to Germany still governs and has refused no later demand (S.foreign.concession of
   // PolishForeign). While it does, there is no Government of National Defence.
   const conceding = S => {

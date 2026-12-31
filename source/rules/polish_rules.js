@@ -1545,6 +1545,13 @@
       return (article || '') + (MILITIA_NAME_PL[word] || word);
     });
   }
+  // Z — 2.40 (W3 A of 31 XII 2026): after the death of Piłsudski the card „Stosunek do rządów Piłsudskiego” is called „Stosunek do rządów
+  // sanacji” in the hand too (PolishEngineHooks.deckView).
+  const LATE_TITLES = Object.freeze({polish_party_sanacja_stance: Object.freeze(['Towards the Rule of the Sanacja', 'Stosunek do rządów sanacji'])});
+  function cardTitle(id, title, S) {
+    const late = LATE_TITLES[id];
+    return late && S && S.actors && S.actors.pilsudski && S.actors.pilsudski.died_at ? L(late[0], late[1]) : title;
+  }
   function withoutEffectNumbers(text) {
     return typeof text === 'string' ? text.replace(EFFECT_NUMBERS, '') : text;
   }
@@ -1735,7 +1742,7 @@
     getLanguage: getLanguage,
     L: L,
     markEffectNumbers: markEffectNumbers,
-    militiaWords: militiaWords,
+    militiaWords: militiaWords, cardTitle: cardTitle,
     withoutEffectNumbers: withoutEffectNumbers,
     registerStoredText: registerStoredText,
     storedText: storedText,

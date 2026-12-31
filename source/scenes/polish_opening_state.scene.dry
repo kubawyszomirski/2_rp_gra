@@ -309,7 +309,9 @@ try {
             if (!Q.sejm_chart_colors[row.id] && row.members && row.members.length) Q.sejm_chart_colors[row.id] = Q.party_colors[row.members[0]];
         }
         // Z — 2.24: the single list of Soviet Poland is not a joint list.
-        Q.pl_joint_lists_display = result && result.law !== 'soviet' ? result.lists.filter(function(list) { return list.members.length > 1; })
+        // Z — 2.40 (found by the whole games): the Stronnictwo Ludowe is one party (merged), not a joint list; the Polish lines of this
+        // scene (source/i18n/pl) show the Polish name of a list (name_pl) in the sentences of the results card too.
+        Q.pl_joint_lists_display = result && result.law !== 'soviet' ? result.lists.filter(function(list) { return list.members.length > 1 && !list.merged; })
             .map(function(list) { return list.name; }).join(', ') : '';
         // Z — 0.73: the 1919 votes of comparable lists are noted in the Library's election history, not on the results card.
         var firstResult = Q.sejm_results.length ? Q.sejm_results[0] : null;

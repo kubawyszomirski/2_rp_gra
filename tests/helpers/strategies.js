@@ -659,4 +659,6 @@ function summarize(run) {
   };
 }
 
-module.exports = { STRATEGIES, P, runCampaign, summarize, runPath, answer, form, context, ym };
+// Z — 2.40: the player of the whole game (tests/helpers/player.js) plays the months and the answers of these strategies in every chapter.
+module.exports = { STRATEGIES, P, runCampaign, summarize, runPath, answer, form, context, ym, playMonth, plan, prepare, pick, options,
+  FORMATION, PASSIVE_EVENTS, ACTIVE_EVENTS };

@@ -109,9 +109,10 @@ function elected(c, seats, cabinet) {
 const LEFT = {bbwr: 20, pps: 190, psl_wyzwolenie: 90, psl_piast: 30, npr: 14, pschd: 20, zln: 60, jewish_rep: 10, other_minorities_rep: 10, kpp: 0, other: 0};
 const RIGHT = {bbwr: 40, pps: 60, psl_wyzwolenie: 30, psl_piast: 90, npr: 24, pschd: 60, zln: 130, jewish_rep: 5, other_minorities_rep: 5, kpp: 0, other: 0};
 
-test('2.25 the plot of the national democrats has a chance that grows with the agitation: none up to 10, 0.002 a point, at most 0.08', () => {
+// Z — 2.40 (W4 B): 0.0015 a point and at most 0.06, instead of 0.002 and 0.08.
+test('2.25 the plot of the national democrats has a chance that grows with the agitation: none up to 10, 0.0015 a point, at most 0.06', () => {
   const {Q, S} = ready('pl'), right = PolishPolitics.rightState(S);
-  for (const [mob, chance] of [[0, 0], [10, 0], [15, 0.01], [30, 0.04], [50, 0.08], [100, 0.08]]) {
+  for (const [mob, chance] of [[0, 0], [10, 0], [15, 0.0075], [30, 0.03], [50, 0.06], [100, 0.06]]) {
     right.mobilisation = mob;
     assert.equal(PolishSecurity.nationalChance(S), chance, String(mob));
   }
@@ -120,7 +121,7 @@ test('2.25 the plot of the national democrats has a chance that grows with the a
   PolishSecurity.nationalSettle(Q, Q.time);
   assert.equal(S.chapter_three.nat.plot, null, 'a high agitation alone is no longer enough');
   Q.time += 1;
-  S.rng.rolls['national_plot:t' + (Q.time + 1)] = 0.05;
+  S.rng.rolls['national_plot:t' + (Q.time + 1)] = 0.04;
   PolishSecurity.nationalSettle(Q, Q.time);
   assert.equal(S.chapter_three.nat.plot.n, 1);
 });

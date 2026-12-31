@@ -67,7 +67,7 @@
   }
 
   // Z — 2.24: the short line under the bar shows the surname of the premier. A government without a named premier keeps a name that
-  // reads after „Rząd:”: „wojskowy”, „Narodowy”, „Tymczasowy Rząd Ludowy”, “the Military Government”.
+  // reads after „Rząd:”: „wojskowy”, „narodowców”, „Tymczasowy Rząd Ludowy”, “the Military Government”.
   const shortPremier = name => {
     const full = String(name || '').replace(/\s*\(.*\)\s*$/, '');
     if (/^Tymczasowy Rząd|Government$/.test(full)) return full;

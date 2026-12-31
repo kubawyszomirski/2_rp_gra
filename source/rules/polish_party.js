@@ -2595,6 +2595,8 @@
     const S = Q.S, c = S.economy && S.economy.climate;
     if (!c || c.t !== Q.time - 1 || !c.sign) return [];
     const lines = [], loss = c.sign < 0, cab = S.cabinet;
+    // The cabinet under which the month was settled (the end of the key of PolishEconomy.settleGovernmentClimate).
+    const former = !!cab && typeof c.key === 'string' && c.key.indexOf('|') >= 0 && c.key.split('|').pop() !== String(cab.id);
     // The premier's party first, then the partners and the supporters in the order of the cabinet.
     const order = cab ? [cab.party].concat(cab.partner_ids || [], cab.supporter_ids || []) : [];
     const rank = p => (order.indexOf(p) < 0 ? order.length : order.indexOf(p));
@@ -2604,14 +2606,26 @@
     // most and its supporters from outside less; PPS in its own sentence, short after the others and whole when it stands alone.
     let head = '';
     if (c.began && (members.length || supporters.length)) {
-      const gen = cab ? (government.NAME_GEN_PL && government.NAME_GEN_PL[cab.pm]) || cab.pm_name : '';
-      const en = cab ? 'the cabinet of ' + cab.pm_name : 'the cabinet';
-      head = loss ? (c.kind === 'crisis' ? L('The crisis weighs on ' + en + '.', 'Kryzys obciąża ' + (cab ? 'rząd ' + gen : 'rząd') + '.') :
-        L('The decline of output weighs on ' + en + '.', 'Spadek produkcji obciąża ' + (cab ? 'rząd ' + gen : 'rząd') + '.')) :
-        L('Good times help ' + en + '.', 'Dobra koniunktura pomaga ' + (cab ? 'rządowi ' + gen : 'rządowi') + '.');
+      // Z — 2.40: the cabinet in its Polish case (PolishGovernment.cabinetPl), also a cabinet imposed by a coup.
+      const en = government.cabinetEn(cab);
+      head = loss ? (c.kind === 'crisis' ? L('The crisis weighs on ' + en + '.', 'Kryzys obciąża ' + government.cabinetPl(cab, 'acc') + '.') :
+        L('The decline of output weighs on ' + en + '.', 'Spadek produkcji obciąża ' + government.cabinetPl(cab, 'acc') + '.')) :
+        L('Good times help ' + en + '.', 'Dobra koniunktura pomaga ' + government.cabinetPl(cab, 'dat') + '.');
       const en1 = loss ? 'lose' : 'win', pl1 = loss ? 'tracą' : 'zyskują';
       let text;
-      if (members.length && supporters.length) {
+      // Z — 2.40 (found by the whole games): the month was settled under another cabinet than the one that governs now (a coup or a change
+      // of the cabinet in the same month), so the sentence speaks of the previous cabinet and of its parties in the past tense.
+      if (former) {
+        const en2 = loss ? 'lost' : 'won', pl2 = loss ? 'straciły' : 'zyskały';
+        head = loss ? (c.kind === 'crisis' ? L('The crisis weighed on the previous cabinet.', 'Kryzys obciążył poprzedni rząd.') :
+          L('The decline of output weighed on the previous cabinet.', 'Spadek produkcji obciążył poprzedni rząd.')) :
+          L('Good times helped the previous cabinet.', 'Dobra koniunktura pomogła poprzedniemu rządowi.');
+        text = members.length && supporters.length ?
+          L(' The parties that sat in it ' + en2 + ' the most voters: ' + climateParties(members) + '; those that supported it from outside ' + en2 + ' fewer: ' + climateParties(supporters) + '.',
+            ' Najwięcej wyborców ' + pl2 + ' partie, które w nim zasiadały: ' + climateParties(members) + '; mniej ' + pl2 + ' te, które popierały go z zewnątrz: ' + climateParties(supporters) + '.') :
+          members.length ? L(' The parties that sat in it ' + en2 + ' voters: ' + climateParties(members) + '.', ' Wyborców ' + pl2 + ' partie, które w nim zasiadały: ' + climateParties(members) + '.') :
+            L(' The parties that supported it ' + en2 + ' voters: ' + climateParties(supporters) + '.', ' Wyborców ' + pl2 + ' partie, które go popierały: ' + climateParties(supporters) + '.');
+      } else if (members.length && supporters.length) {
         text = L(' The parties that sit in it ' + en1 + ' the most voters: ' + climateParties(members) + '; those that support it from outside ' + en1 + ' fewer: ' +
           climateParties(supporters) + '.', ' Najwięcej wyborców ' + pl1 + ' partie, które w nim zasiadają: ' + climateParties(members) + '; mniej ' + pl1 +
           ' te, które popierają go z zewnątrz: ' + climateParties(supporters) + '.');
@@ -2625,7 +2639,12 @@
     const pps = c.weights.pps;
     if (pps > 0) {
       const member = pps === 1;
-      if (head) {
+      if (head && former) {
+        lines.push(loss ? (member ? L('We lost voters too, as PPS sat in that cabinet.', 'Straciliśmy ich także my, bo PPS zasiadała w tamtym rządzie.') :
+          L('We lost some too, as we supported that cabinet.', 'Straciliśmy ich także my, bo też popieraliśmy tamten rząd.')) :
+          (member ? L('We won voters too, as PPS sat in that cabinet.', 'Zyskaliśmy ich także my, bo PPS zasiadała w tamtym rządzie.') :
+            L('We won some too, as we supported that cabinet.', 'Zyskaliśmy ich także my, bo też popieraliśmy tamten rząd.')));
+      } else if (head) {
         lines.push(loss ? (member ? L('We lose voters too, as PPS sits in this cabinet.', 'Tracimy ich także my, bo PPS zasiada w tym rządzie.') :
           L('We lose some too, as we support this cabinet.', 'Tracimy ich także my, bo też popieramy ten rząd.')) :
           (member ? L('We win voters too, as PPS sits in this cabinet.', 'Zyskujemy ich także my, bo PPS zasiada w tym rządzie.') :
@@ -4165,7 +4184,9 @@
     }
     if (reverse.kind === 'kpp_agreement') return !!S.actors.communist_cooperation.active_agreement;
     // Z — 1.52: on the path of Sanacja the Piłsudczycy demand that PPS back the cabinet of the camp while it stands in opposition.
-    if (reverse.kind === 'sanacja_support') return !!S.cabinet && !!S.cabinet.sanacja && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'opposition';
+    // Z — 2.40 (after W2 A of 31 XII 2026): not under the government of the military, which PPS neither enters nor backs.
+    if (reverse.kind === 'sanacja_support') return !!S.cabinet && !!S.cabinet.sanacja && S.cabinet.status === 'active' && S.cabinet.pps_mode === 'opposition' &&
+      S.cabinet.imposed !== 'army_coup';
     // Z — 1.54 (decision 4A): on the path L the Piłsudczycy demand that PPS call for an amnesty for Piłsudski while he is under arrest.
     if (reverse.kind === 'pils_amnesty') return !!S.chapter_two && S.chapter_two.path === 'L' && S.chapter_two.pilsudski === 'house_arrest' && S.chapter_two.pils_fate !== 'amnesty';
     // Z — 1.56: on the path C the Piłsudczycy demand the joint list with the ZNR while the lists are open and it is still possible.

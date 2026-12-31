@@ -1435,7 +1435,7 @@ Ten rozdział zastępuje punkt 7.2 tam, gdzie się od niego różni: rząd zawie
 
 ### 21.1. Zasady
 
-- **Kto** (decyzja P4): tylko rząd prawicy, która rządzi autorytarnie, czyli Rząd Narodowy po zamachu narodowców albo rząd prawicy po przejęciu stronnictwa przez „młodych”, sądach doraźnych, obozie odosobnienia, poprawce narodowej, sfałszowanym wyborze prezydenta lub własnej ordynacji. PPS jest wtedy poza rządem i go nie popiera. Karta „Zmiany w środowisku ND” przychodzi każdemu rządowi prawicy w latach 1937–1938, więc w praktyce chodzi o prawie każdy rząd prawicy, który wtedy rządził.
+- **Kto** (decyzja P4): tylko rząd prawicy, która rządzi autorytarnie, czyli rząd narodowców po zamachu narodowców albo rząd prawicy po przejęciu stronnictwa przez „młodych”, sądach doraźnych, obozie odosobnienia, poprawce narodowej, sfałszowanym wyborze prezydenta lub własnej ordynacji. PPS jest wtedy poza rządem i go nie popiera. Karta „Zmiany w środowisku ND” przychodzi każdemu rządowi prawicy w latach 1937–1938, więc w praktyce chodzi o prawie każdy rząd prawicy, który wtedy rządził.
 - **Kiedy** (decyzja H1 A): rząd decyduje w styczniu 1939, przy żądaniach Hitlera, tak jak przy ustępstwach z rozdziału 20.
 - **Szansa** wychodzi od 50% i mieści się między 15% a 80%. Podnoszą ją „młodzi” u steru stronnictwa albo rząd po zamachu (o 10 punktów) i małe zaufanie Zachodu. Obniżają ją silne związki, gotowość wojska i niepokój na ulicach. Rząd, który sojuszu nie zawrze, odmawia Hitlerowi jak sanacja.
 - **Treść sojuszu:** pakt antykominternowski, Gdańsk, niemiecka autostrada i kolej przez Pomorze, gwarancja granicy i umowa o nieagresji na dwadzieścia pięć lat. Dalszych żądań terytorialnych nie ma, więc w czerwcu 1939 Hitler nie żąda Pomorza.
@@ -1525,7 +1525,7 @@ Karty z 21.2–21.6 działają w grze (PL-CARDS-2.32, PL-ANTICOMINTERN-1936-38).
 - **Strajk przeciw paktowi** jest strajkiem politycznym, więc łamie porozumienie z Lewiatanem. Czyn po rozbitym strajku przychodzi na warunkach decyzji U4 A, z własnym wstępem: „Policja rozbiła nasz strajk przeciw paktowi z Hitlerem, a robotnicy są wzburzeni.”
 - **Karta wojskowych bez odpowiedzi.** Gdy PPS nie odpowie, oficerowie działają sami. Spisek przeciw rządowi, który już upadł, i spisek w czasie wojny domowej przepadają. Przewrót, którego strony nie otwarto, rozstrzyga się z końcem sierpnia i trafia do wiersza miesiąca.
 - **Przewrót przeciw rządowi paktu** nie zmienia poparcia dla demokracji, nie delegalizuje Milicji i nie zabiera partii członków, inaczej niż zamach wojskowych przeciw naszemu rządowi. Po nieudanym przewrocie, któremu pomogliśmy, związki tracą członków i zaufanie do nas.
-- **Ustawy przeciw Żydom** przychodzą pod każdym rządem prawicy z premierem z endecji, także pod Rządem Narodowym. Gdy sojusz zawrze rząd prawicy z premierem spoza endecji, karty nie ma.
+- **Ustawy przeciw Żydom** przychodzą pod każdym rządem prawicy z premierem z endecji, także pod rządem narodowców. Gdy sojusz zawrze rząd prawicy z premierem spoza endecji, karty nie ma.
 - **Epilog sojuszu** nie przychodzi w czasie wojny domowej: zostaje zwykły epilog wojny. **Od 2.39 (decyzja D6 A, rozdział 26.5):** ta gra ma własny epilog, w którym rząd wzywa na pomoc niemieckiego sojusznika.
 - **Osiągnięcia.** W epilogu sojuszu gra nie przyznaje trzech osiągnięć z września 1939. Udany strajk przeciw paktowi daje osiągnięcie „Ani kroku dalej”.
 
@@ -1536,7 +1536,7 @@ Szansa sojuszu w styczniu 1939 (zaufanie Zachodu 20, gotowość wojska 31, niepo
 | Stan gry | Szansa |
 |---|---|
 | prawica autorytarna po własnej ordynacji | 44% |
-| „młodzi” u steru stronnictwa albo Rząd Narodowy | 54% |
+| „młodzi” u steru stronnictwa albo rząd narodowców | 54% |
 | słabe związki, bez Milicji | 70% |
 | silne związki i silna Milicja | 52% |
 | zaufanie Zachodu 5 / 45 | 60% / 44% |
@@ -2337,7 +2337,9 @@ Skrypty nie mają ustawień dla PPS jako mniejszego partnera w cudzym rządzie a
 
 ### 26.9. Przejścia wzorcowe zakończeń (P4 A)
 
-Obok dziesięciu przejść rozdziałów III i IV (`ppstools/c34/run.cjs`) przy każdym wydaniu porównuje się sześć przejść z ustalonym ziarnem (`ppstools/c34/ref6.sh`, lista w `ppstools/c34/ref6.txt`):
+**Od 2.40** przy wydaniu porównuje się całe gry od 1922 roku (`tools/play/whole.cjs`, `tools/play/compare.cjs`; PL-CARDS-2.40), a przejścia opisane niżej, które zaczynały od przygotowanego stanu, nie są już uruchamiane. Żadna z linii całej gry nie dochodzi jeszcze od 1922 roku do Polski radzieckiej, „Lata 1941” po przewrocie, „Października 1939” ani wojny po pakcie z Hitlerem; te zakończenia sprawdzają tylko testy.
+
+Do wersji 2.39: obok dziesięciu przejść rozdziałów III i IV (`ppstools/c34/run.cjs`) przy każdym wydaniu porównywało się sześć przejść z ustalonym ziarnem (`ppstools/c34/ref6.sh`, lista w `ppstools/c34/ref6.txt`):
 
 | Przejście | Rząd | Zakończenie |
 |---|---|---|

@@ -180,7 +180,7 @@ test('2.24 without a President the top bar says who holds the power; in Soviet P
   const engine = restore('chapter3_start.js', 'PL_CHAPTER3_START', 'pl'), camp = {engine, Q: engine.state.qualities, S: engine.state.qualities.S};
   assert.equal(head(camp), 'Prezydent Rzeczypospolitej: Ignacy Mościcki');
   assert.equal(camp.Q.pl_top_pm_short, 'Sławek');
-  for (const [lang, pm, short] of [['pl', 'Rząd wojskowy', 'wojskowy'], ['pl', 'Rząd Narodowy', 'Narodowy'], ['en', 'the Military Government', 'the Military Government'],
+  for (const [lang, pm, short] of [['pl', 'Rząd wojskowy', 'wojskowy'], ['pl', 'Rząd narodowców', 'narodowców'], ['en', 'the Military Government', 'the Military Government'],
     ['en', 'the National Government', 'the National Government']]) {
     assert.equal(PolishTopbar.shortPremier(pm), short, lang + ': ' + pm);
   }

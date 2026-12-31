@@ -2631,10 +2631,11 @@
   function tolerationReviewText(Q) {
     const S = Q.S, cabinet = S.cabinet, open = government.responseCase(Q);
     if (!cabinet || !open || (open.kind !== 'review' && open.kind !== 'renewal')) return '';
-    const gen = (government.NAME_GEN_PL && government.NAME_GEN_PL[cabinet.pm]) || cabinet.pm_name;
+    // Z — 2.40: the cabinet in its Polish case (PolishGovernment.cabinetPl).
+    const en = government.cabinetEn(cabinet);
     const head = open.kind === 'review' ?
-      L('For three months we have tolerated the cabinet of ' + cabinet.pm_name + '.', 'Od trzech miesięcy tolerujemy rząd ' + gen + '.') :
-      L('Our six-month agreement to tolerate the cabinet of ' + cabinet.pm_name + ' is ending.', 'Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu ' + gen + '.');
+      L('For three months we have tolerated ' + en + '.', 'Od trzech miesięcy tolerujemy ' + government.cabinetPl(cabinet, 'acc') + '.') :
+      L('Our six-month agreement to tolerate ' + en + ' is ending.', 'Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu ' + government.cabinetPl(cabinet, 'gen') + '.');
     // Z — 1.90 (decision 2A of 13 XII 2026): the end of the term comes once; kept support goes on without a term.
     // Z — 1.91 (decision 5A of 13 XII 2026): the card „Poparcie dla rządu” comes back only when the cabinet acts against us.
     const tail = open.kind === 'renewal' ? L(' If we keep our support, the toleration goes on without a term, and we will decide on it again only when the cabinet acts against us.',

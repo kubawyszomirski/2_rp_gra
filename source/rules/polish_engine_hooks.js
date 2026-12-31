@@ -92,7 +92,7 @@
       // Z — 1.68 (decision 12B): the card of the Milicja is called Akcja Socjalistyczna after the reorganisation.
       // Z — 2.24: the title comes from the card itself, in the language of the game now, not from the moment the card was drawn.
       const own = (engine.game.scenes[card.id] || {}).title, title = typeof own === 'string' ? own : card.title;
-      return {id: card.id, title: rules.militiaWords ? rules.militiaWords(title, Q.S) : title, image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
+      return {id: card.id, title: rules.cardTitle(card.id, rules.militiaWords ? rules.militiaWords(title, Q.S) : title, Q.S), image: card.image || (engine.game.scenes[card.id] || {}).cardImage, until: until,
         urgent: !!card.urgent, discard: rules.discardStatus(Q, engine.state, card.id)};
     });
     const key = deckId.split('.').pop();
