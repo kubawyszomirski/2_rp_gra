@@ -44,11 +44,11 @@ test('Powrót prawicy 1.40: at the beginning of 1926 the cabinet falls without t
 });
 
 test('Koniec rozdziału 1.40 (Z — 1.47, 1.49): the coup closes chapter I, its balance follows the outcome, and chapter II opens with the balance of the coup', () => {
-  // The passive PPS of the reference runs: Witos governs from 1924, so the preparations start in I 1926 and the coup breaks out in IV.
+  // The passive PPS of the reference runs: Witos governs from 1924, so the preparations start in I 1926 and the coup breaks out in V (Z — 2.42; in IV before).
   const run = strategies.runCampaign('N_A', 1922);
   const engine = run.engine;
   const Q = engine.state.qualities, S = Q.S;
-  assert.deepEqual([S.coup.countdown.trigger, S.coup.attempt.declared_at], ['right_coalition', T(1926, 4)]);
+  assert.deepEqual([S.coup.countdown.trigger, S.coup.attempt.declared_at], ['right_coalition', T(1926, 5)]);
   assert.deepEqual([S.coup.phase, !!S.coup.outcome, S.coup.effects_complete], ['resolved', true, true], 'the coup was played in chapter I');
   assert.deepEqual([S.chapter.status, S.chapter.reason, S.chapter.trigger_id], ['ended', 'coup', S.coup.attempt_id]);
   assert.ok(S.chapter.report.state.turning_point.outcome, 'the balance is written after the outcome');

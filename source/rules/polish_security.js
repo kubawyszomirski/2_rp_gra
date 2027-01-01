@@ -633,6 +633,11 @@
   // warning comes at the latest in September 1926 with the coup in December, and a countdown started later is shortened to December;
   // without a coup chapter I ends on 31 XII 1926 and the 1.40 rules of the latest coup pass to the path C of chapter II.
   const COUNTDOWN_MONTHS = 3;
+  // Z — 2.42 (1 I 2027): in chapter I no coup comes before May 1926. Against a cabinet of Chjeno-Piast it comes in May, or, when that cabinet is
+  // formed later, in its first month (historically the cabinet of Witos of 10 V and the coup of 12–14 V 1926); the other warnings keep
+  // their three months. Chapter II keeps its own window.
+  const COUP_EARLIEST = rules.timeOf(1926, 5);
+  const coupMonth = (now, trigger) => Math.min(COUP_WINDOW_TO, Math.max(COUP_EARLIEST, trigger === 'right_coalition' ? now : now + COUNTDOWN_MONTHS));
   // Without the right in power only a very high pressure starts the preparations (a game value: the open military case alone brings
   // the pressure to the political crisis of 55 by the turn of 1926, so the coup is delayed when PPS keeps the cabinet alive).
   const COUNTDOWN_PRESSURE = 75;
@@ -667,6 +672,10 @@
   // them the two sides reach a settlement while the institutions still work, else the conflict drags on.
   // Z — 1.35: the hidden turnout of each side between 0.70 and 1.30 (0.80–1.20 until 1.34), a victory from 1.15 times the other side.
   const COUP_TURNOUT = Object.freeze({low: 0.70, span: 0.60});
+  // Z — 2.42: against a cabinet of Chjeno-Piast in chapter I more officers follow Piłsudski (5%), as the return of Witos was the occasion of the
+  // coup of May 1926. Since 2.42 the coup comes two months earlier, with fewer of his officers won over by then; this keeps his victories at
+  // about 55 in 100 (a game value, calibrated on 400 games of chapter I).
+  const COUP_RALLY = 1.05;
   const COUP_VICTORY = 1.15;
   const COUP_SETTLEMENT_DEMOCRACY = 45;
   const MILITIA_COUP_FACTOR = 1.5;
@@ -811,12 +820,17 @@
       if (trigger) {
         const second = rules.chapterNumber(S) === 2;
         C.phase = 'political_crisis';
-        C.countdown = {started_at: t, due_at: Math.min(second ? (shadowThreat(S) ? SHADOW_LATE_COUP_LAST : SHADOW_COUP_LAST) : COUP_WINDOW_TO, now + COUNTDOWN_MONTHS), trigger: trigger};
+        C.countdown = {started_at: t, due_at: second ? Math.min(shadowThreat(S) ? SHADOW_LATE_COUP_LAST : SHADOW_COUP_LAST, now + COUNTDOWN_MONTHS) : coupMonth(now, trigger), trigger: trigger};
         C.log.push({t: t, kind: 'political_crisis', pressure: round(C.pressure, 4), trigger: trigger, due_at: C.countdown.due_at});
         // Z — 1.56 (decision 3A): on the path C the ultimatum of Piłsudski. Z — 1.68 (decision 3 of 5 XII 2026, the user's note „możemy
         // usunąć tę kartę”): in chapter I no card warns of the coup; Z — 2.41 (A15): the term once written for it is gone too.
         if (second) S.politics.due.polish_event_shadow_ultimatum = 'ultimatum:t' + t;
       }
+    }
+    // Z — 2.42: a cabinet of Chjeno-Piast formed while the preparations run brings the coup forward.
+    if (C.phase === 'political_crisis' && C.countdown && rules.chapterNumber(S) === 1 && C.countdown.trigger !== 'right_coalition' && rightCoalition(S)) {
+      const due = coupMonth(now, 'right_coalition');
+      if (due < C.countdown.due_at) C.countdown = Object.assign({}, C.countdown, {due_at: due, trigger: 'right_coalition'});
     }
     if (C.phase === 'political_crisis' && C.countdown && now >= C.countdown.due_at) declareAttempt(Q, now, coupGates(Q, now));
     return C.phase;
@@ -856,8 +870,10 @@
   // tests and probes of the path L. spec.commit lists the commitments to try in order ('rail', 'militia', 'both', ...), then 'none'.
   function scriptedCoup(Q, spec) {
     const S = Q.S, C = S.coup, now = Q.time;
-    if (S.chapter.status === 'ended' || (C.attempt_id !== null && C.phase !== 'resolved')) throw new Error('scriptedCoup: the chapter has ended or a coup runs');
-    const A = declareAttempt(Q, now, {historical: !!spec.historical});
+    // Z — 2.42: a coup that the game itself has declared for this month, and that has not begun, is played as scripted.
+    const declared = C.attempt_id !== null && C.phase === 'attempt_declared' && !!C.attempt && C.attempt.declared_at === now;
+    if (S.chapter.status === 'ended' || (C.attempt_id !== null && C.phase !== 'resolved' && !declared)) throw new Error('scriptedCoup: the chapter has ended or a coup runs');
+    const A = declared ? C.attempt : declareAttempt(Q, now, {historical: !!spec.historical});
     coupBegin(Q);
     coupStance(Q, spec.stance);
     const pils = spec.winner === 'pils';
@@ -961,7 +977,8 @@
   }
 
   // Z — 1.50 (decision Q5A of 29 XI 2026): a second route — a club of at least 50 deputies with a relation of at least 80 to Piłsudski.
-  const STRONG_CLUB = Object.freeze({seats: 50, relation: 80});
+  // Z — 2.42 (1 I 2027): 45 deputies; with 50 PPS never entered the cabinet of Bartel in the whole games of the measurement.
+  const STRONG_CLUB = Object.freeze({seats: 45, relation: 80});
   function sanacjaNeedsPPS(Q) {
     const S = Q.S;
     if (ppsLeverage(Q) >= sanacjaStrength(Q)) return true;
@@ -2105,12 +2122,13 @@
     let shift = clip((sanacjaStrength(Q) - 45) / 5, 0, 4) * (S.politics.democracy < 60 ? 1.25 : 1), cap = 4;
     // Z — 1.53 (G8): at the election after the dissolution the abuses are larger — up to 8 points: half a point for each precedent of going
     // round the Sejm (at most 2), 2 after the arrests, when the lists of the opposition are annulled in part of the country; a camp forced
-    // to give way by a strike or an armed resistance abuses half as much (G6A).
+    // to give way by a strike or an armed resistance abuses half as much (G6A). Z — 2.42 (1 I 2027): up to 16 points and 10 after the
+    // arrests, so that BBWR comes out near its 249 seats of XI 1930 (PL-BREST-1930).
     if (dissolved(S)) {
       const ev = stageEvents(S), arrests = ev.arrests || {};
-      shift += Math.min(2, 0.5 * (S.chapter_two.precedents || []).length) + (arrests.happened ? 2 : 0);
+      shift += Math.min(2, 0.5 * (S.chapter_two.precedents || []).length) + (arrests.happened ? 10 : 0);
       if (arrests.freed) shift *= 0.5;
-      cap = 8;
+      cap = 16;
     }
     shift = round(shift, 4);
     const amount = Math.min(shift, cap);
@@ -3036,26 +3054,44 @@
   // ---- The second wave of BBWR (G8): when the Sejm is dissolved, BBWR wins over another share of the voters of the other parties — scaled by
   // the strength of the camp (the authority of Piłsudski, the times, the President, the Sejm), less from the parties of the Centrolew, which
   // stand together, and from a PPS in opposition; none from the KPP (P). The abuses at the count follow (electionAbuse).
+  // Z — 2.42 (the user's number of 1 I 2027): a fifth of the voters of a PPS in opposition instead of 3%, with a sentence on the month page; a
+  // won strike or armed resistance after the arrests brings half of them back (waveReturns).
   const BBWR_WAVE = Object.freeze({npr: 0.40, psl_piast: 0.40, pschd: 0.35, psl_wyzwolenie: 0.20, minorities_bloc: 0.20, zln: 0.15, other: 0.6});
-  const BBWR_WAVE_PPS = Object.freeze({member: 0.15, external_support: 0.10, opposition: 0.03});
+  const BBWR_WAVE_PPS = Object.freeze({member: 0.15, external_support: 0.10, opposition: 0.20});
   const BBWR_WAVE_UNITED = 0.6;
   function bbwrWave(Q) {
     const S = Q.S, electorate = globalThis.PolishElectorate, ev = stageEvents(S);
     if (!bbwrFounded(Q) || !electorate || !S.society || !Array.isArray(S.society.cells) || ev.wave) return null;
     const factor = round(clip((sanacjaStrength(Q) - 40) / 30, 0, 1.3), 4);
     const united = S.chapter_two.centrolew ? S.chapter_two.centrolew.list_partners || S.chapter_two.centrolew.partners : [];
-    const shares = Object.assign({}, BBWR_WAVE, {pps: BBWR_WAVE_PPS[ppsMode(S)] || 0.03});
+    const shares = Object.assign({}, BBWR_WAVE, {pps: BBWR_WAVE_PPS[ppsMode(S)] || BBWR_WAVE_PPS.opposition});
     for (const p of united) if (shares[p] !== undefined) shares[p] *= BBWR_WAVE_UNITED;
+    const ours = {};
     for (const cell of S.society.cells) {
       if (typeof cell.propensity.bbwr !== 'number') continue;
+      const before = cell.propensity.pps;
       for (const party of Object.keys(shares)) {
         if (typeof cell.propensity[party] === 'number') electorate.transfer(cell, party, 'bbwr', cell.propensity[party] * shares[party] * factor);
       }
+      if (typeof before === 'number' && before > cell.propensity.pps) ours[cell.id] = round(before - cell.propensity.pps, 6);
     }
-    ev.wave = {t: Q.time, factor: factor};
+    ev.wave = {t: Q.time, factor: factor, ours: ours};
+    if (ppsMode(S) === 'opposition' && factor > 0) notice(S, Q.time, 'The administration backs the campaign of the BBWR and intimidates the voters of the opposition, so some of them turn away from PPS.',
+      'Administracja wspiera kampanię BBWR i zastrasza wyborców opozycji, więc część z nich odwraca się od PPS.');
     electorate.writeClassMirrors(Q);
     electorate.recomputeSupport(Q);
     return ev.wave;
+  }
+
+  // Z — 2.42: the camp gives way after the arrests: half of the voters it took from PPS by the pressure of the administration come back.
+  function waveReturns(Q) {
+    const S = Q.S, electorate = globalThis.PolishElectorate, wave = stageEvents(S).wave;
+    if (!wave || !wave.ours || wave.returned || !electorate) return false;
+    for (const cell of S.society.cells) if (wave.ours[cell.id] > 0) electorate.transfer(cell, 'bbwr', 'pps', Math.min(wave.ours[cell.id] / 2, cell.propensity.bbwr || 0));
+    wave.returned = Q.time;
+    electorate.writeClassMirrors(Q);
+    electorate.recomputeSupport(Q);
+    return true;
   }
 
   // ---- The arrests (G5A; PL-BREST-1930): after the dissolution, only against a PPS in opposition and only when the camp is strong — more
@@ -3215,8 +3251,9 @@
       if (won) {
         arrests.freed = Q.time;
         party.liftPressRestriction(Q, 'brest:t' + arrests.t);
-        text = L('The factories and the railways stop. After a few days the camp gives way: the prisoners are released, and the election will be watched more closely.',
-          'Stają fabryki i koleje. Po kilku dniach sanacja ustępuje: więźniowie wychodzą na wolność, a wybory będą pilniej obserwowane.');
+        waveReturns(Q);
+        text = L('The factories and the railways stop. After a few days the camp gives way: the prisoners are released, and the authorities give up part of their abuses. Some of the intimidated voters come back to us.',
+          'Stają fabryki i koleje. Po kilku dniach sanacja ustępuje: więźniowie wychodzą na wolność, a władze wycofują się z części nadużyć. Wraca do nas część zastraszonych wyborców.');
       } else {
         for (const id of Object.keys(S.unions || {})) {
           S.unions[id].reach = clip(S.unions[id].reach - 4, 0, 100);
@@ -3233,8 +3270,9 @@
         party.liftPressRestriction(Q, 'brest:t' + arrests.t);
         S.chapter_two.setback = ARMED_SETBACK;
         S.politics.violence = clip(S.politics.violence + 10, 0, 100);
-        text = L('The Milicja and our partners stand up in several cities, and the army hesitates to fire. The camp gives way: the prisoners are released, but blood has been shed.',
-          'Milicja i nasi partnerzy wychodzą do walki w kilku miastach, a wojsko waha się strzelać. Sanacja ustępuje: więźniowie wychodzą na wolność, ale polała się krew.');
+        waveReturns(Q);
+        text = L('The Milicja and our partners stand up in several cities, and the army hesitates to fire. The camp gives way: the prisoners are released, and the authorities give up part of their abuses, but blood has been shed. Some of the intimidated voters come back to us.',
+          'Milicja i nasi partnerzy wychodzą do walki w kilku miastach, a wojsko waha się strzelać. Sanacja ustępuje: więźniowie wychodzą na wolność, a władze wycofują się z części nadużyć, ale polała się krew. Wraca do nas część zastraszonych wyborców.');
       } else {
         S.militia.strength = Math.round(S.militia.strength * 0.3);
         party.addPressRestriction(Q, {id: 'suspension:t' + Q.time, event_id: cause, reach_penalty: 20, expires_at: Q.time + 4});
@@ -5181,7 +5219,7 @@
       const rollId = 'coup_' + C.attempt_id + ':' + s + ':turnout';
       const u = rules.roll(S, rollId);
       A.rolls[rollId] = u;
-      turnout[s] = round(COUP_TURNOUT.low + COUP_TURNOUT.span * u, 6);
+      turnout[s] = round((COUP_TURNOUT.low + COUP_TURNOUT.span * u) * (s === 'pils' && rules.chapterNumber(S) === 1 && rightCoalition(S) ? COUP_RALLY : 1), 6);
     }
     const head = Q.polish_presidency && Q.polish_presidency.current;
     const cabinetOk = !!S.cabinet && (S.cabinet.status === 'active' || S.cabinet.status === 'caretaker');
@@ -8485,6 +8523,8 @@
   // or stays and votes against; the clubs with which our relations are at least 55 stay with us (the rule of LEGAL_AMENDMENT_RELATION), and the
   // constitution falls when the votes against reach a third [A]. With PPS in the cabinet of the camp it votes for, or against and leaves the
   // cabinet. A constitution that falls in 1934 comes back in III 1935; if it falls again, the Constitution of 1921 stays until chapter IV.
+  // Z — 2.42 (the user's notes of 1 I 2027): the second vote has no choice of its own. In XII 1934 the sanacja seeks our votes by a deal or by
+  // threats (constitutionVotesChoose), and in III 1935 a page tells how the vote went and why (constitutionSecondChoose).
   const CONSTITUTION_AT = Object.freeze([rules.timeOf(1934, 1), rules.timeOf(1935, 3)]);
   const CONSTITUTION_IN_FORCE = rules.timeOf(1935, 4);
   const CONSTITUTION_CLUBS = Object.freeze(['psl_wyzwolenie', 'psl_piast', 'npr', 'pschd', 'zln', 'jewish_rep', 'other_minorities_rep', 'minorities_bloc', 'kpp']);
@@ -8503,8 +8543,7 @@
   const constitutionRecord = S => c3Record(S).constitution || null;
   function constitutionDue(Q) {
     if (!campRuleThree(Q)) return false;
-    const c = constitutionRecord(Q.S), at = c ? (c.status === 'rejected' && c.tries === 1 ? CONSTITUTION_AT[1] : null) : CONSTITUTION_AT[0];
-    return at !== null && Q.time >= at && Q.time <= at + 2;
+    return !constitutionRecord(Q.S) && Q.time >= CONSTITUTION_AT[0] && Q.time <= CONSTITUTION_AT[0] + 2;
   }
   const constitutionStaying = S => CONSTITUTION_CLUBS.filter(id => clubSeats(S, [id]) > 0 && (S.actors.relations[id] || 0) >= LEGAL_AMENDMENT_RELATION);
   // Art. 125 of the Constitution of 1921: at least half of the deputies present and two thirds of the votes. When the opposition leaves the hall
@@ -8530,13 +8569,12 @@
     return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + (k ? ' i ' : ' and ') + names[names.length - 1];
   };
   function constitutionView(Q) {
-    const S = Q.S, second = !!constitutionRecord(S), member = ppsMode(S) === 'member', t = constitutionTally(S, 'against'), stay = constitutionStaying(S);
+    const S = Q.S, member = ppsMode(S) === 'member', t = constitutionTally(S, 'against'), stay = constitutionStaying(S);
     Q.pl_c3k_member = member ? 1 : 0;
     supporterView(Q, 'constitution');
     Q.pl_c3k_for = constitutionStatus(Q, 'for').available ? 1 : 0;
-    Q.pl_c3k_intro = (second ? L('The camp brings its constitution to the Sejm again.', 'Sanacja ponownie wnosi do Sejmu swoją konstytucję.') + ' ' :
-      L('The camp brings to the Sejm a new constitution: the President is to name the prime minister and the ministers without regard to the Sejm, to dissolve the Sejm and the Senate and to issue decrees with the force of law.',
-        'Sanacja wnosi do Sejmu nową konstytucję: prezydent ma mianować premiera i ministrów bez oglądania się na Sejm, rozwiązywać Sejm i Senat i wydawać dekrety z mocą ustawy.') + ' ') +
+    Q.pl_c3k_intro = L('The camp brings to the Sejm a new constitution: the President is to name the prime minister and the ministers without regard to the Sejm, to dissolve the Sejm and the Senate and to issue decrees with the force of law.',
+        'Sanacja wnosi do Sejmu nową konstytucję: prezydent ma mianować premiera i ministrów bez oglądania się na Sejm, rozwiązywać Sejm i Senat i wydawać dekrety z mocą ustawy.') + ' ' +
       L('A change of the constitution needs two thirds of the votes cast, so it falls if at least ' + t.needed + ' deputies vote against.',
         'Zmiana konstytucji wymaga dwóch trzecich oddanych głosów, więc upadnie, jeśli przeciw zagłosuje co najmniej ' + t.needed + ' ' + rules.plural(t.needed, 'poseł', 'posłów', 'posłów') + '.') + ' ' +
       (t.yes < t.quorum ? L('The vote is valid only with at least half of the deputies in the hall, that is ' + t.quorum + '. The camp has fewer, so if the opposition leaves the hall the vote will be void.',
@@ -8551,7 +8589,7 @@
   function constitutionChoose(Q, choice) {
     const status = constitutionStatus(Q, choice);
     if (!status.available) throw new Error('constitutionChoose: ' + choice);
-    const S = Q.S, record = c3Record(S), before = constitutionRecord(S), tries = (before ? before.tries : 0) + 1, cause = 'chapter_three:constitution:' + choice + ':' + tries;
+    const S = Q.S, cause = 'chapter_three:constitution:' + choice + ':1';
     if (choice === 'against_leave') leaveCampCabinet(Q, cause, 'constitution');
     const sharp = choice === 'walkout' || choice === 'against';
     const lead = sharp ? condemnation(Q, CONSTITUTION_EFFECTS[choice], cause, 'constitution') : '';
@@ -8559,34 +8597,161 @@
     const tally = constitutionTally(S, choice);
     if (choice === 'walkout') campPrecedent(Q, 'constitution_walkout', 2);
     const passed = tally.passes;
-    if (passed) {
-      S.politics.democracy = clip(S.politics.democracy - 4, 0, 100);
-      record.notices = (record.notices || []).concat([{t: Math.max(CONSTITUTION_IN_FORCE, Q.time + 1), text: [
-        'The new constitution comes into force: the President names the prime minister and the ministers without regard to the Sejm, may dissolve the Sejm and the Senate and issues decrees with the force of law.',
-        'Wchodzi w życie nowa konstytucja: prezydent mianuje premiera i ministrów bez oglądania się na Sejm, może rozwiązać Sejm i Senat i wydaje dekrety z mocą ustawy.']}]);
-    } else {
-      react(Q, {credibility: 3, authority: 1}, cause + ':fell');
-    }
-    record.constitution = {status: passed ? 'passed' : 'rejected', tries: tries, t: Q.time, choice: choice, yes: tally.yes, no: tally.no, staying: tally.staying,
-      in_force: passed ? Math.max(CONSTITUTION_IN_FORCE, Q.time + 1) : null, kept_1921: !passed && tries >= 2};
-    S.history.reasons.push({t: Q.time, kind: 'constitution', choice: choice, passed: passed, tries: tries});
-    party.writeMirrors(Q);
-    government.writeGovernmentMirrors(Q);
+    if (!passed) react(Q, {credibility: 3, authority: 1}, cause + ':fell');
+    const voted = constitutionVoted(Q, {passed: passed, tries: 1, choice: choice, yes: tally.yes, no: tally.no, staying: tally.staying});
     const votes = L(tally.yes + ' for and ' + tally.no + ' against', tally.yes + ' ' + rules.plural(tally.yes, 'głos', 'głosy', 'głosów') + ' za i ' + tally.no + ' przeciw');
     Q.pl_c3k_result = choice === 'walkout' ? (passed ? L('PPS leaves the hall with the opposition. The camp alone adopts its constitution at once.', 'PPS wychodzi z sali razem z opozycją. Sanacja sama od razu przyjmuje swoją konstytucję.') :
       L('PPS leaves the hall with the opposition. Fewer than half of the deputies stay, so the vote is void and the constitution falls.',
         'PPS wychodzi z sali razem z opozycją. Na sali zostaje mniej niż połowa posłów, więc głosowanie jest nieważne i konstytucja upada.') + ' ' +
-        (tries >= 2 ? L('The Constitution of 1921 stays in force.', 'Konstytucja z 1921 roku zostaje w mocy.') :
-          L('The camp announces that it will bring the constitution again.', 'Sanacja zapowiada, że wniesie konstytucję jeszcze raz.'))) :
+        L('The camp announces that it will bring the constitution again.', 'Sanacja zapowiada, że wniesie konstytucję jeszcze raz.')) :
       choice === 'for' ? L('Our deputies vote for the constitution of the camp, which passes: ' + votes + '.', 'Nasi posłowie głosują za konstytucją sanacji, która przechodzi: ' + votes + '.') :
       (choice === 'against_leave' ? L('PPS votes against, and its ministers leave the cabinet. ', 'PPS głosuje przeciw, a jej ministrowie odchodzą z rządu. ') : '') +
       (passed ? L('Our votes are not enough: the constitution passes, ' + votes + '.', 'Nasze głosy nie wystarczają: konstytucja przechodzi, ' + votes + '.') :
         L('The constitution falls: ' + votes + '.', 'Konstytucja upada: ' + votes + '.') + ' ' +
-        (tries >= 2 ? L('The Constitution of 1921 stays in force.', 'Konstytucja z 1921 roku zostaje w mocy.') :
-          L('The camp announces that it will bring the constitution again.', 'Sanacja zapowiada, że wniesie konstytucję jeszcze raz.')));
+        L('The camp announces that it will bring the constitution again.', 'Sanacja zapowiada, że wniesie konstytucję jeszcze raz.'));
     Q.pl_c3k_result = lead + Q.pl_c3k_result;
-    if (passed) Q.pl_c3k_result += ' ' + L('It will come into force in April 1935.', 'Wejdzie w życie w kwietniu 1935 roku.');
+    if (passed) Q.pl_c3k_result += ' ' + CONSTITUTION_FORCE_WORDS();
+    return voted;
+  }
+  const CONSTITUTION_FORCE_WORDS = () => L('It will come into force in April 1935.', 'Wejdzie w życie w kwietniu 1935 roku.');
+  // The record of a vote: a constitution that passes weakens democracy and comes into force in IV 1935, with a sentence on the month page.
+  function constitutionVoted(Q, vote) {
+    const S = Q.S, record = c3Record(S), force = vote.passed ? Math.max(CONSTITUTION_IN_FORCE, Q.time + 1) : null;
+    if (vote.passed) {
+      S.politics.democracy = clip(S.politics.democracy - CONSTITUTION_DEMOCRACY.passed, 0, 100);
+      record.notices = (record.notices || []).concat([{t: force, text: [
+        'The new constitution comes into force: the President names the prime minister and the ministers without regard to the Sejm, may dissolve the Sejm and the Senate and issues decrees with the force of law.',
+        'Wchodzi w życie nowa konstytucja: prezydent mianuje premiera i ministrów bez oglądania się na Sejm, może rozwiązać Sejm i Senat i wydaje dekrety z mocą ustawy.']}]);
+    }
+    record.constitution = Object.assign({}, record.constitution, {status: vote.passed ? 'passed' : 'rejected', tries: vote.tries, t: Q.time, choice: vote.choice, yes: vote.yes, no: vote.no, staying: vote.staying,
+      in_force: force, kept_1921: !vote.passed && vote.tries >= 2});
+    S.history.reasons.push({t: Q.time, kind: 'constitution', choice: vote.choice, passed: vote.passed, tries: vote.tries});
+    party.writeMirrors(Q);
+    government.writeGovernmentMirrors(Q);
     return record.constitution;
+  }
+
+  // ---- Z — 2.42 (the user's notes of 1 I 2027; PL-CARDS-2.42): the card „Sanacja szuka głosów”, XII 1934 – II 1935, once --------------------------
+  // The constitution fell in I 1934, PPS is in opposition and did not vote for it, and the camp with our deputies would have at least half of the
+  // Sejm. With fair relations (40) the cabinet offers a deal: the political prisoners go free and "Robotnik" is no longer confiscated; with worse
+  // ones the police search the premises of PPS and the authorities threaten its people with the camp in Bereza (with prison when there is no camp).
+  // PPS stays in the hall and abstains, which passes the constitution, or refuses. An alternate-history course; game values (P).
+  const CONSTITUTION_VOTES_AT = Object.freeze([rules.timeOf(1934, 12), rules.timeOf(1935, 2)]), CONSTITUTION_DEAL = 40;
+  const CONSTITUTION_DEMOCRACY = Object.freeze({passed: 4, marshal: 4});
+  const CONSTITUTION_VOTES = Object.freeze({
+    deal: Object.freeze({
+      accept: Object.freeze({camp: 8, people: -5, factions: Object.freeze({lewica: 8}), credibility: -5, press: Object.freeze({reach: 10, months: 12})}),
+      refuse: Object.freeze({camp: -5, factions: Object.freeze({lewica: -3}), credibility: 2})}),
+    threat: Object.freeze({
+      accept: Object.freeze({people: -5, factions: Object.freeze({lewica: 10}), credibility: -8}),
+      refuse: Object.freeze({factions: Object.freeze({lewica: -3}), credibility: 3, members: 0.97, confiscations: Object.freeze({reach: 10, months: 3})})}),
+  });
+  const campSeats = S => clubSeats(S, CONSTITUTION_CAMP);
+  const halfOfSejm = S => Math.ceil((S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0) / 2);
+  const campRelation = S => (S.actors.relations.bbwr !== undefined ? S.actors.relations.bbwr : S.actors.relations.pilsudski) || 0;
+  const secondVotePending = S => { const c = constitutionRecord(S); return !!c && c.status === 'rejected' && c.tries === 1; };
+  function constitutionVotesDue(Q) {
+    if (!campRuleThree(Q) || Q.time < CONSTITUTION_VOTES_AT[0] || Q.time > CONSTITUTION_VOTES_AT[1]) return false;
+    const S = Q.S, c = constitutionRecord(S);
+    return secondVotePending(S) && !c.talks && c.choice !== 'for' && ppsMode(S) === 'opposition' && campSeats(S) + clubSeats(S, ['pps']) >= halfOfSejm(S);
+  }
+  const constitutionTone = S => (campRelation(S) >= CONSTITUTION_DEAL ? 'deal' : 'threat');
+  const constitutionVotesStatus = (Q, choice) => (constitutionVotesDue(Q) && (choice === 'accept' || choice === 'refuse') ? OK : no(''));
+  function constitutionVotesView(Q) {
+    const S = Q.S, tone = constitutionTone(S), A = CONSTITUTION_VOTES[tone].accept, R = CONSTITUTION_VOTES[tone].refuse, camp = !!c3Record(S).bereza;
+    Q.pl_c3v_deal = tone === 'deal' ? 1 : 0;
+    if (tone === 'deal') {
+      Q.pl_c3v_intro = L('In January the constitution of the sanacja fell in the Sejm. Before the second vote the cabinet offers PPS a deal: it will release the political prisoners and stop confiscating "Robotnik" if our deputies stay in the hall and abstain.',
+        'W styczniu konstytucja sanacji upadła w Sejmie. Przed drugim głosowaniem rząd proponuje PPS ugodę: zwolni więźniów politycznych i przestanie konfiskować „Robotnika”, jeśli nasi posłowie zostaną na sali i wstrzymają się od głosu.');
+      Q.pl_c3v_accept_line = costLine(0) + L('The constitution will pass. The political prisoners go free, "Robotnik" gains readers for a year (' + signed(A.press.reach) + ') and our relations with the sanacja improve (' + signed(A.camp) + '). But the discontent of the Left of PPS rises (' + signed(A.factions.lewica) + '), our relations with the ludowcy worsen (' + signed(A.people) + ') and our credibility falls (' + signed(A.credibility) + ').',
+        'Konstytucja przejdzie. Więźniowie polityczni wychodzą na wolność, „Robotnik” przez rok zyskuje czytelników (' + signed(A.press.reach) + '), a stosunki z sanacją się poprawiają (' + signed(A.camp) + '). Niezadowolenie Lewicy PPS wzrasta jednak (' + signed(A.factions.lewica) + '), stosunki z ludowcami się pogarszają (' + signed(A.people) + '), a nasza wiarygodność spada (' + signed(A.credibility) + ').');
+      Q.pl_c3v_refuse_line = costLine(0) + L('Our credibility grows (' + signed(R.credibility) + ') and the discontent of the Left of PPS falls (' + signed(R.factions.lewica) + '), but our relations with the sanacja worsen (' + signed(R.camp) + ').',
+        'Nasza wiarygodność rośnie (' + signed(R.credibility) + '), a niezadowolenie Lewicy PPS spada (' + signed(R.factions.lewica) + '), ale stosunki z sanacją się pogarszają (' + signed(R.camp) + ').');
+      return;
+    }
+    Q.pl_c3v_intro = L('In January the constitution of the sanacja fell in the Sejm. Before the second vote the police search the premises of PPS, and the authorities threaten our people with ' + (camp ? 'the camp in Bereza Kartuska' : 'prison') + '. The repression may stop if our deputies stay in the hall and abstain.',
+      'W styczniu konstytucja sanacji upadła w Sejmie. Przed drugim głosowaniem policja przeszukuje lokale PPS, a władze grożą naszym działaczom ' + (camp ? 'obozem w Berezie Kartuskiej' : 'więzieniem') + '. Represje mogą ustać, jeśli nasi posłowie zostaną na sali i wstrzymają się od głosu.');
+    Q.pl_c3v_accept_line = costLine(0) + L('The constitution will pass and the repression stops. But the discontent of the Left of PPS rises (' + signed(A.factions.lewica) + '), our relations with the ludowcy worsen (' + signed(A.people) + ') and our credibility falls (' + signed(A.credibility) + ').',
+      'Konstytucja przejdzie, a represje ustają. Niezadowolenie Lewicy PPS wzrasta jednak (' + signed(A.factions.lewica) + '), stosunki z ludowcami się pogarszają (' + signed(A.people) + '), a nasza wiarygodność spada (' + signed(A.credibility) + ').');
+    const lost = Math.round(100 * (1 - R.members));
+    Q.pl_c3v_refuse_line = costLine(0) + L('Our credibility grows (' + signed(R.credibility) + ') and the discontent of the Left of PPS falls (' + signed(R.factions.lewica) + '). But some of our people are sent to ' + (camp ? 'Bereza' : 'prison') + ', the party loses members (−' + lost + '%) and "Robotnik" loses readers for three months (−' + R.confiscations.reach + ').',
+      'Nasza wiarygodność rośnie (' + signed(R.credibility) + '), a niezadowolenie Lewicy PPS spada (' + signed(R.factions.lewica) + '). Część działaczy trafia jednak do ' + (camp ? 'Berezy' : 'więzienia') + ', partia traci członków (−' + lost + '%), a „Robotnik” przez trzy miesiące czytelników (−' + R.confiscations.reach + ').');
+  }
+  function constitutionVotesChoose(Q, choice) {
+    if (!constitutionVotesStatus(Q, choice).available) throw new Error('constitutionVotesChoose: ' + choice);
+    const S = Q.S, t = Q.time, tone = constitutionTone(S), spec = CONSTITUTION_VOTES[tone][choice], cause = 'chapter_three:constitution_votes:' + tone + ':' + choice;
+    const relations = spec.people ? peopleRelations(S, spec.people) : {};
+    if (spec.camp) relations[S.actors.relations.bbwr !== undefined ? 'bbwr' : 'pilsudski'] = spec.camp;
+    react(Q, {credibility: spec.credibility, relations: relations, factions: factionsHere(S, spec.factions)}, cause);
+    if (spec.press) {
+      S.party_orgs.press.relief = {reach: spec.press.reach, until: t + spec.press.months};
+      const trial = c3Record(S).brest_trial;
+      c3Record(S).amnesty = {t: t};
+      if (trial && trial.choice === 'prison') party.liftPressRestriction(Q, 'brest_prison:t' + trial.t);
+      releaseLeaders(Q, 'amnesty');
+    }
+    if (spec.members) membersLeave(S, spec.members);
+    if (spec.confiscations) party.addPressRestriction(Q, {id: 'constitution_votes:t' + t, event_id: cause, reach_penalty: spec.confiscations.reach, expires_at: t + spec.confiscations.months});
+    constitutionRecord(S).talks = {t: t, tone: tone, choice: choice};
+    S.history.reasons.push({t: t, kind: 'constitution_votes', tone: tone, choice: choice});
+    party.writeMirrors(Q);
+    const camp = !!c3Record(S).bereza;
+    Q.pl_c3v_result = choice === 'accept' ?
+      (tone === 'deal' ? L('The political prisoners leave prison, and "Robotnik" appears without blank spaces. Our deputies will stay in the hall and abstain in the second vote.',
+        'Więźniowie polityczni wychodzą na wolność, a „Robotnik” ukazuje się bez białych plam. W drugim głosowaniu nasi posłowie zostaną na sali i wstrzymają się od głosu.') :
+        L('The searches stop. Our deputies will stay in the hall and abstain in the second vote.', 'Rewizje ustają. W drugim głosowaniu nasi posłowie zostaną na sali i wstrzymają się od głosu.')) :
+      (tone === 'deal' ? L('PPS rejects the deal. The sanacja will seek votes elsewhere.', 'PPS odrzuca ugodę. Sanacja poszuka głosów gdzie indziej.') :
+        L('PPS does not give way. The police take some of our people to ' + (camp ? 'Bereza' : 'prison') + ', and the prosecutor confiscates one issue of "Robotnik" after another.',
+          'PPS nie ustępuje. Policja wywozi część naszych działaczy do ' + (camp ? 'Berezy' : 'więzienia') + ', a prokurator konfiskuje numer po numerze „Robotnika”.'));
+    return constitutionRecord(S).talks;
+  }
+
+  // ---- Z — 2.42: the second vote, III 1935: a page with one option, as the user asked on 1 I 2027 --------------------------------------------
+  // PPS that agreed stays in the hall; PPS in the cabinet or behind it votes with the camp. Otherwise the opposition leaves the hall: a camp with
+  // half of the Sejm passes the constitution alone; a camp with fewer deputies passes it only when the Marshal of the Sejm is its man and does not
+  // count those present, which costs democracy twice as much and raises our credibility (modelled on 26 I 1934, when neither the votes nor the
+  // quorum were counted, PL-FACTS-2.41). Another Marshal counts them, and the Constitution of 1921 stays.
+  const CONSTITUTION_MARSHAL = Object.freeze(['bbwr', 'other']);
+  const campMarshal = S => { const m = S.parliament.speaker; return !m || !m.club_id || CONSTITUTION_MARSHAL.indexOf(m.club_id) >= 0; };
+  const constitutionSecondDue = Q => campRuleThree(Q) && secondVotePending(Q.S) && Q.time >= CONSTITUTION_AT[1] && Q.time <= CONSTITUTION_AT[1] + 2;
+  function constitutionSecond(S) {
+    const c = constitutionRecord(S), backs = ppsMode(S) !== 'opposition', agreed = !backs && !!c.talks && c.talks.choice === 'accept';
+    const yes = campSeats(S) + (backs ? clubSeats(S, ['pps']) : 0), half = halfOfSejm(S), ours = clubSeats(S, ['pps']);
+    const stays = !backs && !agreed && c.choice === 'against' && yes >= half;
+    const kind = agreed ? 'agreed' : stays && 2 * ours > yes ? 'blocked' : yes >= half ? (backs ? 'backed' : stays ? 'outvoted' : 'alone') : campMarshal(S) ? 'marshal' : 'void';
+    const marshal = kind === 'marshal', passed = kind !== 'blocked' && kind !== 'void';
+    return {kind: kind, backs: backs, passed: passed, yes: yes, no: stays ? ours : 0, democracy: passed ? CONSTITUTION_DEMOCRACY.passed + (marshal ? CONSTITUTION_DEMOCRACY.marshal : 0) : 0,
+      credibility: !backs && (marshal || !passed) ? 3 : 0};
+  }
+  const CONSTITUTION_SECOND_TEXT = Object.freeze({
+    agreed: ['Our deputies stayed in the hall and abstained, and the Sejm passed the new constitution.', 'Nasi posłowie zostali na sali i wstrzymali się od głosu, a Sejm uchwalił nową konstytucję.'],
+    backed: ['Our deputies voted together with the cabinet, and the Sejm passed the new constitution.', 'Nasi posłowie głosowali razem z rządem, a Sejm uchwalił nową konstytucję.'],
+    alone: ['The opposition left the hall, but the sanacja had the required half of the deputies and passed the new constitution by itself.',
+      'Opozycja wyszła z sali, ale sanacja miała wymaganą połowę posłów i sama uchwaliła nową konstytucję.'],
+    outvoted: ['The rest of the opposition left the hall, and our votes against were not enough: the sanacja had the required half of the deputies and passed the new constitution.',
+      'Reszta opozycji wyszła z sali, a naszych głosów przeciw nie wystarczyło: sanacja miała wymaganą połowę posłów i uchwaliła nową konstytucję.'],
+    blocked: ['The rest of the opposition left the hall, but our votes against were enough for the constitution to fall again.', 'Reszta opozycji wyszła z sali, ale naszych głosów przeciw wystarczyło, żeby konstytucja znów upadła.'],
+    marshal: ['The opposition left the hall, so the required half of the deputies was missing. But the Marshal of the Sejm, a man of the sanacja, did not count those present and announced that the new constitution had been passed.',
+      'Opozycja wyszła z sali, więc zabrakło wymaganej połowy posłów. Marszałek Sejmu, człowiek sanacji, nie policzył jednak obecnych i ogłosił, że nowa konstytucja została uchwalona.'],
+    void: ['The opposition left the hall. The Marshal of the Sejm counted those present, the required half of the deputies was missing and the vote was void.',
+      'Opozycja wyszła z sali. Marszałek Sejmu policzył obecnych, zabrakło wymaganej połowy posłów i głosowanie było nieważne.'],
+  });
+  function constitutionSecondView(Q) {
+    const r = constitutionSecond(Q.S), text = CONSTITUTION_SECOND_TEXT[r.kind];
+    Q.pl_c3w2_intro = L('The Sejm has voted on the constitution of the sanacja for the second time. ', 'Sejm po raz drugi głosował nad konstytucją sanacji. ') + L(text[0], text[1]) + ' ' +
+      (r.passed ? CONSTITUTION_FORCE_WORDS() : L('The Constitution of 1921 stays in force.', 'Konstytucja z 1921 roku zostaje w mocy.'));
+    Q.pl_c3w2_line = costLine(0) + (r.democracy ? L('Democracy weakens (' + signed(-r.democracy) + ')' + (r.credibility ? ', but our credibility grows (' + signed(r.credibility) + ')' : '') + '.',
+      'Demokracja słabnie (' + signed(-r.democracy) + ')' + (r.credibility ? ', ale nasza wiarygodność rośnie (' + signed(r.credibility) + ')' : '') + '.') :
+      r.credibility ? L('Our credibility grows (' + signed(r.credibility) + ').', 'Nasza wiarygodność rośnie (' + signed(r.credibility) + ').') : L('Nothing changes.', 'Nic się nie zmienia.'));
+  }
+  function constitutionSecondChoose(Q) {
+    if (!constitutionSecondDue(Q)) throw new Error('constitutionSecondChoose');
+    const S = Q.S, r = constitutionSecond(S), cause = 'chapter_three:constitution:second:' + r.kind;
+    if (r.credibility) react(Q, {credibility: r.credibility}, cause);
+    if (r.kind === 'marshal') campPrecedent(Q, 'constitution_marshal', CONSTITUTION_DEMOCRACY.marshal);
+    const voted = constitutionVoted(Q, {passed: r.passed, tries: 2, choice: constitutionRecord(S).choice, yes: r.yes, no: r.no, staying: r.no ? ['pps'] : []});
+    voted.second = r.kind;
+    return voted;
   }
 
   // ---- Z — 1.99 (stage 3, part f; decision 5A of 18 XII 2026): the card „Warunki poparcia” of the Parliament deck --------------------------
@@ -13125,6 +13290,8 @@
   // the right too); PPS then takes Labour and one portfolio of its choice.
   // Z — 2.16 (the user's decisions of 27 XII 2026, „Obniż próg”, then 5 and 10 were too low): with the democratic bloc the sanacja invites us down to a relation of 12.
   const ROD4 = Object.freeze({hostile: 20, bloc: 12, good: 60, turnout: LAW38.invite, refused: Object.freeze({credibility: 3}),
+    // Z — 2.42 (the user's rule of 1 I 2027): under the sanacja also fair relations with a strong PPS, or a sanacja with few deputies.
+    fair: 40, poll: 20, unions: 40, deputies: 80,
     joined: Object.freeze({factions: Object.freeze({lewica: 3, centrum: -2})}), refuse: Object.freeze({government: -5, factions: Object.freeze({lewica: -3})}),
     portfolios: Object.freeze(['finance', 'economic', 'justice', 'agriculture', 'education'])});
   // Z — 2.40 (W1 A of 31 XII 2026): not under the government of the military, which has just overthrown a cabinet by a coup.
@@ -13136,14 +13303,22 @@
     return !!x && !!x.active && !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.id === x.by;
   };
   const rod4Due = Q => c4Open(Q) && !conceding(Q.S) && c4bIn(Q, 'rod') && !c4Card(Q.S, 'rod') && rodCabinet(Q.S);
-  function rodInvited(S) {
+  // Why the cabinet agrees: 'good', 'strong', 'weak', 'open' (the older roads, without a reason on the option) or null.
+  function rodReason(S) {
     const actor = govActor(S), r = c4Record(S), relation = actor ? S.actors.relations[actor] || 0 : 0;
     const bloc = !!S.cabinet.sanacja && allianceKind(S) === 'bloc';
-    if (!actor || relation < (bloc ? ROD4.bloc : ROD4.hostile)) return false;
+    if (!actor || relation < (bloc ? ROD4.bloc : ROD4.hostile)) return null;
+    if (relation >= ROD4.good) return 'good';
+    if (S.cabinet.sanacja && relation >= ROD4.fair && (pollOfPps(S) >= ROD4.poll || unionMean(S, 'reach') >= ROD4.unions)) return 'strong';
+    if (S.cabinet.sanacja && relation >= ROD4.hostile && clubSeats(S, ['bbwr']) < ROD4.deputies) return 'weak';
     // Z — 2.15 (R1A): with the democratic bloc relations that are not hostile are enough under the sanacja too.
-    if (relation >= ROD4.good || !S.cabinet.sanacja || allianceKind(S) === 'bloc') return true;
-    return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout;
+    if (!S.cabinet.sanacja || allianceKind(S) === 'bloc') return 'open';
+    return !!r && typeof r.turnout_1938 === 'number' && r.turnout_1938 < ROD4.turnout ? 'open' : null;
   }
+  const rodInvited = S => rodReason(S) !== null;
+  const pollOfPps = S => { const e = globalThis.PolishElectorate; return e && e.hasCells(S) ? 100 * (e.poll(S).pps || 0) : 0; };
+  const ROD_WHY = Object.freeze({good: [', because it has good relations with us', ', bo ma z nami dobre stosunki'], strong: [', because it needs our voters and trade unions', ', bo potrzebuje naszych wyborców i związków'],
+    weak: [', because it has too few deputies in the Sejm', ', bo ma w Sejmie zbyt mało posłów'], open: ['', '']});
   const rod4Status = (Q, choice) => (rod4Due(Q) && (choice === 'appeal' || choice === 'refuse') ? OK : no(''));
   // Z — 2.34 (P): the readiness of the army (PolishForeign.armyGain), reached only when it is called: foreign policy is loaded after this module.
   const armyReadies = (S, t, key) => (globalThis.PolishForeign ? globalThis.PolishForeign.armyGain(S, t, key) : 0);
@@ -13151,14 +13326,14 @@
   // Z — 2.17 (3A): when our leaders are in prison after a czyn, entering a cabinet of the sanacja brings an amnesty.
   const amnestyWords = S => (leadersJailed(S) ? ' ' + L('The cabinet announces an amnesty, and our leaders leave prison.', 'Rząd ogłasza amnestię i nasi przywódcy wychodzą z więzienia.') : '');
   function rod4View(Q) {
-    const S = Q.S, D = ROD4;
+    const S = Q.S, D = ROD4, why = ROD_WHY[rodReason(S) || 'open'];
     Q.pl_c4o_intro = L('Germany has occupied the Czech lands and demands Gdańsk from Poland. Among the intelligentsia and the workers the pressure grows to widen the cabinet with the parties of the opposition and for a political amnesty.',
       'Niemcy zajęły Czechy i żądają od Polski Gdańska. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną.');
     Q.pl_c4o_appeal_line = costLine(0) + (rodInvited(S) ?
-      L('The cabinet is ready to widen itself: we enter the Rząd Obrony Narodowej with Labour and one more portfolio of our choice. The discontent of the Left of PPS rises (' + signed(D.joined.factions.lewica) + '), and that of the Centre falls (' + signed(D.joined.factions.centrum) + ').',
-        'Rząd jest gotów się poszerzyć: wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodArmyWords() + rodAlliesWords(S) + amnestyWords(S) :
-      L('The cabinet will reject our demand, but our credibility rises (' + signed(D.refused.credibility) + '), because the country sees who wants unity in the face of the danger.',
-        'Rząd odrzuci nasze żądanie, ale nasza wiarygodność rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
+      L('The cabinet is ready to widen itself' + why[0] + ': we enter the Rząd Obrony Narodowej with Labour and one more portfolio of our choice. The discontent of the Left of PPS rises (' + signed(D.joined.factions.lewica) + '), and that of the Centre falls (' + signed(D.joined.factions.centrum) + ').',
+        'Rząd jest gotów się poszerzyć' + why[1] + ': wchodzimy do Rządu Obrony Narodowej z ministerstwem pracy i jeszcze jednym resortem do wyboru. Niezadowolenie Lewicy PPS wzrasta (' + signed(D.joined.factions.lewica) + '), a Centrum spada (' + signed(D.joined.factions.centrum) + ').') + rodArmyWords() + rodAlliesWords(S) + amnestyWords(S) :
+      L('The cabinet will reject our demand, because it believes it can manage without us. But our credibility rises (' + signed(D.refused.credibility) + '), because the country sees who wants unity in the face of the danger.',
+        'Rząd odrzuci nasze żądanie, bo uważa, że poradzi sobie bez nas. Nasza wiarygodność jednak rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
     Q.pl_c4o_refuse_line = costLine(0) + L('The cabinet grows more hostile (' + signed(D.refuse.government) + '), and the discontent of the Left of PPS falls (' + signed(D.refuse.factions.lewica) + ').',
       'Rząd jest nam bardziej wrogi (' + signed(D.refuse.government) + '), a niezadowolenie Lewicy PPS spada (' + signed(D.refuse.factions.lewica) + ').');
     rodPickView(Q);
@@ -13244,7 +13419,7 @@
     peasants4Due: peasants4Due, peasants4Status: peasants4Status, peasants4View: peasants4View, peasants4Choose: peasants4Choose, peasantsChance: peasantsChance,
     kpp4Due: kpp4Due, kpp4Status: kpp4Status, kpp4View: kpp4View, kpp4Choose: kpp4Choose, kppGone: kppGone,
     law38Due: law38Due, law38Status: law38Status, law38View: law38View, law38Choose: law38Choose, law38Drop: law38Drop, law38Turnout: law38Turnout,
-    rod4Due: rod4Due, rod4Status: rod4Status, rod4View: rod4View, rod4Choose: rod4Choose, rodInvited: rodInvited,
+    rod4Due: rod4Due, rod4Status: rod4Status, rod4View: rod4View, rod4Choose: rod4Choose, rodInvited: rodInvited, rodReason: rodReason,
     rodPickStatus: rodPickStatus, rodPickView: rodPickView, rodPickChoose: rodPickChoose, chapterFourLate: chapterFourLate, buildsInputs: buildsInputs,
   };
   // ---- Z — 2.13 (the user's answers of 27 XII 2026 on the plan of 2.13): the common cards of chapter IV, 1936–1939, under our rule ------------
@@ -16018,6 +16193,8 @@
     constitutionStatus: constitutionStatus,
     constitutionTally: constitutionTally,
     constitutionChoose: constitutionChoose,
+    constitutionVotesDue: constitutionVotesDue, constitutionVotesStatus: constitutionVotesStatus, constitutionVotesView: constitutionVotesView, constitutionVotesChoose: constitutionVotesChoose,
+    constitutionSecondDue: constitutionSecondDue, constitutionSecond: constitutionSecond, constitutionSecondView: constitutionSecondView, constitutionSecondChoose: constitutionSecondChoose,
     termsAvailable: termsAvailable,
     termsView: termsView,
     termsStatus: termsStatus,

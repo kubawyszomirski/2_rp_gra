@@ -1553,6 +1553,9 @@
   function crisisNote(Q) {
     const S = Q.S, crisis = S && S.cabinet_crisis;
     if (!crisis || !S.politics) return '';
+    // Z — 2.42: the broad coalition of Skrzyński broken by the right (PolishGovernment.settleBroadCoalition).
+    if (government.broadBroken(S)) return L('The National Democrats, the Christian Democrats and PSL “Piast” have broken the coalition with PPS. The cabinet of Aleksander Skrzyński has resigned.',
+      'Endecja, chadecja i PSL „Piast” zerwały koalicję z PPS. Rząd Aleksandra Skrzyńskiego podał się do dymisji.');
     const fall1926 = S.politics.episodes.filter(e => e.id === 'cabinet_fall_1926' && e.kind === 'cabinet_resignation' && e.cabinet_id === crisis.fallen_cabinet_id)[0];
     if (fall1926) return L('Without the support of PPS the cabinet has lost its majority and resigned; the right and PSL “Piast” are ready to govern again.',
       'Bez poparcia PPS gabinet stracił większość i podał się do dymisji; prawica i PSL „Piast” są gotowe znów rządzić.');
@@ -2061,6 +2064,8 @@
       settleMinorityWarning(Q, t);
       // Z — 2.22 (K7A): the KPP leaves a cabinet with PPS when the relations break.
       government.settleKppPartner(Q, t);
+      // Z — 2.42 (1A of 1 I 2027): from March 1926 the right may break the broad coalition of Skrzyński.
+      government.settleBroadCoalition(Q, t);
       // 15.2: democracy from the authority, the national grievance and new unlawful acts and legal defences.
       const acts = Object.keys(P.cases).map(id => P.cases[id]).filter(c => c.institutional && c.counted_at === null);
       for (const c of acts) c.counted_at = t;

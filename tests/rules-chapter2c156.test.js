@@ -21,11 +21,11 @@ const page = engine => plain(engine.ui.paragraphs.map(p => [p.content, ' ']));
 const choices = engine => (engine.getCurrentChoices() || []).map((c, i) => ({ i, id: c.id, ok: c.canChoose !== false }));
 
 // The end of chapter I of a scripted campaign, kept once: N_C 7 ends in 1926 without a coup (the strong democracy holds the army back), N_A 7
-// with a compromise that changes the cabinet in April 1926.
+// with a compromise that changes the cabinet in May 1926. Z — 2.42: the broad coalition of Skrzyński holds (H.holdBroadCoalition).
 const ENDS = {};
 function chapterTwo(strategy, seed) {
   const key = strategy + ':' + seed;
-  if (!ENDS[key]) ENDS[key] = quiet(() => H.runCampaign(strategy, seed, {}).engine.getExportableState());
+  if (!ENDS[key]) ENDS[key] = quiet(() => H.runCampaign(strategy, seed, {setup: H.holdBroadCoalition}).engine.getExportableState());
   const engine = dendry.restoreState(JSON.parse(JSON.stringify(ENDS[key])));
   quiet(() => {
     engine._runActions(engine.game.scenes.polish_opening_state.onArrival);

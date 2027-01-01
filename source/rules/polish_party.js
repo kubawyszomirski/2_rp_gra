@@ -474,7 +474,9 @@
     const press = S.party_orgs.press, t = S.turn.last_settled_time + 1;
     const penalty = press.restrictions.filter(r => r.status === 'active' && t < r.expires_at).reduce((n, r) => n + r.reach_penalty, 0);
     const popular = press.format === 'popular';
-    return {reach: clip(Math.min(PRESS_CAP[popular ? 'popular' : 'party_journal'], press.reach + (popular ? 10 : 0)) - penalty, 0, 100),
+    // Z — 2.42: more readers for a year once the government stops confiscating the paper (the deal before the second vote on the constitution).
+    const relief = press.relief && t < press.relief.until ? press.relief.reach : 0;
+    return {reach: clip(Math.min(PRESS_CAP[popular ? 'popular' : 'party_journal'], press.reach + (popular ? 10 : 0)) - penalty + relief, 0, 100),
       credibility: clip(press.credibility - (popular ? 5 : 0), 0, 100), penalty: penalty};
   }
 

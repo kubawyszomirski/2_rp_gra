@@ -319,8 +319,11 @@
     polish_event_brest_trial: Object.freeze({definition_id: 'chapter_three.brest_trial', category: 5}),
     polish_event_insurance: Object.freeze({definition_id: 'chapter_three.insurance', category: 6}),
     polish_event_president_1933: Object.freeze({definition_id: 'chapter_three.president_1933', category: 5, keyed_by: 'chapter_four'}),
-    // The constitution comes twice at most (I 1934 and III 1935), so it is keyed by the year of the chapter.
+    // The constitution of I 1934 (until 2.41 the same card came again in III 1935, so it is keyed by the year of the chapter).
     polish_event_constitution: Object.freeze({definition_id: 'chapter_three.constitution', category: 5, keyed_by: 'chapter_year'}),
+    // Z — 2.42: after a vote that failed the sanacja seeks our votes, XII 1934, and the page of the second vote, III 1935; once each.
+    polish_event_constitution_votes: Object.freeze({definition_id: 'chapter_three.constitution_votes', category: 5}),
+    polish_event_constitution_second: Object.freeze({definition_id: 'chapter_three.constitution_second', category: 5}),
     // At most twice, at least a year apart, so keyed by the year of the chapter.
     polish_event_finance_crisis: Object.freeze({definition_id: 'chapter_three.finance_crisis', category: 6, keyed_by: 'chapter_year'}),
     // Z — 2.00: the squads at the universities, once in XI 1931 (PolishSecurity.squadsChoose).

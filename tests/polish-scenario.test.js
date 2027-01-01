@@ -184,7 +184,8 @@ test('Płace 79/79/80 i 79/79/79 (21.2b): three full months below 80 are needed;
 });
 
 // Z — 1.40 (decisions Z1–Z3 of 28 XI 2026): the window of the coup opens in I 1926; the preparations last three months from the warning,
-// and the pressure alone no longer calls them off (21.2b replaced).
+// and the pressure alone no longer calls them off (21.2b replaced). Z — 2.42: no coup before V 1926; against Chjeno-Piast it comes in May or, when
+// that cabinet is formed later, in its first month.
 test('Termin zamachu 1.40: nothing before I 1926 even at pressure 100; then three months of preparations from the warning, and the attempt at their end', () => {
   const Q = quiet();
   const S = Q.S, T = PolishRules.timeOf;
@@ -193,15 +194,15 @@ test('Termin zamachu 1.40: nothing before I 1926 even at pressure 100; then thre
   assert.deepEqual([S.coup.phase, S.coup.attempt_id], ['dormant', null], 'not before the window');
   PolishSecurity.checkCoupGates(Q, T(1925, 12));
   assert.equal(S.coup.phase, 'political_crisis');
-  assert.deepEqual(S.coup.countdown, { started_at: T(1925, 12), due_at: T(1926, 4), trigger: 'pressure' });
-  for (const t of [T(1926, 1), T(1926, 2)]) {
+  assert.deepEqual(S.coup.countdown, { started_at: T(1925, 12), due_at: T(1926, 5), trigger: 'pressure' }, 'not before May');
+  for (const t of [T(1926, 1), T(1926, 2), T(1926, 3)]) {
     PolishSecurity.checkCoupGates(Q, t);
     assert.equal(S.coup.attempt_id, null, 'no attempt during the preparations');
   }
   S.coup.pressure = 10;
-  PolishSecurity.checkCoupGates(Q, T(1926, 3));
+  PolishSecurity.checkCoupGates(Q, T(1926, 4));
   assert.equal(S.coup.phase, 'attempt_declared', 'a fall of the pressure does not call the preparations off');
-  assert.equal(S.coup.attempt.declared_at, T(1926, 4));
+  assert.equal(S.coup.attempt.declared_at, T(1926, 5));
 });
 
 test('Termin zamachu 1.40 (Z — 1.49): the right in power starts the preparations at once; without it only a pressure of 75; at the latest in IX 1926, with the coup in XII 1926', () => {
@@ -210,7 +211,7 @@ test('Termin zamachu 1.40 (Z — 1.49): the right in power starts the preparatio
   R.coup.pressure = 20;
   R.cabinet.configuration_id = 'chjeno_piast';
   PolishSecurity.checkCoupGates(right, T(1926, 2));
-  assert.deepEqual([R.coup.phase, R.coup.countdown.trigger, R.coup.countdown.due_at], ['political_crisis', 'right_coalition', T(1926, 6)]);
+  assert.deepEqual([R.coup.phase, R.coup.countdown.trigger, R.coup.countdown.due_at], ['political_crisis', 'right_coalition', T(1926, 5)]);
   const high = quiet(), H = high.S;
   H.coup.pressure = 74;
   PolishSecurity.checkCoupGates(high, T(1926, 6));
@@ -229,7 +230,11 @@ test('Termin zamachu 1.40 (Z — 1.49): the right in power starts the preparatio
   K.coup.pressure = 20;
   K.cabinet.configuration_id = 'chjeno_piast';
   PolishSecurity.checkCoupGates(autumn, T(1926, 10));
-  assert.deepEqual([K.coup.countdown.trigger, K.coup.countdown.due_at], ['right_coalition', T(1926, 12)]);
+  assert.deepEqual([K.coup.phase, K.coup.countdown.trigger, K.coup.countdown.due_at], ['attempt_declared', 'right_coalition', T(1926, 11)], 'Z — 2.42: at once against Chjeno-Piast');
+  const last = quiet(), M = last.S;
+  M.coup.pressure = 75;
+  PolishSecurity.checkCoupGates(last, T(1926, 10));
+  assert.deepEqual([M.coup.countdown.trigger, M.coup.countdown.due_at], ['pressure', T(1926, 12)], 'shortened to December');
   const after = quiet(), A = after.S;
   A.coup.pressure = 100;
   PolishSecurity.checkCoupGates(after, T(1926, 12));

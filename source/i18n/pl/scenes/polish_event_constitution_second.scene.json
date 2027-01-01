@@ -1,0 +1,12 @@
+{
+ "source": "scenes/polish_event_constitution_second.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Second Vote on the Constitution": "title: Drugie głosowanie nad konstytucją",
+  "subtitle: The Sejm votes on the constitution of the sanacja again.": "subtitle: Sejm ponownie głosuje nad konstytucją sanacji.",
+  "= The Second Vote on the Constitution": "= Drugie głosowanie nad konstytucją",
+  "[+ pl_c3w2_intro +]": "[+ pl_c3w2_intro +]",
+  "title: We take note of it": "title: Przyjmujemy to do wiadomości",
+  "subtitle: [+ pl_c3w2_line +]": "subtitle: [+ pl_c3w2_line +]"
+ }
+}

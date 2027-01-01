@@ -1743,12 +1743,37 @@
   const CHJENO_PIAST = Object.freeze(['zln', 'pschd', 'psl_piast']);
   function skrzynskiReason(Q) {
     const S = Q.S;
-    if (seatsOfList(S, CHJENO_PIAST) < majorityRequired(S)) return 'no_majority';
-    if (crisisState(Q, S.negotiation ? S.negotiation.context : {}).allowed) return 'crisis';
+    if (!rightMajority(S)) return 'no_majority';
+    if (!S.politics.broad_over && crisisState(Q, S.negotiation ? S.negotiation.context : {}).allowed) return 'crisis';
     return null;
+  }
+  // Z — 2.42 (decision 1A of 1 I 2027): the spring of 1926. From March 1926, when Chjeno-Piast has a majority of its own, the broad cabinet of
+  // Skrzyński holds only as long as the right wants it: it falls for certain when PPS leaves, and by itself with a chance each month, smaller once
+  // PPS has voted for the cuts of the budget. Afterwards the right does not come back to a broad coalition, not even in a crisis
+  // (S.politics.broad_over). Historically PPS left on 20 IV 1926, the cabinet resigned on 5 V and Witos formed his on 10 V. Game values (P).
+  const BROAD_BREAK = Object.freeze({from: rules.timeOf(1926, 3), to: rules.timeOf(1926, 11), chance: 0.35, after_cuts: 0.10});
+  const rightMajority = S => seatsOfList(S, CHJENO_PIAST) >= majorityRequired(S);
+  function broadBreaks(S, t) {
+    const c = S.cabinet;
+    return rules.chapterNumber(S) === 1 && t >= BROAD_BREAK.from && t <= BROAD_BREAK.to && !!c && c.status === 'active' && c.pm === 'skrzynski' && rightMajority(S);
+  }
+  // The open crisis began when the right broke the broad coalition.
+  const broadBroken = S => !!S.politics.broad_over && S.politics.broad_over.by === 'right' && !!S.cabinet_crisis && S.cabinet_crisis.fallen_cabinet_id === S.politics.broad_over.cabinet_id;
+  function settleBroadCoalition(Q, t) {
+    const S = Q.S;
+    if (!broadBreaks(S, t) || S.cabinet.partner_ids.indexOf('pps') < 0) return false;
+    const cuts = S.politics.cuts_1926, backed = !!cuts && cuts.status === 'stayed';
+    if (!(rules.roll(S, 'skrzynski_falls:t' + t) < (backed ? BROAD_BREAK.after_cuts : BROAD_BREAK.chance))) return false;
+    const id = S.cabinet.id;
+    S.politics.broad_over = {t: t, cabinet_id: id, by: 'right'};
+    cabinetFalls(Q, 'lost_majority');
+    S.history.reasons.push({t: t, kind: 'broad_coalition_broken', cabinet_id: id, after_cuts: backed});
+    writeGovernmentMirrors(Q);
+    return true;
   }
   function skrzynskiStatus(Q) {
     if (skrzynskiReason(Q)) return {available: true, reason: ''};
+    if (Q.S.politics.broad_over) return {available: false, reason: L('The right and PSL “Piast” no longer want to govern together with PPS.', 'Prawica i PSL „Piast” nie chcą już rządzić razem z PPS.')};
     return {available: false, reason: L('The National Democrats, the Christian Democrats and PSL “Piast” have a majority of their own, and the country is in no crisis, so they do not need us in the cabinet.',
       'Endecja, chadecja i PSL „Piast” mają razem większość, a kraj nie jest w kryzysie, więc nie potrzebują nas w rządzie.')};
   }
@@ -2160,7 +2185,8 @@
     // Z — 1.93 (decision 1A): in the time of Skrzyński, when the parties of Chjeno-Piast have their own majority and no crisis, the card says so.
     const skrzynski = CONFIGURATIONS.skrzynski_broad && CONFIGURATIONS.skrzynski_broad.candidate && inWindow(CONFIGURATIONS.skrzynski_broad.candidate, Q.time, S) &&
       !skrzynskiReason(Q) && fallbackCabinet(Q);
-    if (skrzynski) return why + ' ' + skrzynskiStatus(Q).reason + ' ' + oppositionLine(Q);
+    // Z — 2.42: after the right broke the broad coalition the sentence on it (PolishPolitics.crisisNote) says it all.
+    if (skrzynski) return (broadBroken(S) && Q.pl_form_cause ? Q.pl_form_cause : why + ' ' + skrzynskiStatus(Q).reason) + ' ' + oppositionLine(Q);
     return why + ' ' + L('PPS can neither enter nor support any cabinet that could be formed now, so it stays in opposition.',
       'PPS nie może teraz wejść do żadnego rządu ani poprzeć żadnego, więc zostaje w opozycji.');
   }
@@ -4685,7 +4711,8 @@
     // so a cabinet without a majority governs on; on the path of Sanacja the President keeps the cabinet of the camp (cabinetFalls).
     if (partyId === 'pps') {
       const outcome = withdrawOutcomeKind(Q);
-      if (outcome === 'falls' || outcome === 'kept') cabinetFalls(Q, 'lost_majority');
+      if (outcome === 'right_breaks') S.politics.broad_over = {t: t, cabinet_id: cabinet.id, by: 'pps'};
+      if (outcome === 'falls' || outcome === 'kept' || outcome === 'right_breaks') cabinetFalls(Q, 'lost_majority');
       const fell = cabinet.status !== 'active';
       S.history.reasons.push({t: t, kind: 'pps_withdrawal_outcome', cabinet_id: cabinet.id, outcome: fell ? 'falls' : outcome});
       return {fell: fell, motion: null, outcome: fell ? 'falls' : outcome};
@@ -5556,6 +5583,8 @@
     const S = Q.S, cabinet = S.cabinet;
     if (!cabinet || cabinet.status !== 'active') return 'none';
     if (cabinet.party === 'pps') return 'own_premier';
+    // Z — 2.42 (1A of 1 I 2027): from March 1926 the right does not keep the cabinet of Skrzyński without us; it forms its own.
+    if (broadBreaks(S, Q.time)) return 'right_breaks';
     if (majorityWithoutPPS(S)) return 'majority';
     if (constructiveVoteRequired(S, Q)) return 'constructive';
     if (cabinet.sanacja && rules.chapterNumber(S) >= 2) return 'kept';
@@ -5568,6 +5597,7 @@
       'Bez naszych głosów rząd nie ma większości, ale po reformie konstruktywnego wotum nieufności rządzi dalej, dopóki Sejm nie wybierze następcy.'],
     kept: ['Without our votes the cabinet has no majority, but the President keeps it in office.', 'Bez naszych głosów rząd nie ma większości, ale prezydent utrzyma go u władzy.'],
     falls: ['Without our votes the cabinet has no majority, so it will fall.', 'Bez naszych głosów rząd nie ma większości, więc upadnie.'],
+    right_breaks: ['The cabinet will resign, and the right and PSL “Piast” will most likely form their own.', 'Rząd poda się do dymisji, a prawica i PSL „Piast” najpewniej utworzą własny.'],
     none: ['', ''],
   });
   function withdrawOutcomeText(Q) {
@@ -6284,7 +6314,7 @@
     settleAgreements: settleAgreements,
     leaveCabinet: leaveCabinet, majorityWithout: majorityWithout, recountCabinet: recountCabinet,
     // Z — 2.22: the communists elected in a fair election in a cabinet of PPS.
-    settleKppPartner: settleKppPartner, kppSupportView: kppSupportView, kppFrontLine: kppFrontLine, KPP_POPULAR_FRONT_AT: KPP_POPULAR_FRONT_AT,
+    settleBroadCoalition: settleBroadCoalition, broadBreaks: broadBreaks, broadBroken: broadBroken, BROAD_BREAK: BROAD_BREAK, settleKppPartner: settleKppPartner, kppSupportView: kppSupportView, kppFrontLine: kppFrontLine, KPP_POPULAR_FRONT_AT: KPP_POPULAR_FRONT_AT,
     competingOffer: competingOffer,
     electionReminder: electionReminder,
     electionEndsChapter: electionEndsChapter,

@@ -88,7 +88,7 @@ test('2.41 B2 a line plays many different cards and keeps the organisational wor
 
 test('2.41 B3 a cabinet of the line asks for two or three ministries, Labour first', () => {
   let seen = null;
-  const { record } = player.runGame('parliamentary+none', 70004, { onMonth: e => {
+  const { record } = player.runGame('parliamentary+none', 70015, { onMonth: e => {
     const c = e.state.qualities.S.cabinet;
     if (!seen && c && c.party === 'pps' && c.pps_mode === 'member') seen = Object.keys(c.portfolios).filter(k => c.portfolios[k] === 'pps');
   }, stopWhen: () => !!seen });

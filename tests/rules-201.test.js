@@ -84,7 +84,7 @@ const at = (met, id) => met.filter(m => m[1] === id).map(m => m[0]);
 const ENDS = {};
 function chapterTwo(strategy, seed) {
   const key = strategy + ':' + seed;
-  if (!ENDS[key]) ENDS[key] = quiet(() => H.runCampaign(strategy, seed, {}).engine.getExportableState());
+  if (!ENDS[key]) ENDS[key] = quiet(() => H.runCampaign(strategy, seed, {setup: H.holdBroadCoalition}).engine.getExportableState());
   const engine = dendry.restoreState(JSON.parse(JSON.stringify(ENDS[key])));
   quiet(() => {
     engine._runActions(engine.game.scenes.polish_opening_state.onArrival);

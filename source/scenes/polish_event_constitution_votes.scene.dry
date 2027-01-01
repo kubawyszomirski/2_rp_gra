@@ -1,0 +1,42 @@
+title: The Sanacja Seeks Votes
+subtitle: The second vote on the constitution is near.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.constitutionVotesDue(Q) !}
+on-arrival: {!
+// Z — 2.42 (the user's notes of 1 I 2027): in XII 1934, after the constitution fell in January and while PPS is in opposition, the sanacja offers a
+// deal or threatens PPS; our deputies stay in the hall and abstain, or refuse (PolishSecurity.constitutionVotesChoose; PL-CARDS-2.42).
+PolishSecurity.constitutionVotesView(Q);
+!}
+
+= The Sanacja Seeks Votes
+
+[+ pl_c3v_intro +]
+
+- @accept
+- @refuse
+
+@accept
+title: [? if pl_c3v_deal : We accept the deal ?][? if not pl_c3v_deal : We give way ?]
+subtitle: [+ pl_c3v_accept_line +]
+on-arrival: {!
+PolishSecurity.constitutionVotesChoose(Q, 'accept');
+!}
+go-to: result
+
+@refuse
+title: [? if pl_c3v_deal : We reject the deal ?][? if not pl_c3v_deal : We do not give way ?]
+subtitle: [+ pl_c3v_refuse_line +]
+on-arrival: {!
+PolishSecurity.constitutionVotesChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Sanacja Seeks Votes
+
+[+ pl_c3v_result +]
+
+- @root: Continue.

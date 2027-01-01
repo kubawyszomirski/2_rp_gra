@@ -186,7 +186,7 @@ test('1.58 (7): „Piłsudski premierem” to karta całego rządu — dla PPS w
 });
 
 test('1.58 (7): na ścieżce C karta przychodzi do PPS w rządzie; na ścieżkach S i L nie', () => {
-  const run = quiet(() => H.runCampaign('N_C', 7, {}));
+  const run = quiet(() => H.runCampaign('N_C', 7, {setup: H.holdBroadCoalition}));
   const engine = run.engine, Q = engine.state.qualities, S = Q.S;
   quiet(() => {
     engine._runActions(engine.game.scenes.polish_opening_state.onArrival);
@@ -233,7 +233,7 @@ test('1.58: po drugim zamachu na ścieżce C rząd jest rządem obozu, więc po 
 });
 
 test('1.58 (odpowiedź A do części 4): na ścieżce C porozumienie z Piłsudskim chroni przed ultimatum tylko pół roku, a nacisk rośnie bez rządu prawicy', () => {
-  const run = quiet(() => H.runCampaign('N_C', 7, {}));
+  const run = quiet(() => H.runCampaign('N_C', 7, {setup: H.holdBroadCoalition}));
   const engine = run.engine, Q = engine.state.qualities, S = Q.S, PS = PolishSecurity;
   quiet(() => {
     engine._runActions(engine.game.scenes.polish_opening_state.onArrival);

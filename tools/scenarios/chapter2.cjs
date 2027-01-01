@@ -22,8 +22,10 @@ H.STRATEGIES.historical = Object.assign({}, H.STRATEGIES.N_H, {id: 'historical',
 const run = player.runGame('historical/historical+none', 1922, {stopWhen: Q => Q.time >= T(1926, 5) || (Q.S && Q.S.coup && Q.S.coup.attempt_id !== null) ||
   (Q.S && Q.S.chapter && Q.S.chapter.status === 'ended')});
 const engine = run.engine, Q = engine.state.qualities, S = Q.S;
-if (Q.time !== T(1926, 5) || S.chapter.status === 'ended' || S.coup.attempt_id !== null) {
-  throw new Error('chapter2: the historical course did not reach May 1926 without a coup (time ' + Q.time + ', chapter ' + S.chapter.status + ')');
+// Z — 2.42: after PPS leaves at the cuts of April the cabinet of Skrzyński resigns, Witos forms his and the coup is declared for May by the rules of
+// the game themselves; its course is then set to the historical one. It must not have begun yet.
+if (Q.time !== T(1926, 5) || S.chapter.status === 'ended' || (S.coup.attempt_id !== null && S.coup.phase !== 'attempt_declared')) {
+  throw new Error('chapter2: the historical course did not reach May 1926 before the coup (time ' + Q.time + ', chapter ' + S.chapter.status + ')');
 }
 if (S.turn && S.turn.pending) { S.turn.pending.phase = 'settled'; S.turn.pending = null; }
 globalThis.PolishSecurity.historicalCoup(Q);

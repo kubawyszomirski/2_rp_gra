@@ -1,0 +1,16 @@
+{
+ "source": "scenes/polish_event_constitution_votes.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Sanacja Seeks Votes": "title: Sanacja szuka głosów",
+  "subtitle: The second vote on the constitution is near.": "subtitle: Zbliża się drugie głosowanie nad konstytucją.",
+  "= The Sanacja Seeks Votes": "= Sanacja szuka głosów",
+  "[+ pl_c3v_intro +]": "[+ pl_c3v_intro +]",
+  "title: [? if pl_c3v_deal : We accept the deal ?][? if not pl_c3v_deal : We give way ?]": "title: [? if pl_c3v_deal : Przyjmujemy ugodę ?][? if not pl_c3v_deal : Ustępujemy ?]",
+  "subtitle: [+ pl_c3v_accept_line +]": "subtitle: [+ pl_c3v_accept_line +]",
+  "title: [? if pl_c3v_deal : We reject the deal ?][? if not pl_c3v_deal : We do not give way ?]": "title: [? if pl_c3v_deal : Odrzucamy ugodę ?][? if not pl_c3v_deal : Nie ustępujemy ?]",
+  "subtitle: [+ pl_c3v_refuse_line +]": "subtitle: [+ pl_c3v_refuse_line +]",
+  "[+ pl_c3v_result +]": "[+ pl_c3v_result +]",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

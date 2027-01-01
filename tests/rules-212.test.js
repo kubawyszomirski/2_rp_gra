@@ -367,7 +367,7 @@ test('2.12 „Rząd Obrony Narodowej”: the cabinet refuses unless the boycott 
     assert.match(text, /^Rząd Obrony Narodowej\nNiemcy zajęły Czechy i żądają od Polski Gdańska\. W środowiskach inteligenckich i robotniczych rośnie presja na poszerzenie rządu o stronnictwa opozycyjne oraz na amnestię polityczną\.\n/);
     assert.deepEqual(titles(engine), ['Dołączamy się do apelu i żądamy Rządu Obrony Narodowej', 'Nie będziemy współpracować z rządem']);
     allCost(engine);
-    assert.match(subs(engine)[0], /Rząd odrzuci nasze żądanie, ale nasza wiarygodność rośnie \(\+3\)/);
+    assert.match(subs(engine)[0], /Rząd odrzuci nasze żądanie, bo uważa, że poradzi sobie bez nas\. Nasza wiarygodność jednak rośnie \(\+3\), bo w kraju widać, kto chce jedności w obliczu zagrożenia\./);
     noTrace(text + subs(engine).join(' '));
     choose(engine, '@appeal');
     assert.equal(S.cabinet.pps_mode, 'opposition');
@@ -415,7 +415,7 @@ test('2.12 „Rząd Obrony Narodowej”: good relations with the cabinet are eno
   {
     const {Q, S} = at('en', 1939, 3);
     S.chapter_four.turnout_1938 = 0.65;
-    S.actors.relations.bbwr = 59;
+    S.actors.relations.bbwr = 39;
     assert.equal(PolishSecurity.rodInvited(S), false, 'neutral relations need the low turnout of 1938');
     S.actors.relations.bbwr = 60;
     assert.equal(PolishSecurity.rodInvited(S), true, 'good relations are enough');

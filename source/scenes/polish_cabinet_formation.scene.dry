@@ -27,7 +27,8 @@ Q.pl_form_show_votes = 0;
 // Z — 1.89 (decision 10A of 13 XII 2026): when PPS can only stay in opposition, the card says what happened and has one answer, and the
 // result follows; after a coalition brought the cabinet down without our votes the answer is „O cześć wam, panowie sarmaci…!”.
 Q.pl_form_lead = PolishGovernment.onlyOppositionView(Q, intro.why);
-if (!Q.pl_form_only) Q.pl_form_lead = intro.why + (Q.pl_form_cause ? ' ' + Q.pl_form_cause : '');
+// Z — 2.42: the sentence on the broken broad coalition says itself that the cabinet has resigned.
+if (!Q.pl_form_only) Q.pl_form_lead = (PolishGovernment.broadBroken(Q.S) ? '' : intro.why) + (Q.pl_form_cause ? ' ' + Q.pl_form_cause : '');
 !}
 
 = Forming a cabinet

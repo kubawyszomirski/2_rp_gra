@@ -16,6 +16,8 @@ PolishSecurity.brestView(Q);
 
 [? if pl_c2_br_light = 1 : In one night the police have arrested several leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. The camp is not strong enough for more: dozens of party workers are in prison, and some issues of "Robotnik" are seized. ?]
 
+The authorities annul lists of the opposition and put pressure on the voters.
+
 - @protest
 - @strike
 - @armed
@@ -30,7 +32,7 @@ go-to: result
 
 @strike
 title: Call a general strike
-subtitle: Cost: 0 resources. The stronger and better prepared the unions, the greater the chance that the sanacja gives way and frees the prisoners. A failed strike costs the unions members (−4) and trust (−5), and relations with Piłsudski will worsen whatever the outcome.
+subtitle: Cost: 0 resources. The stronger and better prepared the unions, the greater the chance that the sanacja gives way. Then it will free the prisoners, and there will be half as many abuses at the election. A failed strike costs the unions members (−4) and trust (−5), and relations with Piłsudski will worsen whatever the outcome.
 on-arrival: {!
 PolishSecurity.brestChoose(Q, 'strike');
 !}
@@ -38,7 +40,7 @@ go-to: result
 
 @armed
 title: Resist with arms
-subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja and the number of our partners; now it is [+ pl_c2_br_armed_chance +]. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
+subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja and the number of our partners; now it is [+ pl_c2_br_armed_chance +]. A victory frees the prisoners and halves the abuses at the election. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
 choose-if: {! return PolishSecurity.brestStatus(Q, 'armed').available !}
 unavailable-subtitle: [+ pl_c2_br_armed_why +]
 on-arrival: {!

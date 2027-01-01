@@ -104,8 +104,8 @@ test('Rozdział II 1.49: joining the cabinet of the camp of Piłsudski needs his
 });
 
 test('Rozdział II 1.49, ścieżka L: after a victory of the legal government Piłsudski is under house arrest; defending it with the railway workers and the Milicja builds militarism, unionism and reformism', () => {
-  // Z — 1.64: seed 10 — without the card of the defence of the constitution (decision 1A) seed 7 ends in a compromise.
-  const run = quiet(() => strategies.runCampaign('constitutional_defense', 10));
+  // Z — 1.64, 2.42: seed 24 (10 until 2.41) — without the card of the defence of the constitution (decision 1A) seed 7 ends in a compromise.
+  const run = quiet(() => strategies.runCampaign('constitutional_defense', 24));
   const engine = run.engine, Q = engine.state.qualities, S = Q.S;
   assert.deepEqual([S.coup.outcome, S.coup.stance, S.coup.commitments], ['legal_victory', 'defend_legal', ['rail', 'militia']]);
   const cabinet = S.cabinet.id;
@@ -136,7 +136,7 @@ test('Rozdział II 1.49, ścieżka C: a compromise keeps the cabinet; without a 
   assert.match(page(compromise.engine), /ended in a settlement negotiated by the Marshal of the Sejm, /);
   assert.deepEqual([CQ.S.chapter_two.path, CQ.S.chapter_two.variant, CQ.S.cabinet.id], ['C', 'compromise', cabinet]);
 
-  const run = quiet(() => strategies.runCampaign('N_C', 1922));
+  const run = quiet(() => strategies.runCampaign('N_C', 1922, {setup: strategies.holdBroadCoalition})); // Z — 2.42: the broad coalition holds
   const Q0 = run.engine.state.qualities;
   PolishTopbar.goalsView(Q0);
   assert.ok(Object.keys(Q0.S.achievements.earned).includes('no_coup'));

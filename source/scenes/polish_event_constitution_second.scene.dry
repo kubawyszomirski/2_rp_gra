@@ -1,0 +1,24 @@
+title: The Second Vote on the Constitution
+subtitle: The Sejm votes on the constitution of the sanacja again.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.constitutionSecondDue(Q) !}
+on-arrival: {!
+// Z — 2.42 (the user's notes of 1 I 2027): III 1935, how the second vote went and why, with one option (PolishSecurity.constitutionSecondChoose;
+// PL-CARDS-2.42).
+PolishSecurity.constitutionSecondView(Q);
+!}
+
+= The Second Vote on the Constitution
+
+[+ pl_c3w2_intro +]
+
+- @accept
+
+@accept
+title: We take note of it
+subtitle: [+ pl_c3w2_line +]
+on-arrival: {!
+PolishSecurity.constitutionSecondChoose(Q);
+!}
+go-to: root

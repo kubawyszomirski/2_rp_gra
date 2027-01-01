@@ -614,6 +614,13 @@ function runCampaign(strategyId, seed, { maxSteps = 30000, monthSteps = 400, set
   return { strategy: strategyId, label: strat.label, seed, engine, months, actions, stuck, steps };
 }
 
+// Z — 2.42: the broad coalition of Skrzyński holds in the spring of 1926 (the draws of its fall are set), for the tests that need a chapter I
+// without a coup: runCampaign(id, seed, {setup: H.holdBroadCoalition}).
+function holdBroadCoalition(engine) {
+  const S = engine.state.qualities.S, T = globalThis.PolishRules.timeOf;
+  for (let t = T(1926, 3); t <= T(1926, 11); t++) S.rng.rolls['skrzynski_falls:t' + t] = 0.999;
+}
+
 // ---- The summary of a campaign for the report.
 function summarize(run) {
   const Q = run.engine.state.qualities, S = Q.S;
@@ -644,5 +651,5 @@ function summarize(run) {
 }
 
 // Z — 2.40: the player of the whole game (tests/helpers/player.js) plays the months and the answers of these strategies in every chapter.
-module.exports = { STRATEGIES, P, runCampaign, summarize, runPath, answer, form, context, ym, playMonth, plan, prepare, pick, options,
+module.exports = { holdBroadCoalition, STRATEGIES, P, runCampaign, summarize, runPath, answer, form, context, ym, playMonth, plan, prepare, pick, options,
   FORMATION, PASSIVE_EVENTS, ACTIVE_EVENTS };

@@ -1704,7 +1704,7 @@
     if (!bill.initiative_bill || (!bill.compromise_yes && !bill.compromise_no)) return null;
     const t = bill.submitted_t !== undefined ? bill.submitted_t : bill.t;
     const has = list => (list || []).some(token => token === clubId ||
-      (token === 'government' && cabinetSits(S) && S.cabinet.partner_ids.indexOf(clubId) >= 0) ||
+      (token === 'government' && cabinetSits(S) && governs(S, clubId)) ||
       (token === 'pils_friends' && pilsFriendly(t).indexOf(clubId) >= 0));
     if (has(bill.compromise_no)) return 'no';
     if (has(bill.compromise_yes)) return 'yes';
@@ -3563,11 +3563,13 @@
   // Z — 1.09 (decision 6c of 8 XI 2026; P): the parties of a cabinet without PPS vote against a bill of PPS in opposition (PPS neither
   // in the cabinet nor supporting it) unless the bill is very close to their own programme (a stance of 75 or more; 60 is the usual
   // threshold of a vote for).
+  // Z — 2.42 (the user's approval of 1 I 2027): the club of the sanacja, which its cabinets do not count among their partners, follows the same rule.
   const GOVERNING_CLOSE = 75;
+  const governs = (S, clubId) => S.cabinet.partner_ids.indexOf(clubId) >= 0 || (!!S.cabinet.sanacja && clubId === 'bbwr');
   function governingVote(S, clubId, bill, offer) {
     if (!bill.initiative_bill || bill.sponsor !== 'pps' || !cabinetSits(S)) return null;
     const cabinet = S.cabinet;
-    if (cabinet.partner_ids.indexOf(clubId) < 0 || cabinet.partner_ids.indexOf('pps') >= 0 || (cabinet.supporter_ids || []).indexOf('pps') >= 0) return null;
+    if (!governs(S, clubId) || cabinet.partner_ids.indexOf('pps') >= 0 || (cabinet.supporter_ids || []).indexOf('pps') >= 0) return null;
     // Z — 1.78 (decision 2A of 12 XII 2026): with good relations with the government its clubs judge our bills by their own view.
     if (governmentFreeHand(S)) return null;
     return government.programmeStance(S, clubId, offer) + pairStanceBonus(S, clubId, bill) >= GOVERNING_CLOSE ? 'yes' : 'no';
@@ -5173,6 +5175,7 @@
     if (!path || pending.offer === 'full' || (pending.index || 0) !== 0 || pending.deal) return [];
     return (path.compromises || []).filter(c => dealShown(Q.S, pending.id, c) && variantIndex(law, c.variant) >= 0 && (!c.needs_government || (cabinetSits(Q.S) && !ppsInCabinet(Q.S))));
   }
+  const ppsBound = S => cabinetSits(S) && S.cabinet.partner_ids.concat(S.cabinet.supporter_ids || []).indexOf('pps') >= 0;
   function debateCounts(Q, pending, chosen) {
     const law = INITIATIVE_BY_ID[pending.id], deal = chosen || (pending.deal ? dealOf(pending.id, pending.deal, Q.S) : null);
     const index = deal ? variantIndex(law, deal.variant) : pending.index || 0;
@@ -5194,7 +5197,10 @@
       'Poza ' + (cabinetBill ? 'klubami rządu' : 'nami') + ' za projektem ' + (yes.length > 1 ? 'są ' : 'jest ') + clubsText(yes)) :
       (cabinetBill ? L('Only the clubs of the cabinet are for the bill', 'Za projektem są tylko kluby rządu') : L('Only we are for the bill', 'Za projektem jesteśmy tylko my'))) +
       (against.length ? L(', and ' + clubsText(against) + ' against it', ', a przeciw ' + clubsText(against)) : '') + '.';
-    const line = who + ' ' + lawChance(plain) + (majority ? senateWarning(Q, law, pending.index || 0, plain) : '') + (path.note ? ' ' + T2(path.note) : '');
+    // Z — 2.42: why the club of the sanacja votes against a bill of PPS in opposition.
+    const sanacja = !cabinetBill && cabinetSits(S) && S.cabinet.sanacja && !ppsBound(S) && !governmentFreeHand(S) && plain.no_clubs.indexOf('bbwr') >= 0 ?
+      L('As a rule the sanacja rejects the bills of the opposition. ', 'Sanacja z zasady odrzuca projekty opozycji. ') : '';
+    const line = who + ' ' + sanacja + lawChance(plain) + (majority ? senateWarning(Q, law, pending.index || 0, plain) : '') + (path.note ? ' ' + T2(path.note) : '');
     const deals = forced || majority ? [] : debateDeals(Q, pending).map(deal => {
       const counts = debateCounts(Q, pending, deal);
       const why = S.party_orgs.cash + 1e-9 < COMPROMISE_COST ? L('Needs ' + rules.units(COMPROMISE_COST) + '.', 'Wymaga ' + rules.units(COMPROMISE_COST, 'resources', 'gen') + '.') : '';
@@ -7233,6 +7239,13 @@
       cutsKey(S) === 'cuts_1930' ? L('The crisis empties the treasury: the cabinet plans cuts of the budget, the benefit for the unemployed among them, and expects PPS to back them.',
         'Kryzys opróżnia skarb: rząd planuje cięcia w budżecie, w tym cięcie zasiłku dla bezrobotnych, i oczekuje, że PPS je poprze.') :
       L('The cabinet plans cuts of the budget and expects PPS to back them.', 'Rząd planuje cięcia w budżecie i oczekuje, że PPS je poprze.'));
+    // Z — 2.42 (the user's approval of 1 I 2027): in the spring of 1926 the right and PSL Piast can govern without us; a vote for the cuts lowers the
+    // risk that they break the coalition (PolishGovernment.settleBroadCoalition).
+    const right = government.broadBreaks(S, Q.time);
+    Q.pl_cuts_right = right ? 1 : 0;
+    Q.pl_cuts_risk = right ? L(' The right may break the coalition in the meantime.', ' Prawica może w tym czasie zerwać koalicję.') : '';
+    if (right) Q.pl_cuts_intro += ' ' + L('The National Democrats, the Christian Democrats and PSL “Piast” have a majority in the Sejm without us and may break the coalition to form a cabinet of their own.',
+      'Endecja, chadecja i PSL „Piast” mają w Sejmie większość bez nas i mogą zerwać koalicję, żeby utworzyć własny rząd.');
     Q.pl_cuts_fight_why = cutsStatus(Q, 'fight').reason || '';
     // Z — 1.60 (audit of chapter II): the option names the party that holds the Treasury, or nobody when it is ours or an expert's.
     const treasury = S.cabinet && S.cabinet.portfolios && S.cabinet.portfolios.finance;
@@ -7255,7 +7268,8 @@
       }
       government.factionReaction(Q, 'lewica', {dissent: CUTS.lewica_stay}, cause);
       return L('PPS stays in the cabinet and votes for the cuts: the budget gains 1 unit, but some workers turn away from us, and the discontent of the Left of PPS rises (+' + CUTS.lewica_stay + ').',
-        'PPS zostaje w rządzie i głosuje za cięciami: budżet zyskuje 1 jednostkę, ale część robotników odwraca się od nas, a niezadowolenie Lewicy PPS wzrasta (+' + CUTS.lewica_stay + ').');
+        'PPS zostaje w rządzie i głosuje za cięciami: budżet zyskuje 1 jednostkę, ale część robotników odwraca się od nas, a niezadowolenie Lewicy PPS wzrasta (+' + CUTS.lewica_stay + ').') +
+        (government.broadBreaks(S, t) ? L(' The right has fewer reasons to break the coalition.', ' Prawica ma mniej powodów, żeby zerwać koalicję.') : '');
     }
     if (option === 'fight') {
       S.party_orgs.cash = Math.max(0, S.party_orgs.cash - CUTS.fight_cost);

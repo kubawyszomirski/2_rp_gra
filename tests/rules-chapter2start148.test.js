@@ -32,7 +32,9 @@ test('Start z rozdziału II 1.48: the built state is the end of May 1926 after t
   assert.deepEqual([S.cabinet.pm_name, S.cabinet.pps_mode, PolishGovernment.ppsStance(S)], ['Kazimierz Bartel', 'external_support', 'supporter']);
   assert.deepEqual([Q.polish_presidency.current.holder_name, Q.polish_presidency.current.status], ['Maciej Rataj', 'acting']);
   const skrzynski = S.history.cabinets.find(c => c.pm === 'skrzynski');
-  assert.ok(skrzynski && skrzynski.end_reason === 'coup', 'the cabinet of Skrzyński, which PPS left in April 1926, ended with the coup');
+  // Z — 2.42: as in history, the cabinet of Skrzyński falls when PPS leaves it at the cuts, Witos forms his and the coup comes against it.
+  const witos = S.history.cabinets.filter(c => c.pm === 'witos').pop();
+  assert.deepEqual([skrzynski.end_reason, witos.end_reason, witos.formed_at >= skrzynski.ended_at], ['fall', 'coup', true]);
   assert.equal(S.politics.cuts_1926.status, 'left', 'PPS left the cabinet at the cuts');
   // Z — 1.49: the historical start enters chapter II on the path S; the railway strike on the side of Piłsudski builds unionism (+4) and the
   // side radicalism (+3); the start page tells the fighting, so the balance of the coup is not shown again; Piłsudski can do without PPS.

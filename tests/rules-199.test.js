@@ -316,7 +316,7 @@ test('1.99: the new constitution of I 1934: leaving the hall lets the strong cam
   assert.equal(PolishSecurity.constitutionDue(Q), false, 'no second try after it passed');
 });
 
-test('1.99: staying with the clubs close to us can stop the constitution; then it comes back in III 1935, and the 1921 one may stay', () => {
+test('1.99: staying with the clubs close to us can stop the constitution; then the vote comes back in III 1935, and the 1921 one may stay', () => {
   const engine = january1931('en'), Q = engine.state.qualities, S = Q.S;
   playUntil(engine, q => q.time >= T(1933, 12));
   Q.time = T(1934, 1);
@@ -333,15 +333,17 @@ test('1.99: staying with the clubs close to us can stop the constitution; then i
   assert.equal(S.chapter_three.constitution.status, 'rejected');
   assert.match(Q.pl_c3k_result, /^The constitution falls: 251 for and 126 against\. The camp announces that it will bring the constitution again\.$/);
   assert.equal(PolishSecurity.constitutionDue(Q), false);
+  // Z — 2.42: the second try is a page without a choice of how to vote (rules-242.test.js); the card itself does not come back.
   Q.time = T(1935, 3);
-  assert.equal(PolishSecurity.constitutionDue(Q), true, 'the second try');
-  PolishSecurity.constitutionView(Q);
-  assert.match(Q.pl_c3k_intro, /^The camp brings its constitution to the Sejm again\./);
-  PolishSecurity.constitutionChoose(Q, 'against');
-  assert.equal(S.chapter_three.constitution.kept_1921, true);
-  assert.match(Q.pl_c3k_result, /The Constitution of 1921 stays in force\.$/);
-  Q.time = T(1935, 4);
   assert.equal(PolishSecurity.constitutionDue(Q), false);
+  assert.equal(PolishSecurity.constitutionSecondDue(Q), true, 'the second try');
+  S.parliament.clubs.find(c => c.id === 'bbwr').seats -= 60;
+  S.parliament.speaker = {person_id: 'maciej_rataj', name: 'Maciej Rataj', club_id: 'psl_piast'};
+  PolishSecurity.constitutionSecondView(Q);
+  assert.match(Q.pl_c3w2_intro, /The Constitution of 1921 stays in force\.$/);
+  PolishSecurity.constitutionSecondChoose(Q);
+  assert.equal(S.chapter_three.constitution.kept_1921, true);
+  assert.equal(PolishSecurity.constitutionSecondDue(Q), false);
 });
 
 test('1.99: a weak camp without half of the Sejm cannot pass the constitution when the opposition leaves the hall', () => {

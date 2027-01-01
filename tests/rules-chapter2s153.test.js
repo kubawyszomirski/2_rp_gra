@@ -90,8 +90,9 @@ test('Etap 3 w opozycji (G1A, G3A, G4A, G7A, G8, G11A): the sabres in October 19
   const r = lastElection(Q);
   assert.equal(r.ballot_date, '1930-11-16');
   assert.ok(r.lists.some(l => l.members.includes('pps') && l.members.includes('psl_wyzwolenie')), 'the joint list of the Centrolew');
-  assert.ok(r.party_votes.bbwr >= 38 && r.party_votes.bbwr <= 48, 'BBWR about as in 1930: ' + r.party_votes.bbwr);
-  assert.ok(S.chapter_two.abuse.points > 4 && S.chapter_two.abuse.points <= 8, 'larger abuses after the dissolution');
+  // Z — 2.42: BBWR takes a fifth of the voters of a PPS in opposition and the abuses reach 16 points (46.7% and 249 seats in 1930, PL-ELECTION-1930).
+  assert.ok(r.party_votes.bbwr >= 42 && r.party_votes.bbwr <= 55, 'BBWR about as in 1930: ' + r.party_votes.bbwr);
+  assert.ok(S.chapter_two.abuse.points > 8 && S.chapter_two.abuse.points <= 16, 'larger abuses after the dissolution');
   assert.deepEqual([S.chapter.status, S.chapter.number, S.chapter.report.chapter, S.chapter.report.reason], ['ended', 2, 2, 'chapter_two_election']);
   assert.equal(S.chapter.report.state.pps.previous_year, 1928);
   assert.ok(PolishSecurity.chapterTwoComparison(Q).length > 0, 'the balance compares the chapter with chapter I');
