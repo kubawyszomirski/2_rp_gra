@@ -53,7 +53,7 @@ test('Kościół 1.79: the Party tab shows the relation in words with what it do
     S.actors.relations.church = 15;
     assert.match(PolishPolitics.churchEffectLine(Q), /list pasterski/);
     S.actors.relations.church = 60;
-    assert.match(PolishPolitics.churchEffectLine(Q), /ambona milczy.*kampanie mocniej.*chadecja i jej związki.*Lewica PPS/);
+    assert.match(PolishPolitics.churchEffectLine(Q), /księża nie występują przeciw nam z ambon.*kampanie mocniej.*chadecja i jej związki.*Lewica PPS/);
     const game = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'out', 'html', 'game_pl.json'), 'utf8');
     assert.ok(game.includes('"Kościół katolicki:"}," nie partia, ale siła, z którą PPS musi się liczyć.'), 'the Library');
   } finally { done(); }
@@ -141,7 +141,7 @@ test('Kościół 1.79: the pulpit before an election below 25, its silence from 
     assert.equal(neutral.notes, '');
     const friendly = run(60);
     assert.ok(friendly.delta > 0, 'the silent pulpit');
-    assert.match(friendly.notes, /^Przed wyborami ambona milczy/);
+    assert.match(friendly.notes, /^Przed wyborami księża nie występują przeciw nam z ambon/);
     S.parliament.next_election.time = t + 12;
     assert.equal(run(22).delta, 0, 'only in the three months before an election');
   } finally { done(); }

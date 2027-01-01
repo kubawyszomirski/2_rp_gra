@@ -18,7 +18,7 @@ PolishSecurity.pressDecreeView(Q);
 
 @counter
 title: [+ pl_bt_decree_counter +]
-subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The freedom of the press and the authority of the Sejm grow and the discontent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. The freedom of the press and the authority of the Sejm grow and the dissent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 and pl_sits_camp = 0 : The freedom of the press and the authority of the Sejm grow and the discontent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. ?][? if pl_sits_camp : Our ministers leave the cabinet, and PPS goes into opposition. ?][? if pl_backs_camp or pl_sits_camp : The freedom of the press and the authority of the Sejm grow and the dissent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 on-arrival: {!
 PolishSecurity.pressDecreeChoose(Q, 'counter');
 !}

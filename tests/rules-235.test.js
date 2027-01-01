@@ -115,7 +115,7 @@ const AIR_IN = {air: 'accepted'};
 
 // ---- The pact of mutual assistance ----------------------------------------------------------------------------------------------------------------------------
 
-const MUTUAL_LINE = 'Koszt: 1 jednostka środków i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. Wzburzenie prawicy wzrasta (+3), stosunki z endecją (−5), chadecją (−3) i sanacją (−5) się pogarszają, wojsko mniej ufa rządowi, niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).';
+const MUTUAL_LINE = 'Koszt: 1 jednostka budżetu i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. Wzburzenie prawicy wzrasta (+3), stosunki z endecją (−5), chadecją (−3) i sanacją (−5) się pogarszają, wojsko mniej ufa rządowi, niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).';
 const card = c => { c.engine.goToScene('status'); c.engine.goToScene('polish_gov_foreign'); return c; };
 const mutual = (options = {}) => game('none', Object.assign({when: [1936, 6]}, options, {foreign: Object.assign({moscow: 1}, options.foreign)}));
 
@@ -133,7 +133,7 @@ test('2.35 „Zaproponuj Moskwie pakt o wzajemnej pomocy”: the option, its lin
   assert.ok(!page(c).includes('Ze Związkiem Sowieckim łączy nas pakt'));
   choose(c, 'mutual');
   assert.equal(page(c), 'Sprawy zagraniczne Polska i Związek Sowiecki podpisują pakt o wzajemnej pomocy: w razie napaści na jedno z państw drugie przyjdzie mu z pomocą.');
-  assert.deepEqual(changes(c), {moscow: 1, relation: -5, right: 3, cash: -1, lewica: -3, centrum: 4, zln: -5, pschd: -3, bbwr: -5});
+  assert.deepEqual(changes(c), {moscow: 1, relation: -5, right: 3, budget: -1, lewica: -3, centrum: 4, zln: -5, pschd: -3, bbwr: -5});
   assert.deepEqual(c.F.mutual, {t: T(1936, 6), by: c.S.cabinet.id, via: 'foreign_card'});
   assert.equal(c.F.card_used_at, T(1936, 6));
   assert.equal(c.Q.month_actions, 1);
@@ -166,10 +166,11 @@ test('2.35: why the option is closed, in the order of the rules', () => {
   assert.equal(reason({when: [1939, 3]}), '');
   assert.equal(reason({when: [1939, 4]}, critical), LATE);
   assert.equal(reason({}, c => { critical(c); hostile(c); }), 'PPS potępia model sowiecki, więc nie zaproponuje takiego paktu.');
-  assert.equal(reason({}, c => { hostile(c); c.S.party_orgs.cash = 0; }), 'Nasze stosunki z komunistami są wrogie, więc rząd sowiecki nie przyjmie takiej propozycji.');
+  assert.equal(reason({}, c => { hostile(c); c.S.economy.budget = -40; }), 'Nasze stosunki z komunistami są wrogie, więc rząd sowiecki nie przyjmie takiej propozycji.');
   assert.equal(reason({}, c => { c.S.actors.relations.kpp = 20; }), '');
   assert.equal(reason({}, c => { delete c.S.actors.relations.kpp; }), '');
-  assert.notEqual(reason({}, c => { c.S.party_orgs.cash = 0; }), '');
+  assert.equal(reason({}, c => { c.S.party_orgs.cash = 0; }), '', 'the state pays (2.47, D7)');
+  assert.notEqual(reason({}, c => { c.S.economy.budget = -40; }), '');
   const shut = card(mutual({foreign: {moscow: 2}}));
   assert.equal(why(shut, 'mutual'), SIGNED);
 });

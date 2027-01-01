@@ -587,10 +587,10 @@ test('2.41 A10: from September 1932 the card on abortion quotes the penal code i
   after.Q.time = T(1932, 9);
   assert.doesNotMatch(billCard(before, 'abortion').pl_bill_intro, /Kodeks karny z 1932 roku/);
   assert.equal(billCard(after, 'abortion').pl_bill_intro, 'Kodeks karny z 1932 roku pozwala lekarzowi przerwać ciążę tylko wtedy, gdy wymaga tego zdrowie kobiety albo gdy ciąża jest skutkiem przestępstwa. ' +
-    'Możemy zażądać, by wolno było to zrobić także z powodu ciężkiego położenia materialnego kobiety.');
+    'Możemy wnieść ustawę, która znosi karę dla kobiety i lekarza.');
   assert.equal(after.Q.pl_bill_o0_show, 0);
   PolishProjects.lawCardRecord(after.S, 'abortion').history.push({t: T(1931, 3), kind: 'outside', key: 'o0', where: 'card', success: true});
-  assert.match(billCard(after, 'abortion').pl_bill_intro, /a także z powodu ciężkiego położenia materialnego kobiety\. W każdym innym wypadku kobiecie i lekarzowi grozi kara\.$/);
+  assert.match(billCard(after, 'abortion').pl_bill_intro, /a także z powodu ciężkiego położenia materialnego kobiety\. W każdym innym wypadku kobiecie i lekarzowi grozi kara\. Możemy wnieść ustawę, która znosi karę dla kobiety i lekarza\.$/);
   // PPS holds the Ministry of Justice before that date.
   const ours = january1931('pl'), {Q, S} = ours;
   Q.time = T(1931, 5);
@@ -791,7 +791,7 @@ test('2.41 A16: a sharp condemnation by a PPS that backs the cabinet ends the su
     const m = measure(id, choice, 'external_support');
     assert.ok(m.text.includes(OUT), why + ': ' + m.text);
     assert.equal(m.mode, 'opposition', why);
-    assert.deepEqual([m.left.choice, m.left.via, m.left.t, m.pause], ['opposition', via, m.c.Q.time, 6], why);
+    assert.deepEqual([m.left.choice, m.left.via, m.left.t, m.pause], ['opposition', via, m.c.Q.time, 12], why);
     assert.deepEqual(m.effects, effects, why);
     // The line names each of these numbers.
     for (const n of effects.slice(0, 4)) assert.ok(text.includes('(' + signed(n) + ')'), why + ' ' + signed(n) + ': ' + text);
@@ -807,7 +807,7 @@ test('2.41 A16: a PPS in opposition condemns as before: its own titles, no word 
     assert.doesNotMatch(line(view.engine, choice), /przechodzi do opozycji|dalej głosujemy/, why);
     const m = measure(id, choice, 'opposition');
     assert.doesNotMatch(m.text, /wycofuje poparcie/, why);
-    assert.ok(!m.left || !m.left.via, why);
+    assert.ok(!m.left || !m.left.via || m.left.t < m.c.Q.time, why); // Z — 2.47: the prepared game itself left the cabinet earlier
   }
   assert.ok(!ids(event('sanacja_amendment', 'opposition').engine).includes('abstain'), 'the abstention is only for a supporter');
 });

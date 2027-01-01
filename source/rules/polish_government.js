@@ -3275,6 +3275,7 @@
     return {
       intro: intro, recap: offerRecap(Q), steps: steps, variant: currentVariant(draft),
       mandatory: neg.mandatory, cost_t: formationCost(Q, neg), reason: neg.context.reason,
+      cost_line: formationCost(Q, neg) ? L('Cost: the month\'s decision.', 'Koszt: decyzja miesiąca.') : L('Cost: 0 resources.', 'Koszt: 0 jednostek środków.'),
       configuration: configName(draft.configuration_id), candidate: (CANDIDATES[draft.candidate_id] || {}).name || '—',
       candidate_note: draft.pps_mode === 'opposition' ? '' : candidateNote(Q, draft.candidate_id),
       mode: L(MODE_NAMES[offer.pps_mode], MODE_NAMES_PL[offer.pps_mode]),

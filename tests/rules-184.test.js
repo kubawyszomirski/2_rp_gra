@@ -56,7 +56,7 @@ test('1.84: the line of faith — the Church +15, the Christian Democrats +8, th
     assert.equal(PolishGovernment.churchTruce(S), true);
     assert.equal(PolishGovernment.churchFaith(S), true);
     assert.equal(PolishPolitics.churchLineAvailable(Q), false, 'once');
-    assert.match(PolishPolitics.churchEffectLine(Q), /^Zabiegamy o poparcie Kościoła: przed wyborami ambona nie wzywa/);
+    assert.match(PolishPolitics.churchEffectLine(Q), /^Zabiegamy o poparcie Kościoła: przed wyborami księża nie wzywają z ambon/);
     // Even at 15 the pulpit is quiet before an election and no letter comes.
     const t = Q.time;
     S.actors.relations.church = 15;
@@ -93,7 +93,7 @@ test('1.84: breaking the agreement costs the Church −20, and the cards warn of
     assert.equal(S.actors.relations.church, church - 6 - 20, 'the filing (−6) and the broken agreement (−20)');
     assert.deepEqual([Q.pl_church_truce, PolishGovernment.churchTruce(S), PolishGovernment.truceWarning(S)], [0, false, '']);
     Q.time += 1;
-    assert.match(PolishPolitics.churchNotices(Q), /^Nasze porozumienie z Kościołem jest zerwane: ambona i biskupi mogą znów wystąpić przeciw PPS\./);
+    assert.match(PolishPolitics.churchNotices(Q), /^Nasze porozumienie z Kościołem jest zerwane: księża i biskupi mogą znów wystąpić przeciw PPS\./);
   } finally { PolishRules.setLanguage('en'); }
 });
 

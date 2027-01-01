@@ -1127,16 +1127,16 @@
     // Z — 1.83: the month after our truce with the Church broke, the page says so.
     const line = government.churchLine(S);
     const broken = !line || line.broken_at !== Q.time - 1 ? '' : line.choice === 'faith'
-      ? L('Our agreement with the Church is broken: the pulpit and the bishops may turn against PPS again.',
-        'Nasze porozumienie z Kościołem jest zerwane: ambona i biskupi mogą znów wystąpić przeciw PPS.')
-      : L('Our truce with the Church is broken: the pulpit and the bishops may turn against PPS again.',
-        'Nasz rozejm z Kościołem jest zerwany: ambona i biskupi mogą znów wystąpić przeciw PPS.');
+      ? L('Our agreement with the Church is broken: the priests and the bishops may turn against PPS again.',
+        'Nasze porozumienie z Kościołem jest zerwane: księża i biskupi mogą znów wystąpić przeciw PPS.')
+      : L('Our truce with the Church is broken: the priests and the bishops may turn against PPS again.',
+        'Nasz rozejm z Kościołem jest zerwany: księża i biskupi mogą znów wystąpić przeciw PPS.');
     if (C.notes_t !== Q.time - 1 || !C.notes.length) return broken;
     return (broken ? broken + ' ' : '') + C.notes.map(n => {
       if (n === 'pulpit') return L('Before the election the priests call from the pulpits not to vote for PPS, and the Polish peasants and petty bourgeoisie turn away from us.',
         'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, i polscy chłopi oraz drobnomieszczaństwo odwracają się od nas.');
-      if (n === 'silent') return L('Before the election the pulpit is silent, and the Polish peasants and petty bourgeoisie vote for us a little more readily.',
-        'Przed wyborami ambona milczy, a polscy chłopi i drobnomieszczaństwo głosują na nas trochę chętniej.');
+      if (n === 'silent') return L('Before the election the priests do not speak against us from the pulpits, and the Polish peasants and petty bourgeoisie vote for us a little more readily.',
+        'Przed wyborami księża nie występują przeciw nam z ambon, a polscy chłopi i drobnomieszczaństwo głosują na nas trochę chętniej.');
       return L('The Left of PPS reproaches the leadership for its closeness to the bishops: its dissent rises (+' + CHURCH_EFFECTS.lewica + ').',
         'Lewica PPS zarzuca kierownictwu zbliżenie z biskupami, więc jej niezadowolenie wzrasta (+' + CHURCH_EFFECTS.lewica + ').');
     }).join(' ');
@@ -1150,10 +1150,10 @@
     // Z — 1.84: the agreement of the line „Wiara i sprawiedliwość społeczna idą razem” works as the truce.
     if (government.churchTruce(S)) {
       return (government.churchFaith(S)
-        ? L('We seek the support of the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks our agreement.',
-          'Zabiegamy o poparcie Kościoła: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Nasze porozumienie zerwie projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')
-        : L('We keep a truce with the Church: before an election the pulpit does not call to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it.',
-          'Mamy rozejm z Kościołem: przed wyborami ambona nie wzywa, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')) +
+        ? L('We seek the support of the Church: before an election the priests do not call from the pulpits to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks our agreement.',
+          'Zabiegamy o poparcie Kościoła: przed wyborami księża nie wzywają z ambon, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Nasze porozumienie zerwie projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')
+        : L('We keep a truce with the Church: before an election the priests do not call from the pulpits to vote against PPS, and the bishops issue no pastoral letter against us. A bill of the secular school or of the termination of pregnancy, a campaign against the power of the clergy over the school, our support for the separation of the Church and the state or a secular law of our ministries breaks it.',
+          'Mamy rozejm z Kościołem: przed wyborami księża nie wzywają z ambon, by nie głosować na PPS, a biskupi nie wydają przeciw nam listów pasterskich. Zerwie go projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw.')) +
         (value >= government.CHURCH.friendly ? ' ' + L('Our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
           'Nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.') : '');
     }
@@ -1161,8 +1161,8 @@
       'Przed wyborami księża wzywają z ambon, by nie głosować na PPS, a biskupi mogą wydać przeciw nam list pasterski.');
     if (value < government.CHURCH.hostile) return L('Before an election the priests call from the pulpits not to vote for PPS.',
       'Przed wyborami księża wzywają z ambon, by nie głosować na PPS.');
-    if (value >= government.CHURCH.friendly) return L('Before an election the pulpit is silent, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
-      'Przed wyborami ambona milczy, nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.');
+    if (value >= government.CHURCH.friendly) return L('Before an election the priests do not speak against us from the pulpits, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily. The Left of PPS grumbles about it every few months.',
+      'Przed wyborami księża nie występują przeciw nam z ambon, nasze kampanie mocniej trafiają do polskich chłopów i drobnomieszczaństwa, a chadecja i jej związki chętniej popierają nasze ustawy socjalne i strajki. Lewica PPS co kilka miesięcy ma nam to za złe.');
     return '';
   }
 
@@ -2254,7 +2254,9 @@
   // Once a year, while PPS is in opposition to an active cabinet, PPS moves a committee to look into the abuses of the government:
   // the parties with ministers in the cabinet lose about one point of the whole electorate together and our relations with them
   // worsen by 3; a cabinet of experts has no such parties, so the clubs that support it pay half (decision 1A of 25 XI 2026). The
-  // Sejm takes a resolution (its authority +4 for a year). A gameplay simplification: no vote on the committee.
+  // Sejm takes a resolution (its authority +4 for a year).
+  // Z — 2.47 (decision 5 A of 1 I 2027): the Sejm votes on the motion, and it falls when the cabinet has a majority there (P: the clubs that sit
+  // in the cabinet or back it vote against, the others for); then only the relations worsen. The player learns the result after the choice.
   const INQUIRY = Object.freeze({loss: 1, relation: -3, interval: 12, supporters: 0.5});
   function inquiryTarget(S) {
     const c = S.cabinet;
@@ -2299,13 +2301,13 @@
     const camp = !!(S.cabinet && S.cabinet.sanacja);
     // Z — 2.41 (R3 2.27): one supporting club in the singular.
     const one = target.parties.length === 1;
-    const en = (one ? 'the club that supports it, ' : 'the clubs that support it, ') + names + ', will lose a little support, and the authority of the Sejm will grow.';
-    const pl = (one ? 'popiera go klub (' + names + '), który straci' : 'popierają go kluby (' + names + '), które stracą') + ' nieco poparcia, a autorytet Sejmu wzrośnie.';
+    const en = (one ? 'the club that supports it, ' : 'the clubs that support it, ') + names + '. If the Sejm appoints the committee, ' + (one ? 'it' : 'they') + ' will lose a little support, and the authority of the Sejm will grow.';
+    const pl = (one ? 'popiera go klub (' : 'popierają go kluby (') + names + '). Jeśli Sejm powoła komisję, ' + (one ? 'straci on' : 'stracą one') + ' nieco poparcia, a autorytet Sejmu wzrośnie.';
     if (target.experts && camp) return L('This is the cabinet of the camp of Piłsudski: ' + en, 'To rząd sanacji; ' + pl);
     return target.experts ?
       L('This is a cabinet of experts: ' + en, 'To rząd fachowców; ' + pl) :
-      L('The parties of the cabinet, ' + names + ', will lose some support, and the authority of the Sejm will grow.',
-        'Partie rządu (' + names + ') stracą trochę poparcia, a autorytet Sejmu wzrośnie.');
+      L('If the Sejm appoints it, ' + (one ? 'the party' : 'the parties') + ' of the cabinet, ' + names + ', will lose some support, and the authority of the Sejm will grow.',
+        'Jeśli Sejm ją powoła, ' + (one ? 'partia rządu (' + names + ') straci' : 'partie rządu (' + names + ') stracą') + ' trochę poparcia, a autorytet Sejmu wzrośnie.');
   }
   function inquiryView(Q) {
     const S = Q.S;
@@ -2321,14 +2323,17 @@
     const Names = names.charAt(0).toUpperCase() + names.slice(1);
     rules.commitMainAction(Q, 'parliament.inquiry', {cabinet: S.cabinet.id, resource_cost: {R: 0}});
     if (!S.politics.inquiries) S.politics.inquiries = [];
-    S.politics.inquiries.push({t: t, cabinet: S.cabinet.id, parties: parties.slice(), weight: target.weight});
-    const lost = electorate.shiftFrom(S, parties, INQUIRY.loss * target.weight);
-    addLogEntry(S, 'resolution', 'inquiry:' + S.cabinet.id + ':t' + t, t);
+    // Z — 2.47: the vote of the Sejm.
+    const passed = !government.majorityWithoutPPS(S), one = parties.length === 1;
+    S.politics.inquiries.push({t: t, cabinet: S.cabinet.id, parties: parties.slice(), weight: target.weight, passed: passed});
+    const lost = passed ? electorate.shiftFrom(S, parties, INQUIRY.loss * target.weight) : 0;
+    if (passed) addLogEntry(S, 'resolution', 'inquiry:' + S.cabinet.id + ':t' + t, t);
     for (const id of parties) if (S.actors.relations[id] !== undefined) government.changeRelation(Q, id, INQUIRY.relation * target.weight, 'inquiry');
     electorate.writeClassMirrors(Q);
-    S.history.reasons.push({t: t, kind: 'sejm_inquiry', cabinet: S.cabinet.id, parties: parties, weight: target.weight, lost: round(lost, 3)});
-    const one = parties.length === 1;
-    Q.pl_inq_result = target.experts ?
+    S.history.reasons.push({t: t, kind: 'sejm_inquiry', cabinet: S.cabinet.id, parties: parties, weight: target.weight, passed: passed, lost: round(lost, 3)});
+    Q.pl_inq_result = !passed ?
+      L('The cabinet has a majority in the Sejm, and the motion for a committee of inquiry falls. Our relations with ' + names + ' worsen.',
+        'Rząd ma większość w Sejmie i wniosek o komisję śledczą upada. Nasze stosunki z ' + (one ? 'klubem, który stoi za rządem' : 'klubami, które stoją za rządem') + ' (' + names + '), się pogarszają.') : target.experts ?
       L('The Sejm appoints a committee of inquiry into the cabinet of experts. The clubs that support it, ' + names + ', lose a little support, and the authority of the Sejm grows; our relations with ' + (one ? 'it' : 'them') + ' worsen a little.',
         // Z — 1.60 (audit of chapter II): the cabinet of the camp under its name, and one supporting club in the singular.
         'Sejm powołuje komisję śledczą w sprawie ' + (S.cabinet && S.cabinet.sanacja ? 'rządu sanacji' : 'rządu fachowców') + '. ' +

@@ -86,7 +86,7 @@ function game(id, {cabinet = 'pps', lang = 'pl', foreign = {}, when = [1938, 9],
 function snapshot(c) {
   const S = c.S;
   return {west: c.F.west, army: c.F.army, prague: c.F.prague, shift: c.F.army_shift || 0, right: PolishPolitics.rightState(S).mobilisation, credibility: S.actors.pps.credibility,
-    cash: S.party_orgs.cash, lsi: PolishSecurity.lsiRelation(S), lewica: S.actors.pps.factions.lewica.dissent, bbwr: S.actors.relations.bbwr};
+    cash: S.party_orgs.cash, budget: S.economy.budget, lsi: PolishSecurity.lsiRelation(S), lewica: S.actors.pps.factions.lewica.dissent, bbwr: S.actors.relations.bbwr};
 }
 // What changed since the start, without the zeros.
 const changes = c => { const now = snapshot(c), out = {}; for (const k of Object.keys(now)) { const d = Math.round((now[k] - c.start[k]) * 100) / 100; if (d) out[k] = d; } return out; };
@@ -184,7 +184,7 @@ test('2.33 „Sprawy zagraniczne”: the next step, the alliance and the closed 
   const talk = (value, change) => { const c = card({foreign: KNOWN}, change); roll(c, 'prague:3:t' + c.Q.time, value); c.text = PolishForeign.chooseOption(c.Q, 'prague').text; return c; };
   const won = talk(0.59);
   assert.equal(won.text, PACT + ' Zaufanie Zachodu rośnie, wojsko jest lepiej przygotowane do wojny, wzburzenie prawicy wzrasta (+4), a stosunki z sanacją się pogarszają (−4).');
-  assert.deepEqual(changes(won), {west: 5, army: 3, prague: 1, right: 4, cash: -1, bbwr: -4});
+  assert.deepEqual(changes(won), {west: 5, army: 3, prague: 1, right: 4, budget: -1, bbwr: -4});
   assert.equal(talk(0.59, noCamp).text, PACT + ' Zaufanie Zachodu rośnie, wojsko jest lepiej przygotowane do wojny, a wzburzenie prawicy wzrasta (+4).');
   const lost = talk(0.61);
   assert.equal(lost.text, 'Praga odmawia sojuszu: Beneš woli nie wiązać się z Polską przeciw Niemcom.');
@@ -204,7 +204,7 @@ test('2.33 „Sprawy zagraniczne”: the next step, the alliance and the closed 
   PolishForeign.cardView(early.Q);
   assert.equal(early.Q.pl_fr_prague_next, 'Następny krok: sojusz obronny.');
   assert.equal(PolishForeign.chooseOption(early.Q, 'prague').text, PACT);
-  assert.deepEqual(changes(early), {west: 5, army: 3, prague: 1, cash: -1});
+  assert.deepEqual(changes(early), {west: 5, army: 3, prague: 1, budget: -1});
 });
 
 // ---- „Sojusz z Czechosłowacją” ---------------------------------------------------------------------------------------------------------------------------

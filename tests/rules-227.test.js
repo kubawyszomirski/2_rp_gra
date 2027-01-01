@@ -390,7 +390,7 @@ test('2.27: the corps closes the option of the Kresy card, with its reason; a bo
   assert.match(PolishProjects.optionStatus(c.Q, 'minorities_kresy', 'border', {event: true}).reason, /została już wzmocniona/);
 });
 
-test('2.27, Beneš: due in April 1925 in every cabinet with PPS; for our premier signing brings trade; the alliance costs 1 and is refused or, rarely, opens the staffs', () => {
+test('2.27, Beneš: due in April 1925 in every cabinet with PPS; for our premier signing brings trade; the alliance costs the state 1 (2.47, D7) and is refused or, rarely, opens the staffs', () => {
   assert.equal(PolishForeign.benesDue(at(1925, 4).Q), false);
   assert.equal(PolishForeign.benesDue(at(1925, 4, {cabinet: 'member'}).Q), true);
   const c = at(1925, 4, {cabinet: 'pps'});
@@ -409,16 +409,17 @@ test('2.27, Beneš: due in April 1925 in every cabinet with PPS; for our premier
     show(a, 'polish_event_benes');
     choose(a, 'alliance');
     assert.match(page(a.engine), text);
-    assert.deepEqual([a.F.prague, a.F.army, a.F.prague_offer, a.S.party_orgs.cash], [prague, army, true, 4]);
+    assert.deepEqual([a.F.prague, a.F.army, a.F.prague_offer, a.S.party_orgs.cash, a.S.economy.budget], [prague, army, true, 5, 5]);
     assert.ok(shock(a.S, 'foreign_benes:output'));
   }
 });
 
-test('2.27, Beneš: the alliance needs the resource; demanding Zaolzie closes the talks for two years and wins voters', () => {
+test('2.27, Beneš: the alliance needs a unit of the budget; demanding Zaolzie closes the talks for two years and wins voters', () => {
   const poor = at(1925, 4, {cabinet: 'pps'});
-  poor.S.party_orgs.cash = 0;
+  poor.S.economy.budget = -40;
   show(poor, 'polish_event_benes');
-  assert.match(sub(poor.engine, 'alliance'), /^Wymaga 1 jednostki środków\.$/);
+  assert.equal(find(poor.engine, 'alliance').canChoose, false);
+  assert.match(sub(poor.engine, 'alliance'), /budże/);
   const c = at(1925, 4, {cabinet: 'pps'}), cells = JSON.stringify(c.S.society.cells);
   show(c, 'polish_event_benes');
   choose(c, 'demand');
@@ -563,12 +564,12 @@ test('2.27, karta: the ladder of Prague — chances, successes and refusals with
   const talk = (c, year, mon, roll) => {
     month(c, year, mon);
     c.F.card_used_at = null;
-    c.S.party_orgs.cash = 5;
+    c.S.economy.budget = 5;
     c.S.rng.rolls['foreign:prague:' + (c.F.prague + 1) + ':t' + c.Q.time] = roll;
     dendry.playCard(c.engine, 'polish_gov_foreign');
     const next = sub(c.engine, 'prague');
     choose(c, 'prague');
-    assert.equal(c.S.party_orgs.cash, 4, 'a talk costs 1, also a refused one');
+    assert.equal(c.S.economy.budget, 4, 'a talk costs the state 1, also a refused one');
     assert.equal(c.F.card_used_at, c.Q.time);
     return next + ' | ' + page(c.engine);
   };
@@ -587,8 +588,8 @@ test('2.27, karta: the ladder of Prague — chances, successes and refusals with
   assert.equal(PolishForeign.optionStatus(c.Q, 'prague').reason, 'Sojusz z Czechosłowacją jest już zawarty.');
   c.F.prague = 2; c.rel.psl_piast = 40;
   assert.equal(PolishForeign.optionStatus(c.Q, 'prague').available, true, 'the third step asks nobody');
-  c.S.party_orgs.cash = 0;
-  assert.equal(PolishForeign.optionStatus(c.Q, 'prague').reason, 'Wymaga 1 jednostki środków.');
+  c.S.economy.budget = -40;
+  assert.match(PolishForeign.optionStatus(c.Q, 'prague').reason, /budże/);
   const chance = (prague, offer, y, m) => Math.round(100 * PolishForeign.pragueChance({prague, prague_offer: offer}, T(y, m)));
   assert.deepEqual([chance(0, false, 1925, 5), chance(1, false, 1926, 1), chance(1, true, 1926, 1)], [100, 50, 65]);
   assert.deepEqual([chance(2, false, 1932, 12), chance(2, true, 1932, 12), chance(2, false, 1933, 1), chance(2, false, 1936, 3), chance(2, true, 1938, 3)], [10, 25, 25, 40, 75]);
@@ -605,7 +606,7 @@ test('2.27, karta: the pact with Moscow needs two talks; the officers in chapter
   assert.match(sub(c.engine, 'moscow'), /Każda pogarsza stosunki z endecją \(−4\) i niepokoi oficerów \(groźba zamachu \+2\), a poprawia stosunki z KPP \(\+3\)\./);
   choose(c, 'moscow');
   assert.match(page(c.engine), /Do podpisu trzeba jeszcze jednej tury\./);
-  assert.deepEqual([c.F.moscow_talks, c.F.moscow, c.rel.zln, c.rel.kpp, c.S.party_orgs.cash], [1, 0, 46, 53, 4]);
+  assert.deepEqual([c.F.moscow_talks, c.F.moscow, c.rel.zln, c.rel.kpp, c.S.party_orgs.cash, c.S.economy.budget], [1, 0, 46, 53, 5, 5]);
   delta(c.S.coup.pressure, pressure + 2, 'the pressure');
   c.S.chapter.number = 2;
   month(c, 1927, 1);
@@ -634,7 +635,7 @@ test('2.27, karta: a trade treaty raises production for half a year, twice as mu
     choose(c, 'trade');
     assert.match(page(c.engine), /Węgiel i inne towary dostają nowy rynek zbytu\./);
     const s = shock(c.S, 'foreign_card:trade:t' + T(y, m) + ':output');
-    assert.deepEqual([s.value, s.ends_at - s.starts_at, c.S.party_orgs.cash], [value, 6, 4], y + '-' + m);
+    assert.deepEqual([s.value, s.ends_at - s.starts_at, c.S.party_orgs.cash, c.S.economy.budget], [value, 6, 5, 5], y + '-' + m);
   }
 });
 

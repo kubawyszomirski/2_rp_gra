@@ -198,7 +198,7 @@ test('Następstwa 1.80, 2.45: the factory disaster offers the ministry of labour
     record(strong.S, 'labor_inspection', [{ t: 22, kind: 'outside', key: 'o0' }]);
     strong.S.cabinet.supporter_ids = S.cabinet.supporter_ids.slice();
     scan(strong.Q, 30);
-    assert.match(PolishParty.supportNotices(strong.Q), /W katastrofie w fabryce giną robotnicy\. .* rząd ma większość bez nas .* robotnicy mniej ufają PPS \(−2\)\./);
+    assert.match(PolishParty.supportNotices(strong.Q), /W katastrofie w fabryce giną robotnicy\. .* ale rząd niczego nie zmienia, więc robotnicy mniej ufają PPS \(−2\)\./);
     S.cabinet.supporter_ids = supporters;
     assert.equal(PolishGovernment.majorityWithoutPPS(S), false);
     P().followupView(Q, 'factory_disaster');

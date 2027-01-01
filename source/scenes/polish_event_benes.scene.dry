@@ -32,7 +32,7 @@ go-to: result
 
 @alliance
 title: Sign the agreements and propose a military alliance
-subtitle: Cost: 1 resource. Beneš will most likely refuse, because he does not want to bind himself to Poland against Germany. The Czechoslovak generals want such an alliance, however, so it will be easier to return to the talks.
+subtitle: Cost: 1 budget unit. Beneš will most likely refuse, because he does not want to bind himself to Poland against Germany. The Czechoslovak generals want such an alliance, however, so it will be easier to return to the talks.
 view-if: pl_fr_benes = 1
 choose-if: {! return PolishForeign.benesStatus(Q, 'alliance').available !}
 unavailable-subtitle: [+ pl_fr_alliance_why +]

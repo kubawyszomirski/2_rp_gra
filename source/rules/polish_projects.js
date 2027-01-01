@@ -3117,18 +3117,21 @@
       // Z — 1.38 (decision D1A of 25 XI 2026): two sentences at most. Z — 1.44 (N3B): the postulate and the effects of our support,
       // without a forecast — the government decides in June 1926.
       Q['pl_con_' + id + '_line'] = L(motion.text[0], motion.text[1]) + (support.length ? ' ' + L('Once announced: ', 'Po ogłoszeniu ') + support.join(L(' and ', ' i ')) + '.' : motion.adopts ? '' : ' ' + L('It turns nobody away.', 'Nikogo nie zraża.')) +
-        (id === 'church_separation' ? government.truceWarning(S) : '') + adoptsText(S, motion);
+        (id === 'church_separation' ? government.truceWarning(S) : '') + adoptsText(Q, motion);
     }
     Q.pl_con_any = list.length ? 1 : 0;
     Q.pl_con_draft_text = list.length ? list.map(id => motionName(id)).join(', ') : L('none yet', 'na razie żaden');
   }
 
   // Z — 1.90 (decision 4A): a postulate that adopts a line says so while PPS has another one.
-  function adoptsText(S, motion) {
+  // Z — 2.47: and what the change of the line does at once, as the card of the line says.
+  const lineNote = (Q, value) => (globalThis.PolishParty && globalThis.PolishParty.stanceChangeNote ? ' ' + globalThis.PolishParty.stanceChangeNote(Q, 'form_of_power', value) : '');
+  function adoptsText(Q, motion) {
+    const S = Q.S;
     const line = S.actors.pps && S.actors.pps.strategy ? S.actors.pps.strategy.form_of_power : 'parliamentarism';
     if (!motion.adopts || line === motion.adopts) return '';
     return L(' Announcing it means adopting the line “A stronger presidency” of the card What Power Do We Want.',
-      ' Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.');
+      ' Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.') + lineNote(Q, motion.adopts);
   }
 
   // "We announce our position": the list of PPS is fixed, the effects of the support follow at once. Costs no month.
@@ -3158,8 +3161,8 @@
     const adopted = ranking.map(id => MOTION_BY_ID[id].adopts).filter(Boolean)[0];
     let lineText = '';
     if (adopted && party && party.adoptLine && S.actors.pps.strategy.form_of_power !== adopted) {
+      lineText = L(' PPS thereby adopts the line “A stronger presidency”.', ' Tym samym PPS przyjmuje linię „Silniejsza prezydentura”.') + lineNote(Q, adopted);
       party.adoptLine(Q, 'form_of_power', adopted);
-      lineText = L(' PPS thereby adopts the line “A stronger presidency”.', ' Tym samym PPS przyjmuje linię „Silniejsza prezydentura”.');
     }
     debateView(Q);
     if (!ranking.length) {
@@ -4398,7 +4401,7 @@
         L('We propose the bill to our partners', 'Proponujemy ustawę partnerom');
       Q.pl_bill_file_line = cost + what + ' ' + (ministry ? L('PPS sits in the cabinet, but ' + ministry + ' is not ours: when all our partners agree, the cabinet files the bill.',
         'PPS jest w rządzie, ale ' + ministry + ' nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.') :
-        L('When all our partners agree, the cabinet files the bill.', 'Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.')) + ' ' + billForecast(Q, law, 0, 'cabinet') + effects + pactLine(raise ? 'expropriation' : law.variants[0].key);
+        L('When all our partners agree, the cabinet files the bill.', 'Gdy wszyscy partnerzy się zgodzą, wniesie ją rząd.')) + ' ' + billForecast(Q, law, 0, 'cabinet') + effects + pactLine(law.variants[0].key);
     } else {
       // Z — 1.79 (B): the Christian Democrats and our social bills.
       const church = CHURCH_SOCIAL_BILLS.indexOf(id) >= 0 && government.churchFriendly(S) ? L('Thanks to our good relations with the Church, the Christian Democrats view this bill more kindly.',
@@ -4407,7 +4410,7 @@
       // Z — 2.41 (R3 2.4): the title names the law.
       Q.pl_bill_file_title = path.file_title ? T2(path.file_title) : path.bill ? L('We file a law: ' + path.bill[0], 'Wnosimy ustawę: ' + path.bill[1]) :
         L('We file the bill in the Sejm', 'Wnosimy projekt do Sejmu');
-      Q.pl_bill_file_line = cost + what + ' ' + billForecast(Q, law, 0, 'pps') + crisis + (pairs ? ' ' + pairs : '') + effects + pactLine(raise ? 'expropriation' : law.variants[0].key);
+      Q.pl_bill_file_line = cost + what + ' ' + billForecast(Q, law, 0, 'pps') + crisis + (pairs ? ' ' + pairs : '') + effects + pactLine(law.variants[0].key);
     }
     Q.pl_bill_file_why = billFileStatus(Q, id, 'file').reason || '';
     for (const key of ['c0', 'c1']) {
@@ -4880,10 +4883,10 @@
   function billIntro(Q, id) {
     if (id === 'tenants') return tenantsIntro(Q);
     if (id !== 'abortion' || !codeInForce(Q)) return T2(pathOf(id, Q.S, Q.time).card);
-    return clauseKept(Q.S) ? L('The penal code of 1932 lets a doctor terminate a pregnancy when the health of the woman needs it, when the pregnancy is the result of a crime, and also because of her hard material situation. In every other case the woman and the doctor are punished.',
-      'Kodeks karny z 1932 roku pozwala lekarzowi przerwać ciążę, gdy wymaga tego zdrowie kobiety, gdy ciąża jest skutkiem przestępstwa, a także z powodu ciężkiego położenia materialnego kobiety. W każdym innym wypadku kobiecie i lekarzowi grozi kara.') :
-      L('The penal code of 1932 lets a doctor terminate a pregnancy only when the health of the woman needs it or when the pregnancy is the result of a crime. We can demand that it be allowed also because of the hard material situation of the woman.',
-        'Kodeks karny z 1932 roku pozwala lekarzowi przerwać ciążę tylko wtedy, gdy wymaga tego zdrowie kobiety albo gdy ciąża jest skutkiem przestępstwa. Możemy zażądać, by wolno było to zrobić także z powodu ciężkiego położenia materialnego kobiety.');
+    return clauseKept(Q.S) ? L('The penal code of 1932 lets a doctor terminate a pregnancy when the health of the woman needs it, when the pregnancy is the result of a crime, and also because of her hard material situation. In every other case the woman and the doctor are punished. We can bring a bill that lifts the penalty for the woman and the doctor.',
+      'Kodeks karny z 1932 roku pozwala lekarzowi przerwać ciążę, gdy wymaga tego zdrowie kobiety, gdy ciąża jest skutkiem przestępstwa, a także z powodu ciężkiego położenia materialnego kobiety. W każdym innym wypadku kobiecie i lekarzowi grozi kara. Możemy wnieść ustawę, która znosi karę dla kobiety i lekarza.') :
+      L('The penal code of 1932 lets a doctor terminate a pregnancy only when the health of the woman needs it or when the pregnancy is the result of a crime. We can bring a bill that lifts the penalty for the woman and the doctor.',
+        'Kodeks karny z 1932 roku pozwala lekarzowi przerwać ciążę tylko wtedy, gdy wymaga tego zdrowie kobiety albo gdy ciąża jest skutkiem przestępstwa. Możemy wnieść ustawę, która znosi karę dla kobiety i lekarza.');
   }
   // Z — 2.41 (PL-FACTS-2.41): after the insurance of 1933 (the card „insurance” of chapter III) the workers outside agriculture have pensions; the bill
   // speaks of the farm workers, and the boards of the sickness funds are no longer elected by the insured.
@@ -6411,7 +6414,8 @@
   const reformKey = p => (p.type === 'public_works' ? 'public_works:' + p.variant : p.type);
   const reformName = p => (p.type === 'public_works' && PUBLIC_WORKS_NAMES[p.variant] ? PUBLIC_WORKS_NAMES[p.variant] :
     [PROJECT_TYPES[p.type].name, PROJECT_NAMES_PL[p.type] || PROJECT_TYPES[p.type].name]);
-  const isReform = p => !!PROJECT_TYPES[p.type] && NOT_REFORMS.indexOf(p.type) < 0;
+  // Z — 2.47: the Polish school imposed on the minorities is no reform: it brings neither credibility nor votes of the minorities.
+  const isReform = p => !!PROJECT_TYPES[p.type] && NOT_REFORMS.indexOf(p.type) < 0 && !(p.type === 'minority_schools' && p.variant === 'polish_dominance');
   function ppsReforms(S) {
     const out = {}, laws = (S.parliament && S.parliament.laws) || [], ids = Object.keys(S.projects || {}).sort();
     const keep = entry => { const prev = out[entry.key]; if (!prev || (prev.limited && !entry.limited)) out[entry.key] = entry; };
@@ -6571,12 +6575,7 @@
             return result(Q, L('The protection for the unemployed starts this month; it costs ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + '.',
               'Zasiłki dla bezrobotnych ruszają w tym miesiącu; kosztuje to ' + unitsText(profilePrice(Q.S, project.type, project.price_B || 0, project.sponsor)) + '.'));
           }
-          protection.scope = (protection.scope || 1) + 1;
-          const extra = repriceProject(Q, protection, 'full', t);
-          pend(protection, {system: 'grievance', stage: 7, value: -6, when: 'scope_' + protection.scope, note: 'newly covered recipients'});
-          protection.history.push({t: t, kind: 'expanded', scope: protection.scope});
-          // Z — 1.32: a wider benefit wins its voters too, as a limited reform.
-          scheduleReformGain(Q, 'worker_protection:scope' + protection.scope, 'ministry', true, ['Wider unemployment benefits', 'Szersze zasiłki dla bezrobotnych']);
+          const extra = widenProtection(Q, protection, t);
           return result(Q, L('The protection now covers scope ' + protection.scope + '; it costs ' + unitsText(extra) + '.',
             'Zasiłki obejmują teraz więcej bezrobotnych; kosztuje to ' + unitsText(extra) + '.'));
         }
@@ -6810,10 +6809,11 @@
     Q.pl_cost2 = word(two, false);
     Q.pl_cost2n = word(two, true);
     Q.pl_cost3 = word(three, false);
-    // Z — 2.41 (R1 2.15): the answer of Labour to the credit crisis starts the benefits, or only widens those that already work.
-    const full = PROJECT_TYPES.worker_protection.variants.full.price, starts = S && S.projects && !operatingProtection(S) ? profilePrice(S, 'worker_protection', full, 'pps') : 0;
-    Q.pl_cost_protect = starts ? word(starts, false) : L('0 budget units', '0 jednostek budżetu');
-    Q.pl_cost_protectn = starts ? word(starts, true) : L('0 budget units', '0 jednostek budżetu');
+    // Z — 2.41 (R1 2.15): the answer of Labour to the credit crisis starts the benefits, or widens those that already work (Z — 2.47: at their price).
+    const working = S && S.projects ? operatingProtection(S) : null;
+    const protect = S ? profilePrice(S, 'worker_protection', working ? widerPrice(S, working) : PROJECT_TYPES.worker_protection.variants.full.price, 'pps') : 3;
+    Q.pl_cost_protect = word(protect, false);
+    Q.pl_cost_protectn = word(protect, true);
     const soc = S ? profilePrice(S, 'socialise_mining', 3, 'pps') : 3;
     Q.pl_cost_soc = word(soc, false);
     Q.pl_cost_socn = word(soc, true);
@@ -7209,6 +7209,19 @@
     return review || economy.fiscalCrisis(S.economy);
   }
 
+  // Z — 2.47 (decision 2 A): the wider benefits cost the same on the card of Labour and in the answer to the credit crisis: the price of the
+  // benefit once more; they work the same way too. Returns what PPS paid.
+  const widerPrice = (S, protection) => PROJECT_TYPES.worker_protection.variants[protection.variant].price || 0;
+  function widenProtection(Q, protection, t) {
+    protection.scope = (protection.scope || 1) + 1;
+    const extra = repriceProject(Q, protection, protection.variant, t);
+    pend(protection, {system: 'grievance', stage: 7, value: -6, when: 'scope_' + protection.scope, note: 'newly covered recipients'});
+    protection.history.push({t: t, kind: 'expanded', scope: protection.scope});
+    // Z — 1.32: a wider benefit wins its voters too, as a limited reform.
+    scheduleReformGain(Q, 'worker_protection:scope' + protection.scope, 'ministry', true, ['Wider unemployment benefits', 'Szersze zasiłki dla bezrobotnych']);
+    return profilePrice(Q.S, 'worker_protection', extra, protection.sponsor);
+  }
+
   function eventStatus(Q, kind, option) {
     const S = Q.S;
     if (kind === 'stabilization') {
@@ -7247,7 +7260,7 @@
         if (!ppsHolds(S, 'labor')) return no(L('Needs Labour.', 'Wymaga resortu Pracy.'));
         const protection = operatingProtection(S);
         if (protection && protection.scope >= 3) return no(L('The protection already covers its full scope.', 'Zasiłki obejmują już wszystkich bezrobotnych.'));
-        return OK;
+        return affordStatus(Q, protection ? widerPrice(S, protection) : PROJECT_TYPES.worker_protection.variants.full.price, 'worker_protection');
       }
       if (option === 'none') return OK;
       return no(L('Unknown option.', 'Nieznana opcja.'));
@@ -7312,10 +7325,7 @@
       if (!protection) {
         const project = createProject(Q, 'worker_protection', 'full', ppsFields);
         launchProject(Q, project, {sponsor: 'pps'});
-      } else {
-        protection.scope = (protection.scope || 1) + 1;
-        setVariant(protection, protection.variant === 'full' ? 'full' : protection.variant);
-      }
+      } else widenProtection(Q, protection, t);
       return result(Q, L('The help for those losing work is strengthened, but no new jobs come of it.', 'Pomoc dla tracących pracę zostaje wzmocniona, ale miejsc pracy nie przybywa.'));
     }
     return result(Q, L('We do nothing new; the crisis goes on.', 'Nie podejmujemy nowych działań; kryzys toczy się dalej.'));
@@ -7617,7 +7627,8 @@
       case 'works_offer': return !labourTakeoverPossible(S) || inCabinetAsMember(S);
       case 'match_monopoly': return t > FOLLOW.monopoly_to + 3 || !cabinetSits(S) || premierParty(S) === 'pps';
       case 'inspector': return !!(S.cabinet && S.cabinet.sanacja) || government.pilsudskiDead(S);
-      case 'sickness_funds': case 'town_council': return !campGoverns(S);
+      case 'sickness_funds': return !campGoverns(S) || S.cabinet.portfolios.labor === 'pps';
+      case 'town_council': return !campGoverns(S);
       case 'militia_arms': return !campGoverns(S) || !S.militia || !S.militia.armed || !!S.militia.banned;
       case 'winter_evictions': return FOLLOW.winter.indexOf(rules.monthOf(t)) < 0;
       default: return false;
@@ -7666,9 +7677,10 @@
   const skippedInChapter = S => Object.keys(initiativeState(S).records || {})
     .reduce((n, id) => n + historyOf(S, id).filter(h => h.kind === 'skipped' && h.t >= chapterStart(S)).length, 0);
 
-  // Follow-up 17: the cabinet needs our votes, is not a cabinet of the camp, and Labour is not ours.
+  // Follow-up 17: the cabinet needs our votes, is not a cabinet of the camp, and Labour is not ours. Z — 2.47: and the endecja does not sit in it.
+  const endecjaSits = S => S.cabinet.party === 'zln' || (S.cabinet.partner_ids || []).indexOf('zln') >= 0;
   function labourTakeoverPossible(S) {
-    return cabinetSits(S) && !S.cabinet.sanacja && !government.majorityWithoutPPS(S) && S.cabinet.portfolios.labor !== 'pps';
+    return cabinetSits(S) && !S.cabinet.sanacja && !endecjaSits(S) && !government.majorityWithoutPPS(S) && S.cabinet.portfolios.labor !== 'pps';
   }
   // PPS enters the cabinet with Labour only (D2 A): the minister of labour is dismissed and his party takes it ill.
   function takeLabour(Q) {
@@ -8245,8 +8257,8 @@
       F.last.fund_crisis = now;
       followOpenCard(S, 'fund_crisis', t);
     }
-    // 9. The commissioners in the sickness funds after a year of the camp, where our people sit on the boards.
-    if (outsideTaken(S, 'old_age', 'o1')) once('sickness_funds', () => campYear && followOpenCard(S, 'sickness_funds', t));
+    // 9. The commissioners in the sickness funds after a year of the camp, where our people sit on the boards. Z — 2.47: not while Labour is ours.
+    if (outsideTaken(S, 'old_age', 'o1')) once('sickness_funds', () => campYear && S.cabinet.portfolios.labor !== 'pps' && followOpenCard(S, 'sickness_funds', t));
     // 10. The council of a town of ours dissolved in a crisis under the camp, two years after the town works.
     const townWorks = enactedWith(S, 'public_works', 'c0') || outsideTaken(S, 'public_works', 'o1');
     if (townWorks) once('town_council', () => aged(townWorks) && crisis && campGoverns(S) && followOpenCard(S, 'town_council', t));
@@ -8275,8 +8287,8 @@
     const F = S.chapter && S.chapter.initiatives ? S.chapter.initiatives.followups : null;
     const out = [];
     if (F && F.disaster_t === t) {
-      out.push(L('A disaster in a factory kills workers. Our interpellations warned of such conditions, but the government has a majority without us and changes nothing, so the workers trust PPS less (−2).',
-        'W katastrofie w fabryce giną robotnicy. Nasze interpelacje ostrzegały przed takimi warunkami, ale rząd ma większość bez nas i niczego nie zmienia, więc robotnicy mniej ufają PPS (−2).'));
+      out.push(L('A disaster in a factory kills workers. Our interpellations warned of such conditions, but the government changes nothing, so the workers trust PPS less (−2).',
+        'W katastrofie w fabryce giną robotnicy. Nasze interpelacje ostrzegały przed takimi warunkami, ale rząd niczego nie zmienia, więc robotnicy mniej ufają PPS (−2).'));
     }
     if (F && F.silent_t === t) out.push(L('We have not taken up three matters that people brought to us, so the communists write that PPS is silent in the Sejm. The discontent of the Left of PPS rises (+5), and some of the workers go over to the communists.',
       'Nie zajęliśmy się trzema sprawami, z którymi zwrócili się do nas ludzie, więc komuniści piszą, że PPS milczy w Sejmie. Niezadowolenie Lewicy PPS wzrasta (+5), a część robotników przechodzi do komunistów.'));

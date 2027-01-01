@@ -12,7 +12,7 @@ PolishSecurity.supporterView(Q, 'confidence');
 
 = The Same Cabinet Again
 
-[? if pl_backs_camp = 0 : After the coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. ?][? if pl_backs_camp : After the coup a cabinet of the camp of Piłsudski governs that holds on in the Sejm thanks to PPS too. ?]The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same ministers again is an open breach of it.
+[? if pl_backs_camp = 0 and pl_sits_camp = 0 : After the coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. ?][? if pl_backs_camp : After the coup a cabinet of the camp of Piłsudski governs that holds on in the Sejm thanks to PPS too. ?][? if pl_sits_camp : After the coup a cabinet of the camp of Piłsudski governs in which our ministers sit too. ?]The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same ministers again is an open breach of it.
 
 - @condemn
 - @tolerate
@@ -20,7 +20,7 @@ PolishSecurity.supporterView(Q, 'confidence');
 
 @condemn
 title: [+ pl_bt_confidence_condemn +]
-subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The authority of the Sejm grows and the discontent of the Centre and the Left of PPS falls (−2), but our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. The authority of the Sejm grows and the dissent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 and pl_sits_camp = 0 : The authority of the Sejm grows and the discontent of the Centre and the Left of PPS falls (−2), but our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. ?][? if pl_sits_camp : Our ministers leave the cabinet, and PPS goes into opposition. ?][? if pl_backs_camp or pl_sits_camp : The authority of the Sejm grows and the dissent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'condemn');
 !}

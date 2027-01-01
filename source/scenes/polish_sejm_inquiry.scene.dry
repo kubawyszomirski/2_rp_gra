@@ -6,7 +6,8 @@ tags: parliament_affairs
 view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishPolitics.inquiryOpen(Q) !}
 on-arrival: {!
 // Card parliament.inquiry (Z — 1.33, the user's decisions of 25 XI 2026): opened by the characteristic parliamentarism. Once a year,
-// while PPS is in opposition to an active cabinet; the month's action. A gameplay simplification: the committee needs no vote.
+// while PPS is in opposition to an active cabinet; the month's action.
+// Z — 2.47: the Sejm votes on the motion, and it falls when the cabinet has a majority.
 PolishPolitics.inquiryView(Q);
 !}
 
@@ -20,7 +21,7 @@ As an opposition club PPS can move a committee of the Sejm to look into the abus
 
 @appoint
 title: Move a committee of inquiry into the government
-subtitle: Cost: the month's decision. The committee will certainly be appointed, but our relations with those it examines worsen (−[+ pl_inq_loss +]). Parliamentarism lets us do it.
+subtitle: Cost: the month's decision. The Sejm votes on the motion, and it falls when the cabinet has a majority there. Our relations with those we want to examine worsen in any case (−[+ pl_inq_loss +]).
 choose-if: {! return PolishPolitics.inquiryStatus(Q).available !}
 unavailable-subtitle: [+ pl_inq_why +]
 on-arrival: {!

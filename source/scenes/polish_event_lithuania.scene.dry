@@ -18,7 +18,7 @@ Lithuania has not accepted that Wilno belongs to Poland, and claims that the war
 
 @offer
 title: Propose to Lithuania the opening of the border
-subtitle: Cost: 1 resource. Trains, post and goods would cross the border, and the dispute over Wilno would be put off. Lithuania will most likely refuse, because without Wilno it wants no agreement. If it agrees, production will be a little higher for half a year.
+subtitle: Cost: 1 budget unit. Trains, post and goods would cross the border, and the dispute over Wilno would be put off. Lithuania will most likely refuse, because without Wilno it wants no agreement. If it agrees, production will be a little higher for half a year.
 choose-if: {! return PolishForeign.lithuaniaStatus(Q, 'offer').available !}
 unavailable-subtitle: [+ pl_fr_lithuania_why +]
 on-arrival: {!

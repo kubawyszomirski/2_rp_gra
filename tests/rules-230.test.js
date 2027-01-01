@@ -507,7 +507,7 @@ test('2.30, Kowno: our premier gives the ultimatum or accepts the talks', () => 
   assert.deepEqual(ids(c.engine), ['ultimatum', 'talks']);
   assert.match(page(c.engine), /^„Na Kowno!” Hitler przyłączył właśnie Austrię do Niemiec\./);
   assert.equal(sub(c.engine, 'ultimatum'), 'Koszt: 0 jednostek środków. Litwa ma w dwa dni zgodzić się na wymianę posłów, inaczej wkroczy wojsko. Pochody ustają i wzburzenie prawicy spada (−3). Niezadowolenie Lewicy PPS wzrasta (+4), bo rząd socjalistów grozi małemu sąsiadowi wojną, a Francja i Anglia przyjmują to źle.');
-  assert.equal(sub(c.engine, 'talks'), 'Koszt: 1 jednostka środków. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi. Niezadowolenie Lewicy PPS spada (−2). Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).');
+  assert.equal(sub(c.engine, 'talks'), 'Koszt: 1 jednostka budżetu. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi. Niezadowolenie Lewicy PPS spada (−2). Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).');
   for (const id of ['leave', 'persuade', 'urge', 'threat']) assert.equal(status(c, id).available, false, id);
   choose(c, 'ultimatum');
   assert.match(page(c.engine), /Paryż i Londyn przyjmują to źle\.$/);
@@ -515,17 +515,18 @@ test('2.30, Kowno: our premier gives the ultimatum or accepts the talks', () => 
   settledOnce(c, 'ultimatum');
   const t = answer(at('kowno'), 'talks');
   assert.match(page(t.engine), /Polska przyjmuje komisję i proponuje Litwie rozmowy/);
-  assert.deepEqual([moved(t), t.F.lithuania_relations], [Object.assign({cash: -1, left: -2}, KOWNO_TALKS), false]);
+  assert.deepEqual([moved(t), t.F.lithuania_relations], [Object.assign({budget: -1, left: -2}, KOWNO_TALKS), false]);
   settledOnce(t, 'talks');
 
   const bare = at('kowno', {left: false});
   bare.S.party_orgs.cash = 0;
+  bare.S.economy.budget = -3;
   show(bare);
   assert.match(sub(bare.engine, 'ultimatum'), /spada \(−3\)\. Francja i Anglia przyjmują to źle\.$/);
-  assert.deepEqual([find(bare.engine, 'talks').canChoose, sub(bare.engine, 'talks')], [false, 'Wymaga 1 jednostki środków.']);
-  bare.S.party_orgs.cash = 1;
+  assert.deepEqual([find(bare.engine, 'talks').canChoose, sub(bare.engine, 'talks')], [false, 'Na to nie ma już pieniędzy: deficyt budżetu byłby zbyt duży.']);
+  bare.S.economy.budget = 5;
   show(bare);
-  assert.equal(sub(bare.engine, 'talks'), 'Koszt: 1 jednostka środków. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi. Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).');
+  assert.equal(sub(bare.engine, 'talks'), 'Koszt: 1 jednostka budżetu. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi. Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).');
   choose(bare, 'talks');
   assert.equal(moved(bare).left, undefined);
 });
@@ -597,13 +598,14 @@ test('2.30, Zaolzie: our premier takes it or talks with Prague', () => {
   settledOnce(c, 'ultimatum');
   const t = answer(at('zaolzie'), 'talks');
   assert.match(page(t.engine), /Polska nie stawia ultimatum i wysyła do Pragi delegację\./);
-  assert.deepEqual([moved(t), t.F.zaolzie], [{cash: -1, west: 3, right: 3}, 'talks']);
+  assert.deepEqual([moved(t), t.F.zaolzie], [{budget: -1, west: 3, right: 3}, 'talks']);
   settledOnce(t, 'talks');
   const bare = at('zaolzie', {left: false});
   bare.S.party_orgs.cash = 0;
+  bare.S.economy.budget = -3;
   show(bare);
   assert.match(sub(bare.engine, 'ultimatum'), /spada \(−4\)\. Francja i Anglia uznają, że dzielimy Czechosłowację razem z Hitlerem\.$/);
-  assert.deepEqual([find(bare.engine, 'talks').canChoose, sub(bare.engine, 'talks')], [false, 'Wymaga 1 jednostki środków.']);
+  assert.deepEqual([find(bare.engine, 'talks').canChoose, sub(bare.engine, 'talks')], [false, 'Na to nie ma już pieniędzy: deficyt budżetu byłby zbyt duży.']);
 });
 
 test('2.30, Zaolzie: Prague answers in December 1938 by the years of our relations', () => {

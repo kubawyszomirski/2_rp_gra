@@ -141,7 +141,7 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward Kazimierz Świtalski. PPS can put forward Ignacy Daszyński as the candidate of the opposition or back Świtalski.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward Kazimierz Świtalski. PPS can put forward Ignacy Daszyński as the candidate of the opposition or back Świtalski. [? if pl_speaker_endecja : [+ pl_speaker_endecja +] ?]
 
 - @daszynski_c3
 - @switalski_c3
@@ -169,7 +169,7 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward [+ pl_speaker_camp_acc +]. PPS can put forward its own candidate or back the candidate of the sanacja.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward [+ pl_speaker_camp_acc +]. PPS can put forward its own candidate or back the candidate of the sanacja. [? if pl_speaker_endecja : [+ pl_speaker_endecja +] ?]
 
 - @own_c4
 - @camp_c4
@@ -211,7 +211,7 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward its own candidate against Maciej Rataj of PSL Piast, whom the centre and the right back, or back Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward its own candidate against the candidate of the peasant parties, whom the centre and the right back, or back that candidate. ?]
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward its own candidate against Maciej Rataj of PSL Piast, whom [+ pl_speaker_backers +], or back Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward its own candidate against the candidate of the peasant parties, whom [+ pl_speaker_backers +], or back that candidate. ?] [? if pl_speaker_endecja : [+ pl_speaker_endecja +] ?]
 
 - @own_l4
 - @rataj_l4
@@ -237,7 +237,7 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against Maciej Rataj, the Marshal of the outgoing Sejm, whom the centre and the right back, or back the re-election of Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against the candidate of the peasant parties, whom the centre and the right back, or back that candidate. ?]
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against Maciej Rataj, the Marshal of the outgoing Sejm, whom [+ pl_speaker_backers +], or back the re-election of Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against the candidate of the peasant parties, whom [+ pl_speaker_backers +], or back that candidate. ?] [? if pl_speaker_endecja : [+ pl_speaker_endecja +] ?]
 
 - @daszynski_l
 - @rataj_l

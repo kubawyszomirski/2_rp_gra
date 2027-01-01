@@ -1892,7 +1892,20 @@
     {faction: 'chlopi', field: 'form_of_power', value: 'workers_councils'},
     {faction: 'chlopi', field: 'ussr_position', value: 'sympathetic'},
     {faction: 'chlopi', field: 'electoral_base', value: 'workers'},
+    // Z — 2.47 (decisions 3 A and 4 A): the Left rejects polonisation and a stronger presidency.
+    {faction: 'lewica', field: 'slavic_autonomy', value: 'polonisation'},
+    {faction: 'lewica', field: 'form_of_power', value: 'strong_presidency'},
   ]);
+  // Z — 2.47 (decisions 3 A and 4 A; P): the relations a new line changes at once. Piłsudski counts only while he lives.
+  const LINE_RELATIONS = Object.freeze({
+    slavic_autonomy: Object.freeze({polonisation: Object.freeze([['other_minorities_rep', -8], ['zln', 3]])}),
+    form_of_power: Object.freeze({strong_presidency: Object.freeze([['pilsudski', 4]])}),
+  });
+  const lineRelations = (S, cardId, value) => ((LINE_RELATIONS[cardId] || {})[value] || []).filter(([id]) =>
+    S.actors.relations[id] !== undefined && !(id === 'pilsudski' && government.pilsudskiDead(S)));
+  // „Stosunki z endecją się poprawiają (+3)”, without the full stop.
+  const relationMove = (S, id, n) => L(government.relationsWith(S, id).replace(/^r/, 'R') + (n > 0 ? ' improve (+' : ' worsen (−') + Math.abs(n) + ')',
+    government.relationsWith(S, id).replace(/^s/, 'S') + (n > 0 ? ' się poprawiają (+' : ' się pogarszają (−') + Math.abs(n) + ')');
   // Axes of the programme projection of PPS (10.8): the method of power, rights and autonomy, Jewish cooperation.
   const PROGRAMME_AXES = Object.freeze({
     form_of_power: {parliamentarism: 2, strong_presidency: 0, workers_councils: -2},
@@ -2001,6 +2014,10 @@
         lines.push(L('The discontent of ' + FACTION_NAMES[rule.faction] + ' rises (+3)', 'Niezadowolenie ' + FACTION_GEN_PL[rule.faction] + ' wzrasta (+3)'));
       }
     }
+    for (const [id, n] of lineRelations(S, cardId, value)) {
+      government.changeRelation(Q, id, n, card.action + ':' + value + ':t' + t);
+      lines.push(relationMove(S, id, n));
+    }
     if (cardId === 'pils_influence') {
       if (value === 'support') {
         const recent = S.actors.pps.strategy_history.some(h => h.field === 'pils_influence' && h.to === 'support' && h.t !== t && t - h.t < 12);
@@ -2046,6 +2063,7 @@
     const S = Q.S, field = STANCES[cardId].field, dissent = {}, parts = [], factions = factionsOf(S);
     const angry = (id, n) => { if (factions[id] && !factions[id].spent) dissent[id] = (dissent[id] || 0) + n; };
     for (const rule of REJECTED) if (rule.field === field && rule.value === value) angry(rule.faction, 3);
+    for (const [id, n] of lineRelations(S, cardId, value)) parts.push(relationMove(S, id, n) + '.');
     if (cardId === 'pils_influence' && value === 'support' &&
       !S.actors.pps.strategy_history.some(h => h.field === 'pils_influence' && h.to === 'support' && Q.time - h.t < 12)) parts.push(L('Our relations with Piłsudski improve (+4).', 'Stosunki z Piłsudskim się poprawiają (+4).'));
     if (cardId === 'pils_influence' && value === 'oppose_military_interference') parts.push(L('Our relations with Piłsudski worsen (−4).', 'Stosunki z Piłsudskim się pogarszają (−4).'));
@@ -5570,7 +5588,7 @@
     PROGRAMME_AXES: PROGRAMME_AXES,
     stanceAvailable: stanceAvailable,
     stanceStatus: stanceStatus,
-    stanceChoose: stanceChoose, adoptLine: adoptLine,
+    stanceChoose: stanceChoose, adoptLine: adoptLine, stanceChangeNote: stanceChangeNote,
     stanceView: stanceView,
     writeProgramme: writeProgramme,
     goalFit: goalFit,

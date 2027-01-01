@@ -189,6 +189,9 @@
   function pay(S, cost) {
     S.party_orgs.cash = Math.max(0, Math.round((S.party_orgs.cash - cost) * 1e6) / 1e6);
   }
+  // Z — 2.47 (decision 7 A of 1 I 2027): the talks of our own cabinet with other states are paid from the budget of the state, not by the party.
+  const treasury = (Q, cost) => projects.affordStatus(Q, cost);
+  const payState = (Q, cost, cause, en, pl) => economy.changePool(Q.S, -cost, Q.time, cause, en, pl);
   // `cap` is the most points that one cell may lose or gain (3 by default, PolishElectorate.shiftPps).
   const moveVoters = (Q, national, cap) => {
     if (!electorate.hasCells(Q.S)) return;
@@ -450,7 +453,7 @@
   const benesDue = Q => eventOpen(Q, 'benes') && inCabinet(Q.S);
   function benesStatus(Q, choice) {
     if ((leads(Q.S) ? ['sign', 'alliance', 'demand'] : PARTNER_CHOICES).indexOf(choice) < 0) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
-    if (choice === 'alliance') return cash(Q.S, BENES.cost);
+    if (choice === 'alliance') return treasury(Q, BENES.cost);
     if (choice === 'persuade') return cash(Q.S, PARTNER.cost);
     return choice === 'threat' ? threatStatus(Q.S) : OK;
   }
@@ -489,7 +492,7 @@
           'Beneš wyjeżdża z Warszawy bez podpisów. Prasa chwali rząd za twardość w sprawie Polaków na Zaolziu, a rozmowy z Pragą stają.');
       }
       if (choice === 'alliance') {
-        pay(Q.S, BENES.cost);
+        payState(Q, BENES.cost, cause, 'The talks with Prague', 'Rozmowy z Pragą');
         return proposeAlliance(Q, F, cause);
       }
       if (choice === 'persuade') {
@@ -617,7 +620,7 @@
   // open the border and its chance; nothing reads `lithuania_open` yet.
   const LITHUANIA = Object.freeze({cost: 1, chance: 0.25, output: 0.1, months: 6});
   const lithuaniaDue = Q => eventOpen(Q, 'lithuania') && leads(Q.S);
-  const lithuaniaStatus = (Q, choice) => (choice === 'offer' ? cash(Q.S, LITHUANIA.cost) : choice === 'nothing' ? OK :
+  const lithuaniaStatus = (Q, choice) => (choice === 'offer' ? treasury(Q, LITHUANIA.cost) : choice === 'nothing' ? OK :
     no(L('Unknown answer.', 'Nieznana odpowiedź.')));
   function lithuaniaView(Q) {
     Q.pl_fr_lithuania_why = lithuaniaStatus(Q, 'offer').reason;
@@ -628,7 +631,7 @@
       const S = Q.S, t = Q.time;
       if (choice === 'nothing') return L('The League of Nations declares that there is no war between Poland and Lithuania. The border stays closed.',
         'Liga Narodów ogłasza, że wojny między Polską a Litwą nie ma. Granica zostaje zamknięta.');
-      pay(S, LITHUANIA.cost);
+      payState(Q, LITHUANIA.cost, cause, 'The talks with Lithuania', 'Rozmowy z Litwą');
       record.won = rules.roll(S, 'foreign:lithuania:offer') < LITHUANIA.chance;
       if (!record.won) return L('Lithuania refuses: without Wilno it wants no agreement. The League of Nations declares that there is no war between Poland and Lithuania, but the border stays closed.',
         'Litwa odmawia: bez Wilna nie chce żadnej umowy. Liga Narodów ogłasza, że wojny między Polską a Litwą nie ma, ale granica zostaje zamknięta.');
@@ -1062,7 +1065,7 @@
   const KOWNO = Object.freeze({west: -5, talks: Object.freeze({cost: 1, west: 3, right: 3, chance: 0.5, at: T(1938, 5), won: -2, lost: 2, lewica: -2}),
     ultimatum: Object.freeze({right: -3, lewica: 4}), leave: Object.freeze({lewica: 3}), urge: Object.freeze({premier: 3, lewica: 5})});
   const kownoDue = Q => lateDue(Q, 'kowno') && inCabinet(Q.S) && !(Q.S.foreign && Q.S.foreign.lithuania_open);
-  const kownoStatus = (Q, choice) => (choice === 'talks' && leads(Q.S) ? cash(Q.S, KOWNO.talks.cost) :
+  const kownoStatus = (Q, choice) => (choice === 'talks' && leads(Q.S) ? treasury(Q, KOWNO.talks.cost) :
     openStatus(Q, leads(Q.S) ? ['ultimatum'] : ['leave', 'persuade', 'urge', 'threat'], choice));
   // `pl_fr_kowno`: 1 our premier decides, 2 another premier does.
   function kownoView(Q) {
@@ -1075,8 +1078,8 @@
         'Niezadowolenie Lewicy PPS wzrasta (+4), bo rząd socjalistów grozi małemu sąsiadowi wojną, a Francja i Anglia przyjmują to źle.') :
         L('France and Britain take it badly.', 'Francja i Anglia przyjmują to źle.')]);
     Q.pl_fr_talks_line = sentences([
-      L('Cost: 1 resource. Lithuania fears Germany too and may agree to relations without being forced, but it does not have to.',
-        'Koszt: 1 jednostka środków. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi.'),
+      L('Cost: 1 budget unit. Lithuania fears Germany too and may agree to relations without being forced, but it does not have to.',
+        'Koszt: 1 jednostka budżetu. Litwa boi się także Niemiec i może zgodzić się na stosunki bez przymusu, ale nie musi.'),
       left && L('The discontent of the Left of PPS falls (−2).', 'Niezadowolenie Lewicy PPS spada (−2).'),
       L('The right cries that the cabinet has let the death of a soldier go unpunished, and its agitation rises (+3).', 'Prawica woła, że rząd puścił płazem śmierć żołnierza, i jej wzburzenie wzrasta (+3).')]);
     Q.pl_fr_talks_why = ours ? kownoStatus(Q, 'talks').reason : '';
@@ -1119,7 +1122,7 @@
       };
       if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'kowno', choice, record, cause, cabinetTalks, cabinetThreatens);
       if (choice === 'talks') {
-        pay(Q.S, e.cost);
+        payState(Q, e.cost, cause, 'The talks with Lithuania', 'Rozmowy z Litwą');
         talksWithLithuania(Q, F, cause);
         return L('Poland accepts the commission and proposes to Lithuania talks on establishing relations. The answer will come in a few weeks.',
           'Polska przyjmuje komisję i proponuje Litwie rozmowy o nawiązaniu stosunków. Odpowiedź przyjdzie za kilka tygodni.');
@@ -1458,7 +1461,7 @@
   const DELIVERIES_STOP = [' France stops the deliveries of arms from the loan.', ' Francja wstrzymuje dostawy broni z pożyczki.'];
   function zaolzieStatus(Q, choice) {
     const status = openStatus(Q, ZAOLZIE_CHOICES[zaolzieVariant(Q.S)], choice);
-    return status.available && choice === 'talks' ? cash(Q.S, ZAOLZIE.talks.cost) : status;
+    return status.available && choice === 'talks' ? treasury(Q, ZAOLZIE.talks.cost) : status;
   }
   const zaolzieChance = F => clip(ZAOLZIE.talks.chance + ZAOLZIE.talks.prague * F.prague + (F.prague_friendship ? ZAOLZIE.talks.friendship : 0) +
     (accordSigned(F) ? OLZA.talks : 0) + (callRefused(F) ? AFTER38.refusal.chance : 0), 0.05, 0.95);
@@ -1545,7 +1548,7 @@
       };
       if (choice === 'persuade' || choice === 'threat') return pressPremier(Q, 'zaolzie', choice, record, cause, cabinetTalks, cabinetTakes);
       if (choice === 'talks') {
-        pay(S, e.cost);
+        payState(Q, e.cost, cause, 'The talks with Prague', 'Rozmowy z Pragą');
         talksWithPrague(Q, F, cause);
         return L('Poland gives no ultimatum and sends a delegation to Prague. The talks on a new border will last until the winter.',
           'Polska nie stawia ultimatum i wysyła do Pragi delegację. Rozmowy o nowej granicy potrwają do zimy.');
@@ -2277,7 +2280,6 @@
     const why = security.budgetWhy(Q.S, n);
     return why ? no(why) : OK;
   }
-  const payState = (Q, n, cause, en, pl) => economy.changePool(Q.S, -n, Q.time, cause, en, pl);
 
   // The card „Dodatkowe pieniądze dla wojska”, November of 1936, 1937 and 1938: one scene, the id of the open year.
   const moneyId = Q => ARMY_YEARS.find(id => eventOpen(Q, id)) || null;
@@ -2872,7 +2874,7 @@
     if (security.ussrCondemned(S)) return no(L('PPS condemns the Soviet model, so it will not propose such a pact.', 'PPS potępia model sowiecki, więc nie zaproponuje takiego paktu.'));
     if (hasRelation(S, 'kpp') && S.actors.relations.kpp < MUTUAL.kpp_min) return no(L('Our relations with the communists are hostile, so the Soviet government will not accept such a proposal.',
       'Nasze stosunki z komunistami są wrogie, więc rząd sowiecki nie przyjmie takiej propozycji.'));
-    return cash(S, MUTUAL.cost);
+    return treasury(Q, MUTUAL.cost);
   }
   // Only the actors and the factions that the state knows. „chadecją” is the Stronnictwo Pracy once it is formed, then each name has its preposition.
   function mutualLine(S) {
@@ -2883,8 +2885,8 @@
       'stosunki ' + (labour ? security.listWords(names.map(x => (x[0] === 'pschd' ? 'ze ' : 'z ') + x[2])) : 'z ' + security.listWords(names.map(x => x[2]))) + ' się pogarszają') : '';
     const mood = centre && left ? L(', the discontent of the Centre of PPS rises (+4), and that of the Left falls (−3).', ', niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).') :
       centre ? L(', and the discontent of the Centre of PPS rises (+4).', ', a niezadowolenie Centrum PPS wzrasta (+4).') : left ? L(', and the discontent of the Left of PPS falls (−3).', ', a niezadowolenie Lewicy PPS spada (−3).') : '';
-    return L('Cost: 1 resource and the month\'s decision. France and Czechoslovakia concluded such a pact with the Soviet Union in 1935: the states promise each other help if they are attacked. The Soviet government will certainly agree and will then come forward with further proposals. ',
-      'Koszt: 1 jednostka środków i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. ') +
+    return L('Cost: 1 budget unit and the month\'s decision. France and Czechoslovakia concluded such a pact with the Soviet Union in 1935: the states promise each other help if they are attacked. The Soviet government will certainly agree and will then come forward with further proposals. ',
+      'Koszt: 1 jednostka budżetu i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. ') +
       L('The agitation of the right rises (+3)', 'Wzburzenie prawicy wzrasta (+3)') + (relations ? ', ' + relations : '') +
       (mood ? L(', the army trusts the cabinet less', ', wojsko mniej ufa rządowi') + mood : L(', and the army trusts the cabinet less.', ', a wojsko mniej ufa rządowi.'));
   }
@@ -3264,6 +3266,9 @@
     moscow: Object.freeze({cost: 1, from: T(1926, 1), zln: -4, kpp: 3, pressure: 2, pilsudski: -3, violence: -2}),
     trade: Object.freeze({cost: 1, output: 0.1, output_war: 0.2, months: 6})});
   const PILSUDSKI_DEATH = T(1935, 5);
+  // Z — 2.47: what the state pays for, in the history of the budget.
+  const STATE_TALKS = Object.freeze({prague: ['The talks with Prague', 'Rozmowy z Pragą'], moscow: ['The talks with Moscow', 'Rozmowy z Moskwą'],
+    mutual: ['The talks with Moscow', 'Rozmowy z Moskwą'], trade: ['The talks on a trade treaty', 'Rozmowy o traktacie handlowym']});
 
   function cardAvailable(Q) {
     const S = Q.S;
@@ -3290,7 +3295,7 @@
     if (F.prague_blocked_until !== null && Q.time < F.prague_blocked_until) {
       return no(L('After the dispute over Zaolzie Prague does not want to talk for now.', 'Po sporze o Zaolzie Praga nie chce na razie rozmawiać.'));
     }
-    return cash(Q.S, CARD.prague.cost);
+    return treasury(Q, CARD.prague.cost);
   }
   function optionStatus(Q, option) {
     const S = Q.S;
@@ -3302,10 +3307,10 @@
     if (option === 'moscow') {
       if (F.moscow >= 1) return no(L('The non-aggression pact is already signed.', 'Pakt o nieagresji jest już podpisany.'));
       if (Q.time < CARD.moscow.from) return no(L('Moscow is not ready for such talks yet.', 'Moskwa nie jest jeszcze gotowa do takich rozmów.'));
-      return cash(S, CARD.moscow.cost);
+      return treasury(Q, CARD.moscow.cost);
     }
     if (option === 'mutual') return mutualStatus(Q, F);
-    if (option === 'trade') return cash(S, CARD.trade.cost);
+    if (option === 'trade') return treasury(Q, CARD.trade.cost);
     return no(L('Unknown option.', 'Nieznana opcja.'));
   }
   // Piłsudski lives and has a recorded relation with PPS.
@@ -3379,7 +3384,7 @@
     rules.commitMainAction(Q, 'government.foreign_affairs.' + option, {card: 'foreign_affairs', option: option});
     F.card_used_at = t;
     const spec = option === 'mutual' ? MUTUAL : CARD[option];
-    if (spec.cost) pay(S, spec.cost);
+    if (spec.cost) payState(Q, spec.cost, cause, STATE_TALKS[option][0], STATE_TALKS[option][1]);
     let text;
     if (option === 'france') {
       economy.changePool(S, -spec.budget, t, cause, 'Purchases of arms in France', 'Zakupy broni we Francji');

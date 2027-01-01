@@ -120,7 +120,7 @@ test('1.83: the truce — no relation changes and the Left of PPS +4 (1.84), the
     assert.equal(Q.month_actions, 1, 'the decision of the month');
     assert.equal(Q.pl_church_truce, 1);
     assert.equal(PolishPolitics.churchLineAvailable(Q), false, 'once');
-    assert.match(PolishPolitics.churchEffectLine(Q), /^Mamy rozejm z Kościołem: przed wyborami ambona nie wzywa/);
+    assert.match(PolishPolitics.churchEffectLine(Q), /^Mamy rozejm z Kościołem: przed wyborami księża nie wzywają z ambon/);
     // Even at 15 the pulpit is quiet before an election and no letter comes.
     const t = Q.time;
     S.actors.relations.church = 15;

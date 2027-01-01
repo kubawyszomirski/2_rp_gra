@@ -350,23 +350,25 @@ test('2.28, Litwa: due only in December 1927 of chapter II for our premier; ther
   assert.equal(due(), false);
 });
 
-test('2.28, Litwa: the offer costs 1 resource and is accepted once in four; then the border opens and production grows for half a year', () => {
+test('2.28, Litwa: the offer costs the state 1 (2.47, D7) and is accepted once in four; then the border opens and production grows for half a year', () => {
   assert.equal(PolishForeign.LITHUANIA.chance, 0.25);
   const games = both(() => lithuania({cabinet: 'pps'}), LITHUANIA, 'offer', 'lithuania', 'foreign:lithuania:offer', () => 0.25);
   const won = games.true, lost = games.false, s = shock(won.S);
   assert.match(page(won.engine), /Litwa przyjmuje propozycję: granica zostaje otwarta/);
-  assert.deepEqual([won.F.lithuania_open, won.S.party_orgs.cash, s.channel, s.value, s.starts_at, s.ends_at], [true, 4, 'output', 0.1, T(1927, 12), T(1928, 6)]);
+  assert.deepEqual([won.F.lithuania_open, won.S.party_orgs.cash, s.channel, s.value, s.starts_at, s.ends_at], [true, 5, 'output', 0.1, T(1927, 12), T(1928, 6)]);
   assert.match(page(lost.engine), /Litwa odmawia: bez Wilna nie chce żadnej umowy\./);
-  assert.deepEqual([lost.F.lithuania_open, lost.S.party_orgs.cash, shock(lost.S)], [false, 4, undefined]);
+  assert.deepEqual([lost.F.lithuania_open, lost.S.party_orgs.cash, shock(lost.S)], [false, 5, undefined]);
   for (const c of [won, lost]) {
+    assert.equal(c.S.economy.pool_log.at(-1).delta, -1);
     assert.deepEqual(c.rel, c.before);
     PolishForeign.settleMonth(c.Q, {t: T(1927, 12)});
     assert.deepEqual([c.F.done.lithuania.choice, c.F.notes], ['offer', []]);
   }
   const poor = lithuania({cabinet: 'pps'});
-  poor.S.party_orgs.cash = 0;
+  poor.S.economy.budget = -40;
   show(poor, LITHUANIA);
-  assert.deepEqual([find(poor.engine, 'offer').canChoose, sub(poor.engine, 'offer')], [false, 'Wymaga 1 jednostki środków.']);
+  assert.equal(find(poor.engine, 'offer').canChoose, false);
+  assert.match(sub(poor.engine, 'offer'), /budże/);
 });
 
 test('2.28, Litwa: without an answer the League of Nations is the news of one month', () => {

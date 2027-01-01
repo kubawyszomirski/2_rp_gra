@@ -20,7 +20,7 @@ PolishSecurity.amnestyView(Q);
 
 @yes
 title: Demand the broad amnesty
-subtitle: Cost: 0 resources. Relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy (−4) and the Left of PPS (−1) falls, but relations with the National Democrats (−3) and the Christian Democrats (−2) worsen. If the Sejm passes the amnesty, Piłsudski leaves Sulejówek and the political prisoners leave the prisons.
+subtitle: Cost: 0 resources. Relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy (−4) and the Left of PPS (−1) falls, but relations with the National Democrats (−3) and the Christian Democrats (−2) worsen. If the Sejm passes the amnesty, Piłsudski leaves Sulejówek and the political prisoners leave the prisons. If we demanded a trial before, our credibility falls (−2).
 view-if: pl_c2_am_shadow = 0
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'yes');
@@ -29,7 +29,7 @@ go-to: result
 
 @no
 title: No amnesty for the coup
-subtitle: Cost: 0 resources. Relations with the National Democrats (+2) and the Christian Democrats (+1) improve, but those with Piłsudski worsen (−3). The discontent of the Piłsudczycy (+6) and the Left of PPS (+2) rises, and the political prisoners stay in the prisons.
+subtitle: Cost: 0 resources. Relations with the National Democrats (+2) and the Christian Democrats (+1) improve, but those with Piłsudski worsen (−3). The discontent of the Piłsudczycy (+6) and the Left of PPS (+2) rises, and the political prisoners stay in the prisons. If we called for an amnesty before, our credibility falls (−2).
 view-if: pl_c2_am_shadow = 0
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'no');

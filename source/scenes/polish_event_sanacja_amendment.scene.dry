@@ -14,7 +14,7 @@ PolishSecurity.supporterView(Q, 'amendment');
 
 = The Amendment of the Constitution
 
-The cabinet has brought an amendment of the constitution that gives the President new powers. On a motion of the cabinet he could dissolve the Sejm and the Senate, that is end their term early and call a new election within 90 days; until now he needed the consent of three fifths of the Senate for it. [? if pl_backs_camp = 0 : The majority of the Sejm is for it, so the amendment will pass without our votes too; PPS must decide how it votes. ?][? if pl_backs_camp : The majority of the Sejm is for it, and the cabinet that we back counts on our votes. ?]
+The cabinet has brought an amendment of the constitution that gives the President new powers. On a motion of the cabinet he could dissolve the Sejm and the Senate, that is end their term early and call a new election within 90 days; until now he needed the consent of three fifths of the Senate for it. [? if pl_backs_camp = 0 and pl_sits_camp = 0 : The majority of the Sejm is for it, so the amendment will pass without our votes too; PPS must decide how it votes. ?][? if pl_backs_camp : The majority of the Sejm is for it, and the cabinet that we back counts on our votes. ?][? if pl_sits_camp : The majority of the Sejm is for it, and the cabinet in which we sit counts on our votes. ?]
 
 - @whole
 - @abstain
@@ -31,7 +31,7 @@ go-to: result
 @abstain
 title: Abstain
 subtitle: Cost: 0 resources. The amendment will pass anyway. Our credibility falls (−2) and the dissent of the Piłsudczycy rises (+2), but our relations with Piłsudski do not change.
-view-if: pl_backs_camp
+view-if: pl_backs_camp or pl_sits_camp
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'abstain');
 !}
@@ -39,7 +39,7 @@ go-to: result
 
 @reject
 title: [+ pl_bt_amendment_reject +]
-subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : Our relations with Piłsudski worsen (−4) and the dissent of the Piłsudczycy rises (+6), but the discontent of the Centre (−2) and of the Left of PPS (−3) falls. ?][? if pl_backs_camp : PPS goes into opposition. Our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8), but the dissent of the Centre (−2) and of the Left of PPS (−3) falls. ?]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 and pl_sits_camp = 0 : Our relations with Piłsudski worsen (−4) and the dissent of the Piłsudczycy rises (+6), but the discontent of the Centre (−2) and of the Left of PPS (−3) falls. ?][? if pl_backs_camp : PPS goes into opposition. ?][? if pl_sits_camp : Our ministers leave the cabinet, and PPS goes into opposition. ?][? if pl_backs_camp or pl_sits_camp : Our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8), but the dissent of the Centre (−2) and of the Left of PPS (−3) falls. ?]
 on-arrival: {!
 PolishSecurity.sanacjaAmendmentChoose(Q, 'reject');
 !}

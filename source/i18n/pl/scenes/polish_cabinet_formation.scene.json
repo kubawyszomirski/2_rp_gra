@@ -77,6 +77,8 @@
     "unavailable-subtitle: [+ pl_form_kpp_line +]": "unavailable-subtitle: [+ pl_form_kpp_line +]",
     "= The partner does not want a prime minister of PPS": "= Partner nie chce premiera z PPS",
     "title: Give the partner the office of prime minister": "title: Oddaj partnerowi urząd premiera",
-    "title: Do not give way": "title: Nie ustępuj"
+    "title: Do not give way": "title: Nie ustępuj",
+    "subtitle: [? if pl_form_next_submits : [+ pl_form_cost_line +] ?]": "subtitle: [? if pl_form_next_submits : [+ pl_form_cost_line +] ?]",
+    "subtitle: [+ pl_form_cost_line +]": "subtitle: [+ pl_form_cost_line +]"
   }
 }

@@ -19,7 +19,7 @@ Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the 
 
 @condemn
 title: [+ pl_bt_landowners_condemn +]
-subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+4). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]
+subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+4). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?][? if pl_sits_camp : Our credibility falls (−2), because we go on sitting in the cabinet that we criticise. ?]
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'condemn');
 !}

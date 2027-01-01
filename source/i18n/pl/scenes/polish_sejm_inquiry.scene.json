@@ -10,6 +10,6 @@
     "title: Do nothing now": "title: Nic nie robimy",
     "- @root: Continue.": "- @root: Dalej.",
     "As an opposition club PPS can move a committee of the Sejm to look into the abuses of the government. [+ pl_inq_line +]": "Jako klub opozycji PPS może wnieść o powołanie sejmowej komisji, która zbada nadużycia rządu. [+ pl_inq_line +]",
-    "subtitle: Cost: the month's decision. The committee will certainly be appointed, but our relations with those it examines worsen (−[+ pl_inq_loss +]). Parliamentarism lets us do it.": "subtitle: Koszt: decyzja miesiąca. Komisja powstanie na pewno, ale nasze stosunki z tymi, których bada, się pogarszają (−[+ pl_inq_loss +]). Pozwala nam na to parlamentaryzm."
+    "subtitle: Cost: the month's decision. The Sejm votes on the motion, and it falls when the cabinet has a majority there. Our relations with those we want to examine worsen in any case (−[+ pl_inq_loss +]).": "subtitle: Koszt: decyzja miesiąca. Nad wnioskiem głosuje Sejm; jeśli rząd ma w nim większość, wniosek upada. Nasze stosunki z tymi, których chcemy zbadać, pogarszają się w każdym wypadku (−[+ pl_inq_loss +])."
   }
 }

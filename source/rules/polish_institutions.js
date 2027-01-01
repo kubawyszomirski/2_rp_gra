@@ -553,10 +553,23 @@
     for (const club of Object.keys(profile.preferences)) profile.preferences[club] = profile.preferences[club].map(id => (id === presidentId ? other : id));
     return profile;
   }
+  // Z — 2.47: when the endecja leads the cabinet, its own candidate stands too; the endecja and the Christian Democrats vote for him, and where
+  // Rataj stands, the left and the minorities prefer him to the candidate of the endecja (P).
+  function withEndecja(profile) {
+    const id = 'zln_candidate', prefs = profile.preferences;
+    if (!profile.candidates.some(c => c.id === id)) profile.candidates = profile.candidates.concat([candidate(id, 'zln')]);
+    for (const club of ['zln', 'pschd']) prefs[club] = [id].concat((prefs[club] || []).filter(x => x !== id));
+    if (profile.candidates.some(c => c.id === 'maciej_rataj')) {
+      for (const club of ['pps', 'psl_wyzwolenie', 'minorities_bloc']) if (prefs[club].indexOf('maciej_rataj') < 0) prefs[club] = prefs[club].concat(['maciej_rataj']);
+    }
+    return profile;
+  }
+  const endecjaLeads = S => !!S.cabinet && S.cabinet.status === 'active' && S.cabinet.party === 'zln';
   const presidentId = Q => (Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.status !== 'acting' ? Q.polish_presidency.current.holder_id : null);
 
   function officeProfile(kind, decision, context) {
-    const profile = kind === 'speaker' && context && context.president ? withoutPresident(rawOfficeProfile(kind, decision, context), context.president) : rawOfficeProfile(kind, decision, context);
+    const raw = rawOfficeProfile(kind, decision, context), full = kind === 'speaker' && context && context.endecja ? withEndecja(raw) : raw;
+    const profile = kind === 'speaker' && context && context.president ? withoutPresident(full, context.president) : full;
     // The two minority representations vote as the minority bloc did (5.5, stage 3).
     if (profile.preferences.minorities_bloc) {
       for (const id of MINORITY_SEGMENTS) profile.preferences[id] = profile.preferences.minorities_bloc.slice();
@@ -948,7 +961,7 @@
   function speakerProfile(Q, decision) {
     const S = Q.S, chapter = rules.chapterNumber(S), chapterTwo = chapter >= 2, chapterThree = chapter === 3 && campClub(S), chapterFour = chapter >= 4;
     return officeProfile('speaker', decision, {chapter_two: chapterTwo, chapter_three: chapterThree, chapter_four: chapterFour, camp: campClub(S), time: Q.time,
-      president: chapterTwo ? presidentId(Q) : null,
+      president: chapterTwo ? presidentId(Q) : null, endecja: chapterTwo && endecjaLeads(S),
       path: chapterFour ? null : chapter === 3 && !chapterThree ? 'L' : chapterTwo && S.chapter_two ? S.chapter_two.path : null});
   }
   // Z — 2.41 (R3 2.28): how the clubs would vote today for the candidate PPS backs, in one sentence; the vote itself follows at once.
@@ -959,6 +972,8 @@
     const run = resolveOfficeElection({meta: S.meta, rng: {rolls: {}}}, 'speaker_forecast', profile, electorate(S, 'sejm'));
     const rows = run.final_ballot ? run.final_ballot.candidates : [];
     const own = rows.filter(r => r.candidate_id === ours)[0], other = rows.filter(r => r.candidate_id !== ours)[0];
+    // Z — 2.47: with a third candidate ours may drop out in the first vote.
+    if (!own && other && profile.candidates.length > 2) return L('Today he would drop out in the first vote.', 'Dziś odpadłby w pierwszym głosowaniu.');
     if (!own || !other) return '';
     if (own.votes === other.votes) return L('Today both candidates would get ' + own.votes + ' votes each and a lot would decide.', 'Dziś obaj kandydaci dostaliby po ' + own.votes + ' ' + rules.plural(own.votes, 'głos', 'głosy', 'głosów') + ', więc rozstrzygnęłoby losowanie.');
     return own.votes > other.votes ? L('Today he would win by ' + own.votes + ' votes to ' + other.votes + '.', 'Dziś wygrałby ' + own.votes + ' głosami przeciw ' + other.votes + '.') :
@@ -1014,6 +1029,11 @@
       left.reason === 'death' ? L('Marshal of the Sejm ' + name + ' has died, so the Sejm elects a new Marshal.',
         'Marszałek Sejmu ' + name + ' zmarł, więc Sejm wybiera nowego marszałka.') : L('The office of the Marshal is vacant, so the Sejm elects a new Marshal.', 'Urząd marszałka jest wolny, więc Sejm wybiera nowego marszałka.');
     Q.pl_speaker_rataj_out = presidentId(Q) === 'maciej_rataj' ? 1 : 0;
+    // Z — 2.47: who stands behind Rataj, and the candidate of the endecja that leads the cabinet.
+    const endecja = rules.chapterNumber(Q.S) >= 2 && endecjaLeads(Q.S);
+    Q.pl_speaker_backers = endecja ? L('the centre backs', 'popiera centrum') : L('the centre and the right back', 'popierają centrum i prawica');
+    Q.pl_speaker_endecja = endecja ? L('The endecja leads the cabinet and puts forward a candidate of its own, for whom the Christian Democrats vote too.',
+      'Endecja kieruje rządem i wystawia własnego kandydata, na którego głosuje też chadecja.') : '';
   }
 
   function applyRelationOnce(Q, run, key, delta) {

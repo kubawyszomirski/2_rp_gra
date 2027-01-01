@@ -1221,7 +1221,7 @@
   // and the rest of stage 2 come in 1.51). The cards of the first stage come at their moments, counted from the start of chapter II, so a
   // coup in another month moves them with it; the dates in the comments are those of a coup in May 1926. All the reactions are game values (P).
   const CHAPTER_TWO_PAUSE = rules.timeOf(1927, 11);
-  const SANACJA_STANCE_KEY = 'sanacja_stance', SANACJA_STANCE_COOLDOWN = 6;
+  const SANACJA_STANCE_KEY = 'sanacja_stance', SANACJA_STANCE_COOLDOWN = 12; // Z — 2.47 (decision 8 A): once a year, not every six months
   const SANACJA_ORGS_KEY = 'sanacja_orgs', SANACJA_ORGS_COOLDOWN = 12;
   const SEJM_MAJORITY = 223;
   const sanacjaRule = Q => !!(Q && Q.S && rules.chapterNumber(Q.S) === 2 && Q.S.chapter_two && Q.S.chapter_two.path === 'S');
@@ -1466,9 +1466,10 @@
       (no ? (yes ? L('Rejected: ', 'Odrzucono: ') : L('Our postulates that were rejected: ', 'Nasze postulaty odrzucono: ')) + no + '.' : '');
   }
   function sanacjaAmendmentChoose(Q, choice) {
-    if (!sanacjaAmendmentDue(Q) || !AMENDMENT_EFFECTS[choice] || (choice === 'abstain' && !backsSanacja(Q.S))) throw new Error('sanacjaAmendmentChoose: ' + choice);
+    if (!sanacjaAmendmentDue(Q) || !AMENDMENT_EFFECTS[choice] || (choice === 'abstain' && !backsSanacja(Q.S) && !sitsSanacja(Q.S))) throw new Error('sanacjaAmendmentChoose: ' + choice);
     const S = Q.S, record = S.chapter_two, cause = 'chapter_two:amendment:' + choice;
-    let lead = choice === 'abstain' ? L('PPS abstains and goes on backing the cabinet. ', 'PPS wstrzymuje się od głosu i dalej popiera rząd. ') : '';
+    let lead = choice !== 'abstain' ? '' : sitsSanacja(S) ? L('PPS abstains, and its ministers stay in the cabinet. ', 'PPS wstrzymuje się od głosu, a jej ministrowie zostają w rządzie. ') :
+      L('PPS abstains and goes on backing the cabinet. ', 'PPS wstrzymuje się od głosu i dalej popiera rząd. ');
     if (choice === 'reject') lead = condemnation(Q, AMENDMENT_EFFECTS.reject, cause, 'amendment');
     else react(Q, AMENDMENT_EFFECTS[choice], cause);
     stageEvents(S).amendment = {choice: choice, t: Q.time};
@@ -1620,10 +1621,11 @@
   const landownersDue = Q => playingS(Q) && !stageEvents(Q.S).landowners && sinceStart(Q, 5);
   function landownersChoose(Q, choice) {
     if (!landownersDue(Q) || !LANDOWNERS_EFFECTS[choice]) throw new Error('landownersChoose: ' + choice);
-    const backs = backsSanacja(Q.S);
-    react(Q, choice === 'condemn' ? mildly(Q.S, LANDOWNERS_EFFECTS.condemn) : LANDOWNERS_EFFECTS[choice], 'chapter_two:landowners:' + choice);
+    const backs = backsSanacja(Q.S), sits = sitsSanacja(Q.S);
+    react(Q, choice === 'condemn' ? mildly(Q.S, LANDOWNERS_EFFECTS.condemn, true) : LANDOWNERS_EFFECTS[choice], 'chapter_two:landowners:' + choice);
     stageEvents(Q.S).landowners = {choice: choice, t: Q.time};
     Q.pl_c2_l_result = ({condemn: backs ? L('"Robotnik" criticises the alliance of the camp with the landowners, but PPS goes on backing the cabinet.', '„Robotnik” krytykuje sojusz sanacji z ziemiaństwem, ale PPS dalej popiera rząd.') :
+      sits ? L('"Robotnik" criticises the alliance of the camp with the landowners, but our ministers stay in the cabinet.', '„Robotnik” krytykuje sojusz sanacji z ziemiaństwem, ale nasi ministrowie zostają w rządzie.') :
       L('"Robotnik" condemns the alliance of the camp with the landowners.', '„Robotnik” potępia sojusz sanacji z ziemiaństwem.'),
       silent: L('PPS says nothing about the meeting.', 'PPS milczy o spotkaniu.'),
       accept: L('PPS declares that Piłsudski may meet all the classes of the country.', 'PPS oświadcza, że Piłsudski może spotykać się ze wszystkimi warstwami kraju.')})[choice];
@@ -1693,7 +1695,7 @@
     return stageEvents(Q.S).hromada;
   }
 
-  // ---- The card „Stosunek do rządów Piłsudskiego” (Q3A): about every six months; it replaces the line towards Piłsudski and the card of the
+  // ---- The card „Stosunek do rządów Piłsudskiego” (Q3A): about every six months, since 2.47 once a year; it replaces the line towards Piłsudski and the card of the
   // relation to the cabinet. Z — 1.76 (decision 5A of 10 XII 2026, the user's note: „albo wchodzimy do rządu i wybieramy ministerstwa, albo
   // popieramy będąc poza nim, albo zostajemy w opozycji”): three options — join the cabinet and choose two portfolios (only when Piłsudski
   // needs the votes of PPS; when PPS already sits in it, stay in it), back it from outside (leaving the cabinet when PPS sits in it), or
@@ -1714,6 +1716,10 @@
   // are. A mild protest keeps the support and costs credibility (MILD_PROTEST). For a PPS in opposition or in the cabinet nothing changes.
   const MILD_PROTEST = -2;
   const backsSanacja = S => !!S && !!S.cabinet && !!S.cabinet.sanacja && !S.cabinet.imposed && ppsModeOf(S) === 'external_support';
+  // Z — 2.47 (decision 6 A of 1 I 2027): the same holds for a PPS with ministers in the cabinet on the cards of 1926–1929 (MEMBER_BREAKS): a sharp
+  // condemnation takes our ministers out of it. On „Piłsudski u ziemian” the criticism stays and costs credibility.
+  const MEMBER_BREAKS = Object.freeze(['amendment', 'confidence', 'press_decree', 'colonels']);
+  const sitsSanacja = S => !!S && !!S.cabinet && !!S.cabinet.sanacja && !S.cabinet.imposed && ppsModeOf(S) === 'member';
   const strongerOf = (a, b) => (Math.abs(a || 0) >= Math.abs(b || 0) ? a || 0 : b || 0);
   function withdrawalEffects(spec) {
     const base = STANCE_EFFECTS.opposition, factions = {};
@@ -1726,9 +1732,10 @@
     stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: 'opposition', effect: 'opposition', t: Q.time, via: via}]);
     S.cooldowns[SANACJA_STANCE_KEY] = Q.time + SANACJA_STANCE_COOLDOWN;
   }
-  // Returns the first sentence of the result page when the support has ended, otherwise ''.
+  // Returns the first sentence of the result page when the support has ended or our ministers have left, otherwise ''.
   function condemnation(Q, spec, cause, via) {
-    if (!backsSanacja(Q.S)) {
+    const member = sitsSanacja(Q.S) && MEMBER_BREAKS.indexOf(via) >= 0;
+    if (!backsSanacja(Q.S) && !member) {
       react(Q, spec, cause);
       return '';
     }
@@ -1737,22 +1744,23 @@
     stanceLeft(Q, via);
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
-    return L('PPS withdraws its support from the cabinet and goes into opposition. ', 'PPS wycofuje poparcie dla rządu i przechodzi do opozycji. ');
+    return member ? L('Our ministers leave the cabinet, and PPS goes into opposition. ', 'Nasi ministrowie wychodzą z rządu, a PPS przechodzi do opozycji. ') :
+      L('PPS withdraws its support from the cabinet and goes into opposition. ', 'PPS wycofuje poparcie dla rządu i przechodzi do opozycji. ');
   }
   // A mild protest: the card's own effects, and the credibility for a PPS that backs the cabinet.
-  const mildly = (S, spec) => (backsSanacja(S) ? Object.assign({}, spec, {credibility: (spec.credibility || 0) + MILD_PROTEST}) : spec);
+  const mildly = (S, spec, member) => (backsSanacja(S) || (member && sitsSanacja(S)) ? Object.assign({}, spec, {credibility: (spec.credibility || 0) + MILD_PROTEST}) : spec);
   // The cards that ask a PPS that backs the cabinet in other words (`pl_backs_camp`); the titles of the options are whole texts, because an
-  // empty insertion prints a zero.
+  // empty insertion prints a zero. Z — 2.47: the third text is for a PPS with ministers in the cabinet (`pl_sits_camp`).
   const SUPPORTER_TITLES = Object.freeze({
-    amendment_reject: [['Vote against the amendment', 'Głosuj przeciw noweli'], ['Vote against the amendment and withdraw our support', 'Głosuj przeciw noweli i wycofaj poparcie']],
-    confidence_condemn: [['Condemn going round the vote', 'Potęp obejście wotum nieufności'], ['Condemn going round the vote and withdraw our support', 'Potęp obejście wotum nieufności i wycofaj poparcie']],
-    landowners_condemn: [['Condemn the alliance with the landowners', 'Potęp sojusz z ziemiaństwem'], ['Criticise the alliance with the landowners in "Robotnik"', 'Skrytykuj sojusz z ziemiaństwem w „Robotniku”']],
-    decree_counter: [['Move to repeal the decree', 'Wnieś o uchylenie rozporządzenia'], ['Move to repeal the decree and withdraw our support', 'Wnieś o uchylenie rozporządzenia i wycofaj poparcie']],
+    amendment_reject: [['Vote against the amendment', 'Głosuj przeciw noweli'], ['Vote against the amendment and withdraw our support', 'Głosuj przeciw noweli i wycofaj poparcie'], ['Vote against the amendment and leave the cabinet', 'Głosuj przeciw noweli i wyjdź z rządu']],
+    confidence_condemn: [['Condemn going round the vote', 'Potęp obejście wotum nieufności'], ['Condemn going round the vote and withdraw our support', 'Potęp obejście wotum nieufności i wycofaj poparcie'], ['Condemn going round the vote and leave the cabinet', 'Potęp obejście wotum nieufności i wyjdź z rządu']],
+    landowners_condemn: [['Condemn the alliance with the landowners', 'Potęp sojusz z ziemiaństwem'], ['Criticise the alliance with the landowners in "Robotnik"', 'Skrytykuj sojusz z ziemiaństwem w „Robotniku”'], ['Criticise the alliance with the landowners in "Robotnik"', 'Skrytykuj sojusz z ziemiaństwem w „Robotniku”']],
+    decree_counter: [['Move to repeal the decree', 'Wnieś o uchylenie rozporządzenia'], ['Move to repeal the decree and withdraw our support', 'Wnieś o uchylenie rozporządzenia i wycofaj poparcie'], ['Move to repeal the decree and leave the cabinet', 'Wnieś o uchylenie rozporządzenia i wyjdź z rządu']],
     abuses_tribunal: [['Move to bring the minister before the Tribunal of State', 'Wnieś o postawienie ministra przed Trybunałem Stanu'],
       ['Move to bring the minister before the Tribunal of State and withdraw our support', 'Wnieś o postawienie ministra przed Trybunałem Stanu i wycofaj poparcie']],
     sabres_defend: [['Defend the Sejm', 'Bronimy Sejmu'], ['Defend the Sejm and withdraw our support', 'Bronimy Sejmu i wycofujemy poparcie']],
     sabres_street: [['Take the fight to the streets', 'Wychodzimy na ulice'], ['Take the fight to the streets and withdraw our support', 'Wychodzimy na ulice i wycofujemy poparcie']],
-    colonels_condemn: [['Condemn the rule of the officers', 'Potęp rządy oficerów'], ['Condemn the rule of the officers and withdraw our support', 'Potęp rządy oficerów i wycofaj poparcie']],
+    colonels_condemn: [['Condemn the rule of the officers', 'Potęp rządy oficerów'], ['Condemn the rule of the officers and withdraw our support', 'Potęp rządy oficerów i wycofaj poparcie'], ['Condemn the rule of the officers and leave the cabinet', 'Potęp rządy oficerów i wyjdź z rządu']],
     colonels_accept: [['Take note of the new cabinet', 'Przyjmij nowy rząd do wiadomości'], ['Go on backing the cabinet', 'Nadal popieraj rząd']],
     pacification_condemn: [['Condemn the methods', 'Potępiamy te metody'], ['Condemn the methods and withdraw our support', 'Potępiamy te metody i wycofujemy poparcie']],
     constitution_walkout: [['We leave the hall', 'Wychodzimy z sali'], ['We leave the hall and withdraw our support', 'Wychodzimy z sali i wycofujemy poparcie']],
@@ -1760,9 +1768,14 @@
     courts_condemn: [['We condemn the summary courts', 'Potępiamy sądy doraźne'], ['We condemn the summary courts and withdraw our support', 'Potępiamy sądy doraźne i wycofujemy poparcie']],
   });
   function supporterView(Q, card) {
-    const k = backsSanacja(Q.S) ? 1 : 0;
+    const k = backsSanacja(Q.S) ? 1 : 0, sits = sitsSanacja(Q.S);
     Q.pl_backs_camp = k;
-    for (const id of Object.keys(SUPPORTER_TITLES)) if (id.indexOf(card + '_') === 0) Q['pl_bt_' + id] = L(SUPPORTER_TITLES[id][k][0], SUPPORTER_TITLES[id][k][1]);
+    Q.pl_sits_camp = sits ? 1 : 0;
+    for (const id of Object.keys(SUPPORTER_TITLES)) {
+      if (id.indexOf(card + '_') !== 0) continue;
+      const words = SUPPORTER_TITLES[id], chosen = (sits && words[2]) || words[k];
+      Q['pl_bt_' + id] = L(chosen[0], chosen[1]);
+    }
   }
   // PPS cannot call the cabinet it backs, or sits in, fascist before the socialists of Europe.
   function fascismStatus(S) {
@@ -3236,17 +3249,19 @@
   // siły Milicji/AS oraz partnerów”): the armed resistance has no threshold. Its chance grows with the members of the Milicja (up to +0.10 at
   // 1000), its training (up to +0.056), the Akcja Socjalistyczna (+0.03), each partner of the agreement (+0.025) and an army that hesitates
   // (+0.10); from 0.02 to 0.40. A banned Milicja counts only by its partners. Game values (P); 1.54–1.89 needed 400 members and two partners.
+  // Z — 2.47: the army hesitates when less than half of it is loyal to those who govern: to Piłsudski on the path S, to the cabinet on the path L.
   const ARMED = Object.freeze({base: 0.02, members: 0.10, members_full: 1000, training: 0.08, as: 0.03, partner: 0.025, army: 0.10, min: 0.02, max: 0.40});
   function armedPartners(S) {
     const c = S.chapter_two && S.chapter_two.centrolew;
     return c ? (c.list_partners || c.partners).length : 0;
   }
+  const armyHesitates = (Q, army) => (legalRule(Q) ? army.loyalty_legal : army.loyalty_pils) < 0.5;
   function armedChance(Q) {
     const S = Q.S, army = forceOf(S, ARMY), m = S.militia, active = !!m && !m.banned;
     const members = active ? ARMED.members * Math.min(1, m.strength / ARMED.members_full) : 0;
     const training = active ? ARMED.training * (m.militancy || 0) : 0;
     const as = active && m.stage === 2 ? ARMED.as : 0;
-    return round(clip(ARMED.base + members + training + as + ARMED.partner * armedPartners(S) + (army && army.loyalty_pils < 0.5 ? ARMED.army : 0),
+    return round(clip(ARMED.base + members + training + as + ARMED.partner * armedPartners(S) + (army && armyHesitates(Q, army) ? ARMED.army : 0),
       ARMED.min, ARMED.max), 4);
   }
   // The chance in words for the option: slim, small, fair or real.
@@ -9163,9 +9178,21 @@
   }
   // Whether the camp needs our votes for the rescue.
   const financeNeedsUs = S => !government.majorityWithoutPPS(S);
+  // Z — 2.47: the relation that changes is the one with those who govern: Piłsudski (after his death the sanacja) under the sanacja, the party of
+  // the premier under another cabinet, none with a premier without a party. The Piłsudczycy answer only to what PPS does to the cabinet of Piłsudski.
+  function financeSpec(S, choice) {
+    const spec = FINANCE[choice], C = S.cabinet;
+    if (spec.mode === 'member') return spec;
+    if (C.sanacja) return stanceLate(S) && govActor(S) ? Object.assign({}, spec, {relation_actor: govActor(S)}) : spec;
+    const factions = Object.assign({}, spec.factions);
+    delete factions.pilsudczycy;
+    return Object.assign({}, spec, {relation: 0, factions: factions,
+      relations: Object.assign(C.party && spec.relation ? {[C.party]: spec.relation} : {}, spec.relations || {})});
+  }
   function financeView(Q) {
     const S = Q.S, second = financeList(S).length > 0, mode = financeMode(S);
     Q.pl_c3f_mode = mode;
+    for (const id of Object.keys(FINANCE)) Q['pl_c3f_' + id + '_effects'] = FINANCE[id].mode === mode ? effectsSentence(Q, financeSpec(S, id)) : '';
     Q.pl_c3f_deal = projects.dealWarning(S, Q.time).trim();
     Q.pl_c3f_intro = (second ? L('The crisis deepens again: the output falls, and the state budget has run out of money. More plants fail, and their owners ask the cabinet for help.',
       'Kryzys znów się pogłębia: produkcja spada, a w budżecie państwa brakuje pieniędzy. Kolejne zakłady upadają, a ich właściciele proszą rząd o pomoc.') :
@@ -9181,12 +9208,12 @@
   function financeChoose(Q, choice) {
     if (!financeStatus(Q, choice).available) throw new Error('financeChoose: ' + choice);
     const S = Q.S, t = Q.time, cause = 'chapter_three:finance:' + choice + ':t' + t, needs = financeNeedsUs(S);
-    let spec = FINANCE[choice];
+    let spec = financeSpec(S, choice);
     // A vote against stops the rescue only when the cabinet needs us; otherwise the rescue passes without us.
     if (choice === 'vote_against') spec = Object.assign({}, spec, needs ? {orders: -0.15, months: 6} : {orders: 0.2, months: 12});
     // Without our votes the cabinet does not take our condition: the rescue passes, the benefits are cut.
     if (choice === 'back_no_cuts' && !needs) spec = Object.assign({}, spec, {cells: null});
-    react(Q, {relation: spec.relation, relations: spec.relations, factions: spec.factions}, cause);
+    react(Q, {relation_actor: spec.relation_actor, relation: spec.relation, relations: spec.relations, factions: spec.factions}, cause);
     if (spec.budget) S.economy.budget = round(S.economy.budget - spec.budget, 2);
     if (spec.trust) unionsTrust(S, spec.trust);
     const electorate = globalThis.PolishElectorate;
@@ -9211,7 +9238,7 @@
       back_no_cuts: needs ? L('PPS votes for the rescue of the plants, and the cabinet drops the cuts of the benefits to keep our votes.',
         'PPS głosuje za ratowaniem zakładów, a rząd rezygnuje z cięć zasiłków, żeby zachować nasze głosy.') :
         L('PPS votes for the rescue of the plants, but the cabinet has a majority without us and cuts the benefits anyway.',
-          'PPS głosuje za ratowaniem zakładów, ale rząd ma większość bez nas i i tak tnie zasiłki.'),
+          'PPS głosuje za ratowaniem zakładów, ale rząd ma większość bez nas i mimo to tnie zasiłki.'),
       vote_against: needs ? L('PPS votes against, and without our votes the rescue falls: the failing plants close.',
         'PPS głosuje przeciw, a bez naszych głosów ratunek upada: upadające zakłady są zamykane.') :
         L('PPS votes against, but the cabinet passes the rescue and the cuts without us.', 'PPS głosuje przeciw, ale rząd przeprowadza ratunek i cięcia bez nas.'),
@@ -12421,13 +12448,14 @@
   // of a plant, whatever the vote, and our works councils and socialisation of coal mining. Only the last 5 years count.
   const ANTI_CAPITAL_PROJECTS = Object.freeze(['works_councils', 'mining_socialisation']);
   // From the month `from` on (P6A); after the pact is made the same initiatives break it (the user's decision of 27 XII 2026).
+  // Z — 2.47 (decision 1 A): a land law with compensation, also the sharper one, does not touch the pact.
   function antiCapitalFrom(S, from) {
     const recent = x => typeof x === 'number' && x >= from;
     const tax = (S.economy.policies || []).find(policy => PACT_TAXES.indexOf(policy.kind) >= 0 && (policy.sponsor === 'pps' || policy.pps) &&
       recent(policy.starts_at));
     if (tax) return 'tax';
     const bill = ((S.parliament && S.parliament.laws) || []).find(b => recent(b.submitted_t) && (
-      (b.kind === 'initiative' && b.initiative && (b.initiative.id === 'progressive_tax' || (b.initiative.id === 'land_reform' && (b.variant === 'expropriation' || !!b.initiative.raise)))) ||
+      (b.kind === 'initiative' && b.initiative && (b.initiative.id === 'progressive_tax' || (b.initiative.id === 'land_reform' && b.variant === 'expropriation'))) ||
       (b.sponsor === 'pps' && (b.kind === 'public_control' || (b.kind === 'instrument' && PACT_TAXES.indexOf(b.instrument) >= 0)))));
     if (bill) return 'bill';
     const project = Object.keys(S.projects || {}).map(id => S.projects[id]).find(pr => !!pr && pr.sponsor === 'pps' &&

@@ -18,7 +18,7 @@ Piłsudski has appointed a cabinet in which many portfolios are held by his offi
 
 @condemn
 title: [+ pl_bt_colonels_condemn +]
-subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The authority of the Sejm grows and the discontent of the Left of PPS falls (−2), but relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. The authority of the Sejm grows and the dissent of the Centre (−1) and of the Left of PPS (−2) falls, but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 and pl_sits_camp = 0 : The authority of the Sejm grows and the discontent of the Left of PPS falls (−2), but relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. ?][? if pl_sits_camp : Our ministers leave the cabinet, and PPS goes into opposition. ?][? if pl_backs_camp or pl_sits_camp : The authority of the Sejm grows and the dissent of the Centre (−1) and of the Left of PPS (−2) falls, but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 choose-if: {! return PolishSecurity.colonelsStatus(Q, 'condemn').available !}
 on-arrival: {!
 PolishSecurity.colonelsChoose(Q, 'condemn');

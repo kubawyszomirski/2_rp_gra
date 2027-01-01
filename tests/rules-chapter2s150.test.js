@@ -79,7 +79,7 @@ test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to October 1929
   assert.deepEqual(at('polish_event_landowners'), ['1926-10']);
   assert.deepEqual(at('polish_event_press_decree'), ['1926-11', '1927-05']);
   assert.deepEqual(at('polish_event_hromada'), ['1927-01']);
-  assert.deepEqual(at('polish_party_sanacja_stance'), ['1926-11', '1927-05', '1927-11', '1928-05', '1928-11', '1929-05'], 'about every six months');
+  assert.deepEqual(at('polish_party_sanacja_stance'), ['1927-05', '1928-05', '1929-05'], 'once a year (2.47, decision 8)');
   assert.deepEqual(at('polish_party_sanacja_orgs'), ['1927-01', '1928-01', '1929-01'], 'once a year');
   // Z — 1.52 (E8): the second stage ends in October 1929, after the election of February 1928 and the Marshal.
   assert.equal(Q.time, T(1929, 10));

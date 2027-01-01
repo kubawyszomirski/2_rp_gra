@@ -366,7 +366,7 @@ test('2.45 (9): trzy pominięte sprawy i katastrofa bez wyboru resortu to zdania
   P.lawCardRecord(S, 'labor_inspection').history.push({t: 5, kind: 'outside', key: 'o0'});
   clock(Q, 30);
   P.followScan(Q, 29);
-  assert.match(P.followNotices(S, 29).join(' '), /W katastrofie w fabryce giną robotnicy\. .*rząd ma większość bez nas i niczego nie zmienia, więc robotnicy mniej ufają PPS \(−2\)\./);
+  assert.match(P.followNotices(S, 29).join(' '), /W katastrofie w fabryce giną robotnicy\. .* ale rząd niczego nie zmienia, więc robotnicy mniej ufają PPS \(−2\)\./);
   assert.match([].concat(PolishParty.supportNotices(Q)).join(' '), /W katastrofie w fabryce/);
   assert.equal(P.followupAvailable(Q, 'factory_disaster'), false, 'no page with one answer');
 }));

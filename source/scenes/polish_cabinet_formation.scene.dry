@@ -480,6 +480,7 @@ for (var key of PolishGovernment.PORTFOLIOS) {
 }
 // Z — 1.89 (decision 18A): when nothing is set on the summary, the next step submits the offer.
 Q.pl_form_next_submits = PolishGovernment.summarySkipped(Q) ? 1 : 0;
+Q.pl_form_cost_line = view.cost_line;
 !}
 
 = The PPS portfolios
@@ -672,6 +673,7 @@ go-to: portfolio_menu
 
 @ports_next
 title: [? if pl_form_next_submits = 0 : Next: the summary ?][? if pl_form_next_submits = 1 : Submit the offer ?]
+subtitle: [? if pl_form_next_submits : [+ pl_form_cost_line +] ?]
 go-to: summary
 
 @back_ports
@@ -713,6 +715,8 @@ Q.pl_form_kpp_ok = kpp.available ? 1 : 0;
 Q.pl_form_votes = view.votes;
 Q.pl_form_verdict = view.verdict;
 Q.pl_form_submit_reason = submit.reason;
+// Z — 2.47: the cost of the offer: the month's decision on our own initiative, nothing when a cabinet must be formed.
+Q.pl_form_cost_line = view.cost_line;
 Q.pl_form_terms_open = view.stabilisation_open ? 1 : 0;
 Q.pl_form_terms_protections_why = PolishGovernment.stabilisationTermsStatus('protections', Q).reason;
 // One block per club, all in one paragraph, so that no empty paragraphs are left when there are fewer clubs.
@@ -824,6 +828,7 @@ go-to: summary
 
 @submit
 title: [? if pl_form_is_opposition = 1 : We stay in opposition ?][? if pl_form_is_opposition = 0 : Submit the offer ?]
+subtitle: [+ pl_form_cost_line +]
 choose-if: {! return PolishGovernment.submitStatus(Q).available !}
 unavailable-subtitle: [+ pl_form_submit_reason +]
 on-arrival: {!

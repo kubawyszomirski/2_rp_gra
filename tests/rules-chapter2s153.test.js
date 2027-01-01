@@ -68,7 +68,9 @@ const OPPOSITION = ['opposition', 'own', 'right', 'reject', 'condemn', 'counter'
 // Z — 1.87 (3B): the agreement is an event, answered by OPPOSITION's 'left'.
 const OPPOSITION_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs', 'polish_parl_sanacja_no_confidence'];
 const SUPPORT = ['labour', 'support', 'pilsudski', 'sanacja', 'dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'camp_joint', 'bbwr_list',
-  'alone', 'daszynski_c2', 'own', 'committee', 'with_pils', 'soften', 'yield', 'refuse', 'commission', 'without_agreement'];
+  'alone', 'daszynski_c2', 'own', 'committee', 'with_pils', 'soften', 'yield', 'refuse', 'commission', 'without_agreement', 'accept', 'compromise'];
+// Z — 2.47: 'accept' (the colonels) and 'compromise' (the sabres) keep the support; a condemnation would put PPS into opposition, and the card of the stance
+// comes back only after a year.
 const STANCE_CARDS = ['polish_party_sanacja_stance', 'polish_party_sanacja_orgs'];
 const lastElection = Q => Q.sejm_results[Q.sejm_results.length - 1];
 
