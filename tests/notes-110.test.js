@@ -135,7 +135,7 @@ test('Spółdzielnia 1.17 (the user\'s request of 22 XI 2026): the cooperative i
     engine.state.currentHands.main = [{ id: 'polish_party_organizations', title: 'Organizacje' }];
     engine.playCard('polish_party_organizations');
     const c = (engine.getCurrentChoices() || []).find(x => x.id === 'polish_party_organizations.cooperative_workers');
-    assert.equal(plain(c.subtitle), 'Koszt: 1 jednostka środków i decyzja miesiąca. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej.');
+    assert.equal(plain(c.subtitle), 'Koszt: 2 jednostki środków i decyzja miesiąca. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej, a z zysków oddaje partii pół jednostki środków rocznie. W ciężkim kryzysie może upaść.' /* Z — 2.44 */);
   } finally {
     globalThis.PolishRules.setLanguage('en');
   }

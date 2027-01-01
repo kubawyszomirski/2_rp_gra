@@ -8,13 +8,13 @@ view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.unionInvestmen
 on-arrival: {!
 // Card party.union_investments (Z — 0.56, item 4 of 5 X 2026): the union packages of card 5.1 in a card of their own. Since Z — 0.86 the
 // unions have no funds: the card only organises a branch, with its purpose and the reach it would reach.
-// One package in one action, its R and the month; the card waits two months. Unions stay one organisation, as in 5.1.
+// One package in one action, its R and the month. Z — 2.44: the same branch at most once in three months. Unions stay one organisation, as in 5.1.
 PolishParty.unionInvestmentsView(Q);
 !}
 
 = Trade unions: organising
 
-Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. This month the activists can strengthen one of them, and they turn to the next in two months at the earliest.
+Strong trade unions help us to win the support of the workers and bring the party more money every year. This month the activists can strengthen one of them; they can turn to the same one again in three months at the earliest.
 
 - @union_organize_industry
 - @union_organize_rail

@@ -132,18 +132,6 @@ test('1.68 (9A): poparcie rządu powołanego bez głosowania to suma posłów, a
   assert.equal(PolishGovernment.supportReason(Q), '');
 }));
 
-test('1.68 (10): poziom składek zmienia zbiórkę o pół kroku', () => {
-  // The save of January 1922 has no bonus of the unions to the collection, so the weight of the dues is seen alone.
-  const raise = dendry.startJanuaryGame().state.qualities, lower = dendry.startJanuaryGame().state.qualities;
-  for (const Q of [raise, lower]) { Q.S.economy.real_wage = 100; Q.S.economy.unemployment = 3; }
-  const [r0, l0] = [raise.S.party_orgs.cash, lower.S.party_orgs.cash];
-  PolishParty.duesChoose(raise, 'raise');
-  PolishParty.duesChoose(lower, 'lower');
-  const members = Q => Q.S.party_orgs.apparatus.member_index;
-  assert.ok(Math.abs(raise.S.party_orgs.cash - r0 - Math.round(25 * members(raise) / 100) / 10) < 1e-9, 'dues 3 weigh 2.5, not 3');
-  assert.ok(Math.abs(lower.S.party_orgs.cash - l0 - Math.round(15 * members(lower) / 100) / 10) < 1e-9, 'dues 1 weigh 1.5, not 1');
-});
-
 test('1.68 (12B): po przekształceniu Milicja nazywa się wszędzie Akcją Socjalistyczną', () => {
   const engine = dendry.startGame(1922);
   const Q = engine.state.qualities, S = Q.S, words = t => PolishRules.militiaWords(t, S);

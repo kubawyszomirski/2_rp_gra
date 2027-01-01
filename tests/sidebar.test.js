@@ -11,7 +11,7 @@ const dendry = require('./helpers/dendry.js');
 const flat = c => (c == null ? '' : typeof c === 'string' ? c : Array.isArray(c) ? c.map(flat).join('') :
   typeof c === 'object' ? flat(c.content) + (c.type === 'paragraph' || c.type === 'heading' ? '\n' : '') : String(c));
 // Z — 0.56: the money of the original game has no income, upkeep or sales; a collection line replaces them.
-const NEW_FIELDS = /^pl_party_(collection|dues|membership|apparatus|union_)|^pl_pol_/; // Z — 1.19: pl_party_dues_monthly replaces the collection
+const NEW_FIELDS = /^pl_party_(income|costs|membership|apparatus|union_)|^pl_pol_/; // Z — 1.19: pl_party_dues_monthly replaces the collection
 
 // The same steps as window.updateSidebar: the tab's on-arrival, then its content.
 const display = (engine, id) => {
@@ -49,10 +49,10 @@ for (const lang of ['en', 'pl']) {
     for (const id of Object.keys(expected)) assert.equal(sidebar(restored, id), expected[id], id);
     const main = expected.status, politics = expected['status.politics'];
     if (lang === 'pl') {
-      assert.match(main, /\nWpływy ze składek co miesiąc: 0,2\s*\nSkładki: 2 z 4\s*\nCzłonkostwo: 100 ?\n/); // Z — 1.18: no apparatus; 1.19: the monthly dues; 1.29: no unit R and no „(indeks)”
+      assert.match(main, /\nWpływy w ciągu roku: ok\. 6,5\s*\nStałe wydatki w ciągu roku: ok\. 0,7\s*\nCzłonkostwo: 100 ?\n/); // Z — 1.18: no apparatus; 2.44: the income and the fixed costs of a year; 1.29: no unit R and no „(indeks)”
       assert.match(politics, /\nPoparcie dla demokracji: [1-9][\d,]*\u00a0na\u00a0100 ?\n/); // Z — 1.61 (decision 4A)
     } else {
-      assert.match(main, /\nDues income each month: 0\.2\u00a0R\s*\nDues: 2 of 4\s*\nMembership \(index\): 100 ?\n/); // Z — 1.18: no apparatus; 1.19: the monthly dues
+      assert.match(main, /\nIncome in a year: about 6\.5\u00a0R\s*\nFixed costs in a year: about 0\.7\u00a0R\s*\nMembership \(index\): 100 ?\n/); // Z — 1.18: no apparatus; 2.44: the income and the fixed costs of a year
       assert.match(politics, /\nSupport for democracy: [1-9][\d.]*\u00a0of\u00a0100 ?\n/);
     }
     assert.deepEqual(errors, []);
@@ -69,7 +69,7 @@ test('Pasek boczny: pogrubione etykiety, rozbite wiersze i liczby bez zbędnych 
   assert.doesNotMatch(mainText, /Cele rozdziału|Władza:|Republika:/);
   assert.match(mainText, /\nWiarygodność: przeciętna ?\n/, 'Z — 1.31: the credibility of PPS in a word');
   assert.doesNotMatch(mainText, /Styczeń 1922/);
-  for (const label of ['Środki partii:', 'Wpływy ze składek co miesiąc:', 'Składki:', 'Członkostwo:',
+  for (const label of ['Środki partii:', 'Wpływy w ciągu roku:', 'Stałe wydatki w ciągu roku:', 'Członkostwo:',
     'Niezadowolenie w partii:', 'Jedność partii:', 'Wiarygodność:', 'Pozycja PPS:', 'Prasa:', 'Towarzystwo Uniwersytetu Robotniczego:', 'Spółdzielnia spożywców:', 'Przemysł:', 'Kolej:',
     'Robotnicy rolni:', 'Zorganizowani członkowie:', 'Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) {
     assert.ok(bold(main).includes(label), label);

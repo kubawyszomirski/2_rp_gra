@@ -1,0 +1,55 @@
+title: The Committee of Inquiry
+subtitle: The Sejm wants to know what happened to the money of the state.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.stateAffairDue(Q) !}
+on-arrival: {!
+// Z — 2.44 (the user's order of 1 I 2027; PL-CARDS-2.44): the affair of the money of the state (PolishParty.stateAffairChoose). Alternate history;
+// the model of a party paid from the budget is the affair of Gabriel Czechowicz (PL-CZECHOWICZ-1929).
+PolishParty.stateAffairView(Q);
+!}
+
+= The committee of inquiry
+
+The newspapers have revealed that money of the state went to the cash box of PPS. The Sejm has appointed a committee of inquiry, which demands explanations from us.
+
+- @admit
+- @blame
+- @deny
+
+@admit
+title: Admit it and return the money
+subtitle: [+ pl_sa_admit_line +]
+choose-if: {! return PolishParty.stateAffairStatus(Q, 'admit').available !}
+unavailable-subtitle: [+ pl_sa_admit_why +]
+on-arrival: {!
+PolishParty.stateAffairChoose(Q, 'admit');
+!}
+go-to: result
+
+@blame
+title: Put the blame on the minister
+subtitle: [+ pl_sa_blame_line +]
+choose-if: {! return PolishParty.stateAffairStatus(Q, 'blame').available !}
+on-arrival: {!
+PolishParty.stateAffairChoose(Q, 'blame');
+!}
+go-to: result
+
+@deny
+title: Deny everything
+subtitle: [+ pl_sa_deny_line +]
+choose-if: {! return PolishParty.stateAffairStatus(Q, 'deny').available !}
+on-arrival: {!
+PolishParty.stateAffairChoose(Q, 'deny');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The committee of inquiry
+
+[+ pl_party_result +]
+
+- @root: Continue.

@@ -9,6 +9,8 @@ if (typeof PolishRules === 'undefined' || !PolishRules.isSaveCompatible(Q)) {
     Q.polish_save_incompatible = 1;
     return;
 }
+// Z — 2.44: an older save starts from the first of the five levels of TUR.
+if (typeof PolishParty !== 'undefined' && PolishParty.migrateMoney) PolishParty.migrateMoney(Q);
 // Z — 1.01: a game saved before the budget pool keeps going with a pool (technical reference 11.2).
 if (PolishProjects.migratePool) PolishProjects.migratePool(Q);
 // Z — 1.03: a game saved with the four army groups keeps going with one army.

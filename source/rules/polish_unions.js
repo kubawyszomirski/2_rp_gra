@@ -202,6 +202,7 @@
     return rec;
   }
 
+  const LOST_STRIKE_REACH = 4;
   function endRecord(S, rec, outcome, t, Q) {
     rec.status = 'ended';
     rec.outcome = outcome;
@@ -210,6 +211,10 @@
     rec.awaiting_rejection = null;
     for (const b of rec.branches) if (S.unions[b].strike === rec.id) S.unions[b].strike = null;
     rec.history.push({t: t, kind: 'ended', outcome: outcome});
+    // Z — 2.44 (PL-CARDS-2.44): a strike that ended without an agreement costs the unions of its branches a part of their members (P).
+    if (outcome === 'exhausted' || outcome === 'withdrawn') {
+      for (const b of rec.branches) if (S.unions[b]) S.unions[b].reach = Math.max(0, S.unions[b].reach - LOST_STRIKE_REACH);
+    }
     if (Q) closeJointActions(Q, rec);
   }
 
@@ -424,7 +429,7 @@
     const when = t === undefined ? S.turn.last_settled_time + 1 : t;
     const rows = rec.branches.map(b => {
       const credible = branchCredible(S, rec, b);
-      const pressure = negotiatingPressure(credible, sectorImportance(b, when), fragility) + solidarityPressure(rec) + unionistsPressure(S);
+      const pressure = negotiatingPressure(credible, sectorImportance(b, when), fragility) + solidarityPressure(rec) + unionistsPressure(S) + party.turStrikePressure(S);
       return {branch: b, credible: credible, pressure: pressure, chance: successChance(pressure, threshold)};
     });
     return {fragility: fragility, threshold: threshold, rows: rows, chance: rows.length ? Math.min(...rows.map(r => r.chance)) : 0};
@@ -926,6 +931,84 @@
     union.agreements.push(agreement);
     S.history.reasons.push({t: t, kind: 'collective_agreement', branch: branch, agreement_id: agreement.id, by: signedBy});
     return agreement;
+  }
+
+  // ---- Z — 2.44 (decision D8; PL-CARDS-2.44): the card „Umowa zbiorowa” of the Party deck, once a year -------------------------------------
+  // A union with a reach of 40 or more and no open dispute forces a collective agreement on the employers of its branch, whoever governs: the
+  // wages of the branch rise as under the card of the Labour ministry, PPS gains 0.6 points among its people and the trust of the union (+3).
+  // The industrialists (+4), the party of the premier on the state railways (−3, or 1 unit of our own budget) or the right (+3) pay for it.
+  // Without a demand the industrialists calm down (−3) and the workers trust PPS less (−2). Game values (P).
+  const UNION_DEAL = Object.freeze({reach: 40, rest: 12, voters: 0.6, trust: 3, business: 4, rail_relation: -3, rail_budget: 1, right: 3, calm: -3, distrust: -2});
+  const DEAL_KEY = 'party.union_agreement';
+  const dealOpen = S => S.cabinet && !S.cabinet.trl && !S.cabinet.soviet;
+  function dealStatus(Q, branch) {
+    const S = Q.S, union = S.unions && S.unions[branch];
+    if (!union) return no(L('Unknown branch.', 'Nieznana branża.'));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    if (union.reach < UNION_DEAL.reach) return no(L('Our union in this branch is too weak.', 'Nasz związek w tej branży jest za słaby.'));
+    if (records(S).some(r => LIVE.indexOf(r.status) >= 0 && r.branches.indexOf(branch) >= 0)) return collectiveStatus(Q, branch);
+    const running = (union.agreements || []).filter(a => a.kind === 'collective' && Q.time < a.term_until)[0];
+    return running ? collectiveStatus(Q, branch) : OK;
+  }
+  function dealAvailable(Q) {
+    const S = Q && Q.S;
+    if (!ready(Q) || S.chapter.status === 'ended' || !dealOpen(S) || rules.cooldownRemaining(Q, DEAL_KEY) > 0) return false;
+    return BRANCHES.some(b => S.unions[b].reach >= UNION_DEAL.reach && !records(S).some(r => LIVE.indexOf(r.status) >= 0 && r.branches.indexOf(b) >= 0) &&
+      !(S.unions[b].agreements || []).some(a => a.kind === 'collective' && Q.time < a.term_until));
+  }
+  const ourPremier = S => S.cabinet.party === 'pps' && S.cabinet.pps_mode === 'member';
+  function premierActor(S) {
+    const id = S.cabinet.sanacja ? (S.actors.relations.bbwr !== undefined ? 'bbwr' : 'pilsudski') : S.cabinet.party;
+    return id && id !== 'pps' && S.actors.relations[id] !== undefined ? id : null;
+  }
+  function dealView(Q) {
+    const S = Q.S, D = UNION_DEAL, signed = v => (v > 0 ? '+' : '−') + rules.num(Math.abs(v)), month = rules.monthCost(0);
+    const gain = (en, pl) => L(en + ' (' + signed(D.voters) + '), and the union trusts us more (' + signed(D.trust) + ')', pl + ' (' + signed(D.voters) + '), a związek bardziej nam ufa (' + signed(D.trust) + ')');
+    const workers = gain('the workers support PPS more readily', 'robotnicy chętniej popierają PPS');
+    Q.pl_ud_industry_line = month + L('Wages in the factories rise, ', 'Płace w fabrykach rosną, ') + workers +
+      L(', but the discontent of the industrialists rises (' + signed(D.business) + ').', ', ale niezadowolenie przemysłowców wzrasta (' + signed(D.business) + ').');
+    // The state employs the railwaymen: the party of the premier is annoyed; with our premier or one without a party the treasury pays.
+    const treasury = ourPremier(S) || !premierActor(S);
+    Q.pl_ud_rail_line = (treasury ? rules.monthCost(D.rail_budget, 'budget') : month) + L('The wages of the railwaymen rise, ', 'Płace kolejarzy rosną, ') + workers +
+      (treasury ? L(', but the employer is the state, so the treasury pays for it.', ', ale pracodawcą jest państwo, więc zapłaci za to skarb.') :
+        L(', but the employer is the state, so our ' + government.relationsWith(S, premierActor(S)) + ' worsen (' + signed(D.rail_relation) + ').',
+          ', ale pracodawcą jest państwo, więc ' + government.relationsWith(S, premierActor(S)) + ' się pogarszają (' + signed(D.rail_relation) + ').'));
+    Q.pl_ud_farm_line = month + L('The wages of the farm labourers rise, ', 'Płace robotników rolnych rosną, ') + gain('the villages support PPS more readily', 'wieś chętniej popiera PPS') +
+      L(', but the landowners protest and the right grows restless (' + signed(D.right) + ').', ', ale ziemianie protestują i prawica się niepokoi (' + signed(D.right) + ').');
+    Q.pl_ud_none_line = L('Cost: 0 resources. The discontent of the industrialists falls (' + signed(D.calm) + '), but the workers trust PPS less (' + signed(D.distrust) + ').',
+      'Koszt: 0 jednostek środków. Niezadowolenie przemysłowców spada (' + signed(D.calm) + '), ale robotnicy mniej ufają PPS (' + signed(D.distrust) + ').');
+    for (const b of BRANCHES) Q['pl_ud_' + b + '_why'] = dealStatus(Q, b).reason;
+  }
+  function dealChoose(Q, branch) {
+    const S = Q.S, t = Q.time, D = UNION_DEAL, cause = 'union_deal:' + branch + ':t' + t;
+    if (!dealAvailable(Q)) throw new Error('dealChoose: the card is closed');
+    if (branch === 'none') {
+      S.cooldowns[DEAL_KEY] = t + D.rest;
+      economy.changeBusinessPressure(S, D.calm, cause, t, 'union_deal');
+      for (const cell of (S.society.cells || [])) if (cell.class_id === 'workers' && typeof cell.trust_pps === 'number') cell.trust_pps = clip(cell.trust_pps + D.distrust, 0, 100);
+      S.history.reasons.push({t: t, kind: 'union_deal', branch: null});
+      party.writeMirrors(Q);
+      return result(Q, L('This year the unions demand no collective agreement. The industrialists are relieved, and the workers ask what they need us for.',
+        'W tym roku związki nie żądają umowy zbiorowej. Przemysłowcy oddychają z ulgą, a robotnicy pytają, do czego im potrzebna PPS.'));
+    }
+    const status = dealStatus(Q, branch);
+    if (!status.available) throw new Error('dealChoose: ' + branch + ': ' + status.reason);
+    rules.commitMainAction(Q, DEAL_KEY, {branch: branch, resource_cost: {R: 0}});
+    S.cooldowns[DEAL_KEY] = t + D.rest;
+    pressureAgreement(Q, branch, 'union_agreement');
+    S.history.reasons.push({t: t, kind: 'union_deal', branch: branch});
+    const klass = branch === 'farm_labour' ? 'rural' : 'workers';
+    for (const cell of (S.society.cells || [])) if (cell.class_id === klass) electorate.gainForPps(cell, D.voters, S.society.parties);
+    electorate.writeClassMirrors(Q);
+    S.unions[branch].trust = clip(S.unions[branch].trust + D.trust, 0, 100);
+    if (branch === 'industry') economy.changeBusinessPressure(S, D.business, cause, t, 'union_deal');
+    else if (branch === 'farm_labour') { const politics = globalThis.PolishPolitics; if (politics && politics.rightMobilise) politics.rightMobilise(Q, D.right, cause); }
+    else if (ourPremier(S) || !premierActor(S)) economy.changePool(S, -D.rail_budget, t, cause, 'Higher wages of the railwaymen', 'Wyższe płace kolejarzy');
+    else government.changeRelation(Q, premierActor(S), D.rail_relation, cause);
+    party.writeMirrors(Q);
+    return result(Q, branch === 'industry' ? L('The employers in industry sign a collective agreement with our unions. Wages in the factories rise.', 'Przemysłowcy podpisują z naszymi związkami umowę zbiorową. Płace w fabrykach rosną.') :
+      branch === 'rail' ? L('The management of the railways signs a collective agreement with our union. The wages of the railwaymen rise.', 'Dyrekcja kolei podpisuje z naszym związkiem umowę zbiorową. Płace kolejarzy rosną.') :
+        L('The landowners sign a collective agreement with our union. The wages of the farm labourers rise.', 'Ziemianie podpisują z naszym związkiem umowę zbiorową. Płace robotników rolnych rosną.'));
   }
 
   // The legal basis of a derogation is the law on working time in force: the inspection of card 8.1 (P).
@@ -1800,7 +1883,7 @@
   function threatChance(S, rec) {
     const fragility = government.governmentFragility(S);
     const chance = Math.min(...rec.branches.map(b => successChance(negotiatingPressure(potential(S, b).credible * THREAT_SHARE, sectorImportance(b, S.turn.last_settled_time + 1), fragility) +
-      unionistsPressure(S), THRESHOLDS.limited)));
+      unionistsPressure(S) + party.turStrikePressure(S), THRESHOLDS.limited)));
     return Math.min(1, chance * rules.profileFactor(S, 'strike_action'));
   }
 
@@ -2213,8 +2296,8 @@
     }
     endRecord(S, rec, 'withdrawn', t, Q);
     party.writeMirrors(Q);
-    return result(Q, L('PPS ends the strike without a settlement. The unions feel let down (dissent +10, trust −8).',
-      'PPS kończy strajk bez ugody. Związki czują się zawiedzione: ich niezadowolenie wzrasta (+10), a zaufanie spada (−8).'));
+    return result(Q, L('PPS ends the strike without a settlement. The unions feel let down (dissent +10, trust −8), and some of their members leave (−' + LOST_STRIKE_REACH + ').',
+      'PPS kończy strajk bez ugody. Związki czują się zawiedzione: ich niezadowolenie wzrasta (+10), a zaufanie spada (−8). Odchodzi też część członków (−' + LOST_STRIKE_REACH + ').'));
   }
 
   // ---- The railways in a coup (16.5; test „Kolej”) --------------------------------------------------------
@@ -2481,6 +2564,7 @@
     plantsLine: plantsLine,
     collectiveStatus: collectiveStatus,
     signCollective: signCollective,
+    UNION_DEAL: UNION_DEAL, dealAvailable: dealAvailable, dealStatus: dealStatus, dealView: dealView, dealChoose: dealChoose,
     pressureAgreement: pressureAgreement,
     collectiveTarget: collectiveTarget,
     derogationStatus: derogationStatus,

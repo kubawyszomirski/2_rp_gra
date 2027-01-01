@@ -12,7 +12,7 @@
     "subtitle: TUR, a consumer cooperative and the Milicja of PPS.": "subtitle: Towarzystwo Uniwersytetu Robotniczego, spółdzielnia spożywców i Milicja PPS.",
     "title: Found a workers’ consumer cooperative": "title: Załóż robotniczą spółdzielnię spożywców",
     "title: Do nothing now": "title: Nic nie robimy",
-    "subtitle: Cost: 1 resource and the month's decision. The cooperative supplies the strikers with food, so a strike costs the party half as much.": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej.",
+    "subtitle: Cost: 2 resources and the month's decision. The cooperative supplies the strikers with food, so a strike costs the party half as much, and it gives the party half a resource of its profits a year. In a severe crisis it may fail.": "subtitle: Koszt: 2 jednostki środków i decyzja miesiąca. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej, a z zysków oddaje partii pół jednostki środków rocznie. W ciężkim kryzysie może upaść.",
     "The party has [+ pl_org_cash +] R and can found or expand one of its organisations this month. [? if pl_mil_shown : [+ pl_mil_state +] ?]": "Partia ma [+ pl_org_cash_words +] i w tym miesiącu może założyć albo rozbudować jedną ze swoich organizacji. [? if pl_mil_shown : [+ pl_mil_state +] ?]"
   }
 }

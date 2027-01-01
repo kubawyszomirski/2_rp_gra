@@ -33,7 +33,7 @@ test('1.92 (1, 2): the Press card says in whole sentences what the popular „Ro
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   PolishParty.pressView(Q);
   assert.equal(Q.pl_media_format_line, 'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, ' +
-    'i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
+    'i sam na siebie zarobi, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
   assert.match(PolishParty.pressCampaignPreview(Q), /^Zyskujemy wyborców wśród .*, a połowę z nich traci nasz główny przeciwnik, endecja\.$/);
 }));
 

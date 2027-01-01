@@ -209,7 +209,7 @@ test('2.06 (5B, W2A, 6B) the Centre leaves at once; a revolution crushed in its 
   assert.equal(war(d.S).status, 'war', 'with Moscow one in six');
 });
 
-test('2.06 (W1, R A) during the war: the Gwardia Ludowa, the Tymczasowy Rząd Ludowy on the bar, four Party cards, closed decks, only war events', () => {
+test('2.06 (W1, R A) during the war: the Gwardia Ludowa, the Tymczasowy Rząd Ludowy on the bar, three Party cards, closed decks, only war events', () => {
   const c = atWar('pl');
   const {Q, S} = c;
   PolishParty.writeMirrors(Q);
@@ -219,7 +219,7 @@ test('2.06 (W1, R A) during the war: the Gwardia Ludowa, the Tymczasowy Rząd Lu
   assert.equal(Q.pl_top_pm, 'Tymczasowy Rząd Ludowy');
   assert.equal(Q.pl_top_pps_stamp, 'w Rządzie Ludowym');
   assert.equal(Q.pl_top_pps_detail, 'Toczy się wyrównana walka');
-  for (const id of ['polish_party_dues', 'polish_party_unity', 'polish_party_union_investments', 'polish_party_militia_training']) {
+  for (const id of ['polish_party_unity', 'polish_party_union_investments', 'polish_party_militia_training']) {
     assert.equal(PolishRules.cardBlocked(Q, id), false, id);
   }
   for (const id of ['polish_party_militia', 'polish_party_campaign', 'inter_party_relationships']) assert.equal(PolishRules.cardBlocked(Q, id), true, id);

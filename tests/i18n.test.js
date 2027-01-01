@@ -34,7 +34,7 @@ const COMPLETE = ['scenes/root.scene.dry', 'scenes/main.scene.dry', 'scenes/stat
   'scenes/polish_incompatible_save.scene.dry', 'scenes/return.scene.dry', 'scenes/set_next_election_time.scene.dry',
   // Part 3: the party cards and agendas, the advisers, the trade unions, strikes and the KPP.
   ...['direction', 'main_opponent', 'pils_influence', 'form_of_power', 'electoral_base', 'slavic_autonomy', 'jewish_cooperation',
-    'ussr_position', 'dues', 'militia', 'media', 'organizations', 'unity', 'advisers']
+    'ussr_position', 'militia', 'media', 'organizations', 'unity', 'advisers']
     .map(id => 'scenes/party_affairs/polish_party_' + id + '.scene.dry'),
   'scenes/party_affairs/inter_party_relationships.scene.dry', 'scenes/polish_party_agenda.scene.dry',
   'scenes/polish_union_agenda.scene.dry', 'scenes/polish_strike_offer.scene.dry', 'scenes/polish_event_faction_split.scene.dry',
@@ -184,7 +184,7 @@ test('Pilotaż: ekran tytułowy, strona miesiąca i pasek boczny po polsku', () 
     sidebar[id] = flat(engine._makeDisplayContent(scene.content, true));
     assert.deepEqual(englishLeft(sidebar[id]), [], `sidebar ${id}`);
   }
-  assert.match(sidebar.status, /Środki partii: 3,9\s*\nWpływy ze składek co miesiąc: 0,2\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 1.19: the monthly dues; Z — 1.64: a ninth of a collection');
+  assert.match(sidebar.status, /Środki partii: 3,9\s*\nWpływy w ciągu roku: ok\. 6,7\s*\nStałe wydatki w ciągu roku: ok\. 0,7\s*\n/, 'Z — 1.29: the Polish sidebar shows the money of the party without the unit R; Z — 2.44: the income and the fixed costs of a year');
   // Z — 1.61 (decision 6): the government is on the State tab.
   assert.match(sidebar['status.government'], /Głowa państwa: Józef Piłsudski — Naczelnik Państwa/);
   assert.doesNotMatch(sidebar.status, /Głowa państwa|Cele rozdziału|Kierunek:/, 'Z — 1.61 (decisions 5, 6 and 8): no government, goals or line on the Party tab');

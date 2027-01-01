@@ -1,5 +1,5 @@
-title: TUR Courses
-subtitle: Courses of the Workers' University Society; each goes where it is most needed.
+title: TUR
+subtitle: The courses of the Workers' University Society and its further development.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -9,19 +9,32 @@ on-arrival: {!
 // in the Party deck once TUR works. Each course is one click: this month's action and 1 R, two months of work, one course at a
 // time and then four months before the next (13.2); the target is chosen by PolishParty.courseTarget. Z — 0.91 (decisions
 // 2A–5A of 24 X 2026): three courses; the civic courses raise the trust in PPS of their groups, and the card speaks plainly.
+// Z — 2.44 (decision D4A): the next of the five levels of TUR, at most one a year, next to the courses.
 PolishParty.turCardView(Q);
 !}
 
-= TUR courses
+= TUR
 
-The Workers' University Society runs reading rooms, libraries and courses for workers, and people who learn with us trust the party more. A course costs 1 resource, and its result shows after two months.
+The Workers' University Society runs courses for workers, and people who learn with us trust the party more. The result of a course shows after two months, and once a year we can develop the whole society.
 
+- @next_level
 - @civil_rights
 - @union_cadres
 - @national_education
 - @white_collar
 - @nothing
 - @easy_discard
+
+@next_level
+title: [+ pl_tur_next_title +]
+subtitle: [+ pl_tur_next_line +]
+view-if: pl_tur_next > 0
+choose-if: {! return PolishParty.turLevelStatus(Q).available !}
+unavailable-subtitle: [+ pl_tur_next_why +]
+on-arrival: {!
+PolishParty.turLevelChoose(Q);
+!}
+go-to: result
 
 @civil_rights
 title: Run a civic course
@@ -76,7 +89,7 @@ go-to: root
 @result
 new-page: true
 
-= TUR courses
+= TUR
 
 [+ pl_party_result +]
 

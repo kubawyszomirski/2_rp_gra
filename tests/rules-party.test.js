@@ -56,7 +56,7 @@ test('a new game has the party of 13.1–13.3 and the factions of 10.1 in Q.S; t
   close(S.party_orgs.cash, 4.9);
 });
 
-test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda stays available; the dues bring money every month (1.19)', () => {
+test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda stays available; the dues bring money every month (1.19, 2.44)', () => {
   const Q = game(true);
   Q.S.party_orgs.cash = 0;
   PolishParty.writeMirrors(Q);
@@ -67,40 +67,17 @@ test('Brak gotówki: at 0 R no paid action is possible; the work of the agenda s
   assert.equal(PolishParty.organizeStatus(Q, 'branch:industry').available, true);
   PolishParty.organizeWithoutFunds(Q, 'branch:industry');
   assert.equal(Q.month_actions, 1);
-  // Z — 0.56: no upkeep; Z — 1.19 (decision 2B): the dues bring a third of a collection every month, to 0.1 R.
+  // Z — 2.44: a twelfth of the yearly income (the dues 6.5) and of the fixed costs („Robotnik” 0.5, 200 people of the Milicja 0.2).
   const ledger = PolishParty.settleParty(Q, Q.time);
-  assert.equal(ledger.dues, 0.2, 'Z — 1.64 (decision 5C): a ninth of the collection of 2 R');
-  assert.equal(Q.S.party_orgs.cash, 0.2); // Z — 1.64 (decision 5C)
-  assert.deepEqual([ledger.income, ledger.paid, ledger.unpaid], [undefined, undefined, undefined], 'no other income or upkeep');
+  close(ledger.income, 6.5 / 12, 1e-3);
+  close(ledger.costs, 0.7 / 12, 1e-3);
+  assert.equal(Q.S.party_orgs.cash, 0.4, 'whole tenths');
+  close(Q.S.party_orgs.money_rest, 5.8 / 12 - 0.4, 1e-3);
   assert.ok(Object.values(Q.S.party_orgs.arrears).every(v => v === 0) && !('arrears' in Q.S.militia), 'no arrears');
 });
 
-test('Składki: a rise at real wages 89 or 91 multiplies membership by 0.95 or 0.98; every option collects the dues at once (Z — 0.56)', () => {
-  for (const [wage, factor] of [[89, 0.95], [91, 0.98]]) {
-    const Q = game(true);
-    Q.S.economy.real_wage = wage;
-    Q.S.economy.unemployment = 3;
-    const cash = Q.S.party_orgs.cash;
-    PolishParty.duesChoose(Q, 'raise');
-    assert.equal(Q.S.party_orgs.dues, 3);
-    close(Q.S.party_orgs.apparatus.member_index, 100 * factor);
-    // The collection at the new dues and membership, to 0.1 R since Z — 0.84. Z — 1.68 (decision 10 of 5 XII 2026): a level of dues
-    // changes the collection by half a step, so dues 3 weigh 2.5 (2.375 → 2.4, 2.45 → 2.5).
-    close(Q.S.party_orgs.cash - cash, Math.round(25 * factor + 1e-9) / 10, 1e-9);
-    assert.equal(PolishParty.duesStatus(Q, 'keep').available, false, 'after a change the month is used, so the level cannot be confirmed now');
-    free(Q);
-    assert.match(PolishParty.duesStatus(Q, 'lower').reason, /Available again in 6 months/);
-  }
-  const keep = game(true), lower = game(true);
-  const [k0, l0] = [keep.S.party_orgs.cash, lower.S.party_orgs.cash];
-  PolishParty.duesChoose(keep, 'keep');
-  PolishParty.duesChoose(lower, 'lower');
-  close(keep.S.party_orgs.cash - k0, 2); // keeping collects too, as in the original game
-  close(lower.S.party_orgs.cash - l0, 1.5); // Z — 1.68 (decision 10): dues 1 weigh 1.5, so 1.5 × 1.02 = 1.53 R, kept to 0.1 R since Z — 0.84
-});
-
 // Z — 0.86 (decision 6A of 24 X 2026): the unions no longer move the membership target; the support of the workers still does.
-test('Cel członkostwa: the target is 100 at the start, 137.5 when the support of the workers is ×1.75, 95 at dues 3, the same at any union reach, always within 50–150', () => {
+test('Cel członkostwa: the target is 100 at the start, 137.5 when the support of the workers is ×1.75, the same at any union reach and any dues of an older save (Z — 2.44), always within 50–150', () => {
   const Q = game();
   close(PolishParty.memberTarget(Q), 100);
   for (const id of PolishParty.BRANCHES) Q.S.unions[id].reach = 100;
@@ -110,7 +87,7 @@ test('Cel członkostwa: the target is 100 at the start, 137.5 when the support o
   close(PolishParty.memberTarget(Q), 137.5);
   Q.S.party_orgs.apparatus.worker_support0 = support;
   Q.S.party_orgs.dues = 3;
-  close(PolishParty.memberTarget(Q), 95);
+  close(PolishParty.memberTarget(Q), 100);
   Q.S.party_orgs.apparatus.worker_support0 = support / 3;
   Q.S.party_orgs.dues = 1;
   assert.equal(PolishParty.memberTarget(Q), 150);
@@ -132,16 +109,16 @@ test('Zbliżanie członkostwa: 100 at a target of 137.5 becomes 101.875; 120 at 
   close(R.S.party_orgs.apparatus.member_index, 119);
 });
 
-// Z — 0.86 (decisions 2A, 3A and 6A of 24 X 2026): strong unions add to every collection; the towns read the industrial and the
+// Z — 2.44: strong unions add to the yearly income (0.05 for each point of the average reach above 20, at most 2); Z — 0.86: the towns read the industrial and the
 // railway branches, the countryside the agricultural labourers' union.
-test('Silne związki 0.86: +1% to every collection for each point of the average reach above 20; the workers read industry and rail, the countryside 30% of the agricultural union', () => {
+test('Silne związki 0.86, 2.44: 0.05 R a year for each point of the average reach above 20; the workers read industry and rail, the countryside 30% of the agricultural union', () => {
   const Q = game(true);
   const S = Q.S;
-  assert.equal(PolishParty.unionCollectionBonus(S), 0, 'average 16.7 at the start');
-  const base = PolishParty.collectionGain(S);
+  assert.equal(PolishParty.yearlyIncome(S).unions, 0, 'average 16.7 at the start');
   for (const id of PolishParty.BRANCHES) S.unions[id].reach = 50;
-  close(PolishParty.unionCollectionBonus(S), 0.30);
-  close(PolishParty.collectionGain(S), Math.round(base * 1.3 * 10) / 10);
+  close(PolishParty.yearlyIncome(S).unions, 1.5);
+  for (const id of PolishParty.BRANCHES) S.unions[id].reach = 90;
+  close(PolishParty.yearlyIncome(S).unions, 2);
   S.unions.industry.reach = 40; S.unions.rail.reach = 60; S.unions.farm_labour.reach = 0;
   const worker = S.society.cells.find(c => c.class_id === 'workers'), rural = S.society.cells.find(c => c.class_id === 'rural');
   close(PolishParty.cellReach(S, worker, 'unions'), 50);
@@ -151,11 +128,6 @@ test('Silne związki 0.86: +1% to every collection for each point of the average
   close(PolishParty.cellReach(S, rural, 'press'), 0.3 * 50 + 0.3 * PolishParty.pressEffective(S).reach + 0.4 * rural.base_reach_pps);
 });
 
-// Z — 1.18 (decision A of 22 XI 2026): a collection is dues × membership / 100.
-test('Bez aparatu 1.18: a collection is the dues times the membership', () => {
-  close(PolishParty.collectionGain(game(true).S), 2); // dues 2 × membership 100 / 100
-});
-
 // Z — 0.58 (the user's decision of 5 X 2026): TUR can be founded from the start; January 1923 is not a gate.
 test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS can found TUR; the historical date is not a gate', () => {
   const Q = game();
@@ -163,25 +135,25 @@ test('TUR od startu (Z — 0.58): in the first month (July 1922 since 1.63) PPS 
   Q.S.party_orgs.cash = 2;
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).available, true);
   PolishParty.organizationsChoose(Q, ['tur']);
-  // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded at once. Z — 1.89 (decision 13B): with every course open.
-  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [3, null]);
+  // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded at once. Z — 1.89 (decision 13B): with every course open. Z — 2.44: at the first of five levels.
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null]);
   PolishParty.partyDisplay(Q);
   assert.match(Q.pl_party_tur, /^works/);
   assert.equal(PolishParty.packageStatus(Q, 'tur', 0).reason, 'TUR already works.');
 });
 
 // Z — 1.91 (decision 1C): the press distribution is gone, so the two organisations are the cooperative and TUR.
-test('Dwie organizacje: the cooperative and TUR cost 3 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
+test('Dwie organizacje: the cooperative and TUR cost 4 R and one month; with 2 R nothing is bought; the same organisation twice is refused', () => {
   const Q = game();
   at(Q, 1923, 1);
   Q.S.party_orgs.cash = 2;
-  assert.match(PolishParty.selectionStatus(Q, ['cooperative_workers', 'tur']).reason, /Needs 3 resources/);
-  assert.throws(() => PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']), /Needs 3 resources/);
+  assert.match(PolishParty.selectionStatus(Q, ['cooperative_workers', 'tur']).reason, /Needs 4 resources/);
+  assert.throws(() => PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']), /Needs 4 resources/);
   assert.equal(Q.S.party_orgs.cash, 2, 'no half of the package');
-  Q.S.party_orgs.cash = 3;
+  Q.S.party_orgs.cash = 4;
   PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']);
   assert.deepEqual([Q.S.party_orgs.cash, Q.month_actions, PolishParty.cooperativeWorks(Q.S)], [0, 1, true]);
-  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [3, null], 'TUR at once (1.69), with every course (1.89)');
+  assert.deepEqual([Q.S.party_orgs.tur.level, Q.S.party_orgs.tur.active_build], [1, null], 'TUR at once (1.69), at its first level (2.44)');
   assert.equal(Q.S.cooldowns['party.organizations'], Q.time + 2, 'the card waits 2 months');
   assert.deepEqual(Q.S.turn.pending.selected_options, ['cooperative_workers', 'tur']);
   free(Q);
@@ -200,15 +172,15 @@ test('Podmenu i doradcy: a recruitment from the organisations card starts the sa
   assert.equal(PolishParty.militiaStatus(Q, 'militarize').available, true, 'another step of the same organisation has its own cooldown');
 });
 
-// Z — 0.91 (decision 2A of 24 X 2026): a civic course raises the trust in PPS of its group by 4, never above 70 from the courses;
+// Z — 0.91 (decision 2A of 24 X 2026): a civic course raises the trust in PPS of its group by 4, never above 70 from the courses (2.44: 55, or 75 with TUR's own publishing house);
 // no radicalisation and no one-off campaign bonus.
-test('TUR 0.91: a civic course takes two months, with or without money; then the trust of its group rises (+4) up to 70', () => {
+test('TUR 0.91: a civic course takes two months, with or without money; then the trust of its group rises (+4) up to 55, with the publishing house up to 75', () => {
   const Q = game();
   at(Q, 1923, 1);
   Q.S.party_orgs.tur.level = 1;
   const workers = Q.S.society.cells.filter(c => c.class_id === 'workers');
   const others = Q.S.society.cells.filter(c => c.class_id !== 'workers');
-  workers[0].trust_pps = 50; workers[1].trust_pps = 68; workers[2].trust_pps = 75;
+  workers[0].trust_pps = 50; workers[1].trust_pps = 53; workers[2].trust_pps = 75;
   const before = others.map(c => c.trust_pps), radical = workers.map(c => c.radicalization);
   PolishParty.turCourse(Q, 'civil_rights', 'workers');
   PolishParty.settleParty(Q, Q.time);
@@ -218,16 +190,18 @@ test('TUR 0.91: a civic course takes two months, with or without money; then the
   Q.S.party_orgs.cash = 0;
   PolishParty.settleParty(Q, Q.time + 1);
   assert.equal(Q.S.party_orgs.tur.active_course, null);
-  assert.deepEqual(workers.slice(0, 3).map(c => c.trust_pps), [54, 70, 75], '+4, up to 70; a higher trust stays');
+  assert.deepEqual(workers.slice(0, 3).map(c => c.trust_pps), [54, 55, 75], '+4, up to 55; a higher trust stays');
   assert.deepEqual(others.map(c => c.trust_pps), before, 'only its group');
   assert.deepEqual(workers.map(c => c.radicalization), radical, 'no radicalisation effect');
   assert.equal(Q.S.party_orgs.tur.completed_courses.length, 1);
-  // With every cell of the group at 70 or more the course has nothing to do.
-  for (const c of workers) c.trust_pps = Math.max(c.trust_pps, 70);
+  // With every cell of the group at 55 or more the course has nothing to do.
+  for (const c of workers) c.trust_pps = Math.max(c.trust_pps, 55);
   Q.S.party_orgs.cash = 3;
   free(Q);
   delete Q.S.cooldowns['party.tur_course'];
   assert.match(PolishParty.courseStatus(Q, 'civil_rights', 'workers').reason, /already as high as a course can raise it/);
+  Q.S.party_orgs.tur.level = 5;
+  assert.equal(PolishParty.courseStatus(Q, 'civil_rights', 'workers').available, true, 'up to 75 at level 5');
   Q.S.party_orgs.tur.level = 3;
   assert.equal(PolishParty.courseStatus(Q, 'national_education', 'workers,rural,new_middle').available, true, 'the other groups still have room');
 });
@@ -238,7 +212,7 @@ test('TUR 0.91: an older save loses the cadres, the date and the prepared campai
   Object.assign(Q.S.party_orgs.tur, {level: 2, cadres: 20, available_from: 13, prepared_campaigns: [],
     active_course: {course: 'social_reform', target: 'prj-1', started_at: Q.time - 1, paid_months: 1, effect_id: 'tur:social_reform:t12'}});
   PolishParty.partyDisplay(Q);
-  assert.match(Q.pl_party_tur, /^works; course: Preparation of a social reform \(1\/2 months\)$/);
+  assert.match(Q.pl_party_tur, /^works, level 2 of 5; course: Preparation of a social reform \(1\/2 months\)$/);
   PolishParty.settleParty(Q, Q.time);
   assert.deepEqual(Object.keys(Q.S.party_orgs.tur).sort(), ['active_build', 'active_course', 'completed_courses', 'level']);
   assert.equal(Q.S.party_orgs.tur.active_course, null);
@@ -343,16 +317,16 @@ test('Militaryzacja a frakcje: only the first militarisation gives Centrum +3 di
   assert.deepEqual([reaction.cause, reaction.reverse], ['militia.militarize', null], 'a militarisation cannot be taken back');
 });
 
-// Z — 0.92 (the user's decision of 24 X 2026): one workers' consumer cooperative, founded at once for 1 R; it pays half of the
+// Z — 0.92 (the user's decision of 24 X 2026): one workers' consumer cooperative, founded at once for 1 R (2.44: 2 R); it pays half of the
 // strike pay and gives no relief.
-test('Spółdzielnia 0.92: one workers’ consumer cooperative, founded at once for 1 R; half of the strike pay; once only; no relief', () => {
+test('Spółdzielnia 0.92: one workers’ consumer cooperative, founded at once for 2 R; half of the strike pay; once only; no relief', () => {
   const Q = game();
   Q.S.party_orgs.cash = 5;
   assert.deepEqual(Q.S.party_orgs.cooperatives, {founded_at: null});
   assert.deepEqual([PolishParty.cooperativeWorks(Q.S), PolishParty.strikePayShare(Q.S)], [false, 1]);
   assert.ok(!PolishParty.PACKAGES.cooperative_rural, 'no village cooperative');
   PolishParty.organizationsChoose(Q, ['cooperative_workers']);
-  assert.deepEqual([Q.S.party_orgs.cooperatives.founded_at, Q.S.party_orgs.cash, Q.month_actions], [Q.time, 4, 1]);
+  assert.deepEqual([Q.S.party_orgs.cooperatives.founded_at, Q.S.party_orgs.cash, Q.month_actions], [Q.time, 3, 1]);
   assert.deepEqual([PolishParty.cooperativeWorks(Q.S), PolishParty.strikePayShare(Q.S)], [true, 0.5]);
   free(Q);
   delete Q.S.cooldowns['party.organizations'];
@@ -454,19 +428,23 @@ test('Sufit prasy 0.90, 1.91: no distribution; the party journal reaches at most
   assert.equal(PolishParty.pressEffective(S).reach, 60, 'an older save above the ceiling reaches only 60 as a journal');
 });
 
-// Z — 1.91 (decision 1C): without the distribution the popular paper sells from reach 40, the base 30 with its +10.
-test('Sprzedaż prasy 0.90, 1.91: the popular paper earns a tenth of a unit a month from reach 40; the journal and a confiscated paper earn nothing', () => {
-  const Q = game();
-  const S = Q.S, press = S.party_orgs.press;
-  // Z — 1.19: without the monthly dues.
-  const month = () => { const cash = S.party_orgs.cash; PolishParty.settleParty(Q, Q.time); return Math.round(10 * (S.party_orgs.cash - cash - S.party_orgs.last_ledger.dues)) / 10 || 0; };
-  press.reach = 30;
-  assert.equal(month(), 0, 'the journal sells nothing');
+// Z — 2.44 (decisions D6 and D10): the popular paper pays for itself, and the readers follow the members and the poll, half a point a month.
+test('„Robotnik” 2.44: the popular paper costs the party nothing, and the readers follow the members and the poll', () => {
+  const Q = game(), S = Q.S, press = S.party_orgs.press;
+  assert.equal(PolishParty.yearlyCosts(S).press, 0.5);
   press.format = 'popular';
-  assert.equal(month(), 0.1, 'reach 40 with the popular +10');
-  assert.equal(S.party_orgs.last_ledger.press_sales, 0.1);
-  press.reach = 20;
-  assert.equal(month(), 0, 'reach 30 is too small, as after a confiscation');
+  assert.equal(PolishParty.yearlyCosts(S).press, 0);
+  const aim = 0.25 * S.party_orgs.apparatus.member_index + 100 * Q.pps_normalized;
+  press.reach = aim + 10;
+  PolishParty.settleReaders(Q);
+  close(press.reach, aim + 9.5);
+  press.reach = aim - 0.2;
+  PolishParty.settleReaders(Q);
+  close(press.reach, aim);
+  S.party_orgs.tur.level = 5;
+  PolishParty.settleReaders(Q);
+  close(press.reach, aim + 0.5, 1e-9);
+  PolishParty.settleParty(Q, Q.time);
   assert.deepEqual(['unpaid_months', 'paid_last', 'cases'].filter(k => k in press), [], 'the dead fields are gone');
 });
 

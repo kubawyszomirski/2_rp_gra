@@ -19,7 +19,7 @@ PolishParty.agendaView(Q);
 
 = The party agenda
 
-The activists have time for one of these kinds of work in a month. The party now has [+ pl_pa_cash_words +], and the dues bring [+ pl_pa_dues_monthly +] every month.
+The activists have time for one of these kinds of work in a month. The party now has [+ pl_pa_cash_words +]. [+ pl_pa_money +]
 
 TUR [+ pl_party_tur +].
 

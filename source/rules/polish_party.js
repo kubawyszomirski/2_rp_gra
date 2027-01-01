@@ -76,16 +76,43 @@
   const BRANCH_REACH = Object.freeze({industry: 20, rail: 20, farm_labour: 10});
   const DUES_MIN = 1;
   const DUES_MAX = 4;
-  const TUR_MAX = 3;
+  // Z — 2.44 (decision D4A): TUR has five levels (TUR_LEVELS).
+  const TUR_MAX = 5;
   // H — the TUR's own 1929 publication confirms its foundation in January 1923 (PL-CONTENT-1922-1926-2026-09);
   // the pace of its levels is P (13.2). Z — 0.58 (the user's decision of 5 X 2026): the date does not block the founding;
   // PPS may found TUR from the start. Z — 0.91 (decision 1A of 24 X 2026): the unused date and the cadres left the state;
   // each level of TUR adds 5% to the work of the organisers (P). Z — 1.89 (decision 13B of 13 XII 2026): TUR is founded once and opens
-  // every course at once; it has no levels to build and adds nothing to the work of the organisers.
+  // every course at once and adds nothing to the work of the organisers by itself (its levels came back in 2.44).
   const TUR_ORGANISING = 0;
   // Z — 0.91 (decision 2A): a civic course raises the trust in PPS of its classes by 4, never above 70 from the courses (P).
   const TUR_TRUST = 4;
-  const TUR_TRUST_CAP = 70;
+  // Z — 2.44 (decision D4A; PL-CARDS-2.44): the levels of TUR, one a year at most: the courses, the training of union activists, the youth
+  // organisation (documented in 1929), the reading rooms in the villages and its own publishing house (gameplay simplifications, TBD).
+  const TUR_LEVELS = Object.freeze([
+    {cost: 2, name: ['Found TUR', 'Załóż Towarzystwo Uniwersytetu Robotniczego'],
+      line: ['TUR opens its first branches and runs courses, thanks to which the voters trust PPS more. Later we can develop it once a year.',
+        'TUR zakłada pierwsze oddziały i prowadzi kursy, dzięki którym wyborcy bardziej ufają PPS. Później możemy go rozwijać raz w roku.']},
+    {cost: 2, name: ['Training for union activists', 'Szkolenia dla działaczy związkowych'], closed: ['its training for union activists', 'szkolenia TUR dla działaczy związkowych', 'je'],
+      line: ['Our people learn to organise unions and to negotiate. From now on the organising of unions gives half as much again, and strikes succeed more easily.',
+        'Nasi ludzie uczą się organizować związki i prowadzić rokowania. Odtąd organizowanie związków daje o połowę więcej, a strajki łatwiej się udają.']},
+    {cost: 3, name: ['The Youth Organisation of TUR', 'Organizacja Młodzieży TUR'], closed: ['its Youth Organisation', 'Organizację Młodzieży TUR', 'ją'],
+      line: ['Young workers get their own circles, sports clubs and excursions. Every year we gain members (+3), and a third fewer workers go over to the communists.',
+        'Młodzi robotnicy dostają własne koła, kluby sportowe i wycieczki. Co roku przybywa nam członków (+3), a do komunistów odchodzi o jedną trzecią mniej robotników.']},
+    {cost: 3, name: ['Reading rooms and courses in the villages', 'Czytelnie i kursy na wsi'], closed: ['its reading rooms in the villages', 'czytelnie TUR na wsi', 'je'],
+      line: ['TUR reaches the peasants and the farm labourers. Our campaigns work better in the villages, and our relations with the peasant parties improve every year (+3).',
+        'TUR dociera do chłopów i robotników rolnych. Nasze kampanie mocniej działają na wsi, a stosunki z partiami chłopskimi co roku się poprawiają (+3).']},
+    {cost: 4, name: ['Its own publishing house', 'Własne wydawnictwo'], closed: ['its publishing house', 'wydawnictwo TUR', 'je'],
+      line: ['TUR prints cheap books and pamphlets. Robotnik gains readers (+15), confiscations harm it half as much, and the courses can win us even more trust.',
+        'TUR drukuje tanie książki i broszury. „Robotnik” zyskuje czytelników (+15), konfiskaty szkodzą mu o połowę mniej, a kursy mogą zdobyć nam jeszcze większe zaufanie.']},
+  ]);
+  const TUR_CADRES = Object.freeze({organising: 1.5, pressure: 5}), TUR_YOUTH = Object.freeze({members: 3, communists: 2 / 3});
+  const TUR_VILLAGE = Object.freeze({relation: 3, campaign: 1.25}), TUR_REST = 12;
+  // The share of the workers who still go over from PPS to the communists, and the pressure the trained activists add to a strike.
+  const communistPull = S => (S && S.party_orgs && S.party_orgs.tur && S.party_orgs.tur.level >= 3 ? TUR_YOUTH.communists : 1);
+  const turStrikePressure = S => (S && S.party_orgs && S.party_orgs.tur && S.party_orgs.tur.level >= 2 ? TUR_CADRES.pressure : 0);
+  // Z — 2.44: the courses raise the trust up to 55, with TUR's own publishing house (level 5) up to 75 (70 until 2.43; P).
+  const TUR_TRUST_CAP = 55, TUR_TRUST_CAP_FULL = 75;
+  const turCap = S => (S.party_orgs.tur.level >= TUR_MAX ? TUR_TRUST_CAP_FULL : TUR_TRUST_CAP);
   const TUR_IMPULSE = 1; // Z — 1.30 (decision 5A): the small gain of a civic course or the education campaign at once
   const REACH_MULTIPLIER_CAP = 1.30; // 10.6: character of the party and TUR together
   // Z — 0.92 (the user's decision of 24 X 2026): one workers' consumer cooperative; it pays half of the strike pay (P).
@@ -415,7 +442,7 @@
   }
 
   // Z — 0.86 (decision 6A of 24 X 2026): the unions no longer move the membership target; strong unions add to every collection
-  // instead (unionCollectionBonus). The half of the target that read their reach stays at its opening value.
+  // instead (since 2.44 to the yearly income, MONEY.unions). The half of the target that read their reach stays at its opening value.
   function memberTarget(Q) {
     const S = Q.S, apparatus = S.party_orgs.apparatus;
     const support0 = apparatus.worker_support0 || ppsWorkerSupport(Q) || 1;
@@ -423,40 +450,61 @@
     // Z — 1.98 (stage 2 of chapter III): in the crisis the unemployed stop paying their dues and leave the party: in chapter III the target
     // falls by 3 for each point of unemployment above 12%, by 45 at most (P; PL-CARDS-1.98).
     const crisis = rules.chapterNumber(S) >= 3 ? clip(3 * ((S.economy.unemployment || 0) - 12), 0, 45) : 0;
-    return clip(100 * ratio * (1 - 0.05 * (S.party_orgs.dues - 2)) - crisis, 50, 150);
+    // Z — 2.44 (decision D3A): the dues have no level any more.
+    return clip(100 * ratio - crisis, 50, 150);
   }
 
-  // Z — 0.56 (item 1 of 5 X 2026): the money of the original game. There is no monthly income, upkeep or arrears; money
-  // comes from collections — the card Party Dues and the extraordinary collection of the agenda — and from events. A
-  // collection brings dues × membership / 100 (decisions 1a, 1b).
-  // Z — 0.86 (decision 6A of 24 X 2026): strong unions add 1% to every collection for each point of the average reach of the three
-  // branches above 20.
-  const UNION_COLLECTION_FLOOR = 20;
-  const unionCollectionBonus = S => Math.max(0, averageUnionReach(S) - UNION_COLLECTION_FLOOR) / 100;
+  // ---- Z — 2.44 (stage 4 of the plan of repairs, approved on 1 I 2027; PL-CARDS-2.44): the money of the party ------------------------------
+  // The card of the dues left the game. Every month the party gets a twelfth of its yearly income: the dues (6.5 a year with a membership of 100),
+  // the unions (0.05 for each point of their average reach above 20, at most 2), the cooperative (0.5) and our people in the offices of the state
+  // (1, STATE_MONEY); and it pays a twelfth of its fixed costs: „Robotnik” (0.5, a popular paper pays for itself), the Milicja (0.2 for each
+  // 200 members, 0.2 more for the Akcja Socjalistyczna) and TUR (0.1 for each level). A party with less than half a unit at the end of the month
+  // has an empty cash box: „Robotnik” loses a point of its reach, never below 15, and 20 people leave the Milicja, never below 200. Game values (P).
+  const MONEY = Object.freeze({dues: 6.5, unions: 0.05, unions_floor: 20, unions_max: 2, cooperative: 0.5, posts: 1,
+    press: 0.5, militia: 0.2, militia_unit: 200, guard: 0.2, tur: 0.1, empty: 0.5, empty_reach: 1, reach_floor: 15, empty_militia: 20, militia_floor: 200});
+  function yearlyIncome(S) {
+    return {dues: MONEY.dues * S.party_orgs.apparatus.member_index / 100,
+      unions: clip(MONEY.unions * (averageUnionReach(S) - MONEY.unions_floor), 0, MONEY.unions_max),
+      cooperative: cooperativeWorks(S) ? MONEY.cooperative : 0, posts: stateMoney(S).posts ? MONEY.posts : 0};
+  }
+  function yearlyCosts(S) {
+    const m = S.militia, militia = m && !m.banned ? MONEY.militia * m.strength / MONEY.militia_unit + (m.stage === 2 ? MONEY.guard : 0) : 0;
+    return {press: S.party_orgs.press.format === 'popular' ? 0 : MONEY.press, militia: militia, tur: MONEY.tur * S.party_orgs.tur.level};
+  }
+  const sumOf = o => Object.keys(o).reduce((n, k) => n + o[k], 0);
   // Z — 1.18 (decision A of 22 XI 2026): the party apparatus left the game; Z — 2.41 (A15): nothing reads its level any more
   // (S.party_orgs.apparatus stays in the state for the membership and for older saves).
-  // Z — 1.68 (decision 10 of 5 XII 2026, the user's note „wystarczy dwa razy podnieść składki” and the proposal that a change of the dues
-  // moves the money less while the members still leave): each level above or below 2 changes the collection by a quarter of the
-  // collection at 2, not by half (1 → 0.75, 3 → 1.25, 4 → 1.5 of it); the membership falls with a rise as before.
-  const DUES_STEP = 0.5;
-  const duesWeight = dues => 2 + (dues - 2) * DUES_STEP;
-  function collectionAt(dues, members, unionBonus) {
-    return duesWeight(dues) * members / 100 * (1 + (unionBonus || 0));
+  // Z — 0.78 (decision 1A of 8 X 2026): money is counted as the page shows it, so a shown "1" is really 1 and pays for an option of 1. Z — 2.44:
+  // the cash box takes whole tenths (MONEY_DIGITS) and the rest waits for the next month (`money_rest`).
+  function settleMoney(S, notes) {
+    const orgs = S.party_orgs, m = S.militia, income = yearlyIncome(S), costs = yearlyCosts(S);
+    const rest = (orgs.money_rest || 0) + (sumOf(income) - sumOf(costs)) / 12, whole = Math.trunc(round(10 * rest, 6)) / 10;
+    orgs.cash = Math.max(0, round(orgs.cash + whole, 4));
+    orgs.money_rest = round(rest - whole, 6);
+    if (orgs.cash + 1e-9 < MONEY.empty) {
+      if (orgs.press.reach > MONEY.reach_floor) orgs.press.reach = Math.max(MONEY.reach_floor, orgs.press.reach - MONEY.empty_reach);
+      const leaves = !!m && !m.banned && m.strength > MONEY.militia_floor;
+      if (leaves) m.strength = Math.max(MONEY.militia_floor, m.strength - MONEY.empty_militia);
+      notes.push({kind: 'empty', militia: leaves});
+    }
+    return {income: income, costs: costs};
   }
-  // Z — 0.78 (decision 1A of 8 X 2026): money is counted as the page shows it, so a shown "1 R" is really 1 R and pays for a
-  // 1 R option; since Z — 0.84 (the user's note of 24 X 2026) the collection is rounded to 0.1 R (MONEY_DIGITS).
-  function collectionGain(S) {
-    const orgs = S.party_orgs;
-    return round(collectionAt(orgs.dues, orgs.apparatus.member_index, unionCollectionBonus(S)), MONEY_DIGITS);
+  // The sentence of the cards: what comes in during a year and what the organisations cost.
+  const INCOME_WORDS = Object.freeze({dues: ['the dues', 'składki'], unions: ['the unions', 'związki'], cooperative: ['the cooperative', 'spółdzielnia'],
+    posts: ['our people in the offices', 'nasi ludzie na posadach']});
+  const COST_WORDS = Object.freeze({press: ['Robotnik', '„Robotnik”'], militia: ['the Milicja', 'Milicja'], tur: ['TUR', 'TUR']});
+  function moneyOfYear(S) {
+    const income = yearlyIncome(S), costs = yearlyCosts(S), shown = (o, words) => Object.keys(o).filter(k => o[k] >= 0.05).map(k => L(words[k][0], words[k][1]));
+    const a = shown(income, INCOME_WORDS), b = shown(costs, COST_WORDS), units = o => rules.units(round(sumOf(o), MONEY_DIGITS), 'resources', 'acc');
+    return L('In a year ' + andJoin(a) + ' bring about ' + units(income), 'W ciągu roku ' + andJoin(a) + ' przynoszą ok. ' + units(income)) +
+      (b.length ? L(', and ' + andJoin(b) + (b.length > 1 ? ' cost' : ' costs') + ' about ' + units(costs), ', a ' + andJoin(b) + (b.length > 1 ? ' kosztują' : ' kosztuje') + ' ok. ' + units(costs)) : '') + '.';
   }
-
-  // Z — 1.19 (decision 2B of 22 XI 2026): the monthly income from the dues, a third of a collection, to 0.1 R.
-  // Z — 1.30 (decision 2 of 24 XI 2026, chosen after measuring the money of eight campaigns): a sixth of a collection a month
-  // instead of a third, so that the money of the party stays short and its costs matter.
-  // Z — 1.64 (decision 5C of 5 XII 2026, the user's note „wciąż mamy za dużo środków, na wszystko nas stać”): a ninth of a collection a
-  // month instead of a sixth, a third less money from the dues.
-  const DUES_MONTHLY_SHARE = 1 / 9;
-  const monthlyDues = S => round(collectionGain(S) * DUES_MONTHLY_SHARE, MONEY_DIGITS);
+  // Takes at most what the party has; the sum really paid.
+  function payFrom(S, n) {
+    const paid = Math.min(S.party_orgs.cash, n);
+    S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - paid, 4));
+    return paid;
+  }
 
   // Z — 0.92: one workers' consumer cooperative, founded once (`founded_at`); an older save keeps its operating workers'
   // cooperative and loses the prepared ones and the village cooperatives.
@@ -472,9 +520,19 @@
 
   // Z — 0.90 (decision a of 24 X 2026): the party journal reaches at most 60, the popular paper 100 (with its +10).
   const PRESS_CAP = Object.freeze({party_journal: 60, popular: 100});
+  const pressHit = (S, n) => (S.party_orgs.tur.level >= TUR_MAX ? n / 2 : n);
+  // Z — 2.44 (decision D10): the readers of „Robotnik” follow the members and the support of PPS, half a point a month: a quarter of the
+  // membership, the poll of PPS in points and 15 more with the publishing house of TUR.
+  const READERS = Object.freeze({members: 0.25, step: 0.5, tur: 15});
+  function settleReaders(Q) {
+    const S = Q.S, press = S.party_orgs.press;
+    const aim = clip(READERS.members * S.party_orgs.apparatus.member_index + 100 * (Number(Q.pps_normalized) || 0) + (S.party_orgs.tur.level >= TUR_MAX ? READERS.tur : 0), 0, 100);
+    press.reach += clip(aim - press.reach, -READERS.step, READERS.step);
+  }
   function pressEffective(S) {
     const press = S.party_orgs.press, t = S.turn.last_settled_time + 1;
-    const penalty = press.restrictions.filter(r => r.status === 'active' && t < r.expires_at).reduce((n, r) => n + r.reach_penalty, 0);
+    // Z — 2.44: with its own publishing house (level 5 of TUR) a confiscation costs „Robotnik” half of the readers.
+    const penalty = pressHit(S, press.restrictions.filter(r => r.status === 'active' && t < r.expires_at).reduce((n, r) => n + r.reach_penalty, 0));
     const popular = press.format === 'popular';
     // Z — 2.42: more readers for a year once the government stops confiscating the paper (the deal before the second vote on the constitution).
     const relief = press.relief && t < press.relief.until ? press.relief.reach : 0;
@@ -503,12 +561,10 @@
       r.status = 'expired';
       if (r.confiscation && !r.revealed) changePressCredibility(S, PRESS_CREDIBILITY.unrevealed_confiscation);
     }
-    // Z — 0.90 (decision 2A): the popular paper earns from its sales at reach 50 or more.
-    const sales = press.format === 'popular' && pressEffective(S).reach >= PRESS_SALES_REACH ? PRESS_SALES : 0;
-    if (sales) orgs.cash = round(orgs.cash + sales, MONEY_DIGITS);
-    // Z — 1.19 (decision 2B of 22 XI 2026): the dues bring a third of a collection every month.
-    const dues = monthlyDues(S);
-    orgs.cash = round(orgs.cash + dues, MONEY_DIGITS);
+    // Z — 2.44: the income, the fixed costs, the readers, the cooperative in the crisis, the repressions of the sanacja and TUR.
+    const notes = [], money = settleMoney(S, notes);
+    settleReaders(Q);
+    settleOrganisations(Q, t, notes);
     // Z — 1.37 (decision D2A): friendly relations with the KPP calm the Left of PPS a little every month.
     const lewica = S.actors.pps.factions && S.actors.pps.factions.lewica;
     if (lewica && !lewica.split && lewica.dissent > 0 && S.actors.relations.kpp >= KPP_CALM.relation) {
@@ -528,13 +584,212 @@
       if (tur.active_course.paid_months >= 2) completeCourse(Q, t);
     }
     cooperativeOf(S);
-    settleSupport(Q, t);
+    settleStateMoney(Q, t);
+    settleSupport(Q, t, notes);
     settleSplinters(Q, t);
     // Since stage 6 the unions' own funds are settled by PolishUnions.beginMonth, before a strike draws on them
     // (14.1–14.2).
     orgs.last_ledger = {t: t, cash: round(orgs.cash, 4), member_index: round(apparatus.member_index, 4), member_target: round(target, 4),
-      press_sales: sales, dues: dues};
+      income: round(sumOf(money.income) / 12, 4), costs: round(sumOf(money.costs) / 12, 4)};
     return orgs.last_ledger;
+  }
+
+  // ---- Z — 2.44 (the user's order of 1 I 2027; PL-CARDS-2.44): the money of the state. Alternate history -----------------------------------
+  // The card „Państwowe pieniądze” of the Government deck, once a year while PPS has ministries in a cabinet without the sanacja: the notices of
+  // the ministries only in „Robotnik” (2 units, a risk of one in five), money from the discretionary fund (4 units for 1 unit of the budget, one in
+  // three), people of the party in the offices (1 unit a year as long as we govern, credibility −3) or nothing. Each earlier payment raises the
+  // risk by a sixth. The affair comes two to six months later, also after the cabinet: the card „Komisja śledcza”. Game values (P).
+  const STATE_MONEY = Object.freeze({rest: 12, settled: 2, again: 1 / 6, delay: Object.freeze([2, 6]), notices: Object.freeze({gain: 2, risk: 0.2}),
+    fund: Object.freeze({gain: 4, budget: 1, risk: 1 / 3}), posts: Object.freeze({credibility: -3}),
+    admit: Object.freeze({credibility: -4}), blame: Object.freeze({credibility: -6, dissent: 3}), deny: Object.freeze({chance: 0.5, credibility: -12, partners: -5})});
+  const STATE_MONEY_SCENE = 'polish_event_state_money';
+  const stateMoney = S => (S.politics && S.politics.state_money) || {taken: [], posts: false, affair: null, last_t: null};
+  function stateMoneyRecord(S) {
+    if (!S.politics.state_money) S.politics.state_money = {taken: [], posts: false, affair: null, last_t: null};
+    return S.politics.state_money;
+  }
+  // A cabinet with our ministers and a Sejm; never one of the sanacja, of a coup, of the revolution or of Moscow.
+  function ministriesOurs(S) {
+    const c = S.cabinet;
+    return !!c && (c.status === 'active' || c.status === 'caretaker') && c.pps_mode === 'member' && !c.sanacja && !c.imposed && !c.trl && !c.soviet;
+  }
+  const sejmWorks = Q => !Q.sejm_election_in_progress && !(Q.S.chapter_two && Q.S.chapter_two.dissolution) && !(Q.S.cabinet && (Q.S.cabinet.trl || Q.S.cabinet.soviet));
+  const affairOpen = S => { const r = stateMoney(S); return r.affair && !r.affair.answer ? r.affair : null; };
+  const affairSum = S => stateMoney(S).taken.filter(x => !x.cleared).reduce((n, x) => n + x.amount, 0);
+  function stateMoneyAvailable(Q) {
+    const S = Q && Q.S;
+    if (!partyReady(Q) || !S.politics || S.chapter.status === 'ended' || !ministriesOurs(S) || S.cabinet.status !== 'active' || !sejmWorks(Q) || affairOpen(S)) return false;
+    const r = stateMoney(S);
+    return Q.time - (S.cabinet.formed_at || 0) >= STATE_MONEY.settled && (r.last_t === null || Q.time - r.last_t >= STATE_MONEY.rest);
+  }
+  function stateMoneyStatus(Q, option) {
+    if (!stateMoneyAvailable(Q)) return no(L('The card is closed.', 'Karta jest zamknięta.'));
+    if (['notices', 'fund', 'posts'].indexOf(option) < 0) return no(L('Unknown option.', 'Nieznana opcja.'));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    return option === 'posts' && stateMoney(Q.S).posts ? no(L('Our people already hold the offices.', 'Nasi ludzie już zajmują te posady.')) : OK;
+  }
+  function stateMoneyView(Q) {
+    const S = Q.S, M = STATE_MONEY;
+    Q.pl_sm_again = stateMoney(S).taken.length ? 1 : 0;
+    Q.pl_sm_notices_line = rules.monthCost(0) + L('The ministries pay for the printing of official notices, so the party gets ' + rules.units(M.notices.gain) + '. The risk of a scandal is small.',
+      'Ministerstwa płacą za druk urzędowych ogłoszeń, więc partia dostaje ' + rules.units(M.notices.gain, 'resources', 'acc') + '. Ryzyko skandalu jest niewielkie.');
+    Q.pl_sm_fund_line = rules.monthCost(M.fund.budget, 'budget') + L('The cabinet does not have to account for this fund in detail. The party gets ' + rules.units(M.fund.gain) + ', but the risk of a scandal is large.',
+      'Z tego funduszu rząd nie musi się szczegółowo rozliczać. Partia dostaje ' + rules.units(M.fund.gain, 'resources', 'acc') + ', ale ryzyko skandalu jest duże.');
+    Q.pl_sm_posts_line = rules.monthCost(0) + L('Our people get posts and give the party a part of their salaries, that is ' + rules.units(MONEY.posts) + ' a year, as long as we are in the cabinet. The press accuses us of handing out posts, so our credibility falls (' + signedNum(M.posts.credibility) + ').',
+      'Nasi ludzie dostają posady i oddają partii część pensji, czyli ' + rules.units(MONEY.posts, 'resources', 'acc') + ' rocznie, dopóki jesteśmy w rządzie. Prasa zarzuca nam rozdawanie stanowisk, więc nasza wiarygodność spada (' + signedNum(M.posts.credibility) + ').');
+    for (const option of ['notices', 'fund', 'posts']) Q['pl_sm_' + option + '_why'] = stateMoneyStatus(Q, option).reason;
+  }
+  function stateMoneyChoose(Q, option) {
+    syncMirrors(Q);
+    const status = stateMoneyStatus(Q, option);
+    if (!status.available) throw new Error('stateMoneyChoose: ' + option + ': ' + status.reason);
+    const S = Q.S, t = Q.time, r = stateMoneyRecord(S), M = STATE_MONEY;
+    rules.commitMainAction(Q, 'government.state_money', {option: option, resource_cost: {R: 0}});
+    r.last_t = t;
+    let text;
+    if (option === 'posts') {
+      r.posts = true;
+      government.changeCredibility(Q, 'state_money:posts:t' + t, M.posts.credibility, 'state_money');
+      text = L('Our people take posts in the offices and give the party a part of their salaries.', 'Nasi ludzie obejmują posady w urzędach i oddają partii część pensji.');
+    } else {
+      const spec = M[option], chance = spec.risk + M.again * r.taken.length;
+      S.party_orgs.cash = round(S.party_orgs.cash + spec.gain, 4);
+      if (spec.budget) economy.changePool(S, -spec.budget, t, 'state_money', 'Money from the discretionary fund for the party', 'Pieniądze z funduszu dyspozycyjnego dla partii');
+      r.taken.push({t: t, kind: option, amount: spec.gain, cleared: false});
+      if (rules.roll(S, 'state_money:t' + t) < chance) {
+        const months = M.delay[1] - M.delay[0] + 1;
+        r.affair = {id: 'state_money:t' + t, due_at: t + M.delay[0] + Math.floor(months * rules.roll(S, 'state_money_delay:t' + t)), answer: null};
+      }
+      text = option === 'notices' ? L('The ministries print their notices only in Robotnik, and the party gets ' + rules.units(spec.gain) + '.',
+        'Ministerstwa drukują ogłoszenia tylko w „Robotniku”, a partia dostaje ' + rules.units(spec.gain, 'resources', 'acc') + '.') :
+        L('The party gets ' + rules.units(spec.gain) + ' from the discretionary fund.', 'Partia dostaje z funduszu dyspozycyjnego ' + rules.units(spec.gain, 'resources', 'acc') + '.');
+    }
+    S.history.reasons.push({t: t, kind: 'state_money', option: option, affair: !!affairOpen(S)});
+    writeMirrors(Q);
+    return result(Q, text);
+  }
+  // Once a month: the posts end with our place in the cabinet, and the affair is scheduled when its month comes.
+  function settleStateMoney(Q, t) {
+    const S = Q.S;
+    if (!S.politics || !S.politics.state_money) return;
+    if (S.politics.state_money.posts && !ministriesOurs(S)) S.politics.state_money.posts = false;
+    const affair = affairOpen(S);
+    if (affair && t + 1 >= affair.due_at) {
+      S.politics.due = S.politics.due || {};
+      S.politics.due[STATE_MONEY_SCENE] = affair.id;
+    }
+  }
+  function stateAffairDue(Q) {
+    const S = Q && Q.S, affair = S && S.politics ? affairOpen(S) : null;
+    return !!affair && S.chapter.status !== 'ended' && Q.time >= affair.due_at && sejmWorks(Q) && !government.formationPending(Q) && !!S.politics.due && S.politics.due[STATE_MONEY_SCENE] === affair.id;
+  }
+  function stateAffairStatus(Q, choice) {
+    if (!stateAffairDue(Q) || ['admit', 'blame', 'deny'].indexOf(choice) < 0) return no('');
+    const sum = affairSum(Q.S);
+    return choice === 'admit' && Q.S.party_orgs.cash + 1e-9 < sum ? no(L('Needs ' + rules.units(sum) + '.', 'Wymaga ' + rules.units(sum, 'resources', 'gen') + '.')) : OK;
+  }
+  const affairPartners = S => (ministriesOurs(S) ? [S.cabinet.party].concat(S.cabinet.partner_ids || []).filter((id, i, all) => id && id !== 'pps' && all.indexOf(id) === i && S.actors.relations[id] !== undefined) : []);
+  function stateAffairView(Q) {
+    const S = Q.S, M = STATE_MONEY, cost = n => L('Cost: ' + rules.units(n) + '. ', 'Koszt: ' + rules.units(n, 'resources', 'nom') + '. ');
+    Q.pl_sa_admit_line = cost(affairSum(S)) + L('Our credibility falls (' + signedNum(M.admit.credibility) + ').', 'Nasza wiarygodność spada (' + signedNum(M.admit.credibility) + ').');
+    Q.pl_sa_admit_why = stateAffairStatus(Q, 'admit').reason;
+    Q.pl_sa_blame_line = cost(0) + L('The minister resigns, and the party declares that it knew nothing. Our credibility falls (' + signedNum(M.blame.credibility) + '), and the discontent of all the factions rises (' + signedNum(M.blame.dissent) + ').',
+      'Minister podaje się do dymisji, a partia zapewnia, że o niczym nie wiedziała. Nasza wiarygodność spada (' + signedNum(M.blame.credibility) + '), a niezadowolenie wszystkich frakcji wzrasta (' + signedNum(M.blame.dissent) + ').');
+    Q.pl_sa_deny_line = cost(0) + L('If the committee finds no evidence, the matter will die down. If it finds some, our credibility will fall sharply (' + signedNum(M.deny.credibility) + ')' + (affairPartners(S).length ? ', and our relations with the partners in the cabinet will worsen (' + signedNum(M.deny.partners) + ')' : '') + '.',
+      'Jeśli komisja nie znajdzie dowodów, sprawa ucichnie. Jeśli je znajdzie, nasza wiarygodność mocno spadnie (' + signedNum(M.deny.credibility) + ')' + (affairPartners(S).length ? ', a stosunki z partnerami w rządzie się pogorszą (' + signedNum(M.deny.partners) + ')' : '') + '.');
+  }
+  function stateAffairChoose(Q, choice) {
+    syncMirrors(Q);
+    if (!stateAffairStatus(Q, choice).available) throw new Error('stateAffairChoose: ' + choice);
+    const S = Q.S, t = Q.time, r = stateMoneyRecord(S), M = STATE_MONEY, affair = r.affair, cause = affair.id + ':' + choice;
+    let text;
+    if (choice === 'admit') {
+      payFrom(S, affairSum(S));
+      government.changeCredibility(Q, cause, M.admit.credibility, 'state_money');
+      text = L('PPS admits what it did and returns the money. The committee ends its work, and our credibility falls (' + signedNum(M.admit.credibility) + ').',
+        'PPS przyznaje się i zwraca pieniądze. Komisja kończy pracę, a nasza wiarygodność spada (' + signedNum(M.admit.credibility) + ').');
+    } else if (choice === 'blame') {
+      government.changeCredibility(Q, cause, M.blame.credibility, 'state_money');
+      for (const id of factionIds(factionsOf(S))) government.factionReaction(Q, id, {dissent: M.blame.dissent}, {id: cause + ':' + id, kind: 'state_money', reverse: null});
+      text = L('The minister resigns, and the committee stops at that. Many in the party think that he paid for a decision of the leadership.',
+        'Minister podaje się do dymisji i komisja na tym poprzestaje. Wielu ludzi w partii uważa, że zapłacił za decyzję kierownictwa.');
+    } else if (rules.roll(S, 'state_money_deny:' + affair.id) < M.deny.chance) {
+      text = L('The committee finds no evidence, and the matter dies down.', 'Komisja nie znajduje dowodów i sprawa cichnie.');
+    } else {
+      government.changeCredibility(Q, cause, M.deny.credibility, 'state_money');
+      const partners = affairPartners(S);
+      for (const id of partners) government.changeRelation(Q, id, M.deny.partners, cause);
+      text = L('The committee finds the receipts and publishes them. Our credibility falls sharply (' + signedNum(M.deny.credibility) + ')' + (partners.length ? ', and the partners in the cabinet trust us less (' + signedNum(M.deny.partners) + ')' : '') + '.',
+        'Komisja znajduje pokwitowania i ogłasza je w prasie. Nasza wiarygodność mocno spada (' + signedNum(M.deny.credibility) + ')' + (partners.length ? ', a stosunki z partnerami w rządzie się pogarszają (' + signedNum(M.deny.partners) + ')' : '') + '.');
+    }
+    affair.answer = choice;
+    affair.answered_at = t;
+    for (const x of r.taken) x.cleared = true;
+    S.history.reasons.push({t: t, kind: 'state_money_affair', choice: choice});
+    writeMirrors(Q);
+    return result(Q, text);
+  }
+
+  // ---- Z — 2.44: what happens to the organisations by itself --------------------------------------------------------------------------
+  // In a January with unemployment above 20% the cooperative fails with a chance of one in eight. Every October from 1931, while the sanacja
+  // governs and PPS is in opposition: fines (0.5), fewer readers (−5) and members (−4%); half as much again after a political strike or a clash
+  // within a year, half as much with relations of 50 or more. When PPS goes beyond the limit of sharp means under the sanacja, the authorities
+  // close the last level of TUR with a chance of one in three, never the first; it can be rebuilt at half the price. Game values (P).
+  const COOPERATIVE_FALL = Object.freeze({unemployment: 20, chance: 1 / 8});
+  const REPRESSION = Object.freeze({month: 10, from: rules.timeOf(1931, 10), fine: 0.5, readers: 5, members: 4, sharp: 1.5, mild: 0.5, relation: 50, months: 12});
+  const TUR_CLOSING = 1 / 3;
+  function settleOrganisations(Q, t, notes) {
+    const S = Q.S, orgs = S.party_orgs, tur = orgs.tur, c = S.cabinet || {}, camp = !!c.sanacja && c.status !== 'ended';
+    if (cooperativeWorks(S) && rules.monthOf(t + 1) === 1 && (S.economy.unemployment || 0) > COOPERATIVE_FALL.unemployment &&
+        rules.roll(S, 'cooperative_fall:t' + t) < COOPERATIVE_FALL.chance) {
+      cooperativeOf(S).founded_at = null;
+      notes.push({kind: 'cooperative_fall'});
+      S.history.reasons.push({t: t, kind: 'cooperative_fall'});
+    }
+    if (camp && c.pps_mode === 'opposition' && t + 1 >= REPRESSION.from && rules.monthOf(t + 1) === REPRESSION.month) {
+      const sharp = (S.actors.pps.sharp_acts || []).some(a => a.points >= 2 && a.t > t - REPRESSION.months);
+      const mild = !sharp && (S.actors.relations.bbwr !== undefined ? S.actors.relations.bbwr : S.actors.relations.pilsudski || 0) >= REPRESSION.relation, k = sharp ? REPRESSION.sharp : mild ? REPRESSION.mild : 1;
+      const readers = Math.round(pressHit(S, REPRESSION.readers * k)), members = REPRESSION.members * k;
+      orgs.press.reach = Math.max(0, orgs.press.reach - readers);
+      orgs.apparatus.member_index *= 1 - members / 100;
+      notes.push({kind: 'repression', readers: readers, members: members, fine: payFrom(S, REPRESSION.fine * k) > 0 ? k : 0, sharp: sharp, mild: mild});
+      S.history.reasons.push({t: t, kind: 'sanacja_repression', factor: k});
+    }
+    if (camp && tur.level > 1 && rules.sharpOver(S, t) > 0 && rules.roll(S, 'tur_closing:t' + t) < TUR_CLOSING) {
+      notes.push({kind: 'tur_closed', level: tur.level});
+      tur.closed = tur.level;
+      tur.level -= 1;
+      S.history.reasons.push({t: t, kind: 'tur_level', level: tur.level, closed: true});
+    }
+    // The yearly gains of TUR, in September: new members through its youth organisation, better relations through its work in the villages.
+    if (rules.monthOf(t + 1) === 9) {
+      if (tur.level >= 3) orgs.apparatus.member_index = Math.min(150, orgs.apparatus.member_index + TUR_YOUTH.members);
+      if (tur.level >= 4) for (const id of ['psl_wyzwolenie', 'psl_piast']) if (S.actors.relations[id] !== undefined) government.changeRelation(Q, id, TUR_VILLAGE.relation, 'tur_village');
+    }
+  }
+  // A save from before 2.44 had TUR founded at its full level 3: it starts from the first of the five levels.
+  function migrateMoney(Q) {
+    const tur = Q && Q.S && Q.S.party_orgs && Q.S.party_orgs.tur;
+    if (!tur || !(tur.level > 1) || tur.level_at !== undefined) return false;
+    tur.level = 1;
+    tur.active_build = null;
+    tur.level_at = Q.time;
+    return true;
+  }
+  const FINE_WORDS = Object.freeze({0.5: ['a quarter of a resource', 'ćwierć jednostki środków'], 1: ['half a resource', 'pół jednostki środków'], 1.5: ['three quarters of a resource', 'trzy czwarte jednostki środków']});
+  const MONEY_NOTES = Object.freeze(['empty', 'cooperative_fall', 'repression', 'tur_closed']);
+  function moneySentence(n) {
+    if (n.kind === 'empty') return n.militia ? L('The cash box of the party is empty, so Robotnik loses readers and people leave the Milicja.', 'Kasa partii jest pusta, więc „Robotnik” traci czytelników, a z Milicji odchodzą ludzie.') :
+      L('The cash box of the party is empty, so Robotnik loses readers.', 'Kasa partii jest pusta, więc „Robotnik” traci czytelników.');
+    if (n.kind === 'cooperative_fall') return L('The consumer cooperative has failed, because the unemployed bought on credit and had nothing to repay it with.',
+      'Spółdzielnia spożywców upadła, bo bezrobotni kupowali na kredyt i nie mieli z czego go spłacić.');
+    if (n.kind === 'tur_closed') return L('After our sharp actions the authorities have closed a part of TUR: ' + TUR_LEVELS[n.level - 1].closed[0] + '. We can rebuild it at half the price.',
+      'Po naszych ostrych wystąpieniach władze zamknęły ' + TUR_LEVELS[n.level - 1].closed[1] + '. Możemy ' + TUR_LEVELS[n.level - 1].closed[2] + ' odbudować za połowę ceny.');
+    return (n.sharp ? L('After our sharp actions the repressions were harsher than usual. ', 'Po naszych ostrych wystąpieniach represje były surowsze niż zwykle. ') : '') +
+      L('In the last year the censors confiscated Robotnik many times, its editors paid fines, and workers linked with PPS lost their jobs.',
+        'W ostatnim roku cenzura wielokrotnie konfiskowała „Robotnika”, redaktorzy płacili grzywny, a robotnicy związani z PPS tracili pracę.') +
+      L(' We have lost readers (−' + fmt(n.readers) + ') and members (−' + fmt(n.members) + '%)', ' Ubyło nam czytelników (−' + fmt(n.readers) + ') i członków (−' + fmt(n.members) + '%)') +
+      (n.fine ? L(', and the fines cost the party ' + FINE_WORDS[n.fine][0], ', a grzywny kosztowały partię ' + FINE_WORDS[n.fine][1]) : '') + '.';
   }
 
   // Called once per settled month from post_event, for period t = settlement.t (4.2 step 6).
@@ -581,12 +836,15 @@
   // Z — 1.30 (decision 1A of 24 XI 2026, after the balance audit): an investment in a union branch adds 6 reach before the
   // multipliers instead of 15 (it was 11–15 times the organisational work of the agenda).
   const UNION_ORGANIZE_REACH = 6;
+  const ORGANISED = Object.freeze({reach: 50, factor: 0.5});
 
   function expandBranch(S, branchId, amount) {
     const branch = S.unions[branchId];
     // Z — 1.07: unionism makes the unions grow a quarter faster. Z — 1.57 (3A): etatism makes them grow more slowly (a fifth to two fifths).
     const gain = amount * expansionMultiplier(S, {kind: 'branch', id: branchId}) * rules.profileFactor(S, 'unionism') *
-      (1 - rules.profileBonus(S, 'etatism') / 2) * unionistsOrganising(S);
+      (1 - rules.profileBonus(S, 'etatism') / 2) * unionistsOrganising(S) *
+      // Z — 2.44: the trained activists of TUR (level 2) organise half as well again, and a union that already reaches half of its branch grows half as fast.
+      (S.party_orgs.tur.level >= 2 ? TUR_CADRES.organising : 1) * (branch.reach >= ORGANISED.reach ? ORGANISED.factor : 1);
     branch.reach = Math.min(100, branch.reach + gain);
     return gain;
   }
@@ -603,7 +861,7 @@
     tur: {org: 'tur', cost: 2, kind: 'build'},
     militia_recruit: {org: 'militia', cost: 1, kind: 'recruit'},
     militia_militarize: {org: 'militia', cost: 1, kind: 'militarize'},
-    cooperative_workers: {org: 'cooperatives', cost: 1, kind: 'found'},
+    cooperative_workers: {org: 'cooperatives', cost: 2, kind: 'found'},
     // Z — 1.34 (the pair of unionism and the worker-peasant alliance): the farm labourers organised together with the peasant parties.
     union_organize_farm_joint: {org: 'unions', cost: 1, branch: 'farm_labour', kind: 'organize', joint: true},
   });
@@ -617,7 +875,7 @@
   const ORG_NAMES = Object.freeze({unions: 'trade unions', press: 'the press', tur: 'TUR', militia: 'Milicja', cooperatives: 'a cooperative'});
   const ORG_NAMES_PL_ACCUSATIVE = Object.freeze({unions: 'związki zawodowe', press: 'prasę', tur: 'Towarzystwo Uniwersytetu Robotniczego', militia: 'Milicję', cooperatives: 'spółdzielnię'});
   const ORGANIZATIONS_COOLDOWN = 2;
-  const SUBACTION_COOLDOWNS = Object.freeze({organize: 2, recruit: 2, militarize: 2});
+  const SUBACTION_COOLDOWNS = Object.freeze({organize: 3, recruit: 2, militarize: 2});
 
   function packageCooldownKey(id) {
     const p = PACKAGES[id];
@@ -727,18 +985,19 @@
     if (p.kind === 'build') {
       // Z — 1.69 (decision 1A of 9 XII 2026): TUR is founded, and each next level reached, at once — no two months of building.
       // An unfinished build of an older save still ends in the settlement of the month.
-      // Z — 1.89 (decision 13B of 13 XII 2026): founded once, with every course open at once (the level is the full one).
+      // Z — 1.89 (decision 13B of 13 XII 2026): every course is open at once. Z — 2.44 (decision D4A): the first of five levels.
       const tur = S.party_orgs.tur;
-      tur.level = TUR_MAX;
+      tur.level = 1;
+      tur.level_at = t;
       S.history.reasons.push({t: t, kind: 'tur_level', level: tur.level});
-      return L('TUR starts its work and can run its first courses', 'Towarzystwo Uniwersytetu Robotniczego zaczyna działać i może prowadzić pierwsze kursy');
+      return L('TUR opens its first branches and can run its first courses', 'Towarzystwo Uniwersytetu Robotniczego zakłada pierwsze oddziały i może prowadzić pierwsze kursy');
     }
     if (p.kind === 'recruit') return recruit(Q);
     if (p.kind === 'militarize') return militarize(Q);
     if (p.kind === 'found') {
       cooperativeOf(S).founded_at = t;
-      return L('the workers’ consumer cooperative starts work; from now on it pays half of the strike pay',
-        'robotnicza spółdzielnia spożywców zaczyna działać; odtąd płaci połowę zasiłku strajkowego');
+      return L('the workers’ consumer cooperative starts work; from now on it pays half of the strike pay and gives the party a part of its profits',
+        'robotnicza spółdzielnia spożywców zaczyna działać; odtąd płaci połowę zasiłku strajkowego i oddaje partii część zysków');
     }
     throw new Error('applyPackage: unknown package ' + id);
   }
@@ -1045,76 +1304,6 @@
     return out;
   }
 
-  // ---- Dues and the collection (13.1; cards 5.4–5.6) ----------------------------------------------------
-
-  function duesStatus(Q, option) {
-    const S = Q.S, dues = S.party_orgs.dues;
-    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
-    const wait = waitReason(Q, 'party.dues');
-    if (wait) return no(wait);
-    // Z — 0.51: keeping the present level is a decision too, for this month's action and the usual wait.
-    if (option === 'keep') return OK;
-    if (option === 'raise' && dues >= DUES_MAX) return no(L('Dues are at their highest level, 4.', 'Składki są już najwyższe.'));
-    if (option === 'lower' && dues <= DUES_MIN) return no(L('Dues are at their lowest level, 1.', 'Składki są już najniższe.'));
-    return option === 'raise' || option === 'lower' ? OK : no(L('Unknown option.', 'Nieznana opcja.'));
-  }
-
-  function duesAvailable(Q) {
-    return partyReady(Q) && Q.S.chapter.status !== 'ended' && rules.cooldownRemaining(Q, 'party.dues') === 0;
-  }
-
-  // A rise multiplies the membership by 0.95 when real wages are below 90 or unemployment is 8% or more, otherwise by 0.98;
-  // a cut adds 2 points up to 150. Z — 0.56: as in the original game every option collects the dues at once, after the
-  // change (collectionGain); the card still waits six months.
-  function duesChange(S, option) {
-    const orgs = S.party_orgs, E = S.economy;
-    const hard = E.real_wage < 90 || E.unemployment >= 8;
-    if (option === 'raise') return {dues: orgs.dues + 1, members: orgs.apparatus.member_index * (hard ? 0.95 : 0.98), hard: hard};
-    if (option === 'lower') return {dues: orgs.dues - 1, members: Math.min(150, orgs.apparatus.member_index + 2), hard: hard};
-    return {dues: orgs.dues, members: orgs.apparatus.member_index, hard: hard};
-  }
-
-  // What each option collects at once, for the card (Z — 0.56).
-  function duesView(Q) {
-    const S = Q.S;
-    // Z — 1.29: the level of the dues in a word for the Polish card.
-    Q.pl_dues_word = L(String(S.party_orgs.dues), ['bardzo niskie', 'niskie', 'umiarkowane', 'wysokie', 'bardzo wysokie'][Math.max(0, Math.min(4, S.party_orgs.dues))]);
-    for (const option of ['keep', 'raise', 'lower']) {
-      const change = duesChange(S, option);
-      Q['pl_dues_' + option + '_gain'] = rules.units(round(collectionAt(change.dues, change.members, unionCollectionBonus(S)), MONEY_DIGITS), 'resources', 'acc');
-    }
-  }
-
-  function duesChoose(Q, option) {
-    syncMirrors(Q);
-    const status = duesStatus(Q, option);
-    if (!status.available) throw new Error('duesChoose: ' + status.reason);
-    const S = Q.S, orgs = S.party_orgs;
-    rules.commitMainAction(Q, 'party.dues', {option: option});
-    const change = duesChange(S, option);
-    let text;
-    if (option === 'keep') {
-      text = L('Dues stay at ' + orgs.dues + '.', 'Składki się nie zmieniają.');
-    } else if (option === 'raise') {
-      orgs.dues = change.dues;
-      orgs.apparatus.member_index = change.members;
-      text = L('Dues rise to ' + orgs.dues + '; some members leave (membership ×' + (change.hard ? '0.95' : '0.98') + ').',
-        'Składki rosną; część członków odchodzi' + (change.hard ? ', a w ciężkich czasach więcej' : '') + '.');
-    } else {
-      orgs.dues = change.dues;
-      orgs.apparatus.member_index = change.members;
-      text = L('Dues fall to ' + orgs.dues + '; membership +2.', 'Składki spadają, a do partii wstępują nowi członkowie (+2).');
-    }
-    const gain = collectionGain(S);
-    orgs.cash += gain;
-    S.cooldowns['party.dues'] = Q.time + 6;
-    writeMirrors(Q);
-    return result(Q, text + L(' The collection brings ' + fmt(gain) + ' R.', ' Zbiórka przynosi ' + rules.units(gain, 'resources', 'acc') + '.'));
-  }
-
-  // Z — 1.19 (decision 2B of 22 XI 2026): the extraordinary collection left the agenda; instead the dues bring a third of a collection
-  // every month (settleParty), without this month's action.
-
   // ---- Organisational work without money (4.4; card 5.7) ---------------------------------------------
 
   const ORGANIZE_CLASSES = Object.freeze(['workers', 'rural', 'new_middle', 'old_middle', 'bourgeois_landowners']);
@@ -1317,7 +1506,7 @@
 
   // A civic course has work to do while some cell of its classes trusts PPS less than the ceiling of the courses.
   function trustRoom(S, classes) {
-    return !electorate.hasCells(S) || S.society.cells.some(c => classes.indexOf(c.class_id) >= 0 && (c.trust_pps || 0) < TUR_TRUST_CAP);
+    return !electorate.hasCells(S) || S.society.cells.some(c => classes.indexOf(c.class_id) >= 0 && (c.trust_pps || 0) < turCap(S));
   }
 
   function courseStatus(Q, courseId, target) {
@@ -1375,6 +1564,43 @@
       Q['pl_tur_' + id + '_why'] = courseStatus(Q, id, courseTarget(Q, id)).reason;
       Q['pl_tur_' + id + '_target'] = courseTargetText(Q, id);
     }
+    turLevelView(Q);
+  }
+
+  // ---- Z — 2.44 (decision D4A): the next level of TUR on its card, at most one a year; a closed level can be rebuilt at once at half the price.
+  const turNext = S => (S.party_orgs.tur.level >= 1 && S.party_orgs.tur.level < TUR_MAX ? S.party_orgs.tur.level + 1 : null);
+  const turLevelCost = (S, n) => TUR_LEVELS[n - 1].cost / (S.party_orgs.tur.closed === n ? 2 : 1);
+  function turLevelStatus(Q) {
+    const S = Q.S, n = turNext(S), tur = S.party_orgs.tur;
+    if (!n) return no(L('TUR has everything it can have.', 'TUR ma już wszystko, co może mieć.'));
+    if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
+    const wait = tur.closed === n ? 0 : (tur.level_at === undefined || tur.level_at === null ? 0 : tur.level_at + TUR_REST - Q.time);
+    if (wait > 0) return no(L('TUR can be developed once a year, again in ' + wait + (wait === 1 ? ' month.' : ' months.'),
+      'TUR można rozwijać raz w roku, znów za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.'));
+    const cost = turLevelCost(S, n);
+    return S.party_orgs.cash + 1e-9 < cost ? no(L('Needs ' + rules.units(cost) + '.', 'Wymaga ' + rules.units(cost, 'resources', 'gen') + '.')) : OK;
+  }
+  function turLevelView(Q) {
+    const S = Q.S, n = turNext(S), spec = n ? TUR_LEVELS[n - 1] : null;
+    Q.pl_tur_next = n || 0;
+    Q.pl_tur_next_title = spec ? L(spec.name[0], spec.name[1]) : '';
+    Q.pl_tur_next_line = spec ? rules.monthCost(turLevelCost(S, n)) + L(spec.line[0], spec.line[1]) : '';
+    Q.pl_tur_next_why = turLevelStatus(Q).reason;
+  }
+  function turLevelChoose(Q) {
+    syncMirrors(Q);
+    const status = turLevelStatus(Q);
+    if (!status.available) throw new Error('turLevelChoose: ' + status.reason);
+    const S = Q.S, tur = S.party_orgs.tur, n = turNext(S), cost = turLevelCost(S, n), rebuilt = tur.closed === n;
+    rules.commitMainAction(Q, 'party.tur_level', {level: n, resource_cost: {R: cost}});
+    payFrom(S, cost);
+    tur.level = n;
+    tur.level_at = Q.time;
+    tur.closed = null;
+    if (n === TUR_MAX) S.party_orgs.press.reach = Math.min(100, S.party_orgs.press.reach + READERS.tur);
+    S.history.reasons.push({t: Q.time, kind: 'tur_level', level: n, rebuilt: rebuilt});
+    writeMirrors(Q);
+    return result(Q, L(TUR_LEVELS[n - 1].line[0], TUR_LEVELS[n - 1].line[1]));
   }
 
   function turCardCourse(Q, courseId) {
@@ -1415,7 +1641,7 @@
       const classes = courseClasses(run.course, run.target);
       const gain = run.course === 'white_collar' ? WHITE_COLLAR.trust : TUR_TRUST;
       for (const cell of S.society.cells) {
-        if (classes.indexOf(cell.class_id) >= 0 && cell.trust_pps < TUR_TRUST_CAP) cell.trust_pps = Math.min(TUR_TRUST_CAP, cell.trust_pps + gain);
+        if (classes.indexOf(cell.class_id) >= 0 && cell.trust_pps < turCap(S)) cell.trust_pps = Math.min(turCap(S), cell.trust_pps + gain);
       }
     }
     S.history.reasons.push({t: t, kind: 'tur_course', course: run.course, target: run.target});
@@ -2540,7 +2766,10 @@
     if (P) {
       const rate = P.rate * (P.idle ? PRESSURE.idle : 1) * (1 - P.shield) / 100;
       for (const cell of S.society.cells) {
+        const communists = cell.propensity.kpp || 0;
         electorate.lossForPps(cell, cell.propensity.pps * rate * (cell.class_id === 'workers' ? PRESSURE.workers : 1), S.society.parties, P.camp && cell.propensity.bbwr > 0 ? ['bbwr'] : undefined);
+        // Z — 2.44: the youth organisation of TUR keeps a third of the workers who would go to the communists.
+        if (cell.class_id === 'workers' && cell.propensity.kpp > communists) electorate.transfer(cell, 'kpp', 'pps', (cell.propensity.kpp - communists) * (1 - communistPull(S)));
       }
       const january = rules.monthOf(t + 1) === 1;
       if (january || told.why !== P.why) {
@@ -2575,7 +2804,7 @@
     return L('Another sharp action within a year has put off part of the intelligentsia, the peasants and the petty bourgeoisie.',
       'Kolejna ostra akcja w ciągu roku zraziła do nas część inteligencji, chłopów i drobnomieszczaństwa.');
   }
-  function settleSupport(Q, t) {
+  function settleSupport(Q, t, extra) {
     const S = Q.S;
     if (!electorate.hasCells(S) || !projects.supportState) return;
     const sup = projects.supportState(S), notes = [];
@@ -2597,7 +2826,8 @@
       if (projects.budgetHaltLoss(Q)) notes.push({kind: 'halt'});
     } else if (!halted) sup.halted_at = null;
     settlePressure(Q, t, notes);
-    sup.notes = notes;
+    // Z — 2.44: the money and the organisations of the party after the voters.
+    sup.notes = notes.concat(extra || []);
     sup.notes_t = t;
     electorate.writeClassMirrors(Q);
   }
@@ -2689,6 +2919,7 @@
       if (n.kind === 'gain') return projects.groupSentence(n.labels, ' appreciate the reform „' + n.name[0] + '”.', ' doceniają reformę „' + n.name[1] + '”.', ' docenia reformę „' + n.name[1] + '”.');
       if (n.kind === 'union_lists') return L('The union men on our lists bring the workers to PPS before the election.', 'Związkowcy na naszych listach przyciągają robotników do PPS przed wyborami.');
       if (['pressure', 'shield', 'idle', 'sharp'].indexOf(n.kind) >= 0) return pressureSentence(n);
+      if (MONEY_NOTES.indexOf(n.kind) >= 0) return moneySentence(n);
       return L('The budget is deep below zero and our programmes have stopped: their voters turn away from PPS.', 'Budżet jest głęboko poniżej zera i nasze programy stanęły: ich wyborcy odwracają się od PPS.');
     })).join(' ');
   }
@@ -2952,9 +3183,7 @@
   const REPORTAGE_TRUST = 3;
   // Z — 0.90 (decisions 1B, 2A, 5A, a and 6(ii) of 24 X 2026; P): the sales of the popular paper, the press support of the
   // campaigns, the confiscations under a government of the right and the moves of the credibility.
-  // Z — 1.91 (decision 1C of 13 XII 2026): without the distribution the base reach stays at 30, so the popular paper (30 + 10) sells from
-  // reach 40; a confiscated issue (−10) stops its sales for two months.
-  const PRESS_SALES = 0.10, PRESS_SALES_REACH = 40;
+  // Z — 2.44: the popular paper pays for itself instead of bringing money (MONEY.press); the reach follows the members and the support (READERS).
   const PRESS_BOOST = 0.25;
   const CONFISCATION_CHANCE = 0.25, CONFISCATION_REACH = 10, CONFISCATION_MONTHS = 2;
   const PRESS_CREDIBILITY = Object.freeze({investigation: 4, reportage: 2, violence: -5, unrevealed_confiscation: -2});
@@ -2993,8 +3222,8 @@
     const r = S.party_orgs.press.restrictions.find(x => x.id === 'confiscation:t' + t);
     if (r) { r.confiscation = true; r.lawful = false; r.revealed = false; }
     S.history.reasons.push({t: t, kind: 'press_confiscation', cause: cause});
-    return L(' The authorities confiscate this issue: the reach of the press is lower (−' + CONFISCATION_REACH + ') for two months.',
-      ' Władze konfiskują ten numer: zasięg prasy jest niższy (−' + CONFISCATION_REACH + ') przez dwa miesiące.');
+    return L(' The authorities confiscate this issue: the reach of the press is lower (−' + pressHit(S, CONFISCATION_REACH) + ') for two months.',
+      ' Władze konfiskują ten numer: zasięg prasy jest niższy (−' + pressHit(S, CONFISCATION_REACH) + ') przez dwa miesiące.');
   }
 
   // Z — 0.90 (decision 6(ii)): a campaign of the Campaign card is stronger among the readers of the press — up to +25% with a
@@ -3041,7 +3270,9 @@
       const workers = cell.class_id === 'workers' ? activeEffect(S, 'workers_campaign_multiplier', t) : 1;
       const programme = served && served(cell) ? PROGRAMME_CAMPAIGN_FACTOR : 1;
       const base = electorate.campaignGain(cell, cellReach(S, cell, spec.channel), Q.dissent || 0, spec.key, t) *
-        spec.factor(cell) * workers * programme * (w > 0 ? profileCampaignFactor(S, cell) * credibilityFactor(S) : 1);
+        spec.factor(cell) * workers * programme * (w > 0 ? profileCampaignFactor(S, cell) * credibilityFactor(S) *
+          // Z — 2.44: the reading rooms of TUR in the villages (level 4).
+          (cell.class_id === 'rural' && S.party_orgs.tur.level >= 4 ? TUR_VILLAGE.campaign : 1) : 1);
       const amount = base * Math.abs(w);
       let value;
       if (w < 0) {
@@ -3126,6 +3357,8 @@
     return {key: 'issue:' + (issue.key || id), channel: 'unions', bundle: issue.groups, factor: factor};
   }
 
+  // Z — 2.44 (decision D7): a campaign of meetings and rallies costs a resource besides the month's action (from 0.79 to 2.43 it cost no money).
+  const CAMPAIGN_COST = 1;
   function issueCampaignStatus(Q, id) {
     const S = Q.S;
     if (!ISSUES[id]) return no(L('Unknown campaign.', 'Nieznana kampania.'));
@@ -3137,7 +3370,7 @@
         L('Only with the characteristic ' + profileName(needed[0]) + '.', 'Tylko przy charakterystyce „' + profileName(needed[0]) + '”.'));
     }
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
-    // Z — 0.79 (decision 2A of 14 X 2026): the campaigns of meetings, rallies and unions cost no money, only this month's action.
+    if (S.party_orgs.cash + 1e-9 < CAMPAIGN_COST) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
     if (!electorate.hasCells(S)) return no(L('The cells of the electorate are not recorded.', 'Ta decyzja nie jest teraz dostępna.'));
     return OK;
   }
@@ -3212,7 +3445,8 @@
     const status = issueCampaignStatus(Q, id);
     if (!status.available) throw new Error('issueCampaign: ' + status.reason);
     const S = Q.S, t = Q.time;
-    rules.commitMainAction(Q, 'party.campaign', {kind: 'issue', topic: id, audience: 'bundle', resource_cost: {R: 0}});
+    rules.commitMainAction(Q, 'party.campaign', {kind: 'issue', topic: id, audience: 'bundle', resource_cost: {R: CAMPAIGN_COST}});
+    payFrom(S, CAMPAIGN_COST);
     if (id === 'land') rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land');
     // Z — 1.77: the radical campaign on land builds the alliance with the peasants and radicalism (P).
     if (id === 'land_radical') { rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land'); rules.seedProfile(Q, 'radicalism', 1, 'campaign_land_radical'); }
@@ -3686,7 +3920,8 @@
       ', and its readers ' + trust + '. It makes every campaign of ours among them stronger by ' + boost + '%.',
       (popular ? '„Robotnik”, nasza gazeta popularna,' : '„Robotnik”, nasze pismo partyjne,') + ' dociera do ' + (effective.reach >= 60 ? 'większości' : effective.reach >= 35 ? 'sporej części' : 'niewielkiej części') + ' ' + readerWords(S) +
       ', a czytelnicy ' + trust + '. Wzmacnia każdą naszą kampanię wśród nich.') +
-      (popular && effective.reach >= PRESS_SALES_REACH ? L(' Its sales bring some money every month (+0.1).', ' Sprzedaż przynosi co miesiąc trochę pieniędzy (+0,1).') : '') +
+      (popular ? L(' Its sales cover its costs.', ' Utrzymuje się ze sprzedaży.') : L(' The party adds to it every year.', ' Partia co roku do niego dopłaca.')) +
+      L(' The more members and supporters PPS has, the more people read Robotnik.', ' Im więcej PPS ma członków i zwolenników, tym więcej osób czyta „Robotnika”.') +
       (active.length ? L(' An issue is confiscated until ' + rules.monthOf(active[0].expires_at) + '/' + rules.yearOf(active[0].expires_at) + '.',
         ' Numer jest skonfiskowany do ' + rules.monthYear(active[0].expires_at, 'gen') + '.') : '');
     const risk = rightGovernment(S) && !noConfiscation(S, Q.time) ? L(' The government of the right may confiscate the issue.', ' Rząd prawicy może skonfiskować numer.') : '';
@@ -3704,11 +3939,11 @@
       L('Turn Robotnik into a popular paper', 'Przekształć „Robotnika” w gazetę popularną');
     Q.pl_media_format_line = popular ?
       // Z — 1.92 (the user's note 1 of 13 XII 2026): whole sentences about Robotnik and its readers.
-      L('Cost: 1 resource and the month\'s decision. Robotnik will lose some of its readers (at most 60 of 100) and its income from the sales, but its readers will trust it more (+5).',
-        'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” straci część czytelników i dochód ze sprzedaży, ale czytelnicy będą mu bardziej ufać (+5).') :
-      L('Cost: 1 resource and the month\'s decision. Robotnik will win more readers (+10), also among the intelligentsia and the petty bourgeoisie, and will earn from its sales, but its readers will trust it less (−5).' +
+      L('Cost: 1 resource and the month\'s decision. Robotnik will lose some of its readers (at most 60 of 100), and the party will have to add to it again, but its readers will trust it more (+5).',
+        'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” straci część czytelników i partia znów będzie musiała do niego dopłacać, ale czytelnicy będą mu bardziej ufać (+5).') :
+      L('Cost: 1 resource and the month\'s decision. Robotnik will win more readers (+10), also among the intelligentsia and the petty bourgeoisie, and will pay for itself, but its readers will trust it less (−5).' +
         (press.popular_adopted ? '' : ' The Centre of PPS will not like this decision (+3).'),
-        'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5).' +
+        'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i sam na siebie zarobi, ale czytelnicy będą mu mniej ufać (−5).' +
         (press.popular_adopted ? '' : ' Ta decyzja nie spodoba się Centrum PPS (+3).'));
   }
 
@@ -5067,10 +5302,8 @@
     // work and the course that the TUR card offers from that level. Z — 1.69 (decision 1A of 9 XII 2026): founding says what kind of
     // organisation TUR is, and each course says in a few words what it is.
     // Z — 1.89 (decision 13B of 13 XII 2026): founded once, it opens every course at once; no levels and no bonus to the organisers.
-    Q.pl_tur_gain = L('It is the educational organisation of PPS. It runs courses for workers and trade unionists and a national education campaign, ' +
-      'after which voters and unions trust the party more for good.',
-      'To oświatowa organizacja PPS. Prowadzi kursy dla robotników i związkowców oraz kampanię oświatową w całym kraju, ' +
-      'po których wyborcy i związki trwale bardziej ufają partii.');
+    // Z — 2.44: the first of the five levels.
+    Q.pl_tur_gain = L(TUR_LEVELS[0].line[0], TUR_LEVELS[0].line[1]);
   }
 
   // The union card: why each of its packages cannot be taken now (Z — 0.56).
@@ -5102,10 +5335,6 @@
           'Pomagają ludowcy, więc siła organizacji rośnie szybciej, a stosunki z oboma PSL się poprawiają. Pozwalają nam na to uzwiązkowienie partii i sojusz robotniczo-włościański.') :
           L(BRANCH_ROLES[p.branch][0], BRANCH_ROLES[p.branch][1]));
     }
-    const bonus = unionCollectionBonus(S);
-    Q.pl_uni_bonus = L('Strong unions raise every collection of the party; ', 'Silne związki zwiększają każdą zbiórkę partii; ') +
-      (bonus <= 0 ? L('today they are too weak for it.', 'dziś są na to za słabe.') : bonus < 0.1 ? L('today a little.', 'dziś trochę.') :
-        bonus < 0.25 ? L('today clearly.', 'dziś wyraźnie.') : L('today strongly.', 'dziś mocno.'));
     Q.pl_org_cash_words = rules.units(Math.round(S.party_orgs.cash * 10) / 10, 'resources', 'acc');
   }
 
@@ -5142,7 +5371,7 @@
     Q.pl_party_tur = tur.level === 0 && !tur.active_build ? L('does not work yet',
       'jeszcze nie działa') :
       tur.level === 0 ? L('being founded (', 'powstaje (') + tur.active_build.paid_months + L('/2 months)', '/2 mies.)') :
-      L('works', 'działa') +
+      L('works, level ' + tur.level + ' of ' + TUR_MAX, 'działa, poziom ' + tur.level + ' z ' + TUR_MAX) +
       (tur.active_course ? L('; course: ', '; kurs: ') + courseName(tur.active_course.course) + ' (' + tur.active_course.paid_months +
         L('/2 months)', '/2 mies.)') : '');
     Q.pl_party_coops = cooperativeWorks(S) ? L('works', 'działa') : L('not founded', 'nie założona');
@@ -5158,10 +5387,9 @@
   function sidebarDisplay(Q) {
     if (!partyReady(Q)) return;
     const S = Q.S, orgs = S.party_orgs;
-    // Z — 1.19 (decision 2B of 22 XI 2026): what the dues bring every month; there is no upkeep.
-    Q.pl_party_dues_monthly = fmt(monthlyDues(S)) + L('\u00a0R', '');
-    // Each value has its own line with a bold label in the scene (Z — 0.55); the scales are 1–4 for both levels.
-    Q.pl_party_dues = orgs.dues + L(' of ', ' z ') + DUES_MAX;
+    // Z — 2.44: what the party gets and what it has to pay in a year, to a tenth; each value has its own line in the scene (Z — 0.55).
+    Q.pl_party_income = fmt(round(sumOf(yearlyIncome(S)), MONEY_DIGITS)) + L('\u00a0R', '');
+    Q.pl_party_costs = fmt(round(sumOf(yearlyCosts(S)), MONEY_DIGITS)) + L('\u00a0R', '');
     Q.pl_party_membership = String(Math.round(orgs.apparatus.member_index));
     Q.pl_party_cohesion = String(Math.round(cohesion(S)));
     // Z — 1.29: the unity of the party in words for the Polish sidebar.
@@ -5186,7 +5414,7 @@
     // Z — 1.19 (decisions 1A, 2B and 4A of 22 XI 2026): the money of the party and the monthly dues in words, and six kinds of
     // work, each building a characteristic of the party.
     Q.pl_pa_cash_words = rules.units(S.party_orgs.cash, 'resources', 'acc');
-    Q.pl_pa_dues_monthly = rules.units(monthlyDues(S), 'resources', 'acc');
+    Q.pl_pa_money = moneyOfYear(S);
     for (const kind of AGENDA_KINDS) Q['pl_pa_work_' + kind + '_why'] = agendaWorkStatus(Q, kind).reason;
     Q.pl_pa_kpp_capped = S.actors.relations.kpp >= KPP_WORK.ceiling ? 1 : 0;
     // Z — 1.66 (decision 6A): no economic programme, so the agenda names no priorities.
@@ -5219,11 +5447,9 @@
     writeMirrors: writeMirrors,
     averageUnionReach: averageUnionReach,
     urbanUnionReach: urbanUnionReach,
-    unionCollectionBonus: unionCollectionBonus,
     BRANCH_REACH: BRANCH_REACH,
     ppsWorkerSupport: ppsWorkerSupport,
     memberTarget: memberTarget,
-    collectionGain: collectionGain,
     pressEffective: pressEffective,
     settleParty: settleParty,
     supportNotices: supportNotices,
@@ -5261,10 +5487,6 @@
     turCourseShown: turCourseShown,
     PAIR_ACTIONS: PAIR_ACTIONS,
     allocateProtection: allocateProtection,
-    duesStatus: duesStatus,
-    duesAvailable: duesAvailable,
-    duesChoose: duesChoose,
-    duesView: duesView,
     organizeStatus: organizeStatus,
     organizeWithoutFunds: organizeWithoutFunds,
     courseStatus: courseStatus,
@@ -5276,13 +5498,20 @@
     AGENDA_KINDS: AGENDA_KINDS,
     agendaWorkStatus: agendaWorkStatus,
     agendaWork: agendaWork,
-    monthlyDues: monthlyDues,
     courseTarget: courseTarget,
     turCardAvailable: turCardAvailable,
     turCardView: turCardView,
     turCardCourse: turCardCourse,
     cooperativeWorks: cooperativeWorks,
     strikePayShare: strikePayShare,
+    // Z — 2.44: the money of the party, the levels of TUR and the money of the state.
+    MONEY: MONEY, yearlyIncome: yearlyIncome, yearlyCosts: yearlyCosts, moneyOfYear: moneyOfYear, settleMoney: settleMoney, migrateMoney: migrateMoney, settleReaders: settleReaders,
+    settleOrganisations: settleOrganisations, moneySentence: moneySentence, pressHit: pressHit, REPRESSION: REPRESSION,
+    TUR_LEVELS: TUR_LEVELS, TUR_MAX: TUR_MAX, turLevelStatus: turLevelStatus, turLevelChoose: turLevelChoose, turCap: turCap, communistPull: communistPull,
+    turStrikePressure: turStrikePressure, CAMPAIGN_COST: CAMPAIGN_COST,
+    STATE_MONEY: STATE_MONEY, stateMoney: stateMoney, ministriesOurs: ministriesOurs, stateMoneyAvailable: stateMoneyAvailable, stateMoneyStatus: stateMoneyStatus,
+    stateMoneyView: stateMoneyView, stateMoneyChoose: stateMoneyChoose, settleStateMoney: settleStateMoney, stateAffairDue: stateAffairDue,
+    stateAffairStatus: stateAffairStatus, stateAffairView: stateAffairView, stateAffairChoose: stateAffairChoose,
     pressFormatStatus: pressFormatStatus,
     pressFormatChoose: pressFormatChoose,
     addPressRestriction: addPressRestriction,

@@ -131,14 +131,14 @@ test('1.91 (5A): the dispute over the army brings the card every half year, with
   assert.match(find(engine, 'polish_government_support.condition_military').subtitle, /^Koszt: decyzja miesiąca\. Grozimy wycofaniem poparcia/);
 }));
 
-test('1.91 (1C): no press distribution anywhere; the popular „Robotnik” promises an income from its sales', () => pl(() => {
+test('1.91 (1C): no press distribution anywhere; the popular „Robotnik” pays for itself', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   assert.equal(engine.game.scenes['polish_party_organizations.press_distribution'], undefined);
   assert.doesNotMatch(engine.game.scenes.polish_party_organizations.subtitle, /prasa/);
   assert.match(PolishParty.selectionStatus(Q, ['press_distribution']).reason, /Nieznany pakiet/);
   PolishParty.pressView(Q);
   // Z — 1.92 (1): whole sentences, with the user's sentence on the Centre.
-  assert.match(Q.pl_media_format_line, /i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać \(−5\)\. Ta decyzja nie spodoba się Centrum PPS \(\+3\)\.$/);
+  assert.match(Q.pl_media_format_line, /i sam na siebie zarobi, ale czytelnicy będą mu mniej ufać \(−5\)\. Ta decyzja nie spodoba się Centrum PPS \(\+3\)\.$/);
 }));
 
 test('1.91 (5a): the police against our strike or the militarised railways bring the card and say so', () => pl(() => {

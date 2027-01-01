@@ -42,7 +42,8 @@ test('Obrazki: karty i karty CKW mają obrazek na karcie, wydarzenia na stronie;
     const name = f.replace(/\.jpg$/, '');
     // Z — 0.60: the images of the three decks belong to the decks of main (polish_deck_party → main.party).
     // Z — 0.87: the image of the retired 1923 event is the image of the card of a dispute that replaced it.
-    const id = f === 'polish_event_strike_1923.jpg' ? 'polish_union_agenda' :
+    // Z — 2.44: the image of the card of the dues, which left the game, is on the card „Państwowe pieniądze”.
+    const id = f === 'polish_event_strike_1923.jpg' ? 'polish_union_agenda' : f === 'polish_party_dues.jpg' ? 'polish_gov_state_money' :
       name.startsWith('polish_deck_') ? 'main.' + name.slice('polish_deck_'.length) : name.replace(/_(wawel|zamek_krolewski)$/, '');
     const scene = games.en.scenes[id];
     assert.ok(scene, `${f}: scene ${id}`);

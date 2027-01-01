@@ -324,11 +324,12 @@ test('Karty resortów 0.93: one Treasury card with five instruments; every gover
     polish_gov_interior: 'Interior', polish_gov_justice: 'Justice', polish_gov_military: 'Military Affairs', polish_gov_pils_agreement: 'Military Affairs' };
   for (const [id, name] of Object.entries(expect)) assert.equal(P.ministryBadge(Q, id), name, id);
   const govScenes = Object.keys(engine.game.scenes).filter(id => !id.includes('.') && (engine.game.scenes[id].tags || []).includes('govt_affairs') && id.startsWith('polish_gov_'));
-  assert.deepEqual(govScenes.filter(id => !P.ministryBadge(Q, id)), [], 'every Polish government card has a ministry');
+  // Z — 2.44: „Państwowe pieniądze” belongs to all our ministries.
+  assert.deepEqual(govScenes.filter(id => !P.ministryBadge(Q, id)), ['polish_gov_state_money'], 'every Polish government card has a ministry');
   Q.S.cabinet.portfolios.finance = 'expert';
   Q.S.cabinet.portfolios.economic = 'pps';
   assert.equal(P.ministryBadge(Q, 'polish_gov_investment'), 'Industry and Trade', 'the investment fund under Industry and Trade');
-  assert.equal(P.ministryBadge(Q, 'polish_party_dues'), '', 'no badge on a party card');
+  assert.equal(P.ministryBadge(Q, 'polish_party_tur'), '', 'no badge on a party card');
   PolishRules.setLanguage('pl');
   try {
     assert.equal(P.ministryBadge(Q, 'polish_gov_finance'), 'Skarb');

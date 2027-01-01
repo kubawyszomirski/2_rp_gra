@@ -84,7 +84,7 @@ test('1.66 (4A, 5): karta związków mówi, po co są silne związki, a branże 
   const engine = dendry.startGame(1922, 'pl');
   engine.goToScene('polish_party_union_investments');
   const text = flat(engine.ui.paragraphs);
-  assert.match(text, /Silne związki zawodowe pomagają zdobywać poparcie robotników i dają więcej pieniędzy z każdej zbiórki partii\. W tym miesiącu działacze mogą wzmocnić jeden z nich, a do następnego wezmą się najwcześniej za dwa miesiące\./);
+  assert.match(text, /Silne związki zawodowe pomagają zdobywać poparcie robotników i co roku dają partii więcej pieniędzy\. W tym miesiącu działacze mogą wzmocnić jeden z nich, a do tego samego wrócą najwcześniej za trzy miesiące\./);
   const line = id => choices(engine).find(c => c.id === 'polish_party_union_investments.' + id).subtitle;
   assert.match(line('union_organize_industry'), /Więcej robotników w miastach głosuje na PPS, a strajki w przemyśle są liczniejsze\./);
   assert.match(line('union_organize_rail'), /Strajk kolei zatrzymuje cały kraj, więc rząd bardziej się z nami liczy, także w razie zamachu\./);

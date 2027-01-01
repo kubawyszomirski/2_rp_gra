@@ -68,13 +68,13 @@ test('2.41 (A15): nothing reads the level of the party apparatus but the check o
     const lines = fs.readFileSync(file, 'utf8').split('\n').filter(line => /apparatus\.level|apparatus_level/.test(line));
     assert.ok(path.basename(file) === 'polish_rules.js' ? lines.length === 2 : lines.length === 0, path.relative(ROOT, file) + ': ' + lines.join(' | '));
   }
-  // An older save with a higher level loads and collects the same dues.
+  // An older save with a higher level loads and gets the same money.
   const engine = dendry.startGame();
-  const saved = saveOf(engine), dues = globalThis.PolishParty.collectionGain(engine.state.qualities.S);
+  const saved = saveOf(engine), dues = globalThis.PolishParty.yearlyIncome(engine.state.qualities.S);
   saved.qualities.S.party_orgs.apparatus.level = 4;
   const restored = dendry.restoreState(saved);
   assert.equal(globalThis.PolishRules.isSaveCompatible(restored.state.qualities), true);
-  assert.equal(globalThis.PolishParty.collectionGain(restored.state.qualities.S), dues);
+  assert.deepEqual(globalThis.PolishParty.yearlyIncome(restored.state.qualities.S), dues);
 });
 
 test('2.41 (A15): a save with removed cards in the hand loads without them, shows the decks and goes on', () => {

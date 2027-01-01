@@ -7,19 +7,21 @@
   "= Campaign": "= Kampania",
   "For a month the activists hold meetings and rallies on one matter that concerns several groups of voters at once. [+ pl_campaign_line +]": "Przez miesiąc działacze urządzają zebrania i wiece w jednej sprawie, która obchodzi naraz kilka grup wyborców. [+ pl_campaign_line +]",
   "title: Work and wages[? if pl_camp_kpp = 1 : , together with the KPP ?]": "title: Praca i płace[? if pl_camp_kpp = 1 : , wspólnie z KPP ?]",
-  "subtitle: Cost: the month's decision. [+ pl_issue_work_wages_shown_effect +]": "subtitle: Koszt: decyzja miesiąca. [+ pl_issue_work_wages_shown_effect +]",
+  "subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_work_wages_shown_effect +]": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. [+ pl_issue_work_wages_shown_effect +]",
   "title: [+ pl_camp_kpp_mark +] Work and wages together with the KPP": "title: [+ pl_camp_kpp_mark +] Praca i płace wspólnie z KPP",
   "subtitle: [+ pl_camp_kpp_line +]": "subtitle: [+ pl_camp_kpp_line +]",
   "title: Work and benefits for the unemployed": "title: Praca i zasiłek dla bezrobotnych",
-  "subtitle: Cost: the month's decision. [+ pl_issue_unemployed_effect +]": "subtitle: Koszt: decyzja miesiąca. [+ pl_issue_unemployed_effect +]",
+  "subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_unemployed_effect +]": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. [+ pl_issue_unemployed_effect +]",
   "title: Land for the peasants[? if pl_camp_peasants = 1 : , together with the peasant parties ?]": "title: Ziemia dla chłopów[? if pl_camp_peasants = 1 : , razem z partiami chłopskimi ?]",
-  "subtitle: Cost: the month's decision. [+ pl_issue_land_shown_effect +]": "subtitle: Koszt: decyzja miesiąca. [+ pl_issue_land_shown_effect +]",
+  "subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_land_shown_effect +]": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. [+ pl_issue_land_shown_effect +]",
   "title: [+ pl_camp_peasants_mark +] Land for the peasants together with the peasant parties": "title: [+ pl_camp_peasants_mark +] Ziemia dla chłopów razem z partiami chłopskimi",
   "subtitle: [+ pl_camp_peasants_line +]": "subtitle: [+ pl_camp_peasants_line +]",
   "title: In defence of the Republic": "title: W obronie Republiki",
-  "subtitle: Cost: the month's decision. [+ pl_issue_republic_effect +]": "subtitle: Koszt: decyzja miesiąca. [+ pl_issue_republic_effect +]",
+  "subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_republic_effect +]": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. [+ pl_issue_republic_effect +]",
   "title: Equal rights for the nationalities": "title: Równe prawa narodowości",
-  "subtitle: Cost: the month's decision. [+ pl_issue_equal_rights_effect +]": "subtitle: Koszt: decyzja miesiąca. [+ pl_issue_equal_rights_effect +]",
-  "- @root: Continue.": "- @root: Dalej."
+  "subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_equal_rights_effect +]": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. [+ pl_issue_equal_rights_effect +]",
+  "- @root: Continue.": "- @root: Dalej.",
+  "title: Do nothing now": "title: Nic nie robimy",
+  "subtitle: Cost: 0 resources. We come back to this matter in two months.": "subtitle: Koszt: 0 jednostek środków. Do tej sprawy wrócimy za dwa miesiące."
  }
 }

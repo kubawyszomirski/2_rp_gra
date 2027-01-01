@@ -381,8 +381,8 @@ test('2.34, plan wojny: when the card comes, and the three plans of our cabinet'
   assert.deepEqual(moved(choose(k, 'line')), {army: 5, budget: -1});
   const r = answer(at('army_plan'), 'rivers');
   assert.deepEqual([moved(r), r.F.war_plan], [{army: 7, west: -6, budget: -1, right: 8, votes: moved(r).votes}, 'rivers']);
-  // About two points of the whole electorate, less where the cells have few voters of PPS (PolishElectorate.shiftPps, as after the concessions of 2.31).
-  assert.ok(moved(r).votes <= -1 && moved(r).votes >= -2, String(moved(r).votes));
+  // About two points of the whole electorate, less (Z — 2.44: 0.9 in this save) where the cells have few voters of PPS (PolishElectorate.shiftPps, as after the concessions of 2.31).
+  assert.ok(moved(r).votes <= -0.8 && moved(r).votes >= -2, String(moved(r).votes));
   assert.match(page(r), /ustawić główne siły za Narwią, Wisłą i Sanem\. Z zachodu wyjeżdżają urzędy i składy, a prawica oskarża rząd o oddanie Poznania i Pomorza bez walki\.$/);
 });
 

@@ -1,0 +1,15 @@
+{
+ "source": "scenes/party_affairs/polish_party_union_agreement.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: A Collective Agreement": "title: Umowa zbiorowa",
+  "subtitle: The unions can demand higher wages for a whole branch.": "subtitle: Związki mogą zażądać wyższych płac dla całej branży.",
+  "= A collective agreement": "= Umowa zbiorowa",
+  "A collective agreement sets the wages and the conditions of work for all the workers of a branch. Our unions are strong enough to force it on the employers, but only in one branch a year.": "Umowa zbiorowa ustala płace i warunki pracy dla wszystkich robotników w danej branży. Nasze związki są dość silne, żeby wymusić ją na pracodawcach, ale tylko w jednej branży rocznie.",
+  "title: An agreement in industry": "title: Umowa w przemyśle",
+  "title: An agreement on the railways": "title: Umowa na kolei",
+  "title: An agreement on the landed estates": "title: Umowa w majątkach ziemskich",
+  "title: We demand no agreement": "title: Nie żądamy umowy",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

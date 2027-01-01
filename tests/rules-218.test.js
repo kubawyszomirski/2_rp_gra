@@ -75,6 +75,7 @@ function elect(o) {
 function strong(o) {
   const {Q, S} = o;
   Object.assign(S.militia, {stage: 2, strength: 600, banned: false, trained: null});
+  for (const id of ['rail', 'industry']) S.unions[id].reach = 75; // Z — 2.44: the unions of the start of chapter IV are weaker
   S.unions.rail.readiness = 50;
   S.unions.industry.readiness = 50;
   PolishRules.profileState(S).seeds.radicalism = 20;

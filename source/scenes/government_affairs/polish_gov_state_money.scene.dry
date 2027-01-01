@@ -1,0 +1,70 @@
+title: The Money of the State
+subtitle: The ministries have money and posts that could serve the party.
+new-page: true
+is-card: true
+tags: govt_affairs
+card-image: img/polish/polish_party_dues.jpg
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.stateMoneyAvailable(Q) !}
+on-arrival: {!
+// Card government.state_money (Z — 2.44, the user's order of 1 I 2027; PL-CARDS-2.44): alternate history, once a year while PPS has ministries
+// in a cabinet without the sanacja. What the party takes may come out two to six months later (polish_event_state_money).
+PolishParty.stateMoneyView(Q);
+!}
+
+= The money of the state
+
+We run ministries, so the money and the posts of the state are within our reach. If we help ourselves to them and the opposition finds out, the Sejm will appoint a committee of inquiry. [? if pl_sm_again : We have already taken the money of the state once, so now it will be easier to catch us. ?]
+
+- @notices
+- @fund
+- @posts
+- @nothing
+- @easy_discard
+- @cancel_advisor_action
+
+@notices
+title: Print the notices of the ministries only in Robotnik
+subtitle: [+ pl_sm_notices_line +]
+choose-if: {! return PolishParty.stateMoneyStatus(Q, 'notices').available !}
+unavailable-subtitle: [+ pl_sm_notices_why +]
+on-arrival: {!
+PolishParty.stateMoneyChoose(Q, 'notices');
+!}
+go-to: result
+
+@fund
+title: Take money from the discretionary fund
+subtitle: [+ pl_sm_fund_line +]
+choose-if: {! return PolishParty.stateMoneyStatus(Q, 'fund').available !}
+unavailable-subtitle: [+ pl_sm_fund_why +]
+on-arrival: {!
+PolishParty.stateMoneyChoose(Q, 'fund');
+!}
+go-to: result
+
+@posts
+title: Fill the offices with people of the party
+subtitle: [+ pl_sm_posts_line +]
+choose-if: {! return PolishParty.stateMoneyStatus(Q, 'posts').available !}
+unavailable-subtitle: [+ pl_sm_posts_why +]
+on-arrival: {!
+PolishParty.stateMoneyChoose(Q, 'posts');
+!}
+go-to: result
+
+@nothing
+title: Do nothing now
+subtitle: Cost: 0 resources.
+on-arrival: {!
+PolishRules.skipCard(Q, 12);
+!}
+go-to: root
+
+@result
+new-page: true
+
+= The money of the state
+
+[+ pl_party_result +]
+
+- @root: Continue.

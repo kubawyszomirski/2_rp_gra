@@ -156,7 +156,10 @@ const GONE_241 = new Set(['polish_constitution_project', 'polish_parliament_army
   'polish_event_strike_response', 'polish_event_strike_rejection', 'polish_strike_steps', 'polish_legislative_initiative', 'polish_legislative_initiative_state',
   'polish_gov_budget_plan', 'polish_party_economic_program', 'polish_party_constitution_defence', 'polish_party_congress', 'polish_event_coup_warning',
   'polish_discard', 'polish_advisor_commit']);
-const gone = f => GONE_241.has(path.basename(f).replace(/\.scene\.dry$/, ''));
+// Z — 2.44: the card of the dues left the game (PL-CARDS-2.44).
+const GONE_244 = new Set(['polish_party_dues']);
+const gone = f => [GONE_241, GONE_244].some(set => set.has(path.basename(f).replace(/\.scene\.dry$/, '')));
+assert.ok(!fs.existsSync(path.join(root, 'source/scenes/party_affairs/polish_party_dues.scene.dry')), 'polish_party_dues was removed in 2.44');
 for (const id of GONE_241) for (const dir of ['', 'party_affairs/', 'government_affairs/']) {
   assert.ok(!fs.existsSync(path.join(root, 'source/scenes', dir, id + '.scene.dry')), `${id} was removed in 2.41`);
 }

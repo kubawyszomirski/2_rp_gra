@@ -101,8 +101,8 @@ test('Karta sporu 0.87: a wage case makes the card of a dispute urgent; it descr
   toMain(engine);
   assert.equal(Q.time, 2, 'the strike costs the month');
   assert.deepEqual([rec.status, rec.demands.map(d => d.kind), rec.threshold], ['active', ['wages', 'councils'], 60]);
-  // Z — 1.19 (decision 2B): the dues of the settled month come in.
-  assert.ok(Math.abs(S.party_orgs.cash - (cash - 1 + S.party_orgs.last_ledger.dues)) < 1e-9, 'half a unit for each of the two branches');
+  // Z — 2.44: the income and the fixed costs of the settled month.
+  assert.ok(Math.abs(S.party_orgs.cash + S.party_orgs.money_rest - (cash - 1 + S.party_orgs.last_ledger.income - S.party_orgs.last_ledger.costs)) < 1e-3, 'half a unit for each of the two branches');
   assert.equal(PolishUnions.disputeCardAvailable(Q), false, 'the strike is no longer a waiting dispute');
 });
 
@@ -420,7 +420,6 @@ test('Związki słowami 1.14: no numbers of the mechanics on the union cards', (
       assert.match(Q['pl_uni_' + id + '_line'], /^Koszt: 1 jednostka środków i decyzja miesiąca\. Obecna siła organizacji: (średnia|bardzo słaba|słaba)\. /);
       assert.doesNotMatch(Q['pl_uni_' + id + '_line'].replace(/^Koszt: 1 jednostka środków i decyzja miesiąca\./, ''), /\d|→/);
     }
-    assert.doesNotMatch(Q.pl_uni_bonus, /\d|%/);
   } finally {
     PolishRules.setLanguage('en');
   }

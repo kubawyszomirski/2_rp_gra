@@ -32,7 +32,7 @@ The party has [+ pl_org_cash +] R and can found or expand one of its organisatio
 - @nothing
 - @easy_discard
 
-# Z — 1.89 (decision 13B of 13 XII 2026): TUR is founded once and opens every course; there is nothing to expand.
+# Z — 2.44 (decision D4A): the first of the five levels of TUR; the next ones are on its own card (polish_party_tur).
 @tur
 title: Found TUR
 subtitle: Cost: 2 resources and the month's decision. [+ pl_tur_gain +]
@@ -47,7 +47,7 @@ go-to: result
 @cooperative_workers
 view-if: {! return !PolishParty.cooperativeWorks(Q.S) !}
 title: Found a workers’ consumer cooperative
-subtitle: Cost: 1 resource and the month's decision. The cooperative supplies the strikers with food, so a strike costs the party half as much.
+subtitle: Cost: 2 resources and the month's decision. The cooperative supplies the strikers with food, so a strike costs the party half as much, and it gives the party half a resource of its profits a year. In a severe crisis it may fail.
 choose-if: {! return PolishParty.selectionStatus(Q, ['cooperative_workers']).available !}
 unavailable-subtitle: [+ pl_org_cooperative_workers_why +]
 on-arrival: {!

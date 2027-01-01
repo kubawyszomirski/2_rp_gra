@@ -124,26 +124,25 @@ test('Kolej: rail participation 39 or 40 at coordination 50: only the second del
   assert.deepEqual([delay(39, 50), delay(40, 50), delay(40, 49), delay(64, 70), delay(65, 69), delay(65, 70)], [0, 1, 0, 1, 1, 2]);
 });
 
-test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues (Z — 0.56, 1.19); three expansions of a branch raise a collection through membership', () => {
+test('Otwarcia finansowe: over 52 months the cash moves only by the income and the fixed costs of the party (Z — 2.44); three expansions of a branch raise the income', () => {
   const run = kind => {
     const Q = game();
     const S = Q.S;
     S.party_orgs.cash = 10;
     S.actors.pps.strategy.electoral_base = 'broad_democratic';
-    let dues = 0;
+    let moved = 0;
     for (let m = 1; m <= 52; m++) {
       if (kind === 'reach' && m <= 3) { S.party_orgs.cash -= 1; S.unions.industry.reach += 15; }
-      dues += PolishParty.settleParty(Q, m).dues;
+      const ledger = PolishParty.settleParty(Q, m);
+      moved += ledger.income - ledger.costs;
     }
-    S.dues_total = dues;
+    S.moved = moved;
     return S;
   };
   const none = run('none'), reach = run('reach');
-  // Z — 1.19 (decision 2B): the dues bring money every month; there is no other income and no upkeep.
-  for (const [S, start] of [[none, 10], [reach, 7]]) close(S.party_orgs.cash - S.dues_total, start, 1e-6);
-  // Z — 1.64 (decision 5C): a ninth of a collection a month, about 0.2 R.
-  assert.ok(none.dues_total > 9 && none.dues_total < 13, 'about 0.2 R a month (Z — 1.64: a ninth of a collection): ' + none.dues_total);
-  assert.ok(PolishParty.collectionGain(reach) > PolishParty.collectionGain(none) + 0.05, 'more members after the expansions');
+  for (const [S, start] of [[none, 10], [reach, 7]]) close(S.party_orgs.cash + S.party_orgs.money_rest - S.moved, start, 0.01);
+  assert.ok(none.moved > 52 / 12 * 5 && none.moved < 52 / 12 * 7.5, 'about 6 R a year: ' + none.moved);
+  assert.ok(PolishParty.yearlyIncome(reach).unions > PolishParty.yearlyIncome(none).unions, 'more from the unions after the expansions');
 });
 
 // Z — 1.42: the municipal socialism of Ziemięcki is gone with the actions of the Committee; the multiplier of the class stays.

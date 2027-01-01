@@ -272,7 +272,9 @@ test('2.32, marzec: the card „Gdańsk w rękach Niemiec” comes in a later mo
     assert.ok(sub(c, 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś ' + odds + '. Jeśli się utrzyma, rząd poda się do dymisji, a jego następcy wypowiedzą pakt. Jeśli policja go rozbije, związki stracą część członków (−5) i będą nam mniej ufać (−5)'), sub(c, 'strike'));
   }
   // After the declaration of the whole opposition the line names what it gave.
-  assert.ok(sub(show(pact('pact_strike', {}, {front: 'all'})), 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś pewne szanse, większe dzięki odezwie całej opozycji. Jeśli się utrzyma,'));
+  const declared = pact('pact_strike', {}, {front: 'all'});
+  for (const u of Object.values(declared.S.unions)) Object.assign(u, {reach: 70, readiness: 60}); // Z — 2.44: the unions of this save are weaker
+  assert.ok(sub(show(declared), 'strike').startsWith('Koszt: 2 jednostki środków. Strajk ma dziś pewne szanse, większe dzięki odezwie całej opozycji. Jeśli się utrzyma,'));
   const c = show(base);
   assert.equal(page(c).split(' Ogłoś')[0].trim(), 'Gdańsk w rękach Niemiec Wojska niemieckie wkraczają do Gdańska, a polscy urzędnicy, celnicy i pocztowcy opuszczają miasto. W wielu miastach dochodzi do demonstracji, a robotnicy w fabrykach domagają się strajku powszechnego.');
   const poor = pact('pact_strike'); poor.S.party_orgs.cash = 1;

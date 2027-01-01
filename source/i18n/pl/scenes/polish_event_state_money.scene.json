@@ -1,0 +1,14 @@
+{
+ "source": "scenes/polish_event_state_money.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Committee of Inquiry": "title: Komisja śledcza",
+  "subtitle: The Sejm wants to know what happened to the money of the state.": "subtitle: Sejm chce wiedzieć, co się stało z państwowymi pieniędzmi.",
+  "= The committee of inquiry": "= Komisja śledcza",
+  "The newspapers have revealed that money of the state went to the cash box of PPS. The Sejm has appointed a committee of inquiry, which demands explanations from us.": "Gazety ujawniły, że państwowe pieniądze trafiały do kasy PPS. Sejm powołał komisję śledczą, która żąda od nas wyjaśnień.",
+  "title: Admit it and return the money": "title: Przyznaj się i zwróć pieniądze",
+  "title: Put the blame on the minister": "title: Zrzuć winę na ministra",
+  "title: Deny everything": "title: Wszystkiemu zaprzecz",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

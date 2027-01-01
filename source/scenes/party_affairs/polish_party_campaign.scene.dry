@@ -7,7 +7,7 @@ view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.partyReady(Q) 
 on-arrival: {!
 // Card party.campaign (Z — 0.77, decisions of 8 X 2026): five campaigns on a matter, each over its own groups, through
 // meetings, rallies and the unions; rallies before an election in the last three months before the vote. One option, 1 T;
-// since Z — 0.79 (decision 2A of 14 X 2026) no R. The direction and the character of the party and the state of the country strengthen a campaign; they do not choose it.
+// since Z — 2.44 (decision D7) 1 R again, and an option without money that brings the card back after two months. The direction and the character of the party and the state of the country strengthen a campaign; they do not choose it.
 // The card rests three months after use (Z — 0.76). Z — 0.80 (the user's note of 20 X 2026): no rallies on the card.
 // Z — 1.90 (decision 6A of 13 XII 2026, the user's note „Tu mamy zbyt wiele opcji, najlepiej powinny być 4 max. 5 do wyboru”): five campaigns
 // at most, and two ticks that turn a campaign into its joint form (with the KPP, with the peasant parties); a new view of the card starts
@@ -28,6 +28,7 @@ For a month the activists hold meetings and rallies on one matter that concerns 
 - @peasants
 - @republic
 - @equal_rights
+- @nothing
 - @easy_discard
 
 @menu
@@ -47,11 +48,12 @@ For a month the activists hold meetings and rallies on one matter that concerns 
 - @peasants
 - @republic
 - @equal_rights
+- @nothing
 - @easy_discard
 
 @work_wages
 title: Work and wages[? if pl_camp_kpp = 1 : , together with the KPP ?]
-subtitle: Cost: the month's decision. [+ pl_issue_work_wages_shown_effect +]
+subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_work_wages_shown_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, Q.pl_camp_work_wages_id || 'work_wages').available !}
 unavailable-subtitle: [+ pl_issue_work_wages_why +]
 on-arrival: {!
@@ -70,7 +72,7 @@ go-to: menu
 
 @unemployed
 title: Work and benefits for the unemployed
-subtitle: Cost: the month's decision. [+ pl_issue_unemployed_effect +]
+subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_unemployed_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'unemployed').available !}
 unavailable-subtitle: [+ pl_issue_unemployed_why +]
 on-arrival: {!
@@ -80,7 +82,7 @@ go-to: result
 
 @land
 title: Land for the peasants[? if pl_camp_peasants = 1 : , together with the peasant parties ?]
-subtitle: Cost: the month's decision. [+ pl_issue_land_shown_effect +]
+subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_land_shown_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, Q.pl_camp_land_id || 'land').available !}
 unavailable-subtitle: [+ pl_issue_land_why +]
 on-arrival: {!
@@ -99,7 +101,7 @@ go-to: menu
 
 @republic
 title: In defence of the Republic
-subtitle: Cost: the month's decision. [+ pl_issue_republic_effect +]
+subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_republic_effect +]
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'republic').available !}
 unavailable-subtitle: [+ pl_issue_republic_why +]
 on-arrival: {!
@@ -110,7 +112,7 @@ go-to: result
 # Z — 1.33 (the user's decisions of 25 XI 2026): a campaign opened by an adopted characteristic; hidden without it.
 @equal_rights
 title: Equal rights for the nationalities
-subtitle: Cost: the month's decision. [+ pl_issue_equal_rights_effect +]
+subtitle: Cost: 1 resource and the month's decision. [+ pl_issue_equal_rights_effect +]
 view-if: {! return PolishParty.issueUnlocked(Q, 'equal_rights') !}
 choose-if: {! return PolishParty.issueCampaignStatus(Q, 'equal_rights').available !}
 unavailable-subtitle: [+ pl_issue_equal_rights_why +]
@@ -118,6 +120,14 @@ on-arrival: {!
 PolishParty.issueCampaign(Q, 'equal_rights');
 !}
 go-to: result
+
+@nothing
+title: Do nothing now
+subtitle: Cost: 0 resources. We come back to this matter in two months.
+on-arrival: {!
+PolishRules.skipCard(Q, 2);
+!}
+go-to: root
 
 @result
 new-page: true

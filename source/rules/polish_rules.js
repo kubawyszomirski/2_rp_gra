@@ -298,6 +298,8 @@
     // Z — 2.05: the money from Moscow and the press, keyed by their instance (PolishSecurity.moscowOfferChoose, moscowPressChoose).
     polish_event_moscow_money: Object.freeze({definition_id: 'chapter_three.moscow_money', category: 5, keyed_by: 'politics'}),
     polish_event_moscow_press: Object.freeze({definition_id: 'chapter_three.moscow_press', category: 5, keyed_by: 'politics'}),
+    // Z — 2.44: the committee of inquiry into the money of the state in the cash box of PPS (PolishParty.stateAffairChoose).
+    polish_event_state_money: Object.freeze({definition_id: 'party.state_money', category: 5, keyed_by: 'politics'}),
     // Z — 2.06: the revolution with the communists and the civil war (PolishSecurity.revolutionChoose, civilWarChoose, warCardChoose): the offer,
     // the card of each month and the end come before the other events of their month (category 2), the events of the war after them (4).
     polish_event_revolution: Object.freeze({definition_id: 'chapter_three.revolution', category: 2, keyed_by: 'politics'}),
@@ -686,7 +688,8 @@
       problems.push('S.party_orgs.apparatus.member_index is outside 0–150');
     }
     if (!isPlainObject(orgs.press) || !Array.isArray(orgs.press.restrictions)) problems.push('S.party_orgs.press is invalid');
-    if (!isPlainObject(orgs.tur) || !Number.isInteger(orgs.tur.level) || orgs.tur.level < 0 || orgs.tur.level > 3) problems.push('S.party_orgs.tur.level is outside 0–3');
+    // Z — 2.44: TUR has five levels; an older save with TUR at 3 (founded) starts from the first one (PolishParty.migrateMoney).
+    if (!isPlainObject(orgs.tur) || !Number.isInteger(orgs.tur.level) || orgs.tur.level < 0 || orgs.tur.level > 5) problems.push('S.party_orgs.tur.level is outside 0–5');
     // Z — 0.92: one cooperative (`founded_at`); an older save with its list of cooperatives stays compatible and is converted.
     if (!isPlainObject(orgs.cooperatives)) problems.push('S.party_orgs.cooperatives is invalid');
     const militia = S.militia;
@@ -926,8 +929,11 @@
 
   // Z — 1.08 (the user's note): "Do nothing" on a card whose every option spends resources — the card is played and rests as after
   // an action, and the month's action stays free.
-  function skipCard(Q) {
-    startCardRest(Q);
+  // Z — 2.44: a card may come back earlier than the others (`months`; the campaign after two months).
+  function skipCard(Q, months) {
+    const view = Q.S.turn.card_view;
+    if (months && view) Q.S.cooldowns[restKey(view.card_id)] = Math.max(Q.S.cooldowns[restKey(view.card_id)] || 0, Q.time + months);
+    else startCardRest(Q);
     return L('Nothing happens now; the card comes back later.', 'Na razie nic się nie dzieje; karta wróci później.');
   }
 

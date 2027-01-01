@@ -1,0 +1,68 @@
+title: A Collective Agreement
+subtitle: The unions can demand higher wages for a whole branch.
+new-page: true
+is-card: true
+tags: party_affairs
+view-if: {! return !!Q.S && !!Q.polish_union_rules && PolishUnions.dealAvailable(Q) !}
+on-arrival: {!
+// Card party.union_agreement (Z — 2.44, decision D8 of 31 XII 2026; PL-CARDS-2.44): once a year, in a branch whose union has a reach of 40 or
+// more and no open dispute (PolishUnions.dealChoose).
+PolishUnions.dealView(Q);
+!}
+
+= A collective agreement
+
+A collective agreement sets the wages and the conditions of work for all the workers of a branch. Our unions are strong enough to force it on the employers, but only in one branch a year.
+
+- @industry
+- @rail
+- @farm_labour
+- @none
+- @easy_discard
+
+@industry
+title: An agreement in industry
+subtitle: [+ pl_ud_industry_line +]
+choose-if: {! return PolishUnions.dealStatus(Q, 'industry').available !}
+unavailable-subtitle: [+ pl_ud_industry_why +]
+on-arrival: {!
+PolishUnions.dealChoose(Q, 'industry');
+!}
+go-to: result
+
+@rail
+title: An agreement on the railways
+subtitle: [+ pl_ud_rail_line +]
+choose-if: {! return PolishUnions.dealStatus(Q, 'rail').available !}
+unavailable-subtitle: [+ pl_ud_rail_why +]
+on-arrival: {!
+PolishUnions.dealChoose(Q, 'rail');
+!}
+go-to: result
+
+@farm_labour
+title: An agreement on the landed estates
+subtitle: [+ pl_ud_farm_line +]
+choose-if: {! return PolishUnions.dealStatus(Q, 'farm_labour').available !}
+unavailable-subtitle: [+ pl_ud_farm_labour_why +]
+on-arrival: {!
+PolishUnions.dealChoose(Q, 'farm_labour');
+!}
+go-to: result
+
+@none
+title: We demand no agreement
+subtitle: [+ pl_ud_none_line +]
+on-arrival: {!
+PolishUnions.dealChoose(Q, 'none');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A collective agreement
+
+[+ pl_union_result +]
+
+- @root: Continue.

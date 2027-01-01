@@ -26,15 +26,14 @@ test('1.69 (1A): Towarzystwo Uniwersytetu Robotniczego powstaje od razu, a opis 
   engine.goToScene('polish_party_organizations');
   const tur = choices(engine).find(c => c.id === 'polish_party_organizations.tur');
   assert.equal(tur.title.trim(), 'Załóż Towarzystwo Uniwersytetu Robotniczego');
-  // Z — 1.89 (decision 13B of 13 XII 2026): founded once, it opens every course at once; no levels and no bonus to the organisers.
-  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków i decyzja miesiąca. To oświatowa organizacja PPS. Prowadzi kursy dla robotników i związkowców oraz ' +
-    'kampanię oświatową w całym kraju, po których wyborcy i związki trwale bardziej ufają partii.');
+  // Z — 2.44 (decision D4A): the first of five levels.
+  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków i decyzja miesiąca. TUR zakłada pierwsze oddziały i prowadzi kursy, dzięki którym wyborcy bardziej ufają PPS. Później możemy go rozwijać raz w roku.');
   assert.doesNotMatch(tur.subtitle, /czytelnie|dwóch miesiącach/);
   dendry.choose(engine, 'polish_party_organizations.tur');
-  assert.deepEqual([S.party_orgs.tur.level, S.party_orgs.tur.active_build], [3, null], 'founded at once, with every course (1.89)');
-  assert.match(flat(engine.ui.paragraphs), /Towarzystwo Uniwersytetu Robotniczego zaczyna działać i może prowadzić pierwsze kursy\./);
-  assert.ok(S.history.reasons.some(r => r.kind === 'tur_level' && r.level === 3 && r.t === Q.time));
-  // Z — 1.89: nothing to expand afterwards.
+  assert.deepEqual([S.party_orgs.tur.level, S.party_orgs.tur.active_build], [1, null], 'founded at once, with every course (1.89), at the first level (2.44)');
+  assert.match(flat(engine.ui.paragraphs), /Towarzystwo Uniwersytetu Robotniczego zakłada pierwsze oddziały i może prowadzić pierwsze kursy\./);
+  assert.ok(S.history.reasons.some(r => r.kind === 'tur_level' && r.level === 1 && r.t === Q.time));
+  // Z — 1.89: nothing to expand afterwards on this card (the next levels of 2.44 are on the card „TUR”).
   engine.goToScene('polish_party_organizations');
   assert.equal(choices(engine).find(c => c.id === 'polish_party_organizations.tur'), undefined, 'no option „Rozbuduj”');
   assert.ok(!read('out/html/game_pl.json').includes('Po dwóch miesiącach Towarzystwo'), 'no two months on the card');

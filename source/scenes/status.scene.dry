@@ -54,9 +54,9 @@ if (Q.S && typeof PolishTopbar !== 'undefined') {
 
 [? if polish_party_rules : **Party money:** [+ pl_party_cash +] ?]
 
-[? if polish_party_rules : **Dues income each month:** [+ pl_party_dues_monthly +] ?]
+[? if polish_party_rules : **Income in a year:** about [+ pl_party_income +] ?]
 
-[? if polish_party_rules : **Dues:** [+ pl_party_dues +] ?]
+[? if polish_party_rules : **Fixed costs in a year:** about [+ pl_party_costs +] ?]
 
 [? if polish_party_rules : **Membership (index):** [+ pl_party_membership +] ?]
 

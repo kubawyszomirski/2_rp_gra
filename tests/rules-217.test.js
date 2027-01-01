@@ -55,6 +55,7 @@ function strong(c, {people = 75, kpp = 30} = {}) {
   S.militia.strength = 600;
   S.militia.banned = false;
   S.militia.trained = null;
+  for (const id of ['rail', 'industry']) S.unions[id].reach = 75; // Z — 2.44: the unions of the start of chapter IV are weaker
   S.unions.rail.readiness = 50;
   S.unions.industry.readiness = 50;
   PolishRules.profileState(S).seeds.radicalism = 20;

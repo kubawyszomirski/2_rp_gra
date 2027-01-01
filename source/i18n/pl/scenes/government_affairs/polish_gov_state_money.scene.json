@@ -1,0 +1,16 @@
+{
+ "source": "scenes/government_affairs/polish_gov_state_money.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Money of the State": "title: Państwowe pieniądze",
+  "subtitle: The ministries have money and posts that could serve the party.": "subtitle: Ministerstwa mają pieniądze i posady, które mogłyby służyć partii.",
+  "= The money of the state": "= Państwowe pieniądze",
+  "We run ministries, so the money and the posts of the state are within our reach. If we help ourselves to them and the opposition finds out, the Sejm will appoint a committee of inquiry. [? if pl_sm_again : We have already taken the money of the state once, so now it will be easier to catch us. ?]": "Kierujemy ministerstwami, więc mamy w zasięgu ręki państwowe pieniądze i posady. Jeśli po nie sięgniemy, a opozycja się o tym dowie, Sejm powoła komisję śledczą. [? if pl_sm_again : Już raz wzięliśmy państwowe pieniądze, więc teraz łatwiej będzie nas przyłapać. ?]",
+  "title: Print the notices of the ministries only in Robotnik": "title: Drukuj ogłoszenia ministerstw tylko w „Robotniku”",
+  "title: Take money from the discretionary fund": "title: Weź pieniądze z funduszu dyspozycyjnego",
+  "title: Fill the offices with people of the party": "title: Obsadź urzędy ludźmi partii",
+  "title: Do nothing now": "title: Nic nie robimy",
+  "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -161,7 +161,7 @@ test('1.98 the crisis of the members and the unions, and their cards in the user
   PolishSecurity.chapterThreeInputs(Q, Q.time, inputs());
   assert.equal(PolishSecurity.membersCardAvailable(Q), true);
   engine.goToScene('polish_party_crisis_members');
-  assert.match(page(engine), /The unemployed stop paying their dues and leave the party\. Fewer members mean smaller collections and a weaker party on the ground\./);
+  assert.match(page(engine), /The unemployed stop paying their dues and leave the party\. Fewer members mean less money and a weaker party on the ground\./);
   assert.deepEqual(ids(engine), ['polish_party_crisis_members.harder', 'polish_party_crisis_members.nothing', 'easy_discard']);
   const centrum = S.actors.pps.factions.centrum.dissent;
   choose(engine, 'polish_party_crisis_members.harder');

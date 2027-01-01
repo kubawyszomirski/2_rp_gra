@@ -133,7 +133,7 @@ test('1.90 (6A), 1.93: the campaign card has at most five campaigns and one tick
   for (const id of ['worker_peasant', 'radicalism', 'federalism']) adopt(Q, id);
   engine.goToScene('polish_party_campaign');
   const list = choices(engine);
-  const campaigns = list.filter(c => c.id !== 'easy_discard' && !/^[□■]/.test(c.title));
+  const campaigns = list.filter(c => c.id !== 'easy_discard' && !/\.nothing$/.test(c.id) && !/^[□■]/.test(c.title));
   assert.deepEqual(campaigns.map(c => c.title), ['Praca i płace', 'Praca i zasiłek dla bezrobotnych', 'Ziemia dla chłopów', 'W obronie Republiki', 'Równe prawa narodowości']);
   // Z — 1.93 (the user's note of 13 XII 2026): the tick with the peasant parties is gone. Z — 1.95 (the user's note of 14 XII 2026): the tick
   // with the KPP is gone too, so the card has no tick.

@@ -135,6 +135,7 @@ const LATER = {
   polish_event_soviet_peasants: ['land', 'wait'],
   polish_event_soviet_purge: ['defend'],
   polish_event_moscow_press: ['deny'],
+  polish_event_state_money: ['admit', 'blame', 'deny'],
   polish_event_moscow_councils: ['refuse'],
   polish_event_moscow_advisers: ['refuse'],
   polish_event_moscow_enemies: ['refuse'],

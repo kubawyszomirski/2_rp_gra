@@ -5314,7 +5314,8 @@
       const manifest = party.factionSplit(Q, faction, 'coup_split', C.attempt_id, null);
       if (!manifest) continue;
       effects.splits.push({faction: faction, manifest_id: manifest.id, removed_share: manifest.removed_share, mps: manifest.mps,
-        party: party.splinterPartyName(faction), second: manifest.splinter_split >= 2});
+        // Z — 2.44: the name of the party is written when it is shown, so the state is the same in both languages.
+        second: manifest.splinter_split >= 2});
     }
     // Relations: with Piłsudski +4 for support and +4 more for an executed share; defence −4 and −4; the parties of the
     // attacked cabinet the opposite; neutrality none. Z — 1.50 (the user's addition to Q5A of 29 XI 2026): standing by Piłsudski in the
@@ -5621,8 +5622,9 @@
     // Z — 1.90: the first split founds the party of the faction, the second joins it.
     const faction = x => L(FACTION_SHORT_EN[x.faction] || x.faction, FACTION_SHORT_PL[x.faction] || x.faction);
     const founds = x => x.faction === 'pilsudczycy' ? L(' found ', ' zakładają partię ') : L(' founds ', ' zakłada partię ');
-    const split = x => !x.party ? faction(x) : x.second ? L('more of ' + faction(x) + ' join ' + x.party, 'kolejni z frakcji ' + faction(x) + ' przechodzą do tej partii: ' + x.party) :
-      faction(x) + founds(x) + x.party;
+    const founded = x => party.splinterPartyName(x.faction);
+    const split = x => x.second === undefined ? faction(x) : x.second ? L('more of ' + faction(x) + ' join ' + founded(x), 'kolejni z frakcji ' + faction(x) + ' przechodzą do tej partii: ' + founded(x)) :
+      faction(x) + founds(x) + founded(x);
     if (e.splits.length) out.push(L('the party splits: ', 'rozłam w partii: ') + e.splits.map(split).join('; '));
     // Z — 2.41 (R1 W1.35): the parties with the same change in one sentence, by their ordinary names.
     const withWhom = id => (id === 'pilsudski' ? L('Piłsudski', 'Piłsudskim') : id === 'zln' ? L('the national democrats', 'endecją') : PL() && PARTY_WITH[id] ? PARTY_WITH[id] : government.describeParty(id));
@@ -10661,8 +10663,8 @@
     amnesty: {counter: {g: 0.03}, threat: {g: 0.01}, silence: {g: -0.03}},
     hunger: {requisition: {g: 0.02, relations: {psl_wyzwolenie: -5}}, rations: {cost: 1}, moscow: {g: 0.02, influence: 1}},
   });
-  // W1: the cards of the Party deck that stay during the war; the decks of the Government and of the Parliament are closed.
-  const WAR_PARTY_CARDS = Object.freeze(['polish_party_dues', 'polish_party_unity', 'polish_party_union_investments', 'polish_party_militia_training']);
+  // W1: the cards of the Party deck that stay during the war (the dues left the game in 2.44); the decks of the Government and of the Parliament are closed.
+  const WAR_PARTY_CARDS = Object.freeze(['polish_party_unity', 'polish_party_union_investments', 'polish_party_militia_training']);
   // F1A: the three states of the front (M B: without places).
   const FRONT = Object.freeze({
     even: ['A balanced fight goes on', 'Toczy się wyrównana walka'],
@@ -12110,7 +12112,8 @@
   // Z — 2.09, the user's note of 27 XII 2026: the card can come in the whole chapter III, and after a refusal once more,
   // at least a year later (`again`, `offers`).
   // Z — 2.09 (P5A, P6A of 27 XII 2026): no anti-capital initiative of PPS in the Sejm or in a cabinet in the last 5 years (`window`).
-  const PACT = Object.freeze({quiet: 12, again: 12, offers: 2, window: 60, cash: 2, every: 6,
+  // Z — 2.44: 1 unit every half year instead of 2.
+  const PACT = Object.freeze({quiet: 12, again: 12, offers: 2, window: 60, cash: 1, every: 6,
     relations: Object.freeze({zln: 5, psl_piast: 5}), factions: Object.freeze({lewica: 5, chlopi: 5}), kpp: 0.005,
     refuse: Object.freeze({lewica: -3, workers: 0.05})});
   const PACT_TAXES = Object.freeze(['progressive', 'progressive_top', 'progressive_raise', 'progressive_relief', 'wealth_tax', 'levy']);
@@ -12185,9 +12188,9 @@
     const again = !!pactOf(S) && pactOf(S).status === 'refused';
     Q.pl_c3i_intro = (again ? L('The Lewiatan comes back with the offer we refused. ', 'Lewiatan wraca z propozycją, którą odrzuciliśmy. ') : '') + L('In the crisis the Lewiatan, the union of the great industrialists, wants peace in the plants. It offers PPS an agreement: our unions call no political strikes and no strikes of several branches, we do not back the taking over of factories, and in return the Lewiatan gives the party money every half year.',
       'W czasie kryzysu Lewiatan, związek wielkich przemysłowców, chce spokoju w zakładach. Proponuje PPS porozumienie: nasze związki nie ogłaszają strajków politycznych ani strajków wielu branż, nie popieramy przejmowania fabryk, a w zamian Lewiatan co pół roku przekazuje partii pieniądze.');
-    Q.pl_c3i_sign_line = costLine(0) + L('Every half year the party gets ' + PACT.cash + ' resources, and ' + friends + '. The discontent of the Left of PPS rises (+' + PACT.factions.lewica + ')' +
+    Q.pl_c3i_sign_line = costLine(0) + L('Every half year the party gets ' + rules.units(PACT.cash) + ', and ' + friends + '. The discontent of the Left of PPS rises (+' + PACT.factions.lewica + ')' +
       (peasants ? ', and so does that of the peasants of PPS (+' + PACT.factions.chlopi + ')' : '') + ', and every month some of our workers go over to the communists. The pact breaks if we call a political strike or a strike of several branches, back the taking over of factories, bring an initiative against capital, such as a tax on the rich, or rise in arms.',
-      'Co pół roku partia dostaje ' + PACT.cash + ' jednostki środków, a ' + friends + '. Niezadowolenie Lewicy PPS wzrasta (+' + PACT.factions.lewica + ')' +
+      'Co pół roku partia dostaje ' + rules.units(PACT.cash, 'resources', 'acc') + ', a ' + friends + '. Niezadowolenie Lewicy PPS wzrasta (+' + PACT.factions.lewica + ')' +
       (peasants ? ', a także chłopów z PPS (+' + PACT.factions.chlopi + ')' : '') + ', i co miesiąc część naszych robotników odchodzi do komunistów. Pakt się zrywa, jeśli ogłosimy strajk polityczny albo strajk wielu branż, poprzemy przejmowanie fabryk, wniesiemy inicjatywę wymierzoną w kapitał, na przykład podatek od bogatych, albo wzniecimy czyn rewolucyjny.');
     Q.pl_c3i_refuse_line = costLine(0) + L('The Left of PPS is pleased (' + signed(PACT.refuse.lewica) + '), and some of the workers who went over to the communists come back to us.',
       'Niezadowolenie Lewicy PPS spada (' + signed(PACT.refuse.lewica) + '), a część robotników, którzy odeszli do komunistów, wraca do nas.');
@@ -12201,8 +12204,8 @@
       r.pact = {status: 'active', t: t, next: t + PACT.every, paid: 0, broken_at: null, breach: null, offers: (r.pact && r.pact.offers || 0) + 1};
       react(Q, {relations: PACT.relations, factions: {lewica: PACT.factions.lewica}}, cause);
       if (party.peasantsHere(S)) party.factionReaction(Q, 'chlopi', {dissent: PACT.factions.chlopi}, {id: cause + ':chlopi', kind: 'chapter_three', reverse: null});
-      Q.pl_c3i_result = L('PPS makes the pact with the Lewiatan. Every half year the party will get ' + PACT.cash + ' resources, as long as we keep our side of it.',
-        'PPS zawiera pakt z Lewiatanem. Co pół roku partia będzie dostawać ' + PACT.cash + ' jednostki środków, dopóki dotrzymujemy swojej części porozumienia.');
+      Q.pl_c3i_result = L('PPS makes the pact with the Lewiatan. Every half year the party will get ' + rules.units(PACT.cash) + ', as long as we keep our side of it.',
+        'PPS zawiera pakt z Lewiatanem. Co pół roku partia będzie dostawać ' + rules.units(PACT.cash, 'resources', 'acc') + ', dopóki dotrzymujemy swojej części porozumienia.');
     } else {
       r.pact = {status: 'refused', t: t, offers: (r.pact && r.pact.offers || 0) + 1};
       react(Q, {factions: {lewica: PACT.refuse.lewica}}, cause);
@@ -12236,7 +12239,7 @@
       S.party_orgs.cash = round(S.party_orgs.cash + PACT.cash, 2);
       p.paid += PACT.cash;
       p.next += PACT.every;
-      notice(S, t + 1, 'Under the pact the Lewiatan gives the party ' + PACT.cash + ' resources.', 'Zgodnie z paktem Lewiatan przekazuje partii ' + PACT.cash + ' jednostki środków.');
+      notice(S, t + 1, 'Under the pact the Lewiatan gives the party ' + rules.units(PACT.cash) + '.', 'Zgodnie z paktem Lewiatan przekazuje partii ' + rules.units(PACT.cash, 'resources', 'acc') + '.');
     }
     const electorate = globalThis.PolishElectorate;
     if (electorate && electorate.hasCells(S)) {

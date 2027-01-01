@@ -260,7 +260,7 @@ test('2.12 „Wielki strajk chłopski”: like every strike of ours, the solidar
   S.militia.stage = 2;
   S.militia.strength = 600;
   S.militia.banned = false;
-  for (const u of Object.values(S.unions)) u.readiness = 50;
+  for (const u of Object.values(S.unions)) Object.assign(u, {reach: 75, readiness: 50});
   PolishRules.profileState(S).seeds.radicalism = 20;
   PolishRules.profileState(S).adopted.push({id: 'radicalism', t: Q.time - 12});
   assert.equal(PolishSecurity.revolutionReady(Q, Q.time + 1), true);

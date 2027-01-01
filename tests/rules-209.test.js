@@ -322,7 +322,7 @@ test('2.09 (P1A, P5A, P6A): the Lewiatan offers the pact in the whole chapter II
   assert.equal(PolishSecurity.pactDue(Q), false, 'without reformism');
 });
 
-test('2.09 (P2, P3B, P4A): the pact pays 2 resources every half year and takes workers to the KPP; a political strike breaks it', () => {
+test('2.09 (P2, P3B, P4A): the pact pays a resource every half year (2.44) and takes workers to the KPP; a political strike breaks it', () => {
   const {engine, Q, S} = pactReady('pl');
   const R = S.actors.relations, f = S.actors.pps.factions;
   const before = {zln: R.zln, sl: R.psl_piast, lewica: f.lewica.dissent, cash: S.party_orgs.cash, kpp: share(S, 'kpp')};
@@ -330,7 +330,7 @@ test('2.09 (P2, P3B, P4A): the pact pays 2 resources every half year and takes w
   assert.match(page(engine), /Lewiatan, związek wielkich przemysłowców, chce spokoju w zakładach\. Proponuje PPS porozumienie/);
   assert.deepEqual(ids(engine), ['@sign', '@refuse']);
   const sign = (engine.getCurrentChoices() || []).find(c => local(c.id) === '@sign');
-  assert.match(flat(sign.subtitle), /^Koszt: 0 jednostek środków\. Co pół roku partia dostaje 2 jednostki środków, a narodowcy i Stronnictwo Ludowe są nam bliżsi \(\+5\)\./);
+  assert.match(flat(sign.subtitle), /^Koszt: 0 jednostek środków\. Co pół roku partia dostaje 1 jednostkę środków, a narodowcy i Stronnictwo Ludowe są nam bliżsi \(\+5\)\./);
   quietly(() => choose(engine, '@sign'));
   assert.match(page(engine), /PPS zawiera pakt z Lewiatanem/);
   assert.equal(R.zln, Math.min(100, before.zln + 5));
@@ -343,8 +343,8 @@ test('2.09 (P2, P3B, P4A): the pact pays 2 resources every half year and takes w
   assert.equal(S.party_orgs.cash, before.cash, 'nothing before half a year');
   assert.ok(share(S, 'kpp') > before.kpp, 'some workers go to the KPP every month');
   PolishSecurity.pactSettle(Q, t0 + 5);
-  assert.equal(S.party_orgs.cash, before.cash + 2);
-  assert.ok(S.chapter_three.notices.some(n => n.t === t0 + 6 && /Lewiatan przekazuje partii 2 jednostki środków/.test(n.text[1])));
+  assert.equal(S.party_orgs.cash, before.cash + 1);
+  assert.ok(S.chapter_three.notices.some(n => n.t === t0 + 6 && /Lewiatan przekazuje partii 1 jednostkę środków/.test(n.text[1])));
   // A political strike breaks the pact.
   S.strikes.records['strike-y'] = {id: 'strike-y', started_at: t0 + 7, status: 'active', strategy: 'political', branches: ['industry']};
   PolishSecurity.pactSettle(Q, t0 + 7);
