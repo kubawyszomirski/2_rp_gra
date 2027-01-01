@@ -115,6 +115,11 @@ const LATER = {
   polish_event_c4_allies: ['peasants'],
   polish_event_c4_defence: ['peasants'],
   polish_event_c4_rod: ['appeal', 'pf_economic'],
+  // Z — 2.46: the sanacja without a majority in the winter of 1931 and the memorandum for the President in the autumn of 1937.
+  polish_event_sanacja_coalition: ['convince', 'aside'],
+  polish_event_sanacja_yields: ['form'],
+  polish_event_sejm_closed: ['assembly', 'quiet'],
+  polish_event_c4_memorial: ['transition'],
   polish_event_c4_rod_ours: ['democrats', 'stay'],
   polish_event_c4_offer: ['stay'],
   polish_event_c4_protest: ['stay'],
@@ -152,12 +157,14 @@ const LATER = {
 // `cabinets`: the cabinets the line looks for, in order (the variants of the card of the formation); none of them possible — opposition.
 // The answers to the urgent cards, the plan of the month and the ministries of each line are in tests/helpers/player-cards.js (2.41).
 const LEFT_CABINETS = ['pps_majority', 'left_labour', 'sl_left', 'centre_left', 'left_minority'];
+// Z — 2.46: also the broad cabinet where it needs no crisis: after Piłsudski gave way (1931) and after the free election of 1937.
+const leftCabinets = ctx => (ctx && ctx.S.politics.broad_open ? ['pps_majority', 'broad_centre'].concat(LEFT_CABINETS.slice(1)) : LEFT_CABINETS);
 const LINES = {
   // PPS as it went in history: against the sanacja from the autumn of 1926, Centrolew, Brześć, the boycott of 1935 and 1938.
   historical: {
     label: 'the historical line: opposition to the sanacja',
     events: {},
-    cabinets: () => LEFT_CABINETS,
+    cabinets: leftCabinets,
   },
   // The player who decides nothing: the first open option of every card, organisational work every month.
   passive: {
@@ -188,6 +195,7 @@ const LINES = {
       polish_event_c4_rod_ours: ['all', 'democrats', 'stay'],
       polish_event_c4_offer: ['outside', 'stay'],
       polish_event_c4_protest: ['join', 'stay'],
+      polish_event_c4_rod: ['premier', 'appeal', 'pf_economic'],
     },
     cabinets: () => ['pps_majority', 'left_labour', 'sl_left', 'centre_left', 'left_minority', 'broad_centre', 'skrzynski_broad', 'national_unity', 'centre'],
   },
@@ -241,7 +249,10 @@ const LINES = {
       polish_event_c4_heirs: ['accept', 'keep'],
       polish_event_c4_contact: ['talks'],
       polish_event_c4_trial: ['aside'],
+      polish_event_sanacja_coalition: ['offer', 'pf_economic', 'aside'],
+      polish_event_sejm_closed: ['quiet'],
     },
+    hesitation: ['premier', 'hold'],
     cabinets: () => H_ALL_CABINETS,
   },
   // Mass organisations and the strike: the unions, the Milicja, strikes for political aims, and in the crisis the czyn rewolucyjny of PPS alone.
@@ -280,8 +291,11 @@ const LINES = {
       polish_event_c4_fraud: ['strike', 'protest'],
       polish_event_army_people: ['arm', 'battalions', 'train', 'propose'],
       polish_c3_partner_veto: ['threat', 'gift', 'leave'],
+      polish_event_sejm_closed: ['strike', 'assembly', 'quiet'],
+      polish_event_c4_memorial: ['election'],
     },
-    cabinets: () => LEFT_CABINETS,
+    hesitation: ['hold'],
+    cabinets: leftCabinets,
   },
   // The front with the communists: joint marches and lists, the Milicja, and in the crisis the czyn rewolucyjny together with the KPP.
   front: {
@@ -330,7 +344,10 @@ const LINES = {
       polish_event_army_people: ['arm', 'battalions', 'train', 'propose'],
       polish_c3_partner_veto: ['threat', 'gift', 'leave'],
       polish_event_civil_war: ['fight'],
+      polish_event_sejm_closed: ['strike', 'assembly', 'quiet'],
+      polish_event_c4_memorial: ['resign'],
     },
+    hesitation: ['hold'],
     cabinets: () => ['workers_front', 'united_left', 'pps_majority', 'left_labour', 'sl_left', 'left_minority', 'centre_left'],
   },
   // The alliance with the peasants: joint lists and campaigns for the land, Centrolew, the peasant strike of 1937, cabinets with the ludowcy.
@@ -349,7 +366,9 @@ const LINES = {
       polish_event_c4_allies: ['peasants', 'bloc'],
       polish_event_c4_defence: ['peasants', 'bloc'],
       polish_event_c4_election38: ['run_now', 'boycott_again'],
+      polish_event_c4_rod: ['premier', 'appeal', 'pf_economic'],
     },
+    hesitation: ['premier', 'ministries', 'hold'],
     cabinets: () => ['sl_left', 'centre_left', 'left_labour', 'pps_majority', 'left_minority', 'broad_centre'],
   },
   // Z — 2.41 (B4): the player without a plan: a random open option of every decision, a random card of the hand every month, a random cabinet.
@@ -551,6 +570,8 @@ function strategyOf(profile, engine) {
     // The plan of the month from the hand (2.41, B2), with the yearly card of the foreign line of our premier.
     plan: line.passive ? null : Object.assign({}, cards.planOf(profile.line), foreign.card.length ? { polish_gov_foreign: { w: 9, options: foreign.card.slice() } } : {}),
     ministries: cards.ministriesOf(profile.line),
+    // Z — 2.46: the answer to a partner that fears our prime minister; the random player answers in turn (laterOffer).
+    hesitation: line.hesitation, random: !!line.random,
   };
   Object.defineProperty(strat, 'events', { enumerable: true, get: () => (chapterOf(S) === 1 ? one : rest) });
   return strat;
@@ -584,10 +605,19 @@ function laterOffer(engine, strat) {
   for (const id of strat.cabinets(H.context(engine))) {
     if (!G.variantStatus(Q, id).available) continue;
     G.chooseVariant(Q, id);
-    const record = G.assessDraft(Q).pps_offer;
+    let record = G.assessDraft(Q).pps_offer;
+    // Z — 2.46: an offer that fails asks the minorities for their support, as a player would (the draft keeps the switch).
+    if (record && !record.accepted && G.CONFIGURATIONS[id].minority_support) {
+      G.setDraft(Q, 'seek_minority_support', true);
+      record = G.assessDraft(Q).pps_offer;
+      if (!record || !record.accepted) G.setDraft(Q, 'seek_minority_support', false);
+    }
     if (!record || !record.accepted) continue;
     const claim = claimOf(Q, strat.ministries);
-    return claim ? { configuration: id, mode: 'member', claim } : { configuration: id, mode: 'member' };
+    // Z — 2.46: what the line answers a partner that fears our prime minister; the random player takes one of the answers in turn.
+    const all = ['ministries', 'premier', 'hold'], n = Q.time % 3;
+    const hesitation = strat.random ? all.slice(n).concat(all.slice(0, n)) : strat.hesitation || all;
+    return Object.assign({ configuration: id, mode: 'member', hesitation }, claim ? { claim } : {});
   }
   G.chooseVariant(Q, 'opposition');
   return { mode: 'opposition' };
@@ -996,7 +1026,8 @@ function runGame(profileId, seed, { lang = 'en', maxSteps = 200000, monthSteps =
         if (finalChapter()) {
           // The last balance: the epilogue, or the page of the end after the purge.
           const last = H.options(engine).find(o => o.ok && /\.(epilog|purge_end)$/.test(o.id));
-          if (last && chapterOf(S) === 4) {
+          // Z — 2.46: the purge may end the game in chapter III too.
+          if (last && (chapterOf(S) === 4 || S.chapter.reason === 'purge')) {
             engine.choose(last.i);
             page();
             const sec = globalThis.PolishSecurity;

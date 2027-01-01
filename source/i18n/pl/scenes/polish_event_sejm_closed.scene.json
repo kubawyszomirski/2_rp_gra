@@ -1,0 +1,21 @@
+{
+  "source": "scenes/polish_event_sejm_closed.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Piłsudski Closes the Sejm": "title: Piłsudski zamyka Sejm",
+    "subtitle: The police keep the deputies of the opposition out.": "subtitle: Policja nie wpuszcza posłów opozycji.",
+    "= Piłsudski Closes the Sejm": "= Piłsudski zamyka Sejm",
+    "No party wants to govern together with the sanacja, and without a majority the cabinet will not carry even the budget through the Sejm. Piłsudski does not give way: the President adjourns the session for three months, and the police do not let the deputies of the opposition into the building.": "Żadne stronnictwo nie chce rządzić razem z sanacją, a bez większości rząd nie przeprowadzi przez Sejm nawet budżetu. Piłsudski nie ustępuje: prezydent odracza obrady na trzy miesiące, a policja nie wpuszcza posłów opozycji do gmachu.",
+    "Even some of the supporters of the Marshal think that one cannot govern like this. The sanacja loses its authority, and its opponents, from the socialists to the nationalists, gain courage.": "Nawet część zwolenników Marszałka uważa, że tak rządzić nie można. Sanacja traci autorytet, a jej przeciwnicy, od socjalistów po narodowców, nabierają odwagi.",
+    "title: Convene the deputies of the opposition outside the Sejm": "title: Zwołaj posłów opozycji poza Sejmem",
+    "subtitle: [+ pl_c3k_assembly_line +]": "subtitle: [+ pl_c3k_assembly_line +]",
+    "unavailable-subtitle: [+ pl_c3k_assembly_why +]": "unavailable-subtitle: [+ pl_c3k_assembly_why +]",
+    "title: Call a strike in defence of the Sejm": "title: Wezwij do strajku w obronie Sejmu",
+    "subtitle: [+ pl_c3k_strike_line +]": "subtitle: [+ pl_c3k_strike_line +]",
+    "unavailable-subtitle: [+ pl_c3k_strike_why +]": "unavailable-subtitle: [+ pl_c3k_strike_why +]",
+    "title: Do not react": "title: Nie reaguj",
+    "subtitle: [+ pl_c3k_quiet_line +]": "subtitle: [+ pl_c3k_quiet_line +]",
+    "[+ pl_c3k_result +]": "[+ pl_c3k_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

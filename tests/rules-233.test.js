@@ -592,6 +592,7 @@ test('2.33: nothing of it during a civil war', () => {
 
 // Real months: the chapter played by the engine from `c` until `stop` or the end of the game; returns the scenes met with the month.
 function play(c, order, stop = () => false) {
+  for (let t = T(1935, 6); t <= T(1939, 8); t += 1) c.S.rng.rolls['national_plot:t' + t] = 0.999; // 2.46: the stronger nationalists stay out of the walk
   const log = console.log, Q = c.Q, met = [];
   console.log = () => {};
   // The start of the chapter carries the election of 1936; here the next one falls after the end of the game.

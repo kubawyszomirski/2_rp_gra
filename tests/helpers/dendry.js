@@ -125,10 +125,13 @@ function choose(engine, id) {
 // summary with the minorities and the commit. It starts on the post-election summary or on the introduction.
 // Z — 1.46: a fixture forms the cabinet it names; the rule of chapter I (PPS in a cabinet only with Skrzyński or a friendly centre-left)
 // is lifted for it unless `chapterRule: true` keeps it.
-function formCabinet(engine, { configuration, mode, candidate, minorities, claim, chapterRule } = {}) {
+function formCabinet(engine, { configuration, mode, candidate, minorities, claim, chapterRule, hesitation } = {}) {
   if (!chapterRule && engine.state.qualities.S && engine.state.qualities.S.chapter) engine.state.qualities.S.chapter.cabinet_rule = 'open';
   if (engine.state.sceneId === 'sejm_election.government') choose(engine, 'polish_cabinet_formation');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation');
+  // Z — 2.46: the partner accepts a prime minister of PPS at once, unless the test wants its hesitation (tests/rules-246).
+  const QS = engine.state.qualities.S, term = QS.parliament && QS.parliament.term;
+  if (!hesitation && QS.rng) QS.rng.rolls['premier:hesitates:' + (term ? term.result_id || null : null)] = 0;
   const F = 'polish_cabinet_formation.';
   const draft = () => engine.state.qualities.S.negotiation.draft;
   // Z — 1.89 (decision 10A): with opposition as the only possibility the card has one answer and then the result.

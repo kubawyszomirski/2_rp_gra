@@ -1,0 +1,16 @@
+{
+  "source": "scenes/polish_event_sanacja_yields.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: Piłsudski Gives Way": "title: Piłsudski ustępuje",
+    "subtitle: No party wants to govern with the sanacja.": "subtitle: Żadne stronnictwo nie chce rządzić z sanacją.",
+    "= Piłsudski Gives Way": "= Piłsudski ustępuje",
+    "No party wants to govern together with the sanacja, and in the Sejm it has fewer than a third of the deputies. After a month of vain talks Piłsudski agrees to a cabinet of the Centrolew, but he keeps the army for himself.": "Żadne stronnictwo nie chce rządzić razem z sanacją, a w Sejmie ma ona mniej niż jedną trzecią posłów. Po miesiącu daremnych rozmów Piłsudski zgadza się na rząd Centrolewu, ale wojsko zatrzymuje dla siebie.",
+    "title: Form a cabinet of the Centrolew": "title: Utwórz rząd Centrolewu",
+    "subtitle: [+ pl_c3k_form_line +]": "subtitle: [+ pl_c3k_form_line +]",
+    "title: Refuse": "title: Odmów",
+    "subtitle: [+ pl_c3k_refuse_line +]": "subtitle: [+ pl_c3k_refuse_line +]",
+    "[+ pl_c3k_result +]": "[+ pl_c3k_result +]",
+    "- @root: Continue.": "- @root: Dalej."
+  }
+}

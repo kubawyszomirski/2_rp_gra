@@ -28,6 +28,8 @@
     "subtitle: Cost: 0 resources. We decide on the schools, the language rights of the minorities, culture and science.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o szkołach, prawach językowych mniejszości, kulturze i nauce.",
     "unavailable-subtitle: [+ pl_c4o_education_why +]": "unavailable-subtitle: [+ pl_c4o_education_why +]",
     "[+ pl_c4o_result +]": "[+ pl_c4o_result +]",
-    "- @root: Continue.": "- @root: Dalej."
+    "- @root: Continue.": "- @root: Dalej.",
+    "title: We demand the office of prime minister": "title: Zażądaj urzędu premiera",
+    "subtitle: [+ pl_c4o_premier_line +]": "subtitle: [+ pl_c4o_premier_line +]"
   }
 }

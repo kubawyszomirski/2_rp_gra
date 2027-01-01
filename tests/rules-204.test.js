@@ -179,15 +179,15 @@ test('2.04 (1A, 11B) the plot not before I 1932; only a PPS in the cabinet hears
   assert.equal(PolishSecurity.natCoupDue(Q), true);
 });
 
-test('2.04 (3A) the shares of the army: the plotters 0.30, less after our own ban of their organisations', () => {
+test('2.04 (3A) the shares of the army: the plotters 0.37 (2.46), less after our own ban of their organisations', () => {
   const {S} = weakCamp('en');
   const shares = PolishSecurity.natShares(S);
-  assert.equal(shares.rebels, 0.30);
+  assert.equal(shares.rebels, 0.37);
   assert.equal(shares.government, 0.34, 'the loyalty of the army to the legal authorities as in 1926');
   S.chapter_three.owp = {choice: 'ban', t: 1};
-  assert.equal(PolishSecurity.natShares(S).rebels, 0.30, 'the dissolution of the OWP by the camp is the baseline');
+  assert.equal(PolishSecurity.natShares(S).rebels, 0.37, 'the dissolution of the OWP by the camp is the baseline');
   S.chapter_three.owp = {choice: 'ban', t: 1, ours: true, banned: true, passed: true};
-  assert.equal(PolishSecurity.natShares(S).rebels, 0.255, 'our own ban weakens the plotters');
+  assert.equal(PolishSecurity.natShares(S).rebels, 0.3145, 'our own ban weakens the plotters');
 });
 
 function coupUnderWeakCamp(lang) {

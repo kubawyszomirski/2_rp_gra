@@ -74,6 +74,9 @@
     "title: We enter a cabinet with the People’s Party": "title: Wchodzimy do rządu ze Stronnictwem Ludowym",
     "title: [+ pl_form_kpp_mark +] [+ pl_form_kpp_title +]": "title: [+ pl_form_kpp_mark +] [+ pl_form_kpp_title +]",
     "subtitle: [+ pl_form_kpp_line +]": "subtitle: [+ pl_form_kpp_line +]",
-    "unavailable-subtitle: [+ pl_form_kpp_line +]": "unavailable-subtitle: [+ pl_form_kpp_line +]"
+    "unavailable-subtitle: [+ pl_form_kpp_line +]": "unavailable-subtitle: [+ pl_form_kpp_line +]",
+    "= The partner does not want a prime minister of PPS": "= Partner nie chce premiera z PPS",
+    "title: Give the partner the office of prime minister": "title: Oddaj partnerowi urząd premiera",
+    "title: Do not give way": "title: Nie ustępuj"
   }
 }

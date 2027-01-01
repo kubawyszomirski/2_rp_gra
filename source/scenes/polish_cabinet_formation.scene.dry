@@ -827,6 +827,12 @@ title: [? if pl_form_is_opposition = 1 : We stay in opposition ?][? if pl_form_i
 choose-if: {! return PolishGovernment.submitStatus(Q).available !}
 unavailable-subtitle: [+ pl_form_submit_reason +]
 on-arrival: {!
+// Z — 2.46: a partner that fears a prime minister of PPS opens the page „hesitation” before the commit.
+Q.pl_form_hesitates = PolishGovernment.premierHesitates(Q) ? 1 : 0;
+if (Q.pl_form_hesitates) {
+    PolishGovernment.hesitationView(Q);
+    return;
+}
 // The one commit: an accepted PPS offer is appointed at once; otherwise a cabinet without PPS, if any (Z — 0.61).
 if (Q.S.negotiation && Q.S.negotiation.kind === 'cabinet' && Q.S.negotiation.phase === 'draft') {
     var result = PolishGovernment.submitFormation(Q);
@@ -842,8 +848,54 @@ Q.pl_fres_lead = view.lead;
 Q.pl_fres_appointed = view.appointed;
 Q.pl_fres_minority = view.minority_note;
 Q.pl_fres_failed = view.failed;
+// Z — 2.46: what the partner answered about our prime minister; a refusal stands instead of the sentence on our offer.
+Q.pl_fres_partner = PolishGovernment.hesitationLine(Q);
+if (Q.pl_fres_partner) Q.pl_fres_lead = '';
 !}
-go-to: result
+go-to: hesitation if pl_form_hesitates = 1; result if pl_form_hesitates = 0
+
+# Z — 2.46 (the card „Partner nie chce premiera z PPS”, approved 1 I 2027): PolishGovernment.premierHesitates.
+@hesitation
+new-page: true
+
+= The partner does not want a prime minister of PPS
+
+[+ pl_hes_intro +]
+
+- @hes_ministries
+- @hes_premier
+- @hes_hold
+
+@hes_ministries
+title: [+ pl_hes_ministries_title +]
+subtitle: [+ pl_hes_ministries_line +]
+choose-if: {! return PolishGovernment.hesitationStatus(Q, 'ministries').available !}
+unavailable-subtitle: [+ pl_hes_ministries_why +]
+on-arrival: {!
+PolishGovernment.hesitationChoose(Q, 'ministries');
+!}
+go-to: submit
+
+@hes_premier
+title: Give the partner the office of prime minister
+subtitle: [+ pl_hes_premier_line +]
+choose-if: {! return PolishGovernment.hesitationStatus(Q, 'premier').available !}
+unavailable-subtitle: [+ pl_hes_premier_why +]
+on-arrival: {!
+PolishGovernment.hesitationChoose(Q, 'premier');
+var st = PolishGovernment.formationSteps(Q);
+Q.pl_form_need_premier = st.premier ? 1 : 0;
+Q.pl_form_need_ports = st.portfolios ? 1 : 0;
+!}
+go-to: portfolio_menu if pl_form_need_ports; summary if not pl_form_need_ports
+
+@hes_hold
+title: Do not give way
+subtitle: [+ pl_hes_hold_line +]
+on-arrival: {!
+PolishGovernment.hesitationChoose(Q, 'hold');
+!}
+go-to: submit
 
 @result
 new-page: true
@@ -853,6 +905,8 @@ new-page: true
 [? if pl_form_show_votes : [+ pl_form_partners +] ?]
 
 [? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]
+
+[? if pl_fres_partner : [+ pl_fres_partner +] ?]
 
 [? if pl_fres_lead : [+ pl_fres_lead +] ?]
 

@@ -172,12 +172,13 @@
   const inCabinet = S => cabinetActive(S) && S.cabinet.pps_mode === 'member';
   // Z — 2.27: the premier decides on foreign policy. PPS decides itself only with its own premier; with ministers under another premier (a
   // cabinet of the sanacja included) it may leave the matter to him, persuade him or threaten to leave the cabinet.
-  const leads = S => inCabinet(S) && S.cabinet.party === 'pps';
+  // Z — 2.46: our premier of the Government of National Defence of 1939 left foreign affairs and the army to the sanacja (cabinet.camp_foreign).
+  const leads = S => inCabinet(S) && S.cabinet.party === 'pps' && !S.cabinet.camp_foreign;
   const partner = S => inCabinet(S) && !leads(S);
   // Whose relation is „the relation with the premier”: his party, or a non-party premier himself (as convinceChance of PolishGovernment).
   function premierActor(S) {
     if (!cabinetActive(S)) return null;
-    return S.cabinet.sanacja ? projects.governmentActor(S) : S.cabinet.party || S.cabinet.pm;
+    return S.cabinet.sanacja ? projects.governmentActor(S) : S.cabinet.camp_foreign ? 'bbwr' : S.cabinet.party || S.cabinet.pm;
   }
 
   // ---- Common steps of the answers --------------------------------------------------------------------------------------
@@ -241,7 +242,7 @@
   function premierKind(S) {
     const actor = premierActor(S);
     if (!hasRelation(S, actor)) return 'none';
-    return actor === 'pilsudski' ? 'pilsudski' : S.cabinet.sanacja ? 'sanacja' : 'party';
+    return actor === 'pilsudski' ? 'pilsudski' : campDecides(S) ? 'sanacja' : 'party';
   }
   function persuadeChance(S) {
     const actor = premierActor(S);
@@ -250,7 +251,9 @@
   // A cabinet before which PPS once backed down does not take its threats seriously (pps_threat_discounted of PolishGovernment).
   // The sanacja may rule without a majority of the Sejm, so a majority without PPS does not close the threat before its cabinet.
   const sanacjaCabinet = S => !!S.cabinet && !!S.cabinet.sanacja;
-  const threatStatus = S => (!sanacjaCabinet(S) && government.majorityWithoutPPS(S) ?
+  // Z — 2.46: the sanacja also decides on foreign affairs and the army in the Government of National Defence of our premier (1939).
+  const campDecides = S => sanacjaCabinet(S) || !!(S.cabinet && S.cabinet.camp_foreign);
+  const threatStatus = S => (!campDecides(S) && government.majorityWithoutPPS(S) ?
     no(L('The cabinet has a majority without us as well, so a threat means nothing.', 'Rząd ma większość także bez nas, więc groźba nic nie znaczy.')) :
     S.cabinet && S.cabinet.pps_threat_discounted ?
       no(L('Since we once backed down, the cabinet does not take our threats seriously.', 'Odkąd raz się wycofaliśmy, rząd nie traktuje poważnie naszych gróźb.')) : OK);
@@ -267,7 +270,7 @@
   }
   // The threat of an event that may meet a cabinet of the sanacja (chapter II): the chance is read before the relation falls, a certain one
   // is not rolled, and the record of the answer keeps the outcome. After a lost threat PPS backs down and stays in the cabinet.
-  const threatChance = Q => (sanacjaCabinet(Q.S) ? security.resistChance(Q) : 1);
+  const threatChance = Q => (campDecides(Q.S) ? security.resistChance(Q) : 1);
   function threatWins(Q, id, record, cause) {
     const chance = threatChance(Q);
     record.won = chance >= 1 || rules.roll(Q.S, 'foreign:' + id + ':threat') < chance;
@@ -302,11 +305,11 @@
     Q.pl_fr_threat_line = Q.pl_fr_threat_open ? threatLine(Q, kind) : '';
     // 0 only while an open threat may fail (a cabinet of the sanacja that can do without our votes): the option then has two short sentences.
     Q.pl_fr_threat_sure = Q.pl_fr_threat_open && threatChance(Q) < 1 ? 0 : 1;
-    Q.pl_fr_threat_after = Q.pl_fr_threat_sure ? '' : threatAfter(kind);
+    Q.pl_fr_threat_after = Q.pl_fr_threat_sure ? '' : threatAfter(kind, !!S.cabinet.camp_foreign);
   }
   // What the threat does, whole sentences with their own punctuation.
   function threatLine(Q, kind) {
-    if (!sanacjaCabinet(Q.S)) {
+    if (!campDecides(Q.S)) {
       return L('The cabinet has no majority without us, so the premier will give way', 'Rząd nie ma bez nas większości, więc premier ustąpi') + Q.pl_fr_threat_cost;
     }
     if (threatChance(Q) >= 1) {
@@ -316,11 +319,13 @@
         none: L('The sanacja needs our votes, so it will give way.', 'Sanacja potrzebuje naszych głosów, więc ustąpi.'),
       }[kind];
     }
+    if (Q.S.cabinet.camp_foreign) return L('The stronger our unions and the Milicja, the greater the chance that the sanacja gives way.', 'Im silniejsze nasze związki i Milicja, tym większa szansa, że sanacja ustąpi.');
     return L('The stronger our unions and the Milicja, the greater the chance that the premier gives way.',
       'Im silniejsze nasze związki i Milicja, tym większa szansa, że premier ustąpi.');
   }
   // The second sentence while an open threat may fail: the relation and the price of a failure. Never empty.
-  function threatAfter(kind) {
+  function threatAfter(kind, ownPremier) {
+    if (ownPremier) return L('It will hold it against us (−3), and if it does not give way, it will not believe any threat of ours again.', 'Będzie miała nam to za złe (−3), a jeśli nie ustąpi, nie uwierzy już w żadną naszą groźbę.');
     return {
       pilsudski: L('Piłsudski will hold it against us (−3), and if the premier does not give way, the cabinet will not believe any threat of ours again.',
         'Piłsudski będzie miał nam to za złe (−3), a jeśli premier nie ustąpi, rząd nie uwierzy już w żadną naszą groźbę.'),
@@ -659,6 +664,10 @@
   }
   // Persuading or threatening another premier: `won` and `lost` carry out the outcome and return its text.
   function pressPremier(Q, id, choice, record, cause, won, lost) {
+    if (Q.S.cabinet.camp_foreign) {
+      const agreed = choice === 'persuade' ? persuade(Q, id, record) : threatWins(Q, id, record, cause);
+      return (agreed ? L('The sanacja gives way. ', 'Sanacja ustępuje. ') : L('The sanacja does not give way. ', 'Sanacja nie ustępuje. ')) + (agreed ? won() : lost());
+    }
     if (choice === 'persuade') return persuade(Q, id, record) ? PERSUADED() + won() : NOT_PERSUADED() + lost();
     return threatWins(Q, id, record, cause) ? THREATENED() + won() : NOT_THREATENED() + lost();
   }
@@ -2254,7 +2263,9 @@
   const ARMY_YEARS = Object.freeze(['army_money_36', 'army_money_37', 'army_money_38']);
   const ARMY_EVENTS = Object.freeze(ARMY_YEARS.concat(['army_command', 'army_people', 'army_plan']));
   // Our premier, or our minister of military affairs in a cabinet that is not the sanacja's.
-  const armyOurs = S => leads(S) || (inCabinet(S) && !S.cabinet.sanacja && (S.cabinet.portfolios || {}).reichswehr === 'pps');
+  const armyOurs = S => leads(S) || (inCabinet(S) && !S.cabinet.sanacja && !S.cabinet.camp_foreign && (S.cabinet.portfolios || {}).reichswehr === 'pps');
+  // Z — 2.46: the money for the army is a decision of the whole cabinet, so our ministers under another premier outside the sanacja take part in it.
+  const armyMoneyOurs = S => armyOurs(S) || (inCabinet(S) && !S.cabinet.sanacja && !S.cabinet.camp_foreign);
   // A list or a number that a save of an earlier release does not have.
   const listOf = (F, key) => (F && F[key]) || [];
   const goodwill = (F, delta) => { F.army_goodwill = (F.army_goodwill || 0) + delta; };
@@ -2270,7 +2281,7 @@
 
   // The card „Dodatkowe pieniądze dla wojska”, November of 1936, 1937 and 1938: one scene, the id of the open year.
   const moneyId = Q => ARMY_YEARS.find(id => eventOpen(Q, id)) || null;
-  const armyMoneyDue = Q => { const id = moneyId(Q); return !!id && lateDue(Q, id) && armyOurs(Q.S); };
+  const armyMoneyDue = Q => { const id = moneyId(Q); return !!id && lateDue(Q, id) && armyMoneyOurs(Q.S); };
   function armyMoneyStatus(Q, choice) {
     return choice === 'air' || choice === 'tanks' ? budgetStatus(Q, ARMY.money[choice].budget) : openStatus(Q, ['none'], choice);
   }
@@ -2444,7 +2455,8 @@
     });
   }
 
-  // The card „Plan wojny”, March 1939, not in a cabinet that gave way to Hitler. `pl_fr_army_plan`: 1 we decide, 2 our ministers under another premier.
+  // The card „Plan wojny”, March 1939, not in a cabinet that gave way to Hitler. `pl_fr_army_plan`: 1 we decide, 2 our ministers under another
+  // premier and our premier who left the army to the sanacja (2.46).
   const armyPlanDue = Q => lateDue(Q, 'army_plan') && inCabinet(Q.S) && !security.conceding(Q.S);
   function armyPlanStatus(Q, choice) {
     if (!armyOurs(Q.S)) return openStatus(Q, PARTNER_CHOICES, choice);
@@ -2537,7 +2549,7 @@
   function armyAsks(S, id) {
     if (id === 'army_people') return true;
     if (id === 'army_command') return inCabinet(S);
-    return id === 'army_plan' ? inCabinet(S) && !security.conceding(S) : armyOurs(S);
+    return id === 'army_plan' ? inCabinet(S) && !security.conceding(S) : armyMoneyOurs(S);
   }
   function settleArmy(Q, F, t, quiet) {
     for (const id of ARMY_EVENTS) {
@@ -2672,7 +2684,7 @@
   const moscowBound = F => !!F && (redArmyIn(F) || regimentsIn(F) || !!F.soviet_coup);
   const passageDue = Q => lateDue(Q, 'passage') && inCabinet(Q.S) && !security.conceding(Q.S) && !moscowBound(Q.S.foreign);
   // The sanacja and the national democrats do not let themselves be persuaded.
-  const neverConsents = S => sanacjaCabinet(S) || S.cabinet.party === 'zln';
+  const neverConsents = S => campDecides(S) || S.cabinet.party === 'zln';
   function passageStatus(Q, choice) {
     if (leads(Q.S)) return openStatus(Q, ['refuse', 'agree'], choice);
     if (choice === 'persuade' && neverConsents(Q.S)) return no(L('This cabinet will not agree to it under any condition.', 'Ten rząd nie zgodzi się na to pod żadnym warunkiem.'));

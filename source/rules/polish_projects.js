@@ -4077,7 +4077,9 @@
     const unavailable = law.available ? law.available(Q) : '';
     if (unavailable) return off(unavailable);
     const offer = level === 'limited' || record.level === 'limited' ? 'full' : 'both';
-    const blocked = law.blocked ? law.blocked(Q) : '';
+    // Z — 2.46: Piłsudski has closed the Sejm (the winter of 1931).
+    const security = globalThis.PolishSecurity, closed = security && security.sejmClosed && security.sejmClosed(Q) ? security.sejmClosedWhy() : '';
+    const blocked = closed || (law.blocked ? law.blocked(Q) : '');
     if (!rules.mainActionAvailable(Q)) return {eligible: true, available: false, offer: offer, reason: L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.')};
     if (S.party_orgs.cash + 1e-9 < INITIATIVE_COST) return {eligible: true, available: false, offer: offer,
       reason: L('Needs ' + rules.units(INITIATIVE_COST) + '.', 'Wymaga ' + rules.units(INITIATIVE_COST, 'resources', 'gen') + '.')};

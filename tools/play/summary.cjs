@@ -12,6 +12,7 @@ const GROUPS = [
   ['sanacja, PPS in opposition', ['camp']],
   ['PPS in or behind the sanacja', ['pps_member', 'pps_support']],
   ['cabinet of PPS', ['pps']],
+  ['PPS in a cabinet of another party', []],
   ['military', ['army']],
   ['nationalists and right', ['right', 'national']],
 ];
@@ -19,6 +20,9 @@ const RARE = 'rare endings', BROKEN = 'no ending (stuck or error)';
 const endingOf = g => (g.kind || (g.end && g.end.reason) || 'none');
 const groupOf = g => {
   if (g.stuck || g.error) return BROKEN;
+  // Z — 2.46: our ministers, or our votes, in a cabinet led by a party (the Centrolew after a free election), not by the sanacja. The record of a
+  // cabinet is „date | premier | party | configuration | mode of PPS | status”; a cabinet of the sanacja has no party.
+  if (GROUPS[1][1].indexOf(endingOf(g)) >= 0 && ((g.cabinets || []).slice(-1)[0] || '').split(' | ')[2] > '-') return GROUPS[3][0];
   const hit = GROUPS.find(x => x[1].indexOf(endingOf(g)) >= 0);
   return hit ? hit[0] : RARE;
 };
@@ -83,8 +87,8 @@ function print(s) {
   const out = [], pct = (n, of) => (of ? Math.round(100 * n / of) + '%' : '-'), share = x => (x === null ? '-' : Math.round(100 * x) + '%');
   const names = GROUPS.map(g => g[0]).concat([RARE, BROKEN]).filter(n => n !== BROKEN || s.all.endings[BROKEN]);
   const table = rows => { const w = rows[0].map((_, i) => Math.max(...rows.map(r => String(r[i]).length))); return rows.map(r => r.map((x, i) => (i ? String(x).padStart(w[i]) : String(x).padEnd(w[i]))).join('  ')); };
-  const short = { [GROUPS[0][0]]: 'sanacja', [GROUPS[1][0]]: 'with sanacja', [GROUPS[2][0]]: 'PPS', [GROUPS[3][0]]: 'military', [GROUPS[4][0]]: 'right', [RARE]: 'rare', [BROKEN]: 'broken' };
-  out.push('Endings of ' + s.all.games + ' games', ...names.map(n => '  ' + (n + ':').padEnd(32) + String(s.all.endings[n] || 0).padStart(4) + '  ' + pct(s.all.endings[n] || 0, s.all.games)));
+  const short = { [GROUPS[0][0]]: 'sanacja', [GROUPS[1][0]]: 'with sanacja', [GROUPS[2][0]]: 'PPS', [GROUPS[3][0]]: 'in another', [GROUPS[4][0]]: 'military', [GROUPS[5][0]]: 'right', [RARE]: 'rare', [BROKEN]: 'broken' };
+  out.push('Endings of ' + s.all.games + ' games', ...names.map(n => '  ' + (n + ':').padEnd(35) + String(s.all.endings[n] || 0).padStart(4) + '  ' + pct(s.all.endings[n] || 0, s.all.games)));
   if (Object.keys(s.rare).length) out.push('  the rare ones: ' + Object.entries(s.rare).map(x => x.join(' ')).join(', '));
   for (const b of s.broken) out.push('  broken: ' + b);
   if (s.script_errors.length) out.push('Errors of the scenes, which the engine passes over (' + s.script_errors.length + '):', ...s.script_errors.map(e => '  ' + e));

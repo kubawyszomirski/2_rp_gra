@@ -1,0 +1,108 @@
+title: The Sanacja Looks for a Partner
+subtitle: The cabinet has no majority in the Sejm.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.coalitionDue(Q) !}
+on-arrival: {!
+// Z — 2.46 (the user's decisions of 1 I 2027; alternate history): once in January 1931, after a strike or an armed resistance freed the prisoners of Brest
+// and BBWR won no majority; a month later the sanacja gives way or closes the Sejm (PolishSecurity.coalitionChoose, coalitionMonth; PL-CARDS-2.46).
+PolishSecurity.coalitionView(Q);
+!}
+
+= The Sanacja Looks for a Partner
+
+[+ pl_c3k_intro +]
+
+- @convince
+- @offer
+- @aside
+
+@convince
+title: Persuade the parties of the centre to refuse
+subtitle: [+ pl_c3k_convince_line +]
+choose-if: {! return PolishSecurity.coalitionStatus(Q, 'convince').available !}
+unavailable-subtitle: [+ pl_c3k_convince_why +]
+on-arrival: {!
+PolishSecurity.coalitionChoose(Q, 'convince');
+!}
+go-to: result
+
+@offer
+title: Propose a joint cabinet to the sanacja
+subtitle: [+ pl_c3k_offer_line +]
+on-arrival: {!
+Q.pl_c3k_pick = PolishSecurity.coalitionChoose(Q, 'offer') === 'pick' ? 1 : 0;
+!}
+go-to: pick if pl_c3k_pick = 1; result if pl_c3k_pick = 0
+
+@aside
+title: Keep out of these talks
+subtitle: [+ pl_c3k_aside_line +]
+on-arrival: {!
+PolishSecurity.coalitionChoose(Q, 'aside');
+!}
+go-to: result
+
+@pick
+new-page: true
+
+= The Portfolios of PPS
+
+[+ pl_c3k_result +]
+
+Labour is ours. Which portfolio do we take as well?
+
+- @pf_finance
+- @pf_economic
+- @pf_justice
+- @pf_agriculture
+- @pf_education
+
+@pf_finance
+title: Treasury
+subtitle: Cost: 0 resources. We decide on taxes, loans and the money for investments.
+on-arrival: {!
+PolishSecurity.coalitionPick(Q, 'finance');
+!}
+go-to: result
+
+@pf_economic
+title: Industry and Trade
+subtitle: Cost: 0 resources. We decide on orders for industry, the fate of threatened plants and investments.
+on-arrival: {!
+PolishSecurity.coalitionPick(Q, 'economic');
+!}
+go-to: result
+
+@pf_justice
+title: Justice
+subtitle: Cost: 0 resources. We decide on the courts, political prisoners and family law.
+on-arrival: {!
+PolishSecurity.coalitionPick(Q, 'justice');
+!}
+go-to: result
+
+@pf_agriculture
+title: Agriculture
+subtitle: Cost: 0 resources. We decide on the land reform and the modernisation of farming.
+on-arrival: {!
+PolishSecurity.coalitionPick(Q, 'agriculture');
+!}
+go-to: result
+
+@pf_education
+title: Education
+subtitle: Cost: 0 resources. We decide on the schools, the language rights of the minorities, culture and science.
+on-arrival: {!
+PolishSecurity.coalitionPick(Q, 'education');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The Sanacja Looks for a Partner
+
+[+ pl_c3k_result +]
+
+- @root: Continue.

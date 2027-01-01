@@ -1,0 +1,31 @@
+{
+  "source": "scenes/polish_event_sanacja_coalition.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: The Sanacja Looks for a Partner": "title: Sanacja szuka koalicjanta",
+    "subtitle: The cabinet has no majority in the Sejm.": "subtitle: Rząd nie ma większości w Sejmie.",
+    "= The Sanacja Looks for a Partner": "= Sanacja szuka koalicjanta",
+    "title: Persuade the parties of the centre to refuse": "title: Przekonaj stronnictwa centrum, żeby odmówiły",
+    "title: Propose a joint cabinet to the sanacja": "title: Zaproponuj sanacji wspólny rząd",
+    "title: Keep out of these talks": "title: Nie mieszaj się do tych rozmów",
+    "= The Portfolios of PPS": "= Resorty PPS",
+    "Labour is ours. Which portfolio do we take as well?": "Ministerstwo pracy jest nasze. Który resort bierzemy jeszcze?",
+    "- @root: Continue.": "- @root: Dalej.",
+    "title: Treasury": "title: Skarb",
+    "subtitle: Cost: 0 resources. We decide on taxes, loans and the money for investments.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o podatkach, pożyczkach i pieniądzach na inwestycje.",
+    "title: Industry and Trade": "title: Przemysł i Handel",
+    "subtitle: Cost: 0 resources. We decide on orders for industry, the fate of threatened plants and investments.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o zamówieniach dla przemysłu, losie zagrożonych zakładów i inwestycjach.",
+    "title: Justice": "title: Sprawiedliwość",
+    "subtitle: Cost: 0 resources. We decide on the courts, political prisoners and family law.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o sądach, więźniach politycznych i prawie rodzinnym.",
+    "title: Agriculture": "title: Rolnictwo",
+    "subtitle: Cost: 0 resources. We decide on the land reform and the modernisation of farming.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o reformie rolnej i unowocześnieniu rolnictwa.",
+    "title: Education": "title: Oświata",
+    "subtitle: Cost: 0 resources. We decide on the schools, the language rights of the minorities, culture and science.": "subtitle: Koszt: 0 jednostek środków. Decydujemy o szkołach, prawach językowych mniejszości, kulturze i nauce.",
+    "subtitle: [+ pl_c3k_convince_line +]": "subtitle: [+ pl_c3k_convince_line +]",
+    "unavailable-subtitle: [+ pl_c3k_convince_why +]": "unavailable-subtitle: [+ pl_c3k_convince_why +]",
+    "subtitle: [+ pl_c3k_offer_line +]": "subtitle: [+ pl_c3k_offer_line +]",
+    "subtitle: [+ pl_c3k_aside_line +]": "subtitle: [+ pl_c3k_aside_line +]",
+    "[+ pl_c3k_intro +]": "[+ pl_c3k_intro +]",
+    "[+ pl_c3k_result +]": "[+ pl_c3k_result +]"
+  }
+}

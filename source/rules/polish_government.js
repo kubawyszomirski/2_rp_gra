@@ -709,14 +709,17 @@
     const assured = !!(concessionOf(offer, actorId) || {}).assured || (actorId === 'kpp' && ppsOffer(offer) && kppFrontLine(offer.t));
     // Z — 2.22 (K4A): while the front lasts the ludowcy enter a cabinet of PPS without ministers of the KPP at friendly relations.
     const front = frontVetoes(S, actorId, offer) && ((offer.members || []).indexOf('kpp') >= 0 || relation(S, actorId) < KPP_FRONT_PEASANT_GATE);
+    // Z — 2.46: a partner that broke off the talks over a prime minister of PPS keeps its word for the term of the Sejm (premierRefused).
+    const noPremier = offer.by === 'pps' && (CANDIDATES[offer.candidate_id] || {}).party === 'pps' && premierRefused(S, actorId);
     const reasons = [];
     for (const line of violations) reasons.push('red line: ' + line.replace(/_/g, ' '));
     for (const gate of gates) reasons.push('relation below ' + gate.min);
     if (opponent) reasons.push('an opponent of the prime minister');
+    if (noPremier) reasons.push('no prime minister of PPS');
     if (front) reasons.push('our front with the communists');
-    if (!violations.length && !gates.length && !opponent && !front && !assured && score < FORMATION_THRESHOLD) reasons.push('score ' + shownScore(score) + ' is below 60');
-    return {actor: actorId, score: Math.round(score * 100) / 100, need: null, parts: parts, opponent: opponent, front: front,
-      accept: !violations.length && !gates.length && !opponent && !front && (assured || score >= FORMATION_THRESHOLD), red_lines: violations, reasons: reasons};
+    if (!violations.length && !gates.length && !opponent && !front && !noPremier && !assured && score < FORMATION_THRESHOLD) reasons.push('score ' + shownScore(score) + ' is below 60');
+    return {actor: actorId, score: Math.round(score * 100) / 100, need: null, parts: parts, opponent: opponent, front: front, no_premier: noPremier,
+      accept: !violations.length && !gates.length && !opponent && !front && !noPremier && (assured || score >= FORMATION_THRESHOLD), red_lines: violations, reasons: reasons};
   }
 
   // Leverage of PPS in one conversation (8.2): a diagnostic result, never an extra bonus.
@@ -1054,10 +1057,21 @@
   const kppSupportAllowed = (S, configId) => KPP_SUPPORT_CONFIGURATIONS.indexOf(configId) >= 0 && kppFrontPrepared(S) && seatsOf(S, 'kpp') > 0 && !coupDefeated(S);
   const kppSupportOn = (S, draft) => !!draft && !!draft.kpp_support && draft.pps_mode === 'member' && kppSupportAllowed(S, draft.configuration_id);
   // The gates of an offer: none for the KPP from VIII 1935; for its support from outside 65 before.
-  function offerGates(config, kppOut, t) {
-    const own = (config.gates || []).filter(g => g.actor !== 'kpp');
+  // Z — 2.46: S, the relief of the centre (gatesOf).
+  function offerGates(S, config, kppOut, t) {
+    const all = gatesOf(S, config), own = all.filter(g => g.actor !== 'kpp');
     if (kppFrontLine(t)) return own;
-    return kppOut ? own.concat([{actor: 'kpp', min: KPP_SUPPORT_GATE}]) : (config.gates || []).slice();
+    return kppOut ? own.concat([{actor: 'kpp', min: KPP_SUPPORT_GATE}]) : all;
+  }
+  // Z — 2.46 (the relief approved with 2.45, 1 I 2027; P): while the characteristic Parlamentaryzm works, the parties of the centre (PSL Piast, NPR and
+  // the Christian Democrats) enter a cabinet of PPS at relations 10 points lower. And the broad cabinet needs neither a crisis nor these relations once
+  // Piłsudski has given way to the Centrolew (1931) or the President has called a free election (1937): S.politics.broad_open, set by PolishSecurity.
+  const CENTRE_RELIEF = Object.freeze({points: 10, parties: Object.freeze(['psl_piast', 'npr', 'pschd'])});
+  const broadOpen = (S, configId) => configId === 'broad_centre' && !!S && !!S.politics && !!S.politics.broad_open;
+  function gatesOf(S, config) {
+    if (config === CONFIGURATIONS.broad_centre && broadOpen(S, 'broad_centre')) return [];
+    const relief = !!S && rules.profileActive(S, 'parliamentarism') ? CENTRE_RELIEF.points : 0;
+    return (config.gates || []).map(g => (relief && CENTRE_RELIEF.parties.indexOf(g.actor) >= 0 ? {actor: g.actor, min: g.min - relief} : g));
   }
 
   // Candidates of decision 3 (P): a party leader has the profile of his party; an expert has a
@@ -1332,8 +1346,13 @@
     if (offer.members.indexOf(candidate.party) < 0) return {available: false, reason: L('His party is not in this cabinet.', 'Jego partii nie ma w tym gabinecie.')};
     if (seatsOf(S, candidate.party) <= 0) return {available: false, reason: L('His party has no MPs.', 'Jego partia nie ma posłów.')};
     const largest = offer.members.every(m => seatsOf(S, m) <= seatsOf(S, candidate.party));
+    // Z — 2.46: the partner that refused a prime minister of PPS, or got the office from us, leads the cabinet though PPS is larger.
+    if (candidate.party === 'pps' && offer.members.some(m => premierRefused(S, m))) {
+      return {available: false, reason: premierRefusedWhy(S, offer.members.filter(m => premierRefused(S, m))[0])};
+    }
+    const given = premierRefused(S, candidate.party);
     const broadMission = candidateId === 'thugutt' && ['centre_left', 'broad_centre'].indexOf(draft.configuration_id) >= 0 && !laterChapter(S);
-    if (!largest && !broadMission) {
+    if (!largest && !broadMission && !given) {
       return {available: false, reason: L(ACTOR_PROFILES[candidate.party].name + ' is not the largest club of this cabinet.',
         actorName(candidate.party) + ' nie jest największym klubem tego gabinetu.')};
     }
@@ -1369,7 +1388,7 @@
     if (candidateId === 'witos' && globalThis.PolishSecurity && globalThis.PolishSecurity.witosAbroad && globalThis.PolishSecurity.witosAbroad(Q)) {
       return {available: false, reason: L('Wincenty Witos is abroad after the verdict of the Brest trial.', 'Wincenty Witos jest za granicą po wyroku w procesie brzeskim.')};
     }
-    if (candidateId === 'thugutt' && (relation(S, 'psl_wyzwolenie') < 60 || relation(S, 'psl_piast') < 55)) {
+    if (candidateId === 'thugutt' && !given && (relation(S, 'psl_wyzwolenie') < 60 || relation(S, 'psl_piast') < 55)) {
       return {available: false, reason: L('Needs relations of 60 with PSL Wyzwolenie and 55 with PSL Piast.',
         'Wymaga dobrych stosunków z oboma stronnictwami ludowymi.')};
     }
@@ -1451,7 +1470,8 @@
   // Automatic portfolios (decision 4): PPS takes its claim, partners their first free preferred
   // portfolio (8.6; since 0.88 also their second one, PORTFOLIO_FALLBACKS), the larger club first; the rest go to non-party
   // experts. One owner each.
-  function allocatePortfolios(S, config, members, claim) {
+  // Z — 2.46: `given` — the portfolios PPS gave up to a partner that feared a prime minister of PPS ({portfolio: party}).
+  function allocatePortfolios(S, config, members, claim, given) {
     const owner = {};
     if (config.portfolio_map) {
       for (const key of Object.keys(config.portfolio_map)) {
@@ -1461,9 +1481,12 @@
     } else if (config.majority_alone && members.indexOf('pps') >= 0) {
       for (const key of PORTFOLIOS) owner[key] = 'pps';
     } else {
+      for (const key of Object.keys(given || {})) if (members.indexOf(given[key]) >= 0) owner[key] = given[key];
+      const content = PORTFOLIOS.map(key => owner[key]).filter(Boolean);
       if (members.indexOf('pps') >= 0) for (const key of claim || []) if (PORTFOLIOS.indexOf(key) >= 0 && !owner[key]) owner[key] = 'pps';
       const order = members.filter(m => m !== 'pps').sort((a, b) => seatsOf(S, b) - seatsOf(S, a) || compareId(a, b));
       for (const member of order) {
+        if (content.indexOf(member) >= 0) continue;
         const free = ownPortfolios(member).filter(key => !owner[key])[0];
         if (free) owner[free] = member;
       }
@@ -1505,8 +1528,8 @@
     const offer = {by: 'pps', kind: 'cabinet', configuration_id: draft.configuration_id, candidate_id: draft.candidate_id, pps_mode: mode,
       members: members, supporters: supporters, t: Q.time,
       programme: copy(config.expert ? candidate.programme : config.programme),
-      portfolios: allocatePortfolios(Q.S, config, members, mode === 'member' ? draft.portfolio_claim : []),
-      minority_terms: [], minority_concessions: {}, gates: offerGates(config, kppOut, Q.time), lead_party: candidate.party,
+      portfolios: allocatePortfolios(Q.S, config, members, mode === 'member' ? draft.portfolio_claim : [], draft.given),
+      minority_terms: [], minority_concessions: {}, gates: offerGates(Q.S, config, kppOut, Q.time), lead_party: candidate.party,
       stabilisation_terms: stabilisationTermsOpen(draft, Q) ? draft.stabilisation_terms || 'none' : 'none',
       context: context || {}};
     settleConcessions(Q.S, offer, clubs);
@@ -1598,6 +1621,10 @@
     if (key === 'foreign') return {available: false, held: false, note: '', reason: L('The premier decides on foreign policy.', 'O polityce zagranicznej decyduje premier.')};
     // Z — 1.93 (decision 2B of 13 XII 2026): after the settlement of a coup a general of Piłsudski holds Military Affairs.
     if (key === 'reichswehr' && campGeneral(S)) return {available: false, held: false, note: '', reason: L('Military Affairs are held by a general of Piłsudski.', 'Sprawy Wojskowe objął generał Piłsudskiego.')};
+    // Z — 2.46: with the office of prime minister PPS gave up to a partner that feared our prime minister, the agreement gives PPS two portfolios.
+    if (premierGiven(S, draft) && claim.length >= HESITATION.portfolios) {
+      return {available: false, held: false, note: '', reason: L('We have agreed on two portfolios.', 'Umówiliśmy się na dwa resorty.')};
+    }
     const left = influencePoints(Q, draft).points - claimCost(claim);
     const cost = PORTFOLIO_COSTS[key];
     if (cost > left) {
@@ -1625,7 +1652,7 @@
       const claim = PREMIER_CLAIMS.reduce((list, key) => (portfolioStatusFor(Q, Object.assign({}, draft, {portfolio_claim: list}), key, context).available ? list.concat([key]) : list), []);
       if (claim.length) return claim;
     }
-    return DEFAULT_CLAIMS.filter(key => portfolioStatusFor(Q, empty, key, context).available).slice(0, 1);
+    return DEFAULT_CLAIMS.filter(key => portfolioStatusFor(Q, empty, key, context).available).slice(0, premierGiven(Q.S, draft) ? HESITATION.portfolios : 1);
   }
 
   // A score on the screen is cut to a whole number, so 59.9 never reads as an accepted 60.
@@ -1639,8 +1666,11 @@
   // Z — 1.26 (decision 1A of 22 XI 2026): a club whose view of a programme is below this votes against it instead of abstaining —
   // on a cabinet, on a bill and on a dismissal (until 1.25 below 40; 45 rather than 50 so as not to overdo it, the user's note). PPS itself keeps 40 for its own default vote.
   const VOTE_AGAINST_BELOW = 45;
+  // Z — 2.46: for a year after Piłsudski gave way to the Centrolew (1931) BBWR abstains on the budget and on a dismissal (PolishSecurity.campTolerates).
+  const campTolerant = S => !!(globalThis.PolishSecurity && globalThis.PolishSecurity.campTolerates && globalThis.PolishSecurity.campTolerates(S));
   function programmeStance(S, clubId, offer) {
     if (!ACTOR_PROFILES[clubId]) return null;
+    if (clubId === 'bbwr' && campTolerant(S)) return 50;
     return clip((0.25 * offerRelation(S, clubId, offer) + 0.35 * programFit(clubId, offer.programme, offer.kind === 'bill')) / 0.60, 0, 100);
   }
 
@@ -1661,7 +1691,7 @@
       let vote;
       if (supporting.indexOf(club.id) >= 0) vote = 'yes';
       else if ((against || []).indexOf(club.id) >= 0) vote = 'no';
-      else if (club.id === 'kpp' || club.id === 'other') vote = 'abstain';
+      else if (club.id === 'kpp' || club.id === 'other' || (club.id === 'bbwr' && campTolerant(S))) vote = 'abstain';
       else if (club.id === 'pps') vote = offer.by === 'pps' ? 'abstain' : 'no';
       // Z — 0.71 (decision 3A): the historical opponents of a non-party premier vote against his cabinet.
       else if (expertOffer(offer) && expertStance(club.id, offer.candidate_id) === 'against') vote = 'no';
@@ -1716,7 +1746,7 @@
     for (const club of S.parliament.clubs) {
       let vote;
       if (club.id === 'pps') vote = 'yes';
-      else if (club.id === 'kpp' || !ACTOR_PROFILES[club.id]) vote = 'abstain';
+      else if (club.id === 'kpp' || !ACTOR_PROFILES[club.id] || (club.id === 'bbwr' && campTolerant(S))) vote = 'abstain';
       else if (redLineViolations(club.id, bill).length) vote = 'no';
       else if (supporting.indexOf(club.id) >= 0) vote = 'yes';
       else {
@@ -1862,7 +1892,7 @@
     if (config.requires === 'later_chapter' && !laterChapter(S)) return {available: false, reason: L('Only from chapter II.', 'Dopiero od rozdziału II.')};
     const chapterOne = chapterOneMemberStatus(Q, configId);
     if (!chapterOne.available) return chapterOne;
-    if (config.crisis) {
+    if (config.crisis && !broadOpen(S, configId)) {
       const crisis = crisisState(Q, context);
       if (!crisis.allowed) {
         return {available: false, reason: L('Only in a real crisis: two cabinet falls within six months, a currency crisis or a credit crisis.',
@@ -1875,7 +1905,7 @@
     }
     // Z — 2.22 (K1, K2C): no gate of the KPP from VIII 1935; before, its support from outside needs 65.
     const kppSupportOpen = kppSupportAllowed(S, configId) && (kppFrontLine(Q.time) || relation(S, 'kpp') >= KPP_SUPPORT_GATE);
-    for (const gate of config.gates) {
+    for (const gate of gatesOf(S, config)) {
       if (gate.actor === 'kpp' && (kppFrontLine(Q.time) || kppSupportOpen)) continue;
       if (relation(S, gate.actor) < gate.min) {
         return {available: false, reason: L('Our ' + relationsWith(S, gate.actor) + ' are too cool.', 'Nasze ' + relationsWith(S, gate.actor) + ' są zbyt chłodne.')};
@@ -2112,6 +2142,7 @@
       if (!CONFIGURATIONS[value].minority_support) { draft.seek_minority_support = false; delete draft.minority_clubs; }
       // Z — 2.22 (K2C): the support of the KPP from outside is asked again for each cabinet.
       delete draft.kpp_support;
+      delete draft.given;
       draft.candidate_id = firstCandidate(Q, draft);
       draft.portfolio_claim = defaultClaim(Q, draft, neg.context);
     } else if (field === 'pps_mode') {
@@ -2434,6 +2465,7 @@
     m = text.match(/^score ([\d.]+) is below 60$/);
     if (m) return 'program zbyt odległy od jego poglądów';
     if (text === 'an opponent of the prime minister') return 'przeciwnik premiera';
+    if (text === 'no prime minister of PPS') return 'sprzeciw wobec premiera z PPS';
     m = text.match(/^Grabski refuses the protections: (.+)$/);
     if (m) return 'Grabski odrzuca zasiłki: ' + m[1].split(', ').map(reasonText).join(', ');
     return text;
@@ -2545,6 +2577,7 @@
       if (e.red_lines.length) return L('a red line: ', 'czerwona linia: ') + redLineText(e.red_lines.join(', ').replace(/_/g, ' '));
       if ((offer.gates || []).some(g => g.actor === e.actor && relation(S, e.actor) < g.min)) return L('our relations are too cool', 'nasze stosunki są zbyt chłodne');
       if (e.opponent) return L('it opposes this prime minister', 'sprzeciw wobec tego premiera');
+      if (e.no_premier) return L('it will not have a prime minister of PPS', 'sprzeciw wobec premiera z PPS');
       // Z — 2.22 (K4A): in a cabinet with ministers of the KPP, or at relations below friendly.
       if (e.front) return (offer.members || []).indexOf('kpp') >= 0 ?
         L('our united front with the communists lasts, and they will not sit with ministers of the KPP', 'trwa nasz jednolity front z komunistami, a z ministrami KPP nie zasiądą w rządzie') :
@@ -2702,14 +2735,14 @@
     // Z — 1.46: the rule of chapter I comes before the crisis and the gates of a cabinet.
     const chapterOne = chapterOneMemberStatus(Q, configId);
     if (!chapterOne.available) return chapterOne.general ? '' : chapterOne.reason;
-    if (config.crisis) {
+    if (config.crisis && !broadOpen(S, configId)) {
       const crisis = crisisState(Q, context);
       if (!crisis.allowed) return L('The parties agree to such a cabinet only in a serious crisis of the state: when two cabinets fall within half a year, or a currency or credit crisis breaks out. There is no such crisis now, so it cannot be formed.',
         'Partie zgodzą się na taki rząd tylko w poważnym kryzysie państwa: gdy w ciągu pół roku upadną dwa rządy albo wybuchnie kryzys walutowy lub kredytowy. Teraz takiego kryzysu nie ma, więc nie można go utworzyć.');
       if (config.crisis === 'severe' && !crisis.severe) return L('The parties agree to such a cabinet only in a very severe crisis of the state, after three falls of a cabinet within half a year. The crisis is not that deep yet.',
         'Partie zgodzą się na taki rząd tylko w bardzo ciężkim kryzysie państwa: gdy w ciągu pół roku upadną trzy rządy. Kryzys nie jest jeszcze tak głęboki.');
     }
-    for (const gate of config.gates) {
+    for (const gate of gatesOf(S, config)) {
       if (relation(S, gate.actor) < gate.min) {
         const name = PLAIN_PARTY[gate.actor] ? L(PLAIN_PARTY[gate.actor][0], PLAIN_PARTY[gate.actor][1]) : describeParty(gate.actor);
         return L(capitalise(name) + ' will not join while our relations are too cool: it needs a relation of ' + gate.min + ' (now ' + Math.floor(relation(S, gate.actor)) + ').',
@@ -2832,7 +2865,9 @@
     slawek: 'Walerego Sławka', prystor: 'Aleksandra Prystora', jedrzejewicz: 'Janusza Jędrzejewicza', kozlowski: 'Leona Kozłowskiego',
     // Z — 2.40: the other premiers of the sanacja, whose cabinets a Polish sentence names too.
     bartel: 'Kazimierza Bartla', switalski: 'Kazimierza Świtalskiego', koscialkowski: 'Mariana Zyndrama-Kościałkowskiego',
-    skladkowski: 'Felicjana Sławoja Składkowskiego'});
+    skladkowski: 'Felicjana Sławoja Składkowskiego',
+    // Z — 2.46: the transitional cabinet of 1937 (PolishSecurity.MEMORIAL).
+    kwiatkowski: 'Eugeniusza Kwiatkowskiego'});
   // Z — 2.40 (found by the whole games of tests/helpers/player.js): a cabinet imposed by a coup has no premier, and its English name
   // („the National Government”) stood in Polish sentences. A Polish sentence names a cabinet through cabinetPl in the case it needs:
   // „rząd Walerego Sławka”, „rząd narodowców”, „rząd wojskowy”, or „rząd, na którego czele stoi …” for a premier without a recorded genitive.
@@ -3324,6 +3359,139 @@
     return {pps_offer: record, offer: offer, entry: {offer: offer, evaluations: evaluations.filter(e => e.accept), forecast: fc}, lines: fc.lines};
   }
 
+  // ---- Z — 2.46 (the card „Partner nie chce premiera z PPS”, approved 1 I 2027) --------------------------------------------------------------
+  // From chapter II, when PPS offers a cabinet under a prime minister of its own and its partners accept the programme, the largest of the parties of
+  // the centre and the countryside among them may still fear such a premier. It happens once in a term of the Sejm: the better our relations and the more
+  // MPs we have than the partner, the rarer. PPS gives the partner the Interior and Agriculture, gives it the office of prime minister, or does not give
+  // way; the partner answers after the choice. A partner that broke off the talks, or got the office, accepts no prime minister of PPS until the next
+  // election. Game values (P); alternate history, without a source.
+  const HESITATION = Object.freeze({parties: Object.freeze(['psl_wyzwolenie', 'psl_piast', 'npr', 'pschd']), portfolios: 2, given: Object.freeze(['interior', 'agriculture']),
+    base: 0, per_relation: 0.01, relation: 60, per_seat: 0.002, min: 0.05, max: 0.95,
+    each_portfolio: 0.15, ministries: Object.freeze({lewica: 3}), premier: Object.freeze({lewica: 5}), hold: Object.freeze({lewica: -4})});
+  const termOf = S => (S.parliament && S.parliament.term ? S.parliament.term.result_id || null : null);
+  function hesitationRecord(S) {
+    const h = S.politics && S.politics.premier_hesitation;
+    return h && h.term === termOf(S) ? h : null;
+  }
+  const samePeasants = (S, a, b) => a === b || (slUnited(S) && ['psl_wyzwolenie', 'psl_piast'].indexOf(a) >= 0 && ['psl_wyzwolenie', 'psl_piast'].indexOf(b) >= 0);
+  function premierRefused(S, partyId) {
+    const h = S && S.politics ? hesitationRecord(S) : null;
+    return !!h && (h.outcome === 'refused' || h.choice === 'premier') && samePeasants(S, h.partner, partyId);
+  }
+  const premierGiven = (S, draft) => {
+    const h = hesitationRecord(S);
+    return !!h && h.choice === 'premier' && samePeasants(S, (CANDIDATES[draft.candidate_id] || {}).party, h.partner);
+  };
+  const HESITANT = Object.freeze({psl_wyzwolenie: ['PSL Wyzwolenie', 'PSL „Wyzwolenie”', 'na wsi', 'in the countryside', 'jego'], psl_piast: ['PSL Piast', 'PSL „Piast”', 'na wsi', 'in the countryside', 'jego'],
+    sl: ['The People’s Party', 'Stronnictwo Ludowe', 'na wsi', 'in the countryside', 'jego'], npr: ['The National Workers’ Party', 'Narodowa Partia Robotnicza', '', '', 'jej'],
+    pschd: ['The Christian Democratic Party', 'Chadecja', '', '', 'jej'], sp: ['The Labour Party', 'Stronnictwo Pracy', '', '', 'jego']});
+  const hesitantWords = (S, id) => HESITANT[slUnited(S) && ['psl_wyzwolenie', 'psl_piast'].indexOf(id) >= 0 ? 'sl' : spUnited(S) && SP_PAIR[id] ? 'sp' : id];
+  function premierRefusedWhy(S, id) {
+    const w = hesitantWords(S, id);
+    return L(w[0] + ' accepts no prime minister of PPS until the next election.', w[1] + ' do następnych wyborów nie zgodzi się na premiera z PPS.');
+  }
+  // The chance that the partner accepts our prime minister.
+  function premierChance(S, partnerId, extra) {
+    const X = HESITATION;
+    return clip(X.base + X.per_relation * (relation(S, partnerId) - X.relation) + X.per_seat * (seatsOf(S, 'pps') - seatsOf(S, partnerId)) + (extra || 0), X.min, X.max);
+  }
+  // The partner that hesitates over the offer being prepared, or null.
+  function premierHesitates(Q) {
+    const S = Q.S, neg = S.negotiation;
+    if (!neg || neg.kind !== 'cabinet' || neg.phase !== 'draft' || rules.chapterNumber(S) < 2 || hesitationRecord(S)) return null;
+    const draft = neg.draft;
+    if (draft.pps_mode !== 'member' || (CANDIDATES[draft.candidate_id] || {}).party !== 'pps' || CONFIGURATIONS[draft.configuration_id].majority_alone) return null;
+    const record = assessDraft(Q).pps_offer;
+    if (!record || !record.accepted) return null;
+    const members = CONFIGURATIONS[draft.configuration_id].members.filter(id => HESITATION.parties.indexOf(id) >= 0);
+    const partner = members.sort((a, b) => seatsOf(S, b) - seatsOf(S, a) || compareId(a, b))[0];
+    if (!partner) return null;
+    return rules.roll(S, 'premier:hesitates:' + termOf(S)) < premierChance(S, partner) ? null : partner;
+  }
+  // The politician of the partner who can stand at the head of the cabinet.
+  function partnerLeader(Q, partnerId) {
+    const S = Q.S, abroad = globalThis.PolishSecurity && globalThis.PolishSecurity.witosAbroad && globalThis.PolishSecurity.witosAbroad(Q);
+    return CANDIDATE_ORDER.filter(id => CANDIDATES[id].party && CANDIDATES[id].party !== 'pps' && samePeasants(S, CANDIDATES[id].party, partnerId) && !(id === 'witos' && abroad) &&
+      seatsOf(S, CANDIDATES[id].party) > 0 && Q.S.negotiation && CONFIGURATIONS[Q.S.negotiation.draft.configuration_id].members.indexOf(CANDIDATES[id].party) >= 0)[0] || null;
+  }
+  const givenHere = draft => HESITATION.given.filter(key => (draft.portfolio_claim || []).indexOf(key) >= 0);
+  function hesitationStatus(Q, choice) {
+    const partner = premierHesitates(Q);
+    if (!partner) return {available: false, reason: ''};
+    if (choice === 'ministries' && !givenHere(Q.S.negotiation.draft).length) {
+      return {available: false, reason: L('We have asked for neither of these portfolios, so we have nothing to give up.', 'Nie prosiliśmy o żaden z tych resortów, więc nie mamy czego oddać.')};
+    }
+    if (choice === 'premier' && !partnerLeader(Q, partner)) {
+      return {available: false, reason: L('This party has nobody today who could stand at the head of the cabinet.', 'Ta partia nie ma dziś polityka, który mógłby stanąć na czele rządu.')};
+    }
+    return ['ministries', 'premier', 'hold'].indexOf(choice) >= 0 ? {available: true, reason: ''} : {available: false, reason: ''};
+  }
+  function hesitationView(Q) {
+    const S = Q.S, partner = premierHesitates(Q);
+    if (!partner) return null;
+    const w = hesitantWords(S, partner), X = HESITATION, given = givenHere(S.negotiation.draft), signed = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    Q.pl_hes_intro = L(w[0] + ' backs the common programme, but it fears that under a prime minister of PPS it will lose voters' + (w[3] ? ' ' + w[3] : '') + '. Without its MPs the right may form the cabinet.',
+      w[1] + ' popiera wspólny program, ale boi się, że pod premierem z PPS straci wyborców' + (w[2] ? ' ' + w[2] : '') + '. Bez ' + w[4] + ' posłów rząd może utworzyć prawica.');
+    const one = given.length === 1 ? given[0] : null;
+    Q.pl_hes_ministries_title = one === 'interior' ? L('Give the partner the Interior', 'Oddaj partnerowi Sprawy Wewnętrzne') : one === 'agriculture' ? L('Give the partner Agriculture', 'Oddaj partnerowi Rolnictwo') :
+      L('Give the partner the Interior and Agriculture', 'Oddaj partnerowi Sprawy Wewnętrzne i Rolnictwo');
+    Q.pl_hes_ministries_line = L('Cost: 0 resources. We lose ' + (one ? 'an important portfolio' : 'two important portfolios') + ' to persuade the partner to accept our prime minister. The discontent of the Left of PPS rises (' + signed(X.ministries.lewica) + ').',
+      'Koszt: 0 jednostek środków. Tracimy ' + (one ? 'ważny resort' : 'dwa ważne resorty') + ', żeby przekonać partnera do naszego premiera. Niezadowolenie Lewicy PPS wzrasta (' + signed(X.ministries.lewica) + ').');
+    Q.pl_hes_ministries_why = hesitationStatus(Q, 'ministries').reason;
+    Q.pl_hes_premier_line = L('Cost: 0 resources. A politician of the partner will stand at the head of the cabinet, and we choose two portfolios. Our relations with the partner improve (' + signed(PREMIER_RELATION) + '), and the discontent of the Left of PPS rises (' + signed(X.premier.lewica) + ').',
+      'Koszt: 0 jednostek środków. Na czele rządu stanie polityk partnera, a my wybieramy dwa resorty. Stosunki z partnerem się poprawiają (' + signed(PREMIER_RELATION) + '), a niezadowolenie Lewicy PPS wzrasta (' + signed(X.premier.lewica) + ').');
+    Q.pl_hes_premier_why = hesitationStatus(Q, 'premier').reason;
+    Q.pl_hes_hold_line = L('Cost: 0 resources. We risk that the partner breaks off the talks and the right forms the cabinet. The discontent of the Left of PPS falls (' + signed(X.hold.lewica) + ').',
+      'Koszt: 0 jednostek środków. Ryzykujemy, że partner zerwie rozmowy i rząd utworzy prawica. Niezadowolenie Lewicy PPS spada (' + signed(X.hold.lewica) + ').');
+    return partner;
+  }
+  // Our two portfolios under the premier of the partner: the first pair in the usual order with which every partner still accepts the offer (a third party
+  // of the coalition may want one of the usual two for itself).
+  function claimUnderPartner(Q, draft) {
+    const context = Q.S.negotiation.context, usual = defaultClaim(Q, draft, context), free = claim => key => portfolioStatusFor(Q, Object.assign({}, draft, {portfolio_claim: claim}), key, context).available;
+    const order = DEFAULT_CLAIMS.concat(PORTFOLIOS.filter(key => DEFAULT_CLAIMS.indexOf(key) < 0)).filter(free([])), held = draft.portfolio_claim;
+    let found = null;
+    for (const first of order) for (const second of order.slice(order.indexOf(first) + 1)) {
+      if (found || !free([first])(second)) continue;
+      draft.portfolio_claim = [first, second];
+      if ((assessDraft(Q).pps_offer || {}).accepted) found = [first, second];
+    }
+    draft.portfolio_claim = held;
+    return found || usual;
+  }
+  // The choice and the answer of the partner. 'premier' leaves the offer open: the politician of the partner leads, and PPS chooses its two portfolios.
+  function hesitationChoose(Q, choice) {
+    const status = hesitationStatus(Q, choice);
+    if (!status.available) throw new Error('hesitationChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, draft = S.negotiation.draft, partner = premierHesitates(Q), term = termOf(S), given = givenHere(draft), X = HESITATION;
+    const leader = choice === 'premier' ? partnerLeader(Q, partner) : null;
+    const extra = choice === 'ministries' ? X.each_portfolio * given.length : 0;
+    const agreed = choice === 'premier' || rules.roll(S, 'premier:answer:' + term) < premierChance(S, partner, extra);
+    S.politics.premier_hesitation = {term: term, partner: partner, choice: choice, outcome: agreed ? 'agreed' : 'refused', t: Q.time, told: false};
+    if (S.actors.pps && S.actors.pps.factions && S.actors.pps.factions.lewica) {
+      factionReaction(Q, 'lewica', {dissent: X[choice].lewica}, {id: 'premier_hesitation:' + choice + ':' + term, kind: 'premier_hesitation', reverse: null});
+    }
+    if (choice === 'premier') {
+      setDraft(Q, 'candidate_id', leader);
+      draft.portfolio_claim = claimUnderPartner(Q, draft);
+    } else if (choice === 'ministries' && agreed) {
+      draft.given = {};
+      for (const key of given) draft.given[key] = partner;
+      draft.portfolio_claim = (draft.portfolio_claim || []).filter(key => given.indexOf(key) < 0);
+    }
+    S.history.reasons.push({t: Q.time, kind: 'premier_hesitation', partner: partner, choice: choice, outcome: agreed ? 'agreed' : 'refused'});
+    return S.politics.premier_hesitation;
+  }
+  // The answer of the partner, for the page with the result; once.
+  function hesitationLine(Q) {
+    const S = Q.S, h = hesitationRecord(S);
+    if (!h || h.told || h.choice === 'premier') return '';
+    h.told = true;
+    const w = hesitantWords(S, h.partner);
+    return h.outcome === 'agreed' ? L(w[0] + ' accepts a prime minister of PPS.', w[1] + ' zgadza się na premiera z PPS.') :
+      L(w[0] + ' breaks off the talks and will not enter a cabinet headed by a politician of PPS.', w[1] + ' zrywa rozmowy i nie wejdzie do rządu, na którego czele stoi polityk PPS.');
+  }
+
   // One commit: the partners answer; an accepted PPS offer is appointed at once (Z — 0.61, decision 6A). Only without
   // one does the head of state choose among the cabinets of the other parties, as before (8.7: the average score, +8 for
   // the candidate of the period).
@@ -3368,7 +3536,9 @@
     const crisis = openCrisis(Q, context.reason, S.cabinet ? S.cabinet.id : null);
     crisis.failed_proposals += 1;
     crisis.last_attempt_at = Q.time;
-    crisis.snapshot = situationSnapshot(Q);
+    // Z — 2.46: after a partner broke off the talks over our prime minister the situation has changed (its own politician can lead), so the talks return.
+    const h = hesitationRecord(S);
+    crisis.snapshot = h && h.t === Q.time && h.outcome === 'refused' ? null : situationSnapshot(Q);
     if (crisis.failed_proposals >= IMPASSE_AFTER) crisis.status = 'impasse';
     if (S.cabinet && S.cabinet.status === 'active') S.cabinet.status = 'caretaker';
   }
@@ -3614,6 +3784,8 @@
     const S = Q.S;
     // Z — 1.51 (decision D6A): on the path of Sanacja the cabinet of the camp stays after the election; the Sejm forms no government.
     // Z — 2.20 (2A): the Tymczasowy Rząd Ludowy of Soviet Poland stays after the election with a single list.
+    // Z — 2.46: the free election of 1937 ends the rule of the sanacja, unless it has won a majority (PolishSecurity.freeElectionEnds).
+    if (sanacjaCabinet(S) && globalThis.PolishSecurity && globalThis.PolishSecurity.freeElectionEnds) globalThis.PolishSecurity.freeElectionEnds(Q);
     if (sanacjaCabinet(S) || imposedCabinet(S) || sovietCabinet(S)) {
       S.history.reasons.push({t: Q.time, kind: sanacjaCabinet(S) ? 'sanacja_cabinet_after_election' : sovietCabinet(S) ? 'soviet_cabinet_after_election' : 'imposed_cabinet_after_election', cabinet_id: S.cabinet.id});
       if (Q.sejm_pending && Q.sejm_pending.phase === 'results') {
@@ -4312,7 +4484,7 @@
     cabinet.supporter_ids.indexOf('pps') < 0;
   function oppositionMotionDue(Q, t) {
     const S = Q.S, cabinet = S.cabinet;
-    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || imposedCabinet(S) || revolutionCabinet(S)) return false;
+    if (!cabinet || cabinet.status !== 'active' || formationPending(Q) || imposedCabinet(S) || revolutionCabinet(S) || campTolerant(S) || cabinet.transition) return false;
     if (cabinet.partner_ids.indexOf('pps') < 0 && !outsiderMotionChapter(Q, cabinet)) return false;
     if (cabinet.dismissal_motion && cabinet.dismissal_motion.status === 'open') return false;
     if (cabinet.opposition_motion_at !== undefined && cabinet.opposition_motion_at !== null && t - cabinet.opposition_motion_at < OPPOSITION_MOTION_REST) return false;
@@ -4704,6 +4876,10 @@
 
   function cabinetFalls(Q, reason) {
     const S = Q.S, cabinet = S.cabinet;
+    // Z — 2.46: the cabinet of the Centrolew after Piłsudski gave way in 1931 falls while he lives: the sanacja takes the power back.
+    if (globalThis.PolishSecurity && globalThis.PolishSecurity.handoverFalls && globalThis.PolishSecurity.handoverFalls(Q, reason)) return;
+    // Z — 2.46: the transitional cabinet of 1937 prepares the free election; the dissolved Sejm cannot dismiss it.
+    if (cabinet && cabinet.transition && S.parliament.next_election && S.parliament.next_election.free) return;
     // Z — 1.50: on the path of Sanacja the cabinet of the camp of Piłsudski does not fall by the arithmetic of the Sejm; the President keeps it
     // (the event of the reappointment is a card of PolishSecurity).
     if (cabinet && cabinet.sanacja && rules.chapterNumber(S) >= 2) {
@@ -6591,6 +6767,8 @@
     candidateShown: candidateShown,
     premierPartner: premierPartner,
     submitFormation: submitFormation,
+    HESITATION: HESITATION, premierHesitates: premierHesitates, hesitationStatus: hesitationStatus, hesitationView: hesitationView, hesitationChoose: hesitationChoose,
+    hesitationLine: hesitationLine, premierChance: premierChance, hesitationRecord: hesitationRecord, CENTRE_RELIEF: CENTRE_RELIEF, gatesOf: gatesOf, broadOpen: broadOpen,
     openCrisis: openCrisis,
     situationChanged: situationChanged,
     beginPostElectionFormation: beginPostElectionFormation,

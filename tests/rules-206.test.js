@@ -133,7 +133,7 @@ test('2.06/2.08 (7A, 13B, N3A) the card from I 1934 after a strike of ours, only
   assert.equal(offerDue(revReady(weakCamp('en'), {strike: false})), false, 'no strike');
   const cases = {
     militia: c => { c.S.militia.strength = 300; },
-    unions: c => { c.S.unions.rail.readiness = 30; c.S.unions.industry.readiness = 30; },
+    unions: c => { c.S.unions.rail.readiness = 29; c.S.unions.industry.readiness = 29; },
     radicalism: c => { PolishRules.profileState(c.S).adopted = PolishRules.profileState(c.S).adopted.filter(a => a.id !== 'radicalism'); },
   };
   for (const id of Object.keys(cases)) {
@@ -143,7 +143,7 @@ test('2.06/2.08 (7A, 13B, N3A) the card from I 1934 after a strike of ours, only
   }
   // A strong union of industry instead of the railways.
   const industry = revReady(weakCamp('en'));
-  industry.S.unions.rail.readiness = 30;
+  industry.S.unions.rail.readiness = 29;
   industry.S.unions.industry.readiness = 45;
   assert.equal(offerDue(industry), true, 'industry instead of the railways');
   // In the cabinet the police do not break up our strikes, and PPS does not rise against its own government.

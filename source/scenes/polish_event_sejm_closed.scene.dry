@@ -1,0 +1,57 @@
+title: Piłsudski Closes the Sejm
+subtitle: The police keep the deputies of the opposition out.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.closedDue(Q) !}
+on-arrival: {!
+// Z — 2.46 (the user's decision of 1 I 2027; alternate history): a month after nobody entered the cabinet of the sanacja, when it does not give way
+// (PolishSecurity.closedChoose; the weaker sanacja: campShaken).
+PolishSecurity.closedView(Q);
+!}
+
+= Piłsudski Closes the Sejm
+
+No party wants to govern together with the sanacja, and without a majority the cabinet will not carry even the budget through the Sejm. Piłsudski does not give way: the President adjourns the session for three months, and the police do not let the deputies of the opposition into the building.
+
+Even some of the supporters of the Marshal think that one cannot govern like this. The sanacja loses its authority, and its opponents, from the socialists to the nationalists, gain courage.
+
+- @assembly
+- @strike
+- @quiet
+
+@assembly
+title: Convene the deputies of the opposition outside the Sejm
+subtitle: [+ pl_c3k_assembly_line +]
+choose-if: {! return PolishSecurity.closedStatus(Q, 'assembly').available !}
+unavailable-subtitle: [+ pl_c3k_assembly_why +]
+on-arrival: {!
+PolishSecurity.closedChoose(Q, 'assembly');
+!}
+go-to: result
+
+@strike
+title: Call a strike in defence of the Sejm
+subtitle: [+ pl_c3k_strike_line +]
+choose-if: {! return PolishSecurity.closedStatus(Q, 'strike').available !}
+unavailable-subtitle: [+ pl_c3k_strike_why +]
+on-arrival: {!
+PolishSecurity.closedChoose(Q, 'strike');
+!}
+go-to: result
+
+@quiet
+title: Do not react
+subtitle: [+ pl_c3k_quiet_line +]
+on-arrival: {!
+PolishSecurity.closedChoose(Q, 'quiet');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski Closes the Sejm
+
+[+ pl_c3k_result +]
+
+- @root: Continue.

@@ -15,6 +15,7 @@ PolishSecurity.rod4View(Q);
 [+ pl_c4o_intro +]
 
 - @appeal
+- @premier
 - @refuse
 
 @appeal
@@ -24,6 +25,26 @@ on-arrival: {!
 Q.pl_c4o_pick = PolishSecurity.rod4Choose(Q, 'appeal') === 'pick' ? 1 : 0;
 !}
 go-to: pick if pl_c4o_pick = 1; result if pl_c4o_pick = 0
+
+# Z — 2.46 (the user's decisions of 1 I 2027): a strong PPS asks for the office of prime minister (PolishSecurity.rodPremierChoose).
+@premier
+title: We demand the office of prime minister
+subtitle: [+ pl_c4o_premier_line +]
+view-if: pl_c4o_premier_shown = 1
+on-arrival: {!
+Q.pl_c4o_agreed = PolishSecurity.rodPremierChoose(Q) ? 1 : 0;
+!}
+go-to: result if pl_c4o_agreed = 1; premier_refused if pl_c4o_agreed = 0
+
+@premier_refused
+new-page: true
+
+= The Government of National Defence
+
+[+ pl_c4o_result +]
+
+- @appeal
+- @refuse
 
 @refuse
 title: We will not cooperate with the cabinet

@@ -1,0 +1,41 @@
+title: Piłsudski Gives Way
+subtitle: No party wants to govern with the sanacja.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.yieldsDue(Q) !}
+on-arrival: {!
+// Z — 2.46 (the user's decisions of 1 I 2027; alternate history): a month after nobody entered the cabinet of a weak sanacja (PolishSecurity.yieldsChoose).
+PolishSecurity.yieldsView(Q);
+!}
+
+= Piłsudski Gives Way
+
+No party wants to govern together with the sanacja, and in the Sejm it has fewer than a third of the deputies. After a month of vain talks Piłsudski agrees to a cabinet of the Centrolew, but he keeps the army for himself.
+
+- @form
+- @refuse
+
+@form
+title: Form a cabinet of the Centrolew
+subtitle: [+ pl_c3k_form_line +]
+on-arrival: {!
+PolishSecurity.yieldsChoose(Q, 'form');
+!}
+go-to: result
+
+@refuse
+title: Refuse
+subtitle: [+ pl_c3k_refuse_line +]
+on-arrival: {!
+PolishSecurity.yieldsChoose(Q, 'refuse');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= Piłsudski Gives Way
+
+[+ pl_c3k_result +]
+
+- @root: Continue.

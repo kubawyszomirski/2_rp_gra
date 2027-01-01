@@ -377,7 +377,7 @@ test('2.14 the relation of the army with PPS: a hidden scale from 40, raised by 
   const {Q, S} = ours('en', 1937, 5);
   const rel = () => PolishSecurity.armyRelation(S);
   assert.equal(rel(), 40);
-  assert.equal(PolishSecurity.armyChance(S), 0.02, '0.002 for each point below 50');
+  assert.equal(PolishSecurity.armyChance(S), 0.08, '0.008 for each point below 50 (2.46)');
   S.chapter_four.cards.cop = {choice: 'private', t: 0};
   assert.equal(rel(), 45, 'the Central Industrial District of our cabinet');
   S.chapter_four.cards.rod = {choice: 'all', t: 0, ours: true};
@@ -390,10 +390,10 @@ test('2.14 the relation of the army with PPS: a hidden scale from 40, raised by 
   assert.equal(rel(), 30, 'the political strikes (−5 each)');
   Object.assign(S.militia, {banned: false, armed: true, strength: 600});
   assert.equal(rel(), 20, 'an armed Milicja (−10)');
-  assert.equal(PolishSecurity.armyChance(S), 0.06, '0.002 for each point below 50');
+  assert.equal(PolishSecurity.armyChance(S), 0.16, 'at most 0.16 a month');
   S.cabinet.portfolios = Object.assign({}, S.cabinet.portfolios, {interior: 'kpp'});
   assert.equal(rel(), 10, 'the police in the hands of the KPP (−10)');
-  assert.equal(PolishSecurity.armyChance(S), 0.08, 'at most 0.08 a month');
+  assert.equal(PolishSecurity.armyChance(S), 0.16, 'at most 0.16 a month');
   {
     const o = ours('en', 1937, 5);
     o.S.chapter_four.cards.builds = {choice: 'support', t: 0};
@@ -402,18 +402,18 @@ test('2.14 the relation of the army with PPS: a hidden scale from 40, raised by 
     assert.equal(PolishSecurity.armyRelation(o.S), 35, 'the control of the army irritates the officers (−10)');
     o.S.chapter_four.army_coup = {case: 'ours'};
     const shares = PolishSecurity.armyShares(o.S, {case: 'ours'});
-    assert.ok(Math.abs(shares.rebels - (0.34 + 0.002 * 15) * 0.85) < 1e-6, 'but fewer officers go with the plotters: ' + shares.rebels);
+    assert.ok(Math.abs(shares.rebels - (0.40 + 0.002 * 15) * 0.85) < 1e-6, 'but fewer officers go with the plotters: ' + shares.rebels);
   }
 });
 
-test('2.14 the coup against any cabinet with PPS ministers comes with a chance of the month; the rebels have 34% and more with a worse relation (B)', () => {
+test('2.14 the coup against any cabinet with PPS ministers comes with a chance of the month; the rebels have 40% and more with a worse relation (B)', () => {
   {
     const {engine, Q, S} = ours('pl', 1937, 4);
     S.rng.rolls['chapter_four:army_coup:t' + T(1937, 4)] = 0;
     assert.equal(PolishSecurity.armyWarningDue(Q), false, 'from V 1937');
     Q.time = T(1937, 5);
-    S.rng.rolls['chapter_four:army_coup:t' + Q.time] = 0.03;
-    assert.equal(PolishSecurity.armyCoupCase(Q), null, 'the roll of the month is above the chance of 0.02');
+    S.rng.rolls['chapter_four:army_coup:t' + Q.time] = 0.09;
+    assert.equal(PolishSecurity.armyCoupCase(Q), null, 'the roll of the month is above the chance of 0.08');
     Q.time = T(1937, 6);
     S.rng.rolls['chapter_four:army_coup:t' + Q.time] = 0.01;
     assert.equal(PolishSecurity.armyCoupCase(Q), 'ours');
@@ -425,7 +425,7 @@ test('2.14 the coup against any cabinet with PPS ministers comes with a chance o
     engine.goToScene('polish_event_c4_army_coup');
     assert.match(page(engine), /Wojskowi żądają ustąpienia naszego rządu, a rząd odmawia\./);
     choose(engine, '@auto');
-    assert.equal(S.chapter_four.army_coup.shares.rebels, 0.36, '34% and 0.002 for each point below 50');
+    assert.equal(S.chapter_four.army_coup.shares.rebels, 0.42, '40% and 0.002 for each point below 50');
     assert.match(page(engine), /Oddziały wierne rządowi rozbiły zamachowców, a generalny inspektor sił zbrojnych traci stanowisko\. Nasz minister obejmuje resort spraw wojskowych\./);
     assert.equal(S.cabinet.portfolios.reichswehr, 'pps');
   }

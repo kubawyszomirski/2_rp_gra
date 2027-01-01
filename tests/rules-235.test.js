@@ -798,6 +798,7 @@ test('2.35: English texts of the four cards without gaps', () => {
 
 // Real months: the chapter played by the engine from `c` until `stop` or the end of the game; returns the scenes met with the month.
 function play(c, order, stop = () => false) {
+  for (let n = 1; n <= 3; n += 1) Object.assign(c.S.rng.rolls, {['national_coup:' + n + ':pils:turnout']: 0, ['national_coup:' + n + ':legal:turnout']: 0.999}); // 2.46: the stronger nationalists lose
   const log = console.log, Q = c.Q, met = [];
   console.log = () => {};
   // The start of the chapter carries the election of 1936; here the next one falls after the end of the game.

@@ -420,18 +420,18 @@ test('2.36, epilog „Październik 1939”: the front holds — each version of 
 test('2.36, epilog: when the front does not hold — the conditions and the two new versions of the usual epilogue', () => {
   const X = PolishSecurity.SEPTEMBER, sure = {west: 90, army: 75};
   const SIGNED_RED = ' Związek Sowiecki, związany układem z Francją i Anglią, nie uderza na Polskę. W drugiej połowie września Armia Czerwona wchodzi drogami wyznaczonymi w sierpniowej umowie i zajmuje wschodnie województwa. O tym, czy z nich odejdzie, rozstrzygnie już rząd sowiecki.';
-  for (const weak of [{west: 84}, {army: 69}]) {
+  for (const weak of [{west: 79}, {army: 54}]) { // 2.46: from 80 and 55
     const c = ending(Object.assign({}, SURE, weak));
     assert.deepEqual([c.end, c.Q.pl_epi_date, c.Q.pl_epi_5, PolishSecurity.westEnd(c.S)], ['pps', 'Wrzesień 1939', '', false]);
     assert.equal(c.Q.pl_epi_allies, X.allies.strong[1] + SIGNED_RED);
   }
   assert.equal(ending(Object.assign({}, SURE, {west: 50})).Q.pl_epi_allies, X.allies.passive[1] + SIGNED_RED);
   const STRONG = 'Francja i Anglia wypowiadają Niemcom wojnę, a francuskie wojsko uderza na zachodzie całą siłą. Polskie armie zatrzymują Niemców na linii Wisły, ale w drugiej połowie września od wschodu wkracza Armia Czerwona i front, zaatakowany od tyłu, załamuje się w ciągu kilku dni.';
-  for (const foreign of [sure, {west: 94, army: 70}, {west: 85, army: 100}]) {
+  for (const foreign of [sure, {west: 94, army: 55}, {west: 80, army: 100}]) {
     const c = ending(foreign);
     assert.deepEqual([c.end, c.Q.pl_epi_allies, c.Q.pl_epi_5], ['pps', STRONG, '']);
   }
-  for (const foreign of [{west: 84, army: 100}, {west: 100, army: 69}]) assert.equal(ending(foreign).Q.pl_epi_allies, X.allies.strong[1] + X.red_army[1]);
+  for (const foreign of [{west: 79, army: 100}, {west: 100, army: 54}]) assert.equal(ending(foreign).Q.pl_epi_allies, X.allies.strong[1] + X.red_army[1]);
   // Not without PPS in the cabinet and not during a civil war.
   for (const cabinet of ['out', 'right', 'support']) assert.notEqual(ending({west: 100, army: 100}, cabinet).end, 'west', cabinet);
   const war = ending(SURE, 'pps', c => { c.S.chapter_three.revolution = {status: 'war'}; });
@@ -532,7 +532,7 @@ test('2.36, obok sojuszu ze Związkiem Sowieckim: the epilogues', () => {
   // After the agreement of the three powers the Red Army came as agreed, so nothing is said of the pact: in the new ending and in the usual one.
   const signed = ending(Object.assign({}, SURE, M_PAPER));
   assert.deepEqual([signed.end, signed.Q.pl_epi_allies], ['west', X.west.convention[1]]);
-  const weaker = ending(Object.assign({}, SURE, M_PAPER, {army: 60}));
+  const weaker = ending(Object.assign({}, SURE, M_PAPER, {army: 54}));
   assert.ok(weaker.end === 'pps' && weaker.Q.pl_epi_allies.endsWith('O tym, czy z nich odejdzie, rozstrzygnie już rząd sowiecki.'), weaker.Q.pl_epi_allies);
   // The usual epilogue of a strong West without the agreement: the Red Army breaks the front, and the pact proved worthless.
   const broken = ending(Object.assign({west: 90, army: 75}, M_PAPER));
@@ -585,6 +585,7 @@ test('2.36: a save of an earlier release without the new fields plays on', () =>
 
 // Real months: the chapter played by the engine until the end of the game; returns the scenes met with the month.
 function play(c, order) {
+  for (let t = T(1935, 6); t <= T(1939, 8); t += 1) c.S.rng.rolls['national_plot:t' + t] = 0.999; // 2.46: the stronger nationalists stay out of the walk
   const log = console.log, Q = c.Q, met = [];
   c.months = {};
   console.log = () => {};

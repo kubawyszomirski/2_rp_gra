@@ -1,0 +1,51 @@
+title: A Memorandum for the President
+subtitle: PPS presents its demands at the Castle.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.memorialDue(Q) !}
+on-arrival: {!
+// Z — 2.46 (the user's decisions of 1 I 2027): once, a month after the solidarity strike with the peasants that won, while the sanacja governs without us and
+// PPS has at least 8% of the poll; the answer of the President is alternate history (PolishSecurity.memorialChoose; PL-CARDS-2.46).
+PolishSecurity.memorialView(Q);
+!}
+
+= A Memorandum for the President
+
+The strike in the towns and in the countryside has shown that the cabinet is not in control of the country. A delegation of PPS presents our demands to President Mościcki, and his advisers fear further strikes.
+
+- @transition
+- @election
+- @resign
+
+@transition
+title: Demand a transitional cabinet and a free election
+subtitle: [+ pl_c4v_transition_line +]
+on-arrival: {!
+PolishSecurity.memorialChoose(Q, 'transition');
+!}
+go-to: result
+
+@election
+title: Demand a free election, but do not enter the cabinet
+subtitle: [+ pl_c4v_election_line +]
+on-arrival: {!
+PolishSecurity.memorialChoose(Q, 'election');
+!}
+go-to: result
+
+@resign
+title: Demand the resignation of the President
+subtitle: [+ pl_c4v_resign_line +]
+on-arrival: {!
+PolishSecurity.memorialChoose(Q, 'resign');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= A Memorandum for the President
+
+[+ pl_c4v_result +]
+
+- @root: Continue.

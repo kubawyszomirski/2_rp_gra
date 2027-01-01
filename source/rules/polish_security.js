@@ -1319,7 +1319,9 @@
     if (course !== 'none') government.courseChange(Q, mode, course, course === 'stance');
     cabinet.pps_mode = mode;
     cabinet.supporter_ids = mode === 'external_support' ? ['pps'] : cabinet.supporter_ids.filter(id => id !== 'pps');
-    cabinet.partner_ids = mode === 'member' ? ['pps'] : cabinet.partner_ids.filter(id => id !== 'pps');
+    // Z — 2.46: the party that entered the cabinet of the sanacja in the winter of 1931 stays in it.
+    const ally = coalitionSeats(Q.S) ? coalitionOf(Q.S).partner : null;
+    cabinet.partner_ids = mode === 'member' ? (ally ? [ally, 'pps'] : ['pps']) : cabinet.partner_ids.filter(id => id !== 'pps');
     for (const key of Object.keys(cabinet.portfolios)) if (mode !== 'member' && cabinet.portfolios[key] === 'pps') cabinet.portfolios[key] = 'expert';
     // Z — 1.76 (5A): when PPS chooses its portfolios on the next pages, none is given here.
     if (mode === 'member' && !(options && options.noLabour)) cabinet.portfolios.labor = 'pps';
@@ -2085,7 +2087,8 @@
     const S = Q.S, next = S.parliament.next_election;
     if (!lateChapter(S) || !c3Record(S) || chapterThreeRegime(S) !== 'camp' || presidentCamp(S)) return 0;
     if (next && (next.law === 'sanacja' || next.law === 'soviet')) return 0;
-    return round(clip((LATE_ABUSE.pivot - S.politics.democracy) / LATE_ABUSE.span, 0, LATE_ABUSE.max), 4);
+    // Z — 2.46: the free election of 1937 held by the minister of the sanacja has half the abuses.
+    return round(clip((LATE_ABUSE.pivot - S.politics.democracy) / LATE_ABUSE.span, 0, LATE_ABUSE.max) * (next && next.free ? MEMORIAL.abuse : 1), 4);
   }
   function abuseTransfer(votes, amount) {
     const others = Object.keys(votes).filter(p => p !== 'bbwr'), sum = others.reduce((n, p) => n + votes[p], 0);
@@ -6335,7 +6338,8 @@
     if (c.party === 'zln' || (c.partner_ids || []).indexOf('zln') >= 0) return 'right';
     return 'other';
   }
-  const campStrong = S => clubOf(S, 'bbwr') * 2 > (S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0);
+  // Z — 2.46: with the party that entered its cabinet in the winter of 1931 (coalitionSeats).
+  const campStrong = S => (clubOf(S, 'bbwr') + coalitionSeats(S)) * 2 > (S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0);
 
   // Rule 1: the same pressure of the crisis for everyone. The output falls hardest until the autumn of 1932, less until the summer of 1933,
   // then grows a little and from the summer of 1934 more; the pressure of 1930 ends in December 1930.
@@ -6381,6 +6385,8 @@
     settleCrisisOrganisations(Q, t);
     // Z — 1.99: the prime minister of the camp for the next month (decision 2A).
     campPremier(Q, t + 1);
+    // Z — 2.46: the sanacja without a majority in the winter of 1931.
+    coalitionMonth(Q, t + 1);
     // Z — 2.10: in chapter IV the name of the party of the sanacja (5A) and the elections under the new constitution (6A).
     if (fourthChapter(S)) { campNameMonth(Q, t + 1); c4Elections(Q, t + 1); chapterFourMonth(Q, t + 1); chapterFourLate(Q, t + 1); splitMonth(Q, t + 1); allianceMonth(Q, t + 1); }
     // Z — 2.12: the investments of a cabinet of the right and the works slowed down by our unions („Wielkie budowy”, „Wielkie inwestycje”).
@@ -6826,7 +6832,8 @@
     // Z — 2.34 (decision W4 A): four levels of the readiness — below `poor`, from `poor`, from `ready` and from `firm`; the plan of the rivers has its own paragraph.
     foreign: Object.freeze({west: 35, army: 36, poor: 30, ready: 40, firm: 55, weak: 30, strong: 60,
       // Z — 2.36 (P): the ending „Październik 1939” — the trust of the West from `sure` and the readiness from `hold`; from `neutral` the Soviet Union waits.
-      sure: 85, hold: 70, neutral: 95}),
+      // Z — 2.46 (the rare endings): 80 and 55 instead of 85 and 70.
+      sure: 80, hold: 55, neutral: 95}),
     advance_ready: ['The Polish army puts up stiff resistance and in many places stops the German armoured divisions, and the anti-aircraft guns defend the towns against the aircraft. The tanks stand before Warsaw only after two weeks.',
       'Polskie wojsko stawia twardy opór i na wielu odcinkach zatrzymuje niemieckie dywizje pancerne, a działa przeciwlotnicze bronią miast przed samolotami. Czołgi stają pod Warszawą dopiero po dwóch tygodniach.'],
     advance_weak: ['The Polish army is too weak to stop the German armoured divisions, and the aircraft bomb the towns. After only a few days the tanks stand before Warsaw.',
@@ -7220,6 +7227,269 @@
     government.writeGovernmentMirrors(Q);
     return due;
   }
+
+  // ---- Z — 2.46 (the cards „Sanacja szuka koalicjanta”, „Piłsudski ustępuje” and „Piłsudski zamyka Sejm”; the user's decisions of 1 I 2027) -------
+  // Alternate history, without a source. In the winter of 1930–31 a strike or an armed resistance has freed the prisoners of Brest and BBWR has no majority
+  // in the Sejm elected after it. Piłsudski does not hand over the power: he looks for a party that will enter the cabinet and share the blame for the
+  // crisis. PPS can persuade the parties of the centre to refuse, offer itself, or keep out of it. A month later, when nobody came in, a weak sanacja (fewer
+  // than a third of the deputies) may give way to a cabinet of the Centrolew; otherwise Piłsudski has the session adjourned and the police keep the deputies
+  // of the opposition out. Ruling without the Sejm costs the sanacja its authority: it is weaker by COALITION.closed.setback (sanacjaStrength), the plot of
+  // the nationalists draws more of the army, and a czyn of ours goes better, as long as this Sejm lasts and the sanacja governs (campShaken).
+  // PSL Piast is never the partner: its leader, Wincenty Witos, has just been a prisoner of Brest. Numbers: game values (P).
+  const COALITION = Object.freeze({parties: Object.freeze(['pschd', 'npr']), cost: 2, portfolio: Object.freeze({pschd: 'justice', npr: 'labor'}),
+    join: Object.freeze({base: 0.5, per_relation: -0.008, calm: 50, convinced: -0.35, min: 0.05, max: 0.9}),
+    offer: Object.freeze({base: 0.5, per_relation: 0.01, calm: 50, min: 0.1, max: 0.85, credibility: -6, factions: Object.freeze({lewica: 12})}),
+    aside: Object.freeze({factions: Object.freeze({centrum: -2})}),
+    yields: Object.freeze({share: 1 / 3, base: 0.9, strength: 20, per_point: 0.02, min: 0.2, max: 0.9}),
+    form: Object.freeze({budget: 3, tolerance: 12, wait: 2}), refuse: Object.freeze({credibility: 3, factions: Object.freeze({lewica: -4})}),
+    closed: Object.freeze({months: 3, setback: 10, democracy: 3, rebels: 0.04, plot: 0.5, czyn: 0.03}),
+    assembly: Object.freeze({cost: 1, factions: Object.freeze({lewica: -3}), arrests: 0.3, per_strength: 0.01, strength: 30, min: 0.15, max: 0.6, held: Object.freeze({credibility: 3}),
+      broken: Object.freeze({relation: -5}), democracy: 2, press: 20, press_months: 3}),
+    strike: Object.freeze({cost: 2, factions: Object.freeze({lewica: -5, centrum: 3}), won: Object.freeze({credibility: 4}), democracy: 3, reach: 4, trust: 5}),
+    quiet: Object.freeze({factions: Object.freeze({centrum: -2, lewica: 4})})});
+  const sejmTerm = S => (S.parliament && S.parliament.term ? S.parliament.term.result_id || null : null);
+  const coalitionOf = S => { const r = c3Record(S); return r && r.coalition ? r.coalition : null; };
+  // The seats the sanacja has with the party that entered its cabinet, until the next election.
+  const coalitionSeats = S => { const x = coalitionOf(S); return x && x.partner && S.cabinet && S.cabinet.sanacja && x.term === sejmTerm(S) ? clubOf(S, x.partner) : 0; };
+  const chamberOf = S => (S.parliament.clubs || []).reduce((n, c) => n + c.seats, 0);
+  // How much the authority of the sanacja suffers from ruling without the Sejm: 0, 1 or 2.
+  function campShaken(S) {
+    const x = S && S.chapter_three ? coalitionOf(S) : null;
+    return x && x.shaken && S.cabinet && S.cabinet.sanacja && x.term === sejmTerm(S) ? x.shaken : 0;
+  }
+  const sejmClosed = Q => { const x = Q.S && Q.S.chapter_three ? coalitionOf(Q.S) : null; return !!x && !!x.closed_until && Q.time < x.closed_until; };
+  const sejmClosedWhy = () => L('Piłsudski has closed the Sejm, so no bill can be filed.', 'Piłsudski zamknął Sejm, więc nie można zgłosić ustawy.');
+  const coalitionDue = Q => {
+    const S = Q.S, two = S && S.chapter_two, b = two && two.events ? two.events.brest : null;
+    return campRuleThree(Q) && !fourthChapter(S) && Q.time <= C3_START + 1 && two.path === 'S' && !!b && !!b.won && S.cabinet.pps_mode === 'opposition' && !coalitionOf(S) &&
+      clubOf(S, 'bbwr') > 0 && !campStrong(S);
+  };
+  // The party the sanacja can win over: with BBWR it has a majority; the one least tied to us first.
+  const coalitionPartner = S => COALITION.parties.filter(id => clubOf(S, id) > 0 && 2 * (clubOf(S, 'bbwr') + clubOf(S, id)) > chamberOf(S))
+    .sort((a, b) => (S.actors.relations[a] || 0) - (S.actors.relations[b] || 0) || (a < b ? -1 : 1))[0] || null;
+  function coalitionChance(S, partner, convinced) {
+    const X = COALITION.join;
+    return clip(X.base + X.per_relation * ((S.actors.relations[partner] || 0) - X.calm) + (convinced ? X.convinced : 0), X.min, X.max);
+  }
+  function coalitionStatus(Q, choice) {
+    if (!coalitionDue(Q) || ['convince', 'offer', 'aside'].indexOf(choice) < 0) return no('');
+    return choice === 'convince' && Q.S.party_orgs.cash + 1e-9 < COALITION.cost ? no(cashWhy(COALITION.cost)) : OK;
+  }
+  function coalitionView(Q) {
+    const X = COALITION, b = ((Q.S.chapter_two || {}).events || {}).brest || {};
+    Q.pl_c3k_intro = b.choice === 'armed' ? L("The cabinet has given way to the armed resistance and released the deputies imprisoned in Brest. But in the new Sejm the sanacja lacks the votes for a majority, so Piłsudski is looking for a party that will enter the cabinet and take part of the blame for the crisis.",
+      "Rząd ugiął się przed zbrojnym oporem i wypuścił posłów więzionych w Brześciu. W nowym Sejmie sanacji brakuje jednak głosów do większości, więc Piłsudski szuka stronnictwa, które wejdzie do rządu i weźmie na siebie część winy za kryzys.") :
+      L("The cabinet has given way to the strike and released the deputies imprisoned in Brest. But in the new Sejm the sanacja lacks the votes for a majority, so Piłsudski is looking for a party that will enter the cabinet and take part of the blame for the crisis.",
+        "Rząd ugiął się przed strajkiem i wypuścił posłów więzionych w Brześciu. W nowym Sejmie sanacji brakuje jednak głosów do większości, więc Piłsudski szuka stronnictwa, które wejdzie do rządu i weźmie na siebie część winy za kryzys.");
+    Q.pl_c3k_convince_line = costLine(X.cost) + L('If none enters the cabinet, the sanacja stays without a majority in the Sejm. The better our relations with these parties, the more readily they will listen to us.',
+      'Jeśli żadne nie wejdzie do rządu, sanacja zostanie bez większości w Sejmie. Im lepsze mamy stosunki z tymi stronnictwami, tym chętniej nas posłuchają.');
+    Q.pl_c3k_convince_why = coalitionDue(Q) ? coalitionStatus(Q, 'convince').reason : '';
+    Q.pl_c3k_offer_line = costLine(0) + L('We demand Labour and one more portfolio, but we shall answer for the crisis together with the sanacja. The discontent of the Left of PPS rises sharply (' + signed(X.offer.factions.lewica) + '), and our credibility falls (' + signed(X.offer.credibility) + ').',
+      'Żądamy Pracy i jeszcze jednego resortu, ale za kryzys odpowiemy razem z sanacją. Niezadowolenie Lewicy PPS gwałtownie wzrasta (' + signed(X.offer.factions.lewica) + '), a nasza wiarygodność spada (' + signed(X.offer.credibility) + ').');
+    Q.pl_c3k_aside_line = costLine(0) + L('We save our strength, and our partners of the Centrolew will decide themselves whether to enter the cabinet. The discontent of the Centre of PPS falls (' + signed(X.aside.factions.centrum) + ').',
+      'Oszczędzamy siły, a partnerzy z Centrolewu sami zdecydują, czy wejść do rządu. Niezadowolenie Centrum PPS spada (' + signed(X.aside.factions.centrum) + ').');
+    for (const key of COALITION_PORTFOLIOS) Q['pl_c3k_' + key + '_why'] = '';
+  }
+  // Returns 'pick' when the sanacja takes PPS into the cabinet and PPS chooses its second portfolio on the next page.
+  function coalitionChoose(Q, choice) {
+    const status = coalitionStatus(Q, choice);
+    if (!status.available) throw new Error('coalitionChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, t = Q.time, X = COALITION, cause = 'chapter_three:coalition:' + choice, r = c3Record(S);
+    const x = {choice: choice, t: t, term: sejmTerm(S), partner: null, ours: false, next: null, next_t: null, answer: null, closed_until: null, shaken: 0, won: null};
+    r.coalition = x;
+    let text = '';
+    if (choice === 'convince') payCash(S, X.cost);
+    else react(Q, {credibility: X[choice].credibility || 0, factions: factionsHere(S, X[choice].factions)}, cause);
+    if (choice === 'offer') {
+      const pils = S.actors.relations.pilsudski || 0;
+      x.ours = rules.roll(S, cause) < clip(X.offer.base + X.offer.per_relation * (pils - X.offer.calm), X.offer.min, X.offer.max);
+      if (x.ours) {
+        setPpsMode(Q, 'member');
+        x.pick = true;
+        S.history.reasons.push({t: t, kind: 'sanacja_coalition', choice: choice, ours: true, partner: null});
+        government.writeGovernmentMirrors(Q);
+        party.writeMirrors(Q);
+        Q.pl_c3k_result = L('Piłsudski accepts our proposal.', 'Piłsudski przyjmuje naszą propozycję.');
+        return 'pick';
+      }
+      text = L('Piłsudski rejects our proposal and goes on talking with the parties of the centre. ', 'Piłsudski odrzuca naszą propozycję i dalej rozmawia ze stronnictwami centrum. ');
+    }
+    const partner = coalitionPartner(S);
+    if (partner && rules.roll(S, 'chapter_three:coalition:partner') < coalitionChance(S, partner, choice === 'convince')) {
+      const c = S.cabinet, two = S.chapter_two.centrolew;
+      x.partner = partner;
+      c.partner_ids = (c.partner_ids || []).filter(id => id !== partner).concat([partner]);
+      if (c.portfolios[X.portfolio[partner]] !== undefined) c.portfolios[X.portfolio[partner]] = partner;
+      if (two) two.list_partners = (two.list_partners || two.partners || []).filter(id => id !== partner);
+      text += partner === 'pschd' ? L('The Christian Democrats enter the cabinet. The sanacja has a majority in the Sejm, and the Centrolew loses one of its parties.',
+        'Do rządu wchodzi chadecja. Sanacja ma większość w Sejmie, a Centrolew traci jedno ze stronnictw.') :
+        L('The National Workers’ Party enters the cabinet. The sanacja has a majority in the Sejm, and the Centrolew loses one of its parties.',
+          'Do rządu wchodzi Narodowa Partia Robotnicza. Sanacja ma większość w Sejmie, a Centrolew traci jedno ze stronnictw.');
+    } else {
+      x.next_t = t + 1;
+      text += L('No party wants to govern with the sanacja. The cabinet is left without a majority in the Sejm.', 'Żadne stronnictwo nie chce rządzić z sanacją. Rząd zostaje bez większości w Sejmie.');
+    }
+    S.history.reasons.push({t: t, kind: 'sanacja_coalition', choice: choice, ours: false, partner: x.partner});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c3k_result = text;
+    return 'result';
+  }
+  // The second portfolio of PPS in the cabinet of the sanacja, which keeps Military Affairs, the Interior and Foreign Affairs.
+  const COALITION_PORTFOLIOS = Object.freeze(['finance', 'economic', 'justice', 'agriculture', 'education']);
+  function coalitionPick(Q, key) {
+    const S = Q.S, x = coalitionOf(S);
+    if (!x || !x.pick || COALITION_PORTFOLIOS.indexOf(key) < 0) throw new Error('coalitionPick: ' + key);
+    x.pick = false;
+    S.cabinet.portfolios[key] = 'pps';
+    S.history.reasons.push({t: Q.time, kind: 'sanacja_coalition_portfolio', portfolio: key});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c3k_result = L('PPS enters the cabinet of the sanacja. Our portfolios are ' + portfolioList(['labor', key]) + '.', 'PPS wchodzi do rządu sanacji. Nasze resorty to ' + portfolioList(['labor', key]) + '.');
+    return key;
+  }
+
+  // The month `t`, a month after nobody entered the cabinet: the sanacja gives way or closes the Sejm. And the handover that came to nothing.
+  function coalitionMonth(Q, t) {
+    const S = Q.S, x = coalitionOf(S), open = S.politics.broad_open, c = S.cabinet, X = COALITION;
+    if (x && x.next_t === t && !x.next && c && c.sanacja && c.status === 'active' && c.pps_mode === 'opposition') {
+      const weak = clubOf(S, 'bbwr') < X.yields.share * chamberOf(S), strength = sanacjaStrength(Q);
+      const p = clip(X.yields.base - X.yields.per_point * (strength - X.yields.strength), X.yields.min, X.yields.max);
+      x.next = weak && rules.roll(S, 'chapter_three:coalition:yields') < p ? 'yields' : 'closed';
+      S.history.reasons.push({t: t, kind: 'sanacja_without_majority', outcome: x.next, strength: strength});
+      if (x.next === 'closed') {
+        x.closed_until = t + X.closed.months;
+        x.shaken = 1;
+        S.chapter_two.setback = (S.chapter_two.setback || 0) + X.closed.setback;
+        campPrecedent(Q, 'sejm_closed', X.closed.democracy);
+      }
+    }
+    if (open && open.by === 'handover') {
+      if (open.tolerates && t >= open.t + X.form.tolerance) open.tolerates = false;
+      // Two months after Piłsudski gave way there is still no cabinet of ours or backed by us.
+      if (!open.formed && t >= open.t + X.form.wait) {
+        if (c && c.status === 'active' && !c.sanacja && (c.party === 'pps' || c.pps_mode !== 'opposition')) open.formed = t;
+        else handoverEnds(Q, t, false);
+      }
+    }
+  }
+  const yieldsDue = Q => { const x = Q.S && campRuleThree(Q) ? coalitionOf(Q.S) : null; return !!x && x.next === 'yields' && !x.answer; };
+  function yieldsView(Q) {
+    const X = COALITION;
+    Q.pl_c3k_form_line = costLine(0) + L('Together with our partners we choose the prime minister and share the portfolios. The sanacja announces that for a year it will not try to overthrow the cabinet.',
+      'Razem z partnerami wybieramy premiera i dzielimy resorty. Sanacja zapowiada, że przez rok nie będzie próbowała obalić rządu.');
+    Q.pl_c3k_refuse_line = costLine(0) + L('The sanacja alone goes on answering for the crisis. The discontent of the Left of PPS falls (' + signed(X.refuse.factions.lewica) + '), and our credibility grows (' + signed(X.refuse.credibility) + ').',
+      'Za kryzys dalej odpowiada tylko sanacja. Niezadowolenie Lewicy PPS spada (' + signed(X.refuse.factions.lewica) + '), a nasza wiarygodność rośnie (' + signed(X.refuse.credibility) + ').');
+  }
+  function yieldsChoose(Q, choice) {
+    if (!yieldsDue(Q) || ['form', 'refuse'].indexOf(choice) < 0) throw new Error('yieldsChoose: ' + choice);
+    const S = Q.S, t = Q.time, x = coalitionOf(S), X = COALITION;
+    x.answer = choice;
+    S.history.reasons.push({t: t, kind: 'sanacja_yields', choice: choice});
+    if (choice === 'refuse') {
+      react(Q, {credibility: X.refuse.credibility, factions: factionsHere(S, X.refuse.factions)}, 'chapter_three:coalition:refuse');
+      Q.pl_c3k_result = L('PPS refuses. The sanacja governs on without a majority in the Sejm.', 'PPS odmawia. Sanacja rządzi dalej bez większości w Sejmie.');
+    } else {
+      S.politics.broad_open = {by: 'handover', t: t, tolerates: true, formed: null};
+      S.cabinet.sanacja = false;
+      if (globalThis.PolishEconomy) globalThis.PolishEconomy.changePool(S, X.form.budget, t, 'handover_1931', 'The reserve of the budget for the new cabinet', 'Rezerwa budżetowa dla nowego rządu');
+      government.cabinetFalls(Q, 'handover');
+      Q.pl_c3k_result = L('The cabinet of the sanacja resigns. The parties of the Centrolew begin talks on a new cabinet.', 'Rząd sanacji podaje się do dymisji. Stronnictwa Centrolewu zaczynają rozmowy o nowym rządzie.');
+    }
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    return choice;
+  }
+  // The sanacja takes the power back: no cabinet of ours was formed, or it fell before the death of Piłsudski (not by the death of its premier).
+  function handoverEnds(Q, t, fell) {
+    const S = Q.S, due = C3_PREMIERS.filter(p => p.t <= t).pop() || C3_PREMIERS[0];
+    S.politics.broad_open = null;
+    S.politics.handover_ended = {t: t, fell: fell};
+    government.historicalCabinet(Q, {id: 'sanacja_returns', pm: due.pm, pm_name: due.name, pps_mode: 'opposition', supporters: [], basis: 'president', end_reason: 'sanacja_returns'});
+    S.cabinet.sanacja = true;
+    S.cabinet_crisis = null;
+    S.negotiation = null;
+    notice(S, t, (fell ? 'The cabinet of the Centrolew has fallen, and Piłsudski has again entrusted the power to his people.' : 'The parties of the Centrolew have formed no cabinet, so Piłsudski has again entrusted the power to his people.') + ' ' + due.name + ' has become prime minister.',
+      (fell ? 'Rząd Centrolewu upadł i Piłsudski znów powierzył władzę swoim ludziom.' : 'Stronnictwa Centrolewu nie utworzyły rządu, więc Piłsudski znów powierzył władzę swoim ludziom.') + ' Premierem został ' + due.name + '.');
+    government.writeGovernmentMirrors(Q);
+    return due;
+  }
+  // Called by PolishGovernment.cabinetFalls: true when the sanacja takes over at once.
+  function handoverFalls(Q, reason) {
+    const S = Q.S, open = S.politics && S.politics.broad_open;
+    if (!open || open.by !== 'handover' || reason === 'handover' || reason === 'premier_died' || Q.time >= C3_END || (S.cabinet && S.cabinet.sanacja)) return false;
+    handoverEnds(Q, Q.time, true);
+    return true;
+  }
+  // BBWR keeps its word for a year: it votes against neither the budget nor the cabinet.
+  const campTolerates = S => !!(S && S.politics && S.politics.broad_open && S.politics.broad_open.tolerates);
+
+  const closedDue = Q => { const x = Q.S && campRuleThree(Q) ? coalitionOf(Q.S) : null; return !!x && x.next === 'closed' && !x.answer; };
+  function closedStatus(Q, choice) {
+    if (!closedDue(Q) || ['assembly', 'strike', 'quiet'].indexOf(choice) < 0) return no('');
+    const cost = COALITION[choice].cost || 0;
+    return Q.S.party_orgs.cash + 1e-9 < cost ? no(cashWhy(cost)) : OK;
+  }
+  function closedView(Q) {
+    const X = COALITION, due = closedDue(Q);
+    Q.pl_c3k_assembly_line = costLine(X.assembly.cost) + L('The deputies of the Centrolew meet in spite of the ban and declare that the cabinet is breaking the constitution. The sanacja may lose even more of its authority, but those who take part risk arrest. The discontent of the Left of PPS falls (' + signed(X.assembly.factions.lewica) + ').',
+      'Posłowie Centrolewu zbiorą się mimo zakazu i ogłoszą, że rząd łamie konstytucję. Sanacja może stracić jeszcze więcej autorytetu, ale uczestnikom grozi aresztowanie. Niezadowolenie Lewicy PPS spada (' + signed(X.assembly.factions.lewica) + ').');
+    Q.pl_c3k_strike_line = costLine(X.strike.cost) + L('If the factories and the railways stop, Piłsudski will have to open the Sejm. If the strike fails, the unions lose people and the trust of the workers. The discontent of the Left of PPS falls (' + signed(X.strike.factions.lewica) + '), and that of the Centre rises (' + signed(X.strike.factions.centrum) + ').',
+      'Jeśli staną fabryki i koleje, Piłsudski będzie musiał otworzyć Sejm. Jeśli strajk się nie uda, związki stracą ludzi i zaufanie robotników. Niezadowolenie Lewicy PPS spada (' + signed(X.strike.factions.lewica) + '), a Centrum wzrasta (' + signed(X.strike.factions.centrum) + ').');
+    Q.pl_c3k_quiet_line = costLine(0) + L('The Sejm stays closed for three months, and we save our strength. The discontent of the Centre of PPS falls (' + signed(X.quiet.factions.centrum) + '), and that of the Left rises (' + signed(X.quiet.factions.lewica) + ').',
+      'Sejm pozostanie zamknięty przez trzy miesiące, a my oszczędzamy siły. Niezadowolenie Centrum PPS spada (' + signed(X.quiet.factions.centrum) + '), a Lewicy wzrasta (' + signed(X.quiet.factions.lewica) + ').');
+    for (const key of ['assembly', 'strike']) Q['pl_c3k_' + key + '_why'] = due ? closedStatus(Q, key).reason : '';
+  }
+  function closedChoose(Q, choice) {
+    const status = closedStatus(Q, choice);
+    if (!status.available) throw new Error('closedChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
+    const S = Q.S, t = Q.time, x = coalitionOf(S), X = COALITION[choice], cause = 'chapter_three:sejm_closed:' + choice;
+    x.answer = choice;
+    if (X.cost) payCash(S, X.cost);
+    react(Q, {factions: factionsHere(S, X.factions)}, cause);
+    const weaker = n => { x.shaken = 2; S.chapter_two.setback = (S.chapter_two.setback || 0) + n; };
+    if (choice === 'assembly') {
+      rules.sharpAct(Q, 1, cause);
+      x.won = rules.roll(S, cause) >= clip(X.arrests + X.per_strength * (sanacjaStrength(Q) - X.strength), X.min, X.max);
+      if (x.won) {
+        react(Q, X.held, cause + ':held');
+        weaker(COALITION.closed.setback / 2);
+      } else {
+        react(Q, X.broken, cause + ':broken');
+        S.politics.democracy = clip(S.politics.democracy - X.democracy, 0, 100);
+        party.addPressRestriction(Q, {id: 'suspension:t' + t, event_id: cause, reach_penalty: X.press, expires_at: t + X.press_months});
+      }
+      Q.pl_c3k_result = x.won ? L('The deputies of the Centrolew meet in a hired hall, and the police do not dare to touch them. Newspapers all over the country print their declaration, and the sanacja loses even more of its authority.',
+        'Posłowie Centrolewu zbierają się w wynajętej sali, a policja nie ma odwagi ich tknąć. Ich oświadczenie drukują gazety w całym kraju i sanacja traci jeszcze więcej autorytetu.') :
+        L('The police break up the meeting and arrest a dozen or so deputies. “Robotnik” is suspended for three months.', 'Policja rozpędza zebranie i aresztuje kilkunastu posłów. „Robotnik” zostaje zawieszony na trzy miesiące.');
+    } else if (choice === 'strike') {
+      rules.sharpAct(Q, 2, cause);
+      x.won = rules.roll(S, cause) < strikeChance(Q);
+      if (x.won) {
+        react(Q, X.won, cause + ':won');
+        x.closed_until = null;
+        S.politics.democracy = clip(S.politics.democracy + X.democracy, 0, 100);
+        weaker(COALITION.closed.setback / 2);
+      } else {
+        for (const id of Object.keys(S.unions || {})) {
+          S.unions[id].reach = clip(S.unions[id].reach - X.reach, 0, 100);
+          S.unions[id].trust = clip(S.unions[id].trust - X.trust, 0, 100);
+        }
+      }
+      Q.pl_c3k_result = x.won ? L('The factories and the railways stop. After a week Piłsudski gives way, and the deputies return to the Sejm.', 'Stają fabryki i koleje. Po tygodniu Piłsudski ustępuje i posłowie wracają do Sejmu.') :
+        L('Only some of the factories stop, and the strike dies out after two days. The Sejm stays closed, and the unions lose people and the trust of the workers.',
+          'Staje tylko część fabryk i po dwóch dniach strajk wygasa. Sejm pozostaje zamknięty, a związki tracą ludzi i zaufanie robotników.');
+    } else {
+      Q.pl_c3k_result = L('PPS limits itself to a protest in “Robotnik”. The building of the Sejm stands empty until the spring.', 'PPS poprzestaje na proteście w „Robotniku”. Gmach Sejmu stoi pusty do wiosny.');
+    }
+    S.history.reasons.push({t: t, kind: 'sejm_closed_answer', choice: choice, won: x.won});
+    party.writeMirrors(Q);
+    return choice;
+  }
+  const C31_EXPORTS = {COALITION: COALITION, coalitionDue: coalitionDue, coalitionStatus: coalitionStatus, coalitionView: coalitionView, coalitionChoose: coalitionChoose, coalitionPick: coalitionPick,
+    coalitionPartner: coalitionPartner, coalitionChance: coalitionChance, coalitionMonth: coalitionMonth, yieldsDue: yieldsDue, yieldsView: yieldsView, yieldsChoose: yieldsChoose,
+    closedDue: closedDue, closedStatus: closedStatus, closedView: closedView, closedChoose: closedChoose, handoverFalls: handoverFalls, campTolerates: campTolerates,
+    campShaken: campShaken, sejmClosed: sejmClosed, sejmClosedWhy: sejmClosedWhy};
 
   // The name day of the Marshal, 19 III 1932 (PL-CARDS-1.99): a state holiday in all but name. With good relations, or with PPS in the cabinet of
   // the camp or behind it, PPS sends a delegation or none; otherwise a bouquet or nothing. Once, in March 1932, while the camp governs.
@@ -9880,7 +10150,8 @@
   // The chance that the plot of this month is made: none up to the agitation of 10, then 0.0015 for each point, at most 0.06 (2.40).
   function nationalChance(S) {
     const mob = politics.rightState(S).mobilisation;
-    return mob <= NAT.calm ? 0 : round(Math.min(NAT.chance_max, NAT.per_point * (mob - NAT.calm)), 4);
+    // Z — 2.46: and the nationalists plot more often against it.
+    return mob <= NAT.calm ? 0 : round(Math.min(NAT.chance_max, NAT.per_point * (mob - NAT.calm)) * (1 + COALITION.closed.plot * campShaken(S)), 4);
   }
 
   // The month: the news, the two cards and the plot. A plot whose cabinet changed to one of the right or of a strong camp is dropped.
@@ -10090,11 +10361,14 @@
   // not count) and under the civilian control of the army (×0.85); the government 0.34, more with an army more loyal to the legal authorities
   // than in 1926. Calibrated on the hidden turnout of 1926: without our organisations the plotters win about one in three, with a strong strike
   // of the railway workers about one in eleven, with Akcja Socjalistyczna of 600 people about one in eight and with both almost never.
-  const NAT_ARMY = Object.freeze({rebels: 0.30, government: 0.34, legal: 0.6, legal_base: 0.37, owp: 0.85, onr: 0.9, oversight: 0.85, min: 0.15, max: 0.65});
+  // Z — 2.46 (the coups stronger, accepted 1 I 2027): 0.37 of the army instead of 0.30, so that the plot wins about one time in four (one in eight before).
+  const NAT_ARMY = Object.freeze({rebels: 0.37, government: 0.34, legal: 0.6, legal_base: 0.37, owp: 0.85, onr: 0.9, oversight: 0.85, min: 0.15, max: 0.65});
   const ourBan = rec => !!rec && rec.ours === true && rec.banned === true;
   function natShares(S) {
     const army = forceOf(S, ARMY), r = c3Record(S) || {};
     let rebels = NAT_ARMY.rebels;
+    // Z — 2.46: part of the army turns away from a sanacja that governs without the Sejm.
+    rebels += COALITION.closed.rebels * campShaken(S);
     if (ourBan(r.owp)) rebels *= NAT_ARMY.owp;
     if (ourBan(r.onr)) rebels *= NAT_ARMY.onr;
     if (controlSteps(S).indexOf('oversight') >= 0) rebels *= NAT_ARMY.oversight;
@@ -10604,7 +10878,10 @@
   // very good relations with them, a strong Milicja, a strong union of the railway workers or of industry, a working radicalism and does not
   // condemn the Soviet model. Unless the revolution is crushed in its first days, a civil war of three to nine months follows, led by the
   // Tymczasowy Rząd Ludowy (the name echoes the Lublin government of November 1918). All values are game values (PL-CARDS-2.06).
-  const REV = Object.freeze({from: rules.timeOf(1934, 1), kpp: 70, industry: Object.freeze({reach: 60, readiness: 40}),
+  const REV = Object.freeze({from: rules.timeOf(1934, 1), kpp: 60, industry: Object.freeze({reach: 60, readiness: 40}),
+    // Z — 2.46 (the user's decision of 1 I 2027: „milicja 400 osob”, „próg związków dla czynu ma wynosić 40%”): what the card of the czyn asks for. A strong
+    // Milicja and strong unions (MILITIA_STRONG, RAIL_STRONG, `industry`) still count in the fighting itself.
+    ready: Object.freeze({militia: 400, reach: 40, readiness: 30}),
     stay: Object.freeze({kpp: -10, lewica: 5}),
     // W2A: the share of revolutions crushed in their first days.
     crush: Object.freeze({base: 1 / 3, moscow: 1 / 6, trained: 0.03, unions: 0.03, min: 0.10}),
@@ -10708,6 +10985,8 @@
   const industryStrong = S => !!S.unions && !!S.unions.industry && S.unions.industry.reach >= REV.industry.reach && S.unions.industry.readiness >= REV.industry.readiness;
   const revUnionsStrong = S => railStrong(S) || industryStrong(S);
   const bothUnions = S => railStrong(S) && industryStrong(S);
+  const revMilitiaReady = S => militiaStrong(S) || (!!S.militia && !S.militia.banned && S.militia.strength >= REV.ready.militia);
+  const revUnionsReady = S => revUnionsStrong(S) || ['rail', 'industry'].some(id => !!S.unions && !!S.unions[id] && S.unions[id].reach >= REV.ready.reach && S.unions[id].readiness >= REV.ready.readiness);
   const authoritarian = S => { const g = chapterThreeRegime(S); return g === 'camp' || g === 'right'; };
   // Z — 2.08 (N1B with the user's note, N2B, N3A, R2A, D1A, D2A of 26 XII 2026): the card „Robotnicy chcą chwycić za broń” comes in the
   // month after we call a strike, once a strike, while it lasts or after the police broke it up, from I 1934, when PPS is not in the cabinet
@@ -10720,7 +10999,7 @@
     if (!S.chapter || !lateOpen(S) || !r || t < REV.from) return false;
     if (r.revolution && r.revolution.status !== 'refused' && !secondCzyn(S)) return false;
     if (!S.cabinet || S.cabinet.status !== 'active' || ppsMember(S) || chapterThreeRegime(S) === 'pps') return false;
-    if (!militiaAlive(S) || !militiaStrong(S) || !revUnionsStrong(S)) return false;
+    if (!militiaAlive(S) || !revMilitiaReady(S) || !revUnionsReady(S)) return false;
     return !!land || rules.profileActive(S, 'radicalism') || rules.profileActive(S, 'militarism');
   }
   // Z — 2.17 (4A): the chapter in which a czyn broke out; one new czyn in chapter IV after a czyn of chapter III that did not win, once our
@@ -10764,7 +11043,7 @@
     if (!revolutionOfferDue(Q) || ['kpp', 'alone', 'stay'].indexOf(choice) < 0) return no('');
     if (choice === 'kpp' && !kppReady(Q.S)) {
       return no(ussrCondemned(Q.S) ? L('PPS condemns the Soviet model, so the communists will not fight beside us.', 'PPS potępia model sowiecki, więc komuniści nie pójdą z nami.') :
-        L('The communists do not trust us: they will fight beside us only when our relations with the KPP are very good.', 'Komuniści nam nie ufają: pójdą z nami dopiero wtedy, gdy nasze stosunki z KPP będą bardzo dobre.'));
+        L('The communists do not trust us: they will fight beside us only when our relations with the KPP are good.', 'Komuniści nam nie ufają: pójdą z nami dopiero wtedy, gdy nasze stosunki z KPP będą dobre.'));
     }
     return OK;
   }
@@ -10819,7 +11098,7 @@
     const W = revOf(S);
     const base = (W.kpp_path ? REV.g.base : W.alliance ? CZYN4.g : W.ludowcy ? REV.free.g.ludowcy : REV.free.g.alone) + (W.officers ? LAND_CZYN.g : 0);
     const help = W.help ? (W.kpp_path ? REV.g.moscow : REV.free.moscow) : 0;
-    const g = base + help + (S.militia && S.militia.trained ? REV.g.trained : 0) + (bothUnions(S) ? REV.g.unions : 0) + defection(S) + (W.mods || 0);
+    const g = base + help + COALITION.closed.czyn * campShaken(S) + (S.militia && S.militia.trained ? REV.g.trained : 0) + (bothUnions(S) ? REV.g.unions : 0) + defection(S) + (W.mods || 0);
     return clip(g, REV.g.min, REV.g.max);
   }
   // Who governs with us in the Tymczasowy Rząd Ludowy.
@@ -13396,7 +13675,52 @@
         'Rząd odrzuci nasze żądanie, bo uważa, że poradzi sobie bez nas. Nasza wiarygodność jednak rośnie (' + signed(D.refused.credibility) + '), bo w kraju widać, kto chce jedności w obliczu zagrożenia.'));
     Q.pl_c4o_refuse_line = costLine(0) + L('The cabinet grows more hostile (' + signed(D.refuse.government) + '), and the discontent of the Left of PPS falls (' + signed(D.refuse.factions.lewica) + ').',
       'Rząd jest nam bardziej wrogi (' + signed(D.refuse.government) + '), a niezadowolenie Lewicy PPS spada (' + signed(D.refuse.factions.lewica) + ').');
+    Q.pl_c4o_premier_shown = rodPremierStatus(Q).available ? 1 : 0;
+    Q.pl_c4o_premier_line = costLine(0) + L('We want the office of prime minister and Labour for ourselves, and leave the army and foreign affairs to the sanacja. The discontent of the Left of PPS rises (' + signed(ROD_PREMIER.factions.lewica) + ').',
+      'Chcemy dla siebie premiera i Pracy, a wojsko i sprawy zagraniczne zostawiamy sanacji. Niezadowolenie Lewicy PPS wzrasta (' + signed(ROD_PREMIER.factions.lewica) + ').');
     rodPickView(Q);
+  }
+  // Z — 2.46 (the user's decisions of 1 I 2027): a strong PPS with good relations with the sanacja, the ludowcy, the Christian Democrats and the NPR may ask
+  // for the office of prime minister. When the sanacja agrees, our premier leads a cabinet of all of them, with Labour for us; Military Affairs, Foreign
+  // Affairs and the Interior stay with the sanacja, which also keeps the decisions on foreign policy and the army (PolishForeign). When it refuses, the
+  // other answers of the card stay open. Alternate history; numbers: game values (P).
+  const ROD_PREMIER = Object.freeze({poll: 20, relation: 60, parties: Object.freeze(['bbwr', 'psl_wyzwolenie', 'psl_piast', 'pschd', 'npr']), factions: Object.freeze({lewica: 3}),
+    agrees: Object.freeze({base: 0.4, per_relation: 0.01, per_poll: 0.02, min: 0.2, max: 0.9}), premier: 'niedzialkowski', premier_name: 'Mieczysław Niedziałkowski'});
+  const rodParties = S => ROD_PREMIER.parties.filter(id => clubOf(S, id) > 0 && !(id === 'psl_wyzwolenie' && wyzwolenieJoined(S)));
+  function rodPremierStatus(Q) {
+    const S = Q.S;
+    if (!rod4Due(Q) || !S.cabinet.sanacja || !rodInvited(S) || c4Record(S).rod_premier) return no('');
+    return pollOfPps(S) >= ROD_PREMIER.poll && clubOf(S, 'bbwr') > 0 && rodParties(S).every(id => (S.actors.relations[id] || 0) >= ROD_PREMIER.relation) ? OK : no('');
+  }
+  function rodPremierChoose(Q) {
+    if (!rodPremierStatus(Q).available) throw new Error('rodPremierChoose: the option is not open');
+    const S = Q.S, t = Q.time, X = ROD_PREMIER, A = X.agrees, cause = 'chapter_four:rod:premier';
+    const chance = clip(A.base + A.per_relation * ((S.actors.relations.bbwr || 0) - X.relation) + A.per_poll * (pollOfPps(S) - X.poll), A.min, A.max);
+    const agreed = rules.roll(S, cause) < chance;
+    c4Record(S).rod_premier = {t: t, agreed: agreed};
+    S.history.reasons.push({t: t, kind: 'chapter_four_rod_premier', agreed: agreed});
+    if (!agreed) {
+      rod4View(Q);
+      Q.pl_c4o_result = L('The sanacja does not give up the office of prime minister, but it still invites us into the cabinet.', 'Sanacja nie oddaje urzędu premiera, ale nadal zaprasza nas do rządu.');
+      return false;
+    }
+    const ids = rodParties(S), others = ids.filter(id => id !== 'bbwr').sort((a, b) => clubOf(S, b) - clubOf(S, a));
+    government.historicalCabinet(Q, {id: 'rod', pm: X.premier, pm_name: X.premier_name, pps_mode: 'member', supporters: [], basis: 'president', end_reason: 'national_defence'});
+    const c = S.cabinet;
+    Object.assign(c, {party: 'pps', configuration_id: 'national_unity', sanacja: false, camp_foreign: true, partner_ids: ['pps'].concat(ids)});
+    Object.assign(c.portfolios, {labor: 'pps', interior: 'bbwr', reichswehr: 'bbwr', foreign: 'bbwr'});
+    const people = others.filter(peopleClub)[0], rest = ROD4.portfolios.filter(key => key !== 'agriculture');
+    if (people) c.portfolios.agriculture = people;
+    others.filter(id => id !== people).forEach((id, i) => { if (rest[i]) c.portfolios[rest[i]] = id; });
+    government.recountCabinet(Q);
+    armyReadies(S, t, 'rod');
+    react(Q, {factions: factionsHere(S, X.factions)}, cause);
+    releaseLeaders(Q, 'amnesty');
+    c4CardSet(S, 'rod', {choice: 'premier', t: t, invited: true, joined: true, portfolio: 'labor', allies: others});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c4o_result = L('The sanacja agrees, and our prime minister stands at the head of the Government of National Defence.', 'Sanacja się zgadza i na czele Rządu Obrony Narodowej staje nasz premier.');
+    return true;
   }
   // Returns 'pick' when PPS enters the cabinet and chooses its second portfolio on the next page.
   function rod4Choose(Q, choice) {
@@ -13470,7 +13794,85 @@
     }
     return null;
   }
+  // ---- Z — 2.46 (the card „Memoriał dla prezydenta”; the user's decisions of 1 I 2027) --------------------------------------------------------
+  // H, in part: in the middle of November 1937 twelve delegates of PPS handed President Mościcki a memorandum at the Castle and asked for an election under a
+  // democratic electoral law (Dziennik Polski, Lwów, 17 XI 1937, after the pro-government „Ekspress Poranny”; PL-CARDS-2.46). Its full text, the names of
+  // the delegates and the answer of the President: TBD — historical research required. A simplification: the game places it a month after the strike of
+  // August 1937. Alternate history: after a solidarity strike with the peasants that won the President may give way. A transitional cabinet with PPS (Labour and the Interior) or the cabinet of the sanacja holds a free election in three
+  // months, without the law of 1935; afterwards the broad cabinet of the left and the centre needs no crisis (S.politics.broad_open), and part of the
+  // military prepares a coup in 60 of 100 such games. Numbers: game values (P).
+  const MEMORIAL = Object.freeze({poll: 8, after: 1, window: 2, yields: Object.freeze({base: 0.7, reach: 40, per_reach: 0.005, min: 0.4, max: 0.85}),
+    transition: Object.freeze({factions: Object.freeze({lewica: 4})}), election: Object.freeze({factions: Object.freeze({lewica: -3})}),
+    resign: Object.freeze({relation: -5, factions: Object.freeze({lewica: -6})}), abuse: 0.5,
+    coup: Object.freeze({chance: 0.6, after: 2, months: 6}), premier: 'kwiatkowski', premier_name: 'Eugeniusz Kwiatkowski'});
+  const memorialDue = Q => {
+    const S = Q.S, x = c4Open(Q) ? c4Card(S, 'peasants') : null;
+    return !!x && x.choice === 'strike' && !!x.won && Q.time >= x.t + MEMORIAL.after && Q.time < x.t + MEMORIAL.after + MEMORIAL.window && !c4Card(S, 'memorial') &&
+      !!S.cabinet && S.cabinet.status === 'active' && !!S.cabinet.sanacja && S.cabinet.pps_mode !== 'member' && pollOfPps(S) >= MEMORIAL.poll && !Q.sejm_election_in_progress;
+  };
+  function memorialChance(S) {
+    const X = MEMORIAL.yields;
+    return clip(X.base + X.per_reach * (unionMean(S, 'reach') - X.reach), X.min, X.max);
+  }
+  function memorialView(Q) {
+    const X = MEMORIAL;
+    Q.pl_c4v_transition_line = costLine(0) + L('If the President gives way, we enter the cabinet together with people of the sanacja, so the discontent of the Left of PPS rises (' + signed(X.transition.factions.lewica) + '). The army does not lack officers who will not give up the power without a fight.',
+      'Jeśli prezydent ustąpi, wejdziemy do rządu razem z ludźmi sanacji, więc niezadowolenie Lewicy PPS wzrasta (' + signed(X.transition.factions.lewica) + '). W wojsku nie brakuje oficerów, którzy nie oddadzą władzy bez walki.');
+    Q.pl_c4v_election_line = costLine(0) + L('We take no responsibility for the cabinet of the sanacja, so the discontent of the Left of PPS falls (' + signed(X.election.factions.lewica) + '). But we shall not be able to see to it that the election is honest.',
+      'Nie bierzemy odpowiedzialności za rząd sanacji, więc niezadowolenie Lewicy PPS spada (' + signed(X.election.factions.lewica) + '). Nie będziemy jednak mogli dopilnować, żeby wybory były uczciwe.');
+    Q.pl_c4v_resign_line = costLine(0) + L('This is the sharpest of our demands. The discontent of the Left of PPS falls (' + signed(X.resign.factions.lewica) + '), and our relations with the sanacja worsen (' + signed(X.resign.relation) + ').',
+      'To najostrzejsze z naszych żądań. Niezadowolenie Lewicy PPS spada (' + signed(X.resign.factions.lewica) + '), a stosunki z sanacją się pogarszają (' + signed(X.resign.relation) + ').');
+  }
+  function memorialChoose(Q, choice) {
+    if (!memorialDue(Q) || ['transition', 'election', 'resign'].indexOf(choice) < 0) throw new Error('memorialChoose: ' + choice);
+    const S = Q.S, t = Q.time, X = MEMORIAL, cause = 'chapter_four:memorial:' + choice, institutions = globalThis.PolishInstitutions;
+    const agreed = choice !== 'resign' && rules.roll(S, 'chapter_four:memorial') < memorialChance(S);
+    if (choice !== 'transition' || agreed) react(Q, {relations: X[choice].relation ? {bbwr: X[choice].relation} : {}, factions: factionsHere(S, X[choice].factions)}, cause);
+    if (agreed) {
+      const day = isoDay(t), record = institutions.scheduleElection({kind: 'dissolution', dissolved_at: day, announced_at: day, basis: 'free_election_1937'});
+      record.law = null;
+      record.free = true;
+      S.parliament.next_election = record;
+      const r = c4Record(S);
+      (r.elections || (r.elections = {})).y1938 = {t: t, vote: record.vote_date};
+      S.politics.broad_open = {by: 'free_election', t: t, tolerates: false, formed: null};
+      if (choice === 'transition') {
+        government.historicalCabinet(Q, {id: 'transition', pm: X.premier, pm_name: X.premier_name, pps_mode: 'member', supporters: [], basis: 'president', end_reason: 'transition'});
+        const c = S.cabinet;
+        c.sanacja = false;
+        c.transition = true;
+        c.partner_ids = ['pps'];
+        c.portfolios.labor = 'pps';
+        c.portfolios.interior = 'pps';
+        releaseLeaders(Q, 'amnesty');
+      }
+      // The military against a cabinet with PPS, two months later at the earliest (armyCoupCase).
+      r.memorial_plot = {due: rules.roll(S, 'chapter_four:memorial:coup') < X.coup.chance, from: t + X.coup.after, to: t + X.coup.after + X.coup.months};
+    }
+    c4CardSet(S, 'memorial', {choice: choice, t: t, agreed: agreed});
+    S.history.reasons.push({t: t, kind: 'chapter_four_memorial', choice: choice, agreed: agreed});
+    government.writeGovernmentMirrors(Q);
+    party.writeMirrors(Q);
+    Q.pl_c4v_result = !agreed ? L('The President accepts the memorandum but does not meet our demands. The cabinet does not change.', 'Prezydent przyjmuje memoriał, ale nie spełnia naszych żądań. Rząd się nie zmienia.') :
+      choice === 'transition' ? L('The President gives way and appoints a transitional cabinet. We take Labour and the Interior, and in three months an election will be held under a new, democratic electoral law.',
+        'Prezydent ustępuje i powołuje rząd przejściowy. Obejmujemy Pracę i Sprawy Wewnętrzne, a za trzy miesiące odbędą się wybory według nowej, demokratycznej ordynacji.') :
+        L('The President dissolves the Sejm and announces an election under a new electoral law. It will be held by a minister of the Interior from the sanacja.',
+          'Prezydent rozwiązuje Sejm i zapowiada wybory według nowej ordynacji. Przeprowadzi je minister spraw wewnętrznych z sanacji.');
+    return agreed;
+  }
+  // Called by PolishGovernment.beginPostElectionFormation: after the free election the cabinet of the sanacja goes, unless it has won a majority.
+  function freeElectionEnds(Q) {
+    const S = Q.S, open = S.politics.broad_open;
+    if (!open || open.by !== 'free_election' || open.formed || !S.cabinet || !S.cabinet.sanacja) return false;
+    open.formed = Q.time;
+    if (campStrong(S)) { S.politics.broad_open = null; return false; }
+    S.cabinet.sanacja = false;
+    return true;
+  }
+
   const C4B_EXPORTS = {
+    MEMORIAL: MEMORIAL, memorialDue: memorialDue, memorialChance: memorialChance, memorialView: memorialView, memorialChoose: memorialChoose, freeElectionEnds: freeElectionEnds,
+    ROD_PREMIER: ROD_PREMIER, rodPremierStatus: rodPremierStatus, rodPremierChoose: rodPremierChoose,
     JEWISH_LAWS: JEWISH_LAWS, ndLeads: ndLeads, jewishLawsDue: jewishLawsDue, jewishLawsStatus: jewishLawsStatus, jewishLawsView: jewishLawsView, jewishLawsChoose: jewishLawsChoose,
     C4B: C4B, POGROMS4: POGROMS4, BENCHES4: BENCHES4, BUILDS4: BUILDS4, PEASANTS4: PEASANTS4, KPP4: KPP4, LAW38: LAW38, ROD4: ROD4,
     pogroms4Due: pogroms4Due, pogroms4Status: pogroms4Status, pogroms4View: pogroms4View, pogroms4Choose: pogroms4Choose,
@@ -14583,7 +14985,10 @@
   const ARMY4 = Object.freeze({start: 40, builds: 5, cop: 5, rod: 5, loan: 3, kpp_cabinet: -10, kpp_support: -5, kpp_interior: -10, kpp_amnesty: -5, kpp_pact: -5,
     money: 3, money_max: 9, cut: -6,
     front: -15, militia: -10, revolution: -15, strikes: -5,
-    peasants: -5, oversight: -10, calm: 50, per_point: 0.002, chance_max: 0.08, rebels: 0.34, rebels_per: 0.002, rebels_min: 0.30, rebels_max: 0.44});
+    peasants: -5, oversight: -10, calm: 50,
+    // Z — 2.46 (the coups stronger, accepted 1 I 2027; P): a month's chance of 0.008 for each point below `calm`, at most 0.16 (0.002 and 0.08 before), and
+    // 40% of the army behind the plotters at the relation of 50 instead of 34%, more when it is worse, at most 50%.
+    per_point: 0.008, chance_max: 0.16, rebels: 0.40, rebels_per: 0.002, rebels_min: 0.34, rebels_max: 0.50});
   const armyShift = S => (S.foreign && S.foreign.army_shift) || 0;
   function armyRelation(S) {
     const X = ARMY4, card = key => c4Card(S, key) || {}, rod = card('rod');
@@ -14612,7 +15017,7 @@
     return clip(n, 0, 100);
   }
   // The chance of the month that the military prepare a coup against a cabinet with PPS ministers: none at a relation of 50 or more,
-  // 0.002 for each point below 50, at most 0.08.
+  // 0.008 for each point below 50, at most 0.16 (2.46).
   function armyChance(S) {
     const rel = armyRelation(S);
     return rel >= ARMY4.calm ? 0 : round(Math.min(ARMY4.chance_max, ARMY4.per_point * (ARMY4.calm - rel)), 4);
@@ -14624,6 +15029,9 @@
     // Z — 2.31 (U2A): after Pomerania was given up by a cabinet with PPS ministers the plot is certain from its month, while that cabinet governs.
     // Z — 2.35 (A): with the Red Army in the country the military start no coup against our cabinet.
     if (S.foreign && S.foreign.garrisons === 'accepted') return null;
+    // Z — 2.46: the officers who do not accept what the President gave up in the autumn of 1937: decided once, with his answer, for the months after it.
+    const M = r.memorial_plot;
+    if (M && Q.time <= M.to && ourCabinet(S)) return M.due && Q.time >= M.from ? 'ours' : null;
     if (ourCabinet(S) && conceding(S) && S.foreign.plot_due && Q.time >= S.foreign.plot_due) return 'ours';
     if (ourCabinet(S) && Q.time >= C4D.coup_ours.from && Q.time <= (armyShift(S) < 0 ? C4D.coup_ours.conceded : C4D.coup_ours.to) &&
       rules.roll(S, 'chapter_four:army_coup:t' + Q.time) < armyChance(S)) return 'ours';
@@ -14674,7 +15082,7 @@
   const armyMember = S => !!S.cabinet && S.cabinet.pps_mode === 'member';
   function armyShares(S, C) {
     const army = forceOf(S, ARMY), legal = army ? army.loyalty_legal : NAT_ARMY.legal_base;
-    // Against a cabinet with PPS ministers (B and „Szansa i siła”): 34% of the army, and more the worse the relation of the army with PPS.
+    // Against a cabinet with PPS ministers (B and „Szansa i siła”; 2.46): 40% of the army, and more the worse the relation of the army with PPS.
     let rebels = C.case === 'ours' ? clip(ARMY4.rebels + ARMY4.rebels_per * (ARMY4.calm - armyRelation(S)), ARMY4.rebels_min, ARMY4.rebels_max) :
       clip(ARMY_COUP.rebels + ARMY_COUP.per_edge * (edgeOf(S) - EDGE.start), ARMY_COUP.rebels_min, ARMY_COUP.rebels_max);
     if (controlSteps(S).indexOf('oversight') >= 0) rebels *= NAT_ARMY.oversight;
@@ -16020,7 +16428,7 @@
     lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach, takeoverSince: takeoverSince,
   };
 
-  return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, K22_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, R20_EXPORTS, {
+  return Object.freeze(Object.assign({}, C31_EXPORTS, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, K22_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, R20_EXPORTS, {
     ARMY: ARMY,
     // Z — 2.09: civil marriage and divorce.
     marriageDue: marriageDue, marriageView: marriageView, marriageStatus: marriageStatus, marriageChoose: marriageChoose,

@@ -114,7 +114,7 @@ const noEmpty = text => assert.doesNotMatch(text, /undefined|null|NaN|\[\+|\?\]|
 
 test('2.34, pieniądze: when the card comes', () => {
   for (const year of [1936, 1937, 1938]) {
-    for (const cabinet of ALL) assert.equal(due(at('army_money', {cabinet, when: [year, 11]})), OURS.includes(cabinet), year + ' ' + cabinet);
+    for (const cabinet of ALL) assert.equal(due(at('army_money', {cabinet, when: [year, 11]})), OURS.concat(['member', 'expert']).includes(cabinet), year + ' ' + cabinet); // 2.46: also our ministers under another premier
     assert.equal(due(at('army_money', {when: [year, 12]})), true);
     for (const when of [[year, 10], [year + 1, 1]]) assert.equal(due(at('army_money', {when})), false, when.join());
   }
@@ -197,7 +197,7 @@ test('2.34, pieniądze: the queue of events lets the card through every year, an
 
 test('2.34: the line „Wojsko” of a cabinet without us, in December 1936 only', () => {
   const TEXT = 'Rząd rozpoczyna sześcioletni plan rozbudowy armii; pieniądze otrzymują przede wszystkim nowe fabryki broni, lotnictwo i obrona przeciwlotnicza.';
-  for (const cabinet of ['out', 'right', 'member', 'sanacja']) {
+  for (const cabinet of ['out', 'right', 'sanacja']) {
     const c = at('army_money', {cabinet});
     settle(c);
     assert.deepEqual([c.F.army_note_t, c.F.done.army_money_36], [T(1936, 11), {t: T(1936, 11), choice: 'none'}], cabinet);

@@ -315,6 +315,7 @@ test('2.13 a whole chapter IV under our cabinet: our cards come in their months 
   // if they do, here the units loyal to the government win.
   S.rng.rolls['army_coup:1:pils:turnout'] = 0.2;
   S.rng.rolls['army_coup:1:legal:turnout'] = 0.9;
+  for (let t = T(1935, 6); t <= T(1939, 8); t += 1) S.rng.rolls['national_plot:t' + t] = 0.999; // 2.46: the stronger plotters stay out of this test
   const seen = play(engine, ['send', 'ban', 'public', 'relief', 'all', 'run', 'refuse', 'wide', 'condemn', 'accept', 'ready', 'auto', 'close'],
     (Q, S, id) => S.chapter.status !== 'active');
   const when = scene => (seen.find(s => s[1] === scene) || [null])[0];

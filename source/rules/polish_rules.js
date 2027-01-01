@@ -234,6 +234,11 @@
     polish_event_c4_kpp: Object.freeze({definition_id: 'chapter_four.kpp', category: 5}),
     polish_event_c4_election38: Object.freeze({definition_id: 'chapter_four.election38', category: 4, keyed_by: 'election_month'}),
     polish_event_c4_rod: Object.freeze({definition_id: 'chapter_four.rod', category: 4}),
+    // Z — 2.46: the memorandum of PPS for the President, autumn 1937, and the sanacja without a majority, January – February 1931 (PL-CARDS-2.46).
+    polish_event_c4_memorial: Object.freeze({definition_id: 'chapter_four.memorial', category: 4}),
+    polish_event_sanacja_coalition: Object.freeze({definition_id: 'chapter_three.sanacja_coalition', category: 4}),
+    polish_event_sanacja_yields: Object.freeze({definition_id: 'chapter_three.sanacja_yields', category: 4}),
+    polish_event_sejm_closed: Object.freeze({definition_id: 'chapter_three.sejm_closed', category: 4}),
     // Z — 2.13: the common cards of chapter IV under our rule (PL-CARDS-2.13).
     polish_event_c4_pogroms_ours: Object.freeze({definition_id: 'chapter_four.pogroms_ours', category: 5}),
     polish_event_c4_benches_ours: Object.freeze({definition_id: 'chapter_four.benches_ours', category: 5}),

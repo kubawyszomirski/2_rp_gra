@@ -155,11 +155,11 @@ test('2.08 (N2B, N3A) under any government but ours, with a strong Milicja and u
 
 test('2.08 (R1A, 7A) the option with the communists is greyed with its reason; the ludowcy join from a relation of 60', () => {
   const c = ready(weakCamp('pl'));
-  c.S.actors.relations.kpp = 65;
+  c.S.actors.relations.kpp = 59;
   assert.equal(offerDue(c), true);
   c.engine.goToScene('polish_event_revolution');
   assert.equal(choice(c.engine, '@kpp').canChoose, false);
-  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Komuniści nam nie ufają: pójdą z nami dopiero wtedy, gdy nasze stosunki z KPP będą bardzo dobre.');
+  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Komuniści nam nie ufają: pójdą z nami dopiero wtedy, gdy nasze stosunki z KPP będą dobre.');
   assert.doesNotMatch(page(c.engine), /Komuniści wzywają/);
   assert.match(flat(choice(c.engine, '@alone').subtitle), /Walczymy sami, bez komunistów i ludowców\./);
   assert.equal(flat(choice(c.engine, '@stay').subtitle), 'Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS wzrasta (+5).');

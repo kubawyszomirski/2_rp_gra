@@ -1,0 +1,18 @@
+{
+  "source": "scenes/polish_event_c4_memorial.scene.dry",
+  "status": "complete",
+  "lines": {
+    "title: A Memorandum for the President": "title: Memoriał dla prezydenta",
+    "subtitle: PPS presents its demands at the Castle.": "subtitle: PPS przedstawia swoje żądania na Zamku.",
+    "= A Memorandum for the President": "= Memoriał dla prezydenta",
+    "The strike in the towns and in the countryside has shown that the cabinet is not in control of the country. A delegation of PPS presents our demands to President Mościcki, and his advisers fear further strikes.": "Strajk w miastach i na wsi pokazał, że rząd nie panuje nad krajem. Delegacja PPS przedstawia prezydentowi Mościckiemu nasze żądania, a jego doradcy boją się następnych strajków.",
+    "[+ pl_c4v_result +]": "[+ pl_c4v_result +]",
+    "- @root: Continue.": "- @root: Dalej.",
+    "title: Demand a transitional cabinet and a free election": "title: Zażądaj rządu przejściowego i wolnych wyborów",
+    "subtitle: [+ pl_c4v_transition_line +]": "subtitle: [+ pl_c4v_transition_line +]",
+    "title: Demand a free election, but do not enter the cabinet": "title: Zażądaj wolnych wyborów, ale nie wchodź do rządu",
+    "subtitle: [+ pl_c4v_election_line +]": "subtitle: [+ pl_c4v_election_line +]",
+    "title: Demand the resignation of the President": "title: Zażądaj ustąpienia prezydenta",
+    "subtitle: [+ pl_c4v_resign_line +]": "subtitle: [+ pl_c4v_resign_line +]"
+  }
+}

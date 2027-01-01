@@ -111,6 +111,15 @@ function form(engine, params) {
     }
     pick(engine, F + 'ports_next');
   }
+  // Z — 2.46: the partner that fears a prime minister of PPS: the answers of `params.hesitation` in order (by default the portfolios, then the office);
+  // after the office is given up PPS chooses its portfolios again.
+  const hesitation = () => {
+    if (!at('hesitation')) return;
+    if (!(params.hesitation || ['ministries', 'premier', 'hold']).some(c => pick(engine, F + 'hes_' + c))) pick(engine, F + 'hes_hold');
+    if (at('portfolio_menu')) pick(engine, F + 'ports_next');
+    if (at('summary')) pick(engine, F + 'submit');
+  };
+  hesitation();
   // Z — 1.89 (decision 18A): with nothing to set on the summary the offer goes at once and the result follows.
   if (at('result')) { pick(engine, F + 'done'); return true; }
   if (!at('summary')) return false;
@@ -127,6 +136,7 @@ function form(engine, params) {
     if (!pick(engine, F + 'var_opposition')) return false;
     if (!at('result') && !pick(engine, F + 'submit')) return false;
   }
+  hesitation();
   pick(engine, F + 'done');
   return true;
 }
