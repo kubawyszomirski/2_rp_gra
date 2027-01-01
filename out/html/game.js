@@ -94,28 +94,73 @@
     applyShowNumbers(!!show);
   };
 
+  // ---- The dark mode and the size of the letters (Z — 2.48): settings of this browser. core.js does not store them.
+  var DARK_KEY = 'pps_dark_mode', FONT_KEY = 'pps_font_size';
+  var stored = function(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return null;
+    }
+  };
+  var store = function(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (e) {
+    }
+  };
+  var setDarkMode = function(dark) {
+    window.dendryUI.dark_mode = dark;
+    document.body.classList.toggle('dark-mode', dark);
+  };
+  window.enableLightMode = function() {
+    setDarkMode(false);
+    store(DARK_KEY, '0');
+  };
+  window.enableDarkMode = function() {
+    setDarkMode(true);
+    store(DARK_KEY, '1');
+  };
+  // The size of all letters in per cent of the usual one (--pl-font in look.css).
+  var fontSize = 100;
+  var setFontSize = function(size) {
+    fontSize = Math.max(70, Math.min(160, Math.round(size / 10) * 10 || 100));
+    document.body.style.setProperty('--pl-font', String(fontSize / 100));
+    document.getElementById('font_size_value').textContent = fontSize + '%';
+  };
+  window.increaseFontSize = function() {
+    setFontSize(fontSize + 10);
+    store(FONT_KEY, String(fontSize));
+  };
+  window.decreaseFontSize = function() {
+    setFontSize(fontSize - 10);
+    store(FONT_KEY, String(fontSize));
+  };
+  // Z — 2.48 (the user's decisions of 1 I 2027): the pictures of events are always shown, nothing is animated and the page has no backgrounds,
+  // whatever an older version of the game stored in this browser.
+  var fixPresentation = function(dendryUI) {
+    dendryUI.show_portraits = true;
+    dendryUI.disable_bg = false;
+    dendryUI.animate = false;
+    dendryUI.animate_bg = false;
+    dendryUI.setBg = function() {
+    };
+  };
+
   // Texts of the page itself (index.html) and of the inherited interface code.
   var UI_TEXT = {
-    game_title: {en: 'PPS: An Alternate History', pl: 'PPS: historia alternatywna'},
-    page_title: {en: 'PPS: An Alternate History', pl: 'PPS: historia alternatywna'},
+    // Z — 2.48 (the user's choice of 1 I 2027). The title in source/info.dry stays: the saves and the achievements of a browser are kept under it.
+    game_title: {en: 'PPS: A Game of the Second Polish Republic', pl: 'PPS: gra o II RP'},
     library: {en: 'Library', pl: 'Biblioteka'},
+    achievements: {en: 'Achievements', pl: 'Osiągnięcia'},
+    credits: {en: 'Credits', pl: 'Twórcy i licencje'},
     save_load: {en: 'Save/Load', pl: 'Zapis i odczyt'},
     options: {en: 'Options', pl: 'Opcje'},
     other_language: {en: 'Polski', pl: 'English'},
     tab_main: {en: 'Party', pl: 'Partia'},
-    tab_politics: {en: 'Politics', pl: 'Polityka'},
-    tab_economy: {en: 'Economy', pl: 'Gospodarka'},
-    tab_defense: {en: 'Defense', pl: 'Obronność'},
     tab_polls: {en: 'Polls', pl: 'Sondaże'},
     tab_overview: {en: 'Overview', pl: 'Przegląd'},
     tab_state: {en: 'State', pl: 'Państwo'},
-    tick_government: {en: 'Cabinet', pl: 'Rząd'},
-    tick_budget: {en: 'Budget', pl: 'Budżet'},
-    tick_inflation: {en: 'Inflation', pl: 'Inflacja'},
-    tick_unemployment: {en: 'Unemployment', pl: 'Bezrobocie'},
-    tick_democracy: {en: 'Democracy', pl: 'Demokracja'},
-    tick_grievance: {en: 'Grievance', pl: 'Niezadowolenie'},
-    tick_elections: {en: 'Elections', pl: 'Wybory'},
     music: {en: 'Music', pl: 'Muzyka'},
     currently_playing: {en: 'Currently playing: ', pl: 'Teraz gra: '},
     volume: {en: 'Volume:', pl: 'Głośność:'},
@@ -125,9 +170,6 @@
     settings: {en: 'Settings', pl: 'Ustawienia'},
     language: {en: 'Language:', pl: 'Język:'},
     effect_numbers: {en: 'Numbers in choices:', pl: 'Liczby w opisach decyzji:'},
-    backgrounds: {en: 'Backgrounds:', pl: 'Tła:'},
-    event_images: {en: 'Event images:', pl: 'Obrazy wydarzeń:'},
-    animations: {en: 'Animations:', pl: 'Animacje:'},
     music_setting: {en: 'Music:', pl: 'Muzyka:'},
     color_scheme: {en: 'Color scheme:', pl: 'Kolory:'},
     on: {en: 'On', pl: 'Wł.'},
@@ -138,7 +180,6 @@
     decrease_font: {en: 'Decrease font size', pl: 'Zmniejsz czcionkę'},
     increase_font: {en: 'Increase font size', pl: 'Zwiększ czcionkę'},
     close: {en: 'Close', pl: 'Zamknij'},
-    mods: {en: 'Mods', pl: 'Mody'},
     import_save: {en: 'Import save file:', pl: 'Wczytaj plik zapisu:'},
     save: {en: 'Save', pl: 'Zapisz'},
     load: {en: 'Load', pl: 'Wczytaj'},
@@ -153,8 +194,6 @@
     undiscardable: {en: 'cannot be discarded', pl: 'nie do odrzucenia'},
     free_place: {en: 'empty place', pl: 'wolne miejsce'},
     urgent: {en: 'urgent', pl: 'pilne'},
-    group_party: {en: 'Party', pl: 'Partia'},
-    group_state: {en: 'State', pl: 'Państwo'},
     pinned: {en: 'Central Executive Committee - actions are only usable once per 9 months.', pl: 'Centralny Komitet Wykonawczy — każda decyzja raz na 9 miesięcy.'},
     continue_choice: {en: 'Continue...', pl: 'Dalej…'},
     show_unavailable: {en: 'Show unavailable options', pl: 'Pokaż niedostępne opcje'},
@@ -213,7 +252,7 @@
       return;
     }
     document.documentElement.lang = window.currentLanguage;
-    document.title = uiText('page_title');
+    document.title = uiText('game_title');
     $('[data-i18n]').each(function() {
       this.textContent = uiText(this.getAttribute('data-i18n'));
     });
@@ -460,6 +499,12 @@
     game = ui.game;
 
     // Add your custom code here.
+    fixPresentation(dendryUI);
+    // Before the first page is drawn, so a dark page is never light for a moment.
+    if (typeof document !== 'undefined' && document.body) {
+      setDarkMode(stored(DARK_KEY) === '1');
+      setFontSize(Number(stored(FONT_KEY)) || 100);
+    }
     guardLoadedSaves(dendryUI);
     describeUnavailable(Object.getPrototypeOf(dendryUI.dendryEngine));
     // Card draws, deck checks and card opening follow the Polish rules (implementation plan, stage 1).
@@ -492,6 +537,9 @@
             var at = parseInt(this.getAttribute('data-choice'), 10);
             this.setAttribute('data-choice', String(order[at]));
           });
+        }
+        if (window.PolishLook) {
+          window.PolishLook.dressChoices(this.$content[0], shown, this.dendryEngine.state.sceneId);
         }
         addChoicePortraits(this, shown);
         // Z — 1.92 (the user's note 11, decision 11A of 13 XII 2026): the options that cannot be chosen now stand greyed in their places, with
@@ -535,21 +583,12 @@
       ui.loadGame(url);
   };
 
-  window.showStats = function() {
-    if (window.dendryUI.dendryEngine.state.sceneId.startsWith('library')) {
-        window.dendryUI.dendryEngine.goToScene('backSpecialScene');
-    } else {
-        window.dendryUI.dendryEngine.goToScene('library');
-    }
-  };
-
-  window.showMods = function() {
-    window.hideOptions();
-    if (window.dendryUI.dendryEngine.state.sceneId.startsWith('mod_loader')) {
-        window.dendryUI.dendryEngine.goToScene('backSpecialScene');
-    } else {
-        window.dendryUI.dendryEngine.goToScene('mod_loader');
-    }
+  // Z — 2.48: the Library, the achievements and the credits open from the strip at the top in any place of the game (special scenes). The same
+  // link, or the button Back, returns exactly there; the month and the open page stay as they were.
+  window.openPage = function(id) {
+    var engine = window.dendryUI.dendryEngine, now = engine.state.sceneId || '';
+    engine.goToScene(now === id || now.indexOf(id + '.') === 0 ? 'backSpecialScene' : id);
+    window.scrollTo(0, 0);
   };
 
   // TODO: update audio displays
@@ -618,38 +657,6 @@
       save_element.style.display = "none";
   };
 
-  window.disableBg = function() {
-      window.dendryUI.disable_bg = true;
-      document.body.style.backgroundImage = 'none';
-      window.dendryUI.saveSettings();
-  };
-
-  window.enableBg = function() {
-      window.dendryUI.disable_bg = false;
-      window.dendryUI.setBg(window.dendryUI.dendryEngine.state.bg);
-      window.dendryUI.saveSettings();
-  };
-
-  window.disableAnimate = function() {
-      window.dendryUI.animate = false;
-      window.dendryUI.saveSettings();
-  };
-
-  window.enableAnimate = function() {
-      window.dendryUI.animate = true;
-      window.dendryUI.saveSettings();
-  };
-
-  window.disableAnimateBg = function() {
-      window.dendryUI.animate_bg = false;
-      window.dendryUI.saveSettings();
-  };
-
-  window.enableAnimateBg = function() {
-      window.dendryUI.animate_bg = true;
-      window.dendryUI.saveSettings();
-  };
-
   window.disableAudio = function() {
       window.dendryUI.toggle_audio(false);
       window.dendryUI.saveSettings();
@@ -660,52 +667,13 @@
       window.dendryUI.saveSettings();
   };
 
-  window.enableImages = function() {
-      window.dendryUI.show_portraits = true;
-      window.dendryUI.saveSettings();
-  };
-
-  window.disableImages = function() {
-      window.dendryUI.show_portraits = false;
-      window.dendryUI.saveSettings();
-  };
-
-  window.enableLightMode = function() {
-      window.dendryUI.dark_mode = false;
-      document.body.classList.remove('dark-mode');
-      window.dendryUI.saveSettings();
-  };
-  window.enableDarkMode = function() {
-      window.dendryUI.dark_mode = true;
-      document.body.classList.add('dark-mode');
-      window.dendryUI.saveSettings();
-  };
-
   // populates the checkboxes in the options view
   window.populateOptions = function() {
-    var disable_bg = window.dendryUI.disable_bg;
-    var animate = window.dendryUI.animate;
     var disable_audio = window.dendryUI.disable_audio;
-    var show_portraits = window.dendryUI.show_portraits;
-    if (disable_bg) {
-        $('#backgrounds_no')[0].checked = true;
-    } else {
-        $('#backgrounds_yes')[0].checked = true;
-    }
-    if (animate) {
-        $('#animate_yes')[0].checked = true;
-    } else {
-        $('#animate_no')[0].checked = true;
-    }
     if (disable_audio) {
         $('#audio_no')[0].checked = true;
     } else {
         $('#audio_yes')[0].checked = true;
-    }
-    if (show_portraits) {
-        $('#images_yes')[0].checked = true;
-    } else {
-        $('#images_no')[0].checked = true;
     }
     if (window.dendryUI.dark_mode) {
         $('#dark_mode')[0].checked = true;
@@ -744,7 +712,6 @@
     if ($tableau.length) {
       $tableau.empty();
     } else {
-      ui.$content.append($('<hr>'));
       ui.$content.append($('<p>').addClass('deck-description').text(uiText('tableau')));
       $tableau = $('<div>').attr('id', 'pl-tableau');
       // Z — 0.65: the board of the decks; Z — 1.43: without the column of the Committee, in the middle of the page.
@@ -784,12 +751,8 @@
         }
         if (card) {
           var $cardLink = $('<a>').addClass('card').attr({href: '#', 'card-id': card.id, title: card.title});
-          if (card.image) {
-            $cardLink.append($('<img>').addClass('card-img').attr({src: card.image, alt: card.title}));
-          } else {
-            // Z — 0.74: a card without its own picture (the urgent cards) shows its title as a printed label.
-            $cardLink.append($('<span>').addClass('pl-text-card-title').text(card.title));
-          }
+          // Z — 2.48: a card without its own picture shows a general picture of its deck; the title stands under every card.
+          $cardLink.append($('<img>').addClass('card-img').attr({src: card.image || window.PolishLook.cardPicture(deckId, card.id), alt: card.title}));
           if (card.until !== null && card.until !== undefined) {
             $cardLink.addClass('pl-timed');
             $cardLink.append($('<span>').addClass('pl-timed-badge').text(deadlineBadge(card.until)));
@@ -827,6 +790,7 @@
       $row.append($hand);
       $tableau.append($row);
     });
+    window.PolishLook.glue($tableau[0]);
   };
   window.displayDecks = function(decks) {
   };
@@ -897,10 +861,9 @@
     }
   };
 
-  // Z — 0.63 (decision 3A): the sidebar reads like a ledger. A fact "**Label:** value" gets its value in a span of its
-  // own: a value that fits stands at the right end of the line after a dotted leader, a longer one goes under its label.
-  // Only the presentation changes; the scenes and their texts stay as they are.
-  var ledgerRows = function(root) {
+  // Z — 0.63 (decision 3A): a fact "**Label:** value" of the side panel gets its value in a span of its own; where the value stands is a matter of
+  // the look (look.js, facts). Only the presentation changes; the scenes and their texts stay as they are.
+  var factRows = function(root) {
     $(root).find('p').each(function() {
       var label = this.firstChild;
       if (!label || label.nodeName !== 'STRONG' || !/:\s*$/.test(label.textContent) || !label.nextSibling) {
@@ -914,47 +877,34 @@
       if (value.firstChild && value.firstChild.nodeType === 3) {
         value.firstChild.nodeValue = value.firstChild.nodeValue.replace(/^\s+/, '');
       }
-      if (!value.textContent.trim()) {
-        this.appendChild(value);
-        return;
-      }
-      var dots = document.createElement('span');
-      dots.className = 'pl-dots';
-      this.appendChild(dots);
       this.appendChild(value);
-      $(this).addClass('pl-row');
-    });
-    fitLedgerRows(root);
-  };
-  // A value that wraps inside its line is moved under its label. Without a layout (a hidden page), the length decides.
-  var fitLedgerRows = function(root) {
-    $(root).find('p.pl-row').not('.pl-gauge-row').each(function() {
-      var $row = $(this).removeClass('pl-long');
-      var value = $row.children('.pl-val')[0];
-      var lineHeight = parseFloat(window.getComputedStyle(this).lineHeight) || 20;
-      var long = this.offsetWidth ? value.offsetHeight > lineHeight * 1.5 :
-        (this.firstChild.textContent + value.textContent).length > 36;
-      $row.toggleClass('pl-long', long);
+      if (value.textContent.trim()) {
+        $(this).addClass('pl-row');
+      }
     });
   };
-  var refitTimer = null;
+  // A window of another width gives the panel another width: its facts are set again (not at each change of height, which a phone makes while scrolling).
+  var refitTimer = null, windowWidth = window.innerWidth;
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('resize', function() {
       clearTimeout(refitTimer);
-      refitTimer = setTimeout(function() { fitLedgerRows('.pl-panel'); alignCharts('.pl-panel'); }, 150);
+      refitTimer = setTimeout(function() {
+        if (window.innerWidth !== windowWidth && window.dendryUI) {
+          windowWidth = window.innerWidth;
+          window.updateSidebar();
+        }
+      }, 150);
     });
   }
 
-  // ---- The top bar (the user's decisions of 7 XI 2026: variant A with the hemicycle of the Sejm, decision 2A) --------
-  // The Overview (status.overview) is always drawn. A tab opens the drawer (#qualities) under it with the parts of the
-  // status scene that belong to that tab; the same tab, or Overview, closes it. Each heading of a part starts a block: a
-  // column of the Overview, a block of the drawer. The page draws the hemicycle of the Sejm and the bars of the 0-100
-  // scales, and keeps a short line at the top of the window once the bar has scrolled away.
+  // ---- The side panel (the user's decisions of 7 XI 2026 for the top bar; Z — 2.48: at the side of the game) --------
+  // The Overview (status.overview) is the first tab. Each other tab shows the parts of the status scene that belong to it in the same place; the
+  // same tab, or Overview, returns to it. Each heading of a part starts a box. The page draws the hemicycle of the Sejm and the bars of the polls.
   // The State tab shows only the first block of status.politics, the indicators: the Sejm is the hemicycle of the
   // Overview (the user's note: "górna część polityki ze wskaźnikami"). Z — 1.61 (decision 6 of 5 XII 2026): the government
   // follows the indicators; it was a panel of the Party tab.
   // Z — 1.90 (decision 7B of 13 XII 2026): the clubs of the Sejm with their seats follow the government.
-  var TOPBAR_TABS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.government', 'status.sejm_clubs', 'status.economy', 'status.paramilitaries'],
+  var TAB_PARTS = {party: ['status'], state: [{id: 'status.politics', blocks: 1}, 'status.government', 'status.sejm_clubs', 'status.economy', 'status.paramilitaries'],
     polls: ['status.polls']};
   var TAB_IDS = {overview: 'overview_tab', party: 'main_tab', state: 'state_tab', polls: 'poll_tab'};
   // A heading and what follows it, up to the next heading, become one block; a block with nothing visible is left out.
@@ -979,8 +929,6 @@
       box.appendChild(block);
     });
   };
-  // A value of 0-100 becomes a bar with its number: a value "60 na 100" / "60 of 100", or one marked <i class="pl-gauge">
-  // in the scene (pl-red: an alarm such as grievance or violence).
   // The text of a value without its arrow of change (span.pl-trend), which is put back after the drawing.
   var valueParts = function($val) {
     var $trend = $val.find('.pl-trend').detach();
@@ -989,45 +937,38 @@
     }
     return {text: $val.text().replace(/[ ⁠]/g, ' ').replace(/\s+/g, ' ').trim(), trend: $trend};
   };
+  // A value of 0-100: "60 na 100" / "60 of 100", or one marked <i class="pl-gauge"> in the scene, shows its number and its change.
   var drawGauges = function(container) {
     $(container).find('p.pl-row').each(function() {
       var $row = $(this), $val = $row.children('.pl-val');
       var marker = $val.find('i.pl-gauge')[0];
-      var plain = $val.text().replace(/ /g, ' ').trim();
-      var of100 = /^(\d+(?:[.,]\d+)?)\s*(?:na|of)\s*100\b/.test(plain);
-      if (!marker && !of100) {
+      var plain = $val.text().replace(/\u00a0/g, ' ').trim();
+      if (!marker && !/^(\d+(?:[.,]\d+)?)\s*(?:na|of)\s*100\b/.test(plain)) {
         return;
       }
       var parts = valueParts($val);
       var match = parts.text.match(/^(\d+(?:[.,]\d+)?)/);
-      var value = match ? parseFloat(match[1].replace(',', '.')) : NaN;
-      if (!isFinite(value)) {
+      if (!match) {
         return;
       }
-      var fill = $('<span>').addClass('pl-fill').css('width', Math.max(0, Math.min(100, value)) + '%');
-      if (marker && / pl-red/.test(' ' + marker.className)) {
-        fill.addClass('pl-red');
-      }
-      $val.empty().append($('<span>').addClass('pl-track').append(fill)).append($('<span>').addClass('pl-num').text(match[1]))
-        .append(parts.trend);
-      $row.addClass('pl-gauge-row').removeClass('pl-long');
+      $val.empty().append($('<span>').addClass('pl-num').text(match[1])).append(parts.trend);
+      $row.addClass('pl-gauge-row');
     });
   };
-  // The other pictures of the panel: the scale of relations, the poll bars, the bar of the factions, small boxes for
-  // "2 z 4", the intervals of the army's loyalty, and the shading of the table of social groups.
+  // The other pictures of the panel: the words of the relations, the poll bars, the bar of the factions and small boxes for "2 z 4".
   var drawExtras = function(container) {
     var Q = window.dendryUI.dendryEngine.state.qualities, $box = $(container);
-    var mark = function($val) { $val.closest('p').addClass('pl-gauge-row').removeClass('pl-long'); };
-    // Relations: a point on the line from hostile (left) to friendly (right), with the word.
+    var mark = function($val) { $val.closest('p').addClass('pl-gauge-row'); };
+    // Relations: the word, green from "warm" up (54.9, as in the qdisplay relationships) and red below "neutral" (39.9).
     $box.find('i.pl-rel').each(function() {
       var $val = $(this).closest('.pl-val'), value = Number(Q[this.getAttribute('data-q')]);
       $(this).remove();
       if (!$val.length || !isFinite(value)) {
         return;
       }
-      var word = valueParts($val).text;
-      $val.empty().append($('<span>').addClass('pl-scale').append($('<span>').addClass('pl-dot')
-        .css('left', Math.max(0, Math.min(100, value)) + '%'))).append($('<span>').addClass('pl-word').text(word));
+      var word = $('<span>').addClass('pl-word').text(valueParts($val).text);
+      word.toggleClass('pl-good', value > 54.9).toggleClass('pl-bad', value <= 39.9);
+      $val.empty().append(word);
       mark($val);
     });
     // Polls: a bar in the colour of the party, scaled to the largest share shown.
@@ -1066,7 +1007,7 @@
       });
       $(this).empty().append($bar).append($legend);
     });
-    // "2 z 4", "poziom 1 z 5": small boxes; "0–42%": an interval on a scale of 0-100.
+    // "2 z 4", "poziom 1 z 5": small boxes.
     $box.find('p.pl-row').not('.pl-gauge-row').each(function() {
       var $val = $(this).children('.pl-val'), text = $val.text().replace(/[ ⁠]/g, ' ').replace(/\s+/g, ' ').trim();
       var steps = text.match(/^(?:poziom |level )?(\d+) (?:z|of) (\d+)$/i);
@@ -1077,22 +1018,6 @@
         }
         $val.empty().append($boxes);
         mark($val);
-        return;
-      }
-      var range = text.match(/^(\d+) ?[–-] ?(\d+) ?%$/);
-      if (range) {
-        var low = Number(range[1]), high = Number(range[2]);
-        $val.empty().append($('<span>').addClass('pl-track pl-range').append($('<span>').addClass('pl-band')
-          .css({left: low + '%', width: Math.max(1, high - low) + '%'}))).append($('<span>').addClass('pl-num').text(low + '–' + high + '%'));
-        mark($val);
-      }
-    });
-    // The table of social groups: the larger the share, the darker the cell.
-    $box.find('table.pl-groups td').each(function() {
-      var value = parseFloat($(this).text().replace(',', '.'));
-      if (isFinite(value)) {
-        this.style.setProperty('--shade', Math.min(1, value / 90).toFixed(2));
-        $(this).addClass('pl-shade').toggleClass('pl-deep', value >= 40);
       }
     });
   };
@@ -1137,27 +1062,7 @@
       svg.appendChild(line);
     });
   };
-  // The parts of the status scene that belong to one place of the bar, drawn as blocks.
-  // The labels of the rows with a bar or a scale in one block get one width, so that the bars start at the same point
-  // and can be compared; a label wider than half of its line wraps between its words. Without a layout (a hidden page)
-  // nothing changes.
-  var alignCharts = function(container) {
-    $(container).find('.pl-block').each(function() {
-      var $labels = $(this).find('p.pl-gauge-row > strong');
-      $labels.css({width: '', flex: '', whiteSpace: ''});
-      var row = $labels.length > 1 ? $labels.first().parent()[0].clientWidth : 0;
-      if (!row) {
-        return;
-      }
-      // The widest label on one line, and the widest single word, which never wraps and so is the least width.
-      var widest = 0, longestWord = 0;
-      $labels.css({flex: '0 0 auto', whiteSpace: 'nowrap'});
-      $labels.each(function() { widest = Math.max(widest, this.getBoundingClientRect().width); });
-      $labels.css({whiteSpace: '', width: 'min-content'});
-      $labels.each(function() { longestWord = Math.max(longestWord, this.getBoundingClientRect().width); });
-      $labels.css({width: Math.ceil(Math.max(longestWord, Math.min(widest, row * 0.5)) + 1) + 'px'});
-    });
-  };
+  // The parts of the status scene that belong to one tab, drawn as boxes.
   var renderScenes = function(container, sceneIds) {
     var $box = $(container).empty();
     sceneIds.forEach(function(entry) {
@@ -1175,98 +1080,62 @@
       $box.append($part.children());
     });
     groupBlocks(container);
-    ledgerRows(container);
+    factRows(container);
     drawGauges(container);
     drawExtras(container);
-    alignCharts(container);
+    drawHemicycles(container);
+    window.PolishLook.dressPanel($box[0]);
   };
-  // The short line at the top of the window: the month, the cabinet and PPS, the Sejm, the party line, three economic
-  // figures, democracy and grievance, the next election, and the tabs (a tab scrolls back up and opens its drawer).
-  var renderTicker = function() {
-    var Q = window.dendryUI.dendryEngine.state.qualities, $ticker = $('#pl-ticker').empty();
-    if (!Q.S || !Q.pl_top_pm) {
-      return;
-    }
-    var item = function() {
-      var $item = $('<span>').addClass('pl-tick');
-      for (var i = 0; i < arguments.length; i++) {
-        $item.append(arguments[i]);
-      }
-      $ticker.append($item);
-    };
-    var bold = function(text, cls) { return $('<b>').addClass(cls || '').text(text); };
-    var text = function(value) { return document.createTextNode(value); };
-    item(bold(Q.pl_top_date || ''));
-    // The surname of the prime minister keeps the line short (polish_topbar.js, shortPremier).
-    var pmName = Q.pl_top_pm_short || Q.pl_top_pm;
-    item(text(uiText('tick_government') + ': '), bold(pmName), text(' — '), bold(Q.pl_top_pps_stamp, 'pl-red'));
-    item(bold(Q.pl_top_pps_seats, 'pl-red'), text('/' + (Q.sejm_total_seats || '')));
-    if (Q.pl_top_direction) {
-      item(text(Q.pl_top_direction));
-    }
-    item(text(uiText('tick_budget') + ' ' + Q.pl_top_budget + ' · ' + uiText('tick_inflation') + ' ' + Q.pl_top_inflation + ' · ' +
-      uiText('tick_unemployment') + ' ' + Q.pl_top_unemployment));
-    item(text(uiText('tick_democracy') + ' ' + Q.pl_top_democracy + ' · ' + uiText('tick_grievance') + ' ' + Q.pl_top_grievance));
-    item(text(uiText('tick_elections') + ': '), bold(Q.pl_top_election));
-    var $tabs = $('<span>').addClass('pl-tick pl-tick-tabs');
-    ['party', 'state', 'polls'].forEach(function(tab) {
-      $tabs.append($('<button>').attr('type', 'button').addClass('tab_button').text($('#' + TAB_IDS[tab]).text())
-        .on('click', function() {
-          window.scrollTo(0, 0);
-          if (window.statusTab !== tab) {
-            window.changeTab(tab, TAB_IDS[tab]);
-          }
-        }));
-    });
-    $ticker.append($tabs);
-  };
-  // One cheap measurement on each scroll; no animation frame, which a hidden or throttled page may never run.
-  var updateTicker = function() {
-    var bar = document.getElementById('stats_sidebar');
-    var away = !!bar && !!$('#pl-ticker').children().length && bar.getBoundingClientRect().bottom < 0;
-    $('body').toggleClass('pl-ticker-on', away);
-  };
-  if (typeof window.addEventListener === 'function') {
-    window.addEventListener('scroll', updateTicker, {passive: true});
-  }
-
   window.updateSidebar = function() {
-      var Q = window.dendryUI.dendryEngine.state.qualities;
-      $('#stats_sidebar').toggleClass('pl-idle', !Q.S);
-      renderScenes('#pl-overview', ['status.overview']);
-      drawHemicycles('#pl-overview');
-      // Z — 1.10 (decision 2A of 8 XI 2026): the labels of the two groups of columns, the party and the state.
-      $('#pl-groups .pl-group-party').text(uiText('group_party'));
-      $('#pl-groups .pl-group-state').text(uiText('group_state'));
-      $('#pl-date').text(Q.pl_top_date || '');
-      var parts = TOPBAR_TABS[window.statusTab];
-      $('#stats_sidebar').toggleClass('pl-open', !!parts);
+      var Q = window.dendryUI.dendryEngine.state.qualities, parts = TAB_PARTS[window.statusTab];
+      // The classes first: look.js measures the lines, so the part that is shown must be on the page.
+      $('#stats_sidebar').toggleClass('pl-idle', !Q.S).toggleClass('pl-open', !!parts);
       if (parts) {
+        $('#pl-overview').empty();
+        // The values of the Overview are computed when another tab is open too: the month on the strip is one of them.
+        window.dendryUI.dendryEngine._runActions(window.dendryUI.game.scenes['status.overview'].onArrival);
         renderScenes('#qualities', parts);
       } else {
         $('#qualities').empty();
+        renderScenes('#pl-overview', ['status.overview']);
       }
-      renderTicker();
-      updateTicker();
+      $('#pl-date').text(Q.pl_top_date || '');
   };
 
-  // The same tab closes its drawer again; Overview closes any drawer.
+  // The same tab, or Overview, returns to the Overview. A new tab is read from its top: a page scrolled down goes back to the start of the panel.
   window.changeTab = function(tab, tabId) {
       if (tab === 'polls' && window.dendryUI.dendryEngine.state.qualities.historical_mode) {
           window.alert('Polls are not available in historical mode.');
           return;
       }
-      if (!TOPBAR_TABS[tab] || window.statusTab === tab) {
+      if (!TAB_PARTS[tab] || window.statusTab === tab) {
         tab = 'overview';
       }
       window.statusTab = tab;
       $('#pl-tabs .tab_button').removeClass('active');
       $('#' + TAB_IDS[tab]).addClass('active');
       window.updateSidebar();
+      var tabs = document.getElementById('pl-tabs'), panel = document.getElementById(tab === 'overview' ? 'pl-overview' : 'qualities');
+      var above = tabs.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+      if (above > 1) {
+        window.scrollTo(0, window.scrollY - above);
+      }
   };
 
   window.onDisplayContent = function() {
       window.updateSidebar();
+      dressPage();
+  };
+  // The page itself: the picture of the card on its page, the subheadings of the Library and the Polish typography (look.js).
+  var dressPage = function() {
+    var engine = window.dendryUI.dendryEngine, content = document.getElementById('content'), sceneId = engine.state.sceneId || '';
+    var rules = window.PolishRules, cardId = sceneId.split('.')[0], card = engine.game.scenes[cardId];
+    if (card && card.isCard && typeof card.title === 'string') {
+      var S = engine.state.qualities.S;
+      window.PolishLook.cardPhoto(content, rules.cardTitle(cardId, rules.militiaWords(card.title, S), S),
+        card.cardImage || window.PolishLook.cardPicture(rules.deckOfCard(engine.game, cardId), cardId));
+    }
+    window.PolishLook.dressPage(content, sceneId);
   };
 
   /*
@@ -1305,26 +1174,6 @@
   window.statusTab = "overview";
   window.dendryModifyUI = main;
   console.log("Modifying stats: see dendryUI.dendryEngine.state.qualities");
-
-  window.increaseFontSize = function() {
-        window.dendryUI.font_size += 0.1;
-        var fs = window.dendryUI.font_size;
-        var sidebar_fs = fs - 0.1;
-        document.getElementById("content").setAttribute("style", "font-size: " + fs + "em;");
-        document.getElementById("stats_sidebar").setAttribute("style", "font-size: " + sidebar_fs + "em;");
-        document.getElementById('font_size_value').textContent = window.dendryUI.font_size.toFixed(1) + "em";
-        window.dendryUI.saveSettings();
-  }
-
-  window.decreaseFontSize = function() {
-        window.dendryUI.font_size -= 0.1;
-        var fs = window.dendryUI.font_size;
-        var sidebar_fs = fs - 0.1;
-        document.getElementById("content").setAttribute("style", "font-size: " + fs + "em;");
-        document.getElementById("stats_sidebar").setAttribute("style", "font-size: " + sidebar_fs + "em;");
-        document.getElementById('font_size_value').textContent = window.dendryUI.font_size.toFixed(1) + "em";
-        window.dendryUI.saveSettings();
-  }
 
   // Z — 0.62: a failing game script is shown, not silent. The engine only logs the errors of scene scripts and
   // conditions ("Error:" or "Error in expression"); a stale cached rules file next to newer scenes once let the game go
@@ -1365,21 +1214,8 @@
   }
 
   window.onload = function() {
-    window.dendryUI.loadSettings({show_portraits: false});
-    if (window.dendryUI.dark_mode) {
-        document.body.classList.add('dark-mode');
-    }
-    // Stage 8: a browser without saved settings has no font size yet; the default is 1.1em.
-    if (typeof window.dendryUI.font_size !== 'number') {
-        window.dendryUI.font_size = 1.1;
-    }
-    if (window.dendryUI.font_size != 1.1) {
-        var fs = window.dendryUI.font_size;
-        var sidebar_fs = fs - 0.1;
-        document.getElementById("content").setAttribute("style", "font-size: " + fs + "em;");
-        document.getElementById("stats_sidebar").setAttribute("style", "font-size: " + sidebar_fs + "em;");
-    }
-    document.getElementById('font_size_value').textContent = window.dendryUI.font_size.toFixed(1) + "em";
+    window.dendryUI.loadSettings();
+    fixPresentation(window.dendryUI);
     window.pinnedCardsDescription = uiText('pinned');
     applyShowNumbers(storedShowNumbers());
     $(document).on('click', 'button.pl-discard', discardFromTableau);

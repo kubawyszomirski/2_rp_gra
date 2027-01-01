@@ -4001,7 +4001,8 @@
     Q.kpd_coalition_dissent = 0;
   }
 
-  const backingSeats = (S, cabinet) => seatsOfList(S, cabinet.partner_ids.concat(cabinet.supporter_ids));
+  // Z — 2.48: a cabinet of the sanacja names no partners, so the club of the sanacja itself was left out („0 posłów popiera gabinet”).
+  const backingSeats = (S, cabinet) => seatsOfList(S, Array.from(new Set(cabinet.partner_ids.concat(cabinet.supporter_ids, cabinet.sanacja ? ['bbwr'] : []))));
   function governmentDisplay(Q) {
     const S = Q.S, cabinet = S.cabinet, crisis = S.cabinet_crisis;
     if (!cabinet) return null;

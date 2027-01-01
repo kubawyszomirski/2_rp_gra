@@ -137,7 +137,8 @@ test('Rzut (21.1): viewing, cancelling, saving and loading give the same recorde
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   const value = PolishRules.roll(Q.S, 'test:rzut');
-  engine.goToScene('library.menu');
+  engine.goToScene('library');
+  engine.goToScene('backSpecialScene');
   engine.goToScene('main');
   const card = legalPartyCardWith(engine, 'easy_discard');
   engine.state.currentHands.main.push(card);

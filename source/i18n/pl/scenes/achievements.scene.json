@@ -1,0 +1,10 @@
+{
+ "source": "scenes/achievements.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: Achievements": "title: Osiągnięcia",
+  "= Achievements": "= Osiągnięcia",
+  "The twenty-seven achievements of the game. The marked ones were earned in a game played in this browser.": "Dwadzieścia siedem osiągnięć gry. Zaznaczone zdobyto w grze rozegranej w tej przeglądarce.",
+  "- @backSpecialScene: Back": "- @backSpecialScene: Powrót"
+ }
+}

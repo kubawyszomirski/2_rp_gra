@@ -6,19 +6,28 @@ go-to: post_event if started = 1; start_menu if started = 0
 new-page: true
 go-to: start_menu_2
 
-= PPS: An Alternate History
+= PPS: A Game of the Second Polish Republic
 
-You play as the **PPS (Polska Partia Socjalistyczna)** in the Second Republic. The first chapter runs from July 1922 and ends with the coup and its balance or, without a coup, at the end of 1926; the second covers the years 1926–1930; the third, the time of the crisis, runs from January 1931 to May 1935; the fourth leads to September 1939.
+**PPS: A Game of the Second Polish Republic** is a strategy game about politics and history. In it you lead the **Polish Socialist Party (PPS)** through the years of the Second Polish Republic, from July 1922 to September 1939.
 
-Your goals in the first chapter: to bring PPS into power, to carry out its reforms and to defend the Republic against a coup — and on the way to give the party a clear character. The Party tab shows how far you have come, and the Library keeps the record under „Goals and record”.
+You decide on the ideas the party stands for, the growth of its organisations, its work with other parties and its stance towards each government. You also answer the challenges of the time: the economic crisis, coups and the threat of war.
 
+The party can be shaped in many ways and brought to power by different roads: through elections, coalitions, an agreement with Piłsudski, or strikes and fighting in the streets.
+
+The goal of the game is to win power, carry out reforms and prepare Poland for war, so that the campaign of 1939 ends as well as possible for the country.
+
+Some basic knowledge of the political system of the Second Republic and of PPS itself is recommended, but not required. You can find it in the {!<a href="#" onclick="window.openPage('library'); return false;">!}Library{!</a>!}, together with a short guide to the game.
+
+To begin, press one of the buttons below. The game can start at two moments in history: in 1922 or in 1926.
+
+**Start the game:**
+
+# Z — 2.48 (the user's decisions of 1 I 2027): two buttons of the start. The achievements and the credits open from the bar at the top of
+# the page (window.openPage in out/html/game.js); the election simulation left the menu.
 @start_menu_2
 
-- @start: Chapter I: from July 1922
-- @chapter2_intro
-- @election_simulation: Election simulation
-- @credits: Credits
-- @achievements_pl
+- @start: 1922 – the first years of the Second Republic
+- @chapter2_intro: 1926 – the day after the May Coup
 
 
 @chapter2_intro
@@ -38,25 +47,6 @@ Since 1922 the cabinets of Poland changed often, because no side had a lasting m
 The rest of chapter II is in preparation; for now the game can be played from chapter I.
 
 - @start_menu: Back to the menu.
-
-@achievements_pl
-title: Achievements
-go-to: start_menu_2
-on-arrival: {!
-// Z — 1.36 (decision D4A): the achievements earned in any game in this browser; the German achievements left this menu.
-if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
-    PolishTopbar.achievementsPage(Q, 'all');
-}
-!}
-
-= Achievements
-
-The twenty-three achievements of the game. The marked ones were earned in a game played in this browser.
-
-[+ pl_ach_count +]
-
-[+ pl_ach_page +]
-
 
 @start
 call: polish_opening_state

@@ -1,0 +1,20 @@
+title: Achievements
+new-page: true
+is-special: true
+on-arrival: {!
+// Z — 1.36 (decision D4A): the achievements earned in any game in this browser. Z — 2.48: a page of its own, opened from the bar at the top
+// of the page; it returns where it was opened, like the Library.
+if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
+    PolishTopbar.achievementsPage(Q, 'all');
+}
+!}
+
+= Achievements
+
+The twenty-seven achievements of the game. The marked ones were earned in a game played in this browser.
+
+[+ pl_ach_count +]
+
+[+ pl_ach_page +]
+
+- @backSpecialScene: Back

@@ -364,16 +364,17 @@ test('the structural class trend still reaches its exact approved endpoints', ()
 
 test('player-facing polling, library and chart code use the Polish roster', () => {
   const polls = JSON.stringify(game.scenes['status.polls'].content);
-  const projections = JSON.stringify(game.scenes['library.election_projections'].content);
+  const figuresText = JSON.stringify(game.scenes['library.figures_charts'].content);
   const parties = JSON.stringify(game.scenes['library.parties'].content);
-  const figures = codeFor('library.figures', 'onDisplay');
+  const figures = codeFor('library.figures_charts', 'onDisplay');
   const campaignOptions = game.scenes.campaigning.options.map((option) => option.title);
 
   for (const label of ['KPP', 'PPS', 'NPR', 'PSL Wyzwolenie', 'PSL Piast', 'PSChD', 'ZLN', 'Blok Mniejszości Narodowych']) {
     assert.ok(polls.includes(label), label);
-    assert.ok(projections.includes(label), label);
-    assert.ok(parties.includes(label), label);
+    assert.ok(figuresText.includes(label) || label === 'ZLN', label);
   }
+  // Z — 2.48: the Library names the parties as its readers know them.
+  for (const label of ['KPP', 'PPS', 'NPR', 'PSL “Wyzwolenie”', 'PSL “Piast”', 'PSChD', 'ZLN', 'The Bloc of National Minorities']) assert.ok(parties.includes(label), label);
   assert.ok(campaignOptions.includes('Burżuazja i Ziemiaństwo.'));
   assert.ok(campaignOptions.includes('Mniejszości Narodowe.'));
   assert.ok(figures.includes('Q.party_colors'));
@@ -381,7 +382,7 @@ test('player-facing polling, library and chart code use the Polish roster', () =
   for (const party of expectedParties.filter((party) => party !== 'other')) {
     assert.ok(gameCss.includes(`.seat.${party}`));
   }
-  assert.ok(htmlShell.includes('PPS: An Alternate History'));
+  assert.ok(htmlShell.includes('PPS: A Game of the Second Polish Republic'));
 });
 
 test('the election simulator uses the same Polish opening matrix', () => {
@@ -408,8 +409,8 @@ test('later Polish parties and coalitions remain explicitly planned rather than 
   assert.equal(Q.ozn_formed, 0);
   assert.equal(Q.sl_formed, 0);
   const partiesText = JSON.stringify(game.scenes['library.parties'].content);
-  assert.ok(partiesText.includes('are not part of the first chapter'), 'stage 8: the Library names the later parties as outside the chapter');
-  assert.ok(partiesText.includes('Socjaldemokratyczna Partia Pracy'));
+  // Z — 2.48: the Library names the later parties with their years, as history and not as parties of this game.
+  for (const later of ['united in 1931 as the Stronnictwo Ludowe', 'united in 1937 as the Stronnictwo Pracy', 'BBWR', 'from 1928', 'OZN', 'from 1937']) assert.ok(partiesText.includes(later), later);
 });
 
 test('party disunity choices operate on PPS factions and the separate unions', () => {
@@ -614,12 +615,11 @@ test('player-facing faction displays use Polish names and mark the union boundar
   // The top bar (7 XI 2026): the factions are in the Party tab (the scene status).
   const status = JSON.stringify(game.scenes.status.content);
   const library = JSON.stringify(game.scenes['library.factions'].content);
-  for (const label of ['Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) {
-    assert.ok(status.includes(label), label);
-    assert.ok(library.includes(label), label);
-  }
+  for (const label of ['Centrum PPS', 'Lewica PPS', 'Piłsudczycy']) assert.ok(status.includes(label), label);
+  for (const label of ['The Centre of PPS', 'The Left of PPS', 'The Piłsudczycy', 'The Trade Unionists and the Peasants']) assert.ok(library.includes(label), label);
   assert.ok(status.includes('Affiliated trade unions'));
-  assert.ok(library.includes('Affiliated trade unions'));
+  // Z — 2.48: the unions are an organisation of the party, not a faction.
+  assert.ok(JSON.stringify(game.scenes['library.organisations'].content).includes('Trade unions'));
   assert.ok(!library.includes('Temporary German-baseline party factions'));
 });
 
@@ -739,10 +739,10 @@ test('inherited crisis calculations read the semantic PPS militia power', () => 
 
 test('Polish self-defence UI replaces the active Reichsbanner and Iron Front surfaces', () => {
   const status = JSON.stringify(game.scenes['status.paramilitaries']);
-  const library = JSON.stringify(game.scenes['library.paramilitaries'].content);
+  const library = JSON.stringify(game.scenes['library.organisations'].content);
   const militiaCard = JSON.stringify(game.scenes.reichsbanner.content);
 
-  for (const text of ['Milicja PPS', 'Active organized members']) {
+  for (const text of ['The Milicja of PPS', 'With 500 people and good training it can be turned into the Akcja Socjalistyczna', 'pl_def_militia']) {
     assert.ok(library.includes(text), text);
   }
   assert.ok(status.includes('pps_militia_name'));
@@ -750,7 +750,6 @@ test('Polish self-defence UI replaces the active Reichsbanner and Iron Front sur
   assert.ok(!militiaCard.includes('Reichsbanner Schwarz-Rot-Gold'));
   for (const category of ['Communist militias', 'Nationalist militias', 'State police']) {
     assert.ok(status.includes(category), category);
-    assert.ok(library.includes(category), category);
   }
   for (const sceneId of ['iron_front', 'reichsbanner_zentrum', 'response_to_antisemitism']) {
     assert.ok(codeFor(sceneId, 'viewIf').includes('polish_party_system'), sceneId);

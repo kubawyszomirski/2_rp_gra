@@ -3550,7 +3550,7 @@
     worker_peasant: {name: ['The worker-peasant alliance', 'Sojusz robotniczo-włościański'], acc: ['the worker-peasant alliance', 'sojusz robotniczo-włościański'],
       patron: 'centrum', rivals: {}, relations: {psl_wyzwolenie: 10, zln: -5},
       builds: ['the work in the villages, the campaign “Land for the peasants”, a joint list or a cabinet with PSL “Wyzwolenie” and the land reform', 'praca na wsi, kampania „Ziemia dla chłopów”, wspólna lista albo rząd z PSL „Wyzwolenie” i reforma rolna'],
-      gives: ['stronger campaigns in the countryside and closer relations with PSL “Wyzwolenie”; a joint campaign on land with one of the peasant parties', 'mocniejsze kampanie na wsi i bliższe stosunki z PSL „Wyzwolenie”; wspólna kampania o ziemię z jednym ze stronnictw ludowych'],
+      gives: ['stronger campaigns in the countryside and closer relations with PSL “Wyzwolenie”', 'mocniejsze kampanie na wsi i bliższe stosunki z PSL „Wyzwolenie”'],
       text: ['The party goes to the villages together with the peasant movement: campaigns in the countryside are stronger and PSL “Wyzwolenie” comes closer; the landowners and the National Democrats turn hostile.',
         'Partia idzie na wieś razem z ruchem ludowym: kampanie na wsi są mocniejsze, a PSL „Wyzwolenie” bliższe; ziemianie i endecja stają się wrodzy.']},
     // Z — 1.57: the pole of the scale with nationalism is called „Wielonarodowość” (the user's name of 4 XII 2026); the id stays.
@@ -3583,7 +3583,7 @@
         'Partia wybiera reformę krok po kroku przez państwo: nasze resorty robią więcej za mniej, a partnerzy łatwiej to przyjmują. Centrum się wzmacnia, a Lewica głośno protestuje.']},
     radicalism: {name: ['Radicalism', 'Radykalizm'], acc: ['radicalism', 'radykalizm'], patron: 'lewica', rivals: {centrum: 8}, relations: {kpp: 10}, business: 5,
       builds: ['the line “No coalition with bourgeois parties” or of workers’ councils, the cooperation with the KPP, a strike for the cabinet’s resignation and works councils', 'linia „Bez koalicji z partiami burżuazyjnymi” albo rad robotniczych, współpraca z KPP, strajk o dymisję rządu i rady zakładowe'],
-      gives: ['stronger campaigns among the workers and the unemployed, closer relations with the KPP and a cheaper socialisation; joint rallies with the KPP', 'mocniejsze kampanie wśród robotników i bezrobotnych, bliższe stosunki z KPP i tańsze uspołecznienie; wspólne wiece z KPP'],
+      gives: ['stronger campaigns among the workers and the unemployed, closer relations with the KPP and a cheaper socialisation', 'mocniejsze kampanie wśród robotników i bezrobotnych, bliższe stosunki z KPP i tańsze uspołecznienie'],
       text: ['The party breaks with reformism and bets on the class struggle and the councils: the workers and the unemployed listen more readily, and the communists come closer. The Left grows stronger; the Centre and the employers are alarmed.',
         'Partia zrywa z reformizmem i stawia na walkę klasową i rady: robotnicy i bezrobotni chętniej słuchają, a komuniści się zbliżają. Lewica się wzmacnia, a Centrum i przemysłowcy są zaniepokojeni.']},
     // Z — 1.57 (decisions 2A and 3A of 4 XII 2026): the poles at the other end of the scales of federalism, of the worker-peasant
@@ -3636,12 +3636,8 @@
     }
   });
 
-  // The views: the overview line, the section of the Party tab (active profiles in red, the others grey, a tooltip with what
-  // builds and what gives each one), the page of the library and the sentence of the chapter report.
+  // The views: the overview line, the section of the Party tab (the five scales), the page of the library and the sentence of the chapter report.
   const escapeAttr = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  function profileTooltip(id) {
-    return L('Built by: ' + PROFILES[id].builds[0] + '. Gives: ' + PROFILES[id].gives[0] + '.', 'Buduje: ' + PROFILES[id].builds[1] + '. Daje: ' + PROFILES[id].gives[1] + '.');
-  }
   // Z — 1.20 (decisions 1A–4A of 22 XI 2026): each characteristic in its own block, with what it gives and what builds it on lines of
   // their own. Z — 1.57 (decisions 1A–8A of 4 XII 2026): the five scales. A block of a scale: the two poles at its ends (the working one
   // in the red ink), a printed rule with the middle, the two marks of the threshold and the marker; the state in a word, never a number;
@@ -3701,11 +3697,14 @@
     // Z — 1.57: the names in the nominative (the accusative of the party of the towns differs).
     Q.pl_top_profile = own.length ? L('Characteristics: ', 'Charakterystyka: ') + own.map(id => profileNameLower(id)).join(', ') : '';
   }
-  // The Library: each scale with its two poles, what they give and what builds them.
+  // The Library (Z — 2.48): under the name of each scale a paragraph for each of its two ends, what it gives and what builds it. The page opens
+  // from the start menu as well, when no game runs and no end works.
   function profileLibrary(Q) {
-    Q.pl_profile_library = rules.PROFILE_SCALES.map(scale => '<strong>' + profileName(scale.left) + ' — ' + profileName(scale.right) + '.</strong> ' +
-      [scale.left, scale.right].map(id => profileName(id) + (rules.profileActive(Q.S, id) ? L(' (works)', ' (działa)') : '') + '. ' +
-        L(PROFILES[id].text[0], PROFILES[id].text[1]) + ' ' + profileTooltip(id)).join(' ')).join('<br><br>');
+    const working = id => !!(Q.S && Q.polish_party_rules) && rules.profileActive(Q.S, id);
+    Q.pl_profile_library = rules.PROFILE_SCALES.map(scale => '<strong>' + profileName(scale.left) + ' – ' + profileName(scale.right) + '</strong>' +
+      [scale.left, scale.right].map(id => '</p><p><em>' + profileName(id) + '</em>' + (working(id) ? L(' (works)', ' (działa)') : '') + '. ' +
+        L('Gives: ', 'Daje: ') + L(PROFILES[id].gives[0], PROFILES[id].gives[1]) + '.<br>' +
+        L('Built by: ', 'Buduje: ') + L(PROFILES[id].builds[0], PROFILES[id].builds[1]) + '.').join('')).join('</p><p>');
   }
   // Z — 1.41: the balance names the characteristics that work at the end of the chapter, and since when.
   function profileSummary(S) {

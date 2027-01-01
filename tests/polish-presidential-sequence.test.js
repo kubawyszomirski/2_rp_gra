@@ -371,13 +371,14 @@ test('Status and Library use the same authoritative president and the recorded f
   assert.match(content(engine), /Marshal of the Sejm:["\]}, ]+Maciej Rataj/);
   assert.match(content(engine), /111 senators/);
   engine.goToScene('backSpecialScene');
-  engine.goToScene('library.sidebar_notes');
+  engine.goToScene('library.goals');
   assert.match(content(engine), /National Assembly/);
   engine.goToScene('library');
-  choose(engine, 'library.presidency');
+  // Z — 2.48: the history of the office with its dates, and the President of this game in the present government; the ballots stay in the record.
+  choose(engine, 'library.government');
   const page = content(engine);
-  for (const expected of ['Stanisław Wojciechowski', 'Gabriel Narutowicz', 'Maurycy Zamoyski',
-    'Kazimierz Morawski', '305 votes', '214 votes', '555', 'Historical note', '289 votes to 227']) {
+  for (const expected of ['9 December 1922: the National Assembly elects Gabriel Narutowicz as President', 'on 20 December Stanisław Wojciechowski becomes President',
+    'In the game this election may go differently', 'Head of state: ","Stanisław Wojciechowski']) {
     assert.ok(page.includes(expected), expected);
   }
 });

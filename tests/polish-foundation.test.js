@@ -24,8 +24,8 @@ function dropKnownErrors() {
 test('Jedna trudność (21.1): only the Normal game, with saves and polls available', () => {
   const engine = dendry.createEngine();
   assert.deepEqual((engine.getCurrentChoices() || []).map(choice => choice.id).sort(),
-    ['credits', 'election_simulation', 'root.achievements_pl', 'root.chapter2_intro', 'root.start'],
-    'no difficulty or historical-mode selector; Z — 1.36: the Polish achievements are on the start menu; Z — 1.47: the chapters; Z — 1.98: not chapter III');
+    ['root.chapter2_intro', 'root.start'],
+    'no difficulty or historical-mode selector; Z — 1.47: the chapters; Z — 1.98: not chapter III; Z — 2.48: achievements and credits are on the black strip');
   dendry.choose(engine, 'root.start');
   dendry.choose(engine, 'root.1928_main');
   // Z — 1.66: the event of Piłsudski's speech came first; since 1.69 it comes in September 1922.
@@ -35,9 +35,12 @@ test('Jedna trudność (21.1): only the Normal game, with saves and polls availa
   assert.equal(Q.S.meta.scenario_id, 'normal_chapter1_v1');
   assert.equal(engine.state.disableSaves, false, 'saves are available');
   assert.ok(engine.game.scenes['status.polls'], 'the status polls exist');
-  for (const id of ['library.public_opinion', 'library.election_projections']) {
-    assert.equal(engine._runPredicate(engine.game.scenes[id].viewIf, true), true, `${id} is visible`);
-  }
+  // Z — 2.48: the charts of the polls are on the page Figures and charts, open in a game.
+  engine.goToScene('library');
+  engine.goToScene('library.figures');
+  assert.equal(engine.state.sceneId, 'library.figures_charts');
+  engine.goToScene('library');
+  engine.goToScene('backSpecialScene');
   const restored = dendry.saveAndRestore(engine);
   assert.equal(restored.state.sceneId, 'main');
   assert.equal(restored.state.qualities.historical_mode, 0);

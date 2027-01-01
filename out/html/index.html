@@ -5,31 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta prefix="ifiction: http://babel.ifarchive.org/protocol/iFiction/"
         property="ifiction:ifid" content="7FCDF039-2B77-4179-B795-CBAFA65253AA">
-    <title>PPS: An Alternate History</title>
+    <title>PPS: A Game of the Second Polish Republic</title>
     <!-- The version makes the browser fetch changed files instead of cached copies (Z — 0.53, 0.54, 0.56). The stylesheet and
          every local script carry the same version, raised with each release: game_pl.json is always fetched fresh, so a
          cached older script next to newer scenes could stop the game. Only the two unchanged libraries have none. -->
-    <link rel="stylesheet" type="text/css" href="game.css?v=2.47">
+    <link rel="stylesheet" type="text/css" href="game.css?v=2.48">
+    <link rel="stylesheet" type="text/css" href="look.css?v=2.48">
     <script src="jquery-1.11.1.min.js"></script>
     <script src="d3.v7.min.js"></script>
-    <script src="d3-parliament.js?v=2.47"></script>
-    <script src="d3-linegraph.js?v=2.47"></script>
-    <script src="polish_rules.js?v=2.47"></script>
-    <script src="polish_institutions.js?v=2.47"></script>
-    <script src="polish_electorate.js?v=2.47"></script>
-    <script src="polish_economy.js?v=2.47"></script>
-    <script src="polish_government.js?v=2.47"></script>
-    <script src="polish_projects.js?v=2.47"></script>
-    <script src="polish_party.js?v=2.47"></script>
-    <script src="polish_unions.js?v=2.47"></script>
-    <script src="polish_politics.js?v=2.47"></script>
-    <script src="polish_security.js?v=2.47"></script>
-    <script src="polish_foreign.js?v=2.47"></script>
-    <script src="polish_topbar.js?v=2.47"></script>
-    <script src="polish_engine_hooks.js?v=2.47"></script>
-    <script src="core.js?v=2.47"></script>
-    <script src="chapter2_start.js?v=2.47"></script>
-    <script src="game.js?v=2.47"></script>
+    <script src="d3-parliament.js?v=2.48"></script>
+    <script src="d3-linegraph.js?v=2.48"></script>
+    <script src="polish_rules.js?v=2.48"></script>
+    <script src="polish_institutions.js?v=2.48"></script>
+    <script src="polish_electorate.js?v=2.48"></script>
+    <script src="polish_economy.js?v=2.48"></script>
+    <script src="polish_government.js?v=2.48"></script>
+    <script src="polish_projects.js?v=2.48"></script>
+    <script src="polish_party.js?v=2.48"></script>
+    <script src="polish_unions.js?v=2.48"></script>
+    <script src="polish_politics.js?v=2.48"></script>
+    <script src="polish_security.js?v=2.48"></script>
+    <script src="polish_foreign.js?v=2.48"></script>
+    <script src="polish_topbar.js?v=2.48"></script>
+    <script src="polish_engine_hooks.js?v=2.48"></script>
+    <script src="core.js?v=2.48"></script>
+    <script src="chapter2_start.js?v=2.48"></script>
+    <script src="look.js?v=2.48"></script>
+    <script src="game.js?v=2.48"></script>
   </head>
   <body class="pl-hide-numbers">
     <div class="background" id="bg2">
@@ -61,7 +63,7 @@
             </p>
         </div>
             <h3 data-i18n="settings">Settings</h3>
-            <table>
+            <table class="pl-options">
                 <tr>
                     <td>
                         <span data-i18n="language">Language:</span>
@@ -78,9 +80,6 @@
                     <td>
                         <input type="radio" id="language_pl" name="language" value="pl" onclick="window.setLanguage('pl');">
                     </td>
-                </tr>
-                <tr>
-                    <td> <hr> </td>
                 </tr>
                 <tr>
                     <td>
@@ -100,69 +99,6 @@
                     </td>
                 </tr>
                 <tr>
-                    <td> <hr> </td>
-                </tr>
-                <tr>
-                    <td>
-                        <span data-i18n="backgrounds">Backgrounds:</span>
-                    </td>
-                    <td>
-                        <label for="backgrounds_yes" data-i18n="on">On</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="backgrounds_yes" name="backgrounds" value="1" onclick="window.enableBg();">
-                    </td>
-                    <td>
-                        <label for="backgrounds_no" data-i18n="off">Off</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="backgrounds_no" name="backgrounds" value="0" onclick="window.disableBg();">
-                    </td>
-                </tr>
-                <tr>
-                    <td> <hr> </td>
-                </tr>
-                <tr>
-                    <td>
-                        <span data-i18n="event_images">Event images:</span>
-                    <td>
-                        <label for="images_yes" data-i18n="on">On</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="images_yes" name="images" value="1" onclick="window.enableImages();">
-                    </td>
-                    <td>
-                        <label for="images_no" data-i18n="off">Off</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="images_no" name="images" value="0" onclick="window.disableImages();">
-                    </td>
-                </tr>
-                <tr>
-                    <td> <hr> </td>
-                </tr>
- 
-                <tr>
-                    <td>
-                        <span data-i18n="animations">Animations:</span>
-                    </td>
-                    <td>
-                        <label for="animate_yes" data-i18n="on">On</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="animate_yes" name="animate" value="1" onclick="window.enableAnimate();">
-                    </td>
-                    <td>
-                        <label for="animate_no" data-i18n="off">Off</label>
-                    </td>
-                    <td>
-                        <input type="radio" id="animate_no" name="animate" value="0" onclick="window.disableAnimate();">
-                    </td>
-                </tr>
-                <tr>
-                    <td> <hr> </td>
-                </tr>
-                <tr>
                     <td>
                         <span data-i18n="music_setting">Music:</span>
                     </td>
@@ -178,9 +114,6 @@
                     <td>
                         <input type="radio" id="audio_no" name="audio" value="0" onclick="window.disableAudio();">
                     </td>
-                </tr>
-                <tr>
-                    <td> <hr> </td>
                 </tr>
                 <tr>
                     <td>
@@ -200,9 +133,6 @@
                     </td>
                 </tr>
                 <tr>
-                    <td> <hr> </td>
-                </tr>
-                <tr>
                     <td>
                         <span data-i18n="font_size">Font size:</span>
                     </td>
@@ -218,20 +148,9 @@
                     </td>
                 </tr>
                 <tr>
-                    <td> <hr> </td>
-                </tr>
-                <tr>
-                    <td>
+                    <td colspan="6">
                         <button onclick="window.hideOptions();" data-i18n="close">Close</button>
                     </td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                   <td>
-                        <button onclick="window.showMods();" data-i18n="mods">Mods</button>
-                    </td>
-
                 </tr>
             </table>
         </div>
@@ -395,34 +314,31 @@
     <div id='page'>
         <div id="mid_panel">
             <header>
-                <h1 id="game-title" data-i18n="game_title">PPS: An Alternate History</h1>
+                <h1 id="game-title" data-i18n="game_title">PPS: A Game of the Second Polish Republic</h1>
                 <h2 id="game-author" hidden></h2>
 
                 <div id="header-links">
-                    <a id="stats-link" onclick="window.showStats();" href="#" data-i18n="library">Library</a>
-                    <a onclick="dendryUI.showSaveSlots();" href="#" data-i18n="save_load">Save/Load</a>
-                    <a onclick="window.showOptions();" href="#" data-i18n="options">Options</a>
+                    <span class="pl-date" id="pl-date"></span>
+                    <a id="stats-link" onclick="window.openPage('library'); return false;" href="#" data-i18n="library">Library</a>
+                    <a id="achievements-link" onclick="window.openPage('achievements'); return false;" href="#" data-i18n="achievements">Achievements</a>
+                    <a onclick="dendryUI.showSaveSlots(); return false;" href="#" data-i18n="save_load">Save/Load</a>
+                    <a onclick="window.showOptions(); return false;" href="#" data-i18n="options">Options</a>
+                    <a id="credits-link" onclick="window.openPage('credits'); return false;" href="#" data-i18n="credits">Credits</a>
                     <a id="language-link" onclick="window.toggleLanguage(); return false;" href="#" lang="pl" data-i18n="other_language">Polski</a>
                 </div>
             </header>
-            <!-- The top bar (the user's decisions of 7 XI 2026): the Overview, a row of tabs with the month and a drawer that
-                 opens under it; #pl-ticker is the short line that stays at the top after scrolling. The id stats_sidebar is
-                 kept for the font-size setting. -->
-            <div id="pl-topbar-wrap">
-                <div id="stats_sidebar" class="pl-topbar">
-                    <div id="pl-groups" class="pl-groups" aria-hidden="true"><span class="pl-group-party"></span><span class="pl-group-state"></span></div>
-                    <div id="pl-overview" class="pl-panel pl-overview"></div>
-                    <div class="tab_container" id="pl-tabs">
-                        <span class="pl-date" id="pl-date"></span>
-                        <button class="tab_button active" id="overview_tab" onclick="window.changeTab('overview', 'overview_tab');" data-i18n="tab_overview">Overview</button>
-                        <button class="tab_button" id="main_tab" onclick="window.changeTab('party', 'main_tab');" data-i18n="tab_main">Party</button>
-                        <button class="tab_button" id="state_tab" onclick="window.changeTab('state', 'state_tab');" data-i18n="tab_state">State</button>
-                        <button class="tab_button" id="poll_tab" onclick="window.changeTab('polls', 'poll_tab');" data-i18n="tab_polls">Polls</button>
-                    </div>
-                    <div id="qualities" class="pl-panel pl-drawer"></div>
+            <!-- The side panel (Z — 2.48; before, the top bar of 7 XI 2026): the tabs and, in one place, the Overview or the contents of the open
+                 tab (game.js, updateSidebar). -->
+            <div id="stats_sidebar">
+                <div class="tab_container" id="pl-tabs">
+                    <button type="button" class="tab_button active" id="overview_tab" onclick="window.changeTab('overview', 'overview_tab');" data-i18n="tab_overview">Overview</button>
+                    <button type="button" class="tab_button" id="main_tab" onclick="window.changeTab('party', 'main_tab');" data-i18n="tab_main">Party</button>
+                    <button type="button" class="tab_button" id="state_tab" onclick="window.changeTab('state', 'state_tab');" data-i18n="tab_state">State</button>
+                    <button type="button" class="tab_button" id="poll_tab" onclick="window.changeTab('polls', 'poll_tab');" data-i18n="tab_polls">Polls</button>
                 </div>
+                <div id="pl-overview" class="pl-panel"></div>
+                <div id="qualities" class="pl-panel"></div>
             </div>
-            <div id="pl-ticker" class="pl-ticker" aria-hidden="true"></div>
 
             <div id='content'>
 

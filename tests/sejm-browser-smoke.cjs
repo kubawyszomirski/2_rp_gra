@@ -85,8 +85,8 @@ const { chromium } = require(process.argv[2] || 'playwright');
     assert.match(await page.locator('#election_history').innerText(), /ChZJN/);
     await page.locator('#reichstag').scrollIntoViewIfNeeded();
     await page.screenshot({path: path.join(directory, 'parliament.png')});
-    await choose('library.public_opinion');
-    assert.match(await page.locator('#content').innerText(), /Voting intentions/);
+    // Z — 2.48: the polls are on the same page of the Library.
+    assert.match(await page.locator('#content').innerText(), /Support of the parties/);
     await page.locator('#stats-link').click();
     // The one-screen cabinet formation (card 7.1): PPS stays in opposition, one submit, the result.
     await choose('polish_cabinet_formation');

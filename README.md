@@ -38,7 +38,7 @@ npm run serve
 - Gameplay source lives in `source/`.
 - Source media lives in `assets/img/` and is committed to Git.
 - Generated files include `out/game.json`, `out/html/core.js`, `out/html/jquery-1.11.1.min.js`, `out/html/d3.v7.min.js`, `out/html/game.json`, and `out/html/img/`. These are reproducible build products and are ignored by Git.
-- The existing tracked custom files in `out/html/` are intentionally preserved: `.jshintrc`, `d3-linegraph.js`, `d3-parliament.js`, `game.css`, `game.js`, and `index.html`.
+- The existing tracked custom files in `out/html/` are intentionally preserved: `.jshintrc`, `d3-linegraph.js`, `d3-parliament.js`, `game.css`, `game.js`, `look.css`, `look.js`, and `index.html`.
 
 Do not use the DendryNexus `--overwrite` option unless replacing the custom HTML files is intentional.
 

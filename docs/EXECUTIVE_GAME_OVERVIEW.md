@@ -1,4 +1,4 @@
-# PPS: An Alternate History
+# PPS: A Game of the Second Polish Republic
 
 ## Executive Game Overview
 
@@ -23,8 +23,8 @@ Prepared from the repository; December 1922 presidential update: 3 September 202
 
 ## Executive summary
 
-*PPS: An Alternate History* is a political strategy and interactive-fiction
-game. The current build identifies the player party as PPS, starts in January
+*PPS: A Game of the Second Polish Republic* is a political strategy and
+interactive-fiction game. The current build identifies the player party as PPS, starts in January
 1922, and uses nine semantic Polish party IDs for polling and elections. It
 then retains most German-baseline mechanics and the dated event
 calendar beginning in 1928 through a period of

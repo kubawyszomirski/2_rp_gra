@@ -113,8 +113,10 @@ test('Status shows the Polish budget, currency, prices, output, credit, unemploy
   assert.match(text, /Agrarian pressure \(0–100\):.{0,140}45\.0"/);
   assert.match(text, /"calm"/); // Z — 1.21: the industrialists in words
   assert.doesNotMatch(text, /Economic growth: /, 'the German growth line is hidden in the Polish game');
-  engine.goToScene('library.sidebar_notes');
-  assert.match(content(engine), /working balance \(economy_simple_v1\)/, 'the note on the numbers is in the Library');
+  engine.goToScene('library.mechanics');
+  assert.match(content(engine), /When the budget falls below zero, the state prints money and inflation grows/, 'the rules of the budget are in the Library');
+  engine.goToScene('library');
+  assert.match(content(engine), /The numbers in the game are its simplification, not historical data/, 'so is the note on the numbers');
 });
 
 test('the Library records the Polish monthly readings for its economic chart', () => {
@@ -125,7 +127,7 @@ test('the Library records the Polish monthly readings for its economic chart', (
   assert.equal(Q.economic_records.length, 2);
   assert.ok(Q.economic_records.every(r => typeof r.inflation === 'number' && typeof r.unemployment === 'number'));
   engine.goToScene('library.figures');
-  assert.match(content(engine), /Monthly inflation and unemployment of the Polish economy/);
+  assert.match(content(engine), /Inflation and unemployment in the successive months of the game/);
 });
 
 test('a year of play keeps the economy consistent: one reading a month, valid S through saves, no engine errors', () => {

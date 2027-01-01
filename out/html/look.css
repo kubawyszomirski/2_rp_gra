@@ -1,0 +1,928 @@
+/* Z — 2.48 (the user's orders of 1 I 2027): the look of the game — a hobbyist's website with a collage at the top, red bars over white boxes, plain
+   buttons and Verdana. Loaded after game.css, which keeps the basic rules of the parts. The side panel holds the Overview and the three tabs: a tab
+   changes the contents of the panel in place, so a click moves nothing else on the page. look.js draws what the rules alone cannot.
+   Sizes of letters follow --pl-font (Options, font size). */
+
+/* ---- Colours: light, and dark ---- */
+body {
+  --bg-color: #4b0f0f;
+  --content-bg-color: #fff;
+  --text-color: #111;
+  --link-color: #00309c;
+  --accent-color: #a11212;
+  --link-hover-color: #ffffd0;
+  --unavailable-bg-color: #e4e4e4;
+  --unavailable-color: #777;
+  --frame-color: #d9d9d9;
+  --frame-edge: #bbb;
+  --panel-color: #f6f6f6;
+  --panel-head-color: #efefef;
+  --deck-color: #f2f2f2;
+  --deck-bar: #333;
+  --choice-color: #f7f7f7;
+  --edge: #555;
+  --edge-soft: #aaa;
+  --edge-choice: #999;
+  --edge-photo: #000;
+  --line: #e2e2e2;
+  --line-options: #d4d4d4;
+  --empty-color: #d4d4d4;
+  --empty-edge: #ccc;
+  --muted-color: #666;
+  --good-color: #1c6b1c;
+  --bar-top: #c62828;
+  --bar-bottom: #8a0f0f;
+  --button-top: #f4f4f4;
+  --button-bottom: #bdbdbd;
+  --chosen-color: #c00;
+  --strip-color: #222;
+  --strip-edge: #888;
+  --pl-font: 1;
+  font-family: Verdana, Geneva, sans-serif;
+  font-size: calc(12px * var(--pl-font));
+  line-height: 1.5;
+}
+body.dark-mode {
+  --bg-color: #1d0808;
+  --content-bg-color: #1c1c1c;
+  --text-color: #dedede;
+  --link-color: #9dbcf5;
+  --accent-color: #ff9086;
+  --link-hover-color: #3a3320;
+  --unavailable-bg-color: #222;
+  --unavailable-color: #9a9a9a;
+  --border-color: #5c5c5c;
+  --rule-color: #5c5c5c;
+  --hair-color: #3d3d3d;
+  --mount-color: #262626;
+  --card-bg-color: #262626;
+  --card-border-color: #4a4a4a;
+  --frame-color: #2b2b2b;
+  --frame-edge: #5a5a5a;
+  --panel-color: #242424;
+  --panel-head-color: #262626;
+  --deck-color: #262626;
+  --deck-bar: #3a3a3a;
+  --choice-color: #282828;
+  --edge: #525252;
+  --edge-soft: #4a4a4a;
+  --edge-choice: #5c5c5c;
+  --edge-photo: #6a6a6a;
+  --line: #353535;
+  --line-options: #3d3d3d;
+  --empty-color: #1e1e1e;
+  --empty-edge: #4a4a4a;
+  --muted-color: #a3a3a3;
+  --good-color: #86c986;
+  --bar-top: #8e1f1f;
+  --bar-bottom: #5f0e0e;
+  --button-top: #474747;
+  --button-bottom: #303030;
+  --chosen-color: #ff6a5e;
+  --strip-color: #141414;
+  --strip-edge: #5a5a5a;
+  color-scheme: dark;
+}
+html:has(body.dark-mode) {
+  color-scheme: dark;
+  background: #1d0808;
+}
+* {
+  font-variant: normal !important;
+  letter-spacing: 0 !important;
+}
+p {
+  text-indent: 0;
+  margin-bottom: 0.8em;
+}
+
+/* ---- The page: the banner, the black strip with the month and the links, the side panel and the game ---- */
+#mid_panel {
+  --banner: calc(min(1100px, 100vw - 32px) * 0.2);
+  position: relative;
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-rows: calc(var(--banner) + 34px) auto 1fr;
+  align-items: start;
+  box-sizing: content-box;
+  width: 1100px;
+  max-width: calc(100% - 12px);
+  min-height: calc(100vh + var(--banner));
+  margin: 8px auto 30px;
+  padding: 0;
+  background: var(--frame-color);
+  border: 3px ridge var(--frame-edge);
+}
+body.dark-mode #mid_panel {
+  border: 3px double #5a5a5a;
+}
+#stats_sidebar {
+  display: contents;
+}
+#stats_sidebar.pl-idle > * {
+  display: none !important;
+}
+/* The strip stays at the top of the window when the banner has scrolled away. */
+header {
+  grid-column: 1 / 3;
+  grid-row: 1 / 4;
+  align-self: start;
+  display: block;
+  position: sticky;
+  top: calc(-1 * var(--banner));
+  z-index: 6;
+  margin: 0;
+  padding: var(--banner) 0 0;
+  background: #000 url(img/banner_pl.jpg) no-repeat top center / 100% auto;
+}
+html[lang=en] header {
+  background-image: url(img/banner_en.jpg);
+}
+/* The title is written on the banner. */
+header h1 {
+  display: none;
+}
+#header-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 10px;
+  background: var(--strip-color);
+  border-top: 1px solid var(--strip-edge);
+  border-bottom: 1px solid var(--edge-photo);
+}
+#header-links a {
+  padding: 0 0 0 14px;
+  border: none;
+  color: #fff;
+  font-size: calc(11px * var(--pl-font));
+  font-weight: bold;
+  text-decoration: underline;
+}
+#header-links .pl-date {
+  margin: 0 auto 0 0;
+  padding: 0 12px 0 0;
+  color: #fff;
+  font-size: calc(14px * var(--pl-font));
+  font-weight: bold;
+}
+footer {
+  display: none;
+}
+
+/* ---- The tabs and the side panel ---- */
+.tab_container {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: stretch;
+  position: sticky;
+  top: 34px;
+  z-index: 7;
+  display: flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  height: 28px;
+  margin: 8px 0 0 8px;
+  padding: 0;
+  background: var(--frame-color);
+  border-bottom: 1px solid var(--edge);
+}
+#pl-tabs .tab_button {
+  all: unset;
+  flex: 1 1 0;
+  box-sizing: border-box;
+  margin-right: 3px;
+  border: 1px solid var(--edge);
+  border-bottom: none;
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  color: var(--text-color);
+  font-size: calc(11px * var(--pl-font));
+  text-align: center;
+  cursor: pointer;
+}
+#pl-tabs .tab_button:last-of-type {
+  margin-right: 0;
+}
+#pl-tabs .tab_button.active {
+  margin-bottom: -1px;
+  background: var(--content-bg-color);
+  color: var(--accent-color);
+  font-weight: bold;
+}
+#pl-tabs .tab_button:hover {
+  text-decoration: underline;
+}
+#pl-tabs .tab_button:focus-visible {
+  outline: 1px dotted var(--accent-color);
+  outline-offset: -3px;
+}
+.pl-panel {
+  grid-column: 1;
+  grid-row: 3;
+  margin: 0 0 10px 8px;
+  padding: 7px 7px 2px;
+  border: 1px solid var(--edge);
+  border-top: none;
+  background: var(--panel-color);
+  color: var(--text-color);
+  line-height: 1.3em;
+}
+.pl-panel:empty, .pl-open #pl-overview {
+  display: none;
+}
+.pl-panel .pl-block {
+  margin-bottom: 7px;
+  padding: 0 0 5px;
+  border: 1px solid var(--edge);
+  background: var(--content-bg-color);
+}
+.pl-panel h1, .pl-panel h1:first-child {
+  margin: 0 0 4px;
+  padding: 3px 7px;
+  border: none;
+  border-bottom: 1px solid var(--edge);
+  background: linear-gradient(var(--bar-top), var(--bar-bottom));
+  color: #fff;
+  font-size: calc(11px * var(--pl-font));
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+}
+.pl-panel h1::after {
+  content: "[–]";
+  float: right;
+  font-family: monospace;
+  font-weight: normal;
+}
+.pl-block.pl-closed {
+  padding-bottom: 0;
+}
+.pl-block.pl-closed > h1 {
+  margin: 0;
+  border-bottom: none;
+}
+.pl-block.pl-closed > h1::after {
+  content: "[+]";
+}
+.pl-block.pl-closed > :not(h1) {
+  display: none !important;
+}
+.pl-panel p {
+  margin: 0;
+  padding: 2px 7px;
+  font-size: calc(11px * var(--pl-font));
+  line-height: 1.4;
+  text-indent: 0;
+}
+a.pl-all {
+  display: block;
+  margin: -2px 2px 4px;
+  color: var(--link-color);
+  font-size: calc(10px * var(--pl-font));
+  text-align: right;
+  text-decoration: underline;
+}
+/* A fact: a short value stands at the right, a long one goes under its label (pl-long, look.js), part by part. */
+.pl-panel p.pl-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 7px;
+  border-top: 1px solid var(--line);
+}
+.pl-panel h1 + p.pl-row {
+  border-top: none;
+}
+.pl-panel p.pl-row > strong {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-weight: normal;
+}
+.pl-panel .pl-val {
+  flex: 0 0 auto;
+  font-weight: bold;
+  text-align: right;
+  white-space: nowrap;
+}
+.pl-panel p.pl-gauge-row .pl-val {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  white-space: normal;
+}
+.pl-panel p.pl-long {
+  display: block;
+}
+.pl-panel p.pl-long > strong {
+  display: block;
+}
+.pl-panel p.pl-long .pl-val {
+  display: block;
+  text-align: left;
+  white-space: normal;
+}
+.pl-val .pl-part {
+  display: block;
+}
+.pl-val .pl-part + .pl-part {
+  font-weight: normal;
+}
+.pl-val .pl-part.pl-item {
+  padding-left: 10px;
+  text-indent: -10px;
+  font-weight: normal;
+}
+.pl-panel p.pl-note {
+  padding: 3px 7px 2px;
+  color: var(--muted-color);
+  font-size: calc(10px * var(--pl-font));
+  text-align: right;
+}
+.pl-stamp {
+  font-weight: bold;
+}
+.pl-word.pl-good {
+  color: var(--good-color);
+}
+.pl-word.pl-bad {
+  color: var(--accent-color);
+}
+svg.pl-hemi {
+  max-width: 180px;
+}
+/* The factions: the bar of the currents and a small table under it. */
+.pl-facbar {
+  margin: 4px 7px;
+}
+table.pl-currents {
+  width: calc(100% - 14px);
+  margin: 5px 7px 3px;
+  border-collapse: collapse;
+  font-size: calc(11px * var(--pl-font));
+}
+.pl-currents th {
+  padding: 1px 0;
+  border-bottom: 1px solid var(--frame-edge);
+  color: var(--muted-color);
+  font-size: calc(10px * var(--pl-font));
+  font-weight: normal;
+  text-align: left;
+}
+.pl-currents td {
+  padding: 2px 0;
+  border-top: 1px solid var(--line);
+}
+.pl-currents tbody tr:first-child td {
+  border-top: none;
+}
+.pl-currents td + td {
+  font-weight: bold;
+}
+.pl-currents strong {
+  font-weight: normal;
+}
+.pl-currents i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border: 1px solid #333;
+}
+/* The characteristics: under each scale its state, and the description that opens under it. */
+.pl-panel .pl-profiles {
+  margin: 0 -7px;
+}
+.pl-profile-count {
+  margin: 0;
+  padding: 0 7px 2px;
+}
+.pl-profile, .pl-profile-count + .pl-profile {
+  padding: 4px 7px 5px;
+  border-top: 1px solid var(--line);
+}
+.pl-axis-head {
+  align-items: flex-end;
+}
+.pl-axis-left, .pl-together {
+  white-space: nowrap;
+}
+.pl-axis-rule {
+  margin: 1px 5px;
+}
+.pl-profile-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+.pl-axis .pl-profile-state {
+  margin: 0;
+  font-size: calc(10px * var(--pl-font));
+  line-height: 1.35;
+  text-align: left;
+}
+button.pl-about {
+  all: unset;
+  flex: none;
+  margin-left: auto;
+  color: var(--link-color);
+  font-size: calc(10px * var(--pl-font));
+  line-height: 1.35;
+  cursor: pointer;
+}
+button.pl-about:hover {
+  text-decoration: underline;
+}
+button.pl-about:focus-visible {
+  outline: 1px dotted var(--edge-photo);
+}
+.pl-profile-line {
+  display: none;
+  margin: 3px 0 0;
+  padding: 0;
+  font-size: calc(11px * var(--pl-font));
+  line-height: 1.4;
+}
+.pl-profile.pl-shown .pl-profile-line {
+  display: block;
+}
+/* The polls: a bar in the colour of the party; the list above chooses the voters shown. */
+.pl-panel p.pl-pick {
+  padding: 4px 7px 6px;
+}
+.pl-pick select {
+  all: revert;
+  max-width: 190px;
+  font-size: calc(11px * var(--pl-font));
+}
+.pl-pollbar {
+  height: 11px;
+}
+.pl-pollbar > span {
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+}
+.pl-panel p.pl-poll-row {
+  align-items: center;
+}
+.pl-panel p.pl-poll-row > strong {
+  flex: 0 0 calc(166px * var(--pl-font));
+  white-space: nowrap;
+}
+.pl-panel p.pl-poll-row .pl-val {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+}
+.pl-poll-row .pl-num {
+  min-width: 30px;
+}
+
+/* ---- The game: pages, pictures, choices ---- */
+#content {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  width: auto;
+  max-width: none;
+  margin: 8px;
+  padding: 0 12px 14px;
+  border: 1px solid var(--edge);
+  font-size: calc(12px * var(--pl-font));
+}
+body.dark-mode #content {
+  border: 1px solid var(--edge);
+}
+#mid_panel:has(#stats_sidebar.pl-idle) #content {
+  grid-column: 1 / 3;
+}
+#content h1, #content h1:first-child {
+  margin: 0 -12px 10px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--edge);
+  background: linear-gradient(var(--bar-top), var(--bar-bottom));
+  color: #fff;
+  font-size: calc(14px * var(--pl-font));
+  font-weight: bold;
+  text-align: left;
+  text-transform: none;
+}
+#content > p:first-child {
+  margin-top: 10px;
+}
+#content hr {
+  display: none;
+}
+#content p {
+  overflow-wrap: anywhere;
+}
+#content p a {
+  text-decoration: underline;
+}
+/* The picture of the card on its page, and the picture of an event: at the right, the text runs around it. */
+.pl-card-photo, .face-figure {
+  float: right;
+  box-sizing: border-box;
+  width: 270px;
+  max-width: 45%;
+  margin: 0 0 10px 14px;
+  padding: 0;
+  border: 1px solid var(--edge-photo);
+  background: none;
+}
+.face-figure {
+  width: auto;
+  max-width: min(270px, 45%);
+}
+.face-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+body.dark-mode .card-img, body.dark-mode .pl-card-photo, body.dark-mode .face-img {
+  filter: brightness(0.86);
+}
+ul.choices {
+  clear: none;
+  overflow: hidden;
+  border: none;
+}
+ul.choices li, ul.choices li:last-child {
+  margin-bottom: 5px;
+  padding: 6px 9px;
+  border: 1px solid var(--edge-choice);
+  background: var(--choice-color);
+}
+ul.choices a {
+  font-size: calc(12px * var(--pl-font));
+  font-weight: bold;
+  text-decoration: underline;
+}
+ul.choices li div.subtitle {
+  margin: 3px 0 0;
+  font-size: calc(11px * var(--pl-font));
+  font-style: normal;
+}
+.pl-cost {
+  color: var(--accent-color);
+  font-weight: bold;
+}
+/* Buttons: the two starts of the game, and the way back from the pages of the black strip (at the top and at the bottom). */
+ul.choices.pl-start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 0;
+  padding: 0;
+}
+ul.choices.pl-start li, ul.choices.pl-start li:last-child,
+#content ul.choices li.pl-back, #content ul.choices li.pl-back:last-child {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+#content ul.choices li.pl-back, #content ul.choices li.pl-back:last-child {
+  padding-top: 6px;
+}
+ul.choices.pl-start a, ul.choices li.pl-back a {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 2px outset var(--frame-edge);
+  background: linear-gradient(var(--button-top), var(--button-bottom));
+  color: var(--text-color);
+  font-size: calc(13px * var(--pl-font));
+  text-decoration: none;
+}
+ul.choices li.pl-back a {
+  padding: 5px 16px;
+  font-size: calc(12px * var(--pl-font));
+}
+ul.choices.pl-start a:hover, ul.choices.pl-start a:focus-visible,
+ul.choices li.pl-back a:hover, ul.choices li.pl-back a:focus-visible {
+  background: linear-gradient(var(--bar-top), var(--bar-bottom));
+  color: #fff;
+}
+ul.choices.pl-start a:active, ul.choices li.pl-back a:active {
+  border-style: inset;
+}
+#content h1:has(.pl-back-top) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+button.pl-back-top {
+  all: revert;
+  padding: 2px 12px;
+  font-size: calc(12px * var(--pl-font));
+  cursor: pointer;
+}
+/* The Library: ten chapters in four groups, subheadings and tables. */
+#content ul.pl-chapters {
+  margin-top: 10px;
+}
+#content ul.pl-chapters li:nth-child(4), #content ul.pl-chapters li:nth-child(6), #content ul.pl-chapters li:nth-child(10) {
+  margin-top: 16px;
+}
+#content p.pl-subhead {
+  margin: 16px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(14px * var(--pl-font));
+}
+#content p.pl-subhead + p {
+  margin-top: 4px;
+}
+#content table.pl-table {
+  margin: 8px 0 12px;
+  border-collapse: collapse;
+}
+#content table.pl-table th, #content table.pl-table td {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+#content table.pl-table th {
+  background: var(--panel-head-color);
+}
+
+/* ---- The board: three decks side by side, each with its two places of the hand under it ---- */
+#pl-board {
+  justify-content: flex-start;
+}
+#pl-tableau {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+}
+#pl-tableau .pl-deck-row {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  align-items: stretch;
+  gap: 0;
+  margin: 0;
+  padding: 0 7px 7px;
+  border: 1px solid var(--edge-soft);
+  background: var(--deck-color);
+}
+#pl-tableau ul.decks {
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+#pl-tableau .deck {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  margin: 0 -7px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--edge-soft);
+  text-align: center;
+}
+#pl-tableau .deck a.card {
+  align-self: center;
+}
+#pl-tableau ul.hand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 118px));
+  align-content: flex-start;
+  align-self: start;
+  justify-content: center;
+  gap: 8px;
+  max-width: none;
+}
+#pl-tableau .card-in-hand {
+  max-width: 118px;
+  margin: 0;
+}
+a.card {
+  padding: 0;
+  border: 1px solid var(--edge-photo);
+  box-shadow: none;
+}
+a.card:hover, a.card:focus {
+  top: 0;
+  border-color: var(--chosen-color);
+  box-shadow: 0 0 0 2px var(--chosen-color);
+}
+#pl-tableau a.card, #pl-tableau .card-img {
+  width: 116px;
+  height: 146px;
+}
+/* The cards grow narrower with their column. */
+#pl-tableau .card-in-hand a.card, #pl-tableau .card-in-hand .card-img {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 116 / 146;
+}
+#pl-tableau div.blank-card {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 118 / 148;
+  border: 2px inset var(--empty-edge);
+  background: var(--empty-color);
+}
+body.dark-mode #pl-tableau div.blank-card {
+  border: 2px solid;
+  border-color: #0e0e0e #454545 #454545 #0e0e0e;
+}
+.blank-card span {
+  visibility: hidden;
+}
+#pl-tableau .card-caption {
+  color: var(--link-color);
+  font-size: calc(11px * var(--pl-font));
+  font-weight: bold;
+  text-decoration: underline;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 13 5 4;
+}
+#pl-tableau .deck .card-caption {
+  order: -1;
+  margin-bottom: 7px;
+  padding: 3px 8px;
+  background: var(--deck-bar);
+  color: #fff;
+  font-size: calc(12px * var(--pl-font));
+  text-align: left;
+  text-decoration: none;
+}
+button.pl-discard {
+  all: revert;
+  display: block;
+  margin: 3px auto 0;
+  font-size: calc(11px * var(--pl-font));
+}
+.pl-deck-reason, .pl-undiscardable {
+  color: var(--muted-color);
+  font-size: calc(10px * var(--pl-font));
+  font-style: normal;
+}
+.pl-deck-reason {
+  max-width: none;
+  padding: 0 8px;
+  text-wrap: balance;
+}
+/* The note of a timed card lies on the card, so it does not widen the board; a deck says its reason under it. */
+#pl-tableau a.card .card-tooltip {
+  display: none;
+}
+#pl-tableau .card-in-hand a.card:hover .card-tooltip, #pl-tableau .card-in-hand a.card:focus .card-tooltip {
+  display: block;
+  left: 3px;
+  right: 3px;
+  top: auto;
+  bottom: 3px;
+  width: auto;
+  max-width: none;
+  font-size: calc(10px * var(--pl-font));
+  line-height: 1.3;
+}
+
+/* ---- Charts: the names of the lines in the colour of the text, not cut off at the right; dark parties are outlined in the dark mode ---- */
+#content svg .party-label {
+  fill: currentColor;
+}
+#content svg:has(.party-label) {
+  overflow: visible;
+  clip-path: inset(0 -180px 0 0);
+}
+body.dark-mode .party-line[stroke="#8B0000"] {
+  stroke: #b85050;
+}
+body.dark-mode .party-line[stroke="#4A5560"] {
+  stroke: #93a2b1;
+}
+body.dark-mode .party-line[stroke="#0000FF"] {
+  stroke: #7aa2ff;
+}
+body.dark-mode .party-line[stroke="#FF0000"] {
+  stroke: #ff5a4d;
+}
+body.dark-mode .seat {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 0.7px;
+}
+body.dark-mode .seat.pps {
+  stroke: #fff;
+  stroke-width: 1.2px;
+}
+body.dark-mode #content .box {
+  outline: 1px solid #8a8a8a;
+}
+body.dark-mode .pl-pollbar > span {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+body.dark-mode .pl-currents i {
+  border-color: #888;
+}
+body.dark-mode .pl-facbar {
+  outline: 1px solid #8a8a8a;
+}
+body.dark-mode .pl-facbar > * {
+  box-shadow: inset -1px 0 0 #8a8a8a;
+}
+body.dark-mode .pl-hemi-seg {
+  stroke: #9a9a9a;
+  stroke-width: 0.6px;
+}
+body.dark-mode .pl-hemi-pps {
+  stroke: #fff;
+  stroke-width: 1.4px;
+}
+
+/* ---- Options and saves ---- */
+.overlay {
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.55);
+}
+.overlay_top {
+  max-width: 620px;
+  margin: 60px auto;
+  padding: 0 10px 10px;
+  border: 3px ridge var(--frame-edge);
+  background: var(--panel-head-color);
+  color: var(--text-color);
+}
+#saves_table.overlay_top {
+  padding: 10px;
+}
+.overlay h3 {
+  margin: 0 -10px 8px;
+  padding: 5px 10px;
+  background: linear-gradient(var(--bar-top), var(--bar-bottom));
+  color: #fff;
+  font-size: calc(13px * var(--pl-font));
+  text-align: left;
+}
+table.pl-options {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pl-options td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line-options);
+}
+.pl-options tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---- Narrower windows ---- */
+@media (max-width: 1060px) {
+  #mid_panel {
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+}
+@media (max-width: 820px) {
+  #pl-tableau {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+  }
+  #pl-tableau .pl-deck-row {
+    display: block;
+  }
+}
+/* On a phone the game comes first and the panel with its tabs goes under it. */
+@media (max-width: 700px) {
+  #mid_panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    min-height: 0;
+  }
+  header, #content, .tab_container, .pl-panel {
+    grid-column: 1;
+  }
+  header {
+    grid-row: 1;
+  }
+  #content, #mid_panel:has(#stats_sidebar.pl-idle) #content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .tab_container {
+    grid-row: 3;
+    position: static;
+    margin-right: 8px;
+  }
+  .pl-panel {
+    grid-row: 4;
+    margin-right: 8px;
+  }
+  #header-links {
+    padding: 4px 8px;
+    row-gap: 4px;
+  }
+}

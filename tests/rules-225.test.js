@@ -204,9 +204,11 @@ test('2.25 (D3A) no card in Soviet Poland or before the election; an earlier ele
   assert.equal(c.S.chapter_three.president_round, 1);
 });
 
-test('2.25 without a President the constituent assembly appoints the cabinet; the start page names the fourth chapter', () => {
+test('2.25 without a President the constituent assembly appoints the cabinet; the start page and the Library name the fourth chapter', () => {
   const root = fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes/root.scene.json'), 'utf8');
-  assert.match(root, /czwarty prowadzi do września 1939 roku\./);
+  // Z — 2.48: the start page gives the years of the game, and the Library the years of its chapters.
+  assert.match(root, /od lipca 1922 do września 1939 roku\./);
+  assert.match(fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes/library.scene.json'), 'utf8'), /Gra ma cztery rozdziały: 1922–1926, 1926–1930, 1930–1935 i 1935–1939\./);
   const c = elected(soviet('pl', {path: 'alone', lead: false, vision: 'people'}), RIGHT, {status: 'caretaker'});
   assert.match(PolishGovernment.formationIntro(c.Q).appoints, /^Prezydenta nie ma, więc rząd powołuje zgromadzenie ustawodawcze\./);
 });

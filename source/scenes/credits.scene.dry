@@ -1,4 +1,10 @@
 title: Credits
+new-page: true
+is-special: true
+
+# Z — 2.48: opened from the strip at the top of the page (window.openPage in out/html/game.js); it returns where it was opened.
+
+= Credits
 
 This game is based on *Social Democracy: An Alternate History* by Autumn Chen; its code is published under the MIT licence (© 2024 Autumn Chen). The licences of the images and the music are listed separately, under Image sources and Music sources.
 
@@ -8,9 +14,10 @@ Many works were referenced in the making of this game.
 - @articles: Articles
 - @images: Image sources
 - @music: Music sources
-- @root: Back
+- @backSpecialScene: Back
 
 @books
+new-page: true
 
 = Books
 
@@ -56,6 +63,9 @@ Woytinsky, Wladimir. Stormy Passage. Vanguard Press, 1961. Internet Archive, htt
 - @credits: Back
 
 @articles
+new-page: true
+
+= Articles
 
 Aleskerov, Fuad T., et al. Power Distribution in the Weimar Reichstag in 1919-1933. 1806310, 1 Dec. 2010. Social Science Research Network, https://doi.org/10.2139/ssrn.1806310.
 
@@ -119,6 +129,9 @@ Zimmermann, Adrian. “Economic Democracy Instead of More Capitalism: Core Histo
 - @credits: Back
 
 @images
+new-page: true
+
+= Image sources
 
 **People**
 
@@ -326,6 +339,9 @@ Dollfuss.jpg: Kanzler in Kaiserjäger-Uniform Als Redner Bei Einer Veranstaltung
 
 
 @music
+new-page: true
+
+= Music sources
 
 Choir. The Internationale in German. 19XX. https://www.youtube.com/watch?v=UXKr4HSPHT8, Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Internationale-de.ogg. CC-BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/deed.en
 

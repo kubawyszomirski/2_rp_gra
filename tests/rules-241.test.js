@@ -283,10 +283,11 @@ test('2.41 A4: the talks with the sanacja: the title in every month of its party
 
 test('2.41 A4: no sentence calls the coup „zamach majowy” or dates it for a game in which it came in another month', () => {
   for (const f of ['polish_event_pils_criticism', 'polish_event_sanacja_confidence', 'root']) {
-    const text = fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes', f + '.scene.json'), 'utf8');
+    // Z — 2.48: the button of the year 1926 is in the user's words; a game begun there starts after the coup of May 1926.
+    const text = fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes', f + '.scene.json'), 'utf8').replace('Rok 1926 – nazajutrz po zamachu majowym', '');
     assert.doesNotMatch(text, /zamachu? majow|zamachu z maja/, f);
   }
-  assert.match(fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes/root.scene.json'), 'utf8'), /drugi obejmuje lata 1926–1930/);
+  assert.match(fs.readFileSync(path.join(ROOT, 'source/i18n/pl/scenes/library.scene.json'), 'utf8'), /W grze obie zmiany konstytucji mogą wyglądać inaczej/);
 });
 
 test('2.41 A4: the election of a President after the death of Piłsudski speaks of the sanacja and of the united Stronnictwo Ludowe', () => {

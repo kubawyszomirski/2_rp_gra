@@ -280,10 +280,10 @@ test('Skale w grze 1.57: the Party tab shows five scales with the marks of the t
     Q.time += 1;
     assert.equal(P().profileNotices(Q), '', 'shown once');
     engine.goToScene('library.characteristics');
-    assert.match(content(), /Koniec zaczyna działać sam, gdy znacznik przekroczy kreskę progu po jego stronie/);
-    assert.match(Q.pl_profile_library, /Uzwiązkowienie \(działa\)/);
-    assert.match(Q.pl_profile_library, /<strong>Nacjonalizm — Wielonarodowość\.<\/strong>/);
-    assert.match(Q.pl_profile_library, /Partia uznaje Polskę za państwo wielu narodów/);
+    assert.match(content(), /Gdy znacznik przekroczy próg, ten koniec skali zaczyna działać i daje partii korzyści/);
+    assert.match(Q.pl_profile_library, /<em>Uzwiązkowienie<\/em> \(działa\)\. Daje: /);
+    assert.match(Q.pl_profile_library, /<strong>Nacjonalizm – Wielonarodowość<\/strong>/);
+    assert.match(Q.pl_profile_library, /<em>Wielonarodowość<\/em>\. Daje: [^<]+\.<br>Buduje: /);
     // The states in words, never a number; the marker on the side of the pole it leans to.
     const seeds = R().profileState(Q.S).seeds;
     Object.assign(seeds, { radicalism: 4, parliamentarism: 8, nationalism: 0.6 });

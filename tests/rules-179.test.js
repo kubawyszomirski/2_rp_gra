@@ -55,7 +55,7 @@ test('Kościół 1.79: the Party tab shows the relation in words with what it do
     S.actors.relations.church = 60;
     assert.match(PolishPolitics.churchEffectLine(Q), /księża nie występują przeciw nam z ambon.*kampanie mocniej.*chadecja i jej związki.*Lewica PPS/);
     const game = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'out', 'html', 'game_pl.json'), 'utf8');
-    assert.ok(game.includes('"Kościół katolicki:"}," nie partia, ale siła, z którą PPS musi się liczyć.'), 'the Library');
+    assert.ok(game.includes('Nie jest partią, ale wpływa na wieś, drobnomieszczaństwo i chadecję. Gdy stosunki są złe, księża przed wyborami odradzają głosowanie na PPS.'), 'the Library');
   } finally { done(); }
 });
 

@@ -184,16 +184,20 @@ test('opening, status and read-only cabinet agree without changing time or membe
   assert.doesNotMatch(content(engine), /% of seats/);
   engine.goToScene('backSpecialScene');
   engine.goToScene('library');
-  choose(engine, 'library.curr_gov');
+  choose(engine, 'library.government');
   const cabinet = content(engine);
-  for (const label of Object.values(engine.state.qualities.polish_portfolios)) {
+  // Z — 2.48: the nine ministries in the language of the game.
+  for (const label of ['Labour and Social Welfare', 'Internal Affairs', 'Treasury', 'Industry and Trade', 'Justice', 'Foreign Affairs', 'Agriculture and State Domains',
+    'Military Affairs', 'Religious Affairs and Public Education']) {
     assert.ok(cabinet.includes(label), label);
   }
   // Z — 1.63: every portfolio of the cabinet of Nowak is held by a non-party expert.
   assert.ok((cabinet.match(/non-party expert/g) || []).length >= 9);
-  assert.doesNotMatch(cabinet, /Ponikowski|PPS:/);
+  assert.doesNotMatch(cabinet, /Ponikowski/);
+  assert.match(cabinet, /\. PPS: ","Opposition"/, 'PPS outside the cabinet');
   assert.equal(engine.state.qualities.time, 7);
   assert.equal(engine.state.qualities.spd_in_government, 0);
+  choose(engine, 'library');
   choose(engine, 'library.figures');
   const figures = content(engine);
   assert.match(figures, /"35 MPs"/);
@@ -206,7 +210,7 @@ test('campaign choice, consequences, event processing and August preserve govern
   const engine = startGame();
   const Q = engine.state.qualities;
   engine.goToScene('library');
-  choose(engine, 'library.public_opinion');
+  choose(engine, 'library.demographics');
   engine.goToScene('backSpecialScene');
   const before = parliamentaryShares(Q);
   const initialSupport = Q.workers_pps;
@@ -310,8 +314,8 @@ test('November election is scheduled without creating a Senate or president', ()
     Q.time = month;
     engine.goToScene('status');
     assert.equal(condition(engine, 'election_1928'), false);
-    engine.goToScene('library.sidebar_notes');
-    assert.match(content(engine), /The first Sejm election is in November 1922/);
+    engine.goToScene('library.goals');
+    assert.match(content(engine), /The first election is in November 1922/);
     assert.doesNotMatch(content(engine), /Development notice/, 'stage 8: no development notices in the Polish game');
     assert.equal(Q.head_of_state_office, 'naczelnik_panstwa');
     assert.equal(Q.president, '');

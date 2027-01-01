@@ -195,14 +195,15 @@ test('Osiągnięcia 1.36: the browser keeps every achievement ever earned for th
   }
 });
 
-test('Osiągnięcia 1.36: the start menu opens the Polish achievements, the Library has the page and the balance a line', () => {
+test('Osiągnięcia 1.36: the black strip opens the page of the achievements, and the balance has a line', () => {
   const root = fs.readFileSync(path.join(__dirname, '..', 'source/scenes/root.scene.dry'), 'utf8');
   assert.ok(!root.includes('@game_over.achievements'), 'the German achievements left the start menu');
-  assert.match(root, /- @achievements_pl\n/);
-  assert.match(root, /PolishTopbar\.achievementsPage\(Q, 'all'\)/);
-  const library = fs.readFileSync(path.join(__dirname, '..', 'source/scenes/library.scene.dry'), 'utf8');
-  assert.match(library, /- @achievements: Achievements\n/);
-  assert.match(library, /PolishTopbar\.achievementsPage\(Q, 'game'\)/);
+  // Z — 2.48: one page for the start page and the game, a link of the black strip with a way back.
+  const own = fs.readFileSync(path.join(__dirname, '..', 'source/scenes/achievements.scene.dry'), 'utf8');
+  assert.match(own, /is-special: true/);
+  assert.match(own, /PolishTopbar\.achievementsPage\(Q, 'all'\)/);
+  assert.match(own, /- @backSpecialScene: Back\n?$/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'out/html/index.html'), 'utf8'), /id="achievements-link"/);
   const report = fs.readFileSync(path.join(__dirname, '..', 'source/scenes/polish_chapter_report.scene.dry'), 'utf8');
   assert.match(report, /\*\*Achievements\.\*\* \[\+ pl_report_achievements \+\]/);
   // Z — 1.85 (decision 3B of 13 XII 2026): the month page no longer names the achievement of its month, but it is still earned there.

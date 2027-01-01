@@ -333,8 +333,11 @@ test('Status and Library show the Marshal, the Senate and the legal date; the Ge
   engine.goToScene('backSpecialScene');
   historicalDecember(engine);
   engine.goToScene('library');
-  choose(engine, 'library.presidency');
-  assert.match(content(engine), /Marshal of the Sejm: ","Maciej Rataj/);
+  choose(engine, 'library.government');
+  assert.match(content(engine), /The Marshal of the Sejm chairs its sittings/);
+  engine.goToScene('backSpecialScene');
+  engine.goToScene('status.government');
+  assert.match(content(engine), /Marshal of the Sejm:["\]}, ]+Maciej Rataj/, 'Z — 2.48: the name is on the State tab');
   // German endings keep the German event tag, which post_event no longer offers; no Polish scene
   // leads to them, and the Polish chapter ends only through its report (leak 7 of 20.2).
   const scenes = engine.game.scenes;

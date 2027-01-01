@@ -390,12 +390,13 @@ test('Status and Library show the prime minister, support and the nine portfolio
   assert.doesNotMatch(status + government, /Coalition dissent|Government formation pending/);
   engine.goToScene('backSpecialScene');
   engine.goToScene('library');
-  choose(engine, 'library.curr_gov');
-  const cabinet = content(engine);
-  assert.match(cabinet, /nine stable Polish gameplay categories/);
-  assert.match(cabinet, /Praca i Opieka Społeczna \(Labour\): ","PPS/);
-  assert.match(cabinet, /Rolnictwo i Dobra Państwowe \(Agriculture\): ","PSL Wyzwolenie/);
-  assert.equal((cabinet.match(/: ","non-party expert/g) || []).length, 1, 'Z — 1.22: the partner takes the unclaimed portfolios; Military Affairs stays non-party');
+  // Z — 2.48: the chapter on the political system has the present government, a table of the nine ministries.
+  choose(engine, 'library.government');
+  const cabinet = engine.ui.paragraphs.map(p => JSON.stringify(p.content)).join(' ').replace(/\{"type":"magic","content":\["(.*?)"\]\}/g, '$1').replace(/[",\[\]{}\s]+/g, ' ');
+  assert.match(cabinet, /The game has nine ministries/);
+  assert.match(cabinet, /Labour and Social Welfare <\/td><td> PPS /);
+  assert.match(cabinet, /Agriculture and State Domains <\/td><td> PSL Wyzwolenie /);
+  assert.equal((cabinet.match(/<td> non-party expert/g) || []).length, 1, 'Z — 1.22: the partner takes the unclaimed portfolios; Military Affairs stays non-party');
   assert.doesNotMatch(cabinet, /Public Works \/ Communications|Coalition dissent/);
   assert.equal(Q.time, 11);
 });

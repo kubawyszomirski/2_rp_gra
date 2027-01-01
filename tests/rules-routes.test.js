@@ -3,7 +3,7 @@
 // The routes to the same reform (Z — 1.39, the user's decisions D4A and D5A of 25 XI 2026): a card of a ministry opens only with its
 // ministry, so the player meets the closed Government Affairs deck; its reason names the other route — the bills of the initiative in
 // the Parliament deck — outside the cabinet after the election of 1922. The cards of the initiative say that in a cabinet the ministers
-// bring in the same reforms by a decision, and the Library has a page of the three routes.
+// bring in the same reforms by a decision, and the Library explains the three routes.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const dendry = require('./helpers/dendry');
@@ -48,15 +48,15 @@ test('Drogi do reform 1.39 (Z — 1.45): the card of a bill says who files it �
   }
 });
 
-test('Drogi do reform 1.39: the Library explains the three routes and lists the reforms with more than one', () => {
+test('Drogi do reform 1.39: the Library explains the three routes to a reform', () => {
   const engine = dendry.startGame(1922, 'pl');
-  engine.goToScene('library.routes');
+  // Z — 2.48: the routes are part of the chapter on how the game works; the list of the reforms left the Library.
+  engine.goToScene('library.mechanics');
   const text = page(engine);
-  assert.match(text, /Drogi do reform Wiele reform PPS może wejść w życie więcej niż jedną drogą/);
-  for (const route of ['Decyzja ministra PPS', 'Ustawa (po wyborach 1922)', 'Żądanie wobec rządu']) assert.ok(text.includes(route), route);
-  assert.match(text, /zjednuje mniej wyborców niż decyzja ministra/);
-  assert.match(text, /zasiłki dla bezrobotnych \(„Zasiłki i ubezpieczenia”, ustawa „Ochrona bezrobotnych”, żądanie\)/);
+  assert.match(text, /Trzy drogi do reform/);
+  for (const route of ['Decyzja ministra: gdy PPS ma dane ministerstwo', 'Ustawa: po wyborach 1922 roku PPS może wnosić ustawy', 'Żądanie: gdy PPS popiera rząd z zewnątrz']) assert.ok(text.includes(route), route);
+  assert.match(text, /Zjednuje nam najwięcej wyborców/, 'the decision of a minister');
   const engineEn = dendry.startGame();
-  engineEn.goToScene('library.menu');
-  assert.ok((engineEn.getCurrentChoices() || []).some(c => c.id === 'library.routes'), 'on the menu of the Library');
+  engineEn.goToScene('library');
+  assert.ok((engineEn.getCurrentChoices() || []).some(c => c.id === 'library.mechanics'), 'on the menu of the Library');
 });

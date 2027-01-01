@@ -158,6 +158,20 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
               });
       }
 
+      // Z — 2.48: the names of the lines stand at least 11 px apart, as close to the ends of their lines as that allows.
+      const LABEL_GAP = 11;
+      const labels = series.filter(s => s.length).map(s => ({name: s[0].series, y: yScale(s[s.length - 1].y) + 5})).sort((a, b) => a.y - b.y);
+      for (let round = 0; round < 60; round++) {
+        for (let i = 1; i < labels.length; i++) {
+          const overlap = LABEL_GAP - (labels[i].y - labels[i - 1].y);
+          if (overlap > 0) {
+            labels[i - 1].y -= overlap / 2;
+            labels[i].y += overlap / 2;
+          }
+        }
+      }
+      const labelHeight = Object.fromEntries(labels.map(label => [label.name, label.y]));
+
       // draw right-hand labels
       svg.selectAll(".labels")
         .data(series)
@@ -167,7 +181,7 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
         .attr("font-size", "0.8em")
         .attr("class", s => s[0].series + "-label party-label")
         .attr("x", s => xScale(s[s.length - 1].x) + 15)
-        .attr("y", s => yScale(s[s.length - 1].y) + 5)
+        .attr("y", s => labelHeight[s[0].series])
         .on("mouseover", function (d) {
           const text = d3.select(this);
           const series = text.attr('series');
@@ -184,6 +198,12 @@ d3.linegraph = function(noTicks, noDots, parties, partyColors, partyNames, dataM
           d3.selectAll(".party-label").attr("opacity", 1);
         });
 
+      // Z — 2.48: on a narrow screen a long name moves left instead of being cut at the edge of the page.
+      const room = this.parentElement ? this.parentElement.clientWidth : 0;
+      if (room) svg.selectAll(".party-label").attr("x", function() {
+        const x = Number(this.getAttribute("x"));
+        return Math.max(0, Math.min(x, room - 2 - this.getComputedTextLength()));
+      });
      });
     }
 

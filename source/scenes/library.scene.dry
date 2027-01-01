@@ -1,549 +1,411 @@
-title: library
+title: Library
 new-page: true
 is-special: true
 call: polish_opening_state
-go-to: menu
 
-= The Library
+# Z — 2.48 (the user's order of 1 I 2027): ten chapters in four groups (game.css and look.css set the gaps), each on a page of its own with a
+# way back to the list; the texts are PL-LIBRARY-2.48 in HISTORICAL_SOURCES.md. Live values show only in a game (polish_party_rules).
 
-The Library explains the rules and the present state of the game: the constitutional order of 1922 and the presidency, a short timeline of 1919–1922, the government and its portfolios, the electorate and the parties, public opinion, the organisations of PPS and the forces of the state, the factions, the Central Executive Committee, and the charts of the campaign. Numbers called gameplay values are the game's working balance, not historical statistics.
+= Library
 
-Units: **R** — the resources of PPS (its money); **B** — a unit of the state budget, a pool from which decisions pay once; **T** — the main action of the month. The descriptions of choices write them in words; the top bar and the results use these short forms. The Options setting “Numbers in choices” shows the size of each effect in parentheses.
+The rules of the game and the basics about the Second Polish Republic and PPS. The numbers in the game are its simplification, not historical data.
 
-@menu
+- @basics
+- @goals
+- @mechanics
+- @government
+- @demographics
+- @parties
+- @characteristics
+- @organisations
+- @factions
+- @figures
+- @backSpecialScene: Back
 
-- @goals: Goals and record
-- @achievements: Achievements
-- @routes: Routes to reforms
-- @government: Poland's opening constitutional arrangements
-- @presidency: Presidential office and December 1922 elections
-- @polish_timeline: Poland 1919–1922: from the Legislative Sejm to the first President
-- @curr_gov: Current government and cabinet portfolios
-- @demographics: Demographics
-- @parties: Parties
-- @public_opinion: Public opinion (voting intentions, not seats)
-- @paramilitaries: Paramilitary groups
-- @factions: Internal factions
-- @characteristics: Characteristics of the party
-- @advisers: Central Executive Committee
-- @figures: Figures and charts
-- @sidebar_notes: Notes to the top bar
-- @backSpecialScene: Exit library.
+@basics
+title: The basics
+subtitle: The month, cards, costs and saving
+new-page: true
+
+= The basics
+
+**The month.** One turn is one month. Each month PPS takes one main decision, which the descriptions call “the month’s decision”. After it the next month begins. Between the months come events, votes in the Sejm and elections.
+
+**Decks and cards.** The board has three decks: Party Affairs, Government Affairs and Parliament. Click a deck to draw a card, then click the card to play it. You can hold two cards of each deck. A deck that gives no card is greyed out, and the reason stands under its picture. Government Affairs usually opens when PPS holds ministries.
+
+**Discarding.** A card you do not need can be discarded at no cost. It returns to the deck after three months. Urgent cards and cards with a date, such as “until Dec 1923”, cannot be discarded. A card with a date leaves the hand after that month.
+
+**The cost of a decision.** Each option shows its cost. Resources are the money of the party, and units of the budget are the money of the state. If the cost includes the month’s decision, the month ends after that choice. Other decisions can be taken next to the main one.
+
+**Effects in numbers.** The descriptions of the decisions say what will improve and what will get worse. With the numbers in descriptions switched on in the Options, they also give the size of each effect in brackets.
+
+**The side panel.** The Overview shows the main figures of the month. The Party tab has the organisations, the factions, the relations with other parties and the characteristics of PPS, the State tab the government, the Sejm and the economy, and the Polls tab the support of the parties.
+
+**Saving.** Save and load the game with the Save/Load link. The last pages are also saved automatically.
+
+- @library: Back
 
 @goals
-title: Goals and record
-go-to: menu
+title: Goals and elections
+subtitle: What PPS aims for, and how the Sejm and the President are elected
+new-page: true
 on-arrival: {!
-// Z — 1.31 (decisions of 24 XI 2026): the goals of the chapter and the record of PPS so far.
-if (Q.S && Q.polish_party_rules && typeof PolishTopbar !== 'undefined') {
-    PolishTopbar.goalsView(Q);
-}
+// Z — 1.31 (decisions of 24 XI 2026): the record of PPS so far.
+if (Q.S && Q.polish_party_rules && typeof PolishTopbar !== 'undefined') PolishTopbar.goalsView(Q);
 !}
 
-= Goals and record
+= Goals and elections
 
-In the first chapter PPS seeks four things: a share of power, its reforms in force, a Republic that withstands the threat of a coup, and a clear character of the party.
+**The goals of the game**
 
-[? if pl_goal_power : **Power now:** [+ pl_goal_power +]. [+ pl_record_power +] ?]
+The goal of the game is to win power, carry out reforms and prepare Poland for war. Power can be won through elections, coalitions and an agreement with Piłsudski, and also through strikes and fighting in the streets.
 
-[? if pl_goal_power : **Reforms:** [+ pl_library_reforms +] ?]
+The game has four chapters: 1922–1926, 1926–1930, 1930–1935 and 1935–1939. A chapter can end earlier, for example with a coup. Each closes with a balance that sums up what PPS has achieved. The last page of the game tells what happened to Poland afterwards.
 
-[? if pl_goal_power : **Republic:** [+ pl_goal_republic +]. ?]
+[? if pl_goal_power : **The record of this game** ?]
 
-[? if pl_goal_power : **Character of the party:** [+ pl_goal_character +]. ?]
+[? if pl_goal_power : Power: [+ pl_goal_power +]. [+ pl_record_power +] ?]
 
-[? if pl_goal_power : **Credibility:** [+ pl_goal_credibility +]. It grows when PPS keeps its promises, wins offices and carries its reforms into force; it falls when PPS breaks its word, backs down from a threat, withdraws a reform, changes its line or changes its stance towards the cabinet once more within two years. A credible party reaches the voters better with its campaigns. ?]
+[? if pl_goal_power : Reforms: [+ pl_library_reforms +] ?]
 
-**Voters and government:** A reform of PPS that comes into force wins over the groups it serves within three months; a bill of our initiative wins less, and a limited variant less still. A withdrawn reform costs more than it gave, and an unpopular decision of a PPS minister turns its group away at once. Hard times weigh on every cabinet: in a month of crisis each party of the government loses a small part of its voters — about a twenty-fifth in a whole year of crisis — a decline counts half, in full when unemployment reaches 8%, and good times give back half as much; parties that support the cabinet from outside feel half of it, PPS among them. The voters go to the other parties of the same groups, so an opposition gains on them. When the budget sinks deep below zero and our programmes stop, their voters turn away. A campaign on a matter where a reform of ours is in force reaches the voters more strongly.
+[? if pl_goal_power : The Republic: [+ pl_goal_republic +]. ?]
 
-**The constant loss of voters:** Every month part of our voters leaves us: few in a democracy, many more under the rule of the sanacja, also when we sit in its cabinet. We lose more when for three months there was no campaign, no new law of ours and no won strike, and fewer when the unions and TUR are strong. Campaigns held one after another win fewer and fewer people, and too many sharp actions within a year put off the intelligentsia, the peasants and the petty bourgeoisie.
+[? if pl_goal_power : Characteristics of the party: [+ pl_goal_character +]. ?]
 
-@achievements
-title: Achievements
-go-to: menu
-on-arrival: {!
-// Z — 1.36: the achievements of the game (three of September 1939 since 2.23); the marked ones were earned in this game.
-if (typeof PolishTopbar !== 'undefined' && PolishTopbar.achievementsPage) {
-    PolishTopbar.achievementsPage(Q, 'game');
-}
-!}
+[? if pl_goal_power : Credibility: [+ pl_goal_credibility +]. ?]
 
-= Achievements
+**Elections to the Sejm**
 
-The twenty-three achievements of the game. The marked ones were earned in this game; the month in which one is earned names it, and the balance of the chapter lists them all.
+The Sejm has 444 MPs, so a majority is 223. The votes of the whole country decide how the seats are divided. Large parties get slightly more seats than their share of the votes, and small ones far fewer. It is therefore worth looking for a partner for a joint list before an election.
 
-[+ pl_ach_count +]
+The first election is in November 1922. The Sejm sits for five years, but the President can dissolve it earlier. The State tab shows the date of the next election.
 
-[+ pl_ach_page +]
+While the sanacja governs, elections are not always fair. In 1930 abuses take votes from the opposition, and under the electoral law of 1935 the Sejm has only 208 MPs and the great majority of the seats goes to the sanacja.
 
-@routes
-title: Routes to reforms
-go-to: menu
+**Electing the Marshal and the President**
 
-= Routes to reforms
+A new Sejm elects its Marshal. The President is elected for seven years by the National Assembly, which is the Sejm and the Senate sitting together. In both votes PPS can put up its own candidate or back someone else’s. The clubs decide the result, so good relations with other parties matter.
 
-Many reforms of PPS can come into force by more than one route; which one is open depends on the position of PPS.
+- @library: Back
 
-**A decision of a PPS minister** (PPS in the cabinet with the ministry): the card of the ministry in the Government Affairs deck. The reform comes into force without a vote in the Sejm and usually costs the budget; clubs outside the cabinet may object to it, and reformism softens the objections of the coalition partners.
+@mechanics
+title: How the game works
+subtitle: Voters, reforms, credibility, strikes and the state budget
+new-page: true
 
-**A bill** (after the election of 1922): each bill has its own card in the Parliament deck, which comes at its moment — a date or a situation, such as unemployment above 5% for the protection of the unemployed — and lies three months, once a chapter. Outside the cabinet the club of PPS files it; in a cabinet without the ministry it concerns PPS proposes it to its partners, and the cabinet files it when all of them agree. The Sejm votes the next month, and the bill may fall or pass only in a limited version; a law wins fewer voters than a decision of a minister, and parliamentarism raises its chances. In chapter II the bills of a date come one at a time, about every six months, the bills of the economy from 1929 and the termination of pregnancy from 1930.
+= How the game works
 
-**A demand on the cabinet** (PPS tolerates the cabinet): the card “Support for the Government” in the Parliament deck. If the cabinet accepts the demand, it brings in the protection of the unemployed itself; with reformism PPS can also demand labour inspection, workers’ housing or old-age insurance, and such a reform counts in the record of PPS.
+**Voters**
 
-**Reforms with more than one route:** benefits for the unemployed (“Benefits and Insurance”, the bill “Protection of the unemployed”, a demand); old-age insurance (“Benefits and Insurance”, a bill, a demand with reformism); labour inspection (“Workers’ Rights”, a bill, a demand with reformism); public works and workers’ housing (“Public Works”, two bills, housing also as a demand with reformism); the progressive tax (“Taxes and Loans”, a bill); the land reform (“Land Reform”, a bill); the secular school (“Education Policy”, a bill); the self-government of the minorities (“The Borderlands and the Minorities”, the bill “Autonomy of the minorities”).
+A campaign costs one unit of resources. It wins over the groups its subject concerns, but it usually puts off another one. A further campaign within six months persuades fewer people.
+
+Every month some voters leave us: few in a democracy, many more while the sanacja governs. The loss grows when for three months there has been no campaign, no new law of ours and no strike won, and shrinks when we have strong unions and TUR.
+
+Too many sharp actions within a year, such as political strikes, street fighting and joint actions with the communists, put off the intelligentsia, the peasants and the petty bourgeoisie.
+
+In a crisis all the parties of the government lose voters, and the parties that support it from outside lose half as many.
+
+**Three ways to a reform**
+
+A minister’s decision: when PPS holds the ministry, its card comes in the Government Affairs deck. The reform comes into force without a vote in the Sejm and usually costs the state budget. It wins us the most voters.
+
+An act: after the election of 1922 PPS can bring in bills from the cards of the Parliament deck. The Sejm votes in the following month and can pass the bill in full, cut it down or reject it.
+
+A demand: when PPS supports the government from outside, it can demand a reform in return for its votes on the card about the support for the government.
+
+**Credibility**
+
+It grows when PPS keeps its promises, wins offices and carries out reforms. It falls when PPS breaks its word, backs down from a threat, changes its line or changes its stance towards the government again within two years. The campaigns of a credible party persuade more voters.
+
+**Strikes**
+
+The strength of a strike depends on the reach of the union and on how ready the workers are to fight. Each month of a strike costs the party half a unit of resources in strike pay for every striking branch. When the party cannot afford it, half of the strikers go back to work.
+
+**The state budget**
+
+The budget pays for the decisions of the ministries. Taxes, loans and cuts fill it, and from the introduction of the złoty the taxes come in every January. A ministry can spend on credit until the budget is 3 units short.
+
+When the budget falls below zero, the state prints money and inflation grows. Below −2 the programmes of the government work at half strength, and below −5 they stop. Two months below zero mean a budget crisis.
+
+[? if pl_eco_budget_parts : Recent changes in the budget: [+ pl_eco_budget_parts +]. ?]
+
+**The industrialists**
+
+Their discontent grows after decisions that hurt them and slowly eases in calm months. From 40 they warn the government. From 60 they stop investing if PPS governs or supports the government, and then output and credit fall. A settlement with them ends this, or a year without PPS in power.
+
+- @library: Back
 
 @government
-go-to: menu
-
-= Poland in July 1922
-
-The March Constitution has been adopted, but its transitional arrangements preserve the **Sejm Ustawodawczy** and the office of **Naczelnik Państwa**, held by Józef Piłsudski. The transitional act of 18 May 1921 continued the Naczelnik's earlier powers pending the new presidency. There is no operating Senate or presidential officeholder at the opening. Piłsudski's state office is independent of the Piłsudczycy faction inside PPS.
-
-**Julian Nowak**, a Kraków conservative, leads a compromise cabinet appointed after the summer dispute between the Naczelnik and the Sejm over who appoints the government. PPS does not enter it and binds itself to it by no agreement, so at the opening it holds no ministries. Historically the cabinet was appointed on 31 July 1922; in the game it is in office from the first month (a simplification). How PPS spoke and voted on the cabinet of Nowak remains **TBD — historical research required**.
-
-Staying outside the cabinet means no executive power. You can organize PPS, campaign, act through the Central Executive Committee and develop Milicja PPS, but cannot direct government taxation, appoint ministers or command the police. Cabinet portfolios can be inspected without joining the government. A seat on the Central Executive Committee is a party post, not a ministry.
-
-The opening **444-MP** parliament is an approved simplification: rounded August 1922 club percentages are normalized and allocated as whole seats, not asserted to be the historical roster of July 1922. Existing party IDs stand for simplified parliamentary categories. Minority deputies are an aggregate, not a claim that a single minority electoral bloc already existed in July: the joint electoral committee of the minorities was agreed on 17 August 1922. Campaigning changes public support, not sitting MPs.
-
-**The parliamentary election:** November 1922, 444 Sejm MPs, a 223-MP majority and the approved national seat heuristic. ChZJN combines ZLN and PSChD votes and seats for display, while its constituent parties remain separate. Voting and government formation take place within one monthly sequence.
-
-**The December offices:** the new Sejm elects its Marshal, then the National Assembly elects the President under the March Constitution's procedure. The clubs' votes decide both offices, using an approved test profile of each club's acceptable candidates; only the final ballot is shown and an exact tie between two finalists is decided by a recorded lot. The historical threat branch — the assassination of Narutowicz — happens only if Narutowicz is elected; the Marshal then substitutes for the President. The Senate's 111 seats are derived once from the Sejm result (sejm_proxy_v1, a simplification). See the dedicated presidency page.
-
-**Legal calendar and the end of the chapter:** there are no early elections without a lawful act. The Sejm's five-year term runs from 28 November 1922; in the game's default calendar the next election is on Sunday 19 February 1928 (not the historical election date). It uses the same seat calculation without German thresholds or bans. Chapter I ends earlier: with the coup or at the latest with December 1926, so this election belongs to chapter II. On the path of Sanacja chapter II ends with the election after the dissolution of the Sejm in 1930, or with the end of 1930 when the Sejm is not dissolved. On the path of the legal government, after a defeat of Piłsudski, chapter II ends with the end of 1930, or with an early election in the autumn of 1930 when a long crisis of the cabinets makes the President dissolve the Sejm. After a compromise in the coup, or without a coup, Piłsudski stays in the shadow: chapter II goes on until he takes power by an ultimatum or by a second coup, at the latest in January 1928, or until the election of 1928, and then it continues on the path of Sanacja or of the legal government.
-
-**Within this chapter** electoral lists can be agreed with partners before an election, and cabinets are formed by negotiation, with the historical premiers available in their windows. The next presidential election falls after the end of the chapter.
-
-**Approved election design:** the national vote-to-seat multipliers are 0.25 below 2%, 0.55 from 2%, 0.85 from 5%, 1.025 from 10%, 1.10 from 15%, and 1.25 from 25%. Weighted totals are normalized before whole seats are allocated by largest remainders. The user supplied/confirmed this calibration. These are gameplay rules, not the historical district law. There is no geographic model. Inne is split into 2% anonymous lists plus any smaller remainder, not counted as one electoral alliance. ChZJN seats are attributed to ZLN and PSChD proportionally to their support at the election.
-
-@presidency
+title: The political system
+subtitle: Constitutions, the main offices and the present government
+new-page: true
 call: polish_opening_state
-go-to: menu
 
-= President of the Republic
+= The political system
 
-Current head of state: **[+ head_of_state_display +]**.
+**Until December 1922**
 
-Under the March Constitution, the Sejm and Senate elect the President together as the National Assembly for a seven-year term. Government acts require countersignature by the prime minister and responsible minister. The President appoints the prime minister and appoints other ministers on the prime minister's proposal. The office has no separate legislative veto or inherited German emergency-decree mechanic; dissolution of the Sejm requires the constitutionally specified Senate consent.
+At the start of the game the Legislative Sejm still sits, and the head of state is the Naczelnik Państwa, Józef Piłsudski. The constitution has already been passed, but the Senate and the office of President come into being only after the elections of November 1922.
 
-[? if not sejm_first_election_completed : The presidency does not operate at the July opening. The November Sejm election must take place before the December presidential sequence. ?]
+**The March Constitution of 1921**
 
-[? if sejm_first_election_completed and not polish_first_presidential_election_recorded : The mandatory December 1922 presidential sequence has not yet begun. ?]
+It gives most power to the Sejm. The government needs the support of a majority of the MPs, and the Sejm can dismiss it. The President appoints the prime minister and, on the prime minister’s motion, the ministers, but every act of the President must also be signed by the prime minister and the minister concerned. The President can dissolve the Sejm only with the consent of three fifths of the Senate.
 
-[? if sejm_first_election_completed : Marshal of the Sejm: [+ pl_speaker_display +]. ?]
+**The August Amendment of 1926**
 
-[? if polish_presidential_in_progress : The December sequence is in progress and will resume from its saved phase. ?]
+After the May Coup it strengthens the President, who can now dissolve the Sejm and the Senate on a motion of the government. While the Sejm is dissolved, or when an act allows it, the President can also issue decrees with the force of law. If the Sejm does not pass the budget in time, the budget of the government applies.
 
-[? if national_assembly_total > 0 : **Gameplay Assembly:** 444 Sejm MPs plus the 111 recorded senators, for **[+ national_assembly_total +] members**. The Senate is derived once from the Sejm result; it is a simplification, not a separate campaign. ?]
+**The April Constitution of 1935**
 
-[? if polish_first_presidential_election_recorded : **In this game — decisive ballot, 9 December 1922:** [+ pl_pres_first_lines +]. [+ pl_pres_first_winner +] was elected (PPS nomination: [+ pl_pres_first_nominee +]). ?]
+It puts the President above the government, the Sejm and the Senate. The sanacja passed it in March 1935, and it came into force on 24 April. In the game both changes of the constitution may look different or never happen.
 
-[? if pl_pres_first_tie : The first final was a tie decided by a recorded lot. ?]
+**The main offices**
 
-[? if polish_second_presidential_election_recorded : **In this game — decisive ballot, 20 December 1922:** [+ pl_pres_second_lines +]. [+ pl_pres_second_winner +] was elected (PPS nomination: [+ pl_pres_second_nominee +]). ?]
+The Sejm passes laws and decides the fate of the government. In the game an act comes into force after the vote of the Sejm, without the Senate.
 
-**Historical note (documented fact, not a game result):** on 9 December 1922 the National Assembly elected Gabriel Narutowicz by 289 votes to 227 for Maurycy Zamoyski, with 29 blank ballots; Narutowicz took the oath on 11 December, received the transfer of authority from Józef Piłsudski on 14 December and was assassinated on 16 December. Marshal Maciej Rataj briefly exercised the President's duties. On 20 December Stanisław Wojciechowski was elected by 298 votes to 221 for Kazimierz Morawski.
+The Marshal of the Sejm chairs its sittings and stands in for the President who has died or resigned.
 
-The next presidential election falls after the end of this chapter.
+The Senate has 111 members. There is no separate campaign for it: its make-up follows from the election to the Sejm.
 
-@polish_timeline
-go-to: menu
+The government is the prime minister and the ministers. The game has nine ministries, which the parties divide among themselves when a government is formed. Ministries that no party takes go to non-party experts.
 
-= Poland 1919–1922
+[? if polish_party_rules : **The present government** ?]
 
-Documented facts only, each recorded in the register of historical sources (HISTORICAL_SOURCES.md, entry in brackets); the game starts in July 1922.
+[? if polish_party_rules : Head of state: [+ head_of_state_display +]. Prime minister: [+ prime_minister_display +]. PPS: [+ pps_government_position +]. ?]
 
-**20 February 1919**: the Legislative Sejm entrusts Józef Piłsudski with the office of Naczelnik Państwa (OPENING-CONSTITUTION-1922).
+[? if pl_cabinet_support_display : Support for the government in the Sejm: [+ pl_cabinet_support_display +]. ?]
 
-**17 March 1921**: the March Constitution: the President is elected for seven years by the Sejm and Senate sitting together as the National Assembly, and government acts need the countersignature of a minister (PRESIDENCY-1922-SEQUENCE).
+[? if polish_party_rules : {!<table class="pl-table">!} ?]
+[? if polish_party_rules : {!<tr><th>!} Ministry {!</th><th>!} Who runs it {!</th></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Labour and Social Welfare {!</td><td>!} [+ labor_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Internal Affairs {!</td><td>!} [+ interior_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Treasury {!</td><td>!} [+ finance_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Industry and Trade {!</td><td>!} [+ economic_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Justice {!</td><td>!} [+ justice_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Foreign Affairs {!</td><td>!} [+ foreign_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Agriculture and State Domains {!</td><td>!} [+ agriculture_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Military Affairs {!</td><td>!} [+ reichswehr_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!<tr><td>!} Religious Affairs and Public Education {!</td><td>!} [+ education_portfolio_display +] {!</td></tr>!} ?]
+[? if polish_party_rules : {!</table>!} ?]
 
-**18 May 1921**: the transitional act keeps the Legislative Sejm and the Naczelnik in office until the new institutions take over (OPENING-CONSTITUTION-1922).
+**How this system came about**
 
-**19 September 1921 – 5 March 1922**: the first cabinet of Antoni Ponikowski (PONIKOWSKI-FIRST-CABINET).
+20 February 1919: the Legislative Sejm entrusts Józef Piłsudski with the office of Naczelnik Państwa.
 
-**6 June 1922**: the Naczelnik accepts the resignation of the cabinet of Antoni Ponikowski (PL-1922-CABINET-CRISIS).
+17 March 1921: the Sejm passes the March Constitution.
 
-**7 July 1922**: the Sejm refuses confidence to the cabinet of Artur Śliwiński (PL-1922-CABINET-CRISIS).
+18 May 1921: a transitional act keeps the Legislative Sejm and the Naczelnik in office until the new authorities are formed.
 
-**14 July 1922**: the Main Commission of the Sejm designates Wojciech Korfanty as premier; Piłsudski does not appoint him (PL-1922-CABINET-CRISIS).
+Summer 1922: the Naczelnik and the Sejm dispute who appoints the government. The Sejm names Wojciech Korfanty as prime minister, and Piłsudski refuses to appoint him. On 31 July a compromise government under Julian Nowak is formed.
 
-**18 July 1922**: PPS holds a demonstrative strike in Warsaw (PL-1922-CABINET-CRISIS).
+5 and 12 November 1922: elections to the Sejm and the Senate.
 
-**28 July 1922**: the electoral law: 444 MPs, 372 from district lists and 72 from national lists (SEJM-1922-ELECTION-DESIGN).
+9 December 1922: the National Assembly elects Gabriel Narutowicz as President. On 16 December he is assassinated, and on 20 December Stanisław Wojciechowski becomes President. In the game this election may go differently.
 
-**31 July 1922**: the cabinet of Julian Nowak is appointed (PL-1922-CABINET-CRISIS).
-
-**17 August 1922**: representatives of the national minorities agree on a joint electoral committee (BMN-1922-ELECTORAL-ALLIANCE).
-
-**5 and 12 November 1922**: elections to the Sejm and the Senate; the first Senate has 111 members (SEJM-1922-ELECTION-DESIGN, PRESIDENCY-1922-SEQUENCE).
-
-**9–20 December 1922**: the National Assembly elects Gabriel Narutowicz, 289 votes to 227 for Maurycy Zamoyski; he takes the oath on 11 December, receives authority from Piłsudski on 14 December and is assassinated on 16 December. Marshal Maciej Rataj briefly exercises the President's duties; on 20 December Stanisław Wojciechowski is elected, 298 votes to 221 (PRESIDENCY-1922-SEQUENCE).
-
-@weimar_timeline
-go-to: menu
-
-= Temporary German-baseline timeline (until 1928)
-
-**1875**: The SPD is formed as a merger of the General German Workers' Association, founded by Ferdinand Lassalle, and the Social Democratic Workers' Party of Germany, led by Wilhelm Liebknecht and August Bebel. Eventually, the SPD grows to become the largest party in the German Empire.
-
-**1914**: The Great War begins. The SPD votes in favor of war credits, with substantial internal dissent. This begins a policy of *Burgfriedenspolitik*, a general peace between all political parties and trade unions.
-
-**1917**: The USPD, a left-wing anti-war split from the SPD, is formed.
-
-**1918**: Following defeats in the war and uprisings by soldiers, sailors, and workers, SPD leader Philip Scheidemann proclaims the German Republic, and Kaiser Wilhelm II abdicates from his throne. An armistice is declared, ending the Great War. Conflict between center-left social democrats and far-left radicals erupts in the streets of Berlin and elsewhere.
-
-**1919**: The Spartacist Uprising, in which communist workers attempt to seize control of government, is launched. The uprising is defeated by the Social Democratic government, now led by President Friedrich Ebert and Chancellor Philipp Scheidemann, with the support of the far-right Freikorps militias. The two key leaders of the uprising, Rosa Luxemburg and Karl Liebknecht, are murdered by the Freikorps. The Treaty of Versailles is signed under great protest from all political factions in Germany, officially ending the Great War. The Weimar Constitution is signed. The first "Weimar Coalition" government is formed, led by the SPD, DDP, and Center (Z) parties.
-
-**1920**: The Kapp Putsch, an attempt by reactionary actors within the military to take power, is launched, and is defeated by the workers with a general strike. This is followed by left-wing uprisings in the Ruhr, which are defeated by the Reichswehr and Freikorps. The Weimar Coalition is defeated in the elections, with the right and far left increasing in vote share. Elected governments in this period are very unstable, often only lasting a matter of months. There is a split in the USPD, with the majority faction joining with the KPD and the Soviet Union's Communist International (Comintern) alliance.
-
-**1921**: Communist uprisings in Saxony and Hamburg are defeated. Matthias Erzberger, the Center Party leader who signed the Versailles Treaty, is assassinated.
-
-**1922**: The Treaty of Rapallo is signed, which normalized relations with the Soviet Union. Walther Rathenau, the DDP Foreign Minister, is assassinated. The SPD reunites with most of the remaining USPD.
-
-**1923**: Hyperinflation begins, largely due to the economic policy of "passive resistance" against the French occupation of the Ruhr and the Versailles reparations. The currency is rapidly devalued as prices for necessities rise to billions of Reichsmarks. The government launches a *Reichsexekution* against Saxony, which was led by a joint SPD-KPD government. The Nazi "Beer Hall Putsch" is launched in Munich, and fails, with the arrest of Hitler. Eventually, new policies manage to stabilize the currency, and the French occupation ends.
-
-**1924**: Parliamentary elections are held in May and December, the latter leading to the bourgeois-right governments that last until 1928. Hitler is released from prison. The Dawes Plan for the repayment of the Versailles reparations is negotiated, which reduces payments and increases economic growth. Germany begins to enter a period of relative stability, with the end of the hyperinflation crisis. 
-
-**1925**:  President Friedrich Ebert dies, and new presidential elections are held, leading to the narrow election of Paul von Hindenburg in the second round. Hindenburg is a war hero and a right-wing reactionary. The SPD adopts the Heidelberg Program as its party platform. The Locarno Treaties are signed, which confirmed Germany's post-war western borders.
-
-**1926**: A referendum on the expropriation of the princes, supported by the SPD and KPD, fails.
-
-@curr_gov
-call: polish_opening_state
-go-to: cabinet
-
-= Current Government
-
-Head of state: [+ head_of_state_display +]
-
-Prime minister: [+ prime_minister_display +]
-
-[+ parliament_heading +]. See Figures and charts for the parliamentary breakdown, separately from Public opinion.
-
-PPS position: [+ pps_government_position +].
-
-[? if pl_cabinet_support_display : Cabinet support: [+ pl_cabinet_support_display +]. ?]
-
-[? if pl_cabinet_crisis_display : [+ pl_cabinet_crisis_display +] ?]
-
-[? if pl_agreement_tension_display : Agreement tension: [+ pl_agreement_tension_display +]. ?]
-
-[? if pl_agreement_notices : [+ pl_agreement_notices +] ?]
-
-@cabinet
-call: polish_opening_state
-go-to: menu
-
-= Cabinet portfolios (read-only)
-
-These are nine stable Polish gameplay categories, not an exact historical ministry roster. Individual ministers are not simulated; inspecting this page grants no policy or appointment powers.
-
-[? if not polish_opening_government_active : Portfolios follow the appointed cabinet. PPS holds the portfolios of its accepted offer, partners hold their preferred portfolios and the rest go to non-party experts. This allocation is a gameplay simplification, not a researched Polish cabinet. ?]
-
-Praca i Opieka Społeczna (Labour): [+ labor_portfolio_display +]
-
-Sprawy Wewnętrzne (Interior): [+ interior_portfolio_display +]
-
-Skarb (Treasury): [+ finance_portfolio_display +]
-
-Przemysł i Handel (Industry & Trade): [+ economic_portfolio_display +]
-
-Sprawiedliwość (Justice): [+ justice_portfolio_display +]
-
-Sprawy Zagraniczne (Foreign Affairs): [+ foreign_portfolio_display +]
-
-Rolnictwo i Dobra Państwowe (Agriculture): [+ agriculture_portfolio_display +]
-
-Sprawy Wojskowe (Military Affairs): [+ reichswehr_portfolio_display +]
-
-Wyznania Religijne i Oświecenie Publiczne (Education): [+ education_portfolio_display +]
-
-Public works belong to Labour, not to a separate portfolio. A portfolio held by PPS opens its cards in the Government Affairs deck.
-
-**PPS in a cabinet in chapter I:** PPS can enter only the broad cabinet of Skrzyński (autumn 1925 – spring 1926) or, rarely and against history, a centre-left cabinet with PSL Wyzwolenie, PSL Piast and NPR in a crisis of 1923–1925, when its relations with all three are friendly; other cabinets it can support or tolerate. From April 1926 a cabinet with PPS plans cuts of the budget, and PPS stays and puts its name to them, fights to persuade its partners (the card comes back in a quarter) or leaves the cabinet.
-
+- @library: Back
 
 @demographics
-go-to: menu
+title: Social structure
+subtitle: The groups of voters and what matters to them
+new-page: true
 
-**Demographic Groups**
+= Social structure
 
-The game uses five main classes whose shares total 100%. The figures are approved design values; historical sourcing remains **TBD — historical research required**.
+In the game the population is divided into five groups. Each has its own concerns and votes differently. The Polls tab shows the support of the parties in each group.
 
-**Chłopi**: 53% in January 1922. Their share declines linearly to exactly 50% in December 1939.
+{!<table class="pl-table">!}
+{!<tr><th>!} Group {!</th><th>!} 1922 {!</th><th>!} 1939 {!</th></tr>!}
+{!<tr><td>!} Peasants {!</td><td>!} 53% {!</td><td>!} 50% {!</td></tr>!}
+{!<tr><td>!} Workers {!</td><td>!} 27% {!</td><td>!} 30% {!</td></tr>!}
+{!<tr><td>!} Petty bourgeoisie {!</td><td>!} 12% {!</td><td>!} 12% {!</td></tr>!}
+{!<tr><td>!} Intelligentsia {!</td><td>!} 6% {!</td><td>!} 6% {!</td></tr>!}
+{!<tr><td>!} Bourgeoisie and landowners {!</td><td>!} 2% {!</td><td>!} 2% {!</td></tr>!}
+{!</table>!}
 
-**Robotnicy**: 27% in January 1922. Their share rises linearly to exactly 30% in December 1939.
+**Peasants** are about half of the country. They are waiting for a land reform. At the start of the game they vote mainly for PSL “Piast” and PSL “Wyzwolenie”, and PPS has few supporters among them.
 
-**Drobnomieszczaństwo**: approximately 12.22% after normalising the approved opening figures.
+**Workers** are the main strength of PPS. They care about wages, the eight-hour day and social insurance. The Christian Democrats, NPR and the communists also seek their votes.
 
-**Inteligencja**: approximately 5.56% after normalisation.
+**The petty bourgeoisie** are craftsmen and small traders. At the start of the game they vote mainly for the National Democrats and the Christian Democrats. They fear higher wages in their workshops and new taxes.
 
-**Burżuazja i Ziemiaństwo**: approximately 2.22% after normalisation. It has its own approved opening party-support row.
+**The intelligentsia** are above all officials, teachers and the professions. At first the National Democrats win most of their votes, but PPS can gain by defending the Republic.
 
-**Bezrobotni**: starts at 3%. Unemployment is an overlapping economic condition rather than a sixth main class, and retains the existing crisis-era mechanics.
+**The bourgeoisie and landowners** own the factories and the estates. They support the right, and taxes on the rich and the land reform strike at their interests.
 
-**Mniejszości Narodowe**: 30% of the population, counted inside the five main classes: every class has Polish (70%), Jewish (10%) and other-minority (20%) groups of voters, each with its own preferences and turnout. These shares are gameplay values; their historical sourcing remains **TBD — historical research required**.
+**The unemployed** are not a separate group: most of them are workers, and their number depends on the economy. They want work and benefits.
 
+**National minorities** are 30% of the population: Jews (10%), and Ukrainians, Belarusians, Germans and others (20% together). They belong to all five groups. Most of them vote for the Bloc of National Minorities, and PPS gains among them when it defends equal rights, schools and self-government for the minorities.
 
-@public_opinion
-on-arrival: {!
-Q.pro_republic_disp = Math.round(Q.pro_republic);
-// Stage 7: the Polish game reads its own attachment to democracy (15.2), not the German support for the Republic.
-Q.pl_democracy_disp = Q.polish_politics_rules && Q.S && Q.S.politics ? Math.round(Q.S.politics.democracy) : 0;
-Q.nationalism_disp = Math.round(Q.nationalism);
-Q.socialism_disp = Math.round(Q.socialism);
-!}
-view-if: (not historical_mode) or game_over
-go-to: election_algorithm
-set-jump: election_projections
-
-**Public Opinion**
-
-#Support for Socialism: [+ socialism +]%
-
-#Support for Nationalism: [+ nationalism +]%
-
-[? if not polish_politics_rules : Support for the Republic: [+ pro_republic_disp +]% ?][? if polish_politics_rules : Support for democracy: [+ pl_democracy_disp +] of 100 ?]
-
-
-@election_projections
-view-if: (not historical_mode) or game_over
-go-to: menu
-
-**Voting intentions** — current party preferences, not seats or recorded election votes:
-
-KPP: [+ kpp_votes +]%
-
-PPS: [+ pps_votes +]%
-
-NPR: [+ npr_votes +]%
-
-PSL Wyzwolenie: [+ psl_wyzwolenie_votes +]%
-
-PSL Piast: [+ psl_piast_votes +]%
-
-PSChD: [+ pschd_votes +]%
-
-ZLN: [+ zln_votes +]%
-
-Blok Mniejszości Narodowych: [+ minorities_bloc_votes +]%
-
-Inne: [+ other_votes +]%
-
-[? if pl_bbwr : [+ pl_camp_name +]: [+ bbwr_votes +]% ?]
-
-**Detailed results for each demographic**
-
-Robotnicy: KPP [+ workers_kpp_display +]%, PPS [+ workers_pps_display +]%, NPR [+ workers_npr_display +]%, PSL-W [+ workers_psl_wyzwolenie_display +]%, PSL-P [+ workers_psl_piast_display +]%, PSChD [+ workers_pschd_display +]%, ZLN [+ workers_zln_display +]%, Mniejszości [+ workers_minorities_bloc_display +]%, Inne [+ workers_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ workers_bbwr_display +]% ?]
-
-Inteligencja: KPP [+ new_middle_kpp_display +]%, PPS [+ new_middle_pps_display +]%, NPR [+ new_middle_npr_display +]%, PSL-W [+ new_middle_psl_wyzwolenie_display +]%, PSL-P [+ new_middle_psl_piast_display +]%, PSChD [+ new_middle_pschd_display +]%, ZLN [+ new_middle_zln_display +]%, Mniejszości [+ new_middle_minorities_bloc_display +]%, Inne [+ new_middle_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ new_middle_bbwr_display +]% ?]
-
-Drobnomieszczaństwo: KPP [+ old_middle_kpp_display +]%, PPS [+ old_middle_pps_display +]%, NPR [+ old_middle_npr_display +]%, PSL-W [+ old_middle_psl_wyzwolenie_display +]%, PSL-P [+ old_middle_psl_piast_display +]%, PSChD [+ old_middle_pschd_display +]%, ZLN [+ old_middle_zln_display +]%, Mniejszości [+ old_middle_minorities_bloc_display +]%, Inne [+ old_middle_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ old_middle_bbwr_display +]% ?]
-
-Chłopi: KPP [+ rural_kpp_display +]%, PPS [+ rural_pps_display +]%, NPR [+ rural_npr_display +]%, PSL-W [+ rural_psl_wyzwolenie_display +]%, PSL-P [+ rural_psl_piast_display +]%, PSChD [+ rural_pschd_display +]%, ZLN [+ rural_zln_display +]%, Mniejszości [+ rural_minorities_bloc_display +]%, Inne [+ rural_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ rural_bbwr_display +]% ?]
-
-Burżuazja i Ziemiaństwo: KPP [+ bourgeois_landowners_kpp_display +]%, PPS [+ bourgeois_landowners_pps_display +]%, NPR [+ bourgeois_landowners_npr_display +]%, PSL-W [+ bourgeois_landowners_psl_wyzwolenie_display +]%, PSL-P [+ bourgeois_landowners_psl_piast_display +]%, PSChD [+ bourgeois_landowners_pschd_display +]%, ZLN [+ bourgeois_landowners_zln_display +]%, Mniejszości [+ bourgeois_landowners_minorities_bloc_display +]%, Inne [+ bourgeois_landowners_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ bourgeois_landowners_bbwr_display +]% ?]
-
-Bezrobotni: KPP [+ unemployed_kpp_display +]%, PPS [+ unemployed_pps_display +]%, NPR [+ unemployed_npr_display +]%, PSL-W [+ unemployed_psl_wyzwolenie_display +]%, PSL-P [+ unemployed_psl_piast_display +]%, PSChD [+ unemployed_pschd_display +]%, ZLN [+ unemployed_zln_display +]%, Mniejszości [+ unemployed_minorities_bloc_display +]%, Inne [+ unemployed_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ unemployed_bbwr_display +]% ?]
-
-Mniejszości Narodowe: KPP [+ national_minorities_kpp_display +]%, PPS [+ national_minorities_pps_display +]%, NPR [+ national_minorities_npr_display +]%, PSL-W [+ national_minorities_psl_wyzwolenie_display +]%, PSL-P [+ national_minorities_psl_piast_display +]%, PSChD [+ national_minorities_pschd_display +]%, ZLN [+ national_minorities_zln_display +]%, Mniejszości [+ national_minorities_minorities_bloc_display +]%, Inne [+ national_minorities_other_display +]% [? if pl_bbwr : , [+ pl_camp_name +] [+ national_minorities_bbwr_display +]% ?]
+- @library: Back
 
 @parties
-go-to: menu
+title: The parties
+subtitle: The parties, the sanacja and the Catholic Church
+new-page: true
 
-**The parties**
+= The parties
 
-The following parties take part in elections, polling and the formation of cabinets. Their support profiles are gameplay values; historical sourcing is recorded separately in the register of sources where it exists.
+**PPS, the Polish Socialist Party**
 
-**PPS — Polska Partia Socjalistyczna:** the player party. It depends heavily on Robotnicy while retaining smaller bases among other groups.
+The player’s party. It wants democracy, workers’ rights and social reforms. It rests on the workers and the trade unions.
 
-**KPP — Komunistyczna Partia Polski:** communist opposition. Current relations: [+ kpp_relation : relationships +]
+**KPP, the Communist Party of Poland**
 
-**NPR — Narodowa Partia Robotnicza:** a competing party with a significant opening worker and petty-bourgeois profile. Current relations: [+ npr_relation : relationships +]
+It aims at a revolution and competes with PPS for the votes of the workers. Until 1925 it is called the Communist Workers’ Party of Poland. Working with it pleases the Left of PPS but puts off the Centre and most other parties. [? if polish_party_rules : Relations: [+ kpp_relation : relationships +]. ?]
 
-**PSL Wyzwolenie:** a left-peasant party and potential PPS coalition partner. Current relations: [+ psl_wyzwolenie_relation : relationships +]
+**PSL “Wyzwolenie”**
 
-**PSL Piast:** a major peasant party that can participate in centre-left or Chjeno-Piast arrangements. Current relations: [+ psl_piast_relation : relationships +]
+A left-wing peasant party, the closest to PPS. It wants a land reform and defends the Republic. [? if polish_party_rules : Relations: [+ psl_wyzwolenie_relation : relationships +]. ?]
 
-**PSChD:** a Christian-democratic party with stronger support among Drobnomieszczaństwo and Burżuazja i Ziemiaństwo. Current relations: [+ pschd_relation : relationships +]
+**PSL “Piast”**
 
-**ZLN — Związek Ludowo-Narodowy:** the principal nationalist party of this chapter. Current relations: [+ zln_relation : relationships +]
+The largest peasant party, led by Wincenty Witos. It can enter a government with the right or with the left. In history the two PSL parties united in 1931 as the Stronnictwo Ludowe. [? if polish_party_rules : Relations: [+ psl_piast_relation : relationships +]. ?]
 
-**Blok Mniejszości Narodowych:** the electoral list of the national minorities across all classes; after the election its seats sit as the Jewish representation and the other minorities. Current relations: [+ minorities_bloc_relation : relationships +]
+**NPR, the National Workers’ Party**
 
-**Inne partie:** an aggregate of smaller parties, counted as 2% lists at the election.
+A workers’ party that is not socialist. It competes with PPS in the factories but can be a partner in government. [? if polish_party_rules : Relations: [+ npr_relation : relationships +]. ?]
 
-**The Catholic Church:** not a party, but a force PPS has to reckon with. The bishops and the parish priests speak to the Catholic countryside and the petty bourgeoisie, and the Christian Democrats follow them: every change of our relations with the Church moves our relations with the Christian Democrats by half. When the relations are bad, the priests call from the pulpits before an election not to vote for PPS, and the bishops may issue a pastoral letter against us. When they are good, the pulpit is silent before an election, our campaigns reach the Polish peasants and petty bourgeoisie more strongly, and the Christian Democrats and their unions support our social bills and strikes more readily, but the Left of PPS grumbles. Current relations: [+ pl_church_relation : relationships +]
+**PSChD, the Christian Democrats**
 
-[? if pl_bbwr_desc : **BBWR:** the Non-party Bloc of Cooperation with the Government, the electoral organisation of the camp of Piłsudski, founded before the election of 1928. ?]
+A party close to the Church, with trade unions of its own. In history the Christian Democrats and NPR united in 1937 as the Stronnictwo Pracy. [? if polish_party_rules : Relations: [+ pschd_relation : relationships +]. ?]
 
-[? if pl_znr : **ZNR:** the Union for the Repair of the Republic. Historically a group of the followers of Piłsudski formed after the coup of May 1926, which wanted him as President and a stronger government. In this game, when Piłsudski stays out of power, it is founded before the election of 1928 and puts up his list. ?]
+**ZLN, the National Democrats**
 
-[? if pl_sanacja_desc : **Sanacja:** the MPs and supporters of the government of the followers of Piłsudski after the Nonpartisan Bloc for Cooperation with the Government was dissolved on 30 October 1935; they stay together without a party. ?]
+The Związek Ludowo-Narodowy, the main nationalist party, linked with Roman Dmowski. From 1928 it is called the Stronnictwo Narodowe. In the election of 1922 the National Democrats and the Christian Democrats share one list, ChZJN. [? if polish_party_rules : Relations: [+ zln_relation : relationships +]. ?]
 
-[? if pl_ozn_desc : **OZN:** the Camp of National Unity, the organisation of the supporters of the government of the sanacja founded in February 1937, which gathers them around the army and its commander. ?]
+**The Bloc of National Minorities**
 
-[? if not pl_later_chapter : Parties and blocs formed after this chapter — BBWR, OZN, SL, PPS-L, PPS–dawna Frakcja Rewolucyjna, Socjaldemokratyczna Partia Pracy, the later Centrolew and Sanacja — are not part of the first chapter. ?]
+A joint electoral list of Jews, Ukrainians, Belarusians and Germans. After the election the Jewish MPs and the MPs of the other minorities form separate clubs. [? if polish_party_rules : Relations: [+ minorities_bloc_relation : relationships +]. ?]
 
-[? if pl_later_chapter : OZN, SL, PPS-L and the Socjaldemokratyczna Partia Pracy do not appear in this chapter. ?]
+**The sanacja**
 
-@paramilitaries
-on-arrival: {!
-Q.pps_militia_strength = Math.round(Q.pps_militia_strength);
-Q.sh_strength = Math.round(Q.sh_strength);
-Q.sa_strength = Math.round(Q.sa_strength); 
-if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) {
-    PolishSecurity.defenseView(Q);
-}
-!}
-go-to: menu
+The supporters of Józef Piłsudski, who in history governed from the May Coup of 1926 until the war. Their organisation was BBWR, the Nonpartisan Bloc for Cooperation with the Government, from 1928, and OZN, the Camp of National Unity, from 1937. In the game the sanacja may never come to power. [? if pl_bbwr : Relations: [+ bbwr_relation : relationships +]. ?]
 
-[? if polish_security_rules : **Organisations and forces of the state** ?]
+**Other parties**
 
-[? if polish_security_rules : **[+ pl_def_militia_name +]**: the self-defence organisation of PPS. It protects meetings, offices, demonstrations and strikes, and if the conflict in the country turns sharp it can stand on the side the party chooses. It begins as Milicja PPS and can be reorganised into Akcja Socjalistyczna (AS). [+ pl_def_militia +] Legal status: [+ pl_def_legal +]. ?]
+Small groups that the game counts together.
 
-[? if polish_security_rules : **The army**: [+ pl_def_forces +] [+ pl_def_note +] ?]
+**The Catholic Church**
 
-[? if polish_security_rules : Communist and nationalist militias are not separate forces in this chapter: acts of violence enter the record of violence, cases and restrictions. ?]
+Not a party, but it influences the villages, the petty bourgeoisie and the Christian Democrats. When relations are bad, priests advise against voting for PPS before elections. When they are good, the pulpit is silent and the Christian Democrats are readier to support our bills, but the Left of PPS resents it. [? if polish_party_rules : Relations: [+ pl_church_relation : relationships +]. ?]
 
-[? if not polish_security_rules : **Paramilitary groups:** ?]
-
-[? if not polish_security_rules : **[+ pps_militia_name +]**: the PPS self-defence organization. It protects meetings, offices, demonstrations and strikes against nationalist militias, communist militias and hostile state police. It begins as Milicja PPS and can be reorganized into Akcja Socjalistyczna. Historical details remain **TBD — historical research required**. ?]
-
-[? if not polish_security_rules : Active organized members: [+ pps_militia_strength +] ?]
-
-[? if not polish_security_rules : Militancy: [+ pps_militia_militancy : militancy +] ?]
-
-[? if not polish_security_rules : It is legal and not initially repressed. Trade-union cooperation improves coordination but never automatically adds union members to its strength. ?]
-
-[? if not polish_security_rules : **Temporary opponent model:** The following German formations still supply inherited numerical values. In the approved Polish design they represent communist militias, nationalist militias and state forces until their dedicated replacements are researched. ?]
-
-[? if not polish_security_rules : **Communist militias**: currently use the inherited RFB numerical model. ?]
-
-[? if not polish_security_rules : Strength: [+ rfb_strength +] thousand ?]
-
-[? if not polish_security_rules : Militarization: [+ rfb_militancy : militancy +] ?]
-
-[? if not polish_security_rules : **Nationalist militias — veteran formations**: currently use the inherited Stahlhelm numerical model. ?]
-
-[? if not polish_security_rules : Strength: [+ sh_strength +] thousand ?]
-
-[? if not polish_security_rules : Militarization: [+ sh_militancy : militancy +] ?]
-
-[? if not polish_security_rules : **Nationalist militias — mass formations**: currently use the inherited SA numerical model. ?]
-
-[? if not polish_security_rules : Strength: [+ sa_strength +] thousand ?]
-
-[? if not polish_security_rules : Militarization: [+ sa_militancy : militancy +] ?]
-
-[? if not polish_security_rules : **Temporary state-force model:** ?]
-
-[? if not polish_security_rules : **State military**: [+ reichswehr_strength +] thousand troops in the inherited numerical model. ?]
-
-[? if not polish_security_rules : Loyalty: [+ reichswehr_loyalty : loyalty +] ?]
-
-[? if not polish_security_rules : **State police**: [+ prussian_police_strength +] thousand members in the inherited numerical model. ?]
-
-[? if not polish_security_rules : Loyalty: [+ prussian_police_loyalty : loyalty +] ?]
-
-
-
-@factions
-go-to: menu
-
-**The PPS factions**
-
-The currents below are gameplay abstractions. Their historical boundaries, memberships and opening proportions remain **TBD — historical research required**.
-
-Overall dissent: [+ dissent_percent : dissent +]
-
-**Centrum PPS**
-
-The parliamentary democratic-socialist current emphasizes reform, workers' rights, defence of democracy and Polish independence.
-
-Strength: [+ centrum_strength : strength +]
-
-Dissent: [+ centrum_dissent : dissent +]
-
-**Lewica PPS**
-
-The left current emphasizes class struggle, faster socialisation, opposition to bourgeois governments and greater openness to extra-parliamentary pressure.
-
-Strength: [+ lewica_strength : strength +]
-
-Dissent: [+ lewica_dissent : dissent +]
-
-**Piłsudczycy**
-
-The Piłsudski-oriented current combines the independence tradition and social reform with a stronger-state, anti-communist outlook.
-
-Strength: [+ pilsudczycy_strength : strength +]
-
-Dissent: [+ pilsudczycy_dissent : dissent +]
-
-[? if zwiazkowcy_present : **Związkowcy** ?]
-
-[? if zwiazkowcy_present : The leaders of the trade unions of PPS form a faction of their own in the crisis of chapter III. They want work and benefits now, money for the unions and strikes for wages, and they want no cuts, no revolution and no communists in the leadership of the unions. While they are content, the organising of the unions is stronger and strikes are surer; when they leave the party, they take part of one union with them. Historically they belonged to the leadership of PPS; the game joins them in one faction. ?]
-
-[? if zwiazkowcy_present : Strength: [+ zwiazkowcy_strength : strength +] ?]
-
-[? if zwiazkowcy_present : Dissent: [+ zwiazkowcy_dissent : dissent +] ?]
-
-[? if chlopi_present : **Chłopi** ?]
-
-[? if chlopi_present : The activists and MPs of PSL “Wyzwolenie” who joined PPS in chapter III form a faction of their own. They want land for the peasants, above all without compensation, the worker-peasant alliance and good terms with PSL “Piast”, and they want no communists, no councils or Soviet model, no pact with the Lewiatan and no party of the towns. While they are in the party, they push it towards the worker-peasant alliance; when they leave it, they restore PSL “Wyzwolenie”. Historically PSL “Wyzwolenie” joined the Stronnictwo Ludowe in 1931; its union with PPS is alternate history. ?]
-
-[? if chlopi_present : Strength: [+ chlopi_strength : strength +] ?]
-
-[? if chlopi_present : Dissent: [+ chlopi_dissent : dissent +] ?]
-
-[? if polish_party_rules : **Trade unions close to PPS.** They are not a faction: three branches with their own reach; the party pays the strike pay of a strike, and the workers’ consumer cooperative of PPS pays half of it. [+ pl_party_unions +]. ?]
-
-[? if polish_party_rules : Faction strength and dissent change with the decisions of PPS, its line on the stance cards and the actions of the Central Executive Committee. A faction with dissent of 60 and a live cause opens a case: PPS accepts its demand or accepts a split. ?]
-
-[? if not polish_party_rules : **Affiliated trade unions — temporary compatibility model** ?]
-
-[? if not polish_party_rules : The inherited Labor values temporarily represent the trade-union power centre. Strength: [+ labor_strength : strength +]; dissent: [+ labor_dissent : dissent +]. ?]
+- @library: Back
 
 @characteristics
-go-to: menu
+title: The characteristics of PPS
+subtitle: Five scales that describe the party
+new-page: true
 on-arrival: {!
-// Z — 1.07 (the user's decisions of 7–8 XI 2026): what builds and what gives each characteristic of the party.
-if (Q.S && Q.polish_party_rules && typeof PolishParty !== 'undefined') {
-    PolishParty.profileLibrary(Q);
-}
+// Each scale with its two ends, what they give and what builds them (PolishParty.profileLibrary).
+if (typeof PolishParty !== 'undefined') PolishParty.profileLibrary(Q);
 !}
 
-**Characteristics of the party**
+= The characteristics of PPS
 
-The characteristics stand on five scales, each with a pole at either end. A decision for one pole moves the marker of its scale towards it, and so away from the other pole. A pole works by itself once the marker passes the mark of the threshold on its side, and stops when the marker falls back clearly below it. Without matching decisions the marker drifts slowly back to the middle. Each scale works on its own, so up to five poles can work at once, but never both ends of one scale. A line of the party that PPS has announced on its card moves its scales every month.
+Five scales describe the character of the party, and each has two opposite ends. The player’s decisions move the marker towards one of them. When the marker passes the threshold, that end of the scale starts to work and gives the party its benefits. When fitting decisions are missing for a longer time, the marker returns to the middle.
 
-A working pole acts the more strongly the longer it works: it strengthens after two years and is fully rooted after four, which comes only in the second chapter. Many poles also open an option of their own on one of the cards. A pole that stopped and works again starts afresh.
+Up to five ends can work at once, one from each scale. The benefits grow after two and after four years. The Party tab shows where the markers stand now.
 
-[? if polish_party_rules : [+ pl_profile_library +] ?]
+[? if pl_profile_library : [+ pl_profile_library +] ?]
 
-@advisers
-title: Central Executive Committee
-go-to: menu
+- @library: Back
 
-= Central Executive Committee
+@organisations
+title: The party’s organisations
+subtitle: The unions, Robotnik, TUR, the Milicja and the Central Executive Committee
+new-page: true
+on-arrival: {!
+// The line on the Milicja as it is now.
+if (Q.polish_security_rules && Q.S && typeof PolishSecurity !== 'undefined' && PolishSecurity.ready(Q)) PolishSecurity.defenseView(Q);
+!}
 
-The Central Executive Committee (CKW) was the executive body of PPS. In the game it has three seats: once a year from 1923 the card “The Central Executive Committee” fills them, and for each seat we choose a current — the Centre, the Left or the Piłsudczycy — while the current names its candidate. Confirming the composition is the month's decision; a current that gains seats grows stronger and calmer, one that loses them is displeased, and an unchanged Committee calms its currents a little. This is a gameplay simplification, not the historical membership of the committee.
+= The party’s organisations
 
-At the start of the game, in July 1922, all three seats belong to the Centre: **Ignacy Daszyński**, **Kazimierz Pużak** and **Feliks Perl**.
+**The party’s money**
 
-**Centrum PPS** names in turn Daszyński, Pużak and Perl, then Mieczysław Niedziałkowski and Tomasz Arciszewski; Perl leaves in April 1927.
+Resources come every month from the dues of the members, and also from the unions and the cooperative. Robotnik, the Milicja and TUR have fixed costs. When the cash box is empty, Robotnik loses readers and people leave the Milicja.
 
-**Lewica PPS** names in turn Zygmunt Zaremba, Kazimierz Czapiński and Adam Próchnik; Próchnik as a candidate of chapter I is a gameplay simplification.
+**Trade unions**
 
-**Piłsudczycy** name in turn Rajmund Jaworowski, Jędrzej Moraczewski and Bronisław Ziemięcki, then Marian Malinowski.
+They work in three branches: industry, the railways and farm labour. Each has its own reach, which can be extended once in three months. Strong unions lead strikes, make collective agreements, bring the party money and help to keep its voters.
 
-The members have no actions of their own; the Party tab of the top bar lists them with their currents. A person who has left the party after a split is no longer a candidate.
+**Robotnik**
 
+The party’s newspaper. The more readers it has, the stronger the campaigns. Its readers grow with the members and supporters of PPS, and fall when the cash box is empty and after confiscations.
+
+**TUR, the Workers’ University Society**
+
+An educational organisation. It can be developed once a year, in five steps: the first branches and courses, training for union activists, the Youth Organisation of TUR, reading rooms in the villages and its own publishing house.
+
+**The Milicja of PPS**
+
+It protects meetings, demonstrations and strikes, and can fight when there is a coup. With 500 people and good training it can be turned into the Akcja Socjalistyczna, which is more effective but costs more. [? if polish_security_rules : At present: [+ pl_def_militia +] ?]
+
+**The consumer cooperative**
+
+It brings the party money and pays half of the strike pay. In a severe crisis it may fail.
+
+**The Central Executive Committee (CKW)**
+
+The leadership of the party. In the game it has three seats, and once a year the card of the Central Executive Committee lets you change its members. The Centre, the Left and the Piłsudczycy compete for each seat. A faction that gains seats grows stronger and calmer, and one that loses them is discontented. In July 1922 its members are Ignacy Daszyński, Kazimierz Pużak and Feliks Perl, all from the Centre.
+
+- @library: Back
+
+@factions
+title: The factions
+subtitle: What the factions want and when a split threatens
+new-page: true
+
+= The factions
+
+The factions judge the decisions of PPS. The stronger a faction is, the more its discontent matters.
+
+**The Centre of PPS**
+
+It wants parliamentary democracy, reforms and workers’ rights. It opposes working with the communists and sharp actions. [? if polish_party_rules : Strength: [+ centrum_strength : strength +], discontent: [+ centrum_dissent : dissent +]. ?]
+
+**The Left of PPS**
+
+It wants class struggle, strikes and a faster socialisation of the economy. It opposes coalitions with the right, cuts and settlements with the industrialists. [? if polish_party_rules : Strength: [+ lewica_strength : strength +], discontent: [+ lewica_dissent : dissent +]. ?]
+
+**The Piłsudczycy**
+
+They want a strong state and good relations with Józef Piłsudski. They oppose working with the communists and any action against the Marshal. [? if polish_party_rules : Strength: [+ pilsudczycy_strength : strength +], discontent: [+ pilsudczycy_dissent : dissent +]. ?]
+
+**The Trade Unionists and the Peasants**
+
+In the 1930s two new factions may appear. The Trade Unionists are the leaders of the unions: they want work, benefits and strikes for wages. The Peasants are activists of PSL “Wyzwolenie” who have joined PPS: they want land for the peasants and an alliance with the peasant movement.
+
+[? if zwiazkowcy_present : The Trade Unionists – strength: [+ zwiazkowcy_strength : strength +], discontent: [+ zwiazkowcy_dissent : dissent +]. ?]
+
+[? if chlopi_present : The Peasants – strength: [+ chlopi_strength : strength +], discontent: [+ chlopi_dissent : dissent +]. ?]
+
+**Demands and splits**
+
+A very discontented faction demands that the decision which angered it be changed. If PPS gives way, the faction calms down, but its opponents in the party are displeased. If PPS refuses, part of the faction leaves and founds a party of its own, taking MPs and voters with it. After three years, when relations are good, it may return to PPS.
+
+Discontent can be lowered by giving the faction a seat on the Central Executive Committee and by taking decisions it wants.
+
+- @library: Back
 
 @figures
-title: Figures and Charts
+title: Figures and charts
+subtitle: The Sejm, election results, polls and the economy
 call: polish_opening_state
-go-to: menu
+new-page: true
+go-to: figures_charts if polish_party_rules
+
+= Figures and charts
+
+[? if not polish_party_rules : The charts appear here once a game has begun. ?]
+
+- @library: Back
+
+@figures_charts
+on-arrival: {!
+// The two charts of the months are empty until the first month is settled.
+Q.pl_charts_ready = (Q.party_support_records || []).length && (Q.economic_records || []).length ? 1 : 0;
+!}
 on-display: {!
 // Z — 1.76: the chart of the Sejm shows its clubs as they sit now (Q.sejm_club_rows), not the electoral lists.
 var data = (Q.sejm_club_rows || Q.sejm_display_rows).map(function(row) {
@@ -561,7 +423,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
     }
     var parliament = d3.parliament();
     parliament.width(width).height(height).innerRadiusCoef(0.4);
-    parliament.enter.fromCenter(true).smallToBig(true);
+    parliament.enter.fromCenter(false).smallToBig(false);
     parliament.exit.toCenter(false).bigToSmall(true);
     d3.select("#reichstag").datum(data).call(parliament);
     // Use the same palette as the legend/history, including the Other category.
@@ -612,11 +474,9 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
 }
 !}
 
-= [+ parliament_heading +]
+**[+ parliament_heading +]**
 
-[? if opening_sejm_active : Each dot represents one MP in the approved 444-seat opening approximation, using August 1922 club shares. These are seats, not current opinion polls. ?]
-
-[? if not opening_sejm_active : Each dot represents one MP in the recorded [+ sejm_total_seats +]-seat result, not current polling. Majority: [+ sejm_majority_required +] MPs. [? if sejm_has_chzjn : ChZJN is displayed as one bloc; ZLN and PSChD remain separate political parties. ?] ?]
+Each dot is one MP. Majority: [+ sejm_majority_required +] of [+ sejm_total_seats +].
 
 {!<svg id="reichstag" style="width: 500px; height: 250px;"> </svg>!}
 
@@ -634,56 +494,26 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined') {
 [? if pl_bbwr : {!<tr><td><div class="box" style='background-color:#4A5560'> </div></td><td>!} [+ pl_camp_name +] {!</td><td>!} [+ bbwr_sejm_seats_display +] {!</td></tr>!} ?]
 {!</table>!}
 
-= Election history
+**Election results**
 
-[? if n_elections = 0 : No new elections yet. The opening parliamentary snapshot is not an election held during play. ?]
+[? if n_elections = 0 : There have been no elections in this game yet. ?]
 
 {!<div id="election_history" style="overflow-x: auto;"></div>!}
 
-# Z — 0.73: the 1919 votes of comparable lists, moved here from the results card.
 [? if sejm_votes_1919_display : [+ sejm_votes_1919_display +] ?]
 
-= Party support history
+**Support of the parties**
 
 [? if historical_mode: Not available in historical mode. ?]
 
-{!<svg id="party_support_history" style="width: 500px; height: 400px;"> </svg>!}
+[? if pl_charts_ready : {!<svg id="party_support_history" style="width: 500px; height: 400px;"> </svg>!} ?]
 
-= Economic history
+[? if not pl_charts_ready : The chart appears after the first month of the game. ?]
 
-[? if polish_economy_system : Monthly inflation and unemployment of the Polish economy (economy_simple_v1), recorded once per settled month. The numbers are the game's working balance, not historical statistics. ?]
+**The economy**
 
-{!<svg id="economic_history" style="width: 500px; height: 300px;"> </svg>!}
-# TODO: maybe add textual histories too? some accessibility stuff as well...
+Inflation and unemployment in the successive months of the game. [? if not pl_charts_ready : The chart appears after the first month of the game. ?]
 
-@sidebar_notes
-title: Notes to the top bar
-go-to: menu
+[? if pl_charts_ready : {!<svg id="economic_history" style="width: 500px; height: 300px;"> </svg>!} ?]
 
-= Notes to the top bar
-
-The top bar shows the current figures; these notes explain them.
-
-[? if polish_opening_government_active : March Constitution with transitional arrangements: the Sejm Ustawodawczy and Naczelnik Państwa remain in office. No operating Senate or presidential officeholder is simulated at the opening. ?]
-
-The presidential succession of December 1922 is a separate sequence after the election of the Sejm.
-
-[? if polish_presidential_sequence_completed : March Constitution: the President is elected by the Sejm and Senate together as the National Assembly. Government acts require countersignature. ?]
-
-[? if opening_sejm_active : Approved simplification: August 1922 club shares scaled to 444 MPs, not an exact historical roster of July 1922. Campaigning changes public support, not these seats. ?]
-
-ChZJN (ZLN + PSChD) is a joint list; the parties remain separate for government formation.
-
-[? if not sejm_first_election_completed : The first Sejm election is in November 1922. It allocates 444 MPs from voting intentions; ChZJN combines ZLN and PSChD on the ballot. ?]
-
-[? if sejm_first_election_completed and not polish_presidential_sequence_completed : In December the Sejm elects its Marshal and the National Assembly elects the President. ?]
-
-[? if polish_presidential_sequence_completed : The 111-seat Senate is derived once from the Sejm result (a simplification); it has no separate campaign. There are no early elections without a lawful act, so the next election follows the default legal calendar. An ordinary law takes effect with the vote of the Sejm, without the Senate (a simplification of the game). A change of the constitution comes only with the amendment the government prepares in June 1926: it decides on each postulate PPS announced in the debate of June 1925, and the amendment passes without a vote with what the government took (a simplification of the game). ?]
-
-Recorded votes and election history are in Figures and charts; the Polls tab shows voting intentions, not the sitting parliament.
-
-[? if polish_economy_system : **Displeasure of the industrialists.** The displeasure of the industrialists grows with the measures they dislike and falls with those that calm them. In a month when nothing raised it, it eases by 1, but not below 10. From 40 business warns the cabinet, and from 60, when PPS governs or supports the cabinet, it withholds investment: credit and output suffer until we come to terms with it or until PPS has been away from the government for a year. ?]
-
-[? if polish_economy_system : **The budget.** The state budget is one pool of units (B). A decision of a ministry pays its price from it once, when it is taken. It can also spend on credit, down to −3 units. A new tax, a loan, emission and cuts fill it at once. Before the currency reform some events fill or drain it too: good business, inflation, a crisis. From the złoty on the taxes come every January, 1 to 5 units: the more, the higher the taxes are and the more the factories produce. A raised tax runs out after a year, and only the tax on the rich stays for good. A cabinet without PPS leaves at most 3 units in January. The last changes: [+ pl_eco_budget_parts +]. Below zero the state prints money, which raises inflation every month; below −2 the programmes run at half, below −5 they stop; two months below zero are a fiscal crisis. ?]
-
-[? if polish_economy_system : The numbers are the game's working balance (economy_simple_v1), not historical statistics. ?]
+- @library: Back

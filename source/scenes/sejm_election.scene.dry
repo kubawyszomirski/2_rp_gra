@@ -64,7 +64,7 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
     }
     var parliament = d3.parliament();
     parliament.width(width).height(height).innerRadiusCoef(0.4);
-    parliament.enter.fromCenter(true).smallToBig(true);
+    parliament.enter.fromCenter(false).smallToBig(false);
     parliament.exit.toCenter(false).bigToSmall(true);
     d3.select('#sejm_result_chart').datum(Q.sejm_display_rows.map(function(row) {
         return {id: row.id, legend: row.name, name: row.name, seats: row.seats};
