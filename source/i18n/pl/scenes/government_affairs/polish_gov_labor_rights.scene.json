@@ -2,6 +2,7 @@
   "source": "scenes/government_affairs/polish_gov_labor_rights.scene.dry",
   "status": "complete",
   "lines": {
+    "subtitle: Cost: 0 budget units. We come back to this matter in three months.": "subtitle: Koszt: 0 jednostek budżetu. Do tej sprawy wrócimy za trzy miesiące.",
     "title: Workers’ Rights": "title: Prawa pracownicze",
     "subtitle: Labour: working time, collective agreements, derogations.": "subtitle: Resort Pracy: czas pracy, układy zbiorowe, odstępstwa.",
     "= Workers’ rights": "= Prawa pracownicze",
@@ -10,9 +11,9 @@
     "title: Bring about a collective agreement": "title: Doprowadź do układu zbiorowego",
     "title: Agree to derogations from the eight-hour day": "title: Zgódź się na odstępstwa od ośmiogodzinnego dnia pracy",
     "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: 1 budget unit. The workers are less discontented (−3), but the industrialists are more displeased (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]": "subtitle: Koszt: 1 jednostka budżetu. Niezadowolenie robotników spada (−3), ale niezadowolenie przemysłowców wzrasta (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]",
+    "subtitle: Cost: 1 budget unit and the month's decision. The workers are less discontented (−3), but the industrialists are more displeased (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]": "subtitle: Koszt: 1 jednostka budżetu i decyzja miesiąca. Niezadowolenie robotników spada (−3), ale niezadowolenie przemysłowców wzrasta (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]",
     "title: Do nothing now": "title: Nic nie robimy",
-    "subtitle: Cost: 0 budget units. The employers of the branch where our union is strongest (today: [+ pl_gc_collective_branch +]) sign an agreement: wages there rise for two months, but the industrialists are more displeased (+3).": "subtitle: Koszt: 0 jednostek budżetu. Pracodawcy z branży, w której nasz związek jest najsilniejszy (dziś: [+ pl_gc_collective_branch +]), podpisują układ: płace rosną tam na dwa miesiące, ale niezadowolenie przemysłowców wzrasta (+3).",
-    "subtitle: Cost: 0 budget units. For half a year the plants in difficulty may work longer than eight hours. The industrialists are less displeased (−4), but the workers are more discontented and the Left of PPS protests (+3).": "subtitle: Koszt: 0 jednostek budżetu. Na pół roku zakłady w trudnościach mogą pracować dłużej niż osiem godzin. Niezadowolenie przemysłowców spada (−4), ale niezadowolenie robotników wzrasta, a Lewica PPS protestuje (+3)."
+    "subtitle: Cost: the month's decision. The employers of the branch where our union is strongest (today: [+ pl_gc_collective_branch +]) sign an agreement: wages there rise for two months, but the industrialists are more displeased (+3).": "subtitle: Koszt: decyzja miesiąca. Pracodawcy z branży, w której nasz związek jest najsilniejszy (dziś: [+ pl_gc_collective_branch +]), podpisują układ: płace rosną tam na dwa miesiące, ale niezadowolenie przemysłowców wzrasta (+3).",
+    "subtitle: Cost: the month's decision. For half a year the plants in difficulty may work longer than eight hours. The industrialists are less displeased (−4), but the workers turn away from PPS, and the discontent of the Left of PPS rises (+3).": "subtitle: Koszt: decyzja miesiąca. Na pół roku zakłady w trudnościach mogą pracować dłużej niż osiem godzin. Niezadowolenie przemysłowców spada (−4), ale robotnicy odwracają się od PPS, a niezadowolenie Lewicy PPS wzrasta (+3)."
   }
 }

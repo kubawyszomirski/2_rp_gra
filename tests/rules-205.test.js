@@ -269,8 +269,8 @@ test('2.05 the card of the training in Polish: the titles and the „Koszt” li
   c.engine.goToScene('polish_party_militia_training');
   assert.match(page(c.engine), /Skoro wzięliśmy pieniądze z Moskwy, komuniści proponują też wyszkolenie grupy ludzi z naszej Milicji/);
   assert.deepEqual(['@send', '@stay'].map(id => flat(choice(c.engine, id).title)), ['Wysyłamy ludzi na szkolenie', 'Nie wysyłamy']);
-  assert.match(flat(choice(c.engine, '@send').subtitle), /^Koszt: 0 jednostek środków\. Płaci Moskwa\. .*Ryzyko, że prasa się o tym dowie, jest średnie\.$/);
+  assert.match(flat(choice(c.engine, '@send').subtitle), /^Koszt: decyzja miesiąca\. Płaci Moskwa\. .*Ryzyko, że prasa się o tym dowie, jest średnie\.$/);
   assert.match(flat(choice(c.engine, '@stay').subtitle), /^Koszt: 0 jednostek środków\. /);
   choose(c.engine, '@send');
-  assert.match(page(c.engine), /Grupa ludzi z naszej Milicji wyjeżdża potajemnie do Związku Radzieckiego/);
+  assert.match(page(c.engine), /Grupa ludzi z naszej Milicji wyjeżdża potajemnie do Związku Sowieckiego/);
 });

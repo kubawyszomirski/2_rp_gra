@@ -21,10 +21,10 @@ test('1.65 (1B, 3A, 8): „Zgłoś własnego kandydata”, ponowne powołanie rz
   const own = engine.game.scenes['polish_chapter_two_president.own'];
   assert.equal(flat(own.title), 'Zgłoś własnego kandydata');
   // Z — 1.85: if he drops out, we decide in the last vote.
-  assert.match(flat(own.subtitle), /^Koszt: 0 jednostek środków\. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; jeśli odpadnie, zdecydujemy w ostatnim głosowaniu\. Centrum jest zadowolone \(−1\), a nasze stosunki z Piłsudskim trochę się psują \(−1\)\.$/);
+  assert.match(flat(own.subtitle), /^Koszt: 0 jednostek środków\. Zgłaszamy Zygmunta Marka, który dostanie głosy lewicy; jeśli odpadnie, zdecydujemy w ostatnim głosowaniu\. Niezadowolenie Centrum PPS spada \(−1\), a stosunki z Piłsudskim trochę się pogarszają \(−1\)\.$/);
   engine.goToScene('polish_event_sanacja_confidence');
   const text = flat(engine.ui.paragraphs);
-  assert.match(text, /Po zamachu majowym rządzi gabinet sanacji, który nie ma większości w Sejmie\./);
+  assert.match(text, /Po zamachu stanu rządzi gabinet sanacji, który nie ma większości w Sejmie\./);
   // Z — 1.76 (the user's note of 10 XII 2026): the sentence on the Constitution in the user's words.
   assert.match(text, /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.ok(choices(engine).every(c => !/relacja/.test(c.subtitle)), 'stosunki, not relacja');
@@ -40,9 +40,9 @@ test('1.65 (2B): związek zawodowy ma żal do PPS — przyczyna i skutek na karc
   engine.goToScene('polish_union_agenda');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Związek zawodowy ma żal do PPS/);
-  assert.match(text, /Związek kolejarzy ma żal do kierownictwa PPS o to, że wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia\./);
+  assert.match(text, /Związek kolejarzy ma żal do kierownictwa PPS o to, że wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie słuchają wezwań partii — zarówno do strajku, jak i do jego zakończenia\./);
   assert.deepEqual(choices(engine).map(c => c.title), ['Spotkaj się z działaczami związku', 'Nie ustępuj', 'Odłóż na rękę']);
-  assert.equal(choices(engine)[1].subtitle, 'Koszt: 0 jednostek środków. Spór się kończy, ale związek mniej nam ufa i nadal niechętnie idzie za wezwaniami partii.'); // Z — 1.68 (6A): plainer wording, a year at most
+  assert.equal(choices(engine)[1].subtitle, 'Koszt: 0 jednostek środków. Spór się kończy, ale związek mniej nam ufa i nadal niechętnie słucha wezwań partii.'); // Z — 1.68 (6A): plainer wording, a year at most
   // „Nie ustępuj”: every open cause is closed, the trust falls, the dissent stays, and the month's decision is not used.
   const trust = rail.trust;
   dendry.choose(engine, 'polish_union_agenda.firm');
@@ -77,7 +77,7 @@ test('1.65 (6A): strona „Powstaje BBWR” (albo „Powstaje ZNR”) bez wyboru
   engine.goToScene('polish_event_bbwr_founded');
   const text = flat(engine.ui.paragraphs);
   assert.match(text, /Powstaje BBWR/);
-  assert.match(text, /Przed wyborami zwolennicy Piłsudskiego zakładają Bezpartyjny Blok Współpracy z Rządem, na którego czele staje Walery Sławek\. Blok idzie do wyborów z własną listą i odbierze głosy wielu partiom, także PPS\./);
+  assert.match(text, /Przed wyborami zwolennicy Piłsudskiego zakładają Bezpartyjny Blok Współpracy z Rządem, na którego czele staje Walery Sławek\. Blok wystawia własną listę i odbierze głosy wielu partiom, a PPS tym więcej, im bliżej rządu stoimy\./);
   assert.deepEqual(choices(engine).map(c => c.title), ['Przyjmujemy do wiadomości.']);
   assert.equal(PolishSecurity.bbwrNoticeDue(Q), false, 'once');
   // The ZNR of the path C; a camp founded long before an old save shows no page.
@@ -94,10 +94,10 @@ test('1.65 (7, 7b, 7c): rozmowy z lewicą parlamentarną, PSL Piast, prawicą, m
   const Q = engine.state.qualities, S = Q.S, R = S.actors.relations;
   engine.goToScene('inter_party_relationships');
   // Z — 1.83 (decision 1B): the talks with the bishops left the card.
-  assert.deepEqual(choices(engine).map(c => c.title), ['Rozmowy z lewicą parlamentarną', 'Rozmowy z PSL Piast', 'Rozmowy z prawicą',
+  assert.deepEqual(choices(engine).map(c => c.title), ['Rozmowy z lewicą parlamentarną', 'Rozmowy z PSL „Piast”', 'Rozmowy z prawicą',
     'Rozmowy z klubami mniejszości narodowych', 'Rozmowy z komunistami', 'Odłóż na rękę']);
-  assert.match(choices(engine)[0].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z PSL Wyzwolenie i NPR\. Nasze stosunki z PSL Wyzwolenie: \S+, z NPR: \S+; rozmowy poprawią jedne i drugie\.$/);
-  assert.match(choices(engine)[2].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z chadecją i endecją\./);
+  assert.match(choices(engine)[0].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z PSL „Wyzwolenie” i z NPR\. Nasze stosunki z PSL „Wyzwolenie”: \S+, z NPR: \S+; rozmowy poprawią jedne i drugie\.$/);
+  assert.match(choices(engine)[2].subtitle, /^Koszt: 0 jednostek środków\. Rozmawiamy z chadecją i z endecją\./);
   // One talk with the right improves both parties and the group waits three months.
   const right = [R.pschd, R.zln];
   PolishGovernment.groupTalk(Q, 'right');
@@ -112,7 +112,7 @@ test('1.65 (7, 7b, 7c): rozmowy z lewicą parlamentarną, PSL Piast, prawicą, m
   engine.goToScene('inter_party_relationships');
   const camp = choices(engine).find(c => c.id === 'inter_party_relationships.camp');
   assert.equal(camp.title, 'Rozmowy z BBWR');
-  assert.match(camp.subtitle, /^Koszt: 0 jednostek środków\. BBWR to ugrupowanie sanacji\. Nasze stosunki z Piłsudskim: \S+( \S+)?; rozmowy je poprawią\.$/);
+  assert.match(camp.subtitle, /^Koszt: 0 jednostek środków\. BBWR to ugrupowanie sanacji\. Nasze stosunki z Piłsudskim: \S+( \S+)?; rozmowy je poprawią\.\s*$/);
   const pils = R.pilsudski;
   PolishGovernment.groupTalk(Q, 'camp');
   assert.equal(R.pilsudski, Math.min(100, pils + (pils >= 70 ? 2 : 4)));

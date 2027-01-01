@@ -41,13 +41,13 @@ test('Sprawy 1.78: every card of a matter offers the bill, the roads outside the
       if (!PolishProjects.billCardAvailable(Q, id)) continue;
       shown.push(id);
       PolishProjects.billCardView(Q, id);
-      assert.match(Q.pl_bill_file_line, /^Koszt: 0 jednostek środków\. /, id + ' (1.89, decision 8A: filing costs no resources)');
+      assert.match(Q.pl_bill_file_line, /^Koszt: decyzja miesiąca\. /, id + ' (1.89, decision 8A: filing costs no resources, only the month)');
       assert.match(Q.pl_bill_skip_line, /^Koszt: 0 jednostek środków\. .+\./, id + ': not taking the matter up has its gains');
       assert.equal(Q.pl_bill_limited_show, 0, id + ': no limited version');
       const texts = [Q.pl_bill_intro, Q.pl_bill_file_line, Q.pl_bill_skip_line];
       for (const key of ['o0', 'o1', 'o2']) {
         if (!Q['pl_bill_' + key + '_show']) continue;
-        assert.match(Q['pl_bill_' + key + '_line'], /^Koszt: \d jednost(ka|ki|ek) środków\. /, id + '.' + key);
+        assert.match(Q['pl_bill_' + key + '_line'], /^Koszt: (\d jednost(ka|ki|ek) środków i )?decyzja miesiąca\. /, id + '.' + key);
         texts.push(Q['pl_bill_' + key + '_title'], Q['pl_bill_' + key + '_line']);
       }
       for (const text of texts) assert.doesNotMatch(text, /undefined|NaN|\[object|\(\+0\)|\(−0\)/, id + ': ' + text);
@@ -57,8 +57,8 @@ test('Sprawy 1.78: every card of a matter offers the bill, the roads outside the
     // The user's wording of the industrialists (12 XII 2026).
     open(Q, 'labor_inspection');
     PolishProjects.billCardView(Q, 'labor_inspection');
-    assert.match(Q.pl_bill_skip_line, /przemysłowcy są zadowoleni \(−3\)/i);
-    assert.match(Q.pl_bill_o1_line, /niezadowolenie przemysłowców rośnie \(\+3\)/);
+    assert.match(Q.pl_bill_skip_line, /[Nn]iezadowolenie przemysłowców spada \(−3\)/i);
+    assert.match(Q.pl_bill_o1_line, /niezadowolenie przemysłowców wzrasta \(\+3\)/);
   } finally {
     PolishRules.setLanguage('en');
   }
@@ -93,7 +93,7 @@ test('Sprawy 1.78: a road outside the Sejm costs its resources and the month’s
     assert.match(plain.text, /na ulicach dochodzi do starć z policją/);
     const radical = run(Q => adopt(Q, 'radicalism'));
     assert.match(radical.text, /zaufanie bezrobotnych do PPS rośnie \(\+4\)/i, 'radicalism: +1 trust');
-    assert.match(radical.text, /prawica/i, 'and the right mobilises');
+    assert.match(radical.text, /prawicy/i, 'and the right mobilises');
     const guarded = run(Q => { Q.S.militia.militancy = 0.25; Q.S.militia.banned = false; });
     assert.doesNotMatch(guarded.text, /starć z policją/, 'a trained Milicja keeps the rally from the police');
   } finally {

@@ -50,7 +50,7 @@ test('1.66 (2), 1.69 (4A): „Piłsudski krytykuje parlament” pojawia się na 
   assert.ok(!list.some(c => c.id === 'easy_discard'), 'an event is answered, not returned to the hand');
   const relation = S.actors.relations.pilsudski;
   choose(engine, 'polish_event_pils_criticism.reform');
-  assert.match(flat(engine.ui.paragraphs), /PPS nie wchodzi w spór i mówi tylko, że parlament trzeba usprawnić\./);
+  assert.match(flat(engine.ui.paragraphs), /PPS nie wchodzi w spór i oświadcza tylko, że parlament trzeba usprawnić\./);
   choose(engine, 'root');
   assert.deepEqual([Q.time, Q.month_actions || 0, S.actors.relations.pilsudski], [opening, 0, relation], 'no month and no change of the relation');
   const speech = S.politics.speeches.find(s => s.response);
@@ -84,25 +84,21 @@ test('1.66 (4A, 5): karta związków mówi, po co są silne związki, a branże 
   const engine = dendry.startGame(1922, 'pl');
   engine.goToScene('polish_party_union_investments');
   const text = flat(engine.ui.paragraphs);
-  assert.match(text, /Silne związki zawodowe pomagają zdobywać poparcie robotników i dają więcej pieniędzy z każdej zbiórki partii\. Wybierz jedną branżę do zorganizowania; karta wróci za dwa miesiące\./);
+  assert.match(text, /Silne związki zawodowe pomagają zdobywać poparcie robotników i dają więcej pieniędzy z każdej zbiórki partii\. W tym miesiącu działacze mogą wzmocnić jeden z nich, a do następnego wezmą się najwcześniej za dwa miesiące\./);
   const line = id => choices(engine).find(c => c.id === 'polish_party_union_investments.' + id).subtitle;
-  assert.match(line('union_organize_industry'), /Rozwija poparcie miejskiego proletariatu oraz poprawia organizację strajków\./);
-  assert.match(line('union_organize_rail'), /Zwiększa naszą kontrolę infrastruktury strategicznej w państwie, przydatną, jeśli chcemy poddać rząd naciskowi lub w sytuacji realnego konfliktu domowego\./);
-  assert.match(line('union_organize_farm_labour'), /Daje nam więcej głosów na wsi; silne związki rolnicze pozwalają na kontrolę oraz zwoływanie strajków chłopskich\./);
+  assert.match(line('union_organize_industry'), /Więcej robotników w miastach głosuje na PPS, a strajki w przemyśle są liczniejsze\./);
+  assert.match(line('union_organize_rail'), /Strajk kolei zatrzymuje cały kraj, więc rząd bardziej się z nami liczy, także w razie zamachu\./);
+  assert.match(line('union_organize_farm_labour'), /Zyskujemy głosy na wsi i możemy ogłaszać strajki w czasie żniw\./);
   for (const id of ['union_organize_industry', 'union_organize_rail', 'union_organize_farm_labour']) {
     assert.match(line(id), /^Koszt: /, id + ': the Koszt line');
     assert.match(line(id), /Obecna siła organizacji: /, id + ': the strength of the organisation (1.69, 5A)');
   }
 }));
 
-test('1.66 (6A): bez programu gospodarczego — karta nie wchodzi do talii, a agenda nie pokazuje priorytetów', () => pl(() => {
+test('1.66 (6A): bez programu gospodarczego — agenda nie pokazuje priorytetów z dawnego zapisu', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl');
   const Q = engine.state.qualities;
   Q.S.actors.pps.strategy.economic_priorities = ['public_works', 'agrarian_labour'];
-  delete Q.S.cooldowns['party.economic_program'];
-  assert.equal(PolishParty.programmeAvailable(Q), false);
-  const deck = (engine._compileChoices(engine.game.scenes['main.party']) || []).filter(c => c.canChoose !== false).map(c => c.id);
-  assert.ok(!deck.includes('polish_party_economic_program'));
   engine.goToScene('polish_party_agenda');
   assert.doesNotMatch(flat(engine.ui.paragraphs), /[Pp]riorytet|[Pp]rogram gospodarczy/);
   assert.equal(PolishProjects.programmeReaction(Q, ['project:public_works'], 'p1', {kind: 'project', type: 'public_works', variant: 'employment'}, Q.time, false).length, 0);

@@ -80,7 +80,7 @@ test('Roboty pod Pracą in the game: the Government deck offers the Labour cards
   assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_gov_public_works'], 'the card goes back to the hand');
   engine.playCard('polish_gov_public_works');
   choose(engine, 'polish_gov_public_works.employment');
-  assert.match(content(engine), /Started: Public works — costs 2 budget units\./, 'Z — 1.10: no note of the end of the month');
+  assert.match(content(engine), /It costs 2 budget units\./, 'Z — 1.10: no note of the end of the month');
   choose(engine, 'root');
   assert.equal(Q.time, t + 1, 'one decision, one month');
   toMain(engine); // the December offices of 1922 come first
@@ -149,26 +149,25 @@ test('Inicjatywa w grze 0.81/1.09 (Z — 1.45): the card of a bill in the Parlia
     engine.goToScene('main');
     const parliament = () => (engine._compileChoices(engine.game.scenes['main.parliament']) || []).filter(c => c.canChoose !== false).map(c => c.id);
     assert.ok(parliament().includes('polish_bill_unemployment'), 'the bill comes when unemployment passes 5%');
-    assert.ok(!parliament().includes('polish_legislative_initiative') && !parliament().includes('polish_legislative_initiative_state'), 'the two old cards left the deck');
     assert.equal(PolishRules.cardDeadline(Q, 'polish_bill_unemployment'), Q.time + 2, 'the badge of the hand: three months');
     const t = Q.time;
     dendry.playCard(engine, 'polish_bill_unemployment');
     // Z — 1.78: the matter — the bill, the roads outside the Sejm and not taking it up.
     assert.match(content(engine), /Ochrona bezrobotnych.*Bezrobocie rośnie, a ludzie bez pracy nie mają stałego prawa do zasiłku\./);
     assert.deepEqual(ids(engine), ['polish_bill_unemployment.file', 'polish_bill_unemployment.o0', 'polish_bill_unemployment.o1', 'polish_bill_unemployment.skip', 'easy_discard']);
-    assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy projekt do Sejmu');
+    assert.equal(plain(choice(engine, 'polish_bill_unemployment.file').title), 'Wnosimy ustawę: zasiłek dla każdego bezrobotnego');
     assert.match(plain(choice(engine, 'polish_bill_unemployment.skip').subtitle), /^Koszt: 0 jednostek środków\. Rząd nie musi szukać pieniędzy na zasiłki\./);
     const line = plain(choice(engine, 'polish_bill_unemployment.file').subtitle);
     // Z — 1.89 (decision 8A of 13 XII 2026): filing a bill costs no resources, only the month's decision.
     // Z — 1.92 (7B): the line says in whole sentences what the law changes and what it costs.
-    assert.match(line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu\. .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu niezadowolenie Lewicy PPS spada \(−2\)\.$/);
+    assert.match(line, /^Koszt: decyzja miesiąca\. Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu\. .* Gdyby Sejm głosował dziś, ustawa (niemal na pewno|raczej|miałaby|prawie na pewno).* Już po wniesieniu projektu niezadowolenie Lewicy PPS spada \(−2\)\.$/);
     assert.doesNotMatch(line, /%/, 'the forecast in words only (1.06)');
     const cash = Q.S.party_orgs.cash;
     choose(engine, 'polish_bill_unemployment.file');
     assert.ok(Math.abs(Q.S.party_orgs.cash - cash) < 1e-9, 'filing costs no resources (1.89)');
     // Z — 1.92 (8A): the debate follows the filing at once, under its sentence, and the Sejm votes in the same month.
     assert.equal(engine.state.sceneId.split('.')[0], 'polish_initiative_vote');
-    assert.match(content(engine), /PPS wnosi projekt ustawy „Ochrona bezrobotnych”\. Sejm od razu nad nim debatuje\./);
+    assert.match(content(engine), /wnosi projekt ustawy „Ochrona bezrobotnych”\. Sejm rozpoczyna debatę\./);
     assert.match(content(engine), /Debata nad naszym projektem/);
     const outcome = Q.pl_iv_outcome;
     assert.ok(['full', 'rejected'].includes(outcome));
@@ -257,7 +256,7 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     Q.time = P.CONSTITUTION_DEBATE_AT;
     assert.equal(P.constitutionDebateDue(Q), true, 'due in June 1925');
     engine.goToScene('polish_event_constitution_debate');
-    assert.match(page(), /26 października 1924 r\. Związek Ludowo-Narodowy.*Teraz PPS ogłasza swoje postulaty, a w połowie 1926 roku rząd przygotuje nowelę konstytucji i o każdym z nich zdecyduje osobno\..*Nasze postulaty: na razie żaden\./);
+    assert.match(page(), /26 października 1924 r\. Związek Ludowo-Narodowy.*Teraz PPS ogłasza swoje postulaty; wrócą, gdy rząd zajmie się zmianą konstytucji\..*Nasze postulaty: na razie żaden\./);
     assert.doesNotMatch(page(), /\d+(,\d+)?\s?%/, 'no percentage on the page of the debate');
     assert.deepEqual([P.constitutionDebateOpen(Q.S), P.constitutionDebateDue(Q)], [true, false], 'once');
     assert.deepEqual(ids(engine), [...P.MOTION_IDS.map(id => 'polish_event_constitution_debate.m_' + id), 'polish_event_constitution_debate.declare']);
@@ -266,7 +265,7 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     assert.deepEqual([arbitration.canChoose, plain(arbitration.subtitle)], [true, 'Po dwóch nieudanych próbach utworzenia rządu w ciągu trzech miesięcy Prezydent mógłby rozwiązać Sejm, na co Lewica PPS by protestowała. Ogłoszenie go oznacza przyjęcie linii „Silniejsza prezydentura” z karty „Jakiej władzy chcemy”.']);
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_referendum').title), '□ Referendum ludowe');
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.m_church_separation').subtitle),
-      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Samo poparcie: stosunki z Kościołem (−6) i chadecją (−3) się pogarszają, stosunki z PSL „Piast” się pogarszają (−3), niezadowolenie Lewicy PPS spada (−2).');
+      'Koniec „naczelnego stanowiska” Kościoła katolickiego i przymusowej nauki religii w szkołach. Po ogłoszeniu stosunki z Kościołem (−6) i chadecją (−3) się pogarszają i stosunki z PSL „Piast” się pogarszają (−3) i niezadowolenie Lewicy PPS spada (−2).');
     choose(engine, 'polish_event_constitution_debate.m_constructive_vonc');
     choose(engine, 'polish_event_constitution_debate.m_labour_chamber');
     assert.equal(engine.state.sceneId, 'polish_event_constitution_debate.menu');
@@ -277,10 +276,9 @@ test('Debata o konstytucji 0.82 w grze (Z — 1.44): one page of seven postulate
     assert.equal(plain(choice(engine, 'polish_event_constitution_debate.declare').subtitle), 'Koszt: 0 jednostek środków.');
     const t = Q.time, actions = Q.month_actions || 0;
     choose(engine, 'polish_event_constitution_debate.declare');
-    assert.match(page(), /PPS ogłasza swoje postulaty: Konstruktywne wotum nieufności, Izba Pracy w miejsce Senatu\. W połowie 1926 roku rząd przygotuje nowelę konstytucji/);
+    assert.match(page(), /PPS ogłasza swoje postulaty: Konstruktywne wotum nieufności, Izba Pracy w miejsce Senatu\. Wrócą, gdy rząd zajmie się zmianą konstytucji/);
     assert.deepEqual([Q.time, Q.month_actions || 0], [t, actions], 'the position costs no month');
     choose(engine, 'root');
-    assert.ok(!offered(engine, 'main.parliament').includes('polish_constitution_project'), 'the old card stays out of the deck');
     // June 1926: Chjeno-Piast governs (a fixture); it takes the constructive vote and rejects the end of the Senate.
     Object.assign(Q.S.cabinet, { pm: 'witos', pm_name: 'Wincenty Witos', party: 'psl_piast', partner_ids: ['pschd', 'zln'], supporter_ids: [], pps_mode: 'opposition' });
     Q.time = P.AMENDMENT_AT;
@@ -314,7 +312,7 @@ test('Karty resortów 0.93: one Treasury card with five instruments; every gover
   assert.match(content(engine), /pl-ministry-label\W{1,3}>Treasury ministry</, 'Z — 0.77: a printed label, not a sentence');
   assert.match(content(engine), /Budget: /);
   assert.equal(choice(engine, 'polish_gov_finance.loan').canChoose, Q.S.economy.credit >= 40);
-  assert.match(content(engine), /One instrument per decision; each fills the budget at once/);
+  assert.match(content(engine), /the administration can save\. Each time someone else pays the bill\./);
   assert.doesNotMatch(content(engine), /11\.9|No project of this card yet/, 'no section number and no empty project line on the taxes card');
   choose(engine, 'easy_discard');
   // The badge names the ministry of every government card; of two portfolios, the one PPS holds.
@@ -387,14 +385,12 @@ test('Wydarzenia 1.04: opisy wydarzeń bez progów, szans i słów warsztatowych
   }
 });
 
-// Z — 1.10 (the user's notes of 8 XI 2026): with PPS in the cabinet there is no initiative of the club; a ministry card can be
-// played without doing anything, and it no longer says that it has no project yet.
-test('Rząd z PPS 1.10: no legislative initiative; "Do nothing" on a ministry card keeps the month and rests the card; no empty project line', () => {
+// Z — 1.10 (the user's notes of 8 XI 2026): a ministry card can be played without doing anything, and it no longer says that it
+// has no project yet.
+test('Rząd z PPS 1.10: "Do nothing" on a ministry card keeps the month and rests the card; no empty project line', () => {
   const engine = dendry.startGame();
   const Q = leftCabinet(engine);
   Q.S.party_orgs.cash = 5;
-  assert.equal(PolishProjects.initiativeCardAvailable(Q), false, 'no initiative in the cabinet');
-  assert.deepEqual(PolishProjects.initiativeShown(Q), []);
   dendry.playCard(engine, 'polish_gov_labor_rights');
   assert.doesNotMatch(content(engine), /No project of this card yet/);
   assert.ok(ids(engine).includes('polish_gov_labor_rights.nothing'));
@@ -414,7 +410,7 @@ test('Bez ustawy budżetowej 1.23: no urgent budget law of PPS below zero; the T
     Q.S.cabinet.portfolios.finance = 'pps';
     Q.S.economy.budget = -1;
     engine.goToScene('main');
-    assert.ok(!dendry.urgentCards(engine).includes('polish_gov_budget_plan'));
+    assert.deepEqual(dendry.urgentCards(engine).filter(id => /budget_plan/.test(id)), []);
     engine.goToScene('polish_gov_finance');
     for (const id of ['progressive', 'indirect', 'loan', 'emission', 'admin_cuts']) assert.ok(ids(engine).includes('polish_gov_finance.' + id), id);
   } finally {
@@ -451,7 +447,7 @@ test('Prawica na ulicach 1.13: the reforms raise the right; the word on the Over
     assert.equal(POL.rightCardAvailable(Q), true, 'already at a growing threat');
     POL.rightView(Q);
     assert.match(Q.pl_right_text, /^Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw naszym reformom dla mniejszości i w sprawach Kościoła\./);
-    assert.match(POL.rightChoose(Q, 'wait'), /^Rząd nie reaguje\. Prawica dalej zbiera siły; jeśli wyprowadzi tłumy na ulice, karta wróci\.$/);
+    assert.match(POL.rightChoose(Q, 'wait'), /^Rząd nie reaguje\. Prawica dalej zbiera siły; jeśli wyprowadzi tłumy na ulice, rząd będzie musiał odpowiedzieć\.$/);
     S.politics.right.answered_at = null;
     assert.equal(POL.rightCardAvailable(Q), false, 'after waiting at a growing threat the card waits for the streets');
     POL.rightMobilise(Q, 25, 'test');

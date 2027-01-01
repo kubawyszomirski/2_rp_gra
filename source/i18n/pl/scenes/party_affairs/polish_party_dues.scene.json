@@ -3,14 +3,14 @@
   "status": "complete",
   "lines": {
     "title: Party Dues": "title: Składki partyjne",
-    "subtitle: Raise or lower the members’ dues.": "subtitle: Podnieś albo obniż składki członkowskie.",
+    "subtitle: How much the members of the party are to pay every month.": "subtitle: Ile członkowie partii mają płacić co miesiąc.",
     "= Party dues": "= Składki partyjne",
     "title: Keep the present dues": "title: Zachowaj obecne składki",
-    "subtitle: Cost: 0 resources. **Present level** The dues stay at [+ dues +], the collection brings [+ pl_dues_keep_gain +] now, and the card waits six months.": "subtitle: Koszt: 0 jednostek środków. **Obecny poziom:** składki pozostają bez zmian, zbiórka przynosi teraz [+ pl_dues_keep_gain +], a do tej sprawy wrócimy za pół roku.",
+    "subtitle: Cost: the month's decision. **Present level** The dues stay at [+ dues +], the collection brings [+ pl_dues_keep_gain +] now, and the card waits six months.": "subtitle: Koszt: decyzja miesiąca. Składki się nie zmieniają, a zbiórka przynosi teraz [+ pl_dues_keep_gain +]. Do tej sprawy wrócimy za pół roku.",
     "title: Raise the dues by 1": "title: Podnieś składki",
-    "subtitle: Cost: 0 resources. The collection brings [+ pl_dues_raise_gain +] now; the membership falls at once, more in hard times (×0.98; ×0.95 when real wages are below 90 or unemployment is 8% or more). The target of membership falls for every level above 2 (−5% each).": "subtitle: Koszt: 0 jednostek środków. Zbiórka przynosi teraz [+ pl_dues_raise_gain +], ale część członków odchodzi, a w ciężkich czasach więcej. Wysokie składki na dłuższą metę odstraszają nowych członków.",
+    "subtitle: Cost: the month's decision. The collection brings [+ pl_dues_raise_gain +] now; the membership falls at once, more in hard times (×0.98; ×0.95 when real wages are below 90 or unemployment is 8% or more). The target of membership falls for every level above 2 (−5% each).": "subtitle: Koszt: decyzja miesiąca. Zbiórka przynosi teraz [+ pl_dues_raise_gain +], ale część członków odchodzi, a w ciężkich czasach więcej. Wysokie składki na dłuższą metę odstraszają nowych członków.",
     "title: Lower the dues by 1": "title: Obniż składki",
-    "subtitle: Cost: 0 resources. The collection brings [+ pl_dues_lower_gain +] now; membership rises at once (+2), and at level 1 the target of membership rises too (+5%).": "subtitle: Koszt: 0 jednostek środków. Zbiórka przynosi teraz [+ pl_dues_lower_gain +], a do partii wstępują nowi członkowie (+2); przy najniższych składkach partia przyciąga ich więcej.",
+    "subtitle: Cost: the month's decision. The collection brings [+ pl_dues_lower_gain +] now; membership rises at once (+2), and at level 1 the target of membership rises too (+5%).": "subtitle: Koszt: decyzja miesiąca. Zbiórka przynosi teraz [+ pl_dues_lower_gain +], a do partii wstępują nowi członkowie (+2); przy najniższych składkach partia przyciąga ich więcej.",
     "- @root: Continue.": "- @root: Dalej.",
     "Dues are [+ dues +] (from 1 to 4). Every option collects the dues at once.": "Składki są teraz [+ pl_dues_word +]. Każda decyzja od razu przynosi zbiórkę."
   }

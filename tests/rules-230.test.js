@@ -242,7 +242,7 @@ test('2.30: quiet abroad — no card comes and the month changes nothing', () =>
 
 test('2.30: the four pages of news come in every situation, also quiet abroad and while a cabinet is being formed, and change nothing', () => {
   const TEXT = {hitler_chancellor: /^Hitler kanclerzem Niemiec Prezydent Niemiec powołał Adolfa Hitlera .*komunistów i socjalistów\.$/,
-    rhineland: /^Niemcy wracają nad Ren Hitler wprowadził wojsko do Nadrenii.*własnego ogródka\.$/,
+    rhineland: /^Niemcy wracają nad Ren Hitler wprowadził wojsko do Nadrenii.*własnego ogrodu\.$/,
     anschluss: /^Austria przyłączona do Niemiec Niemieckie wojsko wkroczyło do Austrii.*z trzech stron\.$/,
     sudetes: /^Hitler zajmuje Sudety Hitler zażądał od Czechosłowacji Sudetów.*czeskimi umocnieniami\.$/};
   for (const id of Object.keys(WORLD)) {
@@ -395,7 +395,7 @@ test('2.30, pomoc dla Hiszpanii: the collection and staying aside, with only the
   assert.deepEqual(ids(c.engine), ['collect', 'aside']);
   assert.match(page(c.engine), /Prasa katolicka i narodowa trzyma stronę buntowników\.$/);
   assert.equal(sub(c.engine, 'collect'), 'Koszt: 1 jednostka środków. Listy składek krążą wśród członków związków, legalnie i bez komunistów. Niezadowolenie Lewicy PPS spada (−3), a socjaliści Europy przyjmują to z uznaniem. Stosunki z Kościołem (−3) i chadecją (−2) się pogarszają.');
-  assert.equal(sub(c.engine, 'aside'), 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje. Stosunki z Kościołem się nie psują i niezadowolenie Centrum PPS spada (−2). Niezadowolenie Lewicy PPS wzrasta (+4), a część robotników przechodzi do komunistów.');
+  assert.equal(sub(c.engine, 'aside'), 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje. Stosunki z Kościołem się nie pogarszają i niezadowolenie Centrum PPS spada (−2). Niezadowolenie Lewicy PPS wzrasta (+4), a część robotników przechodzi do komunistów.');
   choose(c, 'collect');
   assert.match(page(c.engine), /Centrala związków zawodowych rozpisuje zbiórkę/);
   assert.deepEqual(moved(c), {cash: -1, left: -3, lsi: 3, church: -3, pschd: -2});
@@ -415,7 +415,7 @@ test('2.30, pomoc dla Hiszpanii: the collection and staying aside, with only the
   const bare = at('spain_aid', {cabinet: 'sanacja', left: false, centre: false});
   show(bare);
   assert.equal(sub(bare.engine, 'collect'), 'Koszt: 1 jednostka środków. Listy składek krążą wśród członków związków, legalnie i bez komunistów. Socjaliści Europy przyjmują to z uznaniem. Stosunki z Kościołem (−3) i chadecją (−2) się pogarszają.');
-  assert.equal(sub(bare.engine, 'aside'), 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje. Stosunki z Kościołem się nie psują. Część robotników przechodzi do komunistów.');
+  assert.equal(sub(bare.engine, 'aside'), 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje. Stosunki z Kościołem się nie pogarszają. Część robotników przechodzi do komunistów.');
   choose(bare, 'collect');
   assert.deepEqual(moved(bare), {cash: -1, lsi: 3, church: -3, pschd: -2});
   // Without a recorded relation with the Church its sentence is left out.
@@ -462,7 +462,7 @@ test('2.30, broń dla Hiszpanii: our premier sells on the quiet, openly or not a
   const poor = at('spain_arms');
   poor.S.economy.budget = -3;
   show(poor);
-  assert.deepEqual([find(poor.engine, 'open').canChoose, sub(poor.engine, 'open')], [false, 'Na to nie ma już pieniędzy: budżet spadłby za głęboko pod kreskę.']);
+  assert.deepEqual([find(poor.engine, 'open').canChoose, sub(poor.engine, 'open')], [false, 'Na to nie ma już pieniędzy: deficyt budżetu byłby zbyt duży.']);
   for (const key of ['partner_ids', 'supporter_ids']) {
     const r = at('spain_arms');
     r.S.cabinet[key] = r.S.cabinet[key].concat('kpp');
@@ -652,7 +652,7 @@ test('2.30, Zaolzie: outside the cabinet PPS marches or condemns what the cabine
   c.S.parliament.next_election = Object.assign({}, c.S.parliament.next_election, {time: T(1940, 9)});
   show(c);
   assert.deepEqual(ids(c.engine), ['march', 'condemn']);
-  assert.equal(page(c.engine), 'Zaolzie Rząd wysłał Pradze ultimatum, a wojsko zajęło Zaolzie, gdzie mieszka wielu Polaków. Na ulicach wiwatują tłumy. W tych samych dniach Hitler zajmuje Sudety, które oddały mu w Monachium Francja i Anglia. W partii jedni chcą świętować z całym krajem, a drudzy mówią, że Polska wzięła udział w rozbiorze sąsiada, który mógł bić się z Niemcami po naszej stronie.');
+  assert.equal(page(c.engine), 'Zaolzie Rząd wysłał Pradze ultimatum, a wojsko zajęło Zaolzie, gdzie mieszka wielu Polaków. Na ulicach wiwatują tłumy. W tych samych dniach Hitler zajmuje Sudety, które oddały mu w Monachium Francja i Anglia. W partii jedni chcą świętować z całym krajem, a drudzy uważają, że Polska wzięła udział w rozbiorze sąsiada, który mógł walczyć z Niemcami po naszej stronie.');
   assert.equal(sub(c.engine, 'march'), 'Koszt: 0 jednostek środków. Sztandary PPS idą obok sztandarów organizacji rządowych. Poparcie PPS trochę rośnie i rząd jest nam życzliwszy (+5). Niezadowolenie Lewicy PPS wzrasta (+4), a socjaliści Europy się od nas odwracają.');
   assert.equal(sub(c.engine, 'condemn'), 'Koszt: 0 jednostek środków. Rada Naczelna uchwala, że rząd poszedł ręka w rękę z Hitlerem, a cenzura zdejmuje uchwałę z gazet. Niezadowolenie Lewicy PPS spada (−4), a socjaliści Europy przyjmują nasz głos z uznaniem. Poparcie PPS spada, a rząd jest nam wyraźnie bardziej wrogi (−6).');
   choose(c, 'march');
@@ -702,14 +702,14 @@ test('2.30, żądania: our premier tells the allies or keeps the secret', () => 
   const c = at('hitler_demands');
   show(c);
   assert.deepEqual(ids(c.engine), ['tell', 'secret', 'accept']);
-  assert.equal(page(c.engine), 'Żądania Hitlera Hitler już trzeci raz zażądał w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecuje przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Francja i Anglia nic o tych żądaniach nie wiedzą, a w kraju nie wie o nich nikt poza rządem.');
+  assert.equal(page(c.engine), 'Żądania Hitlera Niemcy już trzeci raz zażądały w poufnych rozmowach, żeby Polska zgodziła się na przyłączenie Gdańska do Niemiec oraz na niemiecką autostradę i kolej przez Pomorze. W zamian obiecują przedłużyć umowę o nieagresji do dwudziestu pięciu lat. Francja i Anglia nic o tych żądaniach nie wiedzą, a w kraju nie wie o nich nikt poza rządem.');
   choose(c, 'tell');
   assert.match(page(c.engine), /Polska powiadamia Paryż i Londyn/);
   const s = SHOCK(c);
   assert.deepEqual([moved(c), c.F.demands, s.channel, s.value, s.starts_at, s.ends_at], [{west: 5}, 'told', 'output', -0.1, T(1939, 1), T(1939, 7)]);
   settledOnce(c, 'tell');
   const q = answer(at('hitler_demands'), 'secret');
-  assert.match(page(q.engine), /nikomu o nich nie mówi\.$/);
+  assert.match(page(q.engine), /zachowuje je w tajemnicy\.$/);
   assert.deepEqual([moved(q), q.F.demands, q.F.demands_ours, SHOCK(q)], [{}, 'secret', true, undefined]);
   settledOnce(q, 'secret');
 });
@@ -723,7 +723,7 @@ test('2.30: the declaration of 1934 stands unless we rejected it, had it rejecte
   const c = at('hitler_demands', {cabinet: 'member'});
   c.F.done.berlin_declaration = {choice: 'refuse'};
   show(c);
-  assert.match(page(c.engine), /przez Pomorze\. W zamian obiecuje umowę o nieagresji na dwadzieścia pięć lat\. Rząd je odrzuca i trzyma w tajemnicy przed krajem i przed sojusznikami\.$/);
+  assert.match(page(c.engine), /przez Pomorze\. W zamian obiecują umowę o nieagresji na dwadzieścia pięć lat\. Rząd je odrzuca i trzyma w tajemnicy przed krajem i przed sojusznikami\.$/);
 });
 
 test('2.30, żądania: under another premier PPS keeps the secret, persuades the cabinet or reveals them', () => {
@@ -767,7 +767,7 @@ test('2.30, żądania: after the revelation the premier dismisses our ministers 
   const kept = reveal('member');
   assert.equal(kept.line, 'Stosunki z partią premiera wyraźnie się pogarszają (−10), ale premier nie usunie naszych ministrów, bo bez nas nie może rządzić.');
   assert.deepEqual([kept.rest, kept.mode], [{psl_piast: -10}, 'member']);
-  assert.match(kept.text, /Premier jest wściekły, ale bez naszych głosów nie może rządzić\.$/);
+  assert.match(kept.text, /Premier jest oburzony, ale bez naszych głosów nie może rządzić\.$/);
   const camp = reveal('sanacja', c => { strong(c); c.S.cabinet.supporter_ids = []; });
   assert.equal(camp.line, 'Stosunki z sanacją wyraźnie się pogarszają (−10), a premier usunie naszych ministrów z rządu, bo sanacja może rządzić bez nas.');
   assert.deepEqual([camp.rest, camp.mode, camp.inside], [{bbwr: -10}, 'opposition', false]);
@@ -804,11 +804,11 @@ test('2.30, wiosna 1939: Prague, the guarantee and the Air Defence Loan come at 
 });
 
 test('2.30, maj 1939: every situation reads the page with what returns, each sentence with its effect', () => {
-  const A1 = 'Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn pyta, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).';
+  const A1 = 'Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn żąda wyjaśnień, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).';
   const A2 = 'Hitler ogłosił też, że Gdańska żądał już kilka miesięcy temu. Rząd ukrył to przed krajem i przed sojusznikami.';
   const B1 = 'Pięć lat temu PPS ostrzegała w Sejmie, że Hitler zerwie umowę, kiedy będzie mu wygodnie. Nasza wiarygodność rośnie (+3).';
   const B2 = 'Pod umową jest podpis naszego rządu i prawica przypomina to na każdym wiecu. Nasza wiarygodność spada (−3).';
-  const C1 = 'W marcu Hitler zajął resztę Czech. Jesienią PPS mówiła, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).';
+  const C1 = 'W marcu Hitler zajął resztę Czech. Jesienią PPS ostrzegała, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).';
   const signedText = 'Hitler zrywa umowę Hitler ogłosił, że umowa z 1934 roku już nie obowiązuje, bo Polska związała się z Anglią, i otwarcie zażądał Gdańska. Rząd odpowiedział, że Polska nie da się odepchnąć od Bałtyku.';
   const otherText = 'Hitler żąda Gdańska Hitler ogłosił, że Polska związała się z Anglią przeciw Niemcom, i otwarcie zażądał Gdańska. Rząd odpowiedział, że Polska nie da się odepchnąć od Bałtyku.';
   const cases = [

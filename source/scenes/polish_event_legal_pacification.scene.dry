@@ -23,7 +23,7 @@ PolishSecurity.legalPacificationView(Q);
 
 @condemn
 title: Condemn the methods
-subtitle: Cost: 0 resources. The Ukrainians and the other Slavic minorities trust us more ([+ pl_c2_lpc_condemn_n +]) and the Left is pleased (−2), but the National Democrats move a little away (−2).
+subtitle: Cost: 0 resources. Relations with the deputies of the Ukrainians and the other Slavic minorities improve ([+ pl_c2_lpc_condemn_n +]) and our credibility grows (+1), but relations with the National Democrats worsen (−2). The discontent of the Left of PPS falls (−2).
 view-if: pl_c2_lpc_minister = 0
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'condemn').available !}
 on-arrival: {!
@@ -33,7 +33,7 @@ go-to: result
 
 @commission
 title: Demand a committee of the Sejm
-subtitle: Cost: 0 resources. A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.
+subtitle: Cost: 0 resources. This is a milder answer. Relations with the deputies of the minorities improve (+3) and the authority of the Sejm grows; relations with the National Democrats worsen slightly (−1), and the discontent of the Left of PPS falls (−1).
 view-if: pl_c2_lpc_minister = 0 and pl_c2_lpc_dissolved = 0
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'commission').available !}
 on-arrival: {!
@@ -43,7 +43,7 @@ go-to: result
 
 @commission_next
 title: Promise a committee in the next Sejm
-subtitle: Cost: 0 resources. A milder answer: the minorities trust us a little more (+3), and the authority of the Sejm grows a little.
+subtitle: Cost: 0 resources. This is a milder answer. Relations with the deputies of the minorities improve (+3) and the authority of the Sejm grows; relations with the National Democrats worsen slightly (−1), and the discontent of the Left of PPS falls (−1).
 view-if: pl_c2_lpc_minister = 0 and pl_c2_lpc_dissolved = 1
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'commission').available !}
 on-arrival: {!
@@ -53,7 +53,7 @@ go-to: result
 
 @silent
 title: Keep silent
-subtitle: Cost: 0 resources. The minorities turn away from us ([+ pl_c2_lpc_silent_n +]), and the Left is displeased (+3).
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities worsen ([+ pl_c2_lpc_silent_n +]), and the discontent of the Left of PPS rises (+3).
 view-if: pl_c2_lpc_minister = 0
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'silent').available !}
 on-arrival: {!
@@ -63,7 +63,7 @@ go-to: result
 
 @m_stop
 title: Forbid collective punishment
-subtitle: Cost: 0 resources. The Ukrainians trust us much more ([+ pl_c2_lpc_stop_n +]) and the Left is pleased (−3), but the National Democrats (−5) and the Christian Democrats (−2) take it badly.
+subtitle: Cost: 0 resources. Relations with the Ukrainian deputies improve ([+ pl_c2_lpc_stop_n +]), but those with the National Democrats (−5) and the Christian Democrats (−2) worsen. The discontent of the Left of PPS falls (−3), and that of the Piłsudczycy rises (+2).
 view-if: pl_c2_lpc_minister = 1
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_stop').available !}
 on-arrival: {!
@@ -73,7 +73,7 @@ go-to: result
 
 @m_limit
 title: Send the police only where the saboteurs hid
-subtitle: Cost: 0 resources. The Ukrainians trust us a little more (+2) and the National Democrats move a little away (−2), but the Left is a little displeased (+1).
+subtitle: Cost: 0 resources. Relations with the Ukrainian deputies improve (+2), but those with the National Democrats worsen (−2), and the discontent of the Left of PPS rises (+1).
 view-if: pl_c2_lpc_minister = 1
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_limit').available !}
 on-arrival: {!
@@ -83,7 +83,7 @@ go-to: result
 
 @m_allow
 title: Let the police and the army act
-subtitle: Cost: 0 resources. The National Democrats come closer (+3), but the Ukrainians turn away from us ([+ pl_c2_lpc_allow_n +]), and the Left (+6) and the Centre (+2) are displeased.
+subtitle: Cost: 0 resources. Relations with the National Democrats improve (+3), but those with the Ukrainian deputies worsen ([+ pl_c2_lpc_allow_n +]). The discontent of the Left (+6) and the Centre of PPS (+2) rises.
 view-if: pl_c2_lpc_minister = 1
 choose-if: {! return PolishSecurity.legalPacificationStatus(Q, 'm_allow').available !}
 on-arrival: {!

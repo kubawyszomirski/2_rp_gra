@@ -194,7 +194,7 @@ test('2.32, luty: when the card „Pakt z Hitlerem” comes, and its page', () =
   assert.equal(due(other), false);
   const plain = pact('pact'); delete plain.F.concession.pact;
   assert.equal(due(plain), false, 'a concession of 2.31');
-  const text = (people, signed) => 'Rząd ogłosił, że Polska przystępuje do paktu antykominternowskiego, czyli do układu Niemiec, Japonii i Włoch skierowanego przeciw Międzynarodówce Komunistycznej i Związkowi Sowieckiemu. Gdańsk zostaje przyłączony do Niemiec, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej; w zamian Hitler gwarantuje polską granicę i ' + (signed ? 'przedłuża' : 'podpisuje') + ' umowę o nieagresji na dwadzieścia pięć lat. Francja uznaje swój sojusz z Polską za zerwany. Część dawnych przywódców endecji, dla których głównym wrogiem Polski zawsze były Niemcy, występuje ze stronnictwa i ' + (people ? 'razem z ludowcami ' : '') + 'proponuje nam wspólną odezwę całej opozycji.';
+  const text = (people, signed) => 'Rząd ogłosił, że Polska przystępuje do paktu antykominternowskiego, czyli do układu Niemiec, Japonii i Włoch skierowanego przeciw Międzynarodówce Komunistycznej i Związkowi Sowieckiemu. Gdańsk zostaje przyłączony do Niemiec, a Niemcy zbudują przez Pomorze autostradę i linię kolejową; w zamian Hitler gwarantuje polską granicę i ' + (signed ? 'przedłuża' : 'podpisuje') + ' umowę o nieagresji na dwadzieścia pięć lat. Francja uznaje swój sojusz z Polską za zerwany. Część dawnych przywódców endecji, dla których głównym wrogiem Polski zawsze były Niemcy, występuje ze stronnictwa i ' + (people ? 'razem z ludowcami ' : '') + 'proponuje nam wspólną odezwę całej opozycji.';
   const c = show(pact('pact'));
   assert.ok(page(c).startsWith('Pakt z Hitlerem ' + text(true, true)), page(c));
   assert.deepEqual(options(c), ['all', 'partners', 'club']);
@@ -315,7 +315,7 @@ test('2.32, marzec: a broken strike, and the czyn under the relaxed rule', () =>
   for (const id of ['psl_piast', 'psl_wyzwolenie', 'kpp']) c.rel[id] = 5;
   assert.equal(PolishSecurity.revolutionOfferDue(c.Q), true);
   PolishSecurity.revolutionOfferView(c.Q);
-  assert.ok(c.Q.pl_rv_intro.includes('Policja rozbiła nasz strajk przeciw paktowi z Hitlerem, a robotnicy są wzburzeni. Wielu z nich mówi, że sam strajk to za mało i że czas obalić rząd, który sprzymierzył się z Hitlerem; Milicja jest gotowa do walki. Ludowcy i część oficerów stoją po naszej stronie, więc mamy większe szanse.'), c.Q.pl_rv_intro);
+  assert.ok(c.Q.pl_rv_intro.includes('Policja rozbiła nasz strajk przeciw paktowi z Hitlerem, a robotnicy są wzburzeni. Wielu z nich uważa, że sam strajk nie wystarczy i że czas obalić rząd, który sprzymierzył się z Hitlerem; Milicja jest gotowa do walki. Ludowcy i część oficerów stoją po naszej stronie, więc mamy większe szanse.'), c.Q.pl_rv_intro);
   assert.doesNotMatch(c.Q.pl_rv_alone_line, /bez komunistów i ludowców/);
   PolishSecurity.revolutionChoose(c.Q, 'alone');
   const W = S.chapter_three.revolution;
@@ -535,8 +535,8 @@ test('2.32, lipiec: the page „Przewrót wojskowych” — the officers win', (
     assert.ok(page(c).startsWith('Przewrót wojskowych W nocy oddziały wojska zajmują w Warszawie gmachy rządowe, radio i dworce.' + (helped ? ' Na wezwanie PPS kolejarze przerywają pracę, więc rząd nie może ściągnąć posiłków z prowincji.' : '') + ' O świcie ważą się losy rządu.'), page(c));
     assert.deepEqual([options(c), c.F.pact_plot.resolved], [['seen'], null]);
     choose(c, 'seen');
-    assert.ok(page(c).includes(helped ? 'Wojskowi opanowują Warszawę w ciągu jednej nocy, a strajk kolejarzy nie pozwala rządowi ściągnąć posiłków. Ministrowie zostają aresztowani, a władzę obejmuje Rząd wojskowy, który wypowiada pakt z Hitlerem. Wojsko pamięta o naszej pomocy, ale rządów parlamentarnych nie przywraca.' :
-      'Wojskowi opanowują Warszawę i aresztują ministrów. Władzę obejmuje Rząd wojskowy, który wypowiada pakt z Hitlerem. Oficerowie pamiętają, że PPS odmówiła im pomocy.'), page(c));
+    assert.ok(page(c).includes(helped ? 'Wojskowi opanowują Warszawę w ciągu jednej nocy, a strajk kolejarzy nie pozwala rządowi ściągnąć posiłków. Ministrowie zostają aresztowani, a władzę obejmuje rząd wojskowych, który wypowiada pakt z Hitlerem. Wojsko pamięta o naszej pomocy, ale rządów parlamentarnych nie przywraca.' :
+      'Wojskowi opanowują Warszawę i aresztują ministrów. Władzę obejmuje rząd wojskowych, który wypowiada pakt z Hitlerem. Oficerowie pamiętają, że PPS odmówiła im pomocy.'), page(c));
     assert.deepEqual([c.S.cabinet.imposed, c.S.cabinet.id === old, c.F.concession.active, c.F.concession.ended, c.F.army_shift, c.F.pact_plot.resolved, c.F.done.pact_coup.won],
       ['army_coup', false, false, {t: T(1939, 7), how: 'coup'}, helped ? 15 : -10, {t: T(1939, 7), won: true}, true]);
     assert.equal(c.S.politics.violence_episodes.length, episodes + 1);

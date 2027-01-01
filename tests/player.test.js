@@ -58,7 +58,8 @@ test('2.40 changes: the paths whose values differ, a list of records compared by
 });
 
 test('2.40 the chapter I of a whole game is the scripted campaign of its strategy', () => {
-  const whole = player.runGame('N_C', 7, {until: 1}).record, one = strategies.summarize(strategies.runCampaign('N_C', 7));
+  // Z — 2.41 (B1): a named profile also answers the urgent cards in chapter I; the campaign alone is the profile with its strategy named first.
+  const whole = player.runGame('N_C/parliamentary+none', 7, {until: 1}).record, one = strategies.summarize(strategies.runCampaign('N_C', 7));
   assert.deepEqual([whole.stuck, whole.error, one.stuck], [null, null, null]);
   assert.equal(whole.ended, true);
   const s = whole.chapters[1];

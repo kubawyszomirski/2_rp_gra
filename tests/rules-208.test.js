@@ -159,7 +159,7 @@ test('2.08 (R1A, 7A) the option with the communists is greyed with its reason; t
   assert.equal(offerDue(c), true);
   c.engine.goToScene('polish_event_revolution');
   assert.equal(choice(c.engine, '@kpp').canChoose, false);
-  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Nasze stosunki z KPP są na to za słabe.');
+  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Komuniści nam nie ufają: pójdą z nami dopiero wtedy, gdy nasze stosunki z KPP będą bardzo dobre.');
   assert.doesNotMatch(page(c.engine), /Komuniści wzywają/);
   assert.match(flat(choice(c.engine, '@alone').subtitle), /Walczymy sami, bez komunistów i ludowców\./);
   assert.equal(flat(choice(c.engine, '@stay').subtitle), 'Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS wzrasta (+5).');
@@ -386,7 +386,7 @@ test('2.08 (P6A) „Co z ludźmi sanacji?”: a trial halves the voters of the s
   PolishSecurity.civilWarEndClose(Q);
   assert.equal(PolishSecurity.sanacjaPeopleDue(Q), true);
   c.engine.goToScene('polish_event_sanacja_people');
-  assert.match(page(c.engine), /^Co z ludźmi sanacji\?\nPo zwycięstwie czynu rewolucyjnego w naszych rękach są ministrowie, generałowie i urzędnicy sanacji\. Robotnicy żądają, żeby odpowiedzieli za Brześć, a inni mówią, że nowa Polska nie powinna zaczynać od zemsty\./);
+  assert.match(page(c.engine), /^Co z ludźmi sanacji\?\nPo zwycięstwie czynu rewolucyjnego w naszych rękach są ministrowie, generałowie i urzędnicy sanacji\. Robotnicy żądają, żeby odpowiedzieli za Brześć, a inni uważają, że nowa Polska nie powinna zaczynać od zemsty\./);
   assert.deepEqual(['@trial', '@amnesty'].map(id => flat(choice(c.engine, id).title)), ['Sądzimy ich za Brześć', 'Ogłaszamy amnestię']);
   for (const id of ['@trial', '@amnesty']) assert.match(flat(choice(c.engine, id).subtitle), /^Koszt: 0 jednostek środków\. /);
   assert.doesNotMatch(page(c.engine), /obóz/);

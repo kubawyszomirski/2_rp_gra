@@ -2,20 +2,21 @@
   "source": "scenes/party_affairs/polish_party_union_investments.scene.dry",
   "status": "complete",
   "lines": {
+    "subtitle: Cost: 0 resources. We come back to this matter in four months.": "subtitle: Koszt: 0 jednostek środków. Do tej sprawy wrócimy za cztery miesiące.",
     "title: Trade Unions: Organising": "title: Związki zawodowe: organizowanie",
-    "subtitle: One investment in one action: organise a branch of the unions.": "subtitle: Jedna inwestycja w jednej akcji: zorganizuj branżę związkową.",
+    "subtitle: Which of the trade unions to strengthen this month.": "subtitle: Który ze związków zawodowych wzmocnić w tym miesiącu.",
     "= Trade unions: organising": "= Związki zawodowe: organizowanie",
-    "title: Organise the industrial branch": "title: Zorganizuj branżę przemysłową",
-    "title: Organise the railway branch": "title: Zorganizuj branżę kolejową",
-    "title: Organise agricultural labour": "title: Zorganizuj robotników rolnych",
+    "title: We organise the workers of industry": "title: Organizujemy robotników w przemyśle",
+    "title: We organise the railwaymen": "title: Organizujemy kolejarzy",
+    "title: We organise the agricultural labourers": "title: Organizujemy robotników rolnych",
     "- @root: Continue.": "- @root: Dalej.",
     "subtitle: [+ pl_uni_union_organize_industry_line +]": "subtitle: [+ pl_uni_union_organize_industry_line +]",
     "subtitle: [+ pl_uni_union_organize_rail_line +]": "subtitle: [+ pl_uni_union_organize_rail_line +]",
     "subtitle: [+ pl_uni_union_organize_farm_labour_line +]": "subtitle: [+ pl_uni_union_organize_farm_labour_line +]",
     "title: Do nothing now": "title: Nic nie robimy",
-    "Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. Choose one branch to organise; the card comes back in two months.": "Silne związki zawodowe pomagają zdobywać poparcie robotników i dają więcej pieniędzy z każdej zbiórki partii. Wybierz jedną branżę do zorganizowania; karta wróci za dwa miesiące.",
-    "title: Organise the farm labourers together with the peasant parties": "title: Organizuj robotników rolnych razem z ludowcami",
+    "Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. This month the activists can strengthen one of them, and they turn to the next in two months at the earliest.": "Silne związki zawodowe pomagają zdobywać poparcie robotników i dają więcej pieniędzy z każdej zbiórki partii. W tym miesiącu działacze mogą wzmocnić jeden z nich, a do następnego wezmą się najwcześniej za dwa miesiące.",
+    "title: We organise the agricultural labourers together with the peasant parties": "title: Organizujemy robotników rolnych razem z ludowcami",
     "title: Union men on the boards of the sick funds": "title: Związkowcy w zarządach kas chorych",
-    "subtitle: Cost: 1 resource. Once, for this month's action: the industrial union reaches more workers and trusts PPS more, and the workers come closer to the party, but the industrialists are displeased. Available thanks to the party of the towns and unionism.": "subtitle: Koszt: 1 jednostka środków. Jednorazowo, w ramach decyzji tego miesiąca: związek w przemyśle dociera do większej liczby robotników i bardziej ufa PPS, a robotnicy zbliżają się do partii, ale przemysłowcy są niezadowoleni. Opcja dostępna dzięki partii miast i uzwiązkowieniu."
+    "subtitle: Cost: 1 resource and the month's decision. The industrial union reaches more workers and trusts us more (+3), and the workers look on PPS more kindly, but the discontent of the industrialists rises (+5). Available thanks to the party of the towns and unionism.": "subtitle: Koszt: 1 jednostka środków i decyzja miesiąca. Związek w przemyśle dociera do większej liczby robotników i bardziej nam ufa (+3), a robotnicy przychylniej odnoszą się do PPS, ale niezadowolenie przemysłowców wzrasta (+5). Pozwalają nam na to miejski charakter i uzwiązkowienie partii."
   }
 }

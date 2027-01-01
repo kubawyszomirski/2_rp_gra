@@ -6,10 +6,10 @@
   "subtitle: The head of the camp meets the conservative landowners.": "subtitle: Szef sanacji spotyka się z konserwatywnymi ziemianami.",
   "= Piłsudski with the Landowners": "= Piłsudski u ziemian",
   "Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the conservative landowners; the camp of the government seeks their support. Among the socialists and the peasant parties it causes alarm.": "Piłsudski odwiedził zamek Radziwiłłów w Nieświeżu i spotkał się z konserwatywnymi ziemianami; sanacja szuka ich poparcia. Wśród socjalistów i ludowców budzi to niepokój.",
-  "title: Condemn the alliance with the landowners": "title: Potęp sojusz z ziemiaństwem",
-  "subtitle: Cost: 0 resources. The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Lewica jest zadowolona (−3), ale relacja z Piłsudskim spada (−3), a piłsudczycy są niezadowoleni (+4).",
+  "title: [+ pl_bt_landowners_condemn +]": "title: [+ pl_bt_landowners_condemn +]",
+  "subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+4). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]": "subtitle: Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS spada (−3), ale nasze stosunki z Piłsudskim się pogarszają (−3), a niezadowolenie piłsudczyków wzrasta (+4). [? if pl_backs_camp : Nasza wiarygodność spada (−2), bo dalej głosujemy za rządem, który krytykujemy. ?]",
   "title: Say nothing": "title: Przemilcz spotkanie",
-  "subtitle: Cost: 0 resources. The Left is a little displeased (+2).": "subtitle: Koszt: 0 jednostek środków. Lewica jest trochę niezadowolona (+2).",
+  "subtitle: Cost: 0 resources. The discontent of the Left of PPS rises a little (+2).": "subtitle: Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS trochę wzrasta (+2).",
   "[+ pl_c2_l_result +]": "[+ pl_c2_l_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

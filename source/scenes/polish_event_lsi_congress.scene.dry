@@ -1,15 +1,17 @@
 title: The Congress of the International
-subtitle: The socialists of Europe ask what the rule of Piłsudski is.
+subtitle: The socialists of Europe judge the rule of Piłsudski.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.lsiDue(Q) !}
 on-arrival: {!
 // Z — 1.52 (decision E3 of 3 XII 2026, without the Bund): the congress of the Labour and Socialist International, about VIII 1928 (PolishSecurity.lsiChoose; PL-LSI-1928).
+// Z — 2.41 (A16): other words for a PPS that backs the cabinet from outside.
+PolishSecurity.lsiView(Q);
 !}
 
 = The Congress of the International
 
-At the congress of the Labour and Socialist International the socialists of other countries ask whether the rule of Piłsudski is already fascism. The delegates of PPS must answer.
+At the congress of the Labour and Socialist International the socialists of other countries want to know whether the rule of Piłsudski is already fascism. The delegates of PPS must answer.
 
 - @dictatorship
 - @fascism
@@ -17,7 +19,7 @@ At the congress of the Labour and Socialist International the socialists of othe
 
 @dictatorship
 title: Call it a dictatorship, not fascism
-subtitle: Cost: 0 resources. A careful answer; the Centre is pleased (−1) and the relation with Piłsudski worsens a little (−1).
+subtitle: Cost: 0 resources. It is a careful answer: the discontent of the Centre of PPS falls a little (−1), and our relations with Piłsudski worsen a little (−1). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'dictatorship');
 !}
@@ -25,7 +27,9 @@ go-to: result
 
 @fascism
 title: Call it fascism
-subtitle: Cost: 0 resources. The Left is pleased (−4), but the relation with Piłsudski worsens (−8) and the Piłsudczycy are displeased (+6).
+subtitle: Cost: 0 resources. The socialists of other countries will trust us more and the discontent of the Left of PPS falls (−4), but our relations with Piłsudski worsen (−8) and the discontent of the Piłsudczycy rises (+6).
+choose-if: {! return PolishSecurity.lsiStatus(Q, 'fascism').available !}
+unavailable-subtitle: [+ pl_c2_i_fascism_why +]
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'fascism');
 !}
@@ -33,7 +37,7 @@ go-to: result
 
 @defend
 title: Defend the cabinet against the charges
-subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5), but the dissent of the Centre and the Left rises (+4, +5).
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy falls (−3), but the discontent of the Centre (+4) and of the Left of PPS (+5) rises, and the socialists of other countries will keep their distance from us.
 on-arrival: {!
 PolishSecurity.lsiChoose(Q, 'defend');
 !}

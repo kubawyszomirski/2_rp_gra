@@ -52,13 +52,13 @@ test('Wojsko 1.10 (decision 4A): the mood of the army in a word on the Overview,
     assert.deepEqual(ids, ['polish_event_army_mood.appoint', 'polish_event_army_mood.stand_with', 'polish_event_army_mood.call_to_order', 'polish_event_army_mood.ignore']);
     // Z — 1.64 (decision 7c): the call to order is a criticism of Piłsudski that opposes the pressure of the military.
     assert.equal(plain(engine.getCurrentChoices()[2].title), 'Skrytykuj Piłsudskiego');
-    assert.match(plain(engine.getCurrentChoices()[2].subtitle), /Wyrażamy sprzeciw wobec wywierania presji przez wojskowych na rząd i Sejm\./);
+    assert.match(plain(engine.getCurrentChoices()[2].subtitle), /Sprzeciwiamy się naciskom wojskowych na rząd i Sejm\./);
     assert.equal(plain(engine.getCurrentChoices()[0].title), 'Zaoferuj Piłsudskiemu wysokie stanowisko w wojsku');
-    assert.equal(plain(engine.getCurrentChoices()[1].title), 'Stoimy z Marszałkiem');
+    assert.equal(plain(engine.getCurrentChoices()[1].title), 'Stań po stronie Marszałka');
     assert.equal(engine.getCurrentChoices()[0].canChoose, false);
     assert.match(Q.pl_unrest_appoint_why, /tylko rząd z udziałem PPS/);
     dendry.choose(engine, 'polish_event_army_mood.ignore');
-    assert.match(content(engine), /PPS macha na to ręką\. Nic się nie zmienia\./);
+    assert.match(content(engine), /PPS nie zabiera głosu\. Nic się nie zmienia\./);
     assert.equal(SEC.armyMoodDue(Q), false, 'seen once');
     settle(45);
     assert.equal(SEC.armyMoodDue(Q), false, 'the same mood brings no new event');
@@ -111,7 +111,9 @@ test('Głosowanie 1.10 (decision 1A): the counts of a bill of the initiative add
     Q.sejm_first_election_completed = 1;
     S.party_orgs.cash = 3;
     Q.time = 13;
-    P.initiativeFile(Q, 'progressive_tax');
+    const card = P.lawCardRecord(S, 'progressive_tax');
+    card.window_from = Q.time; card.window_until = Q.time + 3;
+    P.billFile(Q, 'progressive_tax', 'file');
     const pending = P.initiativeState(S).pending, key = 'initiative:' + pending.id + ':t' + pending.filed_at;
     S.rng.rolls[key + ':full'] = 0.01;
     Q.time = 14; Q.month_actions = 0;
@@ -133,7 +135,7 @@ test('Spółdzielnia 1.17 (the user\'s request of 22 XI 2026): the cooperative i
     engine.state.currentHands.main = [{ id: 'polish_party_organizations', title: 'Organizacje' }];
     engine.playCard('polish_party_organizations');
     const c = (engine.getCurrentChoices() || []).find(x => x.id === 'polish_party_organizations.cooperative_workers');
-    assert.equal(plain(c.subtitle), 'Koszt: 1 jednostka środków. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej.');
+    assert.equal(plain(c.subtitle), 'Koszt: 1 jednostka środków i decyzja miesiąca. Spółdzielnia dostarcza strajkującym żywność, więc strajk kosztuje partię o połowę mniej.');
   } finally {
     globalThis.PolishRules.setLanguage('en');
   }

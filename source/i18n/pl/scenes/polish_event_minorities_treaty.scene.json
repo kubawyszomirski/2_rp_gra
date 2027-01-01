@@ -3,7 +3,7 @@
   "status": "complete",
   "lines": {
     "title: The League of Nations and the Minorities": "title: Liga Narodów i mniejszości",
-    "subtitle: Poland and the control of the League of Nations over the minorities treaty.": "subtitle: Polska i kontrola Ligi Narodów nad traktatem mniejszościowym.",
+    "subtitle: Poland and the control of the League of Nations over the minorities treaty.": "subtitle: Czy Liga Narodów ma dalej pilnować praw mniejszości w Polsce?",
     "= The League of Nations and the Minorities": "= Liga Narodów i mniejszości",
     "The Soviet Union is entering the League of Nations. The treaty of 1919 lets the minorities in Poland complain about the cabinet to the League, and from now on Moscow, too, could speak up there for the Ukrainians and the Belarusians. No such treaty binds the great powers, so in Poland it has been regarded as imposed from the beginning. [? if pl_fr_minorities = 2 : The premier wants to refuse the League its control. ?]": "Związek Sowiecki wstępuje do Ligi Narodów. Traktat z 1919 roku pozwala mniejszościom w Polsce skarżyć się na rząd przed Ligą, a odtąd o Ukraińców i Białorusinów mogłaby się tam upominać także Moskwa. Mocarstw taki traktat nie wiąże, więc w Polsce od początku uchodzi za narzucony. [? if pl_fr_minorities = 2 : Premier chce odmówić Lidze kontroli. ?]",
     "title: Leave the treaty in force": "title: Zostaw traktat w mocy",

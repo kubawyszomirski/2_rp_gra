@@ -124,7 +124,7 @@ test('2.24 the election with a single list: the list in Polish, no joint lists, 
   const text = page(c.engine);
   assert.match(text, /W wyborach była jedna lista, lista Tymczasowego Rządu Ludowego\./);
   assert.match(text, /Rząd zostaje/);
-  assert.match(text, /Tymczasowy Rząd Ludowy rządzi dalej\. W Polsce radzieckiej Sejm wybrany z jednej listy tylko zatwierdza decyzje rządu\./);
+  assert.match(text, /Tymczasowy Rząd Ludowy rządzi dalej\. W Polsce sowieckiej Sejm wybrany z jednej listy tylko zatwierdza decyzje rządu\./);
   assert.doesNotMatch(text, /The list|Wspólne listy|ofertę rządu|marszałk|Frekwencja wyniosła/);
   assert.equal(PolishGovernment.listNameText('The list of the Tymczasowy Rząd Ludowy'), 'Lista Tymczasowego Rządu Ludowego');
   assert.deepEqual(ids(c.engine), ['@root']);

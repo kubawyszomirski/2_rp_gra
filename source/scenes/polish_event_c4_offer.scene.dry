@@ -56,7 +56,7 @@ Labour is ours. Which portfolio do we take as well?
 
 @pf_finance
 title: Treasury
-subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.
+subtitle: Cost: 0 resources. We decide on taxes, loans and the money for investments.
 choose-if: {! return PolishSecurity.offerPickStatus(Q, 'finance').available !}
 unavailable-subtitle: [+ pl_c4f_finance_why +]
 on-arrival: {!
@@ -66,7 +66,7 @@ go-to: result
 
 @pf_economic
 title: Industry and Trade
-subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.
+subtitle: Cost: 0 resources. We decide on orders for industry, the fate of threatened plants and investments.
 choose-if: {! return PolishSecurity.offerPickStatus(Q, 'economic').available !}
 unavailable-subtitle: [+ pl_c4f_economic_why +]
 on-arrival: {!
@@ -76,7 +76,7 @@ go-to: result
 
 @pf_justice
 title: Justice
-subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.
+subtitle: Cost: 0 resources. We decide on the courts, political prisoners and family law.
 choose-if: {! return PolishSecurity.offerPickStatus(Q, 'justice').available !}
 unavailable-subtitle: [+ pl_c4f_justice_why +]
 on-arrival: {!
@@ -86,7 +86,7 @@ go-to: result
 
 @pf_agriculture
 title: Agriculture
-subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.
+subtitle: Cost: 0 resources. We decide on the land reform and the modernisation of farming.
 choose-if: {! return PolishSecurity.offerPickStatus(Q, 'agriculture').available !}
 unavailable-subtitle: [+ pl_c4f_agriculture_why +]
 on-arrival: {!
@@ -96,7 +96,7 @@ go-to: result
 
 @pf_education
 title: Education
-subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.
+subtitle: Cost: 0 resources. We decide on the schools, the language rights of the minorities, culture and science.
 choose-if: {! return PolishSecurity.offerPickStatus(Q, 'education').available !}
 unavailable-subtitle: [+ pl_c4f_education_why +]
 on-arrival: {!

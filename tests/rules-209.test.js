@@ -425,8 +425,8 @@ test('2.09 (S1A, S2, S3B, S4A): civil marriage and divorce, once in X–XII 1931
   assert.match(page(engine), /Komisja Kodyfikacyjna uchwaliła w 1929 r\./);
   assert.deepEqual(ids(engine), ['@full', '@civil', '@silent']);
   const line = id => flat((engine.getCurrentChoices() || []).find(c => local(c.id) === id).subtitle);
-  assert.equal(line('@full'), 'Koszt: 0 jednostek środków. Stajemy za jednym prawem dla wszystkich, także za rozwodami: Lewica PPS jest zadowolona (−3), ale stosunki z Kościołem (−5) i chadecją (−5) się pogarszają.');
-  assert.equal(line('@civil'), 'Koszt: 0 jednostek środków. Bronimy wolnego wyboru formy ślubu, ale nie rozwodów: Centrum PPS jest zadowolone (−2), a stosunki z Kościołem (−2) i chadecją (−1) się pogarszają.');
+  assert.equal(line('@full'), 'Koszt: 0 jednostek środków. Stajemy za jednym prawem dla wszystkich, także za rozwodami: niezadowolenie Lewicy PPS spada (−3), ale stosunki z Kościołem (−5) i chadecją (−5) się pogarszają.');
+  assert.equal(line('@civil'), 'Koszt: 0 jednostek środków. Bronimy wolnego wyboru formy ślubu, ale nie rozwodów: niezadowolenie Centrum PPS spada (−2), a stosunki z Kościołem (−2) i chadecją (−1) się pogarszają.');
   assert.match(line('@silent'), /^Koszt: 0 jednostek środków\. Kościół i chadecja nie mają nam czego zarzucić.*niezadowolenie Lewicy PPS wzrasta \(\+3\)\.$/);
   quietly(() => choose(engine, '@full'));
   assert.equal(R.church, 25);

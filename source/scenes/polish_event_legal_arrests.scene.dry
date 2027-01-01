@@ -20,7 +20,7 @@ PolishSecurity.legalArrestsView(Q);
 
 @protest
 title: Protest and defend the arrested in the courts
-subtitle: Cost: 0 resources. We keep to the legal path. Our credibility grows, but the Left would like a stronger answer.
+subtitle: Cost: 0 resources. We keep to the way of the law. Our credibility grows (+2), but the discontent of the Left of PPS rises (+2).
 choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'protest').available !}
 on-arrival: {!
 PolishSecurity.legalArrestsChoose(Q, 'protest');

@@ -5,9 +5,8 @@ card-image: img/polish/jaworowski.jpg
 view-if: jaworowski_advisor = 1
 new-page: true
 on-arrival: {!
-// Adviser actions of technical reference 10.4.3 (card catalogue 6.6): 0 T, their own R, one shared cooldown of
-// six months for all advisers (4.4); the effects are the approved P numbers, applied by PolishParty.
-PolishParty.advisorView(Q, 'jaworowski');
+// Z — 1.42: a portrait of a member of the Committee with a short biography and no actions; the retired actions went
+// with 2.41 (A15).
 PolishParty.shortBio(Q, 'jaworowski');
 !}
 
@@ -16,17 +15,3 @@ PolishParty.shortBio(Q, 'jaworowski');
 [+ pl_adv_faction +]. [+ pl_adv_bio +]
 
 - @root: Return to main
-
-@back_pilsudski
-title: Back Piłsudski
-subtitle: The relation with Piłsudski improves (+8) and the Piłsudczycy grow stronger (+5); Centrum and Lewica dissent rises (+3). No posts or cabinet cooperation by itself. Builds militarism.
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'jaworowski', 'back_pilsudski').available !}
-unavailable-subtitle: [+ pl_advact_back_pilsudski_why +]
-call: polish_advisor_commit
-on-arrival: {!
-PolishParty.advisorAction(Q, 'jaworowski', 'back_pilsudski');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.

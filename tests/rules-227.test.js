@@ -73,7 +73,7 @@ test('2.27: PPS cannot take Foreign Affairs: the premier decides on foreign poli
   dendry.choose(engine, 'polish_cabinet_formation.cand_daszynski');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.portfolio_menu');
   for (const id of ids(engine).filter(x => x.startsWith('drop_'))) dendry.choose(engine, 'polish_cabinet_formation.' + id);
-  assert.match(page(engine), /Roboty publiczne należą do resortu Pracy\. Spraw Zagranicznych wziąć nie można: o polityce zagranicznej decyduje premier\./);
+  assert.match(page(engine), /O polityce zagranicznej decyduje premier, więc tego resortu nie obsadzamy\./);
   assert.deepEqual(ids(engine).filter(id => /foreign/.test(id)), []);
   assert.equal(PolishGovernment.portfolioStatus(Q, 'justice').available, true, 'another ministry of 10 points');
   const status = PolishGovernment.portfolioStatus(Q, 'foreign');
@@ -122,10 +122,10 @@ test('2.27: the chance of persuading is the relation with the premier, 10–90%,
   delete c.rel.bbwr;
   c.rel.pilsudski = 64;
   assert.equal(chance(), 0.64);
-  assert.deepEqual(words(), ['Im lepsze nasze stosunki z Piłsudskim, tym większa szansa, że premier się zgodzi.', ', ale Piłsudski będzie miał nam to za złe (−3).']);
+  assert.deepEqual(words(), ['Im lepsze nasze stosunki z Piłsudskim, tym większa szansa, że rząd się zgodzi.', ', ale Piłsudski będzie miał nam to za złe (−3).']);
   c.rel.bbwr = 42;
   assert.equal(chance(), 0.42);
-  assert.deepEqual(words(), ['Im lepsze nasze stosunki z sanacją, tym większa szansa, że premier się zgodzi.', ', ale sanacja będzie miała nam to za złe (−3).']);
+  assert.deepEqual(words(), ['Im lepsze nasze stosunki z sanacją, tym większa szansa, że rząd się zgodzi.', ', ale sanacja będzie miała nam to za złe (−3).']);
 });
 
 test('2.27, granica 1923: outside the cabinet one choice and a page of information; due in March–May 1923, once, only in chapter I', () => {
@@ -469,7 +469,7 @@ test('2.27, Locarno: the club votes — support and rejection with their effects
   show(c, 'polish_event_locarno');
   assert.deepEqual(ids(c.engine), ['support', 'reject']);
   assert.match(sub(c.engine, 'support'), /Lewicy PPS spada \(−3\) i stosunki z premierem się poprawiają \(\+3\), ale Piłsudski/);
-  assert.match(sub(c.engine, 'reject'), /wzrasta \(\+4\), a stosunki z premierem się psują \(−8\)\. Układy i tak wchodzą w życie\./);
+  assert.match(sub(c.engine, 'reject'), /wzrasta \(\+4\), a stosunki z premierem się psują \(−8\)\./);
   const west = c.F.west;
   choose(c, 'support');
   assert.match(page(c.engine), /Sejm przyjmuje je po burzliwej debacie\./);
@@ -483,14 +483,14 @@ test('2.27, Locarno: the club votes — support and rejection with their effects
   o.Q.time = T(1925, 12);
   Object.assign(o.S.cabinet, {status: 'active', party: 'psl_piast', pps_mode: 'opposition'});
   show(o, 'polish_event_locarno');
-  assert.match(sub(o.engine, 'reject'), /psują \(−4\)\. Układy/);
+  assert.match(sub(o.engine, 'reject'), /psują \(−4\)\./);
   choose(o, 'reject');
   assert.equal(o.rel.psl_piast, 66);
   const n = at(1925, 10), before = JSON.stringify(n.rel);
   Object.assign(n.S.cabinet, {status: 'active', party: null, pm: 'skrzynski', pps_mode: 'opposition'});
   show(n, 'polish_event_locarno');
   assert.match(sub(n.engine, 'support'), /spada \(−3\), ale Piłsudski/);
-  assert.match(sub(n.engine, 'reject'), /wzrasta \(\+4\)\. Układy/);
+  assert.match(sub(n.engine, 'reject'), /wzrasta \(\+4\)\./);
   choose(n, 'support');
   assert.deepEqual(Object.assign({}, n.rel, {pilsudski: 50}), JSON.parse(before), 'nobody but Piłsudski');
   const late = at(1925, 10);
@@ -602,7 +602,7 @@ test('2.27, karta: the ladder of Prague — chances, successes and refusals with
 test('2.27, karta: the pact with Moscow needs two talks; the officers in chapter I, Piłsudski in chapters II–III, nobody later', () => {
   const c = at(1926, 1, {cabinet: 'pps'}), pressure = c.S.coup.pressure;
   dendry.playCard(c.engine, 'polish_gov_foreign');
-  assert.match(sub(c.engine, 'moscow'), /Każda psuje stosunki z endecją \(−4\) i niepokoi oficerów \(groźba zamachu \+2\), a poprawia stosunki z KPP \(\+3\)\./);
+  assert.match(sub(c.engine, 'moscow'), /Każda pogarsza stosunki z endecją \(−4\) i niepokoi oficerów \(groźba zamachu \+2\), a poprawia stosunki z KPP \(\+3\)\./);
   choose(c, 'moscow');
   assert.match(page(c.engine), /Do podpisu trzeba jeszcze jednej tury\./);
   assert.deepEqual([c.F.moscow_talks, c.F.moscow, c.rel.zln, c.rel.kpp, c.S.party_orgs.cash], [1, 0, 46, 53, 4]);

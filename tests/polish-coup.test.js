@@ -59,7 +59,8 @@ test('Rozpoznanie w agendzie (Z — 1.08, decision 7A): the agenda no longer off
   assert.match(PolishSecurity.armyWords(S), /The army is loyal to the government/);
 });
 
-test('Kontrola wojska bez pustych opcji: at an open military case the Parliament card has two options, full oversight and a limited reform; closing it costs nothing (0.36); a prepared project waits in the agenda (Z — 0.57)', () => {
+// Z — 2.41 (A15): the card of the Parliament deck of this test left the game (the bill of 1.45 replaced it); the ministry card stays.
+test('Kontrola wojska bez pustych opcji: the card of the ministry of Military Affairs has three permanent options and doing nothing', () => {
   const engine = quietGame();
   const Q = engine.state.qualities, S = Q.S;
   if (!S.cabinet.partner_ids.includes('pps')) S.cabinet.partner_ids.push('pps');
@@ -70,28 +71,6 @@ test('Kontrola wojska bez pustych opcji: at an open military case the Parliament
     ['polish_gov_military.raise_spending', 'polish_gov_military.cut_spending', 'polish_gov_military.promote_officers', 'polish_gov_military.nothing'],
     'Z — 1.02: three permanent options; Z — 1.10: and doing nothing');
   choose(engine, 'easy_discard');
-  // Z — 0.57 (item 12 of the play notes): the card is in the deck only when there is something to choose.
-  assert.equal(PolishProjects.armyOversightAvailable(Q), false, 'no military case and no project');
-  PolishPolitics.openCase(Q, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
-  assert.equal(PolishProjects.armyOversightAvailable(Q), true, 'a concrete military case opens the card');
-  const t = Q.time;
-  playFromHand(engine, 'polish_parliament_army_oversight');
-  const options = ids(engine).filter(id => !['easy_discard', 'cancel_advisor_action'].includes(id));
-  assert.deepEqual(options, ['polish_parliament_army_oversight.civilian_oversight', 'polish_parliament_army_oversight.limited_reform'],
-    'no paid explanations of the minister and no postponement');
-  assert.equal(choice(engine, 'polish_parliament_army_oversight.civilian_oversight').canChoose, true);
-  assert.equal(choice(engine, 'polish_parliament_army_oversight.limited_reform').canChoose, true);
-  choose(engine, 'easy_discard');
-  assert.deepEqual([Q.time, Q.month_actions || 0], [t, 0], 'closing the card costs nothing');
-  playFromHand(engine, 'polish_parliament_army_oversight');
-  choose(engine, 'polish_parliament_army_oversight.limited_reform');
-  choose(engine, 'root');
-  const project = Object.values(S.projects).find(p => p.type === 'army_control');
-  // Z — 0.93 (decision 4A of 24 X 2026): the law goes to the Sejm in the same decision.
-  const law = S.parliament.laws.find(l => l.project_id === project.id);
-  assert.deepEqual([Q.time, project.variant, project.policy_choices.via, project.duration_months, project.status],
-    [t + 1, 'limited_reform', 'parliament', 1, law.status === 'rejected' ? 'prepared' : 'completed'], '1 T: the one project, the limited reform, filed at once and carried out in its month (Z — 1.01)');
-  if (law.status !== 'rejected') assert.equal(PolishProjects.armyOversightAvailable(Q), false, 'a reform under way does not bring the card back');
 });
 
 // ---- The coup F through the engine (16.4–16.8, 19.1; card catalogue 9.15) ----
@@ -233,24 +212,19 @@ const optionIds = (engine, sceneId) => (engine.game.scenes[sceneId].options || [
 const topScenes = engine => Object.keys(engine.game.scenes).filter(id => !id.includes('.'));
 const tagged = (engine, tag) => topScenes(engine).filter(id => (engine.game.scenes[id].tags || []).includes(tag));
 
-test('Manifest parlamentu: the pool, the agenda and the events are the 10 families of 17.10; no card of early elections or of Żyrardów; one joint answer B11+B12', () => {
+test('Manifest parlamentu: the pool, the agenda and the events are the families of 17.10; no card of early elections or of Żyrardów', () => {
   const engine = dendry.startGame();
   const FAMILIES = {
     'parliament.cabinet_formation': ['polish_cabinet_formation'],
-    // Z — 0.81: the card Legislative Initiative and its vote; the bill D and the army control left the deck (their scenes stay).
-    // Z — 1.09 (decision 6aA): the initiative on two cards, labour and the economy, and the state and society.
-    // Z — 1.45 (U1A): each bill its own card; the two cards of the initiative left the deck (their scenes stay).
-    'parliament.legislative_program': ['polish_legislative_initiative', 'polish_legislative_initiative_state', 'polish_initiative_vote', 'polish_unemployment_bill',
-      ...Object.values(PolishProjects.BILL_CARDS)],
+    // Z — 1.45 (U1A): each bill its own card, and the vote on it. Z — 2.41 (A15): the old cards of the initiative left the game.
+    'parliament.legislative_program': ['polish_initiative_vote', ...Object.values(PolishProjects.BILL_CARDS)],
     'parliament.finance_amendment': ['polish_budget_package'],
-    // Z — 0.82: the changes of the constitution are motions of the debate event; their vote is a card, the old card left the deck.
-    'parliament.constitution_project': ['polish_constitution_project', 'polish_constitution_vote'],
-    'parliament.army_oversight': ['polish_parliament_army_oversight'],
+    // Z — 0.82: the changes of the constitution are motions of the debate event; their vote is a card.
+    'parliament.constitution_vote': ['polish_constitution_vote'],
     'parliament.government_support': ['polish_government_support', 'polish_government_response'],
     'parliament.list_agreement': ['polish_list_agreement'],
     'parliament.speaker_election': ['polish_speaker_election'],
     'presidency.election': ['polish_presidential_sequence'],
-    'parliament.strike_response': ['polish_event_strike_response'],
     // Z — 0.56–1.65: the criticism of parliament by Piłsudski (B2) was a card of the Parliament deck; Z — 1.66 an event again.
     // Z — 1.33: the Sejm committee of inquiry, opened by parliamentarism.
     'parliament.inquiry': ['polish_sejm_inquiry'],
@@ -263,13 +237,12 @@ test('Manifest parlamentu: the pool, the agenda and the events are the 10 famili
     // Z — 2.02 (decision 8 of 20 XII 2026): our amendment of the constitution under our rule in chapter III.
     'parliament.our_amendment': ['polish_our_amendment'],
   };
-  assert.equal(Object.keys(FAMILIES).length, 15);
+  assert.equal(Object.keys(FAMILIES).length, 13);
   const all = Object.values(FAMILIES).flat();
   for (const id of all) assert.ok(engine.game.scenes[id], id);
   assert.deepEqual(tagged(engine, 'parliament_affairs').filter(id => !all.includes(id)), [], 'every card of the Parliament deck belongs to a family');
   // Z — 1.51: the push for an early election is a card of the Party deck of chapter II on the path of Sanacja, not C8 of chapter I.
   assert.ok(!topScenes(engine).some(id => /early_election|zyrardow|dissolution/.test(id) && id !== 'polish_party_early_election'), 'no card of early elections (C8) and no Żyrardów (B15)');
-  assert.deepEqual(optionIds(engine, 'polish_event_strike_response'), ['demands', 'settlement', 'order'], 'one menu for B11+B12');
   // Z — 1.58: the termination of pregnancy has a card too, from 1930 in a later chapter (not in chapter I, U3B).
   assert.deepEqual(Object.keys(PolishProjects.BILL_CARDS).sort(), PolishProjects.INITIATIVE_IDS.slice().sort(), 'twelve bills with a card of their own');
   // Z — 1.59: the bill on land reform has a third variant of the pair of radicalism and nationalism (without our ministry of agriculture).
@@ -401,7 +374,7 @@ test('Kolejność i zakres: after the report of a coup no new action and no mont
   assert.equal(PolishParty.adviserInPool(Q, 'drobner'), false, 'Drobner belongs to the continuation');
 });
 
-test('Karty 3–5 bez odnowienia: an answered budget package, a refused motion and a refused army law are not offered again unchanged; a changed offer is', () => {
+test('Karty 3–5 bez odnowienia: an answered budget package and a refused motion are not offered again unchanged; a changed offer is', () => {
   // Card 3: one answer per package (0 T, decision of stage 4); a new package of the cabinet opens a new answer.
   const engine = quietGame(true);
   const Q = engine.state.qualities, S = Q.S;
@@ -412,7 +385,7 @@ test('Karty 3–5 bez odnowienia: an answered budget package, a refused motion a
   S.economy.pending_package = null;
   PolishProjects.newPackage(Q, { instruments: ['wealth_tax'], necessary: false, reason: 'deficit' });
   assert.equal(PolishProjects.budgetCardAvailable(Q), true, 'a changed package can be answered');
-  // Card 5: the refused law of civilian control is not filed again unchanged; the limited reform (1 T) is a changed offer.
+  // Card 5: the ministry of Military Affairs in a Sejm that would refuse its law.
   const hostile = (G) => {
     if (!G.S.cabinet.partner_ids.includes('pps')) G.S.cabinet.partner_ids.push('pps');
     G.S.cabinet.portfolios.reichswehr = 'pps';
@@ -430,20 +403,6 @@ test('Karty 3–5 bez odnowienia: an answered budget package, a refused motion a
   assert.equal(S.actors.relations.pilsudski, Math.max(0, pils - 10));
   assert.equal(S.actors.pps.factions.pilsudczycy.dissent, Math.min(100, pd + 8));
   assert.equal(S.parliament.laws.length, laws, 'no law, no vote');
-  // The old card of the Parliament deck (out of the deck since 0.81) still files a law: refused, it is not filed again unchanged.
-  const P = quietGame().state.qualities;
-  hostile(P);
-  PolishPolitics.openCase(P, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
-  PolishProjects.armyOversightChoose(P, 'civilian_oversight');
-  assert.equal(P.S.parliament.laws.at(-1).status, 'rejected');
-  P.month_actions = 0; P.S.turn.pending = null;
-  assert.match(PolishProjects.armyOversightStatus(P, 'civilian_oversight').reason, /same law was refused/);
-  assert.equal(PolishProjects.armyOversightAvailable(P), true, 'the card has no cooldown');
-  const filed = P.S.parliament.laws.length;
-  PolishProjects.armyOversightChoose(P, 'limited_reform');
-  assert.equal(P.month_actions, 1, '1 T');
-  assert.equal(P.S.parliament.laws.length, filed + 1, 'the changed offer is filed');
-  assert.match(P.S.parliament.laws.at(-1).title, /limited reform/);
   // Card 4 (Z — 0.82, decision 3A of 21 X 2026): a motion of the constitutional debate that fails does not come back, even when the
   // situation changes.
   const C = quietGame().state.qualities;

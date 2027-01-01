@@ -19,7 +19,7 @@ PolishParty.kppLetterView(Q);
 
 @joint
 title: Accept the proposal of a joint action
-subtitle: Cost: 0 resources. The communists and the Left of PPS are pleased, and the party gets used to the cooperation. The Centre and the Piłsudczycy protest, and the right is stirred. Builds radicalism.
+subtitle: Cost: 0 resources. Relations with the KPP improve, the discontent of the Left of PPS falls and the party gets used to working with the communists. The discontent of the Centre and the Piłsudczycy rises, the right is stirred, and PPS becomes more radical.
 on-arrival: {!
 PolishParty.kppLetterChoose(Q, 'joint');
 !}
@@ -27,7 +27,7 @@ go-to: result
 
 @own_terms
 title: Agree only to an action without communist slogans
-subtitle: Cost: 0 resources. The communists take it coolly but come a little closer, and the dispute in the party stays small.
+subtitle: Cost: 0 resources. The communists take it coolly, but relations with them improve a little, and the dispute in the party stays small.
 on-arrival: {!
 PolishParty.kppLetterChoose(Q, 'own_terms');
 !}
@@ -35,7 +35,7 @@ go-to: result
 
 @refuse
 title: Reject the letter
-subtitle: Cost: 0 resources. The Centre is pleased, but our relations with the KPP worsen, and the Left of PPS is disappointed.
+subtitle: Cost: 0 resources. The discontent of the Centre of PPS falls, but relations with the KPP worsen and the discontent of the Left of PPS rises.
 on-arrival: {!
 PolishParty.kppLetterChoose(Q, 'refuse');
 !}

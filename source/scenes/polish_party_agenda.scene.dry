@@ -19,9 +19,9 @@ PolishParty.agendaView(Q);
 
 = The party agenda
 
-Party money: [+ pl_pa_cash_words +]. The dues bring [+ pl_pa_dues_monthly +] every month.
+The activists have time for one of these kinds of work in a month. The party now has [+ pl_pa_cash_words +], and the dues bring [+ pl_pa_dues_monthly +] every month.
 
-TUR: [+ pl_party_tur +].
+TUR [+ pl_party_tur +].
 
 - @organize_unions
 - @organize_rural
@@ -31,7 +31,7 @@ TUR: [+ pl_party_tur +].
 
 @organize_unions
 title: Work in the factories and the unions
-subtitle: Cost: 0 resources. The activists strengthen all three unions, and the workers in the factories listen to PPS and are more ready to strike. Builds unionism.
+subtitle: Cost: the month's decision. The activists strengthen all three unions, and the workers in the factories listen to PPS and are more ready to strike. The party relies more and more on the unions.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'unions').available !}
 unavailable-subtitle: [+ pl_pa_work_unions_why +]
 on-arrival: {!
@@ -41,7 +41,7 @@ go-to: result
 
 @organize_rural
 title: Work in the villages
-subtitle: Cost: 0 resources. The activists reach the peasants and the farm workers. Builds the worker-peasant alliance.
+subtitle: Cost: the month's decision. The activists reach the peasants and the farm workers, who look on PPS a little more kindly. The alliance of workers and peasants slowly grows stronger.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'rural').available !}
 unavailable-subtitle: [+ pl_pa_work_rural_why +]
 on-arrival: {!
@@ -51,7 +51,7 @@ go-to: result
 
 @organize_minorities
 title: Work among the minorities
-subtitle: Cost: 0 resources. The activists reach the voters of the national minorities. Builds multinationality.
+subtitle: Cost: the month's decision. The activists reach the voters of the national minorities, who look on PPS a little more kindly, and our relations with the clubs of the minorities improve (+2). PPS slowly becomes a party of many nationalities.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'minorities').available !}
 unavailable-subtitle: [+ pl_pa_work_minorities_why +]
 on-arrival: {!
@@ -61,7 +61,7 @@ go-to: result
 
 @organize_councils
 title: Work in the town councils
-subtitle: Cost: 0 resources. The councillors of PPS deal with the everyday matters of the towns, which the workers and the intelligentsia notice. Builds reformism and parliamentarism.
+subtitle: Cost: the month's decision. The councillors of PPS deal with the everyday matters of the towns; in the great towns PPS gains a little at once. Parliamentarism and reformism slowly grow stronger in the party.
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'councils').available !}
 unavailable-subtitle: [+ pl_pa_work_councils_why +]
 on-arrival: {!

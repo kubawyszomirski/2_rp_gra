@@ -56,7 +56,7 @@ test('1.91 (4A): the progressive tax has no memorandum of the unions outside the
   PolishProjects.billCardView(Q, 'progressive_tax');
   assert.equal(Q.pl_bill_o0_show, 0, 'no memorandum');
   assert.equal(Q.pl_bill_o1_show, 1);
-  assert.match(Q.pl_bill_o1_title, /jednodniowy strajk powszechny przeciw drożyźnie/);
+  assert.match(Q.pl_bill_o1_title, /jednodniowego strajku powszechnego przeciw drożyźnie/);
   assert.doesNotMatch(Q.pl_bill_o1_title + Q.pl_bill_o2_title, /memoriał/);
 }));
 
@@ -73,9 +73,9 @@ test('1.91 (5A): no support card without an act of the cabinet against us; a pac
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_government_support.reassure', 'polish_government_support.condition',
     'polish_government_support.withdraw', 'easy_discard']);
   for (const c of choices(engine).filter(c => c.id !== 'easy_discard')) assert.match(c.subtitle, /^Koszt: /, c.id);
-  assert.equal(find(engine, 'polish_government_support.reassure').title, 'Zapewniamy premiera, że może na nas liczyć');
-  assert.equal(find(engine, 'polish_government_support.condition').title, 'Stawiamy warunek: zasiłki dla bezrobotnych z zapewnionym finansowaniem');
-  assert.match(find(engine, 'polish_government_support.condition').subtitle, /^Koszt: 0 jednostek środków\. Stawiamy go pod groźbą wycofania poparcia/);
+  assert.equal(find(engine, 'polish_government_support.reassure').title, 'Zapewniamy rząd o naszym poparciu');
+  assert.equal(find(engine, 'polish_government_support.condition').title, 'Stawiamy warunek: zasiłki dla bezrobotnych i pieniądze na nie w budżecie');
+  assert.match(find(engine, 'polish_government_support.condition').subtitle, /^Koszt: decyzja miesiąca\. Grozimy wycofaniem poparcia/);
   // Assuring the premier: the parties that back the cabinet think better of us, and the act is answered.
   const targets = PolishGovernment.reassureTargets(S);
   const before = targets.map(id => S.actors.relations[id]);
@@ -93,7 +93,7 @@ test('1.91 (5A): a cabinet with a majority without us hears a request for 2 reso
   pkg(Q, ['benefit_cut']);
   engine.goToScene('polish_government_support');
   assert.match(page(engine), /Rząd zgłosił pakiet, który przewiduje cięcie zasiłku dla bezrobotnych, a to uderza w naszych wyborców\. Tolerujemy ten rząd z zewnątrz, ale ma on większość także bez naszych głosów\./);
-  assert.match(find(engine, 'polish_government_support.condition').subtitle, /^Koszt: 2 jednostki środków\. Możemy tylko prosić/);
+  assert.match(find(engine, 'polish_government_support.condition').subtitle, /^Koszt: 2 jednostki środków i decyzja miesiąca\. Możemy tylko prosić/);
   choose(engine, 'polish_government_support.condition');
   assert.equal(engine.state.sceneId, 'polish_government_response.convince_result');
   assert.equal(S.party_orgs.cash, 3);
@@ -128,7 +128,7 @@ test('1.91 (5A): the dispute over the army brings the card every half year, with
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_government_support.reassure', 'polish_government_support.condition',
     'polish_government_support.condition_military', 'polish_government_support.withdraw', 'easy_discard']);
   assert.equal(find(engine, 'polish_government_support.condition_military').title, 'Stawiamy warunek: kompromis z Piłsudskim pod kontrolą cywilną');
-  assert.match(find(engine, 'polish_government_support.condition_military').subtitle, /^Koszt: 0 jednostek środków\. Żądamy go pod groźbą wycofania poparcia/);
+  assert.match(find(engine, 'polish_government_support.condition_military').subtitle, /^Koszt: decyzja miesiąca\. Grozimy wycofaniem poparcia/);
 }));
 
 test('1.91 (1C): no press distribution anywhere; the popular „Robotnik” promises an income from its sales', () => pl(() => {

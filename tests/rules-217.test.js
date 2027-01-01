@@ -195,14 +195,14 @@ test('2.17 (3A) a war lost: two years; after the death sentences of the revoluti
   fightMonths(d, [0.5, 0.5, 0.5]);
   assert.equal(PolishSecurity.warCardDue(d.Q, 'terror'), true);
   PolishSecurity.warCardView(d.Q, 'terror');
-  assert.match(d.Q.pl_wc_courts_line, /nasi przywódcy zostaną w więzieniu do końca rozdziału, a z partii odejdzie więcej członków\./);
+  assert.match(d.Q.pl_wc_courts_line, /nasi przywódcy zostaną w więzieniu na długie lata, a z partii odejdzie więcej członków\./);
   PolishSecurity.warCardChoose(d.Q, 'terror', 'courts');
   fightMonths(d, [0.10, 0.10]);
   const W = war(d.S);
   assert.equal(W.outcome, 'defeat');
   assert.equal(W.jail, 'harsh');
   assert.equal(W.jailed_until, null);
-  assert.match(W.end_text, /Przywódcy rewolucji trafiają do więzień do końca rozdziału, chyba że obejmie ich amnestia, a sądy skazują wielu z nich na śmierć\./);
+  assert.match(W.end_text, /Przywódcy rewolucji trafiają do więzień na długie lata, chyba że obejmie ich amnestia, a sądy skazują wielu z nich na śmierć\./);
   for (let i = 0; i < 30; i++) settle(d);
   assert.equal(PolishSecurity.leadersJailed(d.S), true, 'still in prison thirty months later');
 });

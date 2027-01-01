@@ -115,7 +115,7 @@ const AIR_IN = {air: 'accepted'};
 
 // ---- The pact of mutual assistance ----------------------------------------------------------------------------------------------------------------------------
 
-const MUTUAL_LINE = 'Koszt: 1 jednostka środków. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. Wzburzenie prawicy wzrasta (+3), stosunki z endecją (−5), chadecją (−3) i sanacją (−5) się pogarszają, wojsko mniej ufa rządowi, niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).';
+const MUTUAL_LINE = 'Koszt: 1 jednostka środków i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. Wzburzenie prawicy wzrasta (+3), stosunki z endecją (−5), chadecją (−3) i sanacją (−5) się pogarszają, wojsko mniej ufa rządowi, niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).';
 const card = c => { c.engine.goToScene('status'); c.engine.goToScene('polish_gov_foreign'); return c; };
 const mutual = (options = {}) => game('none', Object.assign({when: [1936, 6]}, options, {foreign: Object.assign({moscow: 1}, options.foreign)}));
 
@@ -381,8 +381,8 @@ test('2.35 „Lotniska dla Armii Czerwonej”: when it comes, its texts and its 
     const m = air({foreign: {comintern: member}});
     m.S.economy.budget = 5;
     show(m);
-    assert.equal(sub(m, 'planes'), NEW + 'Rząd sowiecki uzna to za odmowę i za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.');
-    assert.equal(sub(m, 'refuse'), BETTER + 'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.');
+    assert.equal(sub(m, 'planes'), NEW + 'Rząd sowiecki uzna to za odmowę i za zerwanie sojuszu, a odkąd PPS należy do Kominternu, ma w naszej partii dość zwolenników, żeby spróbować obalić rząd.');
+    assert.equal(sub(m, 'refuse'), BETTER + 'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a odkąd PPS należy do Kominternu, ma w naszej partii dość zwolenników, żeby spróbować obalić rząd.');
   }
   const poor = air();
   poor.S.economy.budget = -2;
@@ -430,7 +430,7 @@ test('2.35 „Garnizony Armii Czerwonej”: when it comes and its texts', () => 
   unsigned.F.done.berlin_declaration = {choice: 'refuse'};
   assert.ok(page(show(unsigned)).includes('Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.' + REST));
   assert.deepEqual(['accept', 'refuse'].map(id => title(unsigned, id)), ['Przyjmij garnizony Armii Czerwonej', 'Odmów: sowieckie dywizje nie wejdą do Polski']);
-  const YES = 'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.';
+  const YES = 'Koszt: 0 jednostek budżetu. Sztab ocenia, że Niemcy nie zaatakują państwa, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), niezadowolenie Centrum PPS wzrasta (+8), a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.';
   const NO = 'Koszt: 0 jednostek budżetu. Niezadowolenie Centrum PPS spada (−4), a wojsko odnosi się do rządu lepiej. Rząd sowiecki uzna odmowę za zerwanie sojuszu, a jego lotnicy i doradcy są już w kraju, więc trzeba się liczyć z próbą obalenia rządu.';
   assert.deepEqual([sub(unsigned, 'accept'), sub(unsigned, 'refuse')], [YES, NO]);
   const without = show(lone(garrisons(), 'centrum'));

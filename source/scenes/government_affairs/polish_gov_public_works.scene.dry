@@ -34,7 +34,7 @@ Public works give work to the unemployed with the money of the budget. Unemploym
 
 @employment
 title: Employ the unemployed on quick works
-subtitle: Cost: [+ pl_cost2 +]. Unemployment falls (−0.5 percentage points) and output rises a little.
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. Unemployment falls (−0.5 percentage points) and output rises a little.
 choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'employment').available !}
 unavailable-subtitle: [+ pl_public_works_employment_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @infrastructure
 title: Build roads, railways and bridges
-subtitle: Cost: [+ pl_cost3 +]. Unemployment falls as much, and output rises more.
+subtitle: Cost: [+ pl_cost3 +] and the month's decision. Unemployment falls as much, and output rises more.
 choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'infrastructure').available !}
 unavailable-subtitle: [+ pl_public_works_infrastructure_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @housing
 title: Build workers’ housing
-subtitle: Cost: [+ pl_cost2 +]. It creates no new jobs, but the discontent of the workers grows more slowly.
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. It creates no new jobs, but the discontent of the workers grows more slowly.
 choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'housing').available !}
 unavailable-subtitle: [+ pl_public_works_housing_why +]
 on-arrival: {!
@@ -65,7 +65,7 @@ go-to: result
 # Z — 1.59: the pair of nationalism and etatism.
 @gdynia
 title: Build the port of Gdynia and the railway to the coast
-subtitle: Cost: [+ pl_cost3 +]. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.
+subtitle: Cost: [+ pl_cost3 +] and the month's decision. Fewer jobs than the quick works, but output rises the most; we win support among the petty bourgeoisie and the workers, and the National Democrats and the Christian Democrats come closer (+4). Available thanks to nationalism and etatism.
 view-if: {! return PolishProjects.pairOptionShown(Q, 'public_works', 'gdynia') !}
 choose-if: {! return PolishProjects.optionStatus(Q, 'public_works', 'gdynia').available !}
 unavailable-subtitle: [+ pl_public_works_gdynia_why +]
@@ -88,6 +88,7 @@ go-to: polish_c3_partner_veto if pl_c3v_due; result if not pl_c3v_due
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

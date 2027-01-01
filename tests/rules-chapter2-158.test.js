@@ -100,7 +100,7 @@ test('1.58 (1A, 2A): po wyborach 1928 endecja i ZNR są w opozycji; konkurencyjn
   // The card of the formation says that the coalition has formed and has the one answer „O cześć wam, panowie sarmaci…!”.
   play(engine, () => engine.state.sceneId === 'polish_cabinet_formation');
   assert.deepEqual([Q.pl_form_only, Q.pl_form_coalition], [1, 1]);
-  assert.match(page(engine), /PSL Piast, the Christian Democrats and the National Democrats have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of Aleksander Skrzyński\. Our votes would have changed nothing\./);
+  assert.match(page(engine), /PSL Piast, the Christian Democrats and the National Democrats have formed a coalition and agreed on a new cabinet, and the Sejm has dismissed the cabinet of Aleksander Skrzyński\. Our votes would have changed nothing\./);
   assert.deepEqual(choices(engine).filter(c => c.ok).map(c => c.id), ['polish_cabinet_formation.stay_out']);
   assert.equal(plain((engine.getCurrentChoices() || [])[0].title).trim(), 'Hail to you, gentlemen Sarmatians…!');
   quiet(() => dendry.choose(engine, 'polish_cabinet_formation.stay_out'));
@@ -165,7 +165,7 @@ test('1.58 (7): „Piłsudski premierem” to karta całego rządu — dla PPS w
   quiet(() => engine.goToScene('polish_pils_premier_government'));
   assert.match(page(engine), /premiership of a cabinet answerable to the Sejm/);
   assert.deepEqual(choices(engine).map(c => c.id.split('.').pop()), ['propose', 'nothing', 'easy_discard']);
-  assert.match(engine.game.scenes['polish_pils_premier_government.propose'].subtitle, /^Cost: 0 budget units\./);
+  assert.equal(Q.pl_pils_cost, 'the month\'s decision', '2.41: the price is composed by the rule, free in the crisis of a coup');
   S.actors.relations.pilsudski = 64;
   assert.equal(PS.concessionStatus(Q, 'pils_premier').available, false, 'a relation of 65');
   S.actors.relations.pilsudski = 70;

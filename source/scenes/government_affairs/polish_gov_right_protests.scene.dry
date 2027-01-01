@@ -23,7 +23,7 @@ PolishPolitics.rightView(Q);
 
 @concede
 title: Make concessions
-subtitle: Cost: 0 resources. No new reforms for the minorities or in the matters of the Church for half a year; the crowds go home and the bishops are relieved, but the minorities trust PPS less.
+subtitle: Cost: 0 resources. For half a year there will be no new reforms for the minorities or in the matters of the Church. The crowds go home and our relations with the Church improve (+4), but the minorities trust PPS less (−3).
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'concede');
 !}
@@ -39,7 +39,7 @@ go-to: result
 
 @force
 title: Disperse the gatherings and confiscate the National Democratic press
-subtitle: Cost: 0 resources. The right withdraws, but there is more violence, democracy weakens, and the National Democrats, the Christian Democrats and the Church turn against us. The dissent of the Centre of PPS grows, because we ourselves fought the confiscations of „Robotnik”.
+subtitle: Cost: 0 resources. The right withdraws, but there is more violence (+5), and democracy weakens (−3). Our relations with the National Democrats (−10), the Christian Democrats (−10) and the Church (−6) worsen, and the discontent of the Centre of PPS rises (+5), because we ourselves fought the confiscations of „Robotnik”.
 on-arrival: {!
 Q.pl_right_result = PolishPolitics.rightChoose(Q, 'force');
 !}

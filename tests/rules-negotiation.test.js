@@ -282,7 +282,7 @@ test('Poparcie mniejszości: one segment accepts, the other refuses; appointment
   assert.match(gov.formationView(Q).minority_clubs[0].line, /This club \(30 MPs\) refuses even for language rights and minority schools: score \d+ is below 60\./);
   gov.changeRelation(Q, 'other_minorities_rep', -50, 'fixture');
   assert.equal(gov.formationView(Q).minority_clubs[1].concession, 'autonomy', 'a weaker relation needs the larger concession');
-  assert.match(gov.formationView(Q).minority_clubs[1].line, /^\+60 MPs for the cabinet, for self-government in the east\. The right dislikes it\./);
+  assert.match(gov.formationView(Q).minority_clubs[1].line, /^\+60 MPs for the cabinet, for self-government in the east\. Our relations with the National Democrats \(−10\), PSL Piast \(−8\) and the Christian Democrats \(−5\) worsen\./);
   const result = gov.submitFormation(Q);
   const answer = id => result.pps_offer.evaluations.find(e => e.actor === id);
   assert.equal(answer('jewish_rep').accept, false);
@@ -742,7 +742,7 @@ test('Ocena partnera 0.61: four visible parts — 30% relation, 35% programme, 2
     obligations: [{ id: 'old:1', owner: 'pps', status: 'breached' }, { id: 'old:2', owner: 'pps', status: 'breached' }], history: [] };
   assert.ok(gov.formationView(Q).partner_lines.some(l => /^<details class="pl-score"><summary>NPR — agrees · 66\/60<\/summary>relation with PPS \+17 .* · broken promises −10\.<\/details>$/.test(l)));
   gov.changeRelation(Q, 'npr', -10, 'fixture');
-  assert.match(gov.draftChoiceStatus(Q, 'configuration', 'centre_left').reason, /Relation with NPR is below 55 \(now 45\)/);
+  assert.match(gov.draftChoiceStatus(Q, 'configuration', 'centre_left').reason, /Our relations with the National Workers’ Party are too cool/);
 });
 
 test('Konieczny resort 0.61: a partner keeps its preferred portfolio when it would refuse without it; with a margin PPS may take it', () => {
@@ -774,7 +774,7 @@ test('Punkty wpływu 0.61: the PPS share of the cabinet’s seats + 10 when it i
   gov.setDraft(Q, 'portfolio_take', 'justice');
   assert.equal(gov.claimCost(Q.S.negotiation.draft.portfolio_claim), 40);
   assert.match(gov.portfolioStatus(Q, 'education').reason, /Not enough influence points: 6 left, it costs 10\./);
-  assert.match(gov.formationView(Q).points, /^Influence points: 6 of 46 left\.$/);
+  assert.match(gov.formationView(Q).points, /^Influence points: 6 of 46 left\. Points we do not use are lost\.$/);
   // A programmatic claim above the points cannot be submitted; a cabinet with a majority without PPS gives no +10.
   gov.setDraft(Q, 'portfolio_claim', ['finance', 'interior', 'justice']);
   assert.match(gov.submitStatus(Q).reason, /The chosen portfolios cost 50 influence points; PPS has 46/);

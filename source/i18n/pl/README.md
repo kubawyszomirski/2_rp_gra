@@ -89,7 +89,7 @@ Test „Ta sama rozgrywka w obu językach” gra każdą z 13 strategii do końc
 | radicalisation | radykalizacja |
 | violence (street violence) | przemoc; na pasku: przemoc uliczna (Z — 1.65; 1.61–1.64 publiczna przemoc) |
 | factions; strength; dissent; cohesion | frakcje; siła; sprzeciw; spójność |
-| party money, dues, membership, apparatus | kasa partii, składki, członkostwo, aparat |
+| party money, dues, membership | kasa partii, składki, członkostwo |
 | press, reach, credibility | prasa, zasięg, wiarygodność |
 | cooperatives | spółdzielnie |
 | trade unions, branch, fund | związki zawodowe, branża, fundusz |

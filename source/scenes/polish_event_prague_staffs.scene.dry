@@ -13,7 +13,7 @@ PolishForeign.staffsView(Q);
 
 = Officers from Prague
 
-Officers of the Czechoslovak general staff have come to Warsaw. They propose that the armies of both states cooperate in case of a war with Germany. Our officers are distrustful: they do not want to show the Czechs their own plans. [? if pl_fr_staffs = 2 : The premier wants to agree only to the cooperation of the intelligence services. ?]
+At the invitation of our staff officers of the Czechoslovak general staff have come to Warsaw. They propose an exchange of officers and of information about Germany, and in time joint plans in case of a war. Our officers are distrustful: they do not want to show the Czechs their own plans. [? if pl_fr_staffs = 2 : The premier wants to agree only to the cooperation of the intelligence services. ?]
 
 - @refuse
 - @intelligence

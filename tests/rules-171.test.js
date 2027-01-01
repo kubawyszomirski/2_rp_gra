@@ -31,15 +31,13 @@ test('1.71 (1A): „Piłsudski i wojsko” przychodzi od lipca 1923 i mówi, że
   assert.equal(PolishParty.stanceAvailable(Q, 'pils_influence'), true, 'from July 1923');
   engine.goToScene('polish_party_pils_influence');
   const page = flat(engine.ui.paragraphs);
-  assert.equal(page, 'Piłsudski i wojsko\n' +
-    'Od lipca 1923 roku Piłsudski nie pełni żadnej funkcji w wojsku. Trwa spór o to, kto ma dowodzić armią: Piłsudski chce stanąć na jej czele ' +
-    'bez podporządkowania ministrowi odpowiedzialnemu przed Sejmem, a jego przeciwnicy chcą, by wojsko podlegało ministrowi.\n' +
-    'To tylko stanowisko naszej partii, a nie ustawa: samo niczego w wojsku nie zmienia, ale decyduje o tym, co możemy zaproponować ' +
-    'Piłsudskiemu i jak partia zachowa się, jeśli dojdzie do zamachu.\n' +
-    'Obecna linia: Piłsudski w wojsku, ale pod ministrem odpowiedzialnym przed Sejmem.\n');
+  assert.equal(page, 'Piłsudski i wojsko\nOd lipca 1923 roku Piłsudski nie pełni żadnej funkcji w wojsku. Trwa spór o to, kto ma dowodzić armią: Piłsudski ' +
+    'chce stanąć na jej czele bez podporządkowania ministrowi odpowiedzialnemu przed Sejmem, a jego przeciwnicy chcą, by wojsko podlegało ' +
+    'ministrowi.\nOd naszego stanowiska zależy, co możemy zaproponować Piłsudskiemu i jak partia zachowa się, jeśli dojdzie do zamachu.\nObecna ' +
+    'linia: Piłsudski w wojsku, ale pod ministrem odpowiedzialnym przed Sejmem.\n');
   assert.deepEqual(choices(engine).map(c => c.title), ['Oddajmy wojsko Piłsudskiemu', 'Piłsudski w wojsku, ale pod ministrem odpowiedzialnym przed Sejmem',
     'Wojsko podlega rządowi i Sejmowi, bez osobnej władzy dla Piłsudskiego', 'Odłóż na rękę']);
-  assert.match(choices(engine)[2].subtitle, /Dopóki trwa ta linia, nie zaproponujemy Piłsudskiemu niezależnego inspektoratu\./);
+  assert.match(choices(engine)[2].subtitle, /Nie zaproponujemy Piłsudskiemu dowództwa niezależnego od ministra\./);
   dendry.choose(engine, 'polish_party_pils_influence.oppose_military_interference');
   assert.equal(Q.pl_party_result, 'PPS ogłasza, że wojsko ma podlegać rządowi i Sejmowi, bez osobnej władzy dla Piłsudskiego. ' +
     'Niezadowolenie piłsudczyków wzrasta (+3). Stosunki z Piłsudskim się pogarszają (−4).');
@@ -99,11 +97,11 @@ test('1.71 (4A): „Kontakt z KPP” przychodzi najwyżej dwa razy w rozdziale; 
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_kpp_contact');
   // Z — 1.89 (decision 4A): without „a decyzja miesiąca zostaje wolna”, and the card comes back after two years.
-  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Karta wróci za dwa lata.');
+  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Do tej sprawy wrócimy za dwa lata.');
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.equal(PolishGovernment.kppContactStatus(Q).available, true);
   engine.goToScene('polish_party_kpp_contact');
-  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. W tym rozdziale karta już nie wróci.');
+  assert.equal(choices(engine)[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. W tym rozdziale do tej sprawy już nie wrócimy.');
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.match(flat(engine.ui.paragraphs), /Kierownictwo na razie nie odpowiada komunistom\. W tym rozdziale sprawa już nie wróci\./);
   assert.deepEqual(PolishGovernment.kppContactStatus(Q), {available: false, reason: 'W tym rozdziale dwa razy odmówiliśmy już kontaktu.'});
@@ -127,7 +125,7 @@ test('1.71 (4A): „Współpraca z KPP” przychodzi pół roku po nawiązaniu k
   S.party_orgs.cash = 5;
   dendry.playCard(engine, 'polish_party_kpp_cooperation');
   // Z — 1.89 (decision 3B): the contact covers the strikes and the votes in the Sejm.
-  assert.equal(flat(engine.ui.paragraphs), 'Współpraca z KPP\nOd ' + PolishRules.monthYear(opened, 'gen') + ' utrzymujemy kontakt z KPP w sprawie strajków i głosowań w Sejmie. ' +
+  assert.equal(flat(engine.ui.paragraphs), 'Współpraca z KPP\nOd ' + PolishRules.monthYear(opened, 'gen') + ' roku utrzymujemy kontakt z KPP w sprawie strajków i głosowań w Sejmie. ' +
     'Teraz komuniści proponują wspólną akcję przeciw drożyźnie i bezrobociu: Lewica partii tego chce, a Centrum jest przeciw wszelkim wspólnym wiecom z komunistami.\n');
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.title), ['Zorganizujmy wspólny wiec przeciw drożyźnie i bezrobociu', 'Utrzymajmy kontakt tylko w sprawie strajków i Sejmu',
@@ -135,8 +133,8 @@ test('1.71 (4A): „Współpraca z KPP” przychodzi pół roku po nawiązaniu k
   for (const c of list.slice(0, 3)) assert.match(c.subtitle, /^Koszt: /);
   const kpp = S.actors.relations.kpp, centrum = S.actors.pps.factions.centrum.dissent;
   dendry.choose(engine, 'polish_party_kpp_cooperation.joint');
-  assert.equal(Q.pl_party_result, 'PPS i KPP organizują wspólny wiec przeciw drożyźnie i bezrobociu. Robotnicy i komuniści zbliżają się do nas, ' +
-    'a Lewica partii jest zadowolona, ale Centrum protestuje, a prawica się burzy.');
+  assert.equal(Q.pl_party_result, 'PPS i KPP organizują wspólny wiec przeciw drożyźnie i bezrobociu. Robotnicy przychylniej odnoszą się do PPS, stosunki z KPP się poprawiają, ' +
+    'a niezadowolenie Lewicy PPS spada, ale niezadowolenie Centrum PPS i wzburzenie prawicy wzrasta.');
   assert.deepEqual([S.party_orgs.cash, Q.month_actions, S.actors.relations.kpp, S.actors.pps.factions.centrum.dissent], [4, 1, kpp + 5, centrum + 4]);
   assert.equal(PolishRules.cardRest(Q, 'polish_party_kpp_cooperation'), 24, 'the card comes back in two years (1.89)');
   // The contact on strikes only: nothing changes, the month stays free.
@@ -148,7 +146,7 @@ test('1.71 (4A): „Współpraca z KPP” przychodzi pół roku po nawiązaniu k
   dendry.playCard(engine, 'polish_party_kpp_cooperation');
   const lewica = S.actors.pps.factions.lewica.dissent, kpp2 = S.actors.relations.kpp;
   dendry.choose(engine, 'polish_party_kpp_cooperation.break');
-  assert.match(Q.pl_party_result, /^PPS zrywa kontakt z KPP\. Centrum partii przyjmuje to z ulgą, a Lewica jest niezadowolona\./);
+  assert.match(Q.pl_party_result, /^PPS zrywa kontakt z KPP\. Niezadowolenie Centrum PPS spada, a Lewicy PPS wzrasta\./);
   assert.deepEqual([S.actors.kpp_channel.contact_open, S.actors.relations.kpp, S.actors.pps.factions.lewica.dissent, Q.month_actions || 0],
     [false, kpp2 - 5, lewica + 3, 0]);
   assert.equal(PolishParty.kppCooperationAvailable(Q), false);

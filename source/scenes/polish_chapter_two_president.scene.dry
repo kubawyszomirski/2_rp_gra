@@ -68,7 +68,7 @@ go-to: first_result
 
 @first_last_blank
 title: Cast blank ballots
-subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+subtitle: Cost: 0 resources. We back neither candidate, and nobody holds it against us.
 choose-if: {! return PolishSecurity.presidentStatus(Q, 'first_last', 'blank').available !}
 on-arrival: {!
 PolishSecurity.presidentFirstLast(Q, 'blank');
@@ -146,7 +146,7 @@ go-to: result
 
 @final_blank
 title: Cast blank ballots
-subtitle: Cost: 0 resources. We back neither candidate, and nothing changes.
+subtitle: Cost: 0 resources. We back neither candidate, so the chances of Adolf Bniński grow a little.
 choose-if: {! return PolishSecurity.presidentStatus(Q, 'final', 'blank').available !}
 on-arrival: {!
 PolishSecurity.presidentFinal(Q, 'blank');

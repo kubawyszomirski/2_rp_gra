@@ -20,7 +20,7 @@ PolishSecurity.amnestyView(Q);
 
 @yes
 title: Demand the broad amnesty
-subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, Piłsudski leaves Sulejówek.
+subtitle: Cost: 0 resources. Relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy (−4) and the Left of PPS (−1) falls, but relations with the National Democrats (−3) and the Christian Democrats (−2) worsen. If the Sejm passes the amnesty, Piłsudski leaves Sulejówek and the political prisoners leave the prisons.
 view-if: pl_c2_am_shadow = 0
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'yes');
@@ -29,7 +29,7 @@ go-to: result
 
 @no
 title: No amnesty for the coup
-subtitle: Cost: 0 resources. The National Democrats are closer (+2), but the relation with Piłsudski worsens (−3), and the Piłsudczycy (+6) and the Left (+2) are displeased. The political prisoners stay in the prisons too.
+subtitle: Cost: 0 resources. Relations with the National Democrats (+2) and the Christian Democrats (+1) improve, but those with Piłsudski worsen (−3). The discontent of the Piłsudczycy (+6) and the Left of PPS (+2) rises, and the political prisoners stay in the prisons.
 view-if: pl_c2_am_shadow = 0
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'no');
@@ -38,7 +38,7 @@ go-to: result
 
 @yes_prisoners
 title: Demand an amnesty for the political prisoners
-subtitle: Cost: 0 resources. The communists (+2) and the Left (−2) are glad, but the National Democrats (−3) and the Christian Democrats (−2) take it badly. If the Sejm passes it, the political prisoners leave the prisons.
+subtitle: Cost: 0 resources. Relations with the communists improve (+2) and the discontent of the Left of PPS falls (−2), but relations with the National Democrats (−3) and the Christian Democrats (−2) worsen. If the Sejm passes the amnesty, the political prisoners go free.
 view-if: pl_c2_am_shadow = 1
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'yes');
@@ -47,7 +47,7 @@ go-to: result
 
 @no_prisoners
 title: An amnesty for common offences only
-subtitle: Cost: 0 resources. The National Democrats are closer (+2), but the Left is displeased (+3), and the political prisoners stay in the prisons.
+subtitle: Cost: 0 resources. Relations with the National Democrats (+2) and the Christian Democrats (+1) improve, but the discontent of the Left of PPS rises (+3), and the political prisoners stay in the prisons.
 view-if: pl_c2_am_shadow = 1
 on-arrival: {!
 PolishSecurity.amnestyChoose(Q, 'no');

@@ -5,20 +5,20 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.abusesDue(Q) !}
 on-arrival: {!
 // Z — 1.52 (decision E4A of 3 XII 2026): the affair of the abuses, about II–VI 1929, open to any PPS outside the cabinet (PolishSecurity.abusesChoose; PL-CZECHOWICZ-1929).
-Q.pl_c2_ab_why = PolishSecurity.abusesStatus(Q, 'tribunal').reason;
+PolishSecurity.abusesView(Q);
 !}
 
 = The Overspent Budget
 
-It has come to light that the cabinet spent hundreds of millions of złoty beyond the budget, eight million of them from the secret fund of the head of the cabinet for the campaign of BBWR. The opposition can bring the minister before the Tribunal of State.
+It has come to light that the cabinet spent hundreds of millions of złoty beyond the budget. Eight million of this money went to the fund at the disposal of the head of the cabinet, for the campaign of BBWR. The Sejm can bring the minister before the Tribunal of State.
 
 - @tribunal
 - @committee
 - @silent
 
 @tribunal
-title: Move to bring the minister before the Tribunal of State
-subtitle: Cost: 0 resources. The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but the relation with Piłsudski worsens (−6) and he attacks the Sejm.
+title: [+ pl_bt_abuses_tribunal +]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but relations with Piłsudski worsen (−6) and he attacks the Sejm. ?][? if pl_backs_camp : PPS goes into opposition. The clubs of the Sejm vote; if the motion passes, the authority of the Sejm grows, but Piłsudski attacks the Sejm. Our relations with him worsen (−6) and the dissent of the Piłsudczycy rises (+8), while the dissent of the Centre (−2) and of the Left of PPS (−3) falls. ?]
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'tribunal').available !}
 unavailable-subtitle: [+ pl_c2_ab_why +]
 on-arrival: {!
@@ -28,7 +28,7 @@ go-to: result
 
 @committee
 title: Demand a committee of the Sejm
-subtitle: Cost: 0 resources. A milder way; the relation with Piłsudski worsens (−3), and with parliamentarism the committee weighs more.
+subtitle: Cost: 0 resources. This is a milder way: relations with Piłsudski worsen (−3), and with parliamentarism the committee weighs more.
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'committee').available !}
 unavailable-subtitle: [+ pl_c2_ab_why +]
 on-arrival: {!
@@ -38,7 +38,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: Cost: 0 resources. The relation with Piłsudski improves a little (+1), but the Left is displeased (+2).
+subtitle: Cost: 0 resources. Relations with Piłsudski improve a little (+1), but the discontent of the Left of PPS rises (+2).
 choose-if: {! return PolishSecurity.abusesStatus(Q, 'silent').available !}
 on-arrival: {!
 PolishSecurity.abusesChoose(Q, 'silent');

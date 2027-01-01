@@ -1,5 +1,5 @@
 title: Organisations of PPS
-subtitle: One investment in one action: TUR, a cooperative or the Milicja.
+subtitle: TUR, a consumer cooperative and the Milicja of PPS.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -19,7 +19,7 @@ PolishParty.militiaView(Q);
 
 = Organisations of PPS
 
-PPS has [+ pl_org_cash +] R. Choose one investment; it is carried out at once. [? if pl_mil_shown : [+ pl_mil_state +] ?]
+The party has [+ pl_org_cash +] R and can found or expand one of its organisations this month. [? if pl_mil_shown : [+ pl_mil_state +] ?]
 
 - @tur
 - @cooperative_workers
@@ -35,7 +35,7 @@ PPS has [+ pl_org_cash +] R. Choose one investment; it is carried out at once. [
 # Z — 1.89 (decision 13B of 13 XII 2026): TUR is founded once and opens every course; there is nothing to expand.
 @tur
 title: Found TUR
-subtitle: Cost: 2 resources. [+ pl_tur_gain +]
+subtitle: Cost: 2 resources and the month's decision. [+ pl_tur_gain +]
 view-if: pl_tur_level = 0
 choose-if: {! return PolishParty.selectionStatus(Q, ['tur']).available !}
 unavailable-subtitle: [+ pl_org_tur_why +]
@@ -47,7 +47,7 @@ go-to: result
 @cooperative_workers
 view-if: {! return !PolishParty.cooperativeWorks(Q.S) !}
 title: Found a workers’ consumer cooperative
-subtitle: Cost: 1 resource. The cooperative supplies the strikers with food, so a strike costs the party half as much.
+subtitle: Cost: 1 resource and the month's decision. The cooperative supplies the strikers with food, so a strike costs the party half as much.
 choose-if: {! return PolishParty.selectionStatus(Q, ['cooperative_workers']).available !}
 unavailable-subtitle: [+ pl_org_cooperative_workers_why +]
 on-arrival: {!
@@ -57,6 +57,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 resources. We come back to this matter in four months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

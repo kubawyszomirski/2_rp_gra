@@ -21,8 +21,8 @@ Q.pl_sup_withdraw_outcome = PolishGovernment.withdrawOutcomeText(Q);
 - @leave
 
 @stay
-title: We stay and put our name to the cuts
-subtitle: Cost: 0 resources. The budget gains, but some workers turn away from PPS, and the Left of PPS is displeased.
+title: We stay and vote for the cuts
+subtitle: Cost: 0 resources. The budget gains 1 unit, but some workers turn away from PPS, and the discontent of the Left of PPS rises (+5).
 on-arrival: {!
 Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'stay');
 !}
@@ -30,7 +30,7 @@ go-to: result
 
 @fight
 title: We fight to persuade our partners
-subtitle: Cost: 2 resources. The cuts wait[+ pl_cuts_treasury +], and the cabinet comes back to them in a quarter.
+subtitle: Cost: 2 resources. The cabinet puts the cuts off for a quarter[+ pl_cuts_treasury +].
 choose-if: {! return PolishProjects.cutsStatus(Q, 'fight').available !}
 unavailable-subtitle: [+ pl_cuts_fight_why +]
 on-arrival: {!
@@ -40,7 +40,7 @@ go-to: result
 
 @leave
 title: We leave the cabinet
-subtitle: Cost: 0 resources. The Left of PPS calms down. [+ pl_sup_withdraw_outcome +]
+subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3). [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 Q.pl_cuts_result = PolishProjects.cutsChoose(Q, 'leave');
 !}

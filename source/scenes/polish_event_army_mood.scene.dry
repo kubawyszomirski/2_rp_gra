@@ -29,7 +29,7 @@ PolishSecurity.unrestView(Q);
 # Z — 1.68 (decision 2 of 5 XII 2026): the answer of a cabinet with PPS is an offer to Piłsudski.
 @appoint
 title: Offer Piłsudski a high post in the army
-subtitle: Cost: 0 resources. The pressure towards a coup clearly falls, and the Piłsudczycy in PPS are content; the Centre and the Left are displeased, and the army leans a little more towards him.
+subtitle: Cost: 0 resources. The pressure towards a coup clearly falls, relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy in PPS falls (−5). The discontent of the Centre (+3) and the Left (+3) rises, and the army leans a little more towards Piłsudski.
 choose-if: {! return PolishSecurity.unrestStatus(Q, 'appoint').available !}
 unavailable-subtitle: [+ pl_unrest_appoint_why +]
 on-arrival: {!
@@ -48,7 +48,7 @@ go-to: result
 
 @call_to_order
 title: Criticise Piłsudski
-subtitle: Cost: 0 resources. We oppose the pressure that the military put on the government and the Sejm. Piłsudski is irritated: relations with him worsen, the pressure towards a coup rises a little, and the Piłsudczycy in PPS are displeased.
+subtitle: Cost: 0 resources. We oppose the pressure that the military put on the government and the Sejm. Relations with Piłsudski worsen (−10), the discontent of the Piłsudczycy in PPS rises (+5), and the pressure towards a coup rises a little.
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'call_to_order');
 !}
@@ -67,7 +67,7 @@ go-to: result
 
 @general_strike
 title: Declare that the workers will answer a coup with a general strike
-subtitle: Cost: 0 resources. The unrest in the army falls, but the right is stirred and Piłsudski is irritated. Available thanks to militarism and unionism.
+subtitle: Cost: 0 resources. The unrest in the army falls, but the right is stirred and relations with Piłsudski worsen (−3). We can declare it because our Milicja and our unions are strong.
 view-if: {! return PolishSecurity.unrestStatus(Q, 'general_strike').available !}
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'general_strike');
@@ -75,7 +75,7 @@ PolishSecurity.unrestChoose(Q, 'general_strike');
 go-to: result
 
 @ignore
-title: Wave it off
+title: Say nothing
 subtitle: Cost: 0 resources. Nothing changes.
 on-arrival: {!
 PolishSecurity.unrestChoose(Q, 'ignore');

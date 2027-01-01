@@ -20,7 +20,7 @@ As an opposition club PPS can move a committee of the Sejm to look into the abus
 
 @appoint
 title: Move a committee of inquiry into the government
-subtitle: Cost: 0 resources. Those the committee looks into lose some support, and the authority of the Sejm grows, but our relations with them worsen. Available thanks to parliamentarism.
+subtitle: Cost: the month's decision. The committee will certainly be appointed, but our relations with those it examines worsen (−[+ pl_inq_loss +]). Parliamentarism lets us do it.
 choose-if: {! return PolishPolitics.inquiryStatus(Q).available !}
 unavailable-subtitle: [+ pl_inq_why +]
 on-arrival: {!
@@ -30,6 +30,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 resources. Nobody investigates the cabinet for now.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

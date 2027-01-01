@@ -1,7 +1,7 @@
 // Polish chapter unions and strikes: the steps of a union dispute, the potential of an action, the strike
 // record and its phases, the government's answer and the union's consent, the settlement and its execution, the
 // inputs of strikes and wage agreements to the economy, the wage case of 1923 and Kraków, the communists in a
-// strike, the answer of the authorities and of the Sejm, the card E6, and the collective agreements, synthetic
+// strike, the answer of the authorities, and the collective agreements, synthetic
 // plant records and derogations that the government cards of 8.1 and 8.6 act on (docs/POLISH_IMPLEMENTATION_PLAN.md,
 // stage 6; technical reference 9.6, 14.1–14.5, 16.5, 17.4, 17.5, 17.5.1, 17.12, 17.16.5).
 //
@@ -122,7 +122,6 @@
   const PARTNER_GOAL = 'structural';
   const PARTNER_PRESENCE = 5;
   const PARTNER_BRANCHES = Object.freeze(['industry', 'rail']);
-  const E6_THRESHOLD = 10;          // P: the smallest refusing group that opens the card E6
   const PROTECTION_COST = 0.5;      // 17.5: the Milicja's protection of a strike costs 0.5 R
   const MILITIA_LOSS = 0.02;        // 17.5: 2% of the assigned people in a clash
   const KRAKOW_WINDOW = Object.freeze([rules.timeOf(1923, 10), rules.timeOf(1923, 11)]); // 17.5: the test window X–XI 1923
@@ -137,9 +136,7 @@
   const PLANT_LOST_CAPACITY = 20;
   const PLANT_WORKERS_SHARE = 0.10;
   const PLANT_KINDS = Object.freeze({industry: 'industrial plant', rail: 'railway workshop', farm_labour: 'estate'});
-  const PLANT_KINDS_PL = Object.freeze({industry: 'zakład przemysłowy', rail: 'warsztat kolejowy', farm_labour: 'majątek ziemski'});
-  const PLANT_HINT = 'plants are recorded by a credit crisis, an active reaction of business or a strike ended by exhaustion';
-  const PLANT_HINT_PL = 'zakłady trafiają na listę resortu przy kryzysie kredytowym, aktywnej reakcji przedsiębiorców albo po strajku zakończonym wyczerpaniem';
+  const PLANT_KINDS_PL = Object.freeze({industry: 'fabryka', rail: 'warsztat kolejowy', farm_labour: 'majątek ziemski'});
   // Texts this module stores in the records of S stay in English (decision 5A); the Polish display translates them.
   const STORED_PL = Object.freeze({'its private owner': 'prywatny właściciel', 'the workers of the branch': 'robotnicy branży',
     'working time in this plant only': 'czas pracy tylko w tym zakładzie', 'the workers of the plant': 'robotnicy zakładu'});
@@ -329,7 +326,7 @@
     party.writeMirrors(Q);
     return result(Q, L('PSL Wyzwolenie helps us to come to terms with the estates: for two months the wages of the agricultural labourers rise by half of what a won strike would bring, without a strike. ' +
       'The union trusts PPS a little more, and our relations with PSL Wyzwolenie improve (+' + PEASANT_SETTLE.relation + ').',
-      'PSL „Wyzwolenie” pomaga nam dogadać się z majątkami: przez dwa miesiące płace robotników rolnych rosną o połowę tego, co dałby wygrany strajk, i to bez strajku. ' +
+      'PSL „Wyzwolenie” pomaga nam porozumieć się z właścicielami majątków: przez dwa miesiące płace robotników rolnych rosną o połowę tego, co dałby wygrany strajk, i to bez strajku. ' +
       'Związek trochę bardziej ufa PPS, a nasze stosunki z PSL „Wyzwolenie” się poprawiają (+' + PEASANT_SETTLE.relation + ').'));
   }
 
@@ -759,8 +756,14 @@
     const clock = {time: Q.time, year: Q.year, month: Q.month};
     Q.time = t; Q.year = rules.yearOf(t); Q.month = rules.monthOf(t);
     try {
+      // Z — 2.41 (A15): the card E6 is gone (its scene was out of the game since 0.87); a strike of an older save that still waits for it ends
+      // as 0.87 ends every accepted settlement: the branches that refused it have the end imposed.
+      for (const rec of records(S, STRIKING).filter(r => r.awaiting_rejection)) {
+        const waiting = (rec.settlements || []).filter(x => x.id === rec.awaiting_rejection)[0];
+        for (const b of Object.keys((waiting && waiting.refusing) || {})) if (S.unions[b]) imposeEnd(S.unions[b], rec, t, S);
+        endRecord(S, rec, 'agreement', t, Q);
+      }
       for (const rec of records(S, ['active'])) {
-        if (rec.awaiting_rejection) continue;
         if (!rec.pps_support && rec.last_processed_time === t) {
           endRecord(S, rec, 'withdrawn', t, Q);
           continue;
@@ -835,7 +838,7 @@
   });
 
   const PLANT_STATUS = Object.freeze({threatened: 'in difficulty', rescued: 'rescued'});
-  const PLANT_STATUS_PL = Object.freeze({threatened: 'w trudnościach', rescued: 'uratowany'});
+  const PLANT_STATUS_PL = Object.freeze({threatened: 'w kłopotach', rescued: 'uratowany'});
 
   function describePlant(plant) {
     if (PL()) {
@@ -855,11 +858,26 @@
     return 'The ' + plantName(plant) + ' (' + BRANCH_NAMES[plant.branch].toLowerCase() + '): ' + bits.join(', ') + '.';
   }
 
+  // Z — 2.41 (R3 3.15): how many plants are in trouble and which are already public, in sentences instead of the list of the records.
+  const PLANT_COUNT = Object.freeze({industry: [['a factory', 'factories'], ['fabryka', 'fabryki', 'fabryk', 'dwie', 'trzy', 'cztery']],
+    rail: [['a railway workshop', 'railway workshops'], ['warsztat kolejowy', 'warsztaty kolejowe', 'warsztatów kolejowych', 'dwa', 'trzy', 'cztery']],
+    farm_labour: [['an estate', 'estates'], ['majątek ziemski', 'majątki ziemskie', 'majątków ziemskich', 'dwa', 'trzy', 'cztery']]});
+  function plantCounts(list) {
+    const words = Object.keys(PLANT_COUNT).map(b => {
+      const n = list.filter(p => p.branch === b).length, [en, pl] = PLANT_COUNT[b];
+      return !n ? '' : n === 1 ? L(en[0], pl[0]) : L(['two', 'three', 'four'][n - 2] || String(n), pl[n + 1] || String(n)) + ' ' + L(en[1], rules.plural(n, pl[0], pl[1], pl[2]));
+    }).filter(Boolean);
+    return words.length > 1 ? words.slice(0, -1).join(', ') + L(' and ', ' i ') + words[words.length - 1] : words[0] || '';
+  }
   function plantsLine(S) {
-    const list = S.enterprises ? plants(S) : [];
-    return list.length ? L('Recorded plants: ', 'Zakłady na liście resortu: ') + list.map(describePlant).join(' ') :
-      L('No plant is recorded: a credit crisis, an active reaction of business or a strike ended by exhaustion records one.',
-        'Na liście resortu nie ma żadnego zakładu; ' + PLANT_HINT_PL + '.');
+    const list = S.enterprises ? plants(S) : [], out = [];
+    const troubled = list.filter(p => p.owner !== 'public' && p.lost_capacity > 0), taken = list.filter(p => p.owner === 'public');
+    const capacity = troubled.map(p => p.capacity), same = capacity.every(c => c === capacity[0]);
+    const plural = troubled.length > 1;
+    if (troubled.length) out.push(L((plural ? 'In trouble today: ' : 'In trouble today is ') + plantCounts(troubled) + (same ? '; ' + (plural ? 'they work' : 'it works') + ' at ' + capacity[0] + '% of capacity.' : '.'),
+      (plural ? 'Kłopoty mają dziś ' : 'Kłopoty ma dziś ') + plantCounts(troubled) + (same ? '; ' + (plural ? 'pracują' : 'pracuje') + ' na ' + capacity[0] + '% swoich możliwości.' : '.')));
+    if (taken.length) out.push(L('Under public management: ' + plantCounts(taken) + '.', 'Pod zarządem publicznym: ' + plantCounts(taken) + '.'));
+    return out.length ? out.join(' ') : L('No plant is in trouble today.', 'Żaden zakład nie ma dziś kłopotów.');
   }
 
   // ---- Collective agreements and derogations (card 8.1; 17.12) ---------------------------------------------
@@ -874,7 +892,7 @@
     if (running) return no(L('The collective agreement of this branch runs until ' + dateOf(running.term_until - 1) + '.',
       'Układ zbiorowy tej branży obowiązuje do ' + dateOf(running.term_until - 1) + '.'));
     // P: employers ready to sign — none while the reaction of business is active (11.7).
-    if (S.economy.business_state === 'active') return no(L('The employers refuse new agreements while the industrialists hold back investment.', 'Pracodawcy odmawiają nowych układów, dopóki przemysłowcy wstrzymują inwestycje.'));
+    if (S.economy.business_state === 'active') return no(L('The employers refuse new agreements while the industrialists hold back investment.', 'Pracodawcy odmawiają nowych układów, dopóki wstrzymują inwestycje.'));
     return OK;
   }
 
@@ -1015,75 +1033,6 @@
     return rec;
   }
 
-  function caseRecord(S) {
-    return records(S, ['negotiating']).filter(r => r.kind === 'wage_case' && !r.pps_answered)[0] || null;
-  }
-
-  function caseDue(Q) {
-    if (!ready(Q) || Q.S.chapter.status === 'ended') return false;
-    const rec = caseRecord(Q.S);
-    if (rec) Q.S.strikes.due.polish_event_strike_1923 = rec.id + ':opened';
-    else delete Q.S.strikes.due.polish_event_strike_1923;
-    return !!rec;
-  }
-
-  // 17.5: the limited action and the political demand are open in a dispute with an unresolved or rejected demand (the
-  // grievance of 15.1 comes with stage 7); talks are always possible.
-  function caseStatus(Q, strategy) {
-    const S = Q.S, rec = caseRecord(S);
-    if (!rec) return no('');
-    if (strategy === 'negotiate') return OK;
-    if (strategy === 'economic_strike' || strategy === 'cabinet_resignation') {
-      return rec.rejected ? OK : no(L('Needs an unresolved or rejected demand in this dispute.', 'Wymaga nierozstrzygniętego albo odrzuconego postulatu w tym sporze.'));
-    }
-    return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
-  }
-
-  // B8+B10 (17.5): one answer of PPS, 0 T, and the state's answer in the same phase. Talks bring the government's answer
-  // at once; a strike goes on to the partner and protection steps.
-  function caseChoose(Q, strategy) {
-    party.syncMirrors(Q);
-    const status = caseStatus(Q, strategy);
-    if (!status.available) throw new Error('caseChoose: ' + status.reason);
-    const S = Q.S, t = Q.time, rec = caseRecord(S);
-    rec.pps_answered = true;
-    rec.strategy = strategy;
-    rec.state_response = stateResponse(S);
-    S.history.actions.push({t: t, action_id: 'society.strike_1923.' + strategy, strike_id: rec.id, cost_t: 0});
-    rec.history.push({t: t, kind: 'strategy', strategy: strategy});
-    if (strategy === 'negotiate') {
-      const offer = negotiationRound(Q, rec, t);
-      if (offer) {
-        offer.status = 'accepted';
-        const settlement = signSettlement(Q, rec, offer, true);
-        rec.agreed_end = true;
-        endRecord(S, rec, 'agreement', t, Q);
-        return result(Q, L('The talks succeed before any strike: ' + offer.clauses.map(c => CLAUSES[c.kind].name).join(', ') + ' (settlement ' +
-          settlement.id + ', due next month). No strike pay is needed.',
-          'Rozmowy kończą się sukcesem jeszcze przed strajkiem: ' + offer.clauses.map(c => clauseName(c.kind)).join(', ') + ' (ugoda wejdzie w życie w przyszłym miesiącu). Zasiłek strajkowy nie jest potrzebny.'));
-      }
-      return result(Q, L('The government refuses the limited wage demand. The dispute stays open; a strike can still be started from the unions’ ' +
-        'agenda (1 T). The refusal is not a concession.', 'Rząd odrzuca ograniczony postulat płacowy. Spór trwa; strajk można nadal ogłosić na karcie związków.'));
-    }
-    if (strategy === 'cabinet_resignation') {
-      addDemand(rec, 'cabinet_resignation', t);
-      // 17.5: the Left −3 dissent under the matching line; the Centre +8 without the agreed line.
-      if (S.actors.pps.strategy.direction === 'class_independence') {
-        government.factionReaction(Q, 'lewica', {dissent: -3}, {id: 'strike.political:' + rec.id + ':lewica', kind: 'strike_goal', reverse: null});
-      } else {
-        government.factionReaction(Q, 'centrum', {dissent: 8}, {id: 'strike.political:' + rec.id + ':centrum', kind: 'strike_goal', reverse: null});
-      }
-    }
-    rec.status = 'active';
-    rec.started_at = t;
-    openSteps(S, rec);
-    party.writeMirrors(Q);
-    return result(Q, L((strategy === 'cabinet_resignation' ? 'A strike with the demand that the cabinet resign (threshold 80): ' : 'A limited strike for wages and ' +
-      'working conditions: ') + rec.branches.map(b => BRANCH_NAMES[b]).join(' and ') + '. The costs come from the union funds every active month.',
-      (strategy === 'cabinet_resignation' ? 'Strajk z żądaniem dymisji rządu: ' : 'Ograniczony strajk o płace i warunki pracy: ') +
-      branchList(rec.branches) + '. Za każdy miesiąc strajku partia płaci zasiłek strajkowy.'));
-  }
-
   // ---- The partner and the protection of a strike (9.6, 17.5; card catalogue 9.7) ----------------------------
 
   function communistsActive(S, rec) {
@@ -1098,16 +1047,6 @@
     rec.bund_joint = rec.branches.indexOf('industry') >= 0 && S.actors.pps.strategy.jewish_cooperation !== 'none';
   }
 
-  function stepsRecord(S) {
-    return records(S, STRIKING).filter(r => r.steps && (r.steps.cooperation === 'pending' || r.steps.protection === 'pending'))[0] || null;
-  }
-
-  function stepsStage(S) {
-    const rec = stepsRecord(S);
-    if (!rec) return 'done';
-    return rec.steps.cooperation === 'pending' ? 'cooperation' : 'protection';
-  }
-
   function demandLevel(rec) {
     return rec.level === 'structural' ? 'structural' : rec.level === 'broad' ? 'broad' : 'limited';
   }
@@ -1117,31 +1056,6 @@
   const KPP_COORDINATION = 15;
   const kppTooCold = relation => L('Needs relations with the KPP that are at least cold; today they are ' + (relation < 5 ? 'hostile' : 'frigid') + '.',
     'Wymaga co najmniej chłodnych stosunków z KPP; dziś są ' + (relation < 5 ? 'wrogie' : 'lodowate') + '.');
-  function cooperationStatus(Q, mode) {
-    const S = Q.S, rec = stepsRecord(S);
-    if (!rec || rec.steps.cooperation !== 'pending') return no('');
-    const relation = S.actors.relations.kpp;
-    if (mode === 'none') return OK;
-    if (mode === 'full') {
-      if (!(S.actors.kpp_channel && S.actors.kpp_channel.contact_open)) return no(L('Needs an open contact with the KPP.', 'Wymaga otwartego kontaktu z KPP.'));
-      if (relation < 30) return no(L('Needs a relation of 30 with the KPP; it is ' + fmt(relation) + '.',
-        'Wymaga relacji z KPP co najmniej 30; obecnie ' + fmt(relation) + '.'));
-      if (party.goalFit(demandLevel(rec), PARTNER_GOAL) < 50) return no(L('The KPP does not accept these joint demands and rules of the end.', 'KPP nie przyjmuje tych wspólnych postulatów ani zasad zakończenia.'));
-      return OK;
-    }
-    if (mode === 'limited') return relation >= KPP_COORDINATION ? OK : no(kppTooCold(relation));
-    return no(L('Unknown mode.', 'Nieznany tryb.'));
-  }
-
-  // 9.6: full cooperation binds the partner's whole contribution, limited coordination half; its discipline is one
-  // recorded draw against clip((relation + goal fit)/200, 0.10, 0.90). The Centre objects (+5 / +2) while the
-  // acceptance inside PPS is below 60. No cooperation is no failed trial.
-  function chooseCooperation(Q, mode) {
-    party.syncMirrors(Q);
-    const status = cooperationStatus(Q, mode);
-    if (!status.available) throw new Error('chooseCooperation: ' + status.reason);
-    return applyCooperation(Q, stepsRecord(Q.S), mode);
-  }
 
   // The full or limited mode the communists accept for these demands now, or none (Z — 0.87: the strike page asks only yes or no).
   function cooperationMode(S, rec) {
@@ -1186,24 +1100,6 @@
       ': the KPP ' + (coop.complied ? 'keeps' : 'breaks') + ' the agreed rules.');
   }
 
-  function protectionStatus(Q, choice) {
-    const S = Q.S, rec = stepsRecord(S);
-    if (!rec || rec.steps.cooperation === 'pending' || rec.steps.protection !== 'pending') return no('');
-    if (choice === 'none') return OK;
-    if (S.militia.banned) return no(L('Milicja PPS is banned.', 'Milicja PPS jest objęta zakazem działalności.'));
-    if (!(S.militia.strength > 0)) return no(L('Milicja PPS has no members.', 'Milicja PPS nie ma członków.'));
-    return S.party_orgs.cash + 1e-9 >= PROTECTION_COST ? OK : no(L('Needs 0.5 resources.', 'Wymaga pół jednostki środków.'));
-  }
-
-  // 17.5, 16.5: the Milicja protects the strikers with the people it assigns and 0.5 R; the protection cuts the
-  // exposure of the covered people by min(0.40, 0.10 × force) (recorded for stage 7), it does not stop a clash.
-  function chooseProtection(Q, choice) {
-    party.syncMirrors(Q);
-    const status = protectionStatus(Q, choice);
-    if (!status.available) throw new Error('chooseProtection: ' + status.reason);
-    return applyProtection(Q, stepsRecord(Q.S), choice);
-  }
-
   // Whether the Milicja can protect a strike now (Z — 0.87: asked on the strike page).
   function protectionPossible(S) {
     if (S.militia.banned) return no(L('Milicja PPS is banned.', 'Milicja PPS jest objęta zakazem działalności.'));
@@ -1226,79 +1122,12 @@
       'Jako straż związkowa nic nie kosztuje i nie traci ludzi.') : ''));
   }
 
-  // ---- The answer of the Sejm: B11+B12 (17.5.1; card catalogue 7.10) -------------------------------------------
-
+  // The strike whose offer or repression waits for the answer of PPS on the card „The Government's Offer” (offerCardActive). Z — 2.41 (A15):
+  // the page of the partner and the protection after the start of a strike is gone, so a strike of an older save saved on that page no
+  // longer waits for it.
   function responseRecord(S) {
     return records(S, STRIKING).filter(r => !r.awaiting_rejection && r.response_phase > r.response_answered &&
-      ((r.offer && r.offer.status === 'open') || r.repression) && !(r.steps && (r.steps.cooperation === 'pending' || r.steps.protection === 'pending')))[0] || null;
-  }
-
-  function responseDue(Q) {
-    if (!ready(Q) || Q.S.chapter.status === 'ended') return false;
-    const rec = responseRecord(Q.S);
-    if (rec) Q.S.strikes.due.polish_event_strike_response = rec.id + ':' + rec.response_phase;
-    else delete Q.S.strikes.due.polish_event_strike_response;
-    return !!rec;
-  }
-
-  // Three answers, 0 T: demand the missing concession (the offer lapses, or the demands are put at once), seek a
-  // settlement (accept the offer, or put one limited package), or back the restoration of order (PPS withdraws its
-  // support without new concessions: unmet promises cost the union +10 dissent and −8 trust once; the call does not
-  // end the protest and is no order to the police).
-  // Z — 0.57 (item 13 of the play notes): when the offer meets every demand there is nothing more to demand; PPS accepts it
-  // or backs the restoration of order.
-  function responseStatus(Q, choice) {
-    const rec = responseRecord(Q.S);
-    if (!rec) return no(L('Nothing to answer.', 'Nie ma na co odpowiadać.'));
-    if (choice === 'demands' && rec.offer && rec.offer.fulfilment >= 1) {
-      return no(L('The offer already meets all the demands: there is nothing more to demand. Accept it, or back the restoration of order.',
-        'Oferta spełnia już wszystkie postulaty: nie ma czego więcej żądać. Przyjmij ją albo poprzyj przywrócenie porządku.'));
-    }
-    return OK;
-  }
-
-  function responseChoose(Q, choice) {
-    party.syncMirrors(Q);
-    const S = Q.S, t = Q.time, rec = responseRecord(S);
-    if (!rec) throw new Error('responseChoose: nothing to answer');
-    const status = responseStatus(Q, choice);
-    if (!status.available) throw new Error('responseChoose: ' + status.reason);
-    rec.response_answered = rec.response_phase;
-    rec.parliament_responses.push({t: t, phase: rec.response_phase, choice: choice, offer_id: rec.offer ? rec.offer.id : null});
-    S.history.actions.push({t: t, action_id: 'parliament.strike_response.' + choice, strike_id: rec.id, cost_t: 0});
-    if (choice === 'demands') {
-      if (rec.offer) return answerOffer(Q, rec.id, 'continue');
-      const offer = negotiationRound(Q, rec, t);
-      return result(Q, offer ? L('The demands are put to the government, which makes an offer.', 'Postulaty trafiają do rządu, który składa ofertę.') :
-        L('The demands are put to the government, which refuses them.', 'Postulaty trafiają do rządu, który je odrzuca.'));
-    }
-    if (choice === 'settlement') {
-      if (rec.offer) return answerOffer(Q, rec.id, 'accept');
-      rec.demands = [{kind: 'wages', added_at: t}];
-      rec.declined_clauses = null; // PPS lowers its demands: an earlier declined offer is no longer a measure (Z — 0.57)
-      updateThreshold(rec);
-      const offer = negotiationRound(Q, rec, t);
-      // Z — 0.57: the phase this round opens is answered by this decision, so the Sejm is not asked again this month.
-      rec.response_answered = rec.response_phase;
-      if (offer) return answerOffer(Q, rec.id, 'accept');
-      return result(Q, L('The limited package is refused; the dispute goes on.', 'Ograniczony pakiet zostaje odrzucony; spór trwa.'));
-    }
-    if (choice !== 'order') throw new Error('responseChoose: unknown choice ' + choice);
-    if (rec.offer) { rec.offer.status = 'declined'; rec.offer = null; rec.status = 'active'; }
-    rec.pps_support = false;
-    if (!rec.order_penalty) {
-      rec.order_penalty = true;
-      for (const b of rec.branches) {
-        const branch = S.unions[b];
-        branch.dissent = clip(branch.dissent + 10, 0, 100);
-        branch.trust = clip(branch.trust - trustLoss(S, 8), 0, 100);
-        addCause(branch, 'order:' + rec.id, 10, t);
-      }
-    }
-    return result(Q, L('PPS backs the restoration of order and calls for the end of the strike, without new concessions. The union is let down ' +
-      '(dissent +10, trust −8). The call does not end the protest by itself and is no order to the police.',
-      'PPS popiera przywrócenie porządku i wzywa do zakończenia strajku, bez nowych ustępstw. Związek czuje się zawiedziony: ' +
-      'jego niezadowolenie wzrasta (+10), a zaufanie spada (−8). Samo wezwanie nie kończy protestu i nie jest poleceniem dla policji.'));
+      ((r.offer && r.offer.status === 'open') || r.repression))[0] || null;
   }
 
   // ---- The steps of a union dispute (14.1; card catalogue 5.10) ------------------------------------------
@@ -1471,7 +1300,7 @@
   }
 
   // Answering an offer costs no month (14.3). Accepting signs the settlement: branches that agree end on the agreed
-  // terms (trust +5); the refusal of a branch is recorded for the card E6 (stage 6b).
+  // terms (trust +5); a branch that refuses has the end imposed (settleAccepted).
   function offerStatus(Q, strikeId) {
     const rec = ready(Q) ? recordOf(Q.S, strikeId) : null;
     if (!rec || rec.status !== 'settlement_pending' || !rec.offer) return no(L('There is no offer to answer.', 'Nie ma oferty, na którą trzeba odpowiedzieć.'));
@@ -1490,10 +1319,8 @@
       rec.status = 'active';
       rec.declined_clauses = offer.clauses.map(c => c.kind);
       rec.history.push({t: t, kind: 'offer_declined', offer_id: offer.id});
-      return result(Q, L('PPS keeps the strike going; the offer lapses. The next settlement brings another round of talks; the Sejm returns ' +
-        'to the dispute only when the government makes a different offer.',
-        'PPS kontynuuje strajk; oferta wygasa. W przyszłym miesiącu rozmowy z rządem ruszą od nowa; Sejm wróci do sporu tylko wtedy, ' +
-        'gdy rząd złoży inną ofertę.'));
+      return result(Q, L('PPS keeps the strike going; the offer lapses. Next month the talks with the government begin anew.',
+        'PPS kontynuuje strajk; oferta wygasa. W przyszłym miesiącu rozmowy z rządem ruszą od nowa.'));
     }
     if (choice !== 'accept') throw new Error('answerOffer: unknown choice ' + choice);
     const won = settleAccepted(Q, rec, offer);
@@ -1559,60 +1386,6 @@
     return moved > 0;
   }
 
-  // ---- E6: the participants refuse the settlement (14.5; card catalogue 9.9) ---------------------------------
-
-  function rejectionRecord(S) {
-    return records(S, STRIKING).filter(r => r.awaiting_rejection)[0] || null;
-  }
-
-  function rejectionDue(Q) {
-    if (!ready(Q) || Q.S.chapter.status === 'ended') return false;
-    const rec = rejectionRecord(Q.S);
-    if (rec) Q.S.strikes.due.polish_event_strike_rejection = rec.id + ':' + rec.awaiting_rejection;
-    else delete Q.S.strikes.due.polish_event_strike_rejection;
-    return !!rec;
-  }
-
-  function settlementOf(rec, id) {
-    return rec.settlements.filter(x => x.id === id)[0] || null;
-  }
-
-  // Uphold the settlement and call for the end: the obligation stands, the branches that refused have the end imposed
-  // and part of them strike on without PPS. Support the strike: the mobilisation and its costs go on and PPS breaks the
-  // settlement it signed (credibility −5 once); no better offer is forced. The answer does not settle the signature again.
-  function rejectionChoose(Q, choice) {
-    party.syncMirrors(Q);
-    const S = Q.S, t = Q.time, rec = rejectionRecord(S);
-    if (!rec) throw new Error('rejectionChoose: nothing to answer');
-    const settlement = settlementOf(rec, rec.awaiting_rejection);
-    S.history.actions.push({t: t, action_id: 'society.strike_settlement_rejection.' + choice, strike_id: rec.id, settlement_id: settlement.id, cost_t: 0});
-    settlement.reaction = choice;
-    if (choice === 'uphold') {
-      let continuing = 0;
-      for (const b of Object.keys(settlement.refusing)) {
-        continuing += settlement.refusing[b] * (1 - callCompliance(S, S.unions[b], 'agreed_end'));
-        imposeEnd(S.unions[b], rec, t, S);
-      }
-      continuing += settlement.partner_refusing || 0;
-      settlement.continuing = continuing;
-      endRecord(S, rec, 'agreement', t, Q);
-      return result(Q, L('PPS upholds the settlement and calls for the end of the strike. About ' + fmt(continuing) +
-        ' points of participation strike on without the support of PPS; the settlement stands.',
-        'PPS podtrzymuje ugodę i wzywa do zakończenia strajku. Część robotników strajkuje dalej bez naszego poparcia; ugoda obowiązuje.'));
-    }
-    if (choice !== 'support') throw new Error('rejectionChoose: unknown choice ' + choice);
-    settlement.status = 'breached';
-    settlement.history.push({t: t, kind: 'breached_by_pps'});
-    rec.breached_by_pps = true;
-    rec.awaiting_rejection = null;
-    rec.offer = null;
-    rec.status = 'active';
-    government.changeCredibility(Q, 'breach:' + settlement.id, -5, 'settlement_breach');
-    return result(Q, L('PPS supports the further strike: the mobilisation and its costs go on, and the settlement PPS accepted is broken ' +
-      '(credibility −5). No better offer follows from it.', 'PPS popiera dalszy strajk: mobilizacja i jej koszty trwają, a ugoda przyjęta ' +
-      'przez PPS zostaje zerwana (wiarygodność −5). Nie wynika z tego lepsza oferta.'));
-  }
-
   // ---- The dispute card, the strike page and the offer card (Z — 0.87) --------------------------------------------
   //
   // Z — 0.87 (the user's decisions of 24 X 2026: the card describes the situation; 1A–5A, 6B, 7A; the goals "wages and working
@@ -1624,7 +1397,7 @@
   // of talks at half the pressure of a strike), or not take up the fight (0 T: trust −3; a wage case can come back three months
   // later). The card is urgent while a dispute waits. An offer or the repression of a strike comes as the urgent card "The
   // Government's Offer": accept, strike on, or end the strike without a settlement. The card of the 1923 wage case, the steps
-  // after the start of a strike, the answer in the Sejm and the card E6 left the game (their scenes stay with view-if false).
+  // after the start of a strike, the answer in the Sejm and the card E6 left the game (Z — 2.41, A15: with their scenes and rules).
   const THREAT_SHARE = 0.5;
   const THREAT_READINESS = 15;
   const DROP_TRUST = 3;
@@ -1727,7 +1500,7 @@
     const reason = named.length ? L(' They hold against us ' + named.join(', ') + '.', ' Wypominają nam ' + named.join(', ') + '.') : '';
     Q.pl_union_mood_text = L('The class unions are discontented with the government in which PPS sits: wages and work do not improve as they expected.' + reason,
       'Związki klasowe są niezadowolone z rządu, w którym zasiada PPS: płace i praca nie poprawiają się tak, jak oczekiwały.' + reason) + ' ' +
-      L('Their leaders ask what the party will do for the workers.', 'Ich przywódcy pytają, co partia zrobi dla robotników.');
+      L('Their leaders ask what the party will do for the workers.', 'Ich przywódcy oczekują, że partia zrobi coś dla robotników.');
     Q.pl_union_mood_talks_why = unionMoodStatus(Q, 'talks').reason;
     Q.pl_union_mood_rises_why = unionMoodStatus(Q, 'rises').reason;
     Q.pl_union_mood_ignore_line = M.ignored > 0 ?
@@ -1788,10 +1561,13 @@
     if (!govStrikeAvailable(Q)) return no(L('No strike waits for the government.', 'Żaden strajk nie czeka na odpowiedź rządu.'));
     if (GOV_STRIKE_OPTIONS.indexOf(option) < 0) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
     if (option === 'meet' && S.economy.budget - GOV_STRIKE.price < GOV_STRIKE.floor - 1e-9) {
-      return no(L('The budget cannot go below −3 B.', 'Na to nie ma już pieniędzy: budżet spadłby za głęboko pod kreskę.'));
+      return no(L('The budget cannot go below −3 B.', 'Na to nie ma już pieniędzy: deficyt budżetu byłby zbyt duży.'));
     }
     return OK;
   }
+  // Z — 2.41 (R3 1.7): „Strajkują robotnicy fabryk i kolejarze”.
+  const STRIKERS_PL = Object.freeze({industry: 'robotnicy fabryk', rail: 'kolejarze', farm_labour: 'robotnicy rolni'});
+  const strikersPl = branches => { const w = branches.map(b => STRIKERS_PL[b]); return w.length > 1 ? w.slice(0, -1).join(', ') + ' i ' + w[w.length - 1] : w[0]; };
   function govStrikeView(Q) {
     const S = Q.S, rec = govStrikeRecord(S);
     if (!rec) return;
@@ -1799,10 +1575,11 @@
     const who = rec.kind === 'harvest' ? L('The agricultural labourers strike during the harvest: they demand higher pay from the estates.',
       'Robotnicy rolni strajkują w czasie żniw: żądają od majątków wyższej płacy.') :
       L('The workers of ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ' strike: real wages have fallen, and the unions demand a rise.',
-        'Robotnicy (' + branchList(rec.branches) + ') strajkują: płace realne spadły, a związki żądają podwyżek.');
+        'Strajkują ' + strikersPl(rec.branches) + ': płace realne spadły, a związki żądają podwyżek.');
     Q.pl_gstr_title = rec.kind === 'harvest' ? L('A strike of the agricultural labourers', 'Strajk robotników rolnych') :
-      L('A strike in ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and '), 'Strajk: ' + branchList(rec.branches));
-    Q.pl_gstr_text = who + ' ' + L('PPS sits in the government, so it is our cabinet that has to answer.', 'PPS jest w rządzie, więc odpowiedzieć musi nasz gabinet.') +
+      L('A strike in ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and '), 'Strajkują ' + strikersPl(rec.branches));
+    Q.pl_gstr_text = who + ' ' + (S.cabinet.party === 'pps' ? L('PPS heads the government, so it is our cabinet that has to answer.', 'Rządem kieruje PPS, więc odpowiedzieć musi nasz gabinet.') :
+      L('PPS sits in the government, so the workers expect an answer from us too.', 'PPS zasiada w rządzie, więc robotnicy czekają na odpowiedź także od nas.')) +
       (months > 0 ? ' ' + L('The strike has gone on for ' + (months === 1 ? 'a month' : months + ' months') + '.', months === 1 ? ' Strajk trwa już miesiąc.'.trim() :
         'Strajk trwa już ' + months + ' ' + rules.plural(months, 'miesiąc', 'miesiące', 'miesięcy') + '.') : '');
     for (const option of GOV_STRIKE_OPTIONS) Q['pl_gstr_' + option + '_why'] = govStrikeStatus(Q, option).reason || '';
@@ -1848,8 +1625,8 @@
     }
     rec.gov_waited_at = t;
     economy.addShock(S.economy, {id: id + ':output', channel: 'output', value: GOV_STRIKE.output, starts_at: t, ends_at: t + 1});
-    return L('The government does nothing; the strike goes on, and output falls this month. The card comes back next month.',
-      'Rząd nic nie robi; strajk trwa, a produkcja w tym miesiącu spada. Karta wróci w przyszłym miesiącu.');
+    return L('The government does nothing; the strike goes on, and output falls this month. In a month it will have to decide again.',
+      'Rząd nie odpowiada; strajk trwa, a produkcja w tym miesiącu spada. Za miesiąc znów trzeba będzie zdecydować.');
   }
   // A strike left without an answer of the government collapses after three months: the unions' trust falls.
   function govStrikeMonth(Q, t) {
@@ -1909,7 +1686,6 @@
   const participationWord = v => (v < 5 ? L('very small', 'bardzo mały') : v < 12 ? L('small', 'mały') : v < 25 ? L('medium', 'średni') :
     v < 40 ? L('large', 'duży') : L('very large', 'bardzo duży'));
   const influenceWord = share => (share < 5 ? L('weak', 'słabe') : share < 15 ? L('noticeable', 'zauważalne') : L('strong', 'silne'));
-  const relationWord = v => fifth(v, [L('hostile', 'wrogie'), L('cool', 'chłodne'), L('neutral', 'neutralne'), L('good', 'dobre'), L('close', 'bliskie')]);
   // Z — 1.71 (decision 9A of 10 XII 2026): one line for each branch, the strength in the words of the union cards (1.69).
   // Z — 1.89 (the user's note of 13 XII 2026): a plain sentence, „Przemysł: organizacja słaba, gotowość do walki duża, zaufanie do PPS średnie.”
   const unionNumbers = (S, id) => {
@@ -1944,7 +1720,7 @@
     const words = (GRUDGE_CAUSE[kind] || GRUDGE_CAUSE.other)(when), subject = GRUDGE_SUBJECT[id] || GRUDGE_SUBJECT.industry;
     // Z — 1.67 (decision 11A of 5 XII 2026): a plainer sentence on the effect of the dispute; Z — 1.68 (6A): it lasts a year at most.
     return L(subject[0] + ' ' + words[0] + '. As long as the dispute lasts, a year at most, the workers of the branch are reluctant to follow the calls of the party, both to strike and to end a strike.',
-      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie idą za wezwaniami partii — zarówno do strajku, jak i do jego zakończenia.');
+      subject[1] + ' ' + words[1] + '. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie słuchają wezwań partii — zarówno do strajku, jak i do jego zakończenia.');
   }
 
   function disputeView(Q) {
@@ -1984,7 +1760,7 @@
     const rest = strikePayRest(S);
     Q.pl_dsp_strike_cost = L(strikePayWords(S).en + ' a month of the strike' + (several ? ' in each branch' : ''),
       strikePayWords(S).nom + ' na miesiąc strajku' + (several ? ' w każdej branży' : '')) + (rest ? '; ' + rest : '');
-    Q.pl_dsp_threat_line = rec ? L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + L('The workers get ready to fight (readiness +' + THREAT_READINESS + '), and the government may give way at once (chance: ' +
+    Q.pl_dsp_threat_line = rec ? rules.monthCost(0) + L('The workers get ready to fight (readiness +' + THREAT_READINESS + '), and the government may give way at once (chance: ' +
       chanceWord(threatChance(S, rec)) + '). If it refuses, we decide at once whether to start a strike.',
       'Robotnicy szykują się do walki (gotowość +' + THREAT_READINESS + '), a rząd może ustąpić od razu (szansa: ' + chanceWord(threatChance(S, rec)) +
       '). Jeśli odmówi, od razu zdecydujemy, czy zaczynamy strajk.') : '';
@@ -2094,7 +1870,7 @@
     const parts = [];
     if (gains.actor) parts.push(L('the relations with the government improve (+' + DROP_GOVERNMENT + ')', 'stosunki z rządem się poprawiają (+' + DROP_GOVERNMENT + ')'));
     const business = String(gains.business).replace('-', '−');
-    if (gains.business) parts.push(L('the industrialists are satisfied (' + business + ')', 'przemysłowcy są zadowoleni (' + business + ')'));
+    if (gains.business) parts.push(L('the discontent of the industrialists falls (' + business + ')', 'niezadowolenie przemysłowców spada (' + business + ')'));
     if (!parts.length) return '';
     const text = parts.join(L(', and ', ', a '));
     return text.charAt(0).toUpperCase() + text.slice(1) + '. ';
@@ -2198,22 +1974,22 @@
     Q.pl_su_p_yes_mark = mark(st.protection);
     Q.pl_su_s_yes_mark = mark(st.solidarity);
     Q.pl_su_p_yes_line = unionGuard(S) ? L('Cost: 0 resources. As a union guard the Milicja protects the strikers for nothing and loses no people. Available thanks to unionism and militarism.',
-      'Koszt: 0 jednostek środków. Jako straż związkowa Milicja chroni strajkujących za darmo i nie traci ludzi. Opcja dostępna dzięki uzwiązkowieniu i militaryzmowi.') :
+      'Koszt: 0 jednostek środków. Jako straż związkowa Milicja chroni strajkujących za darmo i nie traci ludzi. Pozwalają nam na to uzwiązkowienie i militaryzm partii.') :
       L('Cost: half a resource. Fewer injured and arrested strikers in a clash with the police.', 'Koszt: pół jednostki środków. Mniej rannych i aresztowanych strajkujących w starciu z policją.');
     const helper = solidarityBranch(S, rec);
     Q.pl_su_solidarity = rules.profileActive(S, 'strike_action') ? 1 : 0;
     Q.pl_su_s_yes_line = helper ? L('Cost: the strike pay of one branch more each month. ' + capitalFirst(SOLIDARITY_WORDS[helper][0]) +
       ' strike with them: the government gives way more easily, but the employers press harder. Available thanks to unionism.',
-      'Koszt: zasiłek strajkowy dla jednej gałęzi więcej co miesiąc. ' + capitalFirst(SOLIDARITY_WORDS[helper][1]) +
-      ' strajkują razem z nimi: rząd łatwiej ustępuje, ale przemysłowcy naciskają mocniej. Opcja dostępna dzięki uzwiązkowieniu.') : '';
+      'Koszt: co miesiąc zasiłek strajkowy dla jeszcze jednej branży. ' + capitalFirst(SOLIDARITY_WORDS[helper][1]) +
+      ' strajkują razem z nimi: rząd łatwiej ustępuje, ale przemysłowcy naciskają mocniej. Pozwala nam na to uzwiązkowienie partii.') : '';
     Q.pl_su_s_yes_why = setupToggleStatus(Q, 'solidarity').reason;
     Q.pl_su_communists = communistsShown(S) ? 1 : 0;
     const probe = Object.assign({}, rec, {level: st.goal === 'big' ? 'broad' : st.goal === 'political' ? 'structural' : 'limited'});
     const mode = cooperationMode(S, probe);
     Q.pl_su_c_yes_line = L('Cost: 0 resources. ', 'Koszt: 0 jednostek środków. ') + (mode === 'full' ? L('A joint strike committee: more pressure on the government. If the communists keep the agreement, relations with them improve (+5); while the acceptance of such cooperation in PPS is low, the Centre protests (+5).',
-      'Wspólny komitet strajkowy: większy nacisk na rząd. Jeśli komuniści dotrzymają ustaleń, stosunki z nimi się poprawiają (+5); dopóki akceptacja takiej współpracy w PPS jest niska, protestuje Centrum (+5).') :
+      'Wspólny komitet strajkowy: większy nacisk na rząd. Jeśli komuniści dotrzymają ustaleń, stosunki z nimi się poprawiają (+5); dopóki partia nie przywyknie do takiej współpracy, niezadowolenie Centrum PPS wzrasta (+5).') :
       L('Coordination with the communists: some more pressure. If they keep the agreement, relations with them improve (+2); while the acceptance in PPS is low, the Centre protests a little (+2).',
-        'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki akceptacja w PPS jest niska, Centrum trochę protestuje (+2).'));
+        'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki partia nie przywyknie do takiej współpracy, niezadowolenie Centrum PPS trochę wzrasta (+2).'));
     Q.pl_su_c_yes_why = setupToggleStatus(Q, 'communists').reason;
     Q.pl_su_g_big_why = goalStatus(Q, 'big').reason;
     Q.pl_su_p_yes_why = setupToggleStatus(Q, 'protection').reason;
@@ -2222,8 +1998,10 @@
     const rows = rec.branches.map(b => branchName(b) + ' — ' + participationWord(participation(S, b)));
     const chance = roundChance(S, Object.assign({}, rec, {status: 'active', participants: rec.branches.reduce((m, b) => Object.assign(m, {[b]: participation(S, b)}), {}),
       communist_cooperation: null, solidarity: st.solidarity ? helper : null}), st.goal === 'big' ? THRESHOLDS.broad : THRESHOLDS.limited, S.turn.last_settled_time + 1).chance;
-    Q.pl_su_launch_line = L('Cost: ' + strikePayWords(S).en + ' for each branch every month of the strike. ',
-      'Koszt: ' + strikePayWords(S).nom + ' za każdą branżę co miesiąc strajku. ') +
+    // Z — 2.41 (D3): the strike is the decision of the month, except right after the government refused our threat (launchStrike).
+    const free = rec.threat_refused_at === Q.time;
+    Q.pl_su_launch_line = L('Cost: ' + (free ? '' : 'the month\'s decision, and then ') + strikePayWords(S).en + ' for each branch every month of the strike. ',
+      'Koszt: ' + (free ? '' : 'decyzja miesiąca, a potem ') + strikePayWords(S).nom + ' za każdą branżę w każdym miesiącu strajku. ') +
       L('Expected participation: ', 'Oczekiwany udział: ') + rows.join(', ') +
       L('; the chance of a government offer in a month: ', '; szansa na ofertę rządu w miesiącu: ') + chanceWord(chance) + '.' +
       (st.goal === 'political' ? ' ' + L('The cabinet will refuse to resign; the talks then turn to wages and working conditions.', 'Rząd odmówi dymisji; potem rokowania wrócą do płac i warunków pracy.') : '');
@@ -2236,7 +2014,8 @@
   function politicalAnger(Q, rec) {
     const S = Q.S, proj = globalThis.PolishProjects, actor = proj && proj.governmentActor ? proj.governmentActor(S) : null;
     if (!actor) return [];
-    const actors = [actor].concat(actor === 'bbwr' && typeof S.actors.relations.pilsudski === 'number' ? ['pilsudski'] : []);
+    // Z — 2.41 (A4): after the death of Piłsudski only the relation with the sanacja falls.
+    const actors = [actor].concat(actor === 'bbwr' && typeof S.actors.relations.pilsudski === 'number' && !government.pilsudskiDead(S) ? ['pilsudski'] : []);
     for (const a of actors) government.changeRelation(Q, a, -POLITICAL_ANGER, 'strike.political:' + rec.id);
     return actors;
   }
@@ -2292,9 +2071,9 @@
       'W każdym miesiącu strajku partia płaci ' + strikePayWords(S).acc + ' zasiłku strajkowego za każdą branżę') +
       (strikePayRest(S) ? L(', and ', ', a ') + strikePayRest(S) : '') + '. ';
     return result(Q, L('The strike begins (' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ') for ' + goalText + '. ',
-      'Strajk się zaczyna (' + branchList(rec.branches) + '): o ' + goalText + '. ') +
+      'Zaczyna się strajk (' + branchList(rec.branches) + ') o ' + goalText + '. ') +
       (angered.length ? L('The government is furious, and our relations with it worsen (−' + POLITICAL_ANGER + '). ',
-        'Rząd jest wściekły, a nasze stosunki z nim się pogarszają (−' + POLITICAL_ANGER + '). ') : '') + pay +
+        'Rząd uznaje to za wrogi krok, a nasze stosunki z nim się pogarszają (−' + POLITICAL_ANGER + '). ') : '') + pay +
       (withCommunists ? parts[0] + ' ' : '') + (st.protection ? parts[parts.length - 1] : '') +
       (rec.solidarity ? ' ' + L(capitalFirst(SOLIDARITY_WORDS[rec.solidarity][0]) + ' strike in solidarity with them.',
         capitalFirst(SOLIDARITY_WORDS[rec.solidarity][1]) + ' strajkują solidarnie razem z nimi.') : ''));
@@ -2310,6 +2089,8 @@
     if (rec && rec.kind !== 'wage_case') return [];
     return SPRING_BRANCHES[scope].filter(b => S.unions[b] && (!branchRecord(S, b) || (!!rec && rec.branches.indexOf(b) >= 0)));
   }
+  // Z — 2.41 (A9): the strikes begin only when industry is free to join them and no other dispute waits for an answer.
+  const springOpen = (Q, scope) => ready(Q) && !!SPRING_BRANCHES[scope] && springFree(Q.S, scope).indexOf('industry') >= 0;
   function springStatus(Q, scope) {
     const S = Q.S;
     if (!ready(Q) || !SPRING_BRANCHES[scope]) return no('');
@@ -2365,25 +2146,27 @@
     const active = rec.branches.reduce((n, b) => n + (rec.participants[b] || 0), 0);
     let text = L('The strike (' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ') has lasted since ' + rules.monthOf(rec.started_at) + '/' + rules.yearOf(rec.started_at) +
       '; participation is ' + participationWord(active / Math.max(1, rec.branches.length)) + '. ', 'Strajk (' + branchList(rec.branches) + ') trwa od ' +
-      rules.monthYear(rec.started_at, 'gen') + '; udział jest ' + participationWord(active / Math.max(1, rec.branches.length)) + '. ');
+      rules.monthYear(rec.started_at, 'gen') + ' roku, a udział w nim jest ' + participationWord(active / Math.max(1, rec.branches.length)) + '. ');
     if (rec.offer) {
       const offer = rec.offer, consent = consentFor(S, rec, offer);
       const share = offer.fulfilment >= 1 ? L('all the demands', 'wszystkie postulaty') : L('part of the demands', 'część postulatów');
       text += L('The government offers ' + offer.clauses.map(c => CLAUSES[c.kind].name).join(' and ') + ' (' + share + ').',
-        'Rząd proponuje: ' + offer.clauses.map(c => clauseName(c.kind)).join(' i ') + ' (' + share + ').');
+        'Rząd proponuje ' + wonWords(offer.clauses) + (offer.fulfilment >= 1 ? ', czyli spełnia wszystkie postulaty.' : ', ale nie zgadza się na resztę postulatów.'));
       const refusing = consent.rows.filter(r => !r.accept).map(r => r.branch);
       const many = refusing.length > 1;
       if (refusing.length) text += ' ' + L(refusing.map(b => BRANCH_NAMES[b]).join(' and ') + (many ? ' do not want to end on these terms; if you accept, the end is imposed on them' :
         ' does not want to end on these terms; if you accept, the end is imposed on it') + ' (dissent +10, trust −8).',
-        (many ? 'Związki (' + branchList(refusing) + ') nie chcą kończyć strajku na tych warunkach; jeśli przyjmiesz, zakończenie zostanie im narzucone' :
-          'Związek (' + branchList(refusing) + ') nie chce kończyć strajku na tych warunkach; jeśli przyjmiesz, zakończenie zostanie mu narzucone') + ': niezadowolenie wzrośnie (+10), a zaufanie spadnie (−8).');
+        (many ? 'Związki (' + branchList(refusing) + ') chcą strajkować dalej; jeśli przyjmiemy ofertę wbrew nim' :
+          'Związek (' + branchList(refusing) + ') chce strajkować dalej; jeśli przyjmiemy ofertę wbrew niemu') + ', niezadowolenie związkowców wzrośnie (+10), a ich zaufanie spadnie (−8).');
     } else {
-      text += L('The government makes no offer, and the police act against the strikers. ', 'Rząd nie składa oferty, a policja działa przeciw strajkującym. ') + responseText(S, rec);
+      text += L('The government makes no offer, and the police act against the strikers.', 'Rząd nie proponuje niczego, a policja występuje przeciw strajkującym.');
     }
     Q.pl_off_text = text;
     Q.pl_off_has_offer = rec.offer ? 1 : 0;
-    Q.pl_off_continue_line = L('The strike goes on; next month costs ' + strikePayWords(S).en + ' of strike pay for each branch',
-      'Strajk trwa; kolejny miesiąc kosztuje ' + strikePayWords(S).acc + ' za każdą branżę') + (strikePayRest(S) ? ' (' + strikePayRest(S) + ')' : '') + '.' +
+    // Z — 2.41 (R2 U17): the cost of the next month stands in the line „Koszt”, and the page without an offer has its own title.
+    Q.pl_off_title = rec.offer ? L('The government’s offer', 'Oferta rządu') : L('The police against the strikers', 'Policja przeciw strajkującym');
+    Q.pl_off_continue_line = L('Cost: ' + strikePayWords(S).en + ' for each branch next month', 'Koszt: ' + strikePayWords(S).nom + ' za każdą branżę w przyszłym miesiącu') +
+      (strikePayRest(S) ? '; ' + strikePayRest(S) : '') + '.' +
       (rec.offer ? ' ' + L('The offer lapses.', 'Oferta przepada.') : '') +
       (policeDefiance(Q, rec) ? ' ' + globalThis.PolishSecurity.policeSentence(POLICE_DEFIANCE) : '');
   }
@@ -2561,88 +2344,6 @@
     return 'The authorities: ' + police + labour + '.';
   }
 
-  function caseView(Q) {
-    if (!ready(Q)) return;
-    const S = Q.S, rec = caseRecord(S);
-    if (!rec) return;
-    const pressure = rec.branches.map(b => branchName(b) + ' ' + fmt(potential(S, b).credible)).join(', ');
-    // Z — 0.57: the text names the cause that opened the case and the end of the previous case, instead of "no settlement".
-    const opened = rec.history.filter(h => h.kind === 'wage_demand_presented')[0] || {};
-    const lowWages = (opened.months_below || 0) >= WAGE_CASE_MONTHS;
-    const branchesEn = rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ');
-    const cause = lowWages ? L('Three months of real wages below 80 (now ' + fmt(S.economy.real_wage) + ') bring a demand for a wage rise in ' + branchesEn + '.',
-      'Trzy miesiące płac realnych poniżej 80 (obecnie ' + fmt(S.economy.real_wage) + ') przynoszą postulat podwyżki płac (' + branchList(rec.branches) + ').') :
-      L('The grievance of the employed workers (' + fmt(opened.grievance || workersGrievance(S)) + ') brings a demand for a wage rise in ' + branchesEn + '.',
-        'Rozgoryczenie zatrudnionych robotników (' + fmt(opened.grievance || workersGrievance(S)) + ') przynosi postulat podwyżki płac (' + branchList(rec.branches) + ').');
-    const previous = records(S).filter(r => r.kind === 'wage_case' && r.id !== rec.id && r.status === 'ended').sort((a, b) => b.ended_at - a.ended_at)[0];
-    const before = !previous ? '' : previous.outcome === 'agreement' ?
-      L(' The previous wage case ended with an accepted settlement in ' + rules.monthYear(previous.ended_at) + '; this is a new cause.',
-        ' Poprzednia sprawa płacowa zakończyła się przyjętą ugodą (' + rules.monthYear(previous.ended_at) + '); to nowa przyczyna.') :
-      L(' The previous wage case ended without a settlement in ' + rules.monthYear(previous.ended_at) + '.',
-        ' Poprzednia sprawa płacowa zakończyła się bez ugody (' + rules.monthYear(previous.ended_at) + ').');
-    Q.pl_case_text = cause + before + L(' Credible pressure of the unions without a strike: ' + pressure + '. ',
-      ' Wiarygodny nacisk związków bez strajku: ' + pressure + '. ') + responseText(S, {state_response: stateResponse(S)});
-    for (const strategy of ['negotiate', 'economic_strike', 'cabinet_resignation']) Q['pl_case_' + strategy + '_why'] = caseStatus(Q, strategy).reason;
-  }
-
-  function stepsView(Q) {
-    // Z — 1.34: the protection of a strike in words — free as a union guard (the pair of unionism and militarism).
-    Q.pl_st_protect_line = unionGuard(Q.S) ? L('Cost: 0 resources. As a union guard the Milicja protects the strikers for nothing and loses no people. Available thanks to unionism and militarism.',
-      'Koszt: 0 jednostek środków. Jako straż związkowa Milicja chroni strajkujących za darmo i nie traci ludzi. Opcja dostępna dzięki uzwiązkowieniu i militaryzmowi.') :
-      L('Cost: half a resource. It needs the people of the Milicja; it lowers the exposure of the covered people, not the risk of a clash, and it can lose people.',
-        'Koszt: pół jednostki środków. Wymaga ludzi Milicji; ochrona zmniejsza narażenie osłanianych osób, ale nie ryzyko starcia, a Milicja może stracić ludzi.');
-    if (!ready(Q)) return;
-    const S = Q.S, rec = stepsRecord(S);
-    Q.pl_st_stage = stepsStage(S);
-    if (!rec) { Q.pl_st_title = L('The strike', 'Strajk'); Q.pl_st_text = L('The strike goes on.', 'Strajk trwa.'); return; }
-    Q.pl_st_title = L('The strike of ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and '), 'Strajk: ' + branchList(rec.branches));
-    Q.pl_st_text = Q.pl_st_stage === 'cooperation' ?
-      L('The communists act in this strike; their influence among the workers is ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) +
-        '. Their people make the strike stronger, but their goal is political: to bring down the cabinet by a general strike. Our relations with the KPP are ' +
-        relationWord(S.actors.relations.kpp) + '.',
-        'Komuniści działają w tym strajku; ich wpływy wśród robotników są ' + influenceWord(electorate.aggregate(S, c => c.class_id === 'workers', 'kpp')) +
-        '. Ich ludzie wzmacniają strajk, ale ich cel jest polityczny: obalić gabinet strajkiem generalnym. Nasze stosunki z KPP są ' +
-        relationWord(S.actors.relations.kpp) + '.') :
-      L('Milicja PPS can protect the strikers with its ' + S.militia.strength + ' people; it costs half a unit of resources. Protection lowers the exposure of the people it covers; it ' +
-        'does not stop a clash.', 'Milicja PPS może chronić strajkujących swoimi ' + S.militia.strength + ' ' +
-        rules.plural(S.militia.strength, 'członkiem', 'członkami', 'członkami') + '; kosztuje to pół jednostki środków. Ochrona zmniejsza narażenie osób, które obejmuje; nie zapobiega starciu.');
-    for (const mode of ['full', 'limited', 'none']) Q['pl_st_' + mode + '_why'] = cooperationStatus(Q, mode).reason;
-    Q.pl_st_protect_why = protectionStatus(Q, 'protect').reason;
-  }
-
-  function responseView(Q) {
-    if (!ready(Q)) return;
-    const S = Q.S, rec = responseRecord(S);
-    if (!rec) return;
-    const parts = [];
-    if (rec.krakow) parts.push(L('Kraków, autumn 1923: the dispute has reached the city, and the authorities have used coercion.',
-      'Kraków, jesień 1923: spór dotarł do miasta, a władze użyły przymusu.'));
-    parts.push(L('The strike of ' + rec.branches.map(b => BRANCH_NAMES[b].toLowerCase()).join(' and ') + ' for ' +
-      rec.demands.map(d => DEMAND_NAMES[d.kind]).join(', ') + '.',
-      'Strajk (' + branchList(rec.branches) + '), postulaty: ' + rec.demands.map(d => demandName(d.kind)).join(', ') + '.'));
-    if (rec.repression) parts.push(L('The police have used a named repressive measure' + (rec.rail_militarized ? ' and the railways are militarised' : '') + '.',
-      'Policja rozpędza strajkujących' + (rec.rail_militarized ? ', a kolej jest zmilitaryzowana' : '') + '.'));
-    if (rec.clashes.some(c => c.clash)) parts.push(L('There has been a clash.', 'Doszło do starcia.'));
-    if (rec.offer) parts.push(offerText(S, rec));
-    parts.push(responseText(S, rec));
-    Q.pl_resp_text = parts.join(' ');
-    Q.pl_resp_offer = rec.offer ? 1 : 0;
-    Q.pl_resp_demands_why = responseStatus(Q, 'demands').reason;
-  }
-
-  function rejectionView(Q) {
-    if (!ready(Q)) return;
-    const S = Q.S, rec = rejectionRecord(S);
-    if (!rec) return;
-    const settlement = settlementOf(rec, rec.awaiting_rejection);
-    const groups = Object.keys(settlement.refusing).map(b => branchName(b) + ' (' + fmt(settlement.refusing[b]) + ')');
-    if (settlement.partner_refusing) groups.push(L('the communists who broke the agreed rules (', 'komuniści, którzy złamali uzgodnione zasady (') +
-      fmt(settlement.partner_refusing) + ')');
-    Q.pl_rej_text = L('PPS accepted the settlement (' + settlement.clauses.map(c => CLAUSES[c.kind].name).join(', ') + '), but ' + groups.join(' and ') +
-      ' want to go on striking.', 'PPS przyjęła ugodę (' + settlement.clauses.map(c => clauseName(c.kind)).join(', ') + '), ale strajk chcą ' +
-      'kontynuować: ' + groups.join(' i ') + '.');
-  }
-
   function statusDisplay(Q) {
     if (!ready(Q)) return;
     const S = Q.S, strikes = records(S, STRIKING);
@@ -2714,7 +2415,7 @@
     STATE_PROFILE_ID: STATE_PROFILE_ID,
     PARTNER_CONTRIBUTION: PARTNER_CONTRIBUTION,
     ready: ready,
-    springStatus: springStatus, springLine: springLine, springCase: springCase,
+    springOpen: springOpen, springStatus: springStatus, springLine: springLine, springCase: springCase,
     attachUnionState: attachUnionState,
     recordOf: recordOf,
     records: records,
@@ -2743,7 +2444,6 @@
     endMonth: endMonth,
     agendaAvailable: agendaAvailable,
     agendaCardAvailable: agendaCardAvailable,
-    responseStatus: responseStatus,
     disputeOpen: disputeOpen,
     prepareStatus: prepareStatus,
     prepare: prepare,
@@ -2780,25 +2480,9 @@
     stateResponse: stateResponse,
     authoritiesAfterRefusal: authoritiesAfterRefusal,
     watchWages: watchWages,
-    caseDue: caseDue,
-    caseStatus: caseStatus,
-    caseChoose: caseChoose,
     communistsActive: communistsActive,
-    stepsStage: stepsStage,
-    cooperationStatus: cooperationStatus,
-    chooseCooperation: chooseCooperation,
-    protectionStatus: protectionStatus,
-    chooseProtection: chooseProtection,
-    responseDue: responseDue,
-    responseChoose: responseChoose,
-    rejectionDue: rejectionDue,
-    rejectionChoose: rejectionChoose,
     agendaView: agendaView,
     branchView: branchView,
     statusDisplay: statusDisplay,
-    caseView: caseView,
-    stepsView: stepsView,
-    responseView: responseView,
-    rejectionView: rejectionView,
   });
 }));

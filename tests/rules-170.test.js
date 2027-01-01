@@ -38,7 +38,7 @@ test('1.70 (1, 2B, 3A): podsumowanie oferty w linijkach bez „Nasza oferta” i
   dendry.choose(engine, 'polish_cabinet_formation.var_expert');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.result');
   const result = flat(engine.ui.paragraphs).replace(/\n+/g, '\n');
-  assert.match(result.trim(), /^Wynik\nPartnerzy: Popierają: .*\nGłosy w Sejmie: .*\nSejm wyraża poparcie rządowi Juliana Nowaka, nowa rada ministrów zostaje powołana\.$/);
+  assert.match(result.trim(), /^Wynik\nRząd popierają: .*\nGłosy w Sejmie: .*\nSejm wyraża poparcie rządowi Juliana Nowaka, nowa rada ministrów zostaje powołana\.$/);
   assert.doesNotMatch(result, /Nasza oferta|W programie|kandydat Naczelnika|Wystarczająco wiele klubów/);
   assert.equal(Q.S.cabinet.pm, 'nowak');
 }));
@@ -105,7 +105,7 @@ test('1.70 (6A, 7A, 8A): karta „Po zabójstwie” — nowe zdanie, powściągl
   assert.match(text, /Maciej Rataj, marszałek Sejmu, zastępuje prezydenta, dopóki Zgromadzenie Narodowe nie wybierze następcy\./);
   assert.match(text, /\nTeraz musimy zdecydować, jak PPS odpowie na zabójstwo prezydenta\.\n/);
   assert.doesNotMatch(text, /żal i gniew/);
-  assert.equal(restraint(engine), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, nie wzywając ludzi na ulice.');
+  assert.equal(restraint(engine), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, ale nie wzywamy ludzi na ulice; czekamy na wybór nowego prezydenta.');
   const lewica = S.actors.pps.factions.lewica.dissent;
   PolishPolitics.responseChoose(Q, 'restraint');
   assert.equal(Q.pl_b4_result, 'PPS potępia zabójstwo i wzywa do spokoju, ale nie wyprowadza ludzi na ulice. Następcę prezydenta wybierze Zgromadzenie Narodowe.');
@@ -114,12 +114,13 @@ test('1.70 (6A, 7A, 8A): karta „Po zabójstwie” — nowe zdanie, powściągl
   const after = assassination(), A = after.state.qualities;
   A.S.party_orgs.press.campaigns = (A.S.party_orgs.press.campaigns || []).concat([{topic: 'democracy', t: A.time - 3}]);
   after.goToScene('polish_event_assassination_response');
-  assert.equal(restraint(after), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, nie wzywając ludzi na ulice. ' +
-    'Ponieważ niedawno prowadziliśmy kampanię w obronie demokracji, Lewica PPS uzna to za złamane słowo (+3).');
+  assert.equal(restraint(after), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, ale nie wzywamy ludzi na ulice; czekamy na wybór nowego prezydenta. ' +
+    'Niedawno prowadziliśmy kampanię w obronie demokracji, więc Lewica PPS uznaje naszą powściągliwość za złamane słowo: jej niezadowolenie ' +
+    'wzrasta (+3).');
   const before = A.S.actors.pps.factions.lewica.dissent;
   PolishPolitics.responseChoose(A, 'restraint');
   assert.equal(A.pl_b4_result, 'PPS potępia zabójstwo i wzywa do spokoju, ale nie wyprowadza ludzi na ulice. Następcę prezydenta wybierze Zgromadzenie Narodowe. ' +
-    'Lewica partii liczyła na wielką manifestację, więc jest niezadowolona.');
+    'Lewica partii liczyła na wielką manifestację, więc jej niezadowolenie wzrasta (+3).');
   assert.ok(A.S.actors.pps.factions.lewica.dissent > before, 'the Left minds after a campaign');
 }));
 
@@ -135,8 +136,8 @@ test('1.70 (8A): „Nie angażuj naszych organizacji” przy nabożeństwach mó
   };
   assert.equal(stayOut(), 'Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw.');
   S.party_orgs.press.campaigns = (S.party_orgs.press.campaigns || []).concat([{topic: 'democracy', t: Q.time - 11}]);
-  assert.equal(stayOut(), 'Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw. ' +
-    'Ponieważ niedawno prowadziliśmy kampanię w obronie demokracji, Lewica PPS uzna milczenie za złamane słowo (+3).');
+  assert.equal(stayOut(), 'Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw. Niedawno prowadziliśmy kampanię w obronie demokracji, ' +
+    'więc Lewica PPS uznaje nasze milczenie za złamane słowo: jej niezadowolenie wzrasta (+3).');
   S.party_orgs.press.campaigns[S.party_orgs.press.campaigns.length - 1].t = Q.time - 12;
   assert.equal(stayOut(), 'Koszt: 0 jednostek środków. PPS nie zabiera głosu w sprawie nabożeństw.', 'a campaign older than a year counts no more');
 }));

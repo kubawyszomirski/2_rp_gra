@@ -25,7 +25,7 @@ The Workers' University Society runs reading rooms, libraries and courses for wo
 
 @civil_rights
 title: Run a civic course
-subtitle: Cost: 1 resource. [+ pl_tur_civil_rights_target +] Trust in PPS in this group rises for good (+4), so our campaigns reach it better.
+subtitle: Cost: 1 resource and the month's decision. [+ pl_tur_civil_rights_target +] Trust in PPS in this group rises for good (+4), so our campaigns reach it better.
 choose-if: {! return PolishParty.courseStatus(Q, 'civil_rights', PolishParty.courseTarget(Q, 'civil_rights')).available !}
 unavailable-subtitle: [+ pl_tur_civil_rights_why +]
 on-arrival: {!
@@ -35,7 +35,7 @@ go-to: result
 
 @union_cadres
 title: Run a course for trade unionists
-subtitle: Cost: 1 resource. [+ pl_tur_union_cadres_target +] The union trusts PPS more (+3) and objects less (−4).
+subtitle: Cost: 1 resource and the month's decision. [+ pl_tur_union_cadres_target +] After the course the union trusts us more (+3) and its discontent falls (−4).
 choose-if: {! return PolishParty.courseStatus(Q, 'union_cadres', PolishParty.courseTarget(Q, 'union_cadres')).available !}
 unavailable-subtitle: [+ pl_tur_union_cadres_why +]
 on-arrival: {!
@@ -45,7 +45,7 @@ go-to: result
 
 @national_education
 title: Run a national education campaign
-subtitle: Cost: 1 resource. [+ pl_tur_national_education_target +] Trust in PPS rises in all three groups (+4).
+subtitle: Cost: 1 resource and the month's decision. [+ pl_tur_national_education_target +] Trust in PPS rises in all three groups (+4).
 choose-if: {! return PolishParty.courseStatus(Q, 'national_education', PolishParty.courseTarget(Q, 'national_education')).available !}
 unavailable-subtitle: [+ pl_tur_national_education_why +]
 on-arrival: {!
@@ -56,7 +56,7 @@ go-to: result
 # Z — 1.59: the pair of the party of the towns and reformism.
 @white_collar
 title: Run a course for white-collar workers
-subtitle: Cost: 1 resource. [+ pl_tur_white_collar_target +] The intelligentsia comes closer to PPS at once, and its trust in PPS rises for good (+6). Available thanks to the party of the towns and reformism.
+subtitle: Cost: 1 resource and the month's decision. [+ pl_tur_white_collar_target +] The intelligentsia looks on PPS more kindly at once, and after the course it trusts us more for good (+6). Available thanks to the party of the towns and reformism.
 view-if: {! return PolishParty.turCourseShown(Q, 'white_collar') !}
 choose-if: {! return PolishParty.courseStatus(Q, 'white_collar', PolishParty.courseTarget(Q, 'white_collar')).available !}
 unavailable-subtitle: [+ pl_tur_white_collar_why +]
@@ -67,6 +67,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 resources. We come back to this matter in four months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

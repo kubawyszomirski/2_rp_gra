@@ -37,7 +37,7 @@ PolishSecurity.warCardChoose(Q, 'terror', 'prison');
 go-to: result
 
 @ban
-title: We forbid lynch law
+title: We forbid lynch law and hand the agents over to the ordinary courts
 subtitle: [+ pl_wc_ban_line +]
 unavailable-subtitle: [+ pl_wc_ban_why +]
 choose-if: {! return PolishSecurity.warCardStatus(Q, 'terror', 'ban').available !}

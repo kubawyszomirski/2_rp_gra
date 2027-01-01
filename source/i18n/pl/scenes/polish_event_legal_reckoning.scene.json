@@ -7,7 +7,7 @@
   "= The cabinet settles the coup": "= Rząd rozlicza zamach",
   "[+ pl_c2_rk_intro +] PPS must decide how it answers.": "[+ pl_c2_rk_intro +] PPS musi zdecydować, jak odpowie.",
   "title: Disband the Milicja": "title: Rozwiąż Milicję",
-  "subtitle: Cost: 0 resources. Only the core of the Milicja stays and the confiscations stop; the parties that defended the cabinet are a little closer (+2), but the Piłsudczycy are angry (+6).": "subtitle: Koszt: 0 jednostek środków. Zostaje tylko trzon Milicji, a konfiskaty ustają; partie, które broniły rządu, trochę się do nas zbliżają (+2), ale Piłsudczycy są oburzeni (+6).",
+  "subtitle: Cost: 0 resources. Only the core of the Milicja stays and the confiscations stop; relations with the parties that defended the cabinet improve a little (+2), but the discontent of the Piłsudczycy of PPS rises (+6).": "subtitle: Koszt: 0 jednostek środków. Zostaje tylko trzon Milicji, a konfiskaty ustają; stosunki z partiami, które broniły rządu, trochę się poprawiają (+2), ale niezadowolenie piłsudczyków w PPS wzrasta (+6).",
   "unavailable-subtitle: [+ pl_c2_rk_disband_why +]": "unavailable-subtitle: [+ pl_c2_rk_disband_why +]",
   "title: Defend the Milicja in the Sejm": "title: Broń Milicji w Sejmie",
   "subtitle: Cost: 0 resources. The cabinet gives way only when it needs our votes; otherwise the Milicja is banned and \"Robotnik\" is confiscated for three months.": "subtitle: Koszt: 0 jednostek środków. Rząd ustąpi tylko wtedy, gdy potrzebuje naszych głosów; inaczej Milicja zostanie zakazana, a „Robotnik” będzie konfiskowany przez trzy miesiące.",

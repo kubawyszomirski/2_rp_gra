@@ -7,13 +7,13 @@
     "= After the assassination of Gabriel Narutowicz": "= Po zabójstwie Gabriela Narutowicza",
     "[? if pl_b4_acting : [+ pl_b4_acting +], Marshal of the Sejm, substitutes for the President until the National Assembly elects a successor. ?]": "[? if pl_b4_acting : [+ pl_b4_acting +], marszałek Sejmu, zastępuje prezydenta, dopóki Zgromadzenie Narodowe nie wybierze następcy. ?]",
     "Now we must decide how PPS answers the assassination of the President.": "Teraz musimy zdecydować, jak PPS odpowie na zabójstwo prezydenta.",
-    "title: A mass defence of the republic": "title: Masowa obrona Rzeczypospolitej",
-    "subtitle: Cost: 1 resource. Our press and unions call people to a peaceful gathering in defence of the Republic, which strengthens democracy (+2).": "subtitle: Koszt: 1 jednostka środków. Nasza prasa i związki wzywają na pokojowe zgromadzenie w obronie Rzeczypospolitej, które wzmacnia demokrację (+2).",
-    "title: Restraint and a focus on the lawful succession": "title: Powściągliwość: czekamy na wybór nowego prezydenta zgodnie z konstytucją",
-    "title: Allow our Milicja a retaliatory confrontation": "title: Pozwól naszej Milicji na odwetową konfrontację",
-    "subtitle: Cost: half a resource. The Centrum of the party protests (+8), and if it comes to a fight, the authorities will turn against our organisations.": "subtitle: Koszt: pół jednostki środków. Centrum PPS protestuje (+8), a jeśli dojdzie do bójki, władze wystąpią przeciw naszym organizacjom.",
+    "title: A mass defence of the republic": "title: Zwołaj zgromadzenie w obronie Rzeczypospolitej",
+    "subtitle: Cost: 1 resource. Our press and unions call people to a peaceful gathering in defence of the Republic, which strengthens democracy (+2).": "subtitle: Koszt: 1 jednostka środków. Nasza prasa i związki wzywają ludzi na pokojowe zgromadzenie, które umacnia demokrację (+2).",
+    "title: Restraint and a focus on the lawful succession": "title: Zachowaj powściągliwość",
+    "title: Allow our Milicja a retaliatory confrontation": "title: Pozwól Milicji na odwet",
+    "subtitle: Cost: half a resource. The discontent of the Centre of PPS rises (+8). If it comes to a clash, street violence will grow and the prosecutor will open an investigation against the Milicja.": "subtitle: Koszt: pół jednostki środków. Niezadowolenie Centrum PPS wzrasta (+8). Jeśli dojdzie do starcia, przemoc uliczna wzrośnie, a prokuratura wszcznie śledztwo przeciw Milicji.",
     "- @root: Continue.": "- @root: Dalej.",
     "= After the assassination of President Narutowicz": "= Po zabójstwie prezydenta Narutowicza",
-    "subtitle: Cost: 0 resources. We speak in the National Assembly without calling people into the streets.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]": "subtitle: Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, nie wzywając ludzi na ulice.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]"
+    "subtitle: Cost: 0 resources. We speak in the National Assembly but do not call people into the streets; we wait for the election of a new President.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]": "subtitle: Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, ale nie wzywamy ludzi na ulice; czekamy na wybór nowego prezydenta.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]"
   }
 }

@@ -17,7 +17,7 @@ The prosecutor seizes issue after issue of "Robotnik" for its articles about the
 
 @blank
 title: Print with blank spaces
-subtitle: Cost: 0 resources. The censored texts leave empty places that the readers understand. Our credibility grows, but the paper reaches fewer readers for a while.
+subtitle: Cost: 0 resources. The deleted texts leave blank spaces, which the readers understand well. Our credibility grows (+2) and the discontent of the Left of PPS falls (−1), but for two months the paper has fewer readers (−5).
 on-arrival: {!
 PolishSecurity.robotnikChoose(Q, 'blank');
 !}
@@ -25,7 +25,7 @@ go-to: result
 
 @tone
 title: Write more cautiously
-subtitle: Cost: 0 resources. There are fewer confiscations and the relation with Piłsudski improves a little, but the Left is displeased and our credibility falls.
+subtitle: Cost: 0 resources. There are fewer confiscations and relations with Piłsudski improve (+2), but the discontent of the Left of PPS rises (+4) and our credibility falls (−3).
 on-arrival: {!
 PolishSecurity.robotnikChoose(Q, 'tone');
 !}
@@ -33,7 +33,7 @@ go-to: result
 
 @defy
 title: Print the confiscated articles again
-subtitle: Cost: 0 resources. The Left is pleased and our credibility grows, but the editor may be tried and fined, and more issues seized.
+subtitle: Cost: 0 resources. Our credibility grows (+3) and the discontent of the Left of PPS falls (−3), but relations with Piłsudski worsen (−3). The chances that the editor is tried are even: he would pay a fine of 1 resource, and for three months the paper would have fewer readers (−10).
 on-arrival: {!
 PolishSecurity.robotnikChoose(Q, 'defy');
 !}

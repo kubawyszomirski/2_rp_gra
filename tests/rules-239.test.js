@@ -243,36 +243,42 @@ test('2.39: the epilogue of the pact with Hitler while the civil war goes on', (
 
 const EVENT = id => 'polish_event_' + id;
 const FIXED = ['hitler_breaks', 'paris_talks', 'national_plot', 'right_violence'].map(EVENT);
-const CRITICISM = EVENT('pils_criticism');
+// Z — 2.41 (A4): the criticism of Piłsudski no longer comes after his death, so the movable card of these tests is „Kto dowodzi” (January and
+// February 1938).
+const COMMAND = EVENT('army_command');
 // The events that the queue brings in this month out of `due`, each entered in turn.
 function month(c, due) {
   const out = [];
   for (let id = PolishRules.nextEvent(c.Q, due); id; id = PolishRules.nextEvent(c.Q, due)) { c.S.events.active.phase = 'entered'; out.push(id.replace('polish_event_', '')); }
   return out;
 }
-const spoke = (c, t) => { c.S.politics.speeches = [{id: 'speech_test', t, response: null}]; assert.equal(PolishPolitics.criticismEventDue(c.Q), true); return c; };
 const queue = when => { const c = game('none', {when}); c.S.events.resolved = {}; c.S.events.active = null; return c; };
 
-test('2.39: the criticism waits in a month with three other events, comes next month, and in its last month as the fourth', () => {
-  const c = spoke(queue([1939, 5]), T(1939, 5));
-  assert.equal(PolishPolitics.criticismUntil(c.Q), T(1939, 7));
-  const first = month(c, FIXED.slice(0, 3).concat(CRITICISM));
-  assert.deepEqual([first.length, first.includes('pils_criticism')], [3, false]);
-  assert.deepEqual([c.S.events.active, c.S.events.pending, Object.keys(c.S.events.resolved).some(k => k.startsWith(CRITICISM)), c.S.politics.speeches[0].response], [null, [], false, null]);
-  c.Q.time = T(1939, 6);
-  assert.deepEqual(month(c, [CRITICISM]), ['pils_criticism']);
-  assert.deepEqual(month(spoke(queue([1939, 5]), T(1939, 5)), FIXED.slice(0, 2).concat(CRITICISM)).length, 3, 'with two others it comes at once');
-  assert.equal(month(spoke(queue([1939, 5]), T(1939, 3)), FIXED.concat(CRITICISM)).length, 5, 'in its last month it comes');
-  assert.equal(month(spoke(queue([1939, 8]), T(1939, 8)), FIXED.concat(CRITICISM)).length, 5, 'in the last month of the game it comes');
-  const third = spoke(queue([1939, 5]), T(1939, 5));
+test('2.39: a movable card waits in a month with three other events, comes next month, and in its last month as the fourth', () => {
+  const c = queue([1938, 1]);
+  const first = month(c, FIXED.slice(0, 3).concat(COMMAND));
+  assert.deepEqual([first.length, first.includes('army_command')], [3, false]);
+  assert.deepEqual([c.S.events.active, c.S.events.pending, Object.keys(c.S.events.resolved).some(k => k.startsWith(COMMAND))], [null, [], false]);
+  c.Q.time = T(1938, 2);
+  assert.deepEqual(month(c, [COMMAND]), ['army_command']);
+  assert.deepEqual(month(queue([1938, 1]), FIXED.slice(0, 2).concat(COMMAND)).length, 3, 'with two others it comes at once');
+  assert.equal(month(queue([1938, 2]), FIXED.concat(COMMAND)).length, 5, 'in its last month it comes');
+  const third = queue([1938, 1]);
   third.S.chapter.number = 3;
-  assert.equal(month(third, FIXED.concat(CRITICISM)).length, 5, 'never outside chapter IV');
-  assert.equal(month(queue([1939, 5]), FIXED).length, 4, 'fixed events are never held back');
+  assert.equal(month(third, FIXED.concat(COMMAND)).length, 5, 'never outside chapter IV');
+  assert.equal(month(queue([1938, 1]), FIXED).length, 4, 'fixed events are never held back');
 });
 
 test('2.39: of two movable events and two fixed ones the last in the queue waits', () => {
-  const c = spoke(queue([1939, 3]), T(1939, 3)), got = month(c, FIXED.slice(0, 2).concat(CRITICISM, EVENT('army_plan')));
-  assert.deepEqual([got.length, got.includes('army_plan'), got.includes('pils_criticism')], [3, true, false]);
+  // Z — 2.41 (A4): no two movable cards share a month any more, so the test makes the second one itself.
+  const OTHER = EVENT('soviet_air');
+  PolishRules.registerEventWait(OTHER, () => true);
+  try {
+    const got = month(queue([1938, 1]), FIXED.slice(0, 2).concat(OTHER, COMMAND));
+    assert.deepEqual([got.length, got.includes('army_command'), got.includes('soviet_air')], [3, true, false]);
+  } finally {
+    PolishRules.registerEventWait(OTHER, () => false);
+  }
 });
 
 test('2.39: the card of the garrisons counts for two events while a coup of the military may answer it', () => {

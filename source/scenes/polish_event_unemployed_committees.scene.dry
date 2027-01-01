@@ -21,7 +21,7 @@ PolishParty.unemployedCommitteesView(Q);
 
 @join
 title: Join the committees of the unemployed
-subtitle: Cost: 0 resources. The workers of industry trust our unions more (+4), our relations with the KPP improve (+5) and the Left is pleased (−3). The Centre protests (+4), the right is stirred and street violence rises. Builds radicalism.
+subtitle: Cost: 0 resources. The workers of industry trust our unions more (+4), our relations with the KPP improve (+5) and the discontent of the Left of PPS falls (−3). The discontent of the Centre rises (+4), the right is stirred, street violence rises and PPS becomes more radical.
 on-arrival: {!
 PolishParty.unemployedCommitteesChoose(Q, 'join');
 !}
@@ -29,7 +29,7 @@ go-to: result
 
 @relief
 title: Stay in the relief committee and bring the demands of the unemployed to the Sejm
-subtitle: Cost: 1 resource. The workers trust PPS a little more, and the unions of industry trust us more (+2). The communists gain nothing by it.
+subtitle: Cost: 1 resource. The support of the workers for PPS grows a little, and so does the trust of the unions of industry (+2). The communists gain nothing by it.
 choose-if: {! return PolishParty.unemployedCommitteesStatus(Q, 'relief').available !}
 unavailable-subtitle: [+ pl_uc_relief_why +]
 on-arrival: {!

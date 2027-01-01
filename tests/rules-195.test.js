@@ -174,7 +174,7 @@ test('1.95 (7, 8A): the balance after a settlement is told in whole sentences, w
     A.resolution.F = { pils: 1, legal: 2 };
     S.coup.settlement = 'coup.offer.inspectorate_law';
     PolishSecurity.chapterTwoBilansView(Q);
-    assert.match(Q.pl_c2_b_course, /\. W wyniku lepszej organizacji siły rządowe dyktowały warunki ugody\. Rząd pozostał, a Sejm ma w ciągu pół roku uchwalić ustawę, która da Piłsudskiemu niezależny inspektorat armii\./);
+    assert.match(Q.pl_c2_b_course, /Siły rządowe były lepiej zorganizowane, więc to one dyktowały warunki ugody\. Rząd pozostał, a Sejm ma w ciągu pół roku uchwalić ustawę, która da Piłsudskiemu niezależny inspektorat armii\./);
     // The camp had the edge: the change of cabinet.
     A.resolution.F = { pils: 2, legal: 1 };
     S.coup.settlement = 'coup.offer.cabinet_change';

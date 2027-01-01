@@ -12,13 +12,13 @@
     "title: Gradual limitation of emission": "title: Stopniowe ograniczanie emisji",
     "title: Postpone the reform": "title: Odłóż reformę",
     "title: Start the campaign “Against high prices”": "title: Rozpocznij kampanię „Przeciw drożyźnie”",
-    "subtitle: Cost: 1 resource. It reaches the workers and the intelligentsia[? if pl_ev_strong : , and in this crisis more strongly than usual ?].": "subtitle: Koszt: 1 jednostka środków. Trafia do robotników i inteligencji[? if pl_ev_strong : , a w tym kryzysie mocniej niż zwykle ?].",
+    "subtitle: Cost: 1 resource. We win votes among the workers and the intelligentsia[? if pl_ev_strong : , and in this crisis more than usual?].": "subtitle: Koszt: 1 jednostka środków. Zyskujemy głosy robotników i inteligencji[? if pl_ev_strong : , a w tym kryzysie więcej niż zwykle?].",
     "title: Leave the reform to the cabinet": "title: Zostaw reformę rządowi",
     "- @root: Continue.": "- @root: Dalej.",
-    "subtitle: Cost: [+ pl_cost3 +]. The złoty comes after three months, but the cuts and the lack of credit will hit the factories.": "subtitle: Koszt: [+ pl_cost3 +]. Złoty wchodzi po trzech miesiącach, ale cięcia i brak kredytu uderzą w zakłady.",
-    "subtitle: Cost: [+ pl_cost3 +]. The złoty comes after three months; it needs a working protection for the unemployed.": "subtitle: Koszt: [+ pl_cost3 +]. Złoty wchodzi po trzech miesiącach; wymaga działającej ochrony bezrobotnych.",
-    "subtitle: Cost: [+ pl_cost2 +]. Cheaper, but the złoty comes only after five months.": "subtitle: Koszt: [+ pl_cost2n +]. Taniej, ale złoty wchodzi dopiero po pięciu miesiącach.",
-    "subtitle: Cost: 0 budget units. The reform can be started later with the card “Currency Stabilisation”.": "subtitle: Koszt: 0 jednostek budżetu. Reformę można zacząć później kartą „Stabilizacja waluty”.",
-    "subtitle: Cost: 0 budget units. The cabinet will prepare the reform itself.": "subtitle: Koszt: 0 jednostek budżetu. Rząd sam przygotuje reformę."
+    "subtitle: Cost: [+ pl_cost3 +]. The złoty comes after three months, but the cuts and the lack of credit will hit the factories.": "subtitle: Koszt: [+ pl_cost3 +]. Złoty wejdzie do obiegu po trzech miesiącach, ale cięcia i brak kredytu uderzą w zakłady.",
+    "subtitle: Cost: [+ pl_cost3 +]. The złoty comes after three months. The benefits for the unemployed must work first.": "subtitle: Koszt: [+ pl_cost3 +]. Złoty wejdzie do obiegu po trzech miesiącach. Najpierw muszą działać zasiłki dla bezrobotnych.",
+    "subtitle: Cost: [+ pl_cost2 +]. Cheaper, but the złoty comes only after five months.": "subtitle: Koszt: [+ pl_cost2n +]. Taniej, ale złoty wejdzie do obiegu dopiero po pięciu miesiącach.",
+    "subtitle: Cost: 0 budget units. The reform can be started later with the card “Currency Stabilisation”.": "subtitle: Koszt: 0 jednostek budżetu. Reformę możemy zacząć później na karcie „Stabilizacja waluty”.",
+    "subtitle: Cost: 0 resources. The cabinet prepares the reform itself, and we do not answer for its results.": "subtitle: Koszt: 0 jednostek środków. Rząd sam przygotuje reformę, a my nie odpowiadamy za jej skutki."
   }
 }

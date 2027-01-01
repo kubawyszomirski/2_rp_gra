@@ -69,7 +69,7 @@ test('2.03 the Senate of chapter III: the largest list gains, as in 1922 and 193
 test('2.03 the Senate returns our law with amendments; the card says it beforehand, and the Sejm rejects the amendments by 11/20', () => {
   const {engine, Q, S} = tenantsBill('en');
   PolishProjects.billCardView(Q, 'tenants');
-  assert.match(Q.pl_bill_file_line, /If the Sejm passes it, the Senate, where .+ has the most seats, will return it with amendments, and the Sejm can overrule it only by 11\/20 of those voting, which this law does not have today\./);
+  assert.match(Q.pl_bill_file_line, /But the Senate, where .+ has the most seats, will return it with amendments\. To reject them the Sejm needs 55 per cent of the votes, and there are not so many today/);
   PolishProjects.billFile(Q, 'tenants', 'file');
   nextMonth(Q);
   const view = PolishProjects.initiativeVoteView(Q);
@@ -87,9 +87,9 @@ test('2.03 the Senate returns our law with amendments; the card says it beforeha
   nextMonth(Q);
   assert.equal(PolishProjects.senateDue(Q), true);
   engine.goToScene('polish_event_senate_return');
-  assert.match(page(engine), /has returned our law „Protection of tenants” with amendments: it wants „rises suspended for nine months”\. The Sejm accepts the amendments by a simple majority or rejects them by 11\/20 of those voting\./);
+  assert.match(page(engine), /has returned our law „Protection of tenants” with amendments: it wants „rises suspended for nine months”\. The Sejm accepts the amendments by a simple majority or rejects them by 55 per cent of those voting\./);
   assert.deepEqual(ids(engine), ['polish_event_senate_return.override', 'polish_event_senate_return.accept']);
-  assert.match(flat(choice(engine, 'polish_event_senate_return.override').subtitle), /^Cost: 0 resources\. If the Sejm voted today, the law in our version would .+; the Sejm needs 11\/20 of those voting\. If the vote fails, the law takes effect in the version of the Senate\.$/);
+  assert.match(flat(choice(engine, 'polish_event_senate_return.override').subtitle), /^Cost: 0 resources\. If the Sejm voted today, the law in our version would .+; the Sejm needs 55 per cent of those voting\. If the vote fails, the law takes effect in the version of the Senate\.$/);
   assert.match(flat(choice(engine, 'polish_event_senate_return.accept').subtitle), /^Cost: 0 resources\. The law takes effect at once in the version of the Senate, without the risk of a defeat in the Sejm\. .+ appreciates the concession \(\+3\)\./);
   S.rng.rolls['senate:tenants:override:t' + Q.time] = 0.01;
   choose(engine, 'polish_event_senate_return.override');
@@ -112,10 +112,10 @@ test('2.03 without 11/20 the amendments of the Senate stay; accepting them pleas
     nextMonth(Q);
     engine.goToScene('polish_event_senate_return');
     assert.match(page(engine), /^Senat zwraca ustawę\nSenat, w którym najwięcej mandatów ma .+, zwrócił naszą ustawę „Ochrona lokatorów” z poprawkami: chce wersji „podwyżki zawieszone na dziewięć miesięcy”\./);
-    assert.match(flat(choice(engine, 'polish_event_senate_return.override').subtitle), /^Koszt: 0 jednostek środków\. Gdyby Sejm głosował dziś, ustawa w naszej wersji .+; Sejm potrzebuje do tego 11\/20 głosujących\./);
+    assert.match(flat(choice(engine, 'polish_event_senate_return.override').subtitle), /^Koszt: 0 jednostek środków\. Gdyby Sejm głosował dziś, ustawa w naszej wersji .+; Sejm potrzebuje do tego 55 procent głosów\./);
     S.rng.rolls['senate:tenants:override:t' + Q.time] = 0.99;
     choose(engine, 'polish_event_senate_return.override');
-    assert.match(page(engine), /Sejm nie zebrał 11\/20 głosujących, więc poprawki Senatu zostają: za \d+ posłów/);
+    assert.match(page(engine), /Sejm nie zebrał 55 procent głosów, więc poprawki Senatu zostają: za \d+ posłów/);
     const law = S.parliament.laws.filter(l => l.initiative && l.initiative.id === 'tenants')[0];
     assert.equal(law.variant, 'rent_suspension');
     assert.equal(law.senate, 'amended');

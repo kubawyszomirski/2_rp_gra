@@ -110,8 +110,8 @@ test('2.14 „Następcy Marszałka”: once in X–XII 1935 under the sanacja, w
   assert.equal(PolishSecurity.successorsDue(Q), true);
   engine.goToScene('polish_event_c4_successors');
   const text = page(engine);
-  assert.equal(text, 'Następcy Marszałka\nPo śmierci Piłsudskiego spór o przewodnictwo w obozie władzy pozostaje otwarty. Z rządu odchodzi najwierniejszy człowiek ' +
-    'Marszałka, Walery Sławek, a o władzę walczą prezydent oraz wojskowi skupieni wokół generalnego inspektora armii.\n');
+  assert.equal(text, 'Następcy Marszałka\nPo śmierci Piłsudskiego spór o przewodnictwo w obozie władzy pozostaje otwarty. Z rządu odchodzi najwierniejszy ' +
+    'człowiek Marszałka, Walery Sławek, a o władzę walczą prezydent oraz wojskowi skupieni wokół generalnego inspektora sił zbrojnych.\n');
   assert.deepEqual(titles(engine), ['Czekamy na rozwój wypadków']);
   allCost(engine);
   choose(engine, '@wait');
@@ -159,7 +159,7 @@ test('2.14 „Obóz prezydencki szuka kontaktu z PPS”: relations at least cool
   const {engine, Q, S} = contactReady('pl');
   engine.goToScene('polish_event_c4_contact');
   const text = page(engine);
-  assert.match(text, /^Obóz prezydencki szuka kontaktu z PPS\nLudzie prezydenta pytają, czy PPS i nasze związki poparłyby prezydenta w sporze z wojskowymi\./);
+  assert.match(text, /^Obóz prezydencki szuka kontaktu z PPS\nLudzie prezydenta chcą wiedzieć, czy PPS i nasze związki poparłyby go w sporze z wojskowymi\./);
   assert.deepEqual(titles(engine), ['Podejmujemy rozmowy', 'Nie mieszamy się w spór w sanacji']);
   allCost(engine);
   noTrace(text + subs(engine).join(' '));
@@ -252,7 +252,7 @@ test('2.14 OZN with PPS in the cabinet: the President’s people break with the 
   assert.equal(S.parliament.clubs.find(c => c.id === 'bbwr').seats, before - seats);
   assert.equal(S.parliament.clubs.find(c => c.id === 'zpd').seats, seats);
   assert.match(page(engine), new RegExp('Ludzie prezydenta zrywają z wojskowymi\\. Z klubu sanacji odchodzi ' + seats + ' posłów, którzy zakładają klub Zjednoczenie Pracy i Demokracji\\. ' +
-    'Klub rządzi razem z nami, a w wyborach pójdzie z PPS na wspólnej liście przeciw OZN\\. OZN jest nam teraz bardziej wrogi \\(−10\\)\\.'));
+    'Klub rządzi razem z nami, a w wyborach wystawi z PPS wspólną listę przeciw OZN\\. OZN jest nam teraz bardziej wrogi \\(−10\\)\\.'));
   assert.equal(S.actors.relations.zpd, Math.min(100, bbwr + 15));
   assert.ok(S.cabinet.partner_ids.indexOf('zpd') >= 0 && S.cabinet.partner_ids.indexOf('pps') >= 0);
   assert.equal(PolishSecurity.presidentCamp(S), true);

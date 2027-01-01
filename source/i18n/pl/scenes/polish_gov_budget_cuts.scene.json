@@ -6,13 +6,13 @@
   "subtitle: An urgent card: the cabinet plans cuts of the budget.": "subtitle: Pilna karta: rząd planuje cięcia w budżecie.",
   "= Budget cuts": "= Cięcia budżetowe",
   "[+ pl_cuts_intro +]": "[+ pl_cuts_intro +]",
-  "title: We stay and put our name to the cuts": "title: Zostajemy i firmujemy cięcia",
-  "subtitle: Cost: 0 resources. The budget gains, but some workers turn away from PPS, and the Left of PPS is displeased.": "subtitle: Koszt: 0 jednostek środków. Budżet zyskuje, ale część robotników odwraca się od PPS, a Lewica PPS jest niezadowolona.",
+  "title: We stay and vote for the cuts": "title: Zostajemy i głosujemy za cięciami",
+  "subtitle: Cost: 0 resources. The budget gains 1 unit, but some workers turn away from PPS, and the discontent of the Left of PPS rises (+5).": "subtitle: Koszt: 0 jednostek środków. Budżet zyskuje 1 jednostkę, ale część robotników odwraca się od PPS, a niezadowolenie Lewicy PPS wzrasta (+5).",
   "title: We fight to persuade our partners": "title: Walczymy, żeby przekonać partnerów",
-  "subtitle: Cost: 2 resources. The cuts wait[+ pl_cuts_treasury +], and the cabinet comes back to them in a quarter.": "subtitle: Koszt: 2 jednostki środków. Cięcia czekają[+ pl_cuts_treasury +], a rząd wróci do nich za kwartał.",
+  "subtitle: Cost: 2 resources. The cabinet puts the cuts off for a quarter[+ pl_cuts_treasury +].": "subtitle: Koszt: 2 jednostki środków. Rząd odkłada cięcia na kwartał[+ pl_cuts_treasury +].",
   "unavailable-subtitle: [+ pl_cuts_fight_why +]": "unavailable-subtitle: [+ pl_cuts_fight_why +]",
   "title: We leave the cabinet": "title: Wychodzimy z rządu",
-  "subtitle: Cost: 0 resources. The Left of PPS calms down. [+ pl_sup_withdraw_outcome +]": "subtitle: Koszt: 0 jednostek środków. Lewica PPS się uspokaja. [+ pl_sup_withdraw_outcome +]",
+  "subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3). [+ pl_sup_withdraw_outcome +]": "subtitle: Koszt: 0 jednostek środków. Niezadowolenie Lewicy PPS spada (−3). [+ pl_sup_withdraw_outcome +]",
   "[+ pl_cuts_result +]": "[+ pl_cuts_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

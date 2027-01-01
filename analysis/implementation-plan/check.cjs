@@ -151,12 +151,21 @@ for (const t of tokens.filter(x => x.includes('/') && !x.includes('*') && !x.sta
   assert.ok(markedNew, `${t} exists or is marked (nowy)`);
   files.planned.push(t);
 }
+// Z — 2.41: sixteen scenes that nothing could show any more were removed (PL-CARDS-2.41); the plan names them as removed, and they stay out of the game.
+const GONE_241 = new Set(['polish_constitution_project', 'polish_parliament_army_oversight', 'polish_unemployment_bill', 'polish_event_strike_1923',
+  'polish_event_strike_response', 'polish_event_strike_rejection', 'polish_strike_steps', 'polish_legislative_initiative', 'polish_legislative_initiative_state',
+  'polish_gov_budget_plan', 'polish_party_economic_program', 'polish_party_constitution_defence', 'polish_party_congress', 'polish_event_coup_warning',
+  'polish_discard', 'polish_advisor_commit']);
+const gone = f => GONE_241.has(path.basename(f).replace(/\.scene\.dry$/, ''));
+for (const id of GONE_241) for (const dir of ['', 'party_affairs/', 'government_affairs/']) {
+  assert.ok(!fs.existsSync(path.join(root, 'source/scenes', dir, id + '.scene.dry')), `${id} was removed in 2.41`);
+}
 // Bare names listed next to a folder in the same line exist in that folder.
 for (const line of plan.split('\n')) {
   const folder = (line.match(/`(source\/(?:scenes\/(?:government_affairs|party_affairs)|qdisplays)\/)`/) || [])[1];
   if (!folder) continue;
   const ext = folder.startsWith('source/qdisplays') ? '.qdisplay.dry' : '.scene.dry';
-  for (const name of [...line.matchAll(/`([a-z_]+)`/g)].map(m => m[1])) {
+  for (const name of [...line.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).filter(name => !gone(name))) {
     assert.ok(fs.existsSync(path.join(root, folder, name + ext)), `${folder}${name}${ext} exists`);
     files.existing++;
   }
@@ -206,7 +215,7 @@ assert.equal(appE.length, 7, 'appendix E lists seven variables');
 assert.ok(stages[1].text.includes('**Stan:** wykonany'), 'stage 1 is marked as done');
 const stage1Files = ['source/rules/polish_engine_hooks.js', 'source/scenes/polish_advisor_commit.scene.dry', 'source/scenes/polish_event_router.scene.dry',
   'source/scenes/polish_discard.scene.dry', 'tests/rules-turn.test.js', 'tests/polish-turn.test.js'];
-for (const f of stage1Files) assert.ok(fs.existsSync(path.join(root, f)), `stage 1 file ${f} exists`);
+for (const f of stage1Files.filter(f => !gone(f))) assert.ok(fs.existsSync(path.join(root, f)), `stage 1 file ${f} exists`);
 assert.ok(decisions.includes('Decyzje etapu 1 (Z — 0.42):'), 'stage 1 decisions recorded');
 assert.ok(plan.includes('## 11. Ustalenia z etapu 1'), 'stage 1 findings');
 assert.ok(/^### 23\.15\. Etap 1 wdrożony/m.test(tr), 'reference 23.15 records stage 1');
@@ -217,7 +226,8 @@ const advisers = ['arciszewski', 'czapinski', 'daszynski', 'drobner', 'dubois', 
 const commits = advisers.reduce((n, a) => n + (read(`source/scenes/advisors/${a}.scene.dry`).match(/^call: polish_advisor_commit$/gm) || []).length, 0);
 // Stage 4 added the second Labour Programme option of Arciszewski (benefits), hence 22; stage 6 opened Czapiński's
 // public ownership and workers' representation, which open the Industry card, hence 24.
-assert.equal(commits, 24, 'every Polish adviser action commits through the rules module');
+// Z — 2.41: the advisers left the game in 1.42, and their dead actions went with polish_advisor_commit.
+assert.equal(commits, 0, 'no dead action of an adviser is left');
 
 // ---- Stage 2 (0.43): done, its files exist, its decisions and findings are recorded; decision 1 moved
 // card 7.7 and "Kompromis listowy a Lewica" to stage 3 and "C4" to stage 4.
@@ -259,7 +269,7 @@ const stage4Files = ['source/rules/polish_economy.js', 'source/rules/polish_proj
   'tests/rules-economy.test.js', 'tests/rules-projects.test.js', 'tests/polish-economy.test.js', 'tests/polish-government-cards.test.js'];
 const govCards = ['labor_rights', 'social_welfare', 'finance', 'currency', 'investment', 'industry', 'public_works', 'land', 'agriculture',
   'education', 'minority_schools', 'justice', 'heritage'];
-for (const f of stage4Files.concat(govCards.map(c => `source/scenes/government_affairs/polish_gov_${c}.scene.dry`))) {
+for (const f of stage4Files.concat(govCards.map(c => `source/scenes/government_affairs/polish_gov_${c}.scene.dry`)).filter(f => !gone(f))) {
   assert.ok(fs.existsSync(path.join(root, f)), `stage 4 file ${f} exists`);
 }
 assert.ok(decisions.includes('Decyzje etapu 4 (Z — 0.45):'), 'stage 4 decisions recorded');
@@ -288,7 +298,7 @@ const stage5Files = ['source/rules/polish_electorate.js', 'source/rules/polish_p
   'tests/rules-strategy.test.js', 'tests/rules-factions.test.js'];
 const partyCards = ['organizations', 'militia', 'dues', 'media', 'direction', 'main_opponent', 'pils_influence', 'form_of_power', 'electoral_base',
   'slavic_autonomy', 'jewish_cooperation', 'ussr_position', 'economic_program', 'unity', 'advisers'];
-for (const f of stage5Files.concat(partyCards.map(c => `source/scenes/party_affairs/polish_party_${c}.scene.dry`))) {
+for (const f of stage5Files.concat(partyCards.map(c => `source/scenes/party_affairs/polish_party_${c}.scene.dry`)).filter(f => !gone(f))) {
   assert.ok(fs.existsSync(path.join(root, f)), `stage 5 file ${f} exists`);
 }
 assert.ok(decisions.includes('Decyzje etapu 5 (Z — 0.46):'), 'stage 5 decisions recorded');
@@ -317,7 +327,7 @@ assert.ok(stages[6].text.includes('**Stan:** wykonany'), 'stage 6 is marked as d
 const stage6Files = ['source/rules/polish_unions.js', 'source/scenes/polish_union_agenda.scene.dry', 'source/scenes/polish_event_strike_1923.scene.dry',
   'source/scenes/polish_strike_steps.scene.dry', 'source/scenes/polish_event_strike_response.scene.dry', 'source/scenes/polish_event_strike_rejection.scene.dry',
   'tests/rules-strike.test.js', 'tests/polish-strike.test.js'];
-for (const f of stage6Files) assert.ok(fs.existsSync(path.join(root, f)), `stage 6 file ${f} exists`);
+for (const f of stage6Files.filter(f => !gone(f))) assert.ok(fs.existsSync(path.join(root, f)), `stage 6 file ${f} exists`);
 assert.ok(decisions.includes('Decyzje etapu 6 (Z — 0.47):'), 'stage 6 decisions recorded');
 assert.ok(plan.includes('## 16. Ustalenia z etapu 6'), 'stage 6 findings');
 assert.ok(/^### 23\.20\. Etap 6 wdrożony/m.test(tr), 'reference 23.20 records stage 6');
@@ -328,8 +338,9 @@ assert.ok(pageOrder[0] < pageOrder[1] && pageOrder[1] < pageOrder[2], 'the union
 assert.equal(byStageB[6].length, 21, 'stage 6 keeps 21 tests of 21.1 (18 and three strike tests of Z — 0.57)');
 const strikeTests = read('tests/rules-strike.test.js') + read('tests/polish-strike.test.js') + read('tests/rules-economy.test.js');
 for (const name of byStageB[6]) assert.ok(strikeTests.includes(`test('${name}`), `stage 6 test „${name}” is implemented`);
-for (const [id, category] of [['society.strike_1923', 5], ['parliament.strike_response', 5], ['society.strike_settlement_rejection', 1]]) {
-  assert.ok(new RegExp(`definition_id: '${id.replace('.', '\\.')}', category: ${category}`).test(rulesSource), `${id} is one definition of the queue with category ${category}`);
+// Z — 2.41: the three events of the strike of 1923 left the queue with their scenes.
+for (const id of ['society.strike_1923', 'parliament.strike_response', 'society.strike_settlement_rejection']) {
+  assert.ok(!rulesSource.includes(`definition_id: '${id}'`), `${id} left the queue in 2.41`);
 }
 for (const scene of ['labor_unrest', 'unions_declare_independence']) {
   assert.ok(/^view-if: not polish_union_rules and \(/m.test(read(`source/scenes/events/${scene}.scene.dry`)), `${scene} stays in the files, outside the Polish queue`);
@@ -338,9 +349,11 @@ const unionsSource = read('source/rules/polish_unions.js');
 assert.ok(unionsSource.includes("const PLANT_PROFILE_ID = 'synthetic_plants_v1';") && unionsSource.includes("const STATE_PROFILE_ID = 'strike_state_profiles_v1';"),
   'decisions 2A and 3A: the synthetic plant profile and the state profile are named');
 const czapinski = read('source/scenes/advisors/czapinski.scene.dry');
-// Z — 0.94 (the user's decisions of 24 X 2026): the representation became the law on works councils of the card Economic Democracy.
-assert.ok((czapinski.match(/^go-to: polish_gov_industry$/gm) || []).length === 1 && (czapinski.match(/^go-to: polish_gov_economic_democracy$/gm) || []).length === 1 &&
-  !/choose-if: \{! return false !\}/.test(czapinski), 'Czapiński: public ownership opens the Industry card and works councils the card Economic Democracy');
+// Z — 2.41: his two roads (public ownership and the law on works councils, 0.94) went with the dead actions of the advisers; the cards they opened stay.
+assert.ok(!/^go-to: polish_gov_/m.test(czapinski), 'Czapiński opens no card any more');
+for (const card of ['industry', 'economic_democracy']) {
+  assert.ok(fs.existsSync(path.join(root, `source/scenes/government_affairs/polish_gov_${card}.scene.dry`)), `the card polish_gov_${card} stays`);
+}
 
 // ---- Stage 7 (0.48): done, its files exist, its decisions and findings are recorded; the three dated inputs of decision 1,
 // the certain assassination of decision 2 and the legal profile of restrictions of decision 3; the coup engine keeps the
@@ -352,7 +365,7 @@ const stage7Files = ['source/rules/polish_politics.js', 'source/rules/polish_sec
   'source/scenes/government_affairs/polish_gov_interior.scene.dry', 'source/scenes/government_affairs/polish_gov_military.scene.dry',
   'source/scenes/government_affairs/polish_gov_pils_agreement.scene.dry', 'tests/rules-politics.test.js', 'tests/polish-democracy.test.js',
   'tests/rules-coup.test.js', 'tests/polish-coup.test.js'];
-for (const f of stage7Files) assert.ok(fs.existsSync(path.join(root, f)), `stage 7 file ${f} exists`);
+for (const f of stage7Files.filter(f => !gone(f))) assert.ok(fs.existsSync(path.join(root, f)), `stage 7 file ${f} exists`);
 assert.ok(decisions.includes('Decyzje etapu 7 (Z — 0.48):'), 'stage 7 decisions recorded');
 assert.ok(plan.includes('## 17. Ustalenia z etapu 7'), 'stage 7 findings');
 assert.ok(/^### 23\.21\. Etap 7 wdrożony/m.test(tr), 'reference 23.21 records stage 7');

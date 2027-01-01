@@ -36,7 +36,7 @@ Industry and Trade can place orders with home industry and decide the fate of pl
 
 @orders
 title: Place public orders
-subtitle: Cost: [+ pl_cost2 +]. Output grows for three months (+0.3 percentage points a month).
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. Output grows for three months (+0.3 percentage points a month).
 choose-if: {! return PolishProjects.optionStatus(Q, 'industrial_policy', 'orders').available !}
 unavailable-subtitle: [+ pl_industrial_policy_orders_why +]
 on-arrival: {!
@@ -45,8 +45,8 @@ PolishProjects.chooseOption(Q, 'industrial_policy', 'orders');
 go-to: result
 
 @rescue
-title: Rescue a threatened plant with credit
-subtitle: Cost: [+ pl_cost2 +]. In return the owner keeps the plant and its jobs; the industrialists are at once less displeased (−4), and the plant works in full again.
+title: Rescue [+ pl_gc_rescue_plant +] with credit
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. In return the owner keeps the plant and its jobs; the industrialists are at once less displeased (−4), and the plant works in full again.
 choose-if: {! return PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').available !}
 unavailable-subtitle: [+ pl_industrial_policy_rescue_why +]
 on-arrival: {!
@@ -55,8 +55,8 @@ PolishProjects.chooseOption(Q, 'industrial_policy', 'rescue');
 go-to: result
 
 @public_control
-title: Take a plant under public control
-subtitle: Cost: 0 budget units. A public board takes over the management of the plant. The workers keep their jobs, but the displeasure of the industrialists rises sharply (+15). [? if pl_industrial_policy_public_control_coalition : [+ pl_industrial_policy_public_control_coalition +] ?]
+title: Take [+ pl_gc_control_plant +] under public management
+subtitle: Cost: the month's decision. The workers keep their jobs, but the displeasure of the industrialists rises sharply (+15), and so does the anger of the right (+10). [? if pl_industrial_policy_public_control_coalition : [+ pl_industrial_policy_public_control_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control').available !}
 unavailable-subtitle: [+ pl_industrial_policy_public_control_why +]
 on-arrival: {!
@@ -66,7 +66,7 @@ go-to: result
 
 @halt_orders
 title: Halt the state orders
-subtitle: Cost: 0 budget units. The budget gains 1 unit at once. The plants lose their orders: output falls a little for three months, and unemployment rises.
+subtitle: Cost: the month's decision. The budget gains 1 unit at once. The plants lose their orders: output falls a little for three months, and unemployment rises.
 choose-if: {! return PolishProjects.optionStatus(Q, 'industrial_policy', 'halt_orders').available !}
 unavailable-subtitle: [+ pl_industrial_policy_halt_orders_why +]
 on-arrival: {!
@@ -89,6 +89,7 @@ go-to: polish_c3_partner_veto if pl_c3v_due; result if not pl_c3v_due
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

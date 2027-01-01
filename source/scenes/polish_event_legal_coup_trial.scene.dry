@@ -19,7 +19,7 @@ PolishSecurity.coupTrialView(Q);
 
 @open
 title: Demand an open trial
-subtitle: Cost: 0 resources. The National Democrats (+2) and the Christian Democrats (+1) come closer, and the Left (−2) and the Centre (−1) are pleased; but the relation with Piłsudski worsens (−4), and the dissent of the Piłsudczycy rises (+6).
+subtitle: Cost: 0 resources. Relations with the National Democrats (+2) and the Christian Democrats (+1) improve, but those with Piłsudski worsen (−4). The discontent of the Left (−2) and the Centre of PPS (−1) falls, and that of the Piłsudczycy rises (+6). If we called for an amnesty before, our credibility falls (−2).
 choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'open').available !}
 on-arrival: {!
 PolishSecurity.coupTrialChoose(Q, 'open');
@@ -28,7 +28,7 @@ go-to: result
 
 @pardon
 title: Back the pardon of the President
-subtitle: Cost: 0 resources. The relation with Piłsudski improves (+4) and the Piłsudczycy are pleased (−4), but the National Democrats (−2) and the Christian Democrats (−1) take it badly, and the Left is displeased (+3).
+subtitle: Cost: 0 resources. Relations with Piłsudski improve (+4), but those with the National Democrats (−2) and the Christian Democrats (−1) worsen. The discontent of the Piłsudczycy of PPS falls (−4), and that of the Left rises (+3). If we demanded a trial before, our credibility falls (−2).
 choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'pardon').available !}
 on-arrival: {!
 PolishSecurity.coupTrialChoose(Q, 'pardon');
@@ -37,7 +37,7 @@ go-to: result
 
 @silent
 title: Keep silent
-subtitle: Cost: 0 resources. Nothing changes with the other parties, but the Piłsudczycy (+2) and the Left (+1) are a little displeased.
+subtitle: Cost: 0 resources. Relations with the other parties do not change, but the discontent of the Piłsudczycy (+2) and the Left of PPS (+1) rises.
 choose-if: {! return PolishSecurity.coupTrialStatus(Q, 'silent').available !}
 on-arrival: {!
 PolishSecurity.coupTrialChoose(Q, 'silent');

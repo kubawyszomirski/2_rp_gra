@@ -5,9 +5,8 @@ card-image: img/polish/malinowski.jpg
 view-if: malinowski_advisor = 1
 new-page: true
 on-arrival: {!
-// Adviser actions of technical reference 10.4.3 (card catalogue 6.6): 0 T, their own R, one shared cooldown of
-// six months for all advisers (4.4); the effects are the approved P numbers, applied by PolishParty.
-PolishParty.advisorView(Q, 'malinowski');
+// Z — 1.42: a portrait of a member of the Committee with a short biography and no actions; the retired actions went
+// with 2.41 (A15).
 PolishParty.shortBio(Q, 'malinowski');
 !}
 
@@ -16,17 +15,3 @@ PolishParty.shortBio(Q, 'malinowski');
 [+ pl_adv_faction +]. [+ pl_adv_bio +]
 
 - @root: Return to main
-
-@organize_pilsudczyks
-title: Organize the Piłsudczyks
-subtitle: The Piłsudczycy grow stronger (+8) and their dissent falls (−10). No change of the relation with Piłsudski or of the army. Builds militarism.
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'malinowski', 'organize_pilsudczyks').available !}
-unavailable-subtitle: [+ pl_advact_organize_pilsudczyks_why +]
-call: polish_advisor_commit
-on-arrival: {!
-PolishParty.advisorAction(Q, 'malinowski', 'organize_pilsudczyks');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.

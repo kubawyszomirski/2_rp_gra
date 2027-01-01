@@ -194,7 +194,6 @@ test('Termin zamachu 1.40: nothing before I 1926 even at pressure 100; then thre
   PolishSecurity.checkCoupGates(Q, T(1925, 12));
   assert.equal(S.coup.phase, 'political_crisis');
   assert.deepEqual(S.coup.countdown, { started_at: T(1925, 12), due_at: T(1926, 4), trigger: 'pressure' });
-  assert.equal(S.politics.due.polish_event_coup_warning, 'warning:t' + T(1925, 12), 'the warning comes with the preparations');
   for (const t of [T(1926, 1), T(1926, 2)]) {
     PolishSecurity.checkCoupGates(Q, t);
     assert.equal(S.coup.attempt_id, null, 'no attempt during the preparations');
@@ -266,9 +265,11 @@ test('Żądanie dymisji przy niezadowoleniu 47 (21.2c): in an open rejected disp
   for (const t of [1, 2, 3]) PolishUnions.watchWages(Q, t);
   const rec = PolishUnions.records(S).find(r => r.kind === 'wage_case');
   assert.ok(rec && rec.rejected, 'an open dispute with an unresolved demand');
-  assert.equal(PolishUnions.caseStatus(Q, 'cabinet_resignation').available, true);
+  // Z — 2.41 (A15): the demand is a goal of the political strike on the card of a dispute (the event of 1923 left the game).
+  PolishUnions.setupChoose(Q, 'goal', 'political');
+  assert.equal(PolishUnions.launchStatus(Q).available, true);
   const cabinet = S.cabinet.id, ballots = S.ballots.length;
-  PolishUnions.caseChoose(Q, 'cabinet_resignation');
+  PolishUnions.launchStrike(Q);
   assert.ok(rec.demands.some(d => d.kind === 'cabinet_resignation'), 'the demand is recorded');
   assert.deepEqual([S.cabinet.id, S.cabinet.status, S.ballots.length], [cabinet, 'active', ballots], 'no automatic dismissal or vote');
 });
@@ -391,8 +392,8 @@ test('Front z komunistami (poprawka 1, 9.6; 1.19; 1.37): chapter I forms no cabi
   // A later chapter: the gates of the cabinets decide again.
   S.chapter.number = 2;
   PolishGovernment.changeRelation(Q, 'kpp', 60 - S.actors.relations.kpp, 'fixture');
-  assert.match(reason('united_left'), /Relation with KPP is below 65/);
-  assert.match(reason('workers_front'), /Relation with KPP is below 70/);
+  assert.match(reason('united_left'), /Our relations with the communists are too cool/);
+  assert.match(reason('workers_front'), /Our relations with the communists are too cool/);
   assert.equal(PolishGovernment.portfolioFit('kpp', { configuration_id: 'united_left', members: ['pps', 'psl_wyzwolenie', 'npr', 'kpp'], portfolios: {} }), 100);
 });
 

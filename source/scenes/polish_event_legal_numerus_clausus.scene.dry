@@ -22,7 +22,7 @@ PolishSecurity.rightCourseView(Q, 'numerus_clausus');
 
 @sejm
 title: Fight the bill in the Sejm
-subtitle: Cost: 0 resources. The club of PPS will try to win over NPR and PSL Piast, and the bill falls if they cross to our side. The National Democrats take it badly (−2).
+subtitle: Cost: 0 resources. The club of PPS will try to win over NPR and PSL Piast, and the bill falls if they cross to our side. [+ pl_c2_rc_sway +] The National Democrats take it badly (−2).
 view-if: pl_c2_rc_partner = 0
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'sejm').available !}
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 # Z — 1.68 (decision 11A of 5 XII 2026): doing nothing instead of the common front; the front above stays for a game saved on the card.
 @stand_aside
 title: Do nothing
-subtitle: Cost: 0 resources. The bill passes, and nothing else changes.
+subtitle: Cost: 0 resources. The majority passes the bill: democracy weakens (−1), the minorities feel wronged, and the dispute with the right grows sharper.
 view-if: pl_c2_rc_partner = 0
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'stand_aside').available !}
 on-arrival: {!
@@ -64,7 +64,7 @@ go-to: result
 
 @block
 title: Block the bill in the cabinet
-subtitle: Cost: 0 resources. The bill does not pass, but relations with [+ pl_c2_rc_partners +] worsen (−5), and the coalition creaks.
+subtitle: Cost: 0 resources. The bill does not pass, but relations with [+ pl_c2_rc_partners +] worsen (−5), and a dispute grows in the coalition.
 view-if: pl_c2_rc_partner = 1
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'block').available !}
 on-arrival: {!
@@ -74,7 +74,7 @@ go-to: result
 
 @soften
 title: Accept a softer bill
-subtitle: Cost: 0 resources. The cabinet backs a softer bill: the minorities suffer less, and the coalition holds, but the Left is displeased (+4).
+subtitle: Cost: 0 resources. The cabinet backs a softer bill: the minorities suffer less, and the coalition holds, but the discontent of the Left of PPS rises (+4).
 view-if: pl_c2_rc_partner = 1
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'soften').available !}
 on-arrival: {!

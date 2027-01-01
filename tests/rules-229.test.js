@@ -418,7 +418,7 @@ test('2.29, Berlin: under another premier leaving it costs the discontent of the
 });
 
 test('2.29, Berlin: PPS outside the cabinet criticises the agreement in the Sejm or is silent; the cabinet signs anyway', () => {
-  const first = 'Koszt: 0 jednostek środków. Nasz poseł mówi z trybuny, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. ';
+  const first = 'Koszt: 0 jednostek środków. Nasz poseł ostrzega z trybuny, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. ';
   const c = at('berlin_declaration');
   show(c, EVENTS.berlin_declaration.scene);
   assert.deepEqual(ids(c.engine), ['criticise', 'silent']);
@@ -427,7 +427,7 @@ test('2.29, Berlin: PPS outside the cabinet criticises the agreement in the Sejm
   assert.equal(sub(c.engine, 'criticise'), first + 'Niezadowolenie Lewicy PPS spada (−3) i Międzynarodówka to docenia, ale stosunki z sanacją się pogarszają (−3).');
   assert.match(sub(c.engine, 'silent'), /wchodzi w życie\. Niezadowolenie Lewicy PPS wzrasta \(\+3\), bo partia milczy o umowie z Hitlerem\.$/);
   choose(c, 'criticise');
-  assert.match(page(c.engine), /Nasz poseł mówi z trybuny Sejmu.*deklaracja wchodzi w życie\./);
+  assert.match(page(c.engine), /Nasz poseł ostrzega z trybuny Sejmu.*deklaracja wchodzi w życie\./);
   assert.deepEqual([c.F.west, c.F.prague, left(c), PolishSecurity.lsiRelation(c.S) - c.lsi, !!shock(c), moved(c)], [38, 1, 27, 3, true, {bbwr: -3}]);
   settledOnce(c, 'criticise');
 

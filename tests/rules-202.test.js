@@ -82,7 +82,7 @@ test('2.02 a partner rejects a step: the warning on the option, the page „Koal
   assert.equal(rel(S, 'psl_piast'), piast + 3);
   assert.equal(S.chapter_three.plan.steps.length, 1);
   assert.equal(S.chapter_three.plan.steps[0].scale, 1);
-  assert.match(page(engine), /PSL Piast agrees to the step in return for cheaper credit for the peasant farms\. Our plan, step 1: public works on credit\./);
+  assert.match(page(engine), /PSL Piast agrees to the step in return for cheaper credit for the peasant farms\. The first step of our plan: public works on credit\./);
   assert.equal(S.chapter_three.vetoes[0].choice, 'gift');
 });
 
@@ -225,7 +225,7 @@ test('2.02 the Polish page „Koalicjant mówi nie”', () => {
   engine.goToScene('polish_gov_public_works');
   assert.match(flat(choice(engine, 'polish_gov_public_works.crisis_step').subtitle), / Chadecja jest przeciw temu krokowi\.$/);
   choose(engine, 'polish_gov_public_works.crisis_step');
-  assert.match(page(engine), /^Koalicjant mówi nie\nChadecja sprzeciwia się krokowi naszego planu „Roboty publiczne na kredyt”: boi się, że roboty i kredyt na pożyczone pieniądze podniosą ceny jak w 1923 roku\. Bez naszych posłów ten rząd nie ma większości w Sejmie\./);
+  assert.match(page(engine), /^Koalicjant się sprzeciwia\nChadecja sprzeciwia się krokowi naszego planu „Roboty publiczne na kredyt”: boi się, że roboty i kredyt na pożyczone pieniądze podniosą ceny jak w 1923 roku\. Bez naszych posłów ten rząd nie ma większości w Sejmie\./);
   assert.equal(flat(choice(engine, 'polish_c3_partner_veto.gift').title), 'Pieniądze na katolickie szkoły i dobroczynność');
   assert.equal(flat(choice(engine, 'polish_c3_partner_veto.gift').subtitle),
     'Koszt: 3 jednostki budżetu, o 1 więcej niż sam krok. W zamian za zgodę na krok dajemy pieniądze na katolickie szkoły i dobroczynność. Stosunki z chadecją się poprawiają (+3), z Kościołem także (+3), ale niezadowolenie Lewicy PPS wzrasta (+3).');
@@ -235,11 +235,11 @@ test('2.02 the Polish page „Koalicjant mówi nie”', () => {
   assert.equal(flat(choice(engine, 'polish_c3_partner_veto.leave').title), 'Rozwiązujemy Sejm i idziemy do wyborów');
   assert.equal(flat(choice(engine, 'polish_c3_partner_veto.give_up').title), 'Rezygnujemy z tego kroku');
   assert.equal(flat(choice(engine, 'polish_c3_partner_veto.give_up').subtitle),
-    'Koszt: 0 jednostek środków. Krok przepada, a plan idzie dalej bez niego. Koalicja jest spokojna, a Centrum PPS zadowolone (−2), ale niezadowolenie Lewicy PPS wzrasta (+3), a przez rok wyborcy szybciej od nas odchodzą.');
+    'Koszt: 0 jednostek środków. Krok przepada, a plan idzie dalej bez niego. Koalicja jest spokojna, a niezadowolenie Centrum PPS spada (−2), ale Lewicy wzrasta (+3), a przez rok wyborcy szybciej od nas odchodzą.');
   const church = rel(S, 'church');
   choose(engine, 'polish_c3_partner_veto.gift');
   assert.ok(rel(S, 'church') >= church + 3);
-  assert.match(page(engine), /Chadecja zgadza się na krok w zamian za pieniądze na katolickie szkoły i dobroczynność\. Nasz plan, krok 1: roboty publiczne na kredyt\./);
+  assert.match(page(engine), /Chadecja zgadza się na krok w zamian za pieniądze na katolickie szkoły i dobroczynność\. Pierwszy krok naszego planu: roboty publiczne na kredyt\./);
 });
 
 test('2.02 the premier of PPS in chapter III: Niedziałkowski with one partner too, the Left with the communists, Skrzyński until his death in IX 1931', () => {
@@ -372,7 +372,7 @@ test('2.02 one state institution of social insurance under our rule without the 
   engine.goToScene('polish_gov_social_welfare');
   const option = choice(engine, 'polish_gov_social_welfare.state_insurance');
   assert.ok(option, 'the option is shown');
-  assert.match(flat(option.subtitle), /In the crisis our cabinet may bring it without these characteristics\./);
+  assert.match(flat(option.subtitle), /In the crisis our cabinet may do it without etatism and reformism\./);
   S.cabinet.pps_mode = 'external_support';
   assert.equal(PolishProjects.stateInsuranceOurs(S), false);
 });
@@ -389,7 +389,7 @@ test('2.02 the Polish texts of our versions of the summary courts and of the ban
   engine.goToScene('polish_event_owp_ban');
   assert.equal(flat(choice(engine, 'polish_event_owp_ban.law').title), 'Zakazujemy ustawą');
   assert.equal(flat(choice(engine, 'polish_event_owp_ban.decree').subtitle),
-    'Koszt: 0 jednostek środków. Nasz minister spraw wewnętrznych rozwiązuje go od razu: prawica traci siły, posłowie żydowscy są nam bliżsi (+3), a Lewica PPS jest zadowolona (−2), ale stosunki z endecją się pogarszają (−6), a niezadowolenie Centrum PPS wzrasta (+2). To precedens: później prawica może tak samo rozwiązać naszą Milicję albo TUR.');
+    'Koszt: 0 jednostek środków. Nasz minister spraw wewnętrznych rozwiązuje go od razu: prawica traci siły, posłowie żydowscy są nam bliżsi (+3), a niezadowolenie Lewicy PPS spada (−2), ale stosunki z endecją się pogarszają (−6), a niezadowolenie Centrum PPS wzrasta (+2). To precedens: później prawica może tak samo rozwiązać naszą Milicję albo TUR.');
   assert.equal(flat(choice(engine, 'polish_event_owp_ban.allow').title), 'Nie zakazujemy');
 });
 
@@ -399,7 +399,7 @@ test('2.02 our amendment of the constitution: the Sejm regains its full power an
   assert.equal(PolishSecurity.ourAmendmentAvailable(Q), true);
   engine.goToScene('polish_our_amendment');
   assert.match(page(engine), /It needs two thirds of the votes in the Sejm and in the Senate, with at least half of their members present/);
-  assert.match(flat(choice(engine, 'polish_our_amendment.sejm_power').subtitle), /^Cost: 0 resources, the decision of the month\. We repeal the amendment of 1926.*In the Sejm \d+ would vote for it and \d+ against, in the Senate \d+ for and \d+ against: we lack two thirds, so it falls\.$/);
+  assert.match(flat(choice(engine, 'polish_our_amendment.sejm_power').subtitle), /^Cost: the month's decision\. We repeal the amendment of 1926.*In the Sejm \d+ would vote for it and \d+ against, in the Senate \d+ for and \d+ against: we lack two thirds, so it falls\. The attempt alone lowers the discontent of the Left of PPS \(−1\) and worsens our relations with Piłsudski \(−2\)\.$/);
   // A weak camp: two thirds in both chambers.
   S.parliament.clubs.forEach(c => { if (c.id === 'bbwr') c.seats = 20; if (c.id === 'zln') c.seats = 10; });
   // Z — 2.03: the whole Senate of a weak camp (the Senate of chapter III gives the largest list a bonus).

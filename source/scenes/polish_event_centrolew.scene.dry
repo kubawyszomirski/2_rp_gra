@@ -13,9 +13,9 @@ PolishSecurity.centrolewView(Q);
 
 = In defence of the Republic
 
-[? if pl_c2_cl_support = 0 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre talk of defending the Republic together. PPS can propose an agreement of the left only, or a broad one with the centre. ?]
+[? if pl_c2_cl_support = 0 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre call for a common defence of the Republic. PPS can propose an agreement of the left only, or a broad one with the centre. ?]
 
-[? if pl_c2_cl_support = 1 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre talk of defending the Republic together. PPS still backs the cabinet from outside: to join the agreement it must withdraw its support and go into opposition. ?]
+[? if pl_c2_cl_support = 1 : The rule of the camp of Piłsudski weighs on the Sejm, and the parties of the left and the centre call for a common defence of the Republic. PPS still backs the cabinet from outside: to join the agreement it must withdraw its support and go into opposition. ?]
 
 - @left
 - @broad
@@ -25,7 +25,7 @@ PolishSecurity.centrolewView(Q);
 
 @left
 title: Propose the agreement “The Left in Defence of the Republic”
-subtitle: Cost: 0 resources. With PSL Wyzwolenie and NPR: a clear programme. The Left is pleased (−2), but the Piłsudczycy are displeased (+5).
+subtitle: Cost: 0 resources. A clear programme joins us with PSL Wyzwolenie and NPR. Relations with the partners improve (+5), but those with Piłsudski and BBWR worsen (−4). The discontent of the Left of PPS falls (−2), but that of the Piłsudczycy rises (+5).
 view-if: pl_c2_cl_support = 0
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_c2_cl_left_why +]
@@ -36,7 +36,7 @@ go-to: result
 
 @broad
 title: Propose the Centrolew, a broad agreement with the centre
-subtitle: Cost: 0 resources. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats: more votes, but a vaguer programme; the Left (+2) and the Piłsudczycy (+5) are displeased.
+subtitle: Cost: 0 resources. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats we have more votes but a more general programme. Relations with the partners improve (+5), but those with Piłsudski and BBWR worsen (−4). The discontent of the Centre of PPS falls (−2), but that of the Left (+2) and the Piłsudczycy (+5) rises.
 view-if: pl_c2_cl_support = 0
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
 unavailable-subtitle: [+ pl_c2_cl_broad_why +]
@@ -47,7 +47,7 @@ go-to: result
 
 @withdraw_left
 title: Withdraw the support and propose the agreement “The Left in Defence of the Republic”
-subtitle: Cost: 0 resources. PPS goes into opposition and agrees with PSL Wyzwolenie and NPR on a clear programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
+subtitle: Cost: 0 resources. PPS goes into opposition and agrees on a clear programme with PSL Wyzwolenie and NPR. Relations with the partners improve (+5), but those with Piłsudski worsen (−10) and the discontent of the Piłsudczycy of PPS rises (+13).
 view-if: pl_c2_cl_support = 1
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_c2_cl_left_why +]
@@ -58,7 +58,7 @@ go-to: result
 
 @withdraw_broad
 title: Withdraw the support and propose the Centrolew, a broad agreement with the centre
-subtitle: Cost: 0 resources. PPS goes into opposition together with PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats: more votes, but a vaguer programme. Our relations with Piłsudski worsen, and the Piłsudczycy in the party protest.
+subtitle: Cost: 0 resources. PPS goes into opposition together with PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats: more votes, but a more general programme. Relations with the partners improve (+5), but those with Piłsudski worsen (−10) and the discontent of the Piłsudczycy of PPS rises (+13).
 view-if: pl_c2_cl_support = 1
 choose-if: {! return PolishSecurity.centrolewStatus(Q, 'broad').available !}
 unavailable-subtitle: [+ pl_c2_cl_broad_why +]

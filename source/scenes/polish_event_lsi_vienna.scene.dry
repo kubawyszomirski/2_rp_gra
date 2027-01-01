@@ -1,5 +1,5 @@
 title: The Congress of the International in Vienna
-subtitle: The socialists of Europe ask what the rule of the camp is.
+subtitle: The socialists of Europe judge the rule of the camp.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.viennaDue(Q) !}
@@ -19,7 +19,7 @@ PolishSecurity.viennaView(Q);
 
 @dictatorship
 title: We call the rule of the camp a dictatorship
-subtitle: Cost: 0 resources. The socialists of Europe are more friendly to us, and the discontent of the Centre falls (−1).
+subtitle: Cost: 0 resources. The socialists of Europe are more friendly to us, and the discontent of the Centre of PPS falls (−1). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]
 on-arrival: {!
 PolishSecurity.viennaChoose(Q, 'dictatorship');
 !}
@@ -27,14 +27,16 @@ go-to: result
 
 @fascism
 title: We call it fascism
-subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left falls (−3), but the relation with Piłsudski worsens (−5).
+subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−5).
+choose-if: {! return PolishSecurity.viennaStatus(Q, 'fascism').available !}
+unavailable-subtitle: [+ pl_lv_fascism_why +]
 on-arrival: {!
 PolishSecurity.viennaChoose(Q, 'fascism');
 !}
 go-to: result
 
 @silent
-title: We give it no name
+title: We avoid an answer
 subtitle: Cost: 0 resources. We do not provoke the camp, but the socialists of Europe are a little less friendly to us.
 on-arrival: {!
 PolishSecurity.viennaChoose(Q, 'silent');

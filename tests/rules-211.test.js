@@ -1,7 +1,7 @@
 'use strict';
 
 // Z — 2.11 (the user's decisions of 27 XII 2026 on the plan of 2.11): five common cards of chapter IV, 1935–1936, and the electoral laws.
-// „Komuniści proponują zjednoczony front” (VIII 1935: a united popular front, a pact of non-aggression or a refusal; while the front lasts the ludowcy refuse a
+// „Komuniści proponują jednolity front” (VIII 1935: a united front, a pact of non-aggression or a refusal; while the front lasts the ludowcy refuse a
 // joint list and a cabinet with PPS), „Wybory bez prawdziwego wyboru” (the law of the sanacja of 1935: 208 MPs, a boycott or our people where the
 // assemblies admit them; the choice holds in 1938), „Rząd zmienia ordynację” (a cabinet of the right with a majority of its own: a boycott,
 // a political strike or nothing), „Strajki wiosny 1936” (III 1936: the page of a strike or restraint; Lwów in IV 1936 on the month page and in
@@ -75,18 +75,18 @@ function play(engine, prefer, until) {
   return seen;
 }
 
-test('2.11 „Komuniści proponują zjednoczony front”: once in VIII–X 1935 while PPS has no ministers, in the user\'s words', () => {
+test('2.11 „Komuniści proponują jednolity front”: once in VIII–X 1935 while PPS has no ministers, in the user\'s words', () => {
   const {engine, Q, S} = at('pl', 1935, 7);
   assert.equal(PolishSecurity.front4Due(Q), false, 'not before August 1935');
   Q.time = T(1935, 8);
   assert.equal(PolishSecurity.front4Due(Q), true);
   engine.goToScene('polish_event_c4_front');
   const text = page(engine);
-  assert.match(text, /^Komuniści proponują zjednoczony front\n/);
+  assert.match(text, /^Komuniści proponują jednolity front\n/);
   assert.match(text, /Na kongresie w Moskwie doszło do zmiany linii Międzynarodówki Komunistycznej: komuniści mają teraz szukać porozumienia z socjalistami przeciw faszyzmowi\. KPP proponuje nam wspólny front, a kierownictwo partii musi odpowiedzieć\./);
   assert.deepEqual(ids(engine), ['@front', '@pact', '@refuse']);
   const titles = engine.getCurrentChoices().map(c => flat(c.title));
-  assert.deepEqual(titles, ['Zawieramy z komunistami jednolity front ludowy', 'Zawieramy pakt o nieagresji, ale nie wchodzimy w bliższą współpracę', 'Odmawiamy']);
+  assert.deepEqual(titles, ['Zawieramy z komunistami jednolity front', 'Zawieramy pakt o nieagresji, ale nie wchodzimy w bliższą współpracę', 'Odmawiamy']);
   const subs = engine.getCurrentChoices().map(c => flat(c.subtitle));
   assert.ok(subs.every(s => /^Koszt: /.test(s)), subs.join(' | '));
   assert.match(subs[0], /^Koszt: 1 jednostka środków\. /);
@@ -97,7 +97,7 @@ test('2.11 „Komuniści proponują zjednoczony front”: once in VIII–X 1935 
   assert.equal(PolishSecurity.front4Due(Q), false, 'F1A: not while PPS sits in the cabinet');
 });
 
-test('2.11 the united popular front: the agreement with the KPP at once, and the ludowcy refuse a joint list and a cabinet with PPS (F2A)', () => {
+test('2.11 the united front: the agreement with the KPP at once, and the ludowcy refuse a joint list and a cabinet with PPS (F2A)', () => {
   const {engine, Q, S} = at('en', 1935, 8);
   const kpp = S.actors.relations.kpp, piast = S.actors.relations.psl_piast, cash = S.party_orgs.cash;
   engine.goToScene('polish_event_c4_front');
@@ -110,7 +110,7 @@ test('2.11 the united popular front: the agreement with the KPP at once, and the
   assert.equal(PolishSecurity.frontLasts(S), true);
   assert.equal(PolishSecurity.frontVeto(S, 'psl_piast'), true);
   assert.equal(PolishSecurity.frontVeto(S, 'npr'), false);
-  assert.match(page(engine), /PPS and the KPP form a united popular front/);
+  assert.match(page(engine), /PPS and the KPP form a united front/);
   const list = PolishGovernment.evaluatePartner(S, 'psl_wyzwolenie', {by: 'pps', kind: 'electoral_list', members: ['pps', 'psl_wyzwolenie'], supporters: [], programme: {land: 1, fiscal: 1},
     portfolios: {}, minority_terms: [], gates: [], lead_party: 'pps'}, 0);
   assert.equal(list.accept, false);
@@ -145,7 +145,7 @@ test('2.11 „Proces w Moskwie”: „Bronimy wyroku” only while the front las
     engine.goToScene('polish_event_c4_trial');
     const text = page(engine);
     assert.match(text, /^Proces w Moskwie\n/);
-    assert.match(text, /W Moskwie sąd skazał na śmierć kilkunastu dawnych przywódców bolszewików, którzy pod przymusem przyznali się do spisku przeciw Stalinowi\./);
+    assert.match(text, /W Moskwie sąd skazał na śmierć szesnastu oskarżonych, wśród nich dawnych przywódców bolszewików, którzy pod przymusem przyznali się do spisku przeciw Stalinowi\./);
     assert.deepEqual(ids(engine), ['@condemn', '@aside']);
     assert.deepEqual(engine.getCurrentChoices().map(c => flat(c.title)), ['Potępiamy proces w „Robotniku”', 'To nie nasza sprawa']);
     assert.ok(engine.getCurrentChoices().every(c => /^Koszt: 0/.test(flat(c.subtitle))));
@@ -310,7 +310,7 @@ test('2.11 the law of the sanacja: standing gives PPS 5 MPs and a higher turnout
     return Q.sejm_results.some(r => r.ballot_date === '1935-09-08') && /sejm_election\.(sanacja|results)/.test(id);
   });
   assert.match(text, /^An Election without a Real Choice\nThe Sejm has passed a new electoral law: 208 MPs, two in each district/);
-  assert.match(text, /The ludowcy, the national democrats and the Christian democrats call for a boycott, and the parties of the minorities put up their candidates\./);
+  assert.match(text, /The ludowcy, the national democrats and the Christian democrats call for a boycott, and some of the parties of the minorities put up their candidates\./);
   const r = Q.sejm_results.slice(-1)[0];
   assert.equal(r.party_seats.pps, 5);
   assert.equal(r.party_seats.bbwr, 172);

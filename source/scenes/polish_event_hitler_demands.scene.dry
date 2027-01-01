@@ -12,7 +12,7 @@ PolishForeign.demandsView(Q);
 
 = Hitler’s Demands
 
-For the third time now Hitler has demanded in confidential talks that Poland agree to the joining of Danzig to Germany and to a German motorway and railway across Pomerania. [? if pl_fr_signed : In return he promises to extend the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return he promises an agreement on non-aggression for twenty-five years. ?][? if pl_fr_demands = 1 : France and Britain know nothing of these demands, and at home nobody knows of them outside the cabinet. ?][? if pl_fr_demands = 2 : The cabinet rejects them and keeps them secret from the country and from the allies. ?][? if pl_fr_demands = 3 : The cabinet intends to accept these demands. ?]
+For the third time now Germany has demanded in confidential talks that Poland agree to the joining of Danzig to Germany and to a German motorway and railway across Pomerania. [? if pl_fr_signed : In return it promises to extend the agreement on non-aggression to twenty-five years. ?][? if pl_fr_signed = 0 : In return it promises an agreement on non-aggression for twenty-five years. ?][? if pl_fr_demands = 1 : France and Britain know nothing of these demands, and at home nobody knows of them outside the cabinet. ?][? if pl_fr_demands = 2 : The cabinet rejects them and keeps them secret from the country and from the allies. ?][? if pl_fr_demands = 3 : The cabinet intends to accept these demands. ?]
 
 - @tell
 - @secret

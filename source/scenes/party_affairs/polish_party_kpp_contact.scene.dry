@@ -1,5 +1,5 @@
 title: Contact with the Communist Party of Poland
-subtitle: A channel to the communists for joint strikes and votes in the Sejm.
+subtitle: Whether to talk with the communists about joint strikes and votes in the Sejm.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -15,7 +15,7 @@ Q.pl_kpp_last_decline = PolishGovernment.kppContactLastDecline(Q) ? 1 : 0;
 
 = Contact with the Communist Party of Poland
 
-The communists in the trade unions look for fields of cooperation. A contact with the KPP will let us cooperate in strike actions and in the Sejm.
+The communists in the trade unions want to cooperate with us. If we open a contact with them, we will be able to strike and to vote in the Sejm together.
 
 - @open
 - @decline
@@ -23,7 +23,7 @@ The communists in the trade unions look for fields of cooperation. A contact wit
 
 @open
 title: Open a contact with the KPP
-subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, their deputies will vote for our bills, and our relations with the KPP improve a little.
+subtitle: Cost: the month's decision. The communists will be able to cooperate fully in our strikes, their deputies will vote for our bills, and our relations with the KPP improve (+4).
 choose-if: {! return PolishGovernment.kppContactStatus(Q).available !}
 unavailable-subtitle: [+ pl_out_kpp_contact_reason +]
 on-arrival: {!

@@ -19,7 +19,7 @@ PolishSecurity.legalGovernmentView(Q);
 
 @continue
 title: Stay in the cabinet
-subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4); the dissent of the Piłsudczycy rises (+2) and that of the Centre falls (−2).
+subtitle: Cost: 0 resources. PPS governs on with its partners, who value our loyalty (+4), and our credibility grows (+2). The discontent of the Piłsudczycy rises (+2), and that of the Centre of PPS falls (−2).
 view-if: pl_c2_lg_member = 1
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'continue').available !}
 on-arrival: {!
@@ -29,7 +29,7 @@ go-to: result
 
 @crisis_call
 title: Call for a crisis cabinet
-subtitle: Cost: 0 resources. The party ministers leave, and a crisis cabinet above parties governs until the election, backed by PPS from outside; the parties that did not back Piłsudski value it (+2).
+subtitle: Cost: 0 resources. We give up our ministries, and until the election a crisis cabinet above parties governs, which PPS backs from outside. Democracy grows stronger (+1), the parties that did not back Piłsudski value it (+2), the discontent of the Centre of PPS falls (−1) and that of the Left rises (+1).
 view-if: pl_c2_lg_member = 1
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_call').available !}
 on-arrival: {!
@@ -39,7 +39,7 @@ go-to: result
 
 @crisis_support
 title: Back the crisis cabinet from outside
-subtitle: Cost: 0 resources. PPS votes for the crisis cabinet without ministers of its own; the parties that back it value it (+2), and the dissent of the Piłsudczycy rises (+3).
+subtitle: Cost: 0 resources. PPS votes for the crisis cabinet without ministers of its own. The parties that back it value this (+2) and the discontent of the Centre of PPS falls (−1), but that of the Piłsudczycy rises (+3).
 view-if: pl_c2_lg_member = 0
 choose-if: {! return PolishSecurity.legalGovernmentStatus(Q, 'crisis_support').available !}
 on-arrival: {!

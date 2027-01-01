@@ -3,13 +3,14 @@
  "status": "complete",
  "lines": {
   "title: The Congress of the International in Vienna": "title: Kongres Międzynarodówki w Wiedniu",
-  "subtitle: The socialists of Europe ask what the rule of the camp is.": "subtitle: Socjaliści Europy pytają, czym są rządy sanacji.",
+  "subtitle: The socialists of Europe judge the rule of the camp.": "subtitle: Socjaliści Europy oceniają rządy sanacji.",
   "= The Congress of the International in Vienna": "= Kongres Międzynarodówki w Wiedniu",
   "title: We call the rule of the camp a dictatorship": "title: Nazywamy rządy sanacji dyktaturą",
-  "subtitle: Cost: 0 resources. The socialists of Europe are more friendly to us, and the discontent of the Centre falls (−1).": "subtitle: Koszt: 0 jednostek środków. Socjaliści Europy są nam przychylniejsi, a niezadowolenie Centrum spada (−1).",
+  "subtitle: Cost: 0 resources. The socialists of Europe are more friendly to us, and the discontent of the Centre of PPS falls (−1). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]": "subtitle: Koszt: 0 jednostek środków. Socjaliści Europy są nam przychylniejsi, a niezadowolenie Centrum PPS spada (−1). [? if pl_backs_camp : Nasza wiarygodność spada (−2), bo dalej głosujemy za rządem, który krytykujemy. ?]",
   "title: We call it fascism": "title: Nazywamy je faszyzmem",
-  "subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left falls (−3), but the relation with Piłsudski worsens (−5).": "subtitle: Koszt: 0 jednostek środków. Socjaliści Europy są nam wyraźnie przychylniejsi, a niezadowolenie Lewicy spada (−3), ale relacja z Piłsudskim się pogarsza (−5).",
-  "title: We give it no name": "title: Nie nazywamy ich wcale",
+  "subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−5).": "subtitle: Koszt: 0 jednostek środków. Socjaliści Europy są nam wyraźnie przychylniejsi, a niezadowolenie Lewicy PPS spada (−3), ale nasze stosunki z Piłsudskim się pogarszają (−5).",
+  "unavailable-subtitle: [+ pl_lv_fascism_why +]": "unavailable-subtitle: [+ pl_lv_fascism_why +]",
+  "title: We avoid an answer": "title: Unikamy odpowiedzi",
   "subtitle: Cost: 0 resources. We do not provoke the camp, but the socialists of Europe are a little less friendly to us.": "subtitle: Koszt: 0 jednostek środków. Nie drażnimy sanacji, ale socjaliści Europy są nam trochę mniej przychylni.",
   "- @root: Continue.": "- @root: Dalej."
  }

@@ -301,12 +301,7 @@ test('Adresat polemiki: capital and land address PSChD and ZLN; violence against
 
 // Z — 1.66 (decision 6A of 5 XII 2026): the economic programme left the game with its effects. It replaced the tests of the
 // programme of 0.51–0.57: the card, the campaign bonus of the groups served and the reactions of voters to measures.
-test('Program gospodarczy 1.66: the card is never available; a programme of an old save gives no campaign bonus and no reactions to measures', () => {
-  const Q = game();
-  assert.equal(PolishParty.programmeAvailable(Q), false);
-  delete Q.S.cooldowns['party.economic_program'];
-  assert.equal(PolishParty.programmeAvailable(Q), false, 'also without a wait');
-
+test('Program gospodarczy 1.66: a programme of an old save gives no campaign bonus and no reactions to measures', () => {
   const A = game(true), B = game(true);
   B.S.actors.pps.strategy.economic_priorities = ['agrarian_labour'];
   const plain = PolishParty.campaignEffect(A, 'press', 'class', 'rural');

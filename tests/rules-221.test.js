@@ -120,7 +120,7 @@ test('2.21 (D4A) in the people\'s republic without the communists both cards com
   assert.match(page(c.engine), /^Wrogowie ludu\nRadykałowie w naszych szeregach żądają aresztowania przywódców dawnych partii, od endecji po ludowców, jako wrogów ludu\./);
   const dissent = S.actors.pps.factions.lewica.dissent;
   choose(c.engine, '@refuse');
-  assert.match(page(c.engine), /Nasza odmowa zostaje przyjęta chłodno\./);
+  assert.match(page(c.engine), /Radykałowie w partii przyjmują naszą odmowę chłodno\./);
   assert.ok(S.actors.pps.factions.lewica.dissent > dissent);
   assert.equal(people(S).purge_due, undefined, 'no purge in the people\'s republic');
   assert.equal(PolishSecurity.purgeDue(Q), false);

@@ -68,7 +68,7 @@ test('Jedna inwestycja w Organizacjach 0.78: one page, one investment at once, n
     'polish_party_organizations.nothing', 'easy_discard']); // Z — 1.08: do nothing
   choose(engine, 'polish_party_organizations.cooperative_workers');
   assert.equal(engine.state.sceneId, 'polish_party_organizations.result', 'carried out at once');
-  assert.match(content(engine), /the workers’ consumer cooperative starts work/);
+  assert.match(content(engine), /workers’ consumer cooperative starts work/);
   assert.deepEqual([PolishParty.cooperativeWorks(Q.S), Q.S.party_orgs.cash], [true, 2]);
   choose(engine, 'root');
   assert.equal(Q.time, 2, 'one month');
@@ -113,9 +113,9 @@ test('Nowy skład CKW 0.75 (Z — 1.42): the card fills three seats by currents,
     assert.equal(Q.pl_ckw_now, 'Ignacy Daszyński, Kazimierz Pużak i Feliks Perl z Centrum PPS');
     // Z — 1.64 (decision 6A of 5 XII 2026): the buttons name the current with a count, no names; the summary names the people.
     assert.deepEqual(['centrum', 'lewica', 'pilsudczycy'].map(title), ['Kandydat Centrum PPS (wybrano: 0)', 'Kandydat Lewicy PPS (wybrano: 0)', 'Kandydat piłsudczyków (wybrano: 0)']);
-    assert.equal(plain(choice(engine, 'polish_party_advisers.centrum').subtitle), 'Umiarkowani socjaliści z Sejmu i związków.', 'no cost line on a sub-step');
+    assert.equal(plain(choice(engine, 'polish_party_advisers.centrum').subtitle), 'Koszt: 0 jednostek środków. Umiarkowani socjaliści z Sejmu i związków.', 'a pick costs nothing (2.41: every option names its price)');
     assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 0/3</strong></span>');
-    assert.match(plain(choice(engine, 'polish_party_advisers.keep').subtitle), /^Koszt: 0 jednostek środków\./);
+    assert.match(plain(choice(engine, 'polish_party_advisers.keep').subtitle), /^Koszt: decyzja miesiąca\./);
     dendry.choose(engine, 'polish_party_advisers.lewica');
     assert.equal(title('lewica'), 'Kandydat Lewicy PPS (wybrano: 1)');
     assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 1/3</strong></span><span class="pl-ckw-member">Lewica PPS: Zygmunt Zaremba</span>');
@@ -124,9 +124,9 @@ test('Nowy skład CKW 0.75 (Z — 1.42): the card fills three seats by currents,
     assert.equal(Q.pl_ckw_summary, '<span class="pl-ckw-member"><strong>Wybrani: 3/3</strong></span><span class="pl-ckw-member">Lewica PPS: Zygmunt Zaremba</span><span class="pl-ckw-member">Lewica PPS: Kazimierz Czapiński</span><span class="pl-ckw-member">Piłsudczycy: Rajmund Jaworowski</span>');
     assert.equal(Q.pl_ckw_draft_text, 'Dotąd wybrani: Zygmunt Zaremba i Kazimierz Czapiński z Lewicy PPS oraz Rajmund Jaworowski spośród piłsudczyków.');
     assert.equal(Q.month_actions, 0, 'the picks are not yet the decision of the month');
-    assert.match(plain(choice(engine, 'polish_party_advisers.confirm').subtitle), /^Koszt: 0 jednostek środków\./);
+    assert.match(plain(choice(engine, 'polish_party_advisers.confirm').subtitle), /^Koszt: decyzja miesiąca\./);
     dendry.choose(engine, 'polish_party_advisers.confirm');
-    assert.equal(Q.pl_party_result.split('. ').slice(0, 2).join('. '), 'Nowy skład Komitetu: Zygmunt Zaremba i Kazimierz Czapiński z Lewicy PPS oraz Rajmund Jaworowski spośród piłsudczyków. Zyskują nurty Lewicy PPS i piłsudczyków, a rośnie niezadowolenie w Centrum PPS.');
+    assert.equal(Q.pl_party_result.split('. ').slice(0, 2).join('. '), 'Nowy skład Komitetu: Zygmunt Zaremba i Kazimierz Czapiński z Lewicy PPS oraz Rajmund Jaworowski spośród piłsudczyków. Rośnie siła Lewicy PPS i piłsudczyków, a niezadowolenie wzrasta w Centrum PPS.');
     assert.deepEqual(['daszynski', 'zaremba', 'czapinski', 'jaworowski'].map(id => Q[id + '_advisor']), [0, 1, 1, 1], 'the portraits follow');
     assert.equal(PolishParty.ckwAvailable(Q), false, 'once a year');
   } finally {
@@ -167,7 +167,7 @@ test('Kursy TUR 0.78: a card of its own once TUR works; one click per course wit
   // Z — 0.91 (decisions 3A and 4A of 24 X 2026): three courses, no preparation of a reform.
   assert.deepEqual(ids(engine), ['polish_party_tur.civil_rights', 'polish_party_tur.union_cadres', 'polish_party_tur.national_education',
     'polish_party_tur.nothing', 'easy_discard']);
-  assert.match(plain(choice(engine, 'polish_party_tur.civil_rights').subtitle), /^Cost: 1 resource\. For the workers\. Trust in PPS in this group rises for good/);
+  assert.match(plain(choice(engine, 'polish_party_tur.civil_rights').subtitle), /^Cost: 1 resource and the month's decision\. For the workers\. Trust in PPS in this group rises for good/);
   // Z — 1.89 (decision 13B): a working TUR opens every course; there are no levels.
   assert.equal(choice(engine, 'polish_party_tur.union_cadres').canChoose, true, 'every course is open');
   assert.equal(PolishParty.courseTarget(Q, 'union_cadres'), ['industry', 'rail', 'farm_labour'].sort((a, b) => Q.S.unions[a].trust - Q.S.unions[b].trust)[0]);
@@ -188,8 +188,8 @@ test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; th
   playFromHand(engine, 'polish_party_agenda');
   const work = ['organize_unions', 'organize_rural', 'organize_minorities', 'organize_councils'];
   assert.deepEqual(ids(engine).filter(id => id !== 'easy_discard'), work.map(id => 'polish_party_agenda.' + id));
-  for (const id of work) assert.match(plain(choice(engine, 'polish_party_agenda.' + id).subtitle), /^Cost: 0 resources\. .+ Builds [a-z -]+\.$/, id);
-  assert.match(plain(engine.ui.paragraphs.map(p => p.content)), /Party money: 2 resources\. The dues bring 0\.2 resources every month\./);
+  for (const id of work) assert.match(plain(choice(engine, 'polish_party_agenda.' + id).subtitle), /^Cost: the month's decision\. .+ (relies more and more on the unions|slowly grows stronger|slowly becomes a party of many nationalities|slowly grow stronger in the party)\.$/, id);
+  assert.match(plain(engine.ui.paragraphs.map(p => p.content)), /The party now has 2 resources, and the dues bring 0\.2 resources every month\./);
   choose(engine, 'easy_discard');
   // Each kind of work in a fresh game: what it moves and the characteristic it seeds (a party of the workers: ×1.10 among them).
   const run = (option, check, card) => {
@@ -242,7 +242,7 @@ test('Agenda 1.19 (1.61): four kinds of work, each building a characteristic; th
   const talks = dendry.startJanuaryGame();
   playFromHand(talks, 'inter_party_relationships');
   assert.ok(ids(talks).includes('inter_party_relationships.kpp_work') && !ids(talks).includes('inter_party_relationships.kpp'), 'the work in place of the talks with the KPP');
-  assert.match(plain(choice(talks, 'inter_party_relationships.kpp_work').subtitle), /^Cost: 0 resources\. Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased\. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party\. Builds radicalism\.$/);
+  assert.match(plain(choice(talks, 'inter_party_relationships.kpp_work').subtitle), /^Cost: 0 resources\. Our relations with the KPP improve, and the party gets used to working with the communists, but the discontent of the Centre rises \(\+3\)\. With better relations the communists join our strikes, and with friendly ones the discontent of the Left falls\. The party becomes more radical\.$/);
 });
 
 // Z — 0.79 (decision 8A of 14 X 2026): the card of unity says why it is here — the discontented faction, its demand (also the
@@ -266,9 +266,9 @@ test('Jedność i kierownictwo 0.79: why the card is here, the demand in words a
   // Z — 1.74: „Stand firm” left the card; „Do not react” has its effects.
   assert.deepEqual(ids(engine), ['polish_party_unity.concession_centrum', 'polish_party_unity.expel_centrum',
     'polish_party_unity.silent', 'easy_discard'], 'no options for the calm factions, no postponement, no line on the communists');
-  for (const id of ['polish_party_unity.concession_centrum', 'polish_party_unity.silent']) {
-    assert.match(plain(choice(engine, id).subtitle), /^Cost: 0 resources\./, id);
-  }
+  // Z — 2.41 (D3): the concession takes the decision of the month, refusing does not.
+  assert.match(plain(choice(engine, 'polish_party_unity.concession_centrum').subtitle), /^Cost: the month's decision\./);
+  assert.match(plain(choice(engine, 'polish_party_unity.silent').subtitle), /^Cost: 0 resources\./);
   PolishRules.setLanguage('pl');
   try {
     assert.match(PolishParty.describeDemand(Q, PolishParty.factionDemand(Q, 'centrum')), /^wycofanie deklaracji w sprawie państwa sowieckiego$/);
@@ -301,7 +301,6 @@ test('Nadzwyczajna zbiórka 0.79 (Z — 1.42): the emergency collection is gone 
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   Q.ziemiecki_advisor = 1;
-  assert.equal(PolishParty.advisorActionStatus(Q, 'ziemiecki', 'emergency_fundraising').available, false);
   engine.goToScene('ziemiecki');
   assert.deepEqual(ids(engine), ['root'], 'the portrait offers only the way back');
 });
@@ -310,7 +309,7 @@ test('Nadzwyczajna zbiórka 0.79 (Z — 1.42): the emergency collection is gone 
 // or TUR before its price.
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
 // the name of this test of 21.1 stays, its body checks the new rule.
-test('Powody niedostępności 0.79 (Z — 1.42): the card of the Committee and the defence of the constitution say why they wait', () => {
+test('Powody niedostępności 0.79 (Z — 1.42): the card of the Committee says why it waits', () => {
   const Q = dendry.startGame(1922, 'pl').state.qualities;
   try {
     Q.time = PolishRules.timeOf(1923, 1);
@@ -321,8 +320,6 @@ test('Powody niedostępności 0.79 (Z — 1.42): the card of the Committee and t
     if (Q.S.turn.pending) { Q.S.turn.pending.phase = 'settled'; Q.S.turn.pending = null; }
     Q.month_actions = 0;
     assert.equal(PolishParty.ckwSeatStatus(Q, 'centrum').reason, 'Skład Komitetu ustala się raz w roku.');
-    // Z — 1.64 (decision 1A): the card of the defence of the constitution is gone and only says that it rests.
-    assert.equal(PolishParty.defenceStatus(Q).reason, 'Karta odpoczywa.');
   } finally {
     PolishRules.setLanguage('en');
   }
@@ -340,12 +337,12 @@ test('Związki zawodowe — organizowanie (Z — 0.86): a card of its own with t
   assert.deepEqual(ids(engine), ['polish_party_union_investments.union_organize_industry', 'polish_party_union_investments.union_organize_rail',
     'polish_party_union_investments.union_organize_farm_labour', 'polish_party_union_investments.nothing', 'easy_discard'], 'no union funds since Z — 0.86');
   assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_farm_labour').subtitle),
-    /^Cost: 1 resource\. Present strength of the organisation: very weak\. Gives us more votes in the countryside; strong agricultural unions allow us to control and to call peasant strikes\.$/,
+    /^Cost: 1 resource and the month's decision\. Present strength of the organisation: very weak\. We gain votes in the countryside and can call strikes at harvest time\.$/,
     'Z — 1.14: the reach in words; Z — 1.69 (5A): the present strength of the organisation');
-  assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_rail').subtitle), /control of the strategic infrastructure of the state/);
+  assert.match(plain(choice(engine, 'polish_party_union_investments.union_organize_rail').subtitle), /A strike of the railways stops the whole country, so the government reckons with us more/);
   const page = plain(engine.ui.paragraphs);
   // Z — 1.66 (decision 4A): what strong unions give, without the money of the party, which the top bar shows.
-  assert.match(page, /Strong trade unions help us to win the support of the workers and bring more money from every collection of the party\. Choose one branch to organise; the card comes back in two months\./);
+  assert.match(page, /Strong trade unions help us to win the support of the workers and bring more money from every collection of the party\. This month the activists can strengthen one of them, and they turn to the next in two months at the earliest\./);
   choose(engine, 'polish_party_union_investments.union_organize_rail');
   assert.ok(Math.abs(Q.S.unions.rail.reach - 26.6) < 1e-9, 'rail +6 × 1.10 (Z — 1.30): the character of a workers’ party (10.6)');
   assert.equal(Q.month_actions, 1, 'the month is spent');
@@ -366,7 +363,7 @@ test('Bez płatnego braku wyboru: the organisations card returned to the hand co
   assert.deepEqual(engine.state.currentHands.main.map(c => c.id), ['polish_party_organizations'], 'the card goes back to the hand');
   playFromHand(engine, 'polish_party_dues');
   assert.equal(choice(engine, 'polish_party_dues.keep').canChoose, true);
-  assert.match(plain(choice(engine, 'polish_party_dues.keep').subtitle), /^Cost: 0 resources\. Present level The dues stay at 2, the collection brings 2 resources now, and the card waits six months\.$/);
+  assert.match(plain(choice(engine, 'polish_party_dues.keep').subtitle), /^Cost: the month's decision\. Present level The dues stay at 2, the collection brings 2 resources now, and the card waits six months\.$/);
   assert.deepEqual(bold(choice(engine, 'polish_party_dues.keep').subtitle), ['Present level']);
   assert.equal([].concat(choice(engine, 'easy_discard').title).join(''), 'Return to hand');
   choose(engine, 'easy_discard');
@@ -384,7 +381,6 @@ test('Brak gotówki in the game: with an empty cash box the party agenda still o
   Q.S.party_orgs.cash = 0;
   PolishParty.writeMirrors(Q);
   engine.playPinnedCard('polish_party_agenda');
-  assert.ok(!ids(engine).includes('polish_party_agenda.apparatus'), 'Z — 1.18: no apparatus');
   // Z — 1.19 (decision 1A): the work in the town councils, among the workers ×1.10 in the party’s own groups.
   choose(engine, 'polish_party_agenda.organize_councils');
   assert.match(content(engine), /The councillors of PPS deal with the everyday matters of the towns/);
@@ -485,14 +481,14 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   assert.deepEqual(ids(engine), ['polish_party_campaign.work_wages', 'polish_party_campaign.unemployed', 'polish_party_campaign.land',
     'polish_party_campaign.republic', 'easy_discard'], 'no rallies');
   assert.match(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle),
-    /^Cost: 0 resources\. We defend the eight-hour day and demand that wages keep up with prices\. Very popular among employed workers \(\+[\d.]+\), popular among the intelligentsia \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), disliked among the bourgeoisie and landowners \(−[\d.]+\)\./);
+    /^Cost: the month's decision\. We defend the eight-hour day and demand that wages keep up with prices\. It reaches above all employed workers \(\+[\d.]+\), and also the intelligentsia \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), but puts off part of the bourgeoisie and landowners \(−[\d.]+\)\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle), /points|in the whole country/);
   // The opening direction, parliamentary socialism, strengthens the land and the unemployed; a threat to democracy the Republic.
-  assert.match(plain(choice(engine, 'polish_party_campaign.land').subtitle), /now it is strengthened by the direction of the party\./);
+  assert.match(plain(choice(engine, 'polish_party_campaign.land').subtitle), /Now it is strengthened by the direction of the party\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.republic').subtitle), /now it is strengthened/);
   const before = PolishParty.issuePreview(Q, 'republic');
   Q.S.coup = Object.assign(Q.S.coup || {}, {pressure: 50});
-  assert.match(PolishParty.issuePreview(Q, 'republic'), /now it is strengthened by the situation of the country\./);
+  assert.match(PolishParty.issuePreview(Q, 'republic'), /Now it is strengthened by the situation of the country\./);
   const total = text => [...text.matchAll(/\(([+−])([\d.]+)\)/g)].reduce((n, m) => n + (m[1] === '+' ? 1 : -1) * Number(m[2]), 0);
   assert.ok(total(PolishParty.issuePreview(Q, 'republic')) >= total(before));
   Q.S.coup.pressure = 0;
@@ -522,7 +518,7 @@ test('Prasa 0.77: the press campaign follows the format and the main opponent; r
   PolishParty.writeMirrors(Q);
   playFromHand(engine, 'polish_party_media');
   assert.match(plain(choice(engine, 'polish_party_media.press_campaign').subtitle),
-    /^Cost: 1 resource\. We win voters among workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), and half of them comes from our main opponent, the National Democrats\. The press also gains credibility \(\+2\)\./); // Z — 1.92 (2)
+    /^Cost: 1 resource and the month's decision\. We win voters among workers \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), and half of them comes from our main opponent, the National Democrats\. The press also gains credibility \(\+2\)\./); // Z — 1.92 (2)
   const zln = () => PolishElectorate.aggregate(Q.S, c => c.class_id === 'workers', 'zln');
   const z0 = zln();
   // Z — 1.85 (5A): the campaign and the reportage are one option — the votes at once and the credibility (+2), no trust (+3).
@@ -560,7 +556,7 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
   assert.ok(!deck(engine).includes('polish_party_pils_influence'), 'not before July 1923');
   playFromHand(engine, 'polish_party_direction');
   assert.equal(choice(engine, 'polish_party_direction.parliamentary_socialism').canChoose, true);
-  assert.match(plain(choice(engine, 'polish_party_direction.parliamentary_socialism').subtitle), /^Cost: 0 resources\. Present line Once confirmed, it makes parliamentarism and reformism grow every month\./);
+  assert.match(plain(choice(engine, 'polish_party_direction.parliamentary_socialism').subtitle), /^Cost: 0 resources\. Present line Once we confirm it, it begins to work: parliamentarism and reformism slowly grow stronger in the party\. This does not take the decision of the month\./);
   assert.deepEqual(bold(choice(engine, 'polish_party_direction.parliamentary_socialism').subtitle), ['Present line'], 'the label is bold');
   assert.doesNotMatch(plain(choice(engine, 'polish_party_direction.class_independence').subtitle), /present line/i);
   choose(engine, 'easy_discard');
@@ -575,26 +571,13 @@ test('Obecna linia in the game: the present line can be confirmed for the month;
   assert.ok(!deck(engine).includes('polish_party_direction'), 'the card waits six months');
 });
 
-// Z — 1.66 (decision 6A of 5 XII 2026): the card Economic Programme left the game with its effects; it replaced the tests of
-// the programme of 0.56 and 0.57.
-test('Program gospodarczy 1.66: the card of the economic programme is never in the party deck, also after its wait', () => {
-  const engine = dendry.startJanuaryGame();
-  const Q = engine.state.qualities;
-  assert.equal(PolishParty.programmeAvailable(Q), false);
-  assert.ok(!deck(engine).includes('polish_party_economic_program'));
-  delete Q.S.cooldowns['party.economic_program'];
-  Q.S.actors.pps.strategy.economic_priorities = ['public_works'];
-  assert.equal(PolishParty.programmeAvailable(Q), false, 'a programme of an old save does not bring it back');
-  assert.ok(!deck(engine).includes('polish_party_economic_program'));
-});
-
 // Z — 0.89 (the user's note of 24 X 2026 on the card): what the self-defence is for in plain words, its members and its training;
 // no forces and no foretelling of events.
 test('Karta Milicji 0.89: plain words, members and training; no forces and no foretelling (pl)', () => {
   const engine = dendry.startGame(1922, 'pl');
   playFromHand(engine, 'polish_party_militia');
   const text = content(engine);
-  assert.match(text, /Samoobrona partii chroni strajki, wiece i lokale naszych organizacji, a gdy konflikt w kraju się zaostrzy, może stanąć po stronie, którą wybierze partia\. ","Milicja ma 200 członków; wyszkolenie na poziomie 1 z 5\./);
+  assert.match(text, /Samoobrona partii chroni strajki, wiece i lokale naszych organizacji, a gdy konflikt w kraju się zaostrzy, może stanąć po stronie, którą wybierze partia\. ","Milicja ma 200 członków; są bardzo słabo wyszkoleni \(poziom 1 z 5\)\./);
   assert.doesNotMatch(text, /zamach|\d F\b|sprawnoś|zmęczeni/);
   const title = id => [].concat(choice(engine, 'polish_party_militia.' + id).title).join('');
   // Z — 1.89 (decision 12A): one option „Rozbuduj Milicję” in place of the recruitment and the training.
@@ -610,12 +593,12 @@ test('Karta Prasy 0.90: full sentences about the press, its readers, their trust
   playFromHand(engine, 'polish_party_media');
   // Z — 0.90 (the user's note: the full version was too long again): two sentences at the top, one or two for each option.
   // Z — 1.85 (4A): the card names „Robotnik”; (5A) the reportage win votes at once and credibility.
-  assert.match(content(engine), /„Robotnik”, nasze pismo partyjne, dociera do niewielkiej części czytelników spośród robotników i bezrobotnych, a czytelnicy umiarkowanie mu ufają\. Wzmacnia każdą naszą kampanię wśród nich\./);
+  assert.match(content(engine), /„Robotnik”, nasze pismo partyjne, dociera do niewielkiej części robotników i bezrobotnych, a czytelnicy umiarkowanie mu ufają\. Wzmacnia każdą naszą kampanię wśród nich\./);
   const sub = id => plain(choice(engine, 'polish_party_media.' + id).subtitle);
   assert.equal([].concat(choice(engine, 'polish_party_media.press_campaign').title).join(''), 'Reportaże o warunkach pracy i życia');
   // Z — 1.92 (2): „Zyskujemy wyborców wśród …, a połowę z nich traci nasz główny przeciwnik, endecja.”
-  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków\. Zyskujemy wyborców wśród robotników .*, a połowę z nich traci nasz główny przeciwnik, endecja\. Prasa zyskuje też na wiarygodności \(\+2\)\.$/);
+  assert.match(sub('press_campaign'), /^Koszt: 1 jednostka środków i decyzja miesiąca\. Zyskujemy wyborców wśród robotników .*, a połowę z nich traci nasz główny przeciwnik, endecja\. Prasa zyskuje też na wiarygodności \(\+2\)\.$/);
   assert.equal([].concat(choice(engine, 'polish_party_media.format').title).join(''), 'Przekształć „Robotnika” w gazetę popularną');
   // Z — 1.92 (1): whole sentences, and the user's sentence on the Centre.
-  assert.equal(sub('format'), 'Koszt: 1 jednostka środków. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
+  assert.equal(sub('format'), 'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
 });

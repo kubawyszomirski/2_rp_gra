@@ -389,7 +389,7 @@ try {
     if (S) {
         var speaker = S.parliament.speaker;
         var lastSpeakerRun = S.parliament.speaker_elections[S.parliament.speaker_elections.length - 1];
-        Q.pl_speaker_display = speaker ? speaker.name + ' (' + (Q.party_names[speaker.club_id] || speaker.club_id) + ')' :
+        Q.pl_speaker_display = speaker ? PolishInstitutions.personNameText(speaker.name) + ' (' + (Q.party_names[speaker.club_id] || speaker.club_id) + ')' :
             (lastSpeakerRun && lastSpeakerRun.status === 'no_election' ? 'Vacant — ' + lastSpeakerRun.acting_holder.name +
             ' presides until a new vote next month' : 'Not yet elected');
         Q.pl_senate_display = S.senate.status === 'constituted' ?

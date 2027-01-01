@@ -325,7 +325,8 @@ assert.ok(section(tr, '### 17.16. ', '## 18. ').includes('Przegląd Skrzyńskieg
 // are queue definitions in the code.
 const e99 = entries.find(e => e.num === '9.9'), e910 = entries.find(e => e.num === '9.10');
 assert.deepEqual([e99.ids, e910.ids], [['society.strike_settlement_rejection'], ['party.faction_split']], 'E6 and E3 headings carry their IDs');
-assert.ok(read('source/rules/polish_rules.js').includes("definition_id: 'society.strike_settlement_rejection'"), 'society.strike_settlement_rejection is the queue definition of stage 6');
+// Z — 2.41: E6 left the queue with its scene (PL-CARDS-2.41); the catalogue keeps its entry as a record.
+assert.ok(!read('source/rules/polish_rules.js').includes("definition_id: 'society.strike_settlement_rejection'"), 'society.strike_settlement_rejection left the queue in 2.41');
 assert.ok(read('source/rules/polish_rules.js').includes("definition_id: 'party.faction_split'"), 'party.faction_split is the queue definition of stage 5');
 assert.ok(entries.find(e => e.num === '9.5').text.includes('| Bez odpowiedzi | Odpowiedź obowiązkowa'), '9.5: mandatory answer');
 // Z — 0.56: B2 is a timed card of the Parliament deck; without an answer for three months it is silence.

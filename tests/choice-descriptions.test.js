@@ -95,7 +95,7 @@ test('Koszt w osobnej linijce 1.08: the cost sentence is its own line; no text m
   const ACTION = /zużywa akcj|kosztuje akcję|Akcja miesiąca|akcji miesiąca|akcję miesiąca|akcji tego miesiąca|akcję tego miesiąca|kosztuje miesiąca|Bez akcji|Nie zużywa akcji/i;
   const BARE = /^(unavailable-)?subtitle: (\[\?[^:]*: )?(Kosztuje|Jedna jednostka|Dwie jednostki|1 jednostka środków|2 jednostki środków|Pół jednostki|0,5 jednostki)/;
   const problems = [];
-  for (const file of walk(path.join(ROOT, 'source/i18n/pl/scenes')).filter(f => f.endsWith('.json') && !/strike_1923|army_oversight/.test(f))) {
+  for (const file of walk(path.join(ROOT, 'source/i18n/pl/scenes')).filter(f => f.endsWith('.json'))) {
     const j = JSON.parse(fs.readFileSync(file, 'utf8'));
     for (const [en, pl] of Object.entries(j.lines)) {
       if (typeof pl !== 'string' || /Q\./.test(en) || /główna akcja miesiąca/.test(pl)) continue; // the glossary of the Library names the unit T
@@ -144,15 +144,13 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
     'party_affairs/polish_party_advisers.scene.dry:pilsudczycy', 'party_affairs/polish_party_advisers.scene.dry:restart',
     // Z — 1.98: the candidate of the trade unionists of chapter III.
     'party_affairs/polish_party_advisers.scene.dry:zwiazkowcy']);
-  // Z — 1.59: the six priorities of the programme are switches on its menu and „Ułóż program” only opens it; the cost stands on „Przyjmij”.
-  const MENU = /^party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)$/;
   const problems = [];
-  for (const file of walk(path.join(ROOT, 'source/scenes')).filter(f => f.endsWith('.scene.dry') && !/unemployment_bill/.test(f))) {
+  for (const file of walk(path.join(ROOT, 'source/scenes')).filter(f => f.endsWith('.scene.dry'))) {
     const rel = path.relative(path.join(ROOT, 'source/scenes'), file);
     const blocks = fs.readFileSync(file, 'utf8').split(/\n(?=@[a-z0-9_]+\n)/).slice(1).map(b => ({ id: b.split('\n', 1)[0].slice(1), sub: (b.match(/^subtitle: (.*)$/m) || [])[1] }));
     if (!blocks.some(b => b.sub && b.sub.startsWith('Cost:'))) continue;
     for (const b of blocks) {
-      if (!b.sub || NAV.has(b.id) || SUBSTEPS.has(rel + ':' + b.id) || MENU.test(rel + ':' + b.id) || b.sub.startsWith('Cost:') || /^\[\? if pl_tur_level/.test(b.sub)) continue;
+      if (!b.sub || NAV.has(b.id) || SUBSTEPS.has(rel + ':' + b.id) || b.sub.startsWith('Cost:') || /^\[\? if pl_tur_level/.test(b.sub)) continue;
       if (/^\[\+ pl_\w+ \+\]$/.test(b.sub)) continue; // a line written by the rules (checked in their own tests)
       problems.push(rel + ': ' + b.id + ': ' + b.sub.slice(0, 60));
     }
@@ -164,14 +162,13 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
 
 // Z — 1.59 (decision 4A of 4 XII 2026): every decision of the Polish cards of chapters I and II names its cost, also on cards where
 // nothing costs anything, in both languages. Exempt: moving around, the switches of a menu, the sub-steps of the strike page, the pages
-// of the formation and the chapter report, and the cards no longer dealt (the congress since 1.41, the constitution project since 0.82,
-// the old unemployment bill). A line written by the rules is checked in its own tests.
+// of the formation and the chapter report. A line written by the rules is checked in its own tests.
 test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, also on cards without any costs', () => {
   // Z — 2.23: „Nowa gra” on the page of the end is moving around, with a warning instead of a cost.
   const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish', 'new_game']);
-  const PAGES = /^(polish_cabinet_formation|polish_chapter_report|polish_constitution_project|polish_unemployment_bill|party_affairs\/polish_party_congress)\.scene\.dry$/;
+  const PAGES = /^(polish_cabinet_formation|polish_chapter_report)\.scene\.dry$/;
   // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps of the card.
-  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_economic_program\.scene\.dry:(edit|toggle_\w+)|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|zwiazkowcy|restart))$/;
+  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|zwiazkowcy|restart))$/;
   const maps = {};
   const translation = (rel, key) => {
     const file = path.join(ROOT, 'source/i18n/pl/scenes', rel.replace(/\.dry$/, '.json'));
@@ -212,7 +209,7 @@ test('Opisy 1.21: „Nic nie robimy” bez opisu, linie partii słowami, kampani
   }
   assert.deepEqual(problems, []);
   const direction = read('source/scenes/party_affairs/polish_party_direction.scene.dry');
-  assert.match(direction, /every month parliamentarism and reformism grow\./); // Z — 1.41; since 1.90 (5A) in the sentence of the line
+  assert.match(direction, /PPS declares that it will reach socialism by elections, laws and reforms\./); // Z — 1.41; since 1.90 (5A) in the sentence of the line
   const engine = dendry.startGame(1922, 'pl');
   try {
     const Q = engine.state.qualities;

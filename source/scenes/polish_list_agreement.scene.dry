@@ -46,7 +46,7 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 
 @left_peasant
 title: A joint list of PPS and PSL Wyzwolenie
-subtitle: Cost: 0 resources. Land reform with equal access and protection of labour; seats shared in proportion to votes.
+subtitle: Cost: 0 resources. Together we demand the land reform and the protection of labour, and the seats are shared in proportion to votes.
 view-if: pl_list_agreement_lists = 0
 choose-if: {! return PolishGovernment.listStatus(Q, 'left_peasant').available !}
 unavailable-subtitle: [+ pl_list_left_peasant_reason +]
@@ -64,7 +64,7 @@ go-to: result
 
 @labour
 title: A joint list of PPS and NPR
-subtitle: Cost: 0 resources. The eight-hour day, protection of the unemployed and religious freedom.
+subtitle: Cost: 0 resources. Together we defend the eight-hour day, the unemployed and religious freedom, and the seats are shared in proportion to votes.
 view-if: pl_list_agreement_lists = 0
 choose-if: {! return PolishGovernment.listStatus(Q, 'labour').available !}
 unavailable-subtitle: [+ pl_list_labour_reason +]
@@ -84,7 +84,7 @@ go-to: result
 # the agreement (@centrolew_left).
 @dem_left
 title: A joint list of the democratic left: PPS, PSL Wyzwolenie and NPR
-subtitle: Cost: 0 resources. Land reform with equal access, the eight-hour day and protection of labour; seats shared in proportion to votes.
+subtitle: Cost: 0 resources. Together we demand the land reform, the eight-hour day and the protection of labour, and the seats are shared in proportion to votes.
 view-if: pl_list_agreement_lists = 0
 choose-if: {! return PolishGovernment.listStatus(Q, 'dem_left').available !}
 unavailable-subtitle: [+ pl_list_dem_left_reason +]
@@ -101,7 +101,7 @@ go-to: result
 
 @centrolew_early
 title: An early Centre-Left of PPS, both peasant parties and NPR
-subtitle: Cost: 0 resources. A lawful change of government, a social minimum and a land and religious compromise. The Lewica opposes giving up points of the workers' programme.
+subtitle: Cost: 0 resources. Together we want a lawful change of government, a social minimum and a compromise on the land and religion. PPS gives up part of the workers' programme, so the discontent of the Left rises (+3).
 view-if: pl_list_agreement_lists = 0
 choose-if: {! return PolishGovernment.listStatus(Q, 'centrolew_early').available !}
 unavailable-subtitle: [+ pl_list_centrolew_early_reason +]
@@ -119,7 +119,7 @@ go-to: result
 
 @sl_left
 title: A joint list of PPS and the People’s Party
-subtitle: Cost: 0 resources. Land reform and protection of labour; seats shared in proportion to votes.
+subtitle: Cost: 0 resources. Together we demand the land reform and the protection of labour, and we share the seats in proportion to votes.
 view-if: {! return !Q.pl_list_agreement_lists && PolishGovernment.slUnited(Q.S) !}
 choose-if: {! return PolishGovernment.listStatus(Q, 'sl_left').available !}
 unavailable-subtitle: [+ pl_list_sl_left_reason +]
@@ -153,7 +153,7 @@ go-to: result
 
 @centrolew_list
 title: The joint list of [+ pl_list_centrolew_label +]: [+ pl_list_centrolew_members +]
-subtitle: Cost: 0 resources. With the partners of the agreement in defence of the Republic: the opposition stands together, and BBWR wins fewer of its voters.[? if pl_list_centrolew_gone : [+ pl_list_centrolew_gone +] ?]
+subtitle: Cost: 0 resources. The opposition stands together, so BBWR wins fewer of its voters. Relations with the partners improve (+3), with Piłsudski they worsen (−2), and the discontent of the Piłsudczycy rises (+2).[? if pl_list_centrolew_gone : [+ pl_list_centrolew_gone +] ?]
 view-if: {! return PolishSecurity.sanacjaRule(Q) && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'centrolew_list').available !}
 unavailable-subtitle: [+ pl_list_centrolew_reason +]
@@ -188,7 +188,7 @@ go-to: camp_result
 
 @camp_joint
 title: A joint list with the camp of Piłsudski
-subtitle: Cost: 0 resources. PPS goes to the election as a partner of the camp: the seats are shared by the votes, but the Centre (+5) and the Left (+8) are displeased.
+subtitle: Cost: 0 resources. PPS stands as a partner of the camp, and the seats are shared by the votes. Relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy falls (−4), but that of the Centre (+5) and the Left (+8) rises.
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'camp_joint').available !}
 unavailable-subtitle: [+ pl_list_camp_joint_reason +]
@@ -198,8 +198,8 @@ PolishSecurity.campListChoose(Q, 'camp_joint');
 go-to: camp_result
 
 @bbwr_list
-title: Stand on the list of BBWR
-subtitle: Cost: 0 resources. The candidates of PPS stand on the list of the camp, which means giving up the left policy: the Centre (+10) and the Left (+15) are angry, and our credibility falls (−10).
+title: The list of BBWR instead of our own
+subtitle: Cost: 0 resources. The candidates of PPS stand on the list of the camp, and the party gives up its left policy: the discontent of the Centre (+10) and the Left (+15) rises, and our credibility falls (−10). Relations with Piłsudski improve (+8) and the discontent of the Piłsudczycy falls (−8).
 view-if: {! return PolishSecurity.sanacjaRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'bbwr_list').available !}
 unavailable-subtitle: [+ pl_list_bbwr_list_reason +]
@@ -210,7 +210,7 @@ go-to: camp_result
 
 @znr_joint
 title: A joint list with the Union for the Repair of the Republic
-subtitle: Cost: 0 resources. The list of the followers of Piłsudski, possible only when we are on good terms with him. The seats are shared by the votes, and the Piłsudczycy are pleased (−4), but the Centre (+5) and the Left (+8) are displeased.
+subtitle: Cost: 0 resources. We stand together with the followers of Piłsudski, and the seats are shared by the votes. Relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy falls (−4), but that of the Centre (+5) and the Left (+8) rises.
 view-if: {! return PolishSecurity.shadowRule(Q) && PolishSecurity.bbwrFounded(Q) !}
 choose-if: {! return PolishSecurity.campListStatus(Q, 'znr_joint').available !}
 unavailable-subtitle: [+ pl_list_znr_joint_reason +]
@@ -220,8 +220,8 @@ PolishSecurity.campListChoose(Q, 'znr_joint');
 go-to: camp_result
 
 @alone
-title: We go to the election alone
-subtitle: Cost: 0 resources. PPS stands with its full programme and all its own candidates; no joint list at this election.
+title: Our own list of PPS
+subtitle: Cost: 0 resources. PPS stands with its full programme and all its own candidates.[? if pl_list_znr_missed : [+ pl_list_znr_missed +] ?]
 on-arrival: {!
 // Z — 1.56: going alone while the list with the ZNR is open displeases the Piłsudczycy.
 PolishSecurity.znrPassed(Q);

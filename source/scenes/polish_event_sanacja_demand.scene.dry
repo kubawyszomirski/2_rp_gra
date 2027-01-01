@@ -19,7 +19,7 @@ PolishSecurity.demandView(Q);
 
 @yield
 title: Give way
-subtitle: Cost: 0 resources. The relation with Piłsudski improves and the Piłsudczycy are pleased, but the Centre and the Left are displeased and our credibility falls. After the second concession Piłsudski offers us his list.
+subtitle: Cost: 0 resources. Relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy of PPS falls (−4), but that of the Centre (+4) and the Left (+6) rises, and our credibility falls (−3). After a second concession Piłsudski will offer us places on his list.
 on-arrival: {!
 PolishSecurity.demandChoose(Q, 'yield');
 !}
@@ -27,7 +27,7 @@ go-to: result
 
 @resist
 title: Refuse and show our strength
-subtitle: Cost: 0 resources. We lean on the unions, the Milicja and the other parties. When Piłsudski needs our votes he gives way; otherwise he may push us into opposition.
+subtitle: Cost: 0 resources. When Piłsudski needs our votes, he will give way. When he does not, the strength of our unions and the Milicja counts: if we win, our credibility grows (+2), and if we lose, we lose our place beside the cabinet and relations with Piłsudski worsen (−6).
 on-arrival: {!
 PolishSecurity.demandChoose(Q, 'resist');
 !}
@@ -35,7 +35,7 @@ go-to: result
 
 @leave
 title: Leave and go into opposition
-subtitle: Cost: 0 resources. Our credibility grows and the Left is pleased, but the relation with Piłsudski worsens and the Piłsudczycy are angry.
+subtitle: Cost: 0 resources. Our credibility grows (+3) and the discontent of the Left (−4) and the Centre of PPS (−2) falls, but relations with Piłsudski worsen (−6) and the discontent of the Piłsudczycy rises (+8).
 on-arrival: {!
 PolishSecurity.demandChoose(Q, 'leave');
 !}

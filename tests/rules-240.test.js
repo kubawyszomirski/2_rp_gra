@@ -178,7 +178,7 @@ test('2.40 (W3 A) the page of the card speaks of the sanacja after the death of 
     engine.goToScene(STANCE);
     assert.equal(page(engine).split('\n')[0], title);
     const text = flat(option(engine, '@support').subtitle);
-    assert.ok(text.includes('relacja z ' + whom + ' rośnie (+2)'), text);
+    assert.ok(text.includes('Stosunki z ' + whom + ' się poprawiają (+2)'), text);
     assert.ok(!text.includes(other), text);
     choose(engine, '@support');
     assert.equal(page(engine).split('\n')[0], title, 'the page of the result');
@@ -186,7 +186,7 @@ test('2.40 (W3 A) the page of the card speaks of the sanacja after the death of 
   const en = june1935('en');
   en.engine.goToScene(STANCE);
   assert.equal(page(en.engine).split('\n')[0], 'Towards the rule of the sanacja');
-  assert.match(flat(option(en.engine, '@support').subtitle), /the relation with the sanacja improves \(\+2\)/);
+  assert.match(flat(option(en.engine, '@support').subtitle), /our relations with the sanacja improve \(\+2\)/i);
 });
 
 test('2.40 (W3 A) the choice moves the relation with the sanacja after the death of Piłsudski and the relation with him before', () => {

@@ -181,7 +181,7 @@ test('1.99: the ban of the Camp of Great Poland in III 1933 and the camp without
   assert.match(page(engine), /około stu dwudziestu tysięcy członków/);
   assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['support', 'equal', 'condemn']);
   choose(engine, 'polish_event_owp_ban.equal');
-  assert.match(page(engine), /żeby następna w kolejce nie była lewica/);
+  assert.match(page(engine), /żeby następnym razem zakaz nie objął lewicy/);
   assert.equal(S.chapter_three.owp.choice, 'equal');
   // The camp in Bereza Kartuska: PPS in opposition reads one page; the pacification of 1930 came in chapter II.
   assert.ok(S.chapter_two.events.pacification);
@@ -207,12 +207,12 @@ test('1.99: the insurance in one office in III 1933 and the verdict of the Brest
   const engine = january1931('pl'), Q = engine.state.qualities, S = Q.S;
   playToEvent(engine, 'polish_event_insurance', T(1933, 6));
   assert.equal(H.ym(Q.time), '1933-03');
-  assert.match(page(engine), /zasiłek chorobowy spada z 60 do 50 procent zarobku/);
+  assert.match(page(engine), /zasiłek chorobowy spadnie z 60 do 50 procent zarobku/);
   assert.deepEqual(ids(engine).map(id => id.split('.').pop()), ['good', 'too_little', 'against']);
   const trust = Object.keys(S.unions).map(id => S.unions[id].trust);
   choose(engine, 'polish_event_insurance.too_little');
   assert.deepEqual(Object.keys(S.unions).map(id => S.unions[id].trust), trust.map(v => Math.min(100, v + 2)));
-  assert.match(page(engine), /robotnicy rolni też powinni być ubezpieczeni/);
+  assert.match(page(engine), /emerytury należą się także robotnikom rolnym/);
   // The arrests of 1930 hit PPS in opposition and the strike did not free the prisoners.
   assert.equal(S.chapter_two.events.arrests.pps_mode, 'opposition');
   assert.ok(!S.chapter_two.events.arrests.freed);
@@ -352,7 +352,7 @@ test('1.99: a weak camp without half of the Sejm cannot pass the constitution wh
   const club = id => S.parliament.clubs.find(c => c.id === id);
   club('bbwr').seats -= 60; club('zln').seats += 60;
   PolishSecurity.constitutionView(Q);
-  assert.match(Q.pl_c3k_intro, /The camp has fewer than half of the deputies, so if the opposition leaves the hall the vote will be void\./);
+  assert.match(Q.pl_c3k_intro, /The camp has fewer, so if the opposition leaves the hall the vote will be void\./);
   PolishSecurity.constitutionChoose(Q, 'walkout');
   assert.equal(S.chapter_three.constitution.status, 'rejected');
   assert.match(Q.pl_c3k_result, /Fewer than half of the deputies stay, so the vote is void and the constitution falls\./);
@@ -457,7 +457,7 @@ test('1.99: the reform of the schools is an option of „Polityka oświatowa” 
   S.cabinet.portfolios = Object.assign({}, S.cabinet.portfolios || {}, {education: 'pps'});
   assert.equal(PolishSecurity.schoolReformShown(Q), true);
   PolishSecurity.schoolReformView(Q);
-  assert.match(Q.pl_c3r_line, /^Koszt: 2 jednostki budżetu\. Sanacja reformuje szkoły, a nasz minister pilnuje/);
+  assert.match(Q.pl_c3r_line, /^Koszt: 2 jednostki budżetu i decyzja miesiąca\. Sanacja reformuje szkoły, a nasz minister pilnuje/);
   const budget = S.economy.budget, rel = S.actors.relations.pilsudski;
   PolishSecurity.schoolReformChoose(Q);
   assert.equal(S.economy.budget, budget - 2);

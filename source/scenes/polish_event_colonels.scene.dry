@@ -1,24 +1,24 @@
 title: The Cabinet of the Colonels
-subtitle: Piłsudski gives most portfolios to his officers.
+subtitle: Piłsudski gives many portfolios to his officers.
 new-page: true
 tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.colonelsDue(Q) !}
 on-arrival: {!
 // Z — 1.52 (decision E5A of 3 XII 2026): the cabinet of the colonels, about IV 1929, when the camp is strong (PolishSecurity.colonelsChoose; PL-COLONELS-1929).
-Q.pl_c2_co_why = PolishSecurity.colonelsStatus(Q, 'enter').reason;
+PolishSecurity.colonelsView(Q);
 !}
 
 = The Cabinet of the Colonels
 
-Piłsudski has appointed a cabinet in which most portfolios are held by his officers, with Colonel Kazimierz Świtalski at its head. The opposition speaks of the rule of the colonels.
+Piłsudski has appointed a cabinet in which many portfolios are held by his officers, with Kazimierz Świtalski at its head. The opposition writes of the rule of the colonels.
 
 - @condemn
 - @accept
 - @enter
 
 @condemn
-title: Condemn the rule of the officers
-subtitle: Cost: 0 resources. The authority of the Sejm grows and the Left is pleased (−2), but the relation with Piłsudski worsens (−5) and the Piłsudczycy are displeased (+6).
+title: [+ pl_bt_colonels_condemn +]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The authority of the Sejm grows and the discontent of the Left of PPS falls (−2), but relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. The authority of the Sejm grows and the dissent of the Centre (−1) and of the Left of PPS (−2) falls, but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 choose-if: {! return PolishSecurity.colonelsStatus(Q, 'condemn').available !}
 on-arrival: {!
 PolishSecurity.colonelsChoose(Q, 'condemn');
@@ -26,8 +26,8 @@ PolishSecurity.colonelsChoose(Q, 'condemn');
 go-to: result
 
 @accept
-title: Take note of the new cabinet
-subtitle: Cost: 0 resources. No change of course; the Left is a little displeased (+2).
+title: [+ pl_bt_colonels_accept +]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : PPS does not change its course, but the discontent of the Left of PPS rises (+2). ?][? if pl_backs_camp : The dissent of the Left of PPS rises (+2), and our credibility falls (−2). ?]
 choose-if: {! return PolishSecurity.colonelsStatus(Q, 'accept').available !}
 on-arrival: {!
 PolishSecurity.colonelsChoose(Q, 'accept');
@@ -36,7 +36,7 @@ go-to: result
 
 @enter
 title: Join the cabinet
-subtitle: Cost: 0 resources. Only for a party of militarism with a warm relation with Piłsudski: PPS takes the Ministry of Labour, but the Centre (+4) and the Left (+6) are displeased.
+subtitle: Cost: 0 resources. Only for a party of militarism with a warm relation with Piłsudski: PPS takes the Ministry of Labour, but the discontent of the Centre (+4) and the Left of PPS (+6) rises.
 choose-if: {! return PolishSecurity.colonelsStatus(Q, 'enter').available !}
 unavailable-subtitle: [+ pl_c2_co_why +]
 on-arrival: {!

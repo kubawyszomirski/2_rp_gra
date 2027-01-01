@@ -5,6 +5,8 @@ tags: pl_event
 view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.landownersDue(Q) !}
 on-arrival: {!
 // Z — 1.50: Nieśwież, about X 1926 (PolishSecurity.landownersChoose; PL-NIESWIEZ-1926).
+// Z — 2.41 (A16): other words for a PPS that backs the cabinet from outside.
+PolishSecurity.supporterView(Q, 'landowners');
 !}
 
 = Piłsudski with the Landowners
@@ -16,8 +18,8 @@ Piłsudski has visited the castle of the Radziwiłłs in Nieśwież and met the 
 - @silent
 
 @condemn
-title: Condemn the alliance with the landowners
-subtitle: Cost: 0 resources. The Left is pleased (−3), but the relation with Piłsudski worsens (−3) and the Piłsudczycy are displeased (+4).
+title: [+ pl_bt_landowners_condemn +]
+subtitle: Cost: 0 resources. The discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+4). [? if pl_backs_camp : Our credibility falls (−2), because we go on voting for the cabinet that we criticise. ?]
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'condemn');
 !}
@@ -25,7 +27,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: Cost: 0 resources. The Left is a little displeased (+2).
+subtitle: Cost: 0 resources. The discontent of the Left of PPS rises a little (+2).
 on-arrival: {!
 PolishSecurity.landownersChoose(Q, 'silent');
 !}

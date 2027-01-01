@@ -32,7 +32,7 @@ const BILLS = ['unemployment', 'labor_inspection', 'progressive_tax', 'public_wo
 test('1.92 (1, 2): the Press card says in whole sentences what the popular „Robotnik” and the reportage bring', () => pl(() => {
   const engine = dendry.startGame(1922, 'pl'), Q = engine.state.qualities;
   PolishParty.pressView(Q);
-  assert.equal(Q.pl_media_format_line, 'Koszt: 1 jednostka środków. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, ' +
+  assert.equal(Q.pl_media_format_line, 'Koszt: 1 jednostka środków i decyzja miesiąca. „Robotnik” zdobędzie więcej czytelników (+10), także wśród inteligencji i drobnomieszczaństwa, ' +
     'i zacznie zarabiać na sprzedaży, ale czytelnicy będą mu mniej ufać (−5). Ta decyzja nie spodoba się Centrum PPS (+3).');
   assert.match(PolishParty.pressCampaignPreview(Q), /^Zyskujemy wyborców wśród .*, a połowę z nich traci nasz główny przeciwnik, endecja\.$/);
 }));
@@ -42,8 +42,9 @@ test('1.92 (3, 4A): „Rozbuduj Milicję” without the two months; AS in one re
   S.party_orgs.cash = 10;
   engine.goToScene('polish_party_militia');
   const expand = find(engine, 'polish_party_militia.expand');
-  assert.equal(expand.subtitle, 'Koszt: 2 jednostki środków. Do Milicji wstępują nowi członkowie, a ćwiczenia podnoszą jej wyszkolenie, więc lepiej chroni ' +
-    'strajkujących i ma większe szanse w oporze zbrojnym. Centrum PPS jest podejrzliwe wobec militaryzacji partii (+3).');
+  assert.equal(expand.subtitle, 'Koszt: 2 jednostki środków i decyzja miesiąca. Do Milicji wstępuje 150 ludzi (w sumie najwyżej 800), a ćwiczenia podnoszą jej ' +
+    'wyszkolenie, więc lepiej chroni strajkujących i ma większe szanse w walce. Niezadowolenie Centrum PPS wzrasta (+3), bo partia ' +
+    'się militaryzuje.');
   assert.doesNotMatch(expand.subtitle, /dwa miesiące/);
   S.militia.strength = 300;
   assert.match(PolishParty.militiaStatus(Q, 'as').reason, /^Wymaga co najmniej 500 członków i wyszkolenia na poziomie 3; teraz 300 członków i poziom \d\.$/);
@@ -67,11 +68,11 @@ test('1.92 (6A): the card of the coalition says how PPS voted when Chjeno-Piast 
   S.negotiation = { kind: 'cabinet', phase: 'draft', mandatory: true, draft: { pps_mode: 'opposition' } };
   const coalition = { configuration_id: 'chjeno_piast', movers: ['zln', 'pschd', 'psl_piast'], fallen_pm: 'nowak', fallen_name: 'Julian Nowak' };
   const text = extra => { S.cabinet_crisis = { status: 'open', coalition: Object.assign({}, coalition, extra) }; return PolishGovernment.onlyOppositionView(Q, ''); };
-  assert.match(text({ pps_vote: 'no' }), /^PSL „Piast”, chadecja i endecja zawiązały koalicję w sprawie gabinetu, a Sejm odwołał rząd .+\. Głosowaliśmy przeciw, ale to nie wystarczyło\.$/);
+  assert.match(text({ pps_vote: 'no' }), /^PSL „Piast”, chadecja i endecja zawarły koalicję i uzgodniły skład nowego rządu, a Sejm odwołał rząd .+\. Głosowaliśmy przeciw, ale to nie wystarczyło\.$/);
   assert.equal(Q.pl_form_coalition, 1);
   assert.match(text({ pps_vote: null }), /Nasze głosy niczego by nie zmieniły\.$/);
   assert.match(text({ pps_vote: 'yes' }), /Głosowaliśmy razem z nimi za odwołaniem rządu\.$/);
-  assert.match(text({ resigned: true, pps_vote: null }), /zawiązały koalicję w sprawie gabinetu i wycofały poparcie, więc rząd .+ podał się do dymisji\.$/);
+  assert.match(text({ resigned: true, pps_vote: null }), /zawarły koalicję i uzgodniły skład nowego rządu, a dotychczasowemu wycofały poparcie, więc rząd .+ podał się do dymisji\.$/);
 }));
 
 test('1.92 (6A): a cabinet with PPS falls to the motion of Chjeno-Piast and the formation is the card of the coalition (N_B)', () => {
@@ -118,7 +119,7 @@ test('1.92 (8A, 9A): filing a bill leads at once to its debate; a passed bill en
     assert.equal(engine.state.sceneId.split('.')[0], 'polish_initiative_vote');
     if (engine.state.sceneId === 'polish_initiative_vote') choose(engine, 'polish_initiative_vote.plain');
     assert.equal(Q.time, t, 'the Sejm votes in the month of the filing');
-    assert.match(page(engine), /PPS wnosi projekt ustawy „[^”]+”\. Sejm od razu nad nim debatuje\./);
+    assert.match(page(engine), /PPS wnosi projekt ustawy „[^”]+”\. Sejm rozpoczyna debatę\./);
     const passed = S.parliament.laws.at(-1).status === 'enacted';
     assert.deepEqual(choices(engine).some(c => c.id === 'polish_initiative_vote.nothing'), !passed);
     assert.deepEqual(choices(engine).some(c => c.id === 'polish_initiative_vote.finish'), passed);
@@ -155,14 +156,13 @@ test('1.92 (10A): after a refused threat the strike starts at once, within the d
   assert.equal(PolishUnions.disputeCardAvailable(Q), false, 'the card does not come back for this dispute');
 }));
 
-test('1.92 (11A, 13A): no folding of the unavailable options and no „Nie teraz” on the 24 cards', () => {
+test('1.92 (11A, 13A): no folding of the unavailable options and no „Nie teraz” on the 22 cards', () => {
   assert.doesNotMatch(read('out/html/game.js'), /^\s+foldUnavailable\(/m);
   const scenes = ['polish_government_response', 'polish_budget_package', 'polish_pastoral_letter', 'polish_concordat_parliament',
-    'government_affairs/polish_concordat_government', 'government_affairs/polish_gov_customs_war', 'government_affairs/polish_gov_budget_plan',
-    'party_affairs/polish_party_congress'].concat(['fund_crisis', 'coop_crisis', 'factory_disaster', 'levy', 'women_hell', 'works_offer', 'lwow_rally',
+    'government_affairs/polish_concordat_government', 'government_affairs/polish_gov_customs_war'].concat(['fund_crisis', 'coop_crisis', 'factory_disaster', 'levy', 'women_hell', 'works_offer', 'lwow_rally',
     'stewards', 'inspector', 'town_council', 'sickness_funds', 'second_chance', 'militia_arms', 'cartel', 'winter_evictions', 'farm_labourers']
     .map(k => 'polish_followup_' + k));
-  assert.equal(scenes.length, 24);
+  assert.equal(scenes.length, 22);
   for (const s of scenes) {
     const text = read('source/scenes/' + s + '.scene.dry');
     assert.doesNotMatch(text, /^- @later$|^@later$/m, s);

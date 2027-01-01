@@ -232,6 +232,8 @@
     const S = Q.S;
     syncRelations(Q);
     if (id === 'church') ensureChurch(S);
+    // Z — 2.41 (A4): nothing changes the relation with Piłsudski after his death; such a change moves the relation with the sanacja.
+    if (id === 'pilsudski' && campTalkLate(S)) id = 'bbwr';
     if (!Object.prototype.hasOwnProperty.call(S.actors.relations, id)) throw new Error('changeRelation: unknown actor ' + id);
     if (SL_PAIR[id] && slUnited(S)) {
       // Z — 2.09 (L1A): the Stronnictwo Ludowe has one relation.
@@ -741,7 +743,32 @@
     minorities: MINORITY_CLUBS,
     camp: Object.freeze(['pilsudski'])});
   const campFounded = Q => Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0;
-  const talkMembers = (S, group) => (group === 'camp' ? TALK_GROUPS.camp : TALK_GROUPS[group].filter(id => seatsOf(S, id) > 0));
+  // Z — 2.41 (A4): after the death of Piłsudski the talks with the camp improve the relation with the sanacja.
+  const pilsudskiDead = S => !!(S && S.actors && S.actors.pilsudski && S.actors.pilsudski.died_at);
+  const campTalkLate = S => pilsudskiDead(S) && typeof S.actors.relations.bbwr === 'number';
+  const CAMP_LATE = Object.freeze(['bbwr']);
+  const talkMembers = (S, group) => (group === 'camp' ? (campTalkLate(S) ? CAMP_LATE : TALK_GROUPS.camp) : TALK_GROUPS[group].filter(id => seatsOf(S, id) > 0));
+  function campTalkView(Q) {
+    const S = Q.S, late = campTalkLate(S), security = globalThis.PolishSecurity, name = security ? security.campName(S) : 'BBWR';
+    Q.pl_out_camp_late = late ? 1 : 0;
+    Q.pl_out_camp_relation = late ? Math.round(S.actors.relations.bbwr) : 0;
+    Q.pl_out_camp_gain = late && S.actors.relations.bbwr >= 70 ? 2 : 4;
+    Q.pl_out_camp_of = name === 'Sanacja' ? L('the sanacja', 'sanacji') : name;
+    Q.pl_out_camp_with = late ? L('the sanacja', 'sanacją') : name;
+  }
+  // Z — 2.41 (R1 2.20): the talks name the People's Party and the Labour Party once the older parties have united.
+  function talkNamesView(Q) {
+    const sl = slUnited(Q.S), sp = spUnited(Q.S);
+    Q.pl_out_piast_with = sl ? L('the People’s Party', 'ze Stronnictwem Ludowym') : L('PSL Piast', 'z PSL „Piast”');
+    Q.pl_out_piast_of = sl ? L('the People’s Party', 'Stronnictwa Ludowego') : L('PSL Piast', 'PSL „Piast”');
+    Q.pl_out_wyz_with = sl ? L('the People’s Party', 'ze Stronnictwem Ludowym') : L('PSL Wyzwolenie', 'z PSL „Wyzwolenie”');
+    Q.pl_out_wyz_of = sl ? L('the People’s Party', 'Stronnictwa Ludowego') : L('PSL Wyzwolenie', 'PSL „Wyzwolenie”');
+    Q.pl_out_npr_with = sp ? L('the Labour Party', 'ze Stronnictwem Pracy') : L('NPR', 'z NPR');
+    Q.pl_out_npr_long = sp ? L('the Labour Party', 'ze Stronnictwem Pracy') : L('NPR', 'z Narodową Partią Robotniczą');
+    Q.pl_out_npr_name = sp ? L('the Labour Party', 'Stronnictwo Pracy') : L('NPR', 'Narodowa Partia Robotnicza');
+    Q.pl_out_npr_of = sp ? L('the Labour Party', 'Stronnictwa Pracy') : 'NPR';
+    Q.pl_out_chd_with = sp ? L('the Labour Party', 'ze Stronnictwem Pracy') : L('the Christian Democrats', 'z chadecją');
+  }
   function groupTalkStatus(Q, group) {
     const S = Q.S;
     if (!TALK_GROUPS[group]) return {available: false, reason: L('Not a partner for talks.', 'To nie jest partner do rozmów.')};
@@ -754,6 +781,9 @@
     if (wait > 0) {
       return {available: false, reason: L('Talked recently: ' + wait + (wait === 1 ? ' month' : ' months') + ' before the next talk.',
         'Niedawna rozmowa: następna za ' + wait + ' ' + rules.plural(wait, 'miesiąc', 'miesiące', 'miesięcy') + '.')};
+    }
+    if (group === 'camp' && campTalkLate(S) && S.actors.relations.bbwr >= 100) {
+      return {available: false, reason: L('Our relations with the sanacja are already as good as they can be.', 'Nasze stosunki z sanacją są już tak dobre, jak to możliwe.')};
     }
     return {available: true, reason: ''};
   }
@@ -850,8 +880,9 @@
     const record = {member: 0, support: 0, premier: false, portfolios: [], now: 'opposition'};
     // Z — 1.58: in a later chapter the record counts only the months of that chapter; before, the balance of chapter II named the
     // toleration of chapter I as its verdict for a PPS in opposition since 1926.
-    const two = rules.chapterNumber(S) > 1 && S.chapter_two ? S.chapter_two : null;
-    const from = two ? (typeof two.started_at === 'number' ? two.started_at : two.entered_at || 0) : 0;
+    // Z — 2.41 (A5): in chapters III and IV too it counts from the start of the chapter that is played, not from the start of chapter II.
+    const n = rules.chapterNumber(S), own = n === 4 ? S.chapter_four : n === 3 ? S.chapter_three : n === 2 ? S.chapter_two : null;
+    const from = own ? (typeof own.started_at === 'number' ? own.started_at : own.entered_at || 0) : 0;
     for (const c of list) {
       const end = c.ended_at !== null && c.ended_at !== undefined ? c.ended_at : t;
       const months = Math.max(0, end - Math.max(c.formed_at || 0, from));
@@ -878,7 +909,7 @@
     const m = /^In the cabinet(: (.+))?$/.exec(text);
     if (!m) return undefined;
     const keys = Object.keys(PORTFOLIO_SHORT);
-    return 'w gabinecie' + (m[2] ? ': ' + m[2].split(', ').map(name => PORTFOLIO_SHORT_PL[keys.filter(k => PORTFOLIO_SHORT[k] === name)[0]] || name).join(', ') : '');
+    return 'w rządzie' + (m[2] ? ' (' + m[2].split(', ').map(name => PORTFOLIO_SHORT_PL[keys.filter(k => PORTFOLIO_SHORT[k] === name)[0]] || name).join(', ') + ')' : '');
   });
   // Public works stay a programme topic; they are part of Labour, not a tenth portfolio (8.5, 20.1.1).
   const PROGRAMME_ONLY_TOPICS = Object.freeze(['public_works']);
@@ -1772,9 +1803,7 @@
     for (const gate of config.gates) {
       if (gate.actor === 'kpp' && (kppFrontLine(Q.time) || kppSupportOpen)) continue;
       if (relation(S, gate.actor) < gate.min) {
-        const now = Math.floor(relation(S, gate.actor));
-        return {available: false, reason: L('Relation with ' + ACTOR_PROFILES[gate.actor].name + ' is below ' + gate.min + ' (now ' + now + ').',
-          'Nasze stosunki z ' + actorName(gate.actor) + ' są zbyt chłodne.')};
+        return {available: false, reason: L('Our ' + relationsWith(S, gate.actor) + ' are too cool.', 'Nasze ' + relationsWith(S, gate.actor) + ' są zbyt chłodne.')};
       }
     }
     for (const member of config.members) {
@@ -2119,14 +2148,14 @@
       // Z — 1.92 (the user's note 6, decision 6A of 13 XII 2026): the card comes whenever this coalition brings the cabinet down, and says
       // how: we voted against in vain, our votes would have changed nothing, or the cabinet resigned when the coalition left it.
       if (c.resigned) {
-        return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet and withdrawn their support from the cabinet of ' + c.fallen_name +
-          ', which has resigned.', capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu i wycofały poparcie, więc ' + fallen + ' podał się do dymisji.');
+        return L(capitalise(plainParties(movers)) + ' have formed a coalition and agreed on a new cabinet, and withdrawn their support from the cabinet of ' + c.fallen_name +
+          ', which has resigned.', capitalise(plainParties(movers)) + ' zawarły koalicję i uzgodniły skład nowego rządu, a dotychczasowemu wycofały poparcie, więc ' + fallen + ' podał się do dymisji.');
       }
       const ours = {no: ['We voted against, but it was not enough.', 'Głosowaliśmy przeciw, ale to nie wystarczyło.'],
         yes: ['We voted with them for the dismissal.', 'Głosowaliśmy razem z nimi za odwołaniem rządu.'],
         abstain: ['We abstained.', 'Wstrzymaliśmy się od głosu.']}[c.pps_vote] || ['Our votes would have changed nothing.', 'Nasze głosy niczego by nie zmieniły.'];
-      return L(capitalise(plainParties(movers)) + ' have formed a coalition over the cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name + '. ' + ours[0],
-        capitalise(plainParties(movers)) + ' zawiązały koalicję w sprawie gabinetu, a Sejm odwołał ' + fallen + '. ' + ours[1]);
+      return L(capitalise(plainParties(movers)) + ' have formed a coalition and agreed on a new cabinet, and the Sejm has dismissed the cabinet of ' + c.fallen_name + '. ' + ours[0],
+        capitalise(plainParties(movers)) + ' zawarły koalicję i uzgodniły skład nowego rządu, a Sejm odwołał ' + fallen + '. ' + ours[1]);
     }
     // Z — 1.93 (decision 1A): in the time of Skrzyński, when the parties of Chjeno-Piast have their own majority and no crisis, the card says so.
     const skrzynski = CONFIGURATIONS.skrzynski_broad && CONFIGURATIONS.skrzynski_broad.candidate && inWindow(CONFIGURATIONS.skrzynski_broad.candidate, Q.time, S) &&
@@ -2310,7 +2339,7 @@
     'no minister of Labour would carry out the protection': 'żaden minister Pracy nie wprowadziłby zasiłków',
     'no money for the protection: the wealth tax is already in force, so the terms bring no new burden on wealth':
       'brak pieniędzy na zasiłki: podatek majątkowy już obowiązuje, więc warunki nie dają nowych wpływów',
-    'no money for the protection: the budget would fall below zero': 'brak pieniędzy na zasiłki: budżet spadłby pod kreskę',
+    'no money for the protection: the budget would fall below zero': 'brak pieniędzy na zasiłki: budżet spadłby poniżej zera',
     'Land reform without compensation needs a prior change of the property guarantees, which this chapter does not offer.':
       'Reforma rolna bez odszkodowania wymaga wcześniejszej zmiany gwarancji własności, której ten rozdział nie przewiduje.',
     'Army and autonomy points are not part of cabinet programmes in this chapter.':
@@ -2412,8 +2441,8 @@
       } else if (evaluation.front) {
         head = name + ' — ' + no;
         body = (offer.members || []).indexOf('kpp') >= 0 ?
-          L('While our front with the communists lasts, the ludowcy will not sit in a cabinet with ministers of the KPP.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy nie zasiądą w rządzie z ministrami KPP.') :
-          L('While our front with the communists lasts, the ludowcy enter our cabinet only at friendly relations.', 'Dopóki trwa nasz front ludowy z komunistami, ludowcy wejdą do naszego rządu tylko przy przyjaznych stosunkach z nami.');
+          L('While our united front with the communists lasts, the ludowcy will not sit in a cabinet with ministers of the KPP.', 'Dopóki trwa nasz jednolity front z komunistami, ludowcy nie zasiądą w rządzie z ministrami KPP.') :
+          L('While our united front with the communists lasts, the ludowcy enter our cabinet only at friendly relations.', 'Dopóki trwa nasz jednolity front z komunistami, ludowcy wejdą do naszego rządu tylko przy przyjaznych stosunkach z nami.');
       } else if (evaluation.opponent) {
         head = name + ' — ' + no;
         body = L('An opponent of this prime minister: it votes against his cabinet whatever the score (' + score + ': ',
@@ -2439,16 +2468,16 @@
       if (e.opponent) return L('it opposes this prime minister', 'sprzeciw wobec tego premiera');
       // Z — 2.22 (K4A): in a cabinet with ministers of the KPP, or at relations below friendly.
       if (e.front) return (offer.members || []).indexOf('kpp') >= 0 ?
-        L('our popular front with the communists lasts, and they will not sit with ministers of the KPP', 'trwa nasz front ludowy z komunistami, a z ministrami KPP nie zasiądą w rządzie') :
-        L('our popular front with the communists lasts, and our relations are not friendly enough', 'trwa nasz front ludowy z komunistami, a nasze stosunki nie są dość przyjazne');
+        L('our united front with the communists lasts, and they will not sit with ministers of the KPP', 'trwa nasz jednolity front z komunistami, a z ministrami KPP nie zasiądą w rządzie') :
+        L('our united front with the communists lasts, and our relations are not friendly enough', 'trwa nasz jednolity front z komunistami, a nasze stosunki nie są dość przyjazne');
       return L('the offer gives too little', 'oferta daje za mało');
     };
     const yes = evaluations.filter(e => e.accept), no = evaluations.filter(e => !e.accept);
     const lines = [];
     const many = list => pluralParties(list.map(e => e.actor));
-    if (yes.length) lines.push((expert ? (many(yes) ? L('Support it: ', 'Popierają: ') : L('Supports it: ', 'Popiera: ')) :
+    if (yes.length) lines.push((expert ? (many(yes) ? L('The cabinet has the support of ', 'Rząd popierają: ') : L('The cabinet has the support of ', 'Rząd popiera: ')) :
       (many(yes) ? L('Agree: ', 'Zgadzają się: ') : L('Agrees: ', 'Zgadza się: '))) + plainParties(yes.map(e => e.actor)) + '.');
-    if (no.length) lines.push((expert ? (many(no) ? L('Do not support it: ', 'Nie popierają: ') : L('Does not support it: ', 'Nie popiera: ')) :
+    if (no.length) lines.push((expert ? (many(no) ? L('Do not support the cabinet: ', 'Rządu nie popierają: ') : L('Does not support the cabinet: ', 'Rządu nie popiera: ')) :
       (many(no) ? L('Refuse: ', 'Odmawiają: ') : L('Refuses: ', 'Odmawia: '))) +
       no.map(e => name(e.actor) + ' (' + why(e) + ')').join('; ') + '.');
     return lines.join(LINE_BREAK);
@@ -2535,13 +2564,23 @@
       list = list.filter(id => !SP_PAIR[id]);
       list.splice(at, 0, 'sp');
     }
-    const names = list.map(id => id === 'bbwr' ? campLabel : PLAIN_PARTY[id] ? L(PLAIN_PARTY[id][0], PLAIN_PARTY[id][1]) : describeParty(id));
+    // Z — 2.41 (R1 W1.9): „sanacja” with a small letter inside a sentence.
+    const names = list.map(id => id === 'bbwr' ? (campLabel === 'Sanacja' ? L('the sanacja', 'sanacja') : campLabel) : PLAIN_PARTY[id] ? L(PLAIN_PARTY[id][0], PLAIN_PARTY[id][1]) : describeParty(id));
     if (both) names.push(L('the deputies of the national minorities', 'posłowie mniejszości narodowych'));
     return names.length < 2 ? (names[0] || '') : names.slice(0, -1).join(', ') + L(' and ', ' i ') + names[names.length - 1];
   }
   const capitalise = text => text.charAt(0).toUpperCase() + text.slice(1);
   const pluralParties = ids => ids.length > 1 || ['kpp', 'jewish_rep', 'other_minorities_rep'].indexOf(ids[0]) >= 0;
   // What each cabinet is, after "This is a cabinet of …" (genitive in Polish).
+  // Z — 2.41 (R1 3.11): „stosunki z …” by the ordinary names of the parties, after their unions by the name of the united party.
+  const RELATIONS_WITH_PL = Object.freeze({psl_wyzwolenie: 'PSL „Wyzwolenie”', psl_piast: 'PSL „Piast”', npr: 'Narodową Partią Robotniczą', pschd: 'chadecją', zln: 'endecją',
+    kpp: 'KPP', jewish_rep: 'posłami żydowskimi', other_minorities_rep: 'posłami innych mniejszości', pps_dfr: 'PPS – dawną Frakcją Rewolucyjną', pilsudski: 'Piłsudskim'});
+  function relationsWith(S, id) {
+    if (S && slUnited(S) && (id === 'psl_wyzwolenie' || id === 'psl_piast')) return L('relations with the People’s Party', 'stosunki ze Stronnictwem Ludowym');
+    if (S && spUnited(S) && SP_PAIR[id]) return L('relations with the Labour Party', 'stosunki ze Stronnictwem Pracy');
+    if (id === 'bbwr') return campLabel === 'Sanacja' ? L('relations with the sanacja', 'stosunki z sanacją') : L('relations with ' + campLabel, 'stosunki z ' + campLabel);
+    return L('relations with ' + (id === 'pilsudski' ? 'Piłsudski' : PLAIN_PARTY[id] ? PLAIN_PARTY[id][0] : describeParty(id)), 'stosunki z ' + (RELATIONS_WITH_PL[id] || describeParty(id)));
+  }
   const CABINET_OF = Object.freeze({
     pps_majority: ['PPS alone', 'samej PPS'],
     left_minority: ['PPS and PSL Wyzwolenie', 'PPS i PSL „Wyzwolenie”'],
@@ -2563,7 +2602,7 @@
   const PLAIN_POSITIONS = Object.freeze({
     land: {'-2': ['land sold on the free market', 'sprzedaż ziemi na wolnym rynku'], '0': ['a land reform with compensation for the owners', 'reforma rolna z odszkodowaniem dla właścicieli'],
       '1': ['a faster land reform with compensation', 'szybsza reforma rolna z odszkodowaniem'], '2': ['a land reform without compensation', 'reforma rolna bez odszkodowania']},
-    fiscal: {'-2': ['spending cuts', 'cięcia wydatków'], '-1': ['budget savings', 'oszczędności budżetowe'], '0': ['taxes shared by everyone', 'podatki rozłożone na wszystkich'],
+    fiscal: {'-2': ['spending cuts', 'cięcia wydatków'], '-1': ['budget savings', 'oszczędności budżetowe'], '0': ['new taxes for everyone, also for the workers and the peasants', 'nowe podatki dla wszystkich, także dla robotników i chłopów'],
       '1': ['higher taxes for the well-off', 'wyższe podatki dla zamożnych'], '2': ['taxes mainly on the wealthy and on property', 'podatki głównie dla zamożnych i od majątku']},
     institution: {'-2': ['a stronger president', 'silniejszy prezydent'], '0': ['no change of the constitution', 'bez zmian w ustroju'],
       '1': ['more democracy', 'więcej demokracji'], '2': ['a full democratisation of the state', 'pełna demokratyzacja państwa']},
@@ -2575,7 +2614,7 @@
       const words = (PLAIN_POSITIONS[topic] || {})[String(programme[topic])];
       return words ? L(words[0], words[1]) : describeProgramme({[topic]: programme[topic]});
     });
-    return parts.join(', ');
+    return parts.join('; ');
   }
   // Why a variant cannot be formed now, in a sentence (the reasons of configurationStatus and variantStatus).
   function variantReasonText(Q, configId, reason) {
@@ -2619,7 +2658,8 @@
   const votesWords = n => L(n + (n === 1 ? ' vote' : ' votes'), n + ' ' + rules.plural(n, 'głos', 'głosy', 'głosów'));
   function variantLine(configId) {
     if (CONFIGURATIONS[configId].expert) return L('Line: ' + EXPERT_LINE[0], 'Linia: ' + EXPERT_LINE[1]);
-    const words = CABINET_OF[configId] || [configName(configId), configName(configId)];
+    // Z — 2.41 (R3 1.10): the premier has a line of his own.
+    const words = (CABINET_OF[configId] || [configName(configId), configName(configId)]).map(w => w.replace(/ (?:with|under) (?:Aleksander )?Skrzyński.*$| z premierem Aleksandrem Skrzyńskim/, ''));
     return L('Line: a cabinet of ' + words[0].replace(': ', ' — '), 'Linia: rząd ' + words[1].replace(': ', ' — '));
   }
   function variantStatusLine(Q, configId, candidateId, chosen) {
@@ -2649,17 +2689,27 @@
         L('In the Sejm: more against than for, so the Sejm would not accept it', 'W Sejmie: więcej przeciw niż za, więc Sejm go nie przyjmie'));
     return out;
   }
+  const ROLE_LINES = Object.freeze({
+    member: ['PPS: we have ministers, but the voters will blame us too for a crisis in the country', 'PPS: mamy ministrów, ale za kryzys w kraju wyborcy obwinią także nas'],
+    external_support: ['PPS: we have no ministers; in a crisis we lose half as many voters as we would in the cabinet',
+      'PPS: nie mamy ministrów; w czasie kryzysu tracimy o połowę mniej wyborców niż jako partia rządu'],
+    opposition: [' We have no ministers, but in a crisis the voters leave the parties of the cabinet, not us.',
+      ' Nie mamy ministrów, ale w czasie kryzysu wyborcy odwracają się od partii rządu, a nie od nas.'],
+  });
+  const roleLine = mode => L(ROLE_LINES[mode][0], ROLE_LINES[mode][1]);
   function coalitionLine(Q, configId) {
     const S = Q.S, neg = S.negotiation, config = CONFIGURATIONS[configId];
     const status = variantStatus(Q, configId);
     const total = seatsOfList(S, S.parliament.clubs.map(c => c.id));
     const chosen = status.available && currentVariant(neg.draft) === configId;
+    // Z — 2.41 (R3 3.5): what PPS gains and pays in each role (settleGovernmentClimate: a party of the cabinet answers for a crisis whole, a
+    // supporter by half).
     if (config.expert) {
       if (!status.available) return {available: false, line: [variantLine(configId), status.reason].filter(Boolean).join(LINE_BREAK)};
       const sample = sampleDraft(Q, configId);
       const assessed = assessDraft(Q, sample), record = assessed.pps_offer;
       return {available: true, line: [variantStatusLine(Q, configId, sample.candidate_id, chosen), variantLine(configId), variantPremierLine(Q, sample)]
-        .concat(variantVoteLines(Q, assessed.lines, record.forecast)).join(LINE_BREAK)};
+        .concat(variantVoteLines(Q, assessed.lines, record.forecast), roleLine('external_support')).join(LINE_BREAK)};
     }
     const own = seatsOfList(S, config.members);
     const seats = L('Parties of the cabinet: ' + own + ' of ' + total + ' MPs', 'Partie rządu: ' + own + ' z ' + total + ' posłów') +
@@ -2674,7 +2724,12 @@
     // Z — 1.93 (decision 1A): why the right takes us into the broad cabinet, first.
     const why = configId === 'skrzynski_broad' ? skrzynskiReason(Q) : null;
     if (why) lines.unshift(L(SKRZYNSKI_WHY[why][0], SKRZYNSKI_WHY[why][1]));
-    if (no.length) lines.push(L((pluralParties(no) ? 'Refuse: ' : 'Refuses: ') + plainParties(no), (pluralParties(no) ? 'Odmawiają: ' : 'Odmawia: ') + plainParties(no)));
+    // Z — 2.41 (R3 2.32): a party may vote for the cabinet and still refuse to enter it.
+    const votesFor = (assessed.lines || []).filter(l => l.vote === 'yes').map(l => l.club), only = no.filter(id => votesFor.indexOf(id) >= 0), never = no.filter(id => only.indexOf(id) < 0);
+    if (only.length) lines.push(L(capitalise(plainParties(only)) + ' will vote for the cabinet, but will not enter it on these terms',
+      capitalise(plainParties(only)) + (pluralParties(only) ? ' zagłosują za rządem, ale nie chcą' : ' zagłosuje za rządem, ale nie chce') + ' do niego wejść na tych warunkach'));
+    if (never.length) lines.push(L((pluralParties(never) ? 'Refuse to enter the cabinet: ' : 'Refuses to enter the cabinet: ') + plainParties(never),
+      (pluralParties(never) ? 'Nie chcą wejść do rządu: ' : 'Nie chce wejść do rządu: ') + plainParties(never)));
     // Z — 0.88 (decision 2A): a cabinet that would not carry its first budget alone says so on the list of variants.
     if (record.budget && !record.budget.passes) lines.push(L('First budget: passes only with the votes of PSL Piast or of the minorities',
       'Pierwszy budżet: przejdzie tylko z głosami PSL „Piast” albo mniejszości'));
@@ -2685,6 +2740,7 @@
     }
     const programme = plainProgramme(config.programme);
     if (programme) lines.push(L('Programme: ' + programme, 'Program: ' + programme));
+    lines.push(roleLine('member'));
     return {available: true, line: lines.join(LINE_BREAK)};
   }
 
@@ -2774,10 +2830,10 @@
 
   // Z — 0.88 (decision 2A): what each concession obliges the cabinet to, in words.
   const CONCESSION_PROMISES = Object.freeze({
-    equality: ['A rule of the cabinet: no discrimination of the minorities.', 'Zasada rządu: żadnej dyskryminacji mniejszości.'],
-    schools: ['The cabinet must open the minority schools within six months.', 'Rząd musi w ciągu sześciu miesięcy uruchomić szkoły mniejszości.'],
-    autonomy: ['The cabinet must introduce self-government in the east within six months.', 'Rząd musi w ciągu sześciu miesięcy wprowadzić samorząd na wschodzie.'],
-    bloc: ['No promise is needed. Available thanks to the worker-peasant alliance and multinationality.', 'Nie trzeba żadnej obietnicy. Opcja dostępna dzięki sojuszowi robotniczo-włościańskiemu i wielonarodowości.'],
+    equality: ['The cabinet may not discriminate against the minorities; if it does, the club will in time withdraw its support.', 'Rządowi nie wolno dyskryminować mniejszości; jeśli to zrobi, klub z czasem wycofa poparcie.'],
+    schools: ['The cabinet must open the minority schools within six months; if it does not, the club will in time withdraw its support.', 'Rząd musi w ciągu sześciu miesięcy uruchomić szkoły mniejszości; jeśli tego nie zrobi, klub z czasem wycofa poparcie.'],
+    autonomy: ['The cabinet must introduce self-government in the east within six months; if it does not, the club will in time withdraw its support.', 'Rząd musi w ciągu sześciu miesięcy wprowadzić samorząd na wschodzie; jeśli tego nie zrobi, klub z czasem wycofa poparcie.'],
+    bloc: ['No promise is needed. Available thanks to the worker-peasant alliance and multinationality.', 'Nie trzeba żadnej obietnicy. Pozwalają nam na to sojusz robotniczo-włościański i wielonarodowość.'],
   });
   const concessionName = concession => (concession ? L(concession.name[0], concession.name[1]) : '');
 
@@ -2798,10 +2854,14 @@
     const reason = evaluation.accept ? '' : L('This club (' + seats + ' MPs) refuses even for ' + concessionName(concession) + ': ' + evaluation.reasons.join(', ') + '.',
       'Ten klub (' + seats + ' posłów) odmówi nawet za ' + concessionName(concession) + ': ' + evaluation.reasons.map(reasonText).join(', ') + '.');
     // Z — 1.22 (the user's note of 22 XI 2026): what the club adds and what it wants, without the numbers of the reactions.
+    // Z — 2.41 (R3 2.31): what the promise costs with the right, by name (MINORITY_CONCESSIONS.costs).
+    const costs = concession && concession.costs ? concession.costs : {}, anger = v => ' (−' + Math.abs(v) + ')';
+    const right = !costs.zln ? '' : L('Our relations with the National Democrats' + anger(costs.zln) + ', PSL Piast' + anger(costs.psl_piast) + ' and the Christian Democrats' + anger(costs.pschd) + ' worsen.',
+      'Stosunki z endecją' + anger(costs.zln) + ', PSL „Piast”' + anger(costs.psl_piast) + ' i chadecją' + anger(costs.pschd) + ' się pogarszają.');
     const line = !evaluation.accept ? reason : id === 'bloc' ?
       L('+' + seats + ' MPs for the cabinet in the people’s bloc, without a separate concession. ' + promise, '+' + seats + ' posłów za rządem w bloku ludowym, bez osobnych ustępstw. ' + promise) :
-      L('+' + seats + ' MPs for the cabinet, for ' + concessionName(concession) + '. The right dislikes it. ' + promise,
-        '+' + seats + ' posłów za rządem, w zamian za ' + concessionName(concession) + '. Nie podoba się to prawicy. ' + promise);
+      L('+' + seats + ' MPs for the cabinet, for ' + concessionName(concession) + '. ' + right + ' ' + promise,
+        '+' + seats + ' posłów za rządem, w zamian za ' + concessionName(concession) + '. ' + right + ' ' + promise);
     return {club: club, on: on, allowed: true, available: on || evaluation.accept, accepts: evaluation.accept, concession: id, line: line, reason: reason};
   }
 
@@ -2843,30 +2903,34 @@
     };
     const line = (label, text) => text ? '<strong>' + label + '</strong> ' + text : '';
     let who = '', behind = '', against = '', programme = '', gain = '', cost = L('none.', 'brak.');
+    // Z — 2.41 (R3 3.6): every prime minister of PPS costs the peace of the other factions (PREMIER_FACTION).
+    const ownGain = name => L(name[0] + ' grows stronger and its discontent falls (−' + PREMIER_FACTION.dissent + ').', name[1] + ' a niezadowolenie w tej frakcji spada (−' + PREMIER_FACTION.dissent + ').');
+    const ownCost = L('the discontent of the other factions of PPS rises (+' + PREMIER_FACTION.others + ').', 'niezadowolenie pozostałych frakcji PPS wzrasta (+' + PREMIER_FACTION.others + ').');
     if (candidateId === 'pilsudski') {
-      who = L('Józef Piłsudski, as prime minister agreed with him (16.7): the programme of a legal cabinet and the usual parliamentary responsibility.',
-        'Józef Piłsudski jako premier uzgodniony z nim: program legalnego gabinetu i zwykła odpowiedzialność przed Sejmem.');
-      gain = L('the pressure eases after his real appointment.', 'nacisk słabnie po jego rzeczywistym powołaniu.');
+      who = L('by an agreement with us he stands at the head of a legal cabinet, which answers to the Sejm like any other.',
+        'na mocy porozumienia z nami staje na czele legalnego rządu, który odpowiada przed Sejmem jak każdy inny.');
+      gain = L('once he takes office, the pressure of his supporters on the cabinet eases.', 'gdy obejmie urząd, nacisk jego zwolenników na rząd słabnie.');
       cost = L('none.', 'brak.');
     } else if (candidateId === 'daszynski' || candidateId === 'niedzialkowski') {
-      who = candidateId === 'daszynski' ? L('the leader of PPS, of its Centrum: a prime minister of our own.', 'lider PPS z Centrum partii: premier z naszej partii.') :
-        L('the chairman of the club of PPS in the Sejm, of its Centrum: a prime minister of our own.', 'przewodniczący klubu PPS w Sejmie, z Centrum partii: premier z naszej partii.');
-      behind = L('the partners take him as they take PPS.', 'partnerzy przyjmują go tak jak samą PPS.');
-      gain = L('on appointment Centrum PPS grows stronger.', 'po powołaniu Centrum PPS się wzmacnia.');
+      who = candidateId === 'daszynski' ? L('the leader of PPS, tied to the Centrum of the party.', 'przywódca PPS, związany z Centrum partii.') :
+        L('the chairman of the club of PPS in the Sejm, tied to the Centrum of the party.', 'przewodniczący klubu PPS w Sejmie, związany z Centrum partii.');
+      behind = L('the parties that want to govern with PPS.', 'partie, które chcą rządzić z PPS.');
+      gain = ownGain(['Centrum PPS', 'Centrum PPS się wzmacnia,']);
+      cost = ownCost;
     } else if (candidateId === 'moraczewski') {
-      who = L('of the Piłsudczycy of PPS.', 'z piłsudczyków PPS.');
+      who = L('he belongs to the Piłsudczycy of PPS.', 'należy do piłsudczyków w PPS.');
       behind = L('the clubs friendly to Piłsudski.', 'kluby życzliwe Piłsudskiemu.');
       against = withSeats(['zln', 'pschd']);
-      gain = L('on appointment the Piłsudczycy grow stronger.', 'po powołaniu piłsudczycy się wzmacniają.');
-      cost = L('the other factions of PPS grumble.', 'pozostałe frakcje PPS są niezadowolone.');
+      gain = ownGain(['the faction of the Piłsudczycy', 'piłsudczycy w PPS się wzmacniają,']);
+      cost = ownCost;
     } else if (candidateId === 'czapinski') {
-      who = L('of the Left of PPS.', 'z lewicy PPS.');
+      who = L('he belongs to the Left of PPS.', 'należy do Lewicy PPS.');
       behind = withSeats(['psl_wyzwolenie']);
       against = withSeats(['psl_piast', 'npr', 'pschd', 'zln']);
-      gain = L('on appointment the Left grows stronger.', 'po powołaniu lewica się wzmacnia.');
-      cost = L('the other factions of PPS grumble.', 'pozostałe frakcje PPS są niezadowolone.');
+      gain = ownGain(['the Left of PPS', 'Lewica PPS się wzmacnia,']);
+      cost = ownCost;
     } else if (candidate.party) {
-      who = L('the leader of ' + ACTOR_PROFILES[candidate.party].name + '.', 'lider ' + actorName(candidate.party) + '.');
+      who = L('the leader of ' + ACTOR_PROFILES[candidate.party].name + '.', 'przywódca ' + actorName(candidate.party) + '.');
       behind = withSeats([candidate.party]);
       gain = L('after the appointment +' + PREMIER_RELATION + ' relation with his party.', 'po powołaniu stosunki z jego partią się poprawią (+' + PREMIER_RELATION + ').');
     } else {
@@ -3037,9 +3101,22 @@
     // Z — 1.22 (decision 5A of 22 XI 2026): a plain counter of what is left.
     const ip = influencePoints(Q, draft), cost = claimCost(draft.portfolio_claim);
     return L('Influence points: ' + (ip.points - cost) + ' of ' + ip.points + ' left.', 'Punkty wpływu: zostało ' + (ip.points - cost) + ' z ' + ip.points + '.') +
-      (ip.shadow ? ' ' + L('Our shadow cabinet adds ' + ip.shadow + ' of them, thanks to reformism.', 'Nasz gabinet cieni dodaje ich ' + ip.shadow + ' dzięki reformizmowi.') : '');
+      // Z — 2.41 (R3 2.31): the points serve only this page.
+      (ip.points - cost > 0 ? ' ' + L('Points we do not use are lost.', 'Niewydane punkty przepadają.') : '') +
+      (ip.shadow ? ' ' + L('Our shadow cabinet adds ' + ip.shadow + ' of them, thanks to reformism.', 'Dzięki reformizmowi mamy gabinet cieni, który dodaje ich ' + ip.shadow + '.') : '');
   }
 
+  // The cards that each portfolio opens (PolishProjects.CARDS).
+  const PORTFOLIO_GIVES = Object.freeze({
+    labor: ['We decide on the rights of labour, the benefits and the public works.', 'Decydujemy o prawach pracowniczych, zasiłkach i robotach publicznych.'],
+    interior: ['We decide on the police, the civil liberties and the eastern borderlands.', 'Decydujemy o policji, wolnościach obywatelskich i Kresach.'],
+    finance: ['We decide on the taxes, the loans and the credit.', 'Decydujemy o podatkach, pożyczkach i kredycie.'],
+    economic: ['We decide on the state orders and on the fate of the plants.', 'Decydujemy o zamówieniach państwa i losie zakładów.'],
+    justice: ['We decide on the courts and the family law.', 'Decydujemy o sądach i prawie rodzinnym.'],
+    agriculture: ['We decide on the land reform and the help for the countryside.', 'Decydujemy o reformie rolnej i pomocy dla wsi.'],
+    reichswehr: ['We decide on the control over the army.', 'Decydujemy o kontroli nad wojskiem.'],
+    education: ['We decide on the schools, those of the minorities too, and on culture.', 'Decydujemy o szkołach, także mniejszości, i o kulturze.'],
+  });
   // Step 4: one line for one portfolio — its cost and who takes it now.
   function portfolioLine(Q, key) {
     const neg = Q.S.negotiation;
@@ -3050,8 +3127,9 @@
     const who = owner === 'expert' ? (key === 'reichswehr' ? (campGeneral(Q.S) ? L('a general of Piłsudski', 'generał Piłsudskiego') : L('a non-party general', 'bezpartyjny generał')) :
       L('a non-party expert', 'bezpartyjny fachowiec')) :
       plainParties([owner]);
-    const cost = PORTFOLIO_COSTS[key];
-    return (owner === 'pps' ? L('Costs ' + cost + ' influence points; PPS takes it.', 'Kosztuje ' + cost + ' punktów wpływu; obejmuje go PPS.') :
+    // Z — 2.41 (R3 2.31): and what the portfolio is for.
+    const cost = PORTFOLIO_COSTS[key], gives = PORTFOLIO_GIVES[key] ? L(PORTFOLIO_GIVES[key][0], PORTFOLIO_GIVES[key][1]) + ' ' : '';
+    return gives + (owner === 'pps' ? L('Costs ' + cost + ' influence points; PPS takes it.', 'Kosztuje ' + cost + ' punktów wpływu; obejmuje go PPS.') :
       L('Costs ' + cost + ' influence points; without us ' + who + ' takes it.', 'Kosztuje ' + cost + ' punktów wpływu; bez nas obejmie go ' + who + '.')) +
       (status.note ? ' ' + status.note : '');
   }
@@ -3680,8 +3758,8 @@
     const status = cabinet.status === 'caretaker' ? L(' — caretaker cabinet', ' — gabinet tymczasowy') : '';
     const own = PORTFOLIOS.filter(key => cabinet.portfolios[key] === 'pps').map(portfolioShort);
     // The opening keeps its careful wording (2.4): a predominantly expert cabinet, toleration TBD.
-    const positionText = () => cabinet.pps_mode === 'member' ? L('In the cabinet', 'w gabinecie') +
-      (own.length ? ': ' + PORTFOLIOS.filter(key => cabinet.portfolios[key] === 'pps').map(portfolioShort).join(', ') : '') :
+    const positionText = () => cabinet.pps_mode === 'member' ? L('In the cabinet', 'w rządzie') +
+      (own.length ? L(': ', ' (') + PORTFOLIOS.filter(key => cabinet.portfolios[key] === 'pps').map(portfolioShort).join(', ') + L('', ')') : '') :
       cabinet.pps_mode === 'external_support' ? (opening ? L('External toleration of Ponikowski; outside the cabinet; no PPS ministries',
         'tolerowanie Ponikowskiego z zewnątrz; poza gabinetem; bez ministerstw PPS') :
         L('Supports the cabinet from outside; no PPS ministries', 'poparcie gabinetu z zewnątrz; bez ministerstw PPS')) : L('Opposition', 'opozycja');
@@ -4138,8 +4216,8 @@
   function outsideObjectionsLine(list) {
     if (!list.length) return '';
     const gone = list.filter(o => o.opposition).map(o => o.party);
-    return L('Outside the cabinet ' + plainParties(list.map(o => o.party)) + ' are displeased; our relations with them worsen.',
-      'Poza rządem niezadowoleni: ' + plainParties(list.map(o => o.party)) + '; nasze stosunki z nimi się psują.') +
+    return L('Outside the cabinet ' + plainParties(list.map(o => o.party)) + (list.length > 1 ? ' are' : ' is') + ' against it; our relations with ' + (list.length > 1 ? 'them' : 'it') + ' worsen.',
+      'Poza rządem ' + (pluralParties(list.map(o => o.party)) ? 'przeciwne są ' : 'przeciwna jest ') + plainParties(list.map(o => o.party)) + '; nasze stosunki z ' + (pluralParties(list.map(o => o.party)) ? 'nimi' : 'nią') + ' się pogarszają.') +
       (gone.length ? '<br>' + L(capitalise(plainParties(gone)) + (gone.length > 1 ? ' go' : ' goes') + ' into opposition to our cabinet.',
         capitalise(plainParties(gone)) + (pluralParties(gone) ? ' przechodzą' : ' przechodzi') + ' do opozycji wobec naszego rządu.') : '');
   }
@@ -4296,6 +4374,30 @@
       'W tym rządzie sprzeciwią się temu ' + joined + '; spory w koalicji się zaostrzą.');
   }
 
+  // Z — 2.41 (R3 3.10): the card also says what the result page says of the clubs outside the cabinet: with whom our relations worsen, and who
+  // goes into opposition with this reform. A club whose loss the option names in its own words is not named again.
+  const REFORM_NAMED = Object.freeze({'minorities_kresy.official_languages': ['zln', 'pschd'], 'minorities_kresy.self_government': ['zln', 'pschd'],
+    'family_law.civil_marriage': ['pschd'], 'family_law.women_rights': ['pschd'], 'education_program.secular': ['pschd'],
+    'minority_school_rights.own_language': ['zln'], 'minority_school_rights.polish_dominance': ['jewish_rep', 'other_minorities_rep'],
+    'finance_package.progressive': ['zln', 'pschd']});
+  function reformOutsideText(Q, key) {
+    const S = Q.S, points = patienceOf(S), list = outsideObjections(Q, key), named = REFORM_NAMED[key] || [];
+    const join = items => items.length > 1 ? items.slice(0, -1).join(', ') + L(' and ', ' i ') + items[items.length - 1] : items[0];
+    // The clubs that lose as much are named together: „z chadecją i endecją (−4) oraz z PSL „Piast” (−2)”.
+    const more = list.filter(o => named.indexOf(o.party) < 0), parts = [];
+    for (const delta of more.map(o => o.delta).filter((d, i, all) => all.indexOf(d) === i)) {
+      const ids = more.filter(o => o.delta === delta).map(o => o.party), both = ids.indexOf('jewish_rep') >= 0 && ids.indexOf('other_minorities_rep') >= 0;
+      const words = ids.filter(id => !both || (id !== 'jewish_rep' && id !== 'other_minorities_rep')).map(id => relationsWith(S, id).replace(L('relations with ', 'stosunki '), ''))
+        .filter((w, i, all) => all.indexOf(w) === i).concat(both ? [L('the deputies of the national minorities', 'z posłami mniejszości narodowych')] : []);
+      parts.push(join(words.map((w, i) => (i ? w.replace(/^(z|ze) /, '') : w))) + ' (−' + delta + ')');
+    }
+    const gone = list.filter(o => (points[o.party] || 0) < PATIENCE_LIMIT && (points[o.party] || 0) + o.points >= PATIENCE_LIMIT).map(o => o.party);
+    return [parts.length ? L('Our relations with ' + parts.join(' and with ') + (named.length ? ' worsen too.' : ' worsen.'),
+      named.length ? 'Pogarszają się też stosunki ' + parts.join(' oraz ') + '.' : 'Stosunki ' + parts.join(' oraz ') + ' się pogarszają.') : '',
+    gone.length ? L('After this reform ' + plainParties(gone) + ' will go into opposition and vote against the cabinet.',
+      'Po tej reformie ' + plainParties(gone) + (pluralParties(gone) ? ' przejdą' : ' przejdzie') + ' do opozycji i ' + (pluralParties(gone) ? 'będą' : 'będzie') + ' głosować przeciw rządowi.') : ''].filter(Boolean).join(' ');
+  }
+  const reformEffectText = (Q, key) => [reformObjectionText(Q, key), reformOutsideText(Q, key)].filter(Boolean).join(' ');
   // The partner that the reforms or a broken minority promise angered last and that still sits in or supports the cabinet.
   function objectingPartner(S, agreement) {
     const cabinet = S.cabinet;
@@ -4973,11 +5075,11 @@
             if (reasons.indexOf(name) < 0) reasons.push(name);
           }
         }
-        parts.push(capitalise1(partyWords(party)) + ' ' + Math.round(a.tension) + (reasons.length ? ' (' + reasons.join(', ') + ')' : ''));
+        parts.push(capitalise1(partyWords(party)) + ' ' + Math.round(a.tension) + (reasons.length ? L(' (resents: ', ' (ma nam za złe: ') + reasons.join(', ') + ')' : ''));
       }
     }
     let text = parts.length ? L('Tension in the coalition: ', 'Napięcie w koalicji: ') + parts.join(', ') +
-      L('; at 60 a partner threatens to leave the cabinet.', '; przy 60 partner grozi wyjściem z rządu.') : '';
+      L('. At 60 a partner threatens to leave the cabinet.', '. Gdy napięcie dojdzie do 60, partner zagrozi wyjściem z rządu.') : '';
     const promises = [];
     for (const id of S.cabinet ? S.cabinet.agreement_ids : []) {
       const a = S.agreements[id];
@@ -5109,8 +5211,8 @@
           'Spór o organizację naczelnych władz wojskowych, przez który Piłsudski odszedł z wojska, wciąż nie jest rozstrzygnięty.');
     }
     if (ppsStance(Q.S) !== 'member') return '';
-    return L('Half a year has passed since the cabinet was formed or since our last decision about it.',
-      'Minęło pół roku od powołania gabinetu albo od naszej ostatniej decyzji wobec niego.');
+    return L('For half a year we have not talked with our coalition partners about the disputes in the cabinet.',
+      'Od pół roku nie rozmawialiśmy z koalicjantami o sporach w rządzie.');
   }
   // The obligation of an agreement with PPS that the cabinet has broken (supportProvocation names its id).
   function brokenObligation(S, obligationId) {
@@ -5679,8 +5781,16 @@
     const list = alliancesFor(S, next.id).filter(a => a.members.indexOf('pps') >= 0)[0];
     return L('The Sejm election is held on ' + date + ' (' + when + '). ', 'Wybory do Sejmu odbędą się ' + date + ' (' + when + '). ') +
       (list ? L('PPS stands on the joint list ' + list.name + '.', 'PPS startuje ze wspólnej listy ' + (list.name_pl || listNameText(list.name)) + '.') :
-        L('PPS stands on its own list', 'PPS startuje z własnej listy') + (left >= 3 ? L('; two months before the vote it decides on a joint list.',
+        L('PPS stands on its own list', 'PPS wystawia własną listę') + (left >= 3 ? L('; two months before the vote it decides on a joint list.',
           '; dwa miesiące przed głosowaniem zdecyduje o wspólnej liście.') : '.'));
+  }
+
+  // Z — 2.41 (A3): the reminder says that the election ends the chapter only when it does (PolishInstitutions.endChapterIfDue): the next election
+  // of chapter I, or the election of chapter II after the dissolution of the Sejm. No election ends chapters III and IV.
+  function electionEndsChapter(Q) {
+    const S = Q.S, next = S && S.parliament && S.parliament.next_election, chapter = S && S.chapter ? rules.chapterNumber(S) : 0;
+    if (!next || S.chapter.status === 'ended' || !Q.sejm_first_election_completed) return false;
+    return chapter === 1 || (chapter === 2 && !!(S.chapter_two && S.chapter_two.dissolution));
   }
 
   function alliancesFor(S, electionId) {
@@ -5742,7 +5852,7 @@
     if (option.requires === 'sl' && !slUnited(S)) return {available: false, reason: L('Only once the peasant parties have united.', 'Dopiero gdy ludowcy się zjednoczą.')};
     // Z — 2.22 (K3A): the list of the Popular Front only while our front with the communists lasts.
     if (option.requires === 'front' && !(globalThis.PolishSecurity && globalThis.PolishSecurity.frontLasts && globalThis.PolishSecurity.frontLasts(S))) {
-      return {available: false, reason: L('Only while our popular front with the communists lasts.', 'Tylko gdy trwa nasz front ludowy z komunistami.')};
+      return {available: false, reason: L('Only while our united front with the communists lasts.', 'Tylko gdy trwa nasz jednolity front z komunistami.')};
     }
     if (slSplit(S, option.members)) return {available: false, reason: L('The People’s Party stands on one list, as a whole.', 'Stronnictwo Ludowe idzie do wyborów w całości, na jednej liście.')};
     if (spSplit(S, option.members)) return {available: false, reason: L('The Labour Party stands on one list, as a whole.', 'Stronnictwo Pracy idzie do wyborów w całości, na jednej liście.')};
@@ -5760,8 +5870,8 @@
     }
     for (const gate of option.gates) {
       if (relation(S, gate.actor) < gate.min) {
-        return {available: false, reason: L('Relation with ' + ACTOR_PROFILES[gate.actor].name + ' is below ' + gate.min + '.',
-          'Relacja z ' + actorName(gate.actor) + ' jest niższa niż ' + gate.min + '.')};
+        // Z — 2.41 (R1 3.11): the reason without the number of the threshold.
+        return {available: false, reason: L('Our ' + relationsWith(S, gate.actor) + ' are too weak for a joint list.', 'Nasze ' + relationsWith(S, gate.actor) + ' są za słabe na wspólną listę.')};
       }
     }
     if (option.fulfilled_needed && fulfilledJointObligations(S, option.members.filter(m => m !== 'pps')) < option.fulfilled_needed) {
@@ -5876,6 +5986,8 @@
     const next = Q.S.parliament.next_election;
     Q.pl_list_vote = next ? voteDateText(next) : '';
     for (const id of LIST_ORDER) Q['pl_list_' + id + '_reason'] = listStatus(Q, id).reason;
+    // Z — 2.41 (R1 3.11): going alone while the list with the ZNR is open displeases the Piłsudczycy (PolishSecurity.znrPassed).
+    Q.pl_list_znr_missed = globalThis.PolishSecurity && globalThis.PolishSecurity.znrMissedText ? globalThis.PolishSecurity.znrMissedText(Q) : '';
   }
 
   // Kept for the earlier callers: the joint list is open exactly when its event is due.
@@ -6175,6 +6287,7 @@
     settleKppPartner: settleKppPartner, kppSupportView: kppSupportView, kppFrontLine: kppFrontLine, KPP_POPULAR_FRONT_AT: KPP_POPULAR_FRONT_AT,
     competingOffer: competingOffer,
     electionReminder: electionReminder,
+    electionEndsChapter: electionEndsChapter,
     piastSplit: piastSplit,
     piastDissidents: piastDissidents,
     militaryCaseOpen: militaryCaseOpen,
@@ -6368,8 +6481,11 @@
     fallbackCabinet: fallbackCabinet,
     coalitionLine: coalitionLine,
     oppositionLine: oppositionLine,
+    roleLine: roleLine,
     candidateNote: candidateNote,
     plainParties: plainParties,
+    relationsWith: relationsWith,
+    reformEffectText: reformEffectText,
     candidateShown: candidateShown,
     premierPartner: premierPartner,
     submitFormation: submitFormation,
@@ -6441,6 +6557,9 @@
     minorityTalkStatus: minorityTalkStatus,
     minorityTalk: minorityTalk,
     groupTalkStatus: groupTalkStatus,
+    campTalkView: campTalkView,
+    talkNamesView: talkNamesView,
+    pilsudskiDead: pilsudskiDead,
     groupTalk: groupTalk,
     TALK_GROUPS: TALK_GROUPS,
     outreach: outreach,

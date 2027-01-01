@@ -23,6 +23,9 @@ Q.pl_out_minorities_reason = PolishGovernment.minorityTalkStatus(Q).reason;
 Q.pl_out_left_reason = PolishGovernment.groupTalkStatus(Q, 'left').reason;
 Q.pl_out_right_reason = PolishGovernment.groupTalkStatus(Q, 'right').reason;
 Q.pl_out_camp_reason = PolishGovernment.groupTalkStatus(Q, 'camp').reason;
+// Z — 2.41 (A4): after the death of Piłsudski the talks are with the sanacja.
+PolishGovernment.campTalkView(Q);
+PolishGovernment.talkNamesView(Q);
 Q.pl_out_pilsudski_relation = Math.round(Q.S.actors.relations.pilsudski || 0);
 // Z — 1.61 (decision 11A of 5 XII 2026): the cooperation with the communists came here from the card Party Work, in place of the talks with the KPP.
 if (Q.polish_party_rules) {
@@ -45,29 +48,29 @@ Thanks to good relations our partners accept our offers more readily, which help
 
 @left
 title: Talk to the parliamentary left
-subtitle: Cost: 0 resources. We talk to PSL Wyzwolenie and NPR. Our relations with PSL Wyzwolenie: [+ pl_out_psl_wyzwolenie_relation : relationships +], with NPR: [+ pl_out_npr_relation : relationships +]; the talks improve both.
+subtitle: Cost: 0 resources. We talk to [+ pl_out_wyz_with +] and [+ pl_out_npr_with +]. Our relations with [+ pl_out_wyz_with +]: [+ pl_out_psl_wyzwolenie_relation : relationships +], with [+ pl_out_npr_with +]: [+ pl_out_npr_relation : relationships +]; the talks improve both.
 choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'left').available !}
 unavailable-subtitle: [+ pl_out_left_reason +]
 on-arrival: {!
 PolishGovernment.groupTalk(Q, 'left');
 !}
 
-PPS meets the deputies of PSL Wyzwolenie and NPR.
+PPS meets the deputies of [+ pl_out_wyz_of +] and [+ pl_out_npr_of +].
 
 @right
 title: Talk to the right
-subtitle: Cost: 0 resources. We talk to the Christian Democrats and the National Democrats. Our relations with the Christian Democrats: [+ pl_out_pschd_relation : relationships +], with the National Democrats: [+ pl_out_zln_relation : relationships +]; the talks improve both.
+subtitle: Cost: 0 resources. We talk to [+ pl_out_chd_with +] and the National Democrats. Our relations with [+ pl_out_chd_with +]: [+ pl_out_pschd_relation : relationships +], with the National Democrats: [+ pl_out_zln_relation : relationships +]; the talks improve both.
 choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'right').available !}
 unavailable-subtitle: [+ pl_out_right_reason +]
 on-arrival: {!
 PolishGovernment.groupTalk(Q, 'right');
 !}
 
-PPS holds careful parliamentary talks with the Christian Democrats and the National Democrats. They create no coalition.
+PPS holds careful talks with [+ pl_out_chd_with +] and the National Democrats. They lead to no coalition.
 
 @camp
-title: Talk to [+ pl_camp_name +]
-subtitle: Cost: 0 resources. [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them.
+title: Talk to [+ pl_out_camp_with +]
+subtitle: Cost: 0 resources. [? if pl_out_camp_late = 0 : [+ pl_camp_name +] is the party of the camp of Piłsudski. Our relations with Piłsudski: [+ pl_out_pilsudski_relation : relationships +]; the talks improve them. ?][? if pl_out_camp_late = 1 : We meet the deputies of [+ pl_out_camp_of +]. Our relations with the sanacja: [+ pl_out_camp_relation : relationships +]; the talks will improve them (+[+ pl_out_camp_gain +]). ?]
 view-if: {! return !!Q.S && Array.isArray(Q.parties) && Q.parties.indexOf('bbwr') >= 0 !}
 choose-if: {! return PolishGovernment.groupTalkStatus(Q, 'camp').available !}
 unavailable-subtitle: [+ pl_out_camp_reason +]
@@ -92,7 +95,7 @@ PolishGovernment.outreach(Q, 'psl_wyzwolenie');
 PPS and PSL Wyzwolenie compare their programmes for the countryside and the workplace.
 
 @psl_piast
-title: Talk to PSL Piast
+title: Talk to [+ pl_out_piast_with +]
 subtitle: Cost: 0 resources. Relation now [+ pl_out_psl_piast_relation +]; it improves (+[+ pl_out_psl_piast_gain +]).
 choose-if: {! return PolishGovernment.outreachStatus(Q, 'psl_piast').available !}
 unavailable-subtitle: [+ pl_out_psl_piast_reason +]
@@ -100,10 +103,10 @@ on-arrival: {!
 PolishGovernment.outreach(Q, 'psl_piast');
 !}
 
-PPS opens a working channel to PSL Piast.
+PPS meets the deputies of [+ pl_out_piast_of +].
 
 @npr
-title: Talk to NPR
+title: Talk to [+ pl_out_npr_long +]
 subtitle: Cost: 0 resources. Relation now [+ pl_out_npr_relation +]; it improves (+[+ pl_out_npr_gain +]).
 choose-if: {! return PolishGovernment.outreachStatus(Q, 'npr').available !}
 unavailable-subtitle: [+ pl_out_npr_reason +]
@@ -111,7 +114,7 @@ on-arrival: {!
 PolishGovernment.outreach(Q, 'npr');
 !}
 
-PPS and NPR discuss labour protection and the independence of trade unions.
+PPS and [+ pl_out_npr_name +] discuss labour protection and the independence of trade unions.
 
 @pschd
 title: Talk to PSChD
@@ -171,7 +174,7 @@ PPS meets the other national-minority deputies of the minority bloc.
 
 @kpp_work
 title: Talk to the communists
-subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Our relations with the KPP improve, and the party gets used to working with the communists, but the Centre of the party is displeased. Better relations bring the communists into our strikes, and friendly ones calm the Left of the party.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly, so only joint strikes can improve them; the party still gets used to working with the communists, and the Centre of the party is displeased.?] Builds radicalism.
+subtitle: Cost: 0 resources. [? if not pl_pa_kpp_capped : Our relations with the KPP improve, and the party gets used to working with the communists, but the discontent of the Centre rises (+3). With better relations the communists join our strikes, and with friendly ones the discontent of the Left falls.?][? if pl_pa_kpp_capped : Our relations with the KPP are already very friendly, so only joint strikes can improve them; the party still gets used to working with the communists, and the discontent of the Centre of the party rises (+3).?] The party becomes more radical.
 view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishParty.agendaAvailable(Q) !}
 choose-if: {! return PolishParty.agendaWorkStatus(Q, 'kpp').available !}
 unavailable-subtitle: [+ pl_pa_work_kpp_why +]

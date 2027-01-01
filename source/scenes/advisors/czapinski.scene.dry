@@ -5,14 +5,9 @@ card-image: img/polish/czapinski.jpg
 view-if: czapinski_advisor = 1
 new-page: true
 on-arrival: {!
-// Adviser actions of technical reference 10.4.3 (card catalogue 6.6): 0 T, their own R, one shared cooldown of
-// six months for all advisers (4.4); the effects are the approved P numbers, applied by PolishParty.
-PolishParty.advisorView(Q, 'czapinski');
+// Z — 1.42: a portrait of a member of the Committee with a short biography and no actions; the retired actions went
+// with 2.41 (A15).
 PolishParty.shortBio(Q, 'czapinski');
-// Stage 6: the two variants of the Industry card are checked without the month's action, which the adviser waives.
-Q.pl_czap_public_control_why = Q.S ? PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control', {adviser: true}).reason : '';
-// Z — 0.94: the workers' representation became the law on works councils of the card Economic Democracy.
-Q.pl_czap_representation_why = Q.S ? PolishProjects.optionStatus(Q, 'economic_democracy', 'works_councils', {adviser: true}).reason : '';
 !}
 
 = Kazimierz Czapiński
@@ -20,56 +15,3 @@ Q.pl_czap_representation_why = Q.S ? PolishProjects.optionStatus(Q, 'economic_de
 [+ pl_adv_faction +]. [+ pl_adv_bio +]
 
 - @root: Return to main
-
-@economic_finance
-title: Socialist Economic Programme: progressive and wealth taxes
-subtitle: Cost: 0 resources. Opens the Treasury card for one decision at once; the law, the money and the executor remain. Builds radicalism.
-choose-if: {! return Q.advisor_action_timer <= 0 && !!Q.S && PolishProjects.cardAvailable(Q, 'finance_package') !}
-unavailable-subtitle: [? if advisor_action_timer = 1 : 1 month before the next Committee action. ?][? if advisor_action_timer > 1 : [+ advisor_action_timer +] months before the next Committee action. ?][? if advisor_action_timer <= 0 : Needs PPS in the cabinet with the Treasury. ?]
-call: polish_advisor_commit
-on-arrival: {!
-Q.advisor_action_timer = 6; Q.last_advisor_action = 1;
-// Z — 1.25: the action builds a characteristic of the party when it opens the ministry card.
-PolishParty.adviserSeed(Q, 'czapinski.economic_finance');
-!}
-go-to: polish_gov_finance
-
-@economic_public_control
-title: Socialist Economic Programme: public ownership
-subtitle: Cost: 0 resources. Opens the Industry card for the public control of a recorded plant at once; the act and the vote remain. Builds radicalism.
-choose-if: {! return Q.advisor_action_timer <= 0 && !!Q.S && PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control', {adviser: true}).available !}
-unavailable-subtitle: [? if advisor_action_timer = 1 : 1 month before the next Committee action. ?][? if advisor_action_timer > 1 : [+ advisor_action_timer +] months before the next Committee action. ?][? if advisor_action_timer <= 0 : [+ pl_czap_public_control_why +] ?]
-call: polish_advisor_commit
-on-arrival: {!
-Q.advisor_action_timer = 6; Q.last_advisor_action = 1;
-// Z — 1.25: the action builds a characteristic of the party when it opens the ministry card.
-PolishParty.adviserSeed(Q, 'czapinski.economic_public_control');
-!}
-go-to: polish_gov_industry
-
-@economic_representation
-title: Socialist Economic Programme: works councils
-subtitle: Cost: 0 resources. Opens the card Economic Democracy for the law on works councils at once; the vote in the Sejm remains. Builds radicalism.
-choose-if: {! return Q.advisor_action_timer <= 0 && !!Q.S && PolishProjects.optionStatus(Q, 'economic_democracy', 'works_councils', {adviser: true}).available !}
-unavailable-subtitle: [? if advisor_action_timer = 1 : 1 month before the next Committee action. ?][? if advisor_action_timer > 1 : [+ advisor_action_timer +] months before the next Committee action. ?][? if advisor_action_timer <= 0 : [+ pl_czap_representation_why +] ?]
-call: polish_advisor_commit
-on-arrival: {!
-Q.advisor_action_timer = 6; Q.last_advisor_action = 1;
-// Z — 1.25: the action builds a characteristic of the party when it opens the ministry card.
-PolishParty.adviserSeed(Q, 'czapinski.economic_representation');
-!}
-go-to: polish_gov_economic_democracy
-
-@socialist_education
-title: Socialist Education
-subtitle: Cost: 1 resource. Needs a working TUR; Lewica grows stronger (+6) and its dissent falls (−5); for six months the flow of workers from PPS to the KPP is halved. Builds radicalism.
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'czapinski', 'socialist_education').available !}
-unavailable-subtitle: [+ pl_advact_socialist_education_why +]
-call: polish_advisor_commit
-on-arrival: {!
-PolishParty.advisorAction(Q, 'czapinski', 'socialist_education');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.

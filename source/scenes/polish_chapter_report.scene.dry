@@ -69,12 +69,18 @@ if (report) {
     var president = state.constitution.president;
     Q.pl_report_president = president ? president.holder_name + (president.status === 'acting' ? ' (acting)' : '') : 'None recorded';
     // Stage 8: after a coup the Sejm still sits, so the report names its Marshal; after the election, the outgoing one.
-    var coupEnd = (report.reason === 'coup' || report.reason === 'end_of_1926' || report.reason === 'end_of_1930' || report.reason === 'pilsudski_death') && state.constitution.speaker !== undefined;
+    // Z — 2.41 (A5): only a chapter that ends with an election names the outgoing Marshal; at every other end the Sejm sits with its own.
+    var coupEnd = report.reason !== 'next_legal_election' && report.reason !== 'chapter_two_election' && state.constitution.speaker !== undefined;
     var marshal = coupEnd ? state.constitution.speaker : state.constitution.outgoing_speaker;
-    Q.pl_report_speaker = marshal ? marshal.name : 'Vacant';
+    Q.pl_report_speaker = marshal ? PolishInstitutions.personNameText(marshal.name) : 'Vacant';
     Q.pl_report_speaker_label = coupEnd ? 'Marshal of the Sejm' : 'Marshal of the outgoing Sejm';
-    Q.pl_report_senate = state.constitution.senate.total + ' senators (' + state.constitution.senate.method + ')';
+    Q.pl_report_senate = state.constitution.senate.total + ' senators';
     Q.pl_report_government = state.government.prime_minister + '; PPS: ' + state.government.pps_position;
+    // Z — 2.41 (A5): after a coup the offices that fell are named as such.
+    var offices = coup && coup.outcome && typeof PolishSecurity !== 'undefined' ? PolishSecurity.coupOffices(state) : {label: '', text: '', president_left: false};
+    Q.pl_report_gov_label = offices.label;
+    Q.pl_report_gov_text = offices.text;
+    Q.pl_report_president_left = offices.president_left ? 1 : 0;
     Q.pl_report_not_modelled = report.not_modelled.join('; ');
     Q.pl_report_uncertainties = report.uncertainties.join(' ');
     Q.pl_report_ledger = report.ledger_summary.months_settled + ' months settled, ' + report.ledger_summary.actions +
@@ -102,7 +108,7 @@ if (report) {
     // Z — 1.31 (decisions D4A and D5A of 24 XI 2026): the balance of the chapter — power, reforms, the Republic and credibility.
     if (typeof PolishTopbar !== 'undefined') PolishTopbar.goalsView(Q);
     if (two && typeof PolishSecurity !== 'undefined') {
-        var verdict = PolishSecurity.chapterTwoRepublicVerdict(Q);
+        var verdict = three ? PolishSecurity.lateRepublicVerdict(Q) : PolishSecurity.chapterTwoRepublicVerdict(Q);
         Q.pl_verdict_republic = verdict.charAt(0).toUpperCase() + verdict.slice(1);
         Q.pl_report_ending = '';
         Q.pl_report_compare = three ? PolishSecurity.chapterThreeComparison(Q) : PolishSecurity.chapterTwoComparison(Q);
@@ -157,9 +163,11 @@ if (report) {
 
 [? if pl_report_ready : **PPS.** [+ pl_report_pps +]. Factions: [+ pl_report_factions +]. ?]
 
-[? if pl_report_ready : **Institutions.** President: [+ pl_report_president +]. [+ pl_report_speaker_label +]: [+ pl_report_speaker +]. Senate: [+ pl_report_senate +]. ?]
+[? if pl_report_ready : **Institutions.** [? if not pl_report_president_left : President: ?][? if pl_report_president_left : The President who resigned: ?][+ pl_report_president +]. [+ pl_report_speaker_label +]: [+ pl_report_speaker +]. Senate: [+ pl_report_senate +]. ?]
 
-[? if pl_report_ready : **Government at the end of the chapter.** [+ pl_report_government +]. ?]
+[? if pl_report_ready and not pl_report_gov_text : **Government at the end of the chapter.** [+ pl_report_government +]. ?]
+
+[? if pl_report_ready and pl_report_gov_text : **[+ pl_report_gov_label +]:** [+ pl_report_gov_text +] ?]
 
 [? if not pl_report_chapter2 and not pl_report_two : This report describes the state of the country and the party at the end of the first chapter. ?]
 

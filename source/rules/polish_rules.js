@@ -65,8 +65,9 @@
   const TIMED_CARDS = Object.freeze([]);
   const VISION_CARDS = Object.freeze(['polish_party_direction', 'polish_party_main_opponent', 'polish_party_pils_influence',
     'polish_party_form_of_power', 'polish_party_electoral_base', 'polish_party_slavic_autonomy', 'polish_party_jewish_cooperation',
-    'polish_party_ussr_position', 'polish_party_economic_program']);
-  const EVENT_CARDS = Object.freeze(['polish_constitution_project', 'polish_parliament_army_oversight']);
+    'polish_party_ussr_position']);
+  // Z — 2.41 (A15): the two cards a special event opened left the game with their scenes; the rule stays for a card of that kind.
+  const EVENT_CARDS = Object.freeze([]);
   const cardDeadlines = {};
   // Z — 0.76 (decision 1A of 8 X 2026): a card of the party deck rests after it is used, so it is not drawn again too soon: at
   // least 3 months; the cards of the party's line share one rest of 6 months; the party agenda (organisational work, the move
@@ -91,7 +92,6 @@
   // the hand of its deck by itself (an extra place marked "urgent", besides the two ordinary ones); it cannot be discarded and
   // leaves the hand when it is played or when its condition ends.
   const urgentCards = {};
-  const ADVISOR_COOLDOWN_MONTHS = 9; // 4.4: one shared adviser cooldown; Z — 1.30 (decision 3A of 24 XI 2026): 9 months instead of 6
   const TXN_SOURCES = ['main', 'advisor', 'event', 'cabinet'];
   const TXN_PHASES = ['preview', 'committed', 'settled'];
 
@@ -179,15 +179,8 @@
     polish_event_unemployed_committees: Object.freeze({definition_id: 'party.unemployed_committees', category: 5, keyed_by: 'chapter_year'}),
     // Z — 1.10 (decision 4A of 8 XI 2026): the rise of the army's mood to "seething" and to "ready for a coup", one instance per rise.
     polish_event_army_mood: Object.freeze({definition_id: 'coup.army_mood', category: 6, keyed_by: 'politics'}),
-    // Z — 1.35 (decision D5): the warning of a coup, once, when the pressure first reaches 50.
-    polish_event_coup_warning: Object.freeze({definition_id: 'coup.warning', category: 6, keyed_by: 'politics'}),
     // Stage 7d: the started confrontation of the coup (category 2), one instance per attempt and phase (card catalogue 9.15).
     polish_event_coup: Object.freeze({definition_id: 'coup.attempt', category: 2, keyed_by: 'coup'}),
-    // Stage 6: the wage case of 1923 and the answer of the Sejm are conditional crises (category 5), one instance per
-    // case and phase; E6 is part of a started strike (category 1), keyed by the strike and the settlement (Z — 0.38).
-    polish_event_strike_1923: Object.freeze({definition_id: 'society.strike_1923', category: 5, keyed_by: 'strike'}),
-    polish_event_strike_response: Object.freeze({definition_id: 'parliament.strike_response', category: 5, keyed_by: 'strike'}),
-    polish_event_strike_rejection: Object.freeze({definition_id: 'society.strike_settlement_rejection', category: 1, keyed_by: 'strike'}),
     // Stage 4: the economic events of 17.13 (card catalogue 9.11–9.13).
     polish_event_stabilization: Object.freeze({definition_id: 'economy.stabilization', category: 5}),
     polish_event_credit_crisis: Object.freeze({definition_id: 'economy.credit_crisis', category: 5}),
@@ -823,10 +816,6 @@
     return at === undefined ? 0 : Math.max(0, at - Q.time);
   }
 
-  function isAdvisorAvailable(Q) {
-    return cooldownRemaining(Q, 'advisor') === 0;
-  }
-
   // Fields kept for the inherited scenes and displays; written only here.
   function refreshMirrors(Q) {
     Q.advisor_action_timer = cooldownRemaining(Q, 'advisor');
@@ -902,34 +891,6 @@
     }
     S.history.reasons.push({t: Q.time, kind: 'close', card: cardId});
     return true;
-  }
-
-  // One adviser action, called by every Polish adviser option (call: polish_advisor_commit). It is
-  // final once chosen: all advisers wait until t+6 (4.4). An action that opens a card replaces the
-  // time cost of that one step: it costs no month (4.3; test "Jedno przekierowanie").
-  function commitAdvisorAction(Q, state, game) {
-    const S = Q.S, t = Q.time, sceneId = state.sceneId;
-    if (S.turn.pending && S.turn.pending.phase === 'committed') {
-      throw new Error('commitAdvisorAction: ' + S.turn.pending.action_id + ' is still pending');
-    }
-    if (!isAdvisorAvailable(Q)) throw new Error('commitAdvisorAction: advisers are on cooldown');
-    const scene = game.scenes[sceneId];
-    const target = ((scene && scene.goTo) || []).map(goTo => goTo.id)
-      .filter(id => game.scenes[id] && game.scenes[id].isCard)[0] || null;
-    const parts = sceneId.split('.');
-    const txn = newTxn(S, t, {
-      action_id: 'advisor.' + sceneId, source: 'advisor', consumes_month: false,
-      cooldowns: {advisor: t + ADVISOR_COOLDOWN_MONTHS},
-      advisor_id: parts[0], subaction_id: parts.slice(1).join('.'),
-    });
-    S.cooldowns.advisor = t + ADVISOR_COOLDOWN_MONTHS;
-    Q.advisor_action_timer = ADVISOR_COOLDOWN_MONTHS;
-    if (target) {
-      txn.redirect = {card: target, month_actions_before: Q.month_actions || 0};
-      beginCardView(Q, state, target, {from_hand: false, keys: openingKeys(game, target), deck: deckOfCard(game, target)});
-    }
-    S.turn.pending = txn;
-    return txn;
   }
 
   // The adviser transaction whose opened card has not yet used its one step (4.3, 10.4.3).
@@ -1040,11 +1001,6 @@
 
   const handCards = state => (state.currentHands && state.currentHands.main) || [];
 
-  function handCardId(state, index) {
-    const card = handCards(state)[index];
-    return card ? card.id : null;
-  }
-
   // Z — 0.79 (decision 1A of 14 X 2026): a card can be discarded at any time, without a monthly limit, so two cards the party
   // cannot pay for never stop the game; a discarded card rests 3 months like a used one (DISCARD_REST_MONTHS), so the
   // deck cannot be fished for one card. `discard_used` still records that a card was discarded this month.
@@ -1124,14 +1080,6 @@
     const status = discardStatus(Q, state, cardId);
     if (!status.available) throw new Error('discardCard: ' + status.reason);
     return discardFromHand(Q, state, handCards(state).findIndex(card => card.id === cardId));
-  }
-
-  function refreshHandMirrors(Q, state) {
-    Q.pl_hand_count = handCards(state).length;
-    for (let i = 0; i < HAND_SIZE; i++) {
-      const card = handCards(state)[i];
-      Q['pl_hand_card_' + (i + 1)] = card ? String(card.title || card.id) : '';
-    }
   }
 
   // A voluntary discard: the card leaves the hand without effect; since Z — 0.79 without a monthly limit, and the card rests
@@ -1225,9 +1173,8 @@
       if (!definition) throw new Error('nextEvent: ' + sceneId + ' has no queue category (4.5)');
       // Z — 2.06 (W1): a registered filter holds an event back (during the civil war only its own events come).
       if (eventFilters.some(filter => !filter(Q, sceneId))) continue;
-      // A definition with instances (E3, the strike events) is keyed by the case it answers, so a closed case never returns.
+      // A definition with instances (E3) is keyed by the case it answers, so a closed case never returns.
       const key = definition.keyed_by === 'faction_case' ? sceneId + ':' + ((Q.S.faction_cases && Q.S.faction_cases.due_case_id) || '') :
-        definition.keyed_by === 'strike' ? sceneId + ':' + ((Q.S.strikes && Q.S.strikes.due && Q.S.strikes.due[sceneId]) || '') :
         definition.keyed_by === 'politics' ? sceneId + ':' + ((Q.S.politics && Q.S.politics.due && Q.S.politics.due[sceneId]) || '') :
         definition.keyed_by === 'coup' ? sceneId + ':' + ((Q.S.coup && Q.S.coup.attempt_id) || '') + ':' + ((Q.S.coup && Q.S.coup.phase) || '') :
         definition.keyed_by === 'election_month' ? sceneId + ':' + ((Q.S.parliament && Q.S.parliament.next_election && Q.S.parliament.next_election.id) || '') + ':' + t :
@@ -1597,6 +1544,12 @@
     else word = plural(value, 'jednostka', 'jednostki', 'jednostek');
     return text + ' ' + word + (kind === 'budget' ? ' budżetu' : ' środków');
   }
+  // Z — 2.41 (D3): the price line of an option that uses the decision of the month: „Koszt: decyzja miesiąca. ”, „Koszt: 2 jednostki
+  // środków i decyzja miesiąca. ”. An option that leaves the month free keeps „Koszt: 0 …”.
+  function monthCost(n, kind) {
+    const word = language === 'pl' ? 'decyzja miesiąca' : "the month's decision";
+    return (language === 'pl' ? 'Koszt: ' : 'Cost: ') + (n > 0 ? units(n, kind, 'nom') + (language === 'pl' ? ' i ' : ' and ') : '') + word + '. ';
+  }
   // A number for display (decision 6A): fixed digits, with a decimal comma in Polish.
   function num(value, digits) {
     const text = typeof digits === 'number' ? Number(value).toFixed(digits) : String(value);
@@ -1649,7 +1602,6 @@
     AUTHORITY_WEIGHTS: AUTHORITY_WEIGHTS,
     authorityFromLog: authorityFromLog,
     HAND_SIZE: HAND_SIZE,
-    ADVISOR_COOLDOWN_MONTHS: ADVISOR_COOLDOWN_MONTHS,
     EVENT_DEFINITIONS: EVENT_DEFINITIONS,
     seedFromRandomState: seedFromRandomState,
     roll: roll,
@@ -1662,7 +1614,6 @@
     monthOf: monthOf,
     timeOf: timeOf,
     cooldownRemaining: cooldownRemaining,
-    isAdvisorAvailable: isAdvisorAvailable,
     refreshMirrors: refreshMirrors,
     openingKeys: openingKeys,
     beginCardView: beginCardView,
@@ -1673,16 +1624,13 @@
     urgentCardDeck: urgentCardDeck,
     ordinaryHandOfDeck: ordinaryHandOfDeck,
     freeCardPages: freeCardPages,
-    commitAdvisorAction: commitAdvisorAction,
     commitMainAction: commitMainAction,
     advisorStepPending: advisorStepPending,
     mainActionAvailable: mainActionAvailable,
     beginMonthSettlement: beginMonthSettlement,
     completeMonthSettlement: completeMonthSettlement,
-    handCardId: handCardId,
     discardAvailable: discardAvailable,
     canDiscard: canDiscard,
-    refreshHandMirrors: refreshHandMirrors,
     discardFromHand: discardFromHand,
     HAND_PER_DECK: HAND_PER_DECK,
     TIMED_CARDS: TIMED_CARDS,
@@ -1749,6 +1697,7 @@
     plural: plural,
     num: num,
     units: units,
+    monthCost: monthCost,
     monthYear: monthYear,
     dateText: dateText,
     monthText: monthText,

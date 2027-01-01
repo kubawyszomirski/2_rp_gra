@@ -215,20 +215,18 @@ test('after an option, leaving a card refunds nothing (4.3)', () => {
 });
 
 
-// Z — 0.60 (the user's notes of 7 X 2026): a card is discarded on the card itself, once a month; the timed cards, the cards of
-// the party's vision and the cards opened by a special event cannot be discarded. There is no separate discard card.
+// Z — 0.60 (the user's notes of 7 X 2026): a card is discarded on the card itself, once a month; the timed cards and the cards of
+// the party's vision cannot be discarded. There is no separate discard card.
 // Z — 0.79 (decision 1A of 14 X 2026): discarding has no monthly limit, so two cards the party cannot pay for never stop the
 // game; a discarded card rests 3 months like a used one.
 test('Odrzucanie bez limitu 0.79: discarding on the card itself without a monthly limit; a discarded card rests 3 months (4.4; Z — 0.60)', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
-  assert.ok(!choiceIds(engine).includes('polish_discard'), 'no separate discard card');
   engine.state.currentHands.main = [
     { id: 'polish_party_media', title: 'Media', deck: 'main.party' },
     { id: 'polish_party_direction', title: 'Direction', deck: 'main.party' },
   ];
   assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_party_direction').reason, /vision cannot be discarded/);
-  assert.match(PolishRules.discardStatus(Q, engine.state, 'polish_constitution_project').reason, /special event/);
   // Z — 1.66: no card is timed since B2 became an event again.
   assert.deepEqual(PolishRules.TIMED_CARDS, []);
   const party = PolishEngineHooks.deckView(engine, 'main.party');
@@ -258,12 +256,12 @@ test('Karty pilne 0.74: an urgent card enters the hand of its deck in an extra p
   // Both ordinary places of Parliament are taken; the cabinet's package brings the budget card into a third, urgent place.
   engine.state.currentHands.main = [
     { id: 'inter_party_relationships', title: 'Talks', deck: 'main.parliament' },
-    { id: 'polish_unemployment_bill', title: 'Bill', deck: 'main.parliament' },
+    { id: 'polish_bill_unemployment', title: 'Bill', deck: 'main.parliament' },
   ];
   PolishProjects.newPackage(Q, { instruments: ['broad'], necessary: false, reason: 'deficit' });
   engine.syncUrgentCards();
   const view = PolishEngineHooks.deckView(engine, 'main.parliament');
-  assert.deepEqual(view.cards.map(c => [c.id, c.urgent]), [['inter_party_relationships', false], ['polish_unemployment_bill', false],
+  assert.deepEqual(view.cards.map(c => [c.id, c.urgent]), [['inter_party_relationships', false], ['polish_bill_unemployment', false],
     ['polish_budget_package', true]]);
   assert.equal(view.slots, 2, 'two ordinary places; the urgent card has its own');
   assert.equal(view.available, false, 'no draw: the deck is closed in January 1922 and its places are taken');
@@ -316,7 +314,7 @@ test('"Return to hand" of the party agenda leaves no text above the hand', () =>
   const engine = dendry.startJanuaryGame();
   const text = () => JSON.stringify(engine.ui.paragraphs);
   dendry.playCard(engine, 'polish_party_agenda');
-  assert.match(text(), /Party money/);
+  assert.match(text(), /The party now has/);
   dendry.choose(engine, 'easy_discard');
   assert.equal(engine.state.sceneId, 'main');
   assert.doesNotMatch(text(), /Party money/);

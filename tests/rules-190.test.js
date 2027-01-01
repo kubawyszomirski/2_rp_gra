@@ -86,7 +86,7 @@ test('1.90 (2A): the toleration ends its six months on one card; kept, it has no
   // Z — 1.91 (decision 5A of 13 XII 2026): the card says that we decide on the toleration again only when the cabinet acts against us.
   assert.match(page(engine), /Jeśli pozostaniemy przy poparciu, tolerowanie potrwa bez terminu, a zdecydujemy o nim ponownie dopiero wtedy, gdy rząd wystąpi przeciw nam\./);
   choose(engine, 'polish_government_support.maintain');
-  assert.match(page(engine), /Nasze tolerowanie trwa teraz bez terminu\. Zdecydujemy o nim ponownie, gdy rząd wystąpi przeciw nam\./);
+  assert.match(page(engine), /Tolerujemy rząd dalej, już bez terminu\. Zdecydujemy o tym ponownie, gdy wystąpi przeciw nam\./);
   assert.equal(PolishGovernment.tolerationOpenEnded(S), true);
   Q.time += 1; Q.month += 1;
   PolishGovernment.settleAgreements(Q);
@@ -104,7 +104,7 @@ test('1.90 (3A): the Milicja is on „Organizacje PPS”, its own card never com
   assert.deepEqual(PolishRules.CARD_DRAW_WEIGHTS, {polish_party_organizations: 2});
   engine.state.currentHands.main = [{id: 'polish_party_organizations', title: 'x'}];
   engine.playCard('polish_party_organizations');
-  assert.match(page(engine), /Milicja has \d+ members; training level \d of 5\./);
+  assert.match(page(engine), /Milicja has \d+ members, very poorly trained \(level \d of 5\)\./);
   const strength = Q.S.militia.strength;
   Q.S.party_orgs.cash = 5;
   choose(engine, 'polish_party_militia.expand');
@@ -212,10 +212,10 @@ test('1.90 (9): after three years and with good relations the party of the split
   Q.time = record.founded_at + 36;
   assert.equal(PolishParty.reunionAvailable(Q), true);
   engine.goToScene('polish_party_reunion');
-  assert.match(page(engine), /^Zjednoczenie\nPPS – dawna Frakcja Rewolucyjna działa osobno od \S+ 1922, a nasze stosunki z tą partią są dziś dobre\. Jej przywódcy proponują powrót do PPS\./);
+  assert.match(page(engine), /^Zjednoczenie\nPPS – dawna Frakcja Rewolucyjna działa osobno od \S+ 1922 roku, a nasze stosunki z tą partią są dziś dobre\. Jej przywódcy proponują powrót do PPS\./);
   const list = choices(engine);
-  assert.deepEqual(list.map(c => c.title), ['Zjednoczyć się', 'Pozostać osobno']);
-  assert.match(list[0].subtitle, /^Koszt: 0 jednostek środków\. Do naszego klubu wraca \d+ posł\S+, a piłsudczycy znów są silniejsi w PPS\. Niezadowolenie Lewicy PPS wzrasta\.$/);
+  assert.deepEqual(list.map(c => c.title), ['Przyjmujemy rozłamowców z powrotem', 'Pozostajemy osobno']);
+  assert.match(list[0].subtitle, /^Koszt: 0 jednostek środków\. Do naszego klubu wraca \d+ posł\S+, a piłsudczycy znów są silniejsi w PPS\. Wracają jednak niezadowoleni, a niezadowolenie Lewicy PPS wzrasta \(\+5\)\.$/);
   const club = S.parliament.clubs.find(c => c.faction === 'pilsudczycy' && c.splinter_of === 'pps');
   const [seats, pps, lewica] = [club.seats, S.parliament.clubs.find(c => c.id === 'pps').seats, S.actors.pps.factions.lewica.dissent];
   choose(engine, 'polish_party_reunion.unite');

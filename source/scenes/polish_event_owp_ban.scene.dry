@@ -23,7 +23,7 @@ PolishSecurity.owpView(Q);
 
 @support
 title: We back the ban
-subtitle: Cost: 0 resources. Our relations with Piłsudski (+2) and with the Jewish deputies (+3) improve, and the Piłsudczycy and the Left of PPS are pleased (−2), but our relations with the national democrats worsen (−5).
+subtitle: Cost: 0 resources. Relations with Piłsudski (+2) and with the Jewish deputies (+3) improve, but those with the nationalists worsen (−5). The discontent of the Piłsudczycy and the Left of PPS falls (−2).
 view-if: pl_c3o_ours = 0
 on-arrival: {!
 PolishSecurity.owpChoose(Q, 'support');

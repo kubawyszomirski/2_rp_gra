@@ -20,7 +20,7 @@ The faction [+ pl_e3_faction +] is on the verge of a split. Its leaders demand t
 
 @accept
 title: Accept the demand and keep unity
-subtitle: Cost: 0 resources. We make the change at once; the faction calms down (−5), and the other parties react to our new course.
+subtitle: Cost: 0 resources. We make the change at once, and the discontent of the faction falls (−5).
 on-arrival: {!
 PolishParty.factionSplitAccept(Q);
 !}

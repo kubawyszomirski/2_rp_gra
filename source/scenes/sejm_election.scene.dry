@@ -107,6 +107,8 @@ if (typeof d3 !== 'undefined' && typeof window !== 'undefined' && document.getEl
 
 [? if pl_law_result : [+ pl_law_result +] ?]
 
+[? if pl_abuse_result : [+ pl_abuse_result +] ?]
+
 [? if pl_last_turnout and not pl_soviet : The turnout was [+ pl_last_turnout +]. ?]
 
 {!<svg id="sejm_result_chart" style="width: 100%; max-width: 500px; height: 250px;"> </svg>!}

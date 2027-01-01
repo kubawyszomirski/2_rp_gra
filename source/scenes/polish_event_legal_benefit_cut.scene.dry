@@ -19,7 +19,7 @@ The crisis empties the treasury, and the cabinet wants to cut the benefit for th
 
 @sejm
 title: Vote against it in the Sejm
-subtitle: Cost: 0 resources. The cut falls only if the cabinet lacks a majority. The Centre is pleased (−1), and some workers come back to PPS.
+subtitle: Cost: 0 resources. The cut falls only if the cabinet lacks a majority. [+ pl_c2_bc_count +] The discontent of the Centre of PPS falls (−1), and some workers come back to PPS.
 choose-if: {! return PolishSecurity.benefitCutStatus(Q, 'sejm').available !}
 on-arrival: {!
 PolishSecurity.benefitCutChoose(Q, 'sejm');
@@ -38,7 +38,7 @@ go-to: result
 
 @silent
 title: Do not fight the cut
-subtitle: Cost: 0 resources. The benefit is cut, and the unemployed are angry; the Left (+4) and the Centre (+1) are displeased.
+subtitle: Cost: 0 resources. The benefit will be cut, and the unemployed will be bitter. The discontent of the Left (+4) and the Centre of PPS (+1) rises.
 choose-if: {! return PolishSecurity.benefitCutStatus(Q, 'silent').available !}
 on-arrival: {!
 PolishSecurity.benefitCutChoose(Q, 'silent');

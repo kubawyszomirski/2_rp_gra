@@ -124,7 +124,7 @@ test('Kolej: rail participation 39 or 40 at coordination 50: only the second del
   assert.deepEqual([delay(39, 50), delay(40, 50), delay(40, 49), delay(64, 70), delay(65, 69), delay(65, 70)], [0, 1, 0, 1, 1, 2]);
 });
 
-test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues (Z — 0.56, 1.19); the apparatus left the game (1.18); three expansions of a branch raise a collection through membership', () => {
+test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues (Z — 0.56, 1.19); three expansions of a branch raise a collection through membership', () => {
   const run = kind => {
     const Q = game();
     const S = Q.S;
@@ -132,19 +132,17 @@ test('Otwarcia finansowe: over 52 months the cash moves only by the monthly dues
     S.actors.pps.strategy.electoral_base = 'broad_democratic';
     let dues = 0;
     for (let m = 1; m <= 52; m++) {
-      if (kind === 'apparatus' && m <= 3) { S.party_orgs.cash -= 2; S.party_orgs.apparatus.level += 1; }
       if (kind === 'reach' && m <= 3) { S.party_orgs.cash -= 1; S.unions.industry.reach += 15; }
       dues += PolishParty.settleParty(Q, m).dues;
     }
     S.dues_total = dues;
     return S;
   };
-  const none = run('none'), apparatus = run('apparatus'), reach = run('reach');
+  const none = run('none'), reach = run('reach');
   // Z — 1.19 (decision 2B): the dues bring money every month; there is no other income and no upkeep.
-  for (const [S, start] of [[none, 10], [apparatus, 4], [reach, 7]]) close(S.party_orgs.cash - S.dues_total, start, 1e-6);
+  for (const [S, start] of [[none, 10], [reach, 7]]) close(S.party_orgs.cash - S.dues_total, start, 1e-6);
   // Z — 1.64 (decision 5C): a ninth of a collection a month, about 0.2 R.
   assert.ok(none.dues_total > 9 && none.dues_total < 13, 'about 0.2 R a month (Z — 1.64: a ninth of a collection): ' + none.dues_total);
-  close(PolishParty.collectionGain(apparatus) / PolishParty.collectionGain(none), 1, 0.005); // Z — 1.18: the level has no effect
   assert.ok(PolishParty.collectionGain(reach) > PolishParty.collectionGain(none) + 0.05, 'more members after the expansions');
 });
 
@@ -259,7 +257,7 @@ test('an accepted offer: the agreed end gives trust +5; the wage clause is execu
   assert.equal(S.strikes.pending_effects.length, 1, 'the relief is recorded once');
 });
 
-test('a smaller offer reads the same draw; a branch that does not agree to the accepted offer has the end imposed at once — no card E6 since Z — 0.87', () => {
+test('a smaller offer reads the same draw; a branch that does not agree to the accepted offer has the end imposed at once (Z — 0.87)', () => {
   const Q = game();
   const S = Q.S;
   const branch = S.unions.industry;
@@ -282,7 +280,7 @@ test('a smaller offer reads the same draw; a branch that does not agree to the a
   PolishUnions.answerOffer(Q, rec.id, 'accept');
   const settlement = rec.settlements[0];
   // Z — 0.87 (decision 6B): the accepted settlement ends the strike; the refusing branch has the end imposed.
-  assert.deepEqual([rec.awaiting_rejection, PolishUnions.rejectionDue(Q)], [null, false]);
+  assert.deepEqual([rec.awaiting_rejection, rec.status], [null, 'ended']);
   assert.deepEqual([branch.dissent, branch.trust, rec.outcome, settlement.status], [10, 42, 'agreement', 'active']);
   assert.equal(branch.dissent_causes.length, 1);
 });
@@ -302,7 +300,7 @@ test('a political demand has no executor: it is refused without a draw and the n
   assert.ok(!Object.keys(S.rng.rolls).some(k => k.startsWith(`strike:${rec.id}`)), 'no draw was made');
 });
 
-// ---- Stage 6b: the wage case of 1923, the authorities, the communists, the Sejm and E6 ------------------------
+// ---- Stage 6b: the wage case, the authorities, the communists and the government's offer ------------------------
 
 // A Chjeno-Piast cabinet (fixture): its police answer a refused settlement with coercion (P, 17.16.5).
 function chjenoPiast(Q) {
@@ -327,9 +325,20 @@ function strongBranches(S) {
   for (const id of ['industry', 'rail']) { S.unions[id].reach = 60; S.unions[id].readiness = 70; }
   S.party_orgs.cash = 10; // Z — 0.86: the party pays the strike pay
 }
-function noSteps(Q) {
-  if (PolishUnions.stepsStage(Q.S) === 'cooperation') PolishUnions.chooseCooperation(Q, 'none');
-  if (PolishUnions.stepsStage(Q.S) === 'protection') PolishUnions.chooseProtection(Q, 'none');
+// Z — 2.41 (A15): the strike of the waiting dispute starts on the card of a dispute (0.87), with its goal and the ticked options; the
+// event of 1923, the page of the partner and the protection, and the answer in the Sejm left the game.
+function launch(Q, goal, ...toggles) {
+  PolishUnions.setupChoose(Q, 'goal', goal);
+  for (const group of toggles) PolishUnions.setupChoose(Q, group, true);
+  PolishUnions.launchStrike(Q);
+  free(Q);
+}
+// A waiting dispute over wages in one branch (fixture).
+function dispute(Q, branch) {
+  PolishUnions.prepare(Q, branch, 'limited'); free(Q);
+  const rec = PolishUnions.branchRecord(Q.S, branch);
+  rec.kind = 'wage_case';
+  return rec;
 }
 
 // Z — 0.57 (item 13 of the play notes of 5 X 2026): one wage case per cause. The case no longer reopens three months after
@@ -340,12 +349,11 @@ test('Jedna sprawa płacowa na przyczynę (Z — 0.57): the wage case opens afte
   S.economy.real_wage = 75;
   PolishUnions.endMonth(Q, { t: 18 });
   PolishUnions.endMonth(Q, { t: 19 });
-  assert.equal(PolishUnions.caseDue(Q), false, 'two months are not enough');
+  assert.equal(PolishUnions.disputeUrgent(Q), false, 'two months are not enough');
   PolishUnions.endMonth(Q, { t: 20 });
   const rec = PolishUnions.records(S).find(r => r.kind === 'wage_case');
   assert.deepEqual([rec.status, rec.branches, rec.threshold, rec.rejected], ['negotiating', ['industry', 'rail'], 40, true]);
-  assert.equal(PolishUnions.caseDue(Q), true);
-  assert.equal(S.strikes.due.polish_event_strike_1923, rec.id + ':opened');
+  assert.equal(PolishUnions.disputeUrgent(Q), true);
   // Without an accepted settlement by the next settlement: +8 grievance of the covered, recorded once for stage 7.
   PolishUnions.endMonth(Q, { t: 21 });
   PolishUnions.endMonth(Q, { t: 22 });
@@ -354,11 +362,12 @@ test('Jedna sprawa płacowa na przyczynę (Z — 0.57): the wage case opens afte
   // The case ends with an accepted settlement; wages stay below 80, so the same cause opens no new case.
   Q.time = 23;
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.01; // fixture: the government offers at once
-  PolishUnions.caseChoose(Q, 'negotiate');
+  PolishUnions.threaten(Q);
+  if (rec.offer) PolishUnions.answerOffer(Q, rec.id, 'accept');
   assert.deepEqual([rec.status, rec.outcome], ['ended', 'agreement']);
   for (let t = 23; t <= 34; t++) PolishUnions.endMonth(Q, { t });
   assert.equal(PolishUnions.records(S).filter(r => r.kind === 'wage_case').length, 1, 'a year of low wages: still one case');
-  // Wages recover and fall again for three months: a new cause, a new case, whose text names the previous one.
+  // Wages recover and fall again for three months: a new cause, a new case.
   S.economy.real_wage = 85;
   PolishUnions.endMonth(Q, { t: 35 });
   S.economy.real_wage = 75;
@@ -366,20 +375,16 @@ test('Jedna sprawa płacowa na przyczynę (Z — 0.57): the wage case opens afte
   assert.equal(PolishUnions.records(S).filter(r => r.kind === 'wage_case').length, 1, 'two months of the new fall are not enough');
   PolishUnions.endMonth(Q, { t: 38 });
   assert.equal(PolishUnions.records(S).filter(r => r.kind === 'wage_case').length, 2);
-  Q.time = 39;
-  PolishUnions.caseView(Q);
-  assert.match(Q.pl_case_text, /^Three months of real wages below 80 \(now 75\) bring a demand for a wage rise in industry and railways\. The previous wage case ended with an accepted settlement in November 1923; this is a new cause\./);
 });
 
-// Z — 0.57 (item 13 of the play notes of 5 X 2026): at an offer that meets every demand there is nothing more to demand; an offer
-// PPS declined and the government repeats opens no new answer in the Sejm; a different offer does.
-test('Strajk i Sejm bez pętli (Z — 0.57): nothing to demand at a full offer; a repeated declined offer opens no new answer; a different one does', () => {
+// Z — 0.57 (item 13 of the play notes of 5 X 2026): an offer PPS declined and the government repeats opens no new answer; a different
+// offer does. Z — 0.87: the answer is given on the card „The Government’s Offer”.
+test('Strajk i Sejm bez pętli (Z — 0.57): a repeated declined offer opens no new answer; a different one does', () => {
   const Q = game();
   const S = Q.S;
   strongBranches(S);
   PolishUnions.prepare(Q, 'industry', 'broad'); free(Q);
   PolishUnions.startStrike(Q, 'industry'); free(Q);
-  noSteps(Q);
   const rec = PolishUnions.branchRecord(S, 'industry');
   assert.deepEqual(rec.demands.map(d => d.kind), ['wages', 'conditions']);
   // A draw between the chances of the full and of the reduced package: the government offers wages only (half the demands).
@@ -392,26 +397,22 @@ test('Strajk i Sejm bez pętli (Z — 0.57): nothing to demand at a full offer; 
   PolishUnions.beginMonth(Q, { t });
   reducedOnly(1);
   PolishUnions.endMonth(Q, { t });
-  assert.deepEqual([rec.offer.clauses.map(c => c.kind), rec.offer.fulfilment, PolishUnions.responseDue(Q)], [['wages'], 0.5, true]);
-  assert.equal(PolishUnions.responseStatus(Q, 'demands').available, true, 'half the demands: PPS may demand more');
-  PolishUnions.responseChoose(Q, 'demands');
-  assert.match(Q.pl_union_result, /the Sejm returns to the dispute only when the government makes a different offer/);
-  // The next round repeats the declined offer: the government holds its position, the strike goes on, the Sejm is not asked.
+  assert.deepEqual([rec.offer.clauses.map(c => c.kind), rec.offer.fulfilment, PolishUnions.offerCardActive(Q)], [['wages'], 0.5, true]);
+  PolishUnions.offerCardChoose(Q, 'continue');
+  assert.match(Q.pl_union_result, /PPS keeps the strike going; the offer lapses/);
+  // The next round repeats the declined offer: the government holds its position, the strike goes on, PPS is not asked.
   t += 1;
   PolishUnions.beginMonth(Q, { t });
   reducedOnly(2);
   PolishUnions.endMonth(Q, { t });
-  assert.deepEqual([rec.offer, rec.status, rec.rounds.at(-1).held, PolishUnions.responseDue(Q)], [null, 'active', true, false]);
-  // A different offer, the full package: a new answer, where there is nothing more to demand.
+  assert.deepEqual([rec.offer, rec.status, rec.rounds.at(-1).held, PolishUnions.offerCardActive(Q)], [null, 'active', true, false]);
+  // A different offer, the full package: a new answer.
   t += 1;
   PolishUnions.beginMonth(Q, { t });
   S.rng.rolls[`strike:${rec.id}:round:3`] = 0.01;
   PolishUnions.endMonth(Q, { t });
-  assert.deepEqual([rec.offer.fulfilment, PolishUnions.responseDue(Q)], [1, true]);
-  PolishUnions.responseView(Q);
-  assert.match(Q.pl_resp_demands_why, /^The offer already meets all the demands: there is nothing more to demand\./);
-  assert.throws(() => PolishUnions.responseChoose(Q, 'demands'), /nothing more to demand/);
-  PolishUnions.responseChoose(Q, 'settlement');
+  assert.deepEqual([rec.offer.fulfilment, PolishUnions.offerCardActive(Q)], [1, true]);
+  PolishUnions.offerCardChoose(Q, 'accept');
   assert.deepEqual([rec.status, rec.outcome], ['ended', 'agreement']);
 });
 
@@ -423,23 +424,19 @@ test('Państwo a PPS w strajku: with Labour, the Interior or no portfolio: one g
     Object.assign(S.cabinet.portfolios, portfolios);
     strongBranches(S);
     const rec = wageCase(Q, 1923, 10);
-    PolishUnions.caseChoose(Q, 'economic_strike');
-    noSteps(Q);
+    launch(Q, 'small');
     const t = Q.time;
     PolishUnions.beginMonth(Q, { t });
     S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99; // fixture: the government refuses
     PolishUnions.endMonth(Q, { t });
-    return { response: rec.state_response, repressed: !!rec.repression, strategy: rec.strategy, answers: rec.parliament_responses.length };
+    return { response: rec.state_response, repressed: !!rec.repression, strategy: rec.strategy, answers: rec.rounds.length };
   };
   const labour = answers({ labor: 'pps' }), interior = answers({ interior: 'pps' }), none = answers({});
   assert.deepEqual([labour.response.labour, labour.response.police], ['pps_mediation', 'repress'], 'Labour mediates and gives no order to the police');
   assert.equal(labour.repressed, true);
   assert.deepEqual([interior.response.labour, interior.response.police, interior.repressed], ['cabinet', 'pps_protection', false]);
   assert.deepEqual([none.response.labour, none.response.police, none.repressed], ['cabinet', 'repress', true]);
-  for (const x of [labour, interior, none]) assert.equal(x.strategy, 'economic_strike', 'one goal of the protest');
-  const scenes = dendry.startGame().game.scenes;
-  assert.deepEqual(scenes.polish_event_strike_1923.options.map(o => o.id.split('.').pop()), ['negotiate', 'economic_strike', 'cabinet_resignation'],
-    'no second menu B10');
+  for (const x of [labour, interior, none]) assert.deepEqual([x.strategy, x.answers], ['small', 1], 'one goal of the protest and one round');
 });
 
 test('Kraków: the rise is paid, the repression is not withdrawn: one clause executed, the others open; no automatic resignation of the cabinet', () => {
@@ -448,8 +445,7 @@ test('Kraków: the rise is paid, the repression is not withdrawn: one clause exe
   chjenoPiast(Q);
   strongBranches(S);
   const rec = wageCase(Q, 1923, 10);
-  PolishUnions.caseChoose(Q, 'economic_strike');
-  noSteps(Q);
+  launch(Q, 'small');
   let t = Q.time;
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99; // the government refuses: coercion and the railways militarised
   PolishUnions.beginMonth(Q, { t });
@@ -459,16 +455,15 @@ test('Kraków: the rise is paid, the repression is not withdrawn: one clause exe
   assert.equal(rec.threshold, 60);
   assert.ok(S.strikes.pending_effects.some(e => e.id === rec.id + ':rail_militarization' && e.value === 10));
   assert.equal(rec.clashes.length, 1, 'one draw of a clash for the phase');
-  // The Sejm answers the coercion: the demands are put again; the next round brings a full offer.
-  assert.equal(PolishUnions.responseDue(Q), true);
-  S.rng.rolls[`strike:${rec.id}:round:2`] = 0.99;
-  PolishUnions.responseChoose(Q, 'demands');
+  // PPS answers the coercion: the strike goes on; the next round brings a full offer.
+  assert.equal(PolishUnions.offerCardActive(Q), true);
+  PolishUnions.offerCardChoose(Q, 'continue');
   at(Q, 1923, 11); t = Q.time;
-  S.rng.rolls[`strike:${rec.id}:round:3`] = 0.01;
+  S.rng.rolls[`strike:${rec.id}:round:2`] = 0.01;
   PolishUnions.beginMonth(Q, { t });
   PolishUnions.endMonth(Q, { t });
   assert.deepEqual(rec.offer.clauses.map(c => c.kind), ['wages', 'repression', 'rail_militarization']);
-  PolishUnions.responseChoose(Q, 'settlement');
+  PolishUnions.offerCardChoose(Q, 'accept');
   const settlement = rec.settlements[0];
   assert.equal(rec.status, 'ended');
   PolishUnions.beginMonth(Q, { t: t + 1 });
@@ -478,7 +473,7 @@ test('Kraków: the rise is paid, the repression is not withdrawn: one clause exe
   assert.ok(!S.strikes.pending_effects.some(e => e.cause === 'settlement_executed'), 'no relief before the whole settlement is executed');
 });
 
-test('Komuniści: one strike opened three times gives one trial; two different successful trials, one of them full, open the further preparation', () => {
+test('Komuniści: one strike gives one trial; two different successful trials, one of them full, open the further preparation', () => {
   const Q = game();
   kppAmongWorkers(Q);
   const S = Q.S;
@@ -488,21 +483,19 @@ test('Komuniści: one strike opened three times gives one trial; two different s
   strongBranches(S);
   assert.ok(PolishUnions.communistsActive(S, { branches: ['industry'] }), 'the KPP has at least 5% among the workers');
   const strike = (branch, mode) => {
-    // Stage 8 (8f): the KPP, with its political goal, joins a full committee only for a broad or a political demand.
-    PolishUnions.prepare(Q, branch, mode === 'full' ? 'broad' : 'limited'); free(Q);
-    PolishUnions.startStrike(Q, branch); free(Q);
-    const rec = PolishUnions.branchRecord(S, branch);
-    for (let i = 0; i < 3; i++) PolishUnions.stepsView(Q); // the step is opened three times
+    const rec = dispute(Q, branch);
     S.rng.rolls[`kpp_discipline:${rec.id}`] = 0.01; // fixture: the KPP keeps the rules
+    // Stage 8 (8f): the KPP, with its political goal, joins a full committee only for a broad or a political demand.
+    launch(Q, mode === 'full' ? 'big' : 'small', 'communists');
+    assert.equal(rec.communist_cooperation.mode, mode);
     // Z — 1.16 (the user's request of 8 XI 2026): the result names what the KPP did, without a chance in per cent.
-    assert.match(PolishUnions.chooseCooperation(Q, mode), /: the KPP keeps the agreed rules\.$/);
-    assert.throws(() => PolishUnions.chooseCooperation(Q, mode), /chooseCooperation/, 'no second choice of the partner');
-    PolishUnions.chooseProtection(Q, 'none');
+    assert.match(Q.pl_union_result, /: the KPP keeps the agreed rules\./);
+    assert.throws(() => PolishUnions.launchStrike(Q), /launchStrike/, 'no second choice of the partner');
     const t = Q.time;
     S.rng.rolls[`strike:${rec.id}:round:1`] = 0.01;
     PolishUnions.beginMonth(Q, { t });
     PolishUnions.endMonth(Q, { t });
-    PolishUnions.responseChoose(Q, 'settlement');
+    PolishUnions.offerCardChoose(Q, 'accept');
     assert.equal(rec.outcome, 'agreement');
     Q.time += 1;
     return rec;
@@ -525,12 +518,10 @@ test('Współpraca i eskalacja: full cooperation with a broad demand and a partn
   free(Q);
   PolishGovernment.changeRelation(Q, 'kpp', 40 - S.actors.relations.kpp, 'fixture');
   strongBranches(S);
-  PolishUnions.prepare(Q, 'industry', 'broad'); free(Q);
-  PolishUnions.startStrike(Q, 'industry'); free(Q);
-  const rec = PolishUnions.branchRecord(S, 'industry');
+  const rec = dispute(Q, 'industry');
   S.rng.rolls[`kpp_discipline:${rec.id}`] = 0.01;
-  PolishUnions.chooseCooperation(Q, 'full');
-  PolishUnions.chooseProtection(Q, 'none');
+  launch(Q, 'big', 'communists');
+  assert.equal(rec.communist_cooperation.mode, 'full');
   const t = Q.time;
   PolishUnions.beginMonth(Q, { t });
   const withPartner = PolishUnions.roundChance(S, rec, 40);
@@ -542,7 +533,7 @@ test('Współpraca i eskalacja: full cooperation with a broad demand and a partn
   assert.ok(withPartner.chance > alone.chance);
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99;
   PolishUnions.endMonth(Q, { t });
-  assert.deepEqual([rec.clashes.length, rec.level, rec.demands.map(d => d.kind), rec.uncontrolled_participation], [0, 'broad', ['wages', 'conditions'], 0]);
+  assert.deepEqual([rec.clashes.length, rec.level, rec.demands.map(d => d.kind), rec.uncontrolled_participation], [0, 'broad', ['wages', 'councils'], 0]);
 });
 
 test('Cel KPP (etap 8, 8f): with its political goal the KPP refuses a full committee for one wage demand; at relation 30 a broad demand keeps the rules with 40%, a political one with 65%', () => {
@@ -553,38 +544,35 @@ test('Cel KPP (etap 8, 8f): with its political goal the KPP refuses a full commi
   free(Q);
   PolishGovernment.changeRelation(Q, 'kpp', 30 - S.actors.relations.kpp, 'fixture');
   strongBranches(S);
-  PolishUnions.prepare(Q, 'industry', 'limited'); free(Q);
-  PolishUnions.startStrike(Q, 'industry'); free(Q);
-  assert.match(PolishUnions.cooperationStatus(Q, 'full').reason, /does not accept/);
-  assert.equal(PolishUnions.cooperationStatus(Q, 'limited').available, true, 'limited coordination stays possible');
+  const rec = dispute(Q, 'industry');
+  assert.deepEqual(['limited', 'broad', 'structural'].map(level => PolishUnions.cooperationMode(S, Object.assign({}, rec, { level }))), ['limited', 'full', 'full'],
+    'one wage demand: limited coordination only');
   assert.deepEqual(['limited', 'broad', 'structural'].map(level => PolishParty.goalFit(level, 'structural')), [0, 50, 100]);
   close(PolishParty.partnerCompliance(30, PolishParty.goalFit('broad', 'structural')), 0.40);
   close(PolishParty.partnerCompliance(30, PolishParty.goalFit('structural', 'structural')), 0.65);
 });
 
-test('Strajk i Sejm: the answers read the earlier choices; no new partner, no second strike and no double penalty for withdrawing support', () => {
+test('Strajk i Sejm: the answers read the earlier choices; no new partner, no second strike and one penalty for ending the strike', () => {
   const Q = game();
   const S = Q.S;
   chjenoPiast(Q);
   strongBranches(S);
   const rec = wageCase(Q, 1923, 10);
-  PolishUnions.caseChoose(Q, 'economic_strike');
-  noSteps(Q);
+  launch(Q, 'small');
   let t = Q.time;
   S.rng.rolls[`strike:${rec.id}:round:1`] = 0.99;
   PolishUnions.beginMonth(Q, { t });
   PolishUnions.endMonth(Q, { t });
   const before = JSON.stringify(rec.communist_cooperation);
-  for (let i = 0; i < 3; i++) PolishUnions.responseView(Q); // the answer is opened again
-  S.rng.rolls[`strike:${rec.id}:round:2`] = 0.99;
-  PolishUnions.responseChoose(Q, 'demands');
-  assert.equal(PolishUnions.responseDue(Q), false, 'one answer in this phase');
+  for (let i = 0; i < 3; i++) PolishUnions.offerCardView(Q); // the answer is opened again
+  PolishUnions.offerCardChoose(Q, 'continue');
+  assert.equal(PolishUnions.offerCardActive(Q), false, 'one answer in this phase');
   t += 1;
-  S.rng.rolls[`strike:${rec.id}:round:3`] = 0.01;
+  S.rng.rolls[`strike:${rec.id}:round:2`] = 0.01;
   PolishUnions.beginMonth(Q, { t });
   PolishUnions.endMonth(Q, { t });
-  assert.equal(PolishUnions.responseDue(Q), true, 'a new offer is a new phase');
-  PolishUnions.responseChoose(Q, 'order');
+  assert.equal(PolishUnions.offerCardActive(Q), true, 'a new offer is a new phase');
+  PolishUnions.offerCardChoose(Q, 'end');
   assert.deepEqual([S.unions.industry.dissent, S.unions.industry.trust], [10, 42]);
   assert.equal(JSON.stringify(rec.communist_cooperation), before, 'the partner is not chosen again');
   assert.equal(PolishUnions.records(S).length, 1, 'no second strike');
@@ -592,7 +580,7 @@ test('Strajk i Sejm: the answers read the earlier choices; no new partner, no se
   PolishUnions.beginMonth(Q, { t });
   PolishUnions.endMonth(Q, { t });
   assert.deepEqual([rec.status, rec.outcome], ['ended', 'withdrawn']);
-  assert.deepEqual([S.unions.industry.dissent, S.unions.industry.trust], [10, 42], 'the penalty for withdrawing comes once');
+  assert.deepEqual([S.unions.industry.dissent, S.unions.industry.trust], [10, 42], 'the penalty comes once');
 });
 
 test('a political strike: the Left −3 under the class line or the Centre +8 without it; the demand is refused without a draw', () => {
@@ -603,10 +591,9 @@ test('a political strike: the Left −3 under the class line or the Centre +8 wi
     const f = S.actors.pps.factions[faction];
     const dissent = f.dissent;
     const rec = wageCase(Q, 1923, 10);
-    PolishUnions.caseChoose(Q, 'cabinet_resignation');
+    launch(Q, 'political');
     assert.equal(f.dissent, Math.max(0, dissent + delta), direction);
     assert.equal(rec.threshold, 80);
-    noSteps(Q);
     PolishUnions.beginMonth(Q, { t: Q.time });
     PolishUnions.endMonth(Q, { t: Q.time });
     assert.deepEqual([rec.rounds[0].reason, rec.threshold], ['no_executor', 40]);
@@ -619,10 +606,8 @@ test('a clash: the Milicja protecting the strike loses 2% of its people once; vi
   chjenoPiast(Q);
   strongBranches(S);
   const rec = wageCase(Q, 1923, 10);
-  PolishUnions.caseChoose(Q, 'economic_strike');
-  if (PolishUnions.stepsStage(S) === 'cooperation') PolishUnions.chooseCooperation(Q, 'none');
   const cash = S.party_orgs.cash;
-  PolishUnions.chooseProtection(Q, 'protect');
+  launch(Q, 'small', 'protection');
   close(S.party_orgs.cash, cash - 0.5);
   const people = S.militia.strength;
   const t = Q.time;
@@ -775,7 +760,7 @@ test('Ratunek zakładu: the general credit adds 12 to the credit target (Z — 1
   const Q = withPortfolios(game(), 'economic');
   const S = Q.S;
   S.economy.budget = 10; // Z — 1.01: a pool of 10 units
-  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').reason, /recorded plant/);
+  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').reason, /No factory or railway workshop needs a rescue/);
   // Z — 0.94: the general credit is the card Capital for Investment.
   PolishProjects.chooseOption(Q, 'investment_fund', 'public');
   free(Q);
@@ -800,7 +785,7 @@ test('Ratunek zakładu: the general credit adds 12 to the credit target (Z — 1
   assert.deepEqual([plant.capacity, plant.lost_capacity, plant.status], [100, 0, 'rescued'], 'the recorded lost capacity is restored');
   assert.equal(rescue.effects_applied.filter(k => k === 'first').length, 1, 'once');
   free(Q);
-  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').reason, /recorded plant/, 'no second rescue of the same plant');
+  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'rescue').reason, /No factory or railway workshop needs a rescue/, 'no second rescue of the same plant');
 });
 
 // Z — 0.94: the representation in a public plant became the law on works councils (rules-politics, „Rady zakładowe 0.94”).
@@ -811,7 +796,7 @@ test('Przejęcie (stage-6 part): public control by an act gives business +15 onc
   // A fixture Sejm in which PPS carries its acts (250 of 444 MPs).
   S.parliament.clubs.find(c => c.id === 'pps').seats += 215;
   S.parliament.clubs.find(c => c.id === 'other').seats -= 215;
-  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control').reason, /recorded private plant/);
+  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control').reason, /No private factory or railway workshop is in trouble/);
   const plant = creditCrisisPlant(Q);
   const pressure = S.economy.business_pressure;
   PolishProjects.chooseOption(Q, 'industrial_policy', 'public_control');
@@ -820,7 +805,7 @@ test('Przejęcie (stage-6 part): public control by an act gives business +15 onc
   assert.deepEqual([law.kind, law.plant_id, law.programme.fiscal, law.status], ['public_control', plant.id, 2, 'enacted']);
   assert.deepEqual([plant.owner, plant.public_act_id, plant.management], ['public', law.id, 'a public board under Industry and Trade']);
   assert.equal(S.economy.business_pressure, pressure + 15, 'the prepared public control: +15 once (11.7)');
-  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control').reason, /recorded private plant/, 'one act per plant');
+  assert.match(PolishProjects.optionStatus(Q, 'industrial_policy', 'public_control').reason, /No private factory or railway workshop is in trouble/, 'one act per plant');
 });
 
 // A formation with Grabski tolerated by PPS in his window (9.7): mandatory, or the player's own initiative.
@@ -832,9 +817,8 @@ function grabskiDraft(Q, mandatory = true) {
   PolishGovernment.setDraft(Q, 'pps_mode', 'external_support');
   return Q.S.negotiation.draft;
 }
-// The prepared base of 9.7: apparatus 2 and one branch with reach 40 (Grabski's relation is the neutral 50).
+// The prepared base of 9.7: one branch with reach 40 (Grabski's relation is the neutral 50).
 function preparedBase(Q) {
-  Q.S.party_orgs.apparatus.level = 2;
   Q.S.unions.industry.reach = 40;
 }
 // A fixture Sejm in which Grabski has no working support without PPS: PPS 300 of 444 MPs.
@@ -844,12 +828,11 @@ function ppsDecides(Q) {
   for (const [id, n] of [['other', 134], ['zln', 83], ['pschd', 27], ['psl_piast', 21]]) seats(id).seats -= n;
 }
 
-test('Tolerowanie B14: reach 39/40 and relation 39/40 only open the talks (the apparatus left the game in 1.18); acceptance needs 8.3, money and an executor; no support without the agreement', () => {
+test('Tolerowanie B14: reach 39/40 and relation 39/40 only open the talks; acceptance needs 8.3, money and an executor; no support without the agreement', () => {
   const Q = game();
   const S = Q.S;
   grabskiDraft(Q);
   const terms = () => PolishGovernment.stabilisationTermsStatus('protections', Q);
-  assert.doesNotMatch(terms().reason, /apparatus/);
   S.unions.industry.reach = 39;
   assert.match(terms().reason, /reach 40 \(now 39\)/);
   S.unions.industry.reach = 40;

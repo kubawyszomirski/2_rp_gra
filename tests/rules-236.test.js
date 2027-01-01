@@ -378,7 +378,7 @@ test('2.36, ostatnie dni: after the card on the passage; the first sentence', ()
       /^Ostatnie dni pokoju Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy\. Rząd zarządził/, 'the answered card has told of the refusal');
   }
   for (const cabinet of ['out', 'right', 'support']) {
-    assert.match(page(show(at('last_days', {cabinet}))), /^Ostatnie dni pokoju Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane po tym, jak rząd odmówił zgody na wejście Armii Czerwonej do Polski\. Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy\. Rząd zarządził/);
+    assert.match(page(show(at('last_days', {cabinet}))), /^Ostatnie dni pokoju Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane, gdy Polska odmówiła zgody na wejście Armii Czerwonej\. Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy\. Rząd zarządził/);
   }
   const signed = {passage: 'agreed', convention: true}, done = c => { c.F.done.passage = {t: c.Q.time, choice: 'agree'}; return c; };
   assert.match(page(show(done(at('last_days', {foreign: signed})))), /^Ostatnie dni pokoju Układ Francji, Anglii i Związku Sowieckiego nie powstrzymał Hitlera: niemieckie dywizje stoją już przy naszej granicy\. Generałowie/);

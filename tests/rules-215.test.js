@@ -79,7 +79,7 @@ test('2.15 „Opozycja wobec OZN”: the month after the OZN card, with the user
   engine.goToScene('polish_event_c4_protest');
   const text = page(engine);
   assert.match(text, /^Opozycja wobec OZN\nOgłoszono deklarację Obozu Zjednoczenia Narodowego, która stawia w centrum obronność kraju i armię oraz podkreśla związek narodu polskiego z Kościołem katolickim\. /);
-  assert.match(text, /oraz politycy NPR i chadecji związani z centrowym opozycyjnym stronnictwem Frontu Morges proponują nam wspólną manifestację przeciw OZN\.\n$/);
+  assert.match(text, /oraz politycy NPR i chadecji z Frontu Morges, porozumienia opozycji centrowej, proponują nam wspólną manifestację przeciw OZN\.\n$/);
   assert.deepEqual(titles(engine), ['Zgadzamy się', 'Nie przystępujemy do manifestacji']);
   allCost(engine);
   assert.match(subs(engine)[0], /^Koszt: 1 jednostka środków\. Ludowcy \(\+5\) oraz NPR i chadecja \(\+5\) są nam bliżsi, a stosunki z sanacją się pogarszają \(−5\)\. Niezadowolenie Centrum PPS spada \(−2\)/);
@@ -118,7 +118,7 @@ test('2.15 „Opozycja wobec OZN” with a radical PPS backing the sanacja from 
   radical(S);
   Object.assign(S.cabinet, {pps_mode: 'external_support', supporter_ids: ['pps']});
   engine.goToScene('polish_event_c4_protest');
-  assert.match(page(engine), /proponuje nam wspólną manifestację przeciw OZN, ale politycy NPR i chadecji związani z centrowym opozycyjnym stronnictwem Frontu Morges nie chcą występować razem z tak radykalną partią jak PPS\./);
+  assert.match(page(engine), /proponuje nam wspólną manifestację przeciw OZN, ale politycy NPR i chadecji z Frontu Morges, porozumienia opozycji centrowej, nie chcą występować razem z tak radykalną partią jak PPS\./);
   assert.match(subs(engine)[0], /^Koszt: 1 jednostka środków\. Przestajemy popierać rząd sanacji\. Ludowcy są nam bliżsi \(\+5\), a stosunki z sanacją się pogarszają \(−5\)\./);
   const npr = S.actors.relations.npr;
   choose(engine, '@join');

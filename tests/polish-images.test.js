@@ -13,6 +13,9 @@ const ROOT = path.resolve(__dirname, '..');
 const POLISH = path.join(ROOT, 'assets/img/polish');
 const walk = dir => fs.readdirSync(dir, {withFileTypes: true})
   .flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+// Z — 2.41 (A15): the images of cards that left the game stay in the repository with their entries in credits_images.txt.
+const UNUSED = ['polish_constitution_project.jpg', 'polish_event_strike_rejection.jpg', 'polish_event_strike_response.jpg', 'polish_parliament_army_oversight.jpg',
+  'polish_party_economic_program.jpg'];
 const polishFiles = () => fs.readdirSync(POLISH).filter(f => f.endsWith('.jpg')).sort();
 
 test('Obrazki: każdy obrazek sceny istnieje, a każdy polski obrazek jest użyty raz i ma wpis w credits_images.txt', () => {
@@ -27,8 +30,7 @@ test('Obrazki: każdy obrazek sceny istnieje, a każdy polski obrazek jest użyt
   const files = polishFiles();
   assert.equal(files.length, 62, 'with the card of the unions (Z — 0.56) and the three decks (Z — 0.60)');
   for (const f of files) {
-    // Z — 1.42: the card Defence of the Constitution shares the image of Constitutional Reform (credits_images.txt names both).
-    assert.equal((used.get('polish/' + f) || []).length, f === 'polish_constitution_project.jpg' ? 2 : 1, `polish/${f} is used by exactly one scene`);
+    assert.equal((used.get('polish/' + f) || []).length, UNUSED.includes(f) ? 0 : 1, `polish/${f} is used by exactly one scene, or by none when its card left the game`);
     assert.ok(credits.includes('\npolish/' + f + ': '), `polish/${f} has an entry in credits_images.txt`);
   }
 });
@@ -36,11 +38,11 @@ test('Obrazki: każdy obrazek sceny istnieje, a każdy polski obrazek jest użyt
 test('Obrazki: karty i karty CKW mają obrazek na karcie, wydarzenia na stronie; obie wersje językowe mają te same obrazki', () => {
   const read = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
   const games = {en: read('out/game.json'), pl: read('out/html/game_pl.json')};
-  for (const f of polishFiles()) {
+  for (const f of polishFiles().filter(file => !UNUSED.includes(file))) {
     const name = f.replace(/\.jpg$/, '');
     // Z — 0.60: the images of the three decks belong to the decks of main (polish_deck_party → main.party).
     // Z — 0.87: the image of the retired 1923 event is the image of the card of a dispute that replaced it.
-    const id = name === 'polish_event_strike_1923' ? 'polish_union_agenda' :
+    const id = f === 'polish_event_strike_1923.jpg' ? 'polish_union_agenda' :
       name.startsWith('polish_deck_') ? 'main.' + name.slice('polish_deck_'.length) : name.replace(/_(wawel|zamek_krolewski)$/, '');
     const scene = games.en.scenes[id];
     assert.ok(scene, `${f}: scene ${id}`);

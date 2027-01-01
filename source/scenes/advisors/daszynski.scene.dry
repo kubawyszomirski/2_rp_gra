@@ -5,9 +5,8 @@ card-image: img/polish/daszynski.jpg
 view-if: daszynski_advisor = 1
 new-page: true
 on-arrival: {!
-// Adviser actions of technical reference 10.4.3 (card catalogue 6.6): 0 T, their own R, one shared cooldown of
-// six months for all advisers (4.4); the effects are the approved P numbers, applied by PolishParty.
-PolishParty.advisorView(Q, 'daszynski');
+// Z — 1.42: a portrait of a member of the Committee with a short biography and no actions; the retired actions went
+// with 2.41 (A15).
 PolishParty.shortBio(Q, 'daszynski');
 !}
 
@@ -16,31 +15,3 @@ PolishParty.shortBio(Q, 'daszynski');
 [+ pl_adv_faction +]. [+ pl_adv_bio +]
 
 - @root: Return to main
-
-@parliamentary_compromise
-title: Parliamentary Compromise
-subtitle: Relations with PSL Piast and NPR improve (+5 each), and with PSChD too (+4). A toleration still needs a candidate, a programme and real support. Builds parliamentarism.
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'daszynski', 'parliamentary_compromise').available !}
-unavailable-subtitle: [+ pl_advact_parliamentary_compromise_why +]
-call: polish_advisor_commit
-on-arrival: {!
-PolishParty.advisorAction(Q, 'daszynski', 'parliamentary_compromise');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.
-
-@broker_coalition
-title: Broker a Coalition
-subtitle: In a coalition, the tension of each cabinet agreement falls (−10); or the partners judge one broad cabinet offer in preparation better (+5). Builds reformism.
-choose-if: {! return Q.advisor_action_timer <= 0 && PolishGovernment.brokerStatus(Q).available !}
-unavailable-subtitle: [? if advisor_action_timer = 1 : 1 month before the next Committee action. ?][? if advisor_action_timer > 1 : [+ advisor_action_timer +] months before the next Committee action. ?][? if advisor_action_timer <= 0 : Needs PPS in a coalition with a cabinet agreement under tension, or a broad cabinet offer in preparation. ?]
-call: polish_advisor_commit
-on-arrival: {!
-// Technical reference 10.4.3: one mode, no free relation change and no bypass of the crisis gate.
-Q.advisor_action_timer = 6;
-Q.pl_broker_mode = PolishGovernment.brokerCoalition(Q);
-!}
-
-[? if pl_broker_mode = "tension" : Daszyński eases the disputes inside the coalition: the tension of each cabinet agreement falls by 10. A broken promise stays broken. ?][? if pl_broker_mode = "broad_offer" : Daszyński prepares the ground for our broad cabinet offer: its partners weigh it 5 points more favourably. ?]

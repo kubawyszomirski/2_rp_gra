@@ -278,6 +278,9 @@ test('Głosowania inicjatywy 1.09: the governing parties against a bill of the o
   assert.equal(ballot.club_votes.psl_piast.vote, 'yes');
 });
 
+// The card of a bill lies in the deck for its three months (Z — 1.45).
+const openBill = (Q, id) => { const r = proj.lawCardRecord(Q.S, id); r.window_from = Q.time; r.window_until = Q.time + 3; };
+
 // Z — 0.81 (the user's note of 20 X 2026, "lekka losowość"): the chance of a vote is 50% plus half the margin, between 5% and 95%;
 // one recorded roll per filing and variant; a turned-over vote shows the deputies who stayed away, and the law follows the roll.
 test('Los głosowania 0.81: a majority can fail and a minority can pass; the counts and the record follow the roll', () => {
@@ -286,25 +289,28 @@ test('Los głosowania 0.81: a majority can fail and a minority can pass; the cou
   Q.S.party_orgs.cash = 3;
   const key = v => { const p = proj.initiativeState(Q.S).pending; return 'initiative:' + p.id + ':t' + p.filed_at + ':' + v; };
   // The inspection has a clear majority (198 against 110 since 1.26, chance 94%); a roll of 0.97 makes it fail.
-  proj.initiativeFile(Q, 'labor_inspection');
+  openBill(Q, 'labor_inspection');
+  proj.billFile(Q, 'labor_inspection', 'file');
   Q.S.rng.rolls[key('full')] = 0.97;
   Q.S.rng.rolls[key('limited')] = 0.99;
   month(Q);
   // Z — 1.78: the debate shows the majority; the result of the vote follows the roll.
   const view = proj.initiativeVoteView(Q);
   assert.deepEqual([view.majority, view.forced], [true, true]);
-  assert.match(proj.initiativeResolve(Q, 'vote'), /89\) did not come to the vote/, 'the supporters who stayed away');
+  // Z — 2.41 (A2): the deputies who were to abstain turn the vote over; nobody has to stay away.
+  assert.match(proj.initiativeResolve(Q, 'vote'), /198 MPs for, \d+ against, \d+ abstaining\. Some of the MPs who were to abstain voted against it\./, 'the abstaining deputies turn the vote over');
   const ballot = Q.S.ballots.at(-1);
   assert.deepEqual([ballot.result, ballot.yes < ballot.no], ['failed', true], 'the recorded counts match the result');
   assert.equal(proj.projectsOf(Q.S, 'labor_inspection').length, 0);
   // The full progressive tax has no majority (60 against 110, chance 25%); a roll of 0.01 makes it pass.
   freeAction(Q);
-  proj.initiativeFile(Q, 'progressive_tax');
+  openBill(Q, 'progressive_tax');
+  proj.billFile(Q, 'progressive_tax', 'file');
   Q.S.rng.rolls[key('full')] = 0.01;
   month(Q);
   const pass = proj.initiativeVoteView(Q);
   assert.equal(pass.majority, false);
-  assert.match(proj.initiativeResolve(Q, 'plain'), /Some of its opponents \(51\) did not come to the vote/);
+  assert.match(proj.initiativeResolve(Q, 'plain'), /Some of the MPs who were to abstain voted for it\./);
   assert.equal(Q.S.ballots.at(-1).result, 'passed');
   assert.equal(proj.initiativeState(Q.S).records.progressive_tax.level, 'full');
 });
@@ -323,35 +329,6 @@ test('Wykluczenia inicjatywy 0.81: no law the cabinet already carries out; a lim
   L2.sejm_first_election_completed = 1;
   formed(L2, { configuration_id: 'left_minority', pps_mode: 'member' });
   if (L2.S.cabinet.portfolios.labor === 'pps') assert.match(proj.initiativeStatus(L2, 'unemployment').reason, /ministry/);
-});
-
-test('D2: a limited variant needs a concrete club ready for it; withdrawal only without a compromise; PPS in the cabinet suspends D2', () => {
-  const Q = world({ seats: OPENING, time: 13 });
-  Q.sejm_first_election_completed = 1;
-  proj.billD1Choose(Q, 'start');
-  month(Q);
-  const clubs = proj.compromiseClubs(Q);
-  assert.ok(clubs.length > 0, 'a club accepts the limited variant but not the full one');
-  assert.equal(proj.billD2Status(Q, 'limited').available, true);
-  assert.equal(proj.billD2Status(Q, 'withdraw').available, false);
-  // In the cabinet the D2 decision waits without a new fee; it returns when PPS is outside again.
-  const inCabinet = world({ seats: LEFT, time: 12 });
-  inCabinet.sejm_first_election_completed = 1;
-  proj.billD1Choose(inCabinet, 'start');
-  month(inCabinet);
-  formed(inCabinet, { configuration_id: 'left_minority', pps_mode: 'member' });
-  assert.equal(proj.billD2Available(inCabinet), false, 'suspended while PPS sits in the cabinet');
-  assert.equal(inCabinet.S.chapter.unemployment_bill.status, 'pending');
-  gov.leaveCabinet(inCabinet, 'pps', 'fixture');
-  gov.writeGovernmentMirrors(inCabinet);
-  // Z — 1.75: without PPS the minority cabinet has no majority and falls at once; the D2 decision is back all the same.
-  assert.equal(inCabinet.S.cabinet.status, 'caretaker');
-  assert.equal(proj.billD2Available(inCabinet), true, 'back after PPS leaves, without a new D1');
-  const declined = world({ seats: LEFT, time: 13 });
-  declined.sejm_first_election_completed = 1;
-  proj.billD1Choose(declined, 'decline');
-  assert.equal(declined.S.chapter.unemployment_bill.status, 'declined');
-  assert.equal(proj.billD1Available(declined), false, 'refusal closes the offer');
 });
 
 // ---- The budget package and the Budget card (17.10; decision 5 of stage 4) ----
@@ -765,7 +742,7 @@ test('Warianty funduszu inwestycyjnego and Ratunek zakładu: 1 B a month, banks 
   assert.deepEqual([cooperative.variant, cooperative.price_B, cooperative.beneficiaries], ['cooperative', 2, ['rural', 'old_middle']]);
   const I = withPortfolio(world({ time: 12 }), 'economic');
   // Stage 6: the rescue needs a recorded plant (tests/rules-strike.test.js, "Ratunek zakładu").
-  assert.match(proj.optionStatus(I, 'industrial_policy', 'rescue').reason, /recorded plant/);
+  assert.match(proj.optionStatus(I, 'industrial_policy', 'rescue').reason, /No factory or railway workshop needs a rescue/);
   proj.chooseOption(I, 'investment_fund', 'public');
   assert.equal(Object.values(I.S.projects).find(p => p.type === 'credit_instrument').variant, 'public', 'the general credit: +12 to the credit target (Z — 1.94)');
   assert.match(proj.optionStatus(I, 'industrial_policy', 'credit').reason, /Unknown option/, 'Z — 0.94: no second card of the same credit');
@@ -851,12 +828,12 @@ test('Debata 0.82 (Z — 1.44): the postulates of PPS without an order; the line
   proj.debateToggle(Q, 'church_separation');
   assert.equal(Q.pl_con_draft_text, 'Constructive vote of no confidence, Democratic guarantees, Separation of the Church and the state');
   assert.deepEqual([Q.pl_con_church_separation_mark, Q.pl_con_referendum_mark], ['■', '□'], 'no numbers: the postulates have no order');
-  assert.match(Q.pl_con_church_separation_line, /^The end of the leading position of the Catholic Church.*\. Our support alone: relations with the Church \(−6\) and the Christian Democrats \(−3\) worsen/);
+  assert.match(Q.pl_con_church_separation_line, /^The end of the leading position of the Catholic Church.*Once announced: relations with the Church \(−6\) and the Christian Democrats \(−3\) worsen/);
   assert.doesNotMatch(Q.pl_con_church_separation_line + Q.pl_con_referendum_line, /Today|would/, 'no forecast on the page of the debate (N3B)');
   const before = { pschd: Q.S.actors.relations.pschd, piast: Q.S.actors.relations.psl_piast, lewica: Q.lewica_dissent };
   const text = proj.debateDeclare(Q);
   assert.equal(Q.month_actions, 0, 'the position costs no month');
-  assert.match(text, /^PPS announces its postulates: Constructive vote of no confidence, Democratic guarantees, Separation of the Church and the state\. In the middle of 1926 the government prepares an amendment/);
+  assert.match(text, /^PPS announces its postulates: Constructive vote of no confidence, Democratic guarantees, Separation of the Church and the state\. They will come back when the government takes up a change of the constitution\./);
   const debate = proj.debateState(Q.S);
   assert.deepEqual([debate.declared_at, Object.keys(debate.motions).map(id => debate.motions[id].status)], [42, ['waiting', 'waiting', 'waiting']]);
   assert.deepEqual([Q.S.actors.relations.pschd, Q.S.actors.relations.psl_piast, Q.lewica_dissent], [before.pschd - 3, before.piast - 3, before.lewica - 2]);
@@ -1026,7 +1003,7 @@ test('Budżet w rządzie 1.11: a ministry of PPS spends down to −3 B and the c
   assert.equal(proj.affordStatus(Q, 3).available, true, 'down to −3 B');
   assert.equal(proj.affordStatus(Q, 4).available, false, 'not below −3 B');
   proj.cardView(Q, 'internal_security');
-  assert.match(Q.pl_gc_budget, /A decision below zero is paid by printing money, and a ministry can spend down to −3 B; deep below zero the programmes run at half strength\./);
+  assert.match(Q.pl_gc_budget, /If we spend more than there is, the state prints the missing money; the ministries can put the budget at most three units into debt, but in a deep deficit the programmes run only at half strength\./);
   Q.S.economy.budget = 5;
   proj.cardView(Q, 'internal_security');
   assert.doesNotMatch(Q.pl_gc_budget, /printing/, 'no warning with enough money');
@@ -1050,7 +1027,7 @@ test('Budżet w rządzie 1.11: a ministry of PPS spends down to −3 B and the c
   }
 });
 
-test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can abstain; the plan of a PPS Treasury is a budget law with one unit more', () => {
+test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can abstain', () => {
   const Q = world({ seats: OPENING, time: 20, senate: true });
   Q.sejm_first_election_completed = 1;
   Q.S.cabinet.status = 'active';
@@ -1066,12 +1043,6 @@ test('Budżet w kryzysie 1.11: the cabinet\'s package in plain words; PPS can ab
     proj.budgetAnswerText(Q, 'abstain');
     assert.equal(Q.S.economy.pending_package.pps_vote, 'abstain');
   }
-  // Z — 1.23 (the user's play notes of 22 XI 2026): the Sejm no longer votes on the budget of a PPS Treasury; the urgent card of the
-  // plan is gone, also below zero.
-  const T = withPortfolio(world({ seats: OPENING, time: 20, senate: true }), 'finance');
-  T.sejm_first_election_completed = 1;
-  T.S.economy.budget = -1;
-  assert.equal(proj.budgetPlanAvailable(T), false, 'no budget law of PPS before the Sejm');
 });
 
 // Z — 1.26 (decisions 1A and 2A of 22 XI 2026): a club votes against below 45 instead of 40 (not 50, so as not to overdo it); while the

@@ -61,7 +61,7 @@ test('1.86 (1A): the strike page ticks the communists, the Milicja and the solid
   let list = choices(engine);
   assert.deepEqual(list.map(c => c.id.split('.').pop()), ['g_small', 'g_big', 'g_political', 'c_yes', 'p_yes', 's_yes', 'launch', 'polish_union_agenda'],
     'one option each for the communists, the Milicja and the solidarity strike; no general strike even with unionism of two years');
-  assert.match(page(engine), /Wybierz cel strajku i zaznacz, co jeszcze ma mieć, a potem ogłoś strajk\./);
+  assert.match(page(engine), /Wybierz cel strajku i zaznacz, kto ma nam w nim pomóc, a potem ogłoś strajk\./);
   const c = list.find(x => x.id.endsWith('c_yes'));
   assert.deepEqual([c.title, c.ok], ['□ Razem z komunistami', false]);
   assert.equal(c.subtitle, 'Wymaga co najmniej chłodnych stosunków z KPP; dziś są lodowate.');
@@ -102,7 +102,7 @@ test('1.86 (2A): when the camp governs, the card answers the government against 
   assert.deepEqual(list.map(c => c.id.split('.').pop()), ['camp_defend', 'camp_support', 'reform']);
   assert.deepEqual(list.map(c => c.title), ['Broń praw Sejmu wobec rządu', 'Stań po stronie rządu w sporze z Sejmem', 'Nie wchodź w spór: parlament trzeba usprawnić']);
   assert.ok(list.every(c => /^Koszt: 0 jednostek środków\./.test(c.subtitle)));
-  assert.match(page(engine), /Od zamachu majowego rządzi sanacja, a Józef Piłsudski znów atakuje Sejm, tym razem w sprawie władzy partii nad rządami\. PPS musi zdecydować, czy stanąć po stronie Sejmu, czy rządu\./);
+  assert.match(page(engine), /Od zamachu stanu rządzi sanacja, a Józef Piłsudski znów atakuje Sejm, tym razem w sprawie władzy partii nad rządami\. PPS musi zdecydować, czy stanąć po stronie Sejmu, czy rządu\./);
   const f = S.actors.pps.factions;
   const before = [S.actors.relations.pilsudski, f.lewica.dissent, f.centrum.dissent, f.pilsudczycy.dissent];
   choose(engine, 'polish_event_pils_criticism.camp_support');
@@ -130,17 +130,17 @@ test('1.86 (4, 5A): one housing cooperative for 3 resources; a bill with a major
   const list = choices(engine);
   const outside = list.filter(c => /\.o\d$/.test(c.id));
   assert.deepEqual(outside.map(c => [c.id.split('.').pop(), c.title]), [['o0', 'Zakładamy spółdzielnię mieszkaniową']]);
-  assert.match(outside[0].subtitle, /^Koszt: 3 jednostki środków\. Buduje tanie izby z kuchnią dla robotników i porządne mieszkania z łazienką dla urzędników i nauczycieli\./);
+  assert.match(outside[0].subtitle, /^Koszt: 3 jednostki środków i decyzja miesiąca\. Spółdzielnia buduje tanie mieszkania z kuchnią dla robotników i większe, z łazienką, dla urzędników i nauczycieli\./);
   assert.match(list.find(c => c.id.endsWith('.file')).subtitle, /Gdyby Sejm głosował dziś, ustawa /);
   adopt(Q, 'unionism');
   PolishProjects.billCardView(Q, 'workers_housing');
-  assert.match(Q.pl_bill_o0_line, /^Koszt: 2 jednostki środków\./, 'unionism: one less');
+  assert.match(Q.pl_bill_o0_line, /^Koszt: 2 jednostki środków i decyzja miesiąca\./, 'unionism: one less');
   // Z — 1.92 (8A, 9A): the filing leads at once to the vote, in the same month; a passed bill ends the card on its result.
   const forecast = PolishProjects.initiativeVoteView(Q);
   assert.equal(forecast, null, 'nothing filed yet');
   choose(engine, 'polish_bill_workers_housing.file');
   assert.equal(engine.state.sceneId, 'polish_initiative_vote.result', 'no page with a single option');
-  assert.match(page(engine), /PPS wnosi projekt ustawy „[^”]+”\. Sejm od razu nad nim debatuje\./);
+  assert.match(page(engine), /PPS wnosi projekt ustawy „[^”]+”\. Sejm rozpoczyna debatę\./);
   assert.match(page(engine), /Sejm (przyjął|odrzucił) nasz projekt: za \d+ posłów, przeciw \d+/);
   if (S.parliament.laws.at(-1).status === 'enacted') assert.deepEqual(choices(engine).map(c => c.id), ['polish_initiative_vote.finish']);
   else assert.ok(choices(engine).some(c => c.id.endsWith('.nothing')));

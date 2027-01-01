@@ -187,7 +187,7 @@ test('2.01 (1A): ścieżka L — jesienią 1930 rząd prawicy aresztuje przywód
   assert.equal(PolishSecurity.legalArrestsDue(Q), true);
   pl(() => {
     PolishSecurity.legalArrestsView(Q);
-    assert.match(Q.pl_c2_la_intro, /^Rząd, na którego czele stoi Wincenty Witos, chce pokazać twardą rękę/);
+    assert.match(Q.pl_c2_la_intro, /^Rząd, na którego czele stoi Wincenty Witos, chce zastraszyć opozycję/);
     assert.match(Q.pl_c2_la_intro, /aresztuje kilku przywódców i kilkudziesięciu działaczy PPS, komunistów i partii ukraińskich/);
   });
   // Once only.

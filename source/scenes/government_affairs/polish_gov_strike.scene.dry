@@ -1,5 +1,5 @@
 title: Strike: the Government's Answer
-subtitle: An urgent card: the unions strike, and our cabinet has to answer.
+subtitle: An urgent card: the unions strike, and the government in which we sit has to answer.
 new-page: true
 is-card: true
 view-if: {! return !!Q.S && typeof PolishUnions !== 'undefined' && PolishUnions.govStrikeAvailable(Q) !}
@@ -21,7 +21,7 @@ PolishUnions.govStrikeView(Q);
 
 @meet
 title: Meet the demands
-subtitle: Cost: 1 budget unit. Wages rise for two months, the unions and the workers trust PPS more, but the industrialists are more displeased.
+subtitle: Cost: 1 budget unit. Wages rise for two months, the unions trust PPS more (+5) and the workers support it more, but the industrialists are more displeased (+4).
 choose-if: {! return PolishUnions.govStrikeStatus(Q, 'meet').available !}
 unavailable-subtitle: [+ pl_gstr_meet_why +]
 on-arrival: {!
@@ -31,7 +31,7 @@ go-to: result
 
 @arbitration
 title: Call an arbitration
-subtitle: Cost: 0 budget units. A compromise: wages rise by half of what the unions demand, the unions trust PPS a little more, and the industrialists are a little more displeased.
+subtitle: Cost: 0 budget units. Wages rise by half of what the unions demand. The unions trust PPS a little more (+2), and the industrialists are a little more displeased (+2).
 on-arrival: {!
 Q.pl_gstr_result = PolishUnions.govStrikeChoose(Q, 'arbitration');
 !}
@@ -39,7 +39,7 @@ go-to: result
 
 @order
 title: Order the end of the strike
-subtitle: Cost: 0 budget units. No rise: the unions feel betrayed, and the Left of PPS protests.
+subtitle: Cost: 0 budget units. There will be no rise. The unions feel betrayed and trust PPS much less (−8), and the discontent of the Left of PPS rises (+6).
 on-arrival: {!
 Q.pl_gstr_result = PolishUnions.govStrikeChoose(Q, 'order');
 !}
@@ -47,7 +47,7 @@ go-to: result
 
 @nothing
 title: Do nothing
-subtitle: The strike goes on and output falls; the card comes back next month. A strike left without an answer for three months collapses, and the unions trust PPS less.
+subtitle: Cost: 0 budget units. The strike goes on and output falls; in a month we shall have to decide again. If the government does not answer for three months, the strike collapses, and the unions trust PPS less.
 on-arrival: {!
 Q.pl_gstr_result = PolishUnions.govStrikeChoose(Q, 'nothing');
 !}

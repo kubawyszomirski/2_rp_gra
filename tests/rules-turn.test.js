@@ -47,42 +47,6 @@ test('a month is settled once, only after a month-consuming action (4.2)', () =>
   assert.equal(Q.S.history.reasons.at(-1).kind, 'second_settlement_refused');
 });
 
-test('an adviser action is final and blocks all advisers until t+9 (4.4; Z — 1.30)', () => {
-  const Q = newQ(1);
-  const state = { ...engineState(), sceneId: 'puzak.party_discipline' };
-  const txn = rules.commitAdvisorAction(Q, state, game);
-  assert.equal(txn.action_id, 'advisor.puzak.party_discipline');
-  assert.deepEqual([txn.advisor_id, txn.subaction_id, txn.source, txn.consumes_month], ['puzak', 'party_discipline', 'advisor', false]);
-  assert.equal(Q.S.cooldowns.advisor, 10);
-  assert.equal(Q.advisor_action_timer, 9);
-  assert.throws(() => rules.commitAdvisorAction(Q, state, game), /still pending/);
-  assert.equal(rules.beginMonthSettlement(Q, engineState()), null, 'an adviser action costs no month');
-  assert.equal(Q.S.turn.pending, null);
-  assert.equal(Q.S.history.actions.at(-1).phase, 'settled');
-  for (let t = 1; t <= 10; t++) {
-    Q.time = t;
-    rules.refreshMirrors(Q);
-    assert.equal(rules.isAdvisorAvailable(Q), t >= 10, `t=${t}`);
-    assert.equal(Q.advisor_action_timer, Math.max(0, 10 - t));
-  }
-  Q.time = 3;
-  assert.throws(() => rules.commitAdvisorAction(Q, state, game), /cooldown/);
-});
-
-test('an adviser action that opens a card makes that step cost no month (4.3)', () => {
-  const Q = newQ(1);
-  const state = { ...engineState(), sceneId: 'puzak.mobilize_organization' };
-  const txn = rules.commitAdvisorAction(Q, state, game);
-  assert.deepEqual(txn.redirect, { card: 'party_organizations', month_actions_before: 0 });
-  assert.equal(Q.S.turn.card_view.card_id, 'party_organizations');
-  assert.equal(Q.S.turn.card_view.from_hand, false);
-  Q.month_actions += 1; // the inherited card charges the month when it opens
-  assert.equal(rules.beginMonthSettlement(Q, engineState()), null);
-  assert.equal(Q.month_actions, 0);
-  assert.equal(Q.time, 1);
-  assert.equal(Q.S.history.actions.at(-1).redirect.month_charge_waived, 1);
-});
-
 test('closing a card from its first page undoes what it recorded on opening; later it only navigates (4.3)', () => {
   const Q = newQ(1);
   const entry = { id: 'campaigning', title: 'Campaigning', image: 'img/poster_1.png' };
@@ -114,8 +78,6 @@ test('closing a card from its first page undoes what it recorded on opening; lat
 test('discards without a monthly limit; a discarded card rests 3 months (4.4)', () => {
   const Q = newQ(1);
   const state = engineState([{ id: 'media', title: 'Media' }, { id: 'rally', title: 'Rally' }]);
-  rules.refreshHandMirrors(Q, state);
-  assert.deepEqual([Q.pl_hand_card_1, Q.pl_hand_card_2, Q.pl_hand_card_3], ['Media', 'Rally', '']);
   assert.equal(rules.canDiscard(Q, state), true);
   assert.equal(rules.discardFromHand(Q, state, 1), 'rally');
   assert.deepEqual(state.currentHands.main.map(card => card.id), ['media']);

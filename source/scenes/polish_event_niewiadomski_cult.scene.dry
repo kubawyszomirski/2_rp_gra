@@ -23,7 +23,7 @@ Eligiusz Niewiadomski, who killed President Narutowicz, was executed on 31 Janua
 
 @condemn
 title: Condemn the cult
-subtitle: Cost: 0 resources. We condemn the cult of the assassin but do not enter into a conflict with the Church, so our relations with the Church (+2) and the Christian Democrats (+1) improve.
+subtitle: Cost: 0 resources. We condemn the cult of the assassin but do not enter into a conflict with the Church, so our relations with the Church (+2) and the Christian Democrats (+1) improve.[? if pl_b5_condemn_note : [+ pl_b5_condemn_note +] ?]
 choose-if: {! return PolishPolitics.cultStatus(Q, 'condemn').available !}
 unavailable-subtitle: [+ pl_b5_condemn_why +]
 on-arrival: {!

@@ -70,7 +70,9 @@ test('Rozdział II 1.50 (1.51, 1.52), ścieżka S: from May 1926 to October 1929
   assert.deepEqual([S.chapter.number, S.chapter.status, S.chapter_two.started_at, S.chapter_one.reason], [2, 'active', T(1926, 5), 'coup']);
   assert.equal(S.cabinet.sanacja, true);
   // Z — 1.53: no pause in October 1929; the run stops where the third stage begins.
-  const met = play(engine, ['dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour'], q => q.time >= T(1929, 10));
+  // Z — 2.41 (A16): 'accept' — a PPS that condemns the cabinet of the colonels in April 1929 would end its support, and the card of the stance
+  // would then pause for six months.
+  const met = play(engine, ['dissolution', 'tolerate', 'abstain', 'agree', 'silent', 'legality', 'trust', 'labour', 'accept'], q => q.time >= T(1929, 10));
   const at = id => met.filter(m => m[1] === id).map(m => m[0]);
   assert.deepEqual(at('polish_event_sanacja_amendment'), ['1926-07']);
   assert.deepEqual(at('polish_event_sanacja_confidence'), ['1926-09']);

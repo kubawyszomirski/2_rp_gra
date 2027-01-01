@@ -69,7 +69,6 @@ test('Skale 1.57: a decision moves the marker of its scale, first out of the opp
   assert.deepEqual([state.seeds.unionism, state.seeds.etatism], [0, 3]);
   assert.equal(R().profileActive(S, 'unionism'), false);
   assert.equal(state.dropped.at(-1).reason, 'reversed');
-  assert.equal(P().congressAvailable(Q), false, 'Z — 1.41 (decision D4A): no congress card');
 });
 
 test('Bez limitu 1.57: each scale works on its own, so more than three poles work; two poles of one scale cancel out', () => {
@@ -258,8 +257,8 @@ test('Skale w grze 1.57: the Party tab shows five scales with the marks of the t
     assert.match(Q.pl_profile_html, /pl-profile-count">Działają: 0 z 5</);
     // The cards of the line say what the present line builds; the top bar, which reads every card, does not overwrite it.
     globalThis.PolishTopbar.overviewView(Q);
-    assert.equal(Q.pl_line_confirm_direction, 'Po potwierdzeniu co miesiąc rosną: parlamentaryzm i reformizm.');
-    assert.equal(Q.pl_line_confirm_ussr_position, 'Potwierdzenie niczego nie zmienia.');
+    assert.equal(Q.pl_line_confirm_direction, 'Gdy ją potwierdzimy, zacznie działać: w partii powoli umacniają się parlamentaryzm i reformizm. To nie zajmuje decyzji miesiąca.');
+    assert.equal(Q.pl_line_confirm_ussr_position, 'Potwierdzenie niczego nie zmienia. To nie zajmuje decyzji miesiąca.');
     assert.deepEqual(scales().map(x => x.left + ' — ' + x.right), ['Radykalizm — Reformizm', 'Parlamentaryzm — Militaryzm', 'Nacjonalizm — Wielonarodowość',
       'Partia miast — Sojusz robotniczo-włościański', 'Etatyzm — Uzwiązkowienie']);
     assert.ok(scales().every(x => x.key === 'none' && x.dot === '50' && x.state === 'na środku'), 'every marker in the middle');
@@ -293,8 +292,6 @@ test('Skale w grze 1.57: the Party tab shows five scales with the marks of the t
       ['lekko ku nacjonalizmowi', '48.5'], ['na środku', '50'], ['działa: uzwiązkowienie, od 1922; silniej od 1924', '100']]);
     assert.doesNotMatch(Q.pl_profile_html.replace(/style="[^"]*"/g, ''), /\d+(,\d+)? ?(pkt|punkt|%)|<br>/, 'no numbers and no run-on lines');
     assert.doesNotMatch(Q.pl_profile_html + Q.pl_profile_library, /Akcja strajkowa|Federalizm|Wyklucza/);
-    // The congress card is gone.
-    assert.equal(P().congressAvailable(Q), false);
   } finally {
     R().setLanguage('en');
   }
@@ -317,11 +314,11 @@ test('Reformizm w tekstach 1.07: the cards say the lower price; the pool check u
     PR.costWords(Q);
     assert.deepEqual([Q.pl_cost2, Q.pl_cost2n, Q.pl_cost3], ['2 jednostki budżetu', '2 jednostki budżetu', '3 jednostki budżetu']);
     engine.goToScene('polish_gov_public_works');
-    assert.match(subtitle('polish_gov_public_works.employment'), /^Koszt: 2 jednostki budżetu\./);
+    assert.match(subtitle('polish_gov_public_works.employment'), /^Koszt: 2 jednostki budżetu i decyzja miesiąca\./);
     R().profileState(S).adopted.push({ id: 'reformism', t: Q.time });
     engine.goToScene('polish_gov_public_works');
-    assert.match(subtitle('polish_gov_public_works.employment'), /^Koszt: 1 jednostka budżetu\./);
-    assert.match(subtitle('polish_gov_public_works.infrastructure'), /^Koszt: 2 jednostki budżetu\./);
+    assert.match(subtitle('polish_gov_public_works.employment'), /^Koszt: 1 jednostka budżetu i decyzja miesiąca\./);
+    assert.match(subtitle('polish_gov_public_works.infrastructure'), /^Koszt: 2 jednostki budżetu i decyzja miesiąca\./);
     assert.deepEqual([Q.pl_cost2n, Q.pl_cost3], ['1 jednostka budżetu', '2 jednostki budżetu']);
     // Z — 1.08: every price word the Polish texts name is set by costWords (pl_cost_socn: the nominative after „Koszt:”).
     const fs = require('node:fs'), path = require('node:path'), used = new Set();
@@ -341,23 +338,4 @@ test('Reformizm w tekstach 1.07: the cards say the lower price; the pool check u
   free(M); M.S.party_orgs.cash = 5;
   P().militiaChoose(M, 'recruit');
   assert.equal(R().profileState(M.S).seeds.militarism, 0.5);
-});
-
-// Z — 1.25 (decision 9 of 22 XI 2026): the actions of the Committee build the characteristics of the party, 1.5 each; the result and the
-// description say which one; the actions that open a ministry card build it when the card is opened.
-// Z — 1.42 (decision K2A): the actions of the Committee are gone; the defence of the constitution, a card of its own, builds
-// parliamentarism and says so.
-// Z — 1.64 (decision 1A of 5 XII 2026): the card of the defence of the constitution left the game; it is never offered and builds nothing.
-test('Obrona konstytucji 1.42 (Z — 1.64): the card is gone; the portraits build nothing', () => {
-  const engine = dendry.startGame(1922, 'pl');
-  const Q = engine.state.qualities, seeds = () => R().profileState(Q.S).seeds;
-  try {
-    const before = seeds().parliamentarism;
-    assert.equal(P().defenceAvailable(Q), false);
-    assert.throws(() => P().defenceChoose(Q), /Karta odpoczywa/);
-    assert.equal(seeds().parliamentarism, before);
-    assert.equal(P().advisorActionStatus(Q, 'zaremba', 'worker_peasant_front').available, false);
-  } finally {
-    R().setLanguage('en');
-  }
 });

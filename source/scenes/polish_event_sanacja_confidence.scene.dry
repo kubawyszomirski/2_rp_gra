@@ -6,19 +6,21 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaC
 on-arrival: {!
 // Z — 1.50: the reappointment of a dismissed cabinet, about IX 1926, a precedent (PolishSecurity.sanacjaConfidenceChoose; the user's table).
 // Z — 1.76 (the user's note of 10 XII 2026): the sentence on the Constitution in the user's words.
+// Z — 2.41 (A16): other words for a PPS that backs the cabinet from outside.
+PolishSecurity.supporterView(Q, 'confidence');
 !}
 
 = The Same Cabinet Again
 
-After the May Coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same ministers again is an open breach of it.
+[? if pl_backs_camp = 0 : After the coup the cabinet of the camp of Piłsudski governs without a majority in the Sejm. ?][? if pl_backs_camp : After the coup a cabinet of the camp of Piłsudski governs that holds on in the Sejm thanks to PPS too. ?]The Sejm has passed a vote of no confidence in two ministers and the cabinet has resigned, but the President has appointed it again, with the same ministers. The Constitution makes a cabinet resign on the demand of the Sejm, and appointing the same ministers again is an open breach of it.
 
 - @condemn
 - @tolerate
 - @legal
 
 @condemn
-title: Condemn going round the vote
-subtitle: Cost: 0 resources. The authority of the Sejm grows, the Centre and the Left are pleased (−2), but our relations with Piłsudski worsen (−5) and the Piłsudczycy are displeased (+6).
+title: [+ pl_bt_confidence_condemn +]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The authority of the Sejm grows and the discontent of the Centre and the Left of PPS falls (−2), but our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy rises (+6). ?][? if pl_backs_camp : PPS goes into opposition. The authority of the Sejm grows and the dissent of the Centre and of the Left of PPS falls (−2), but our relations with Piłsudski worsen (−6) and the dissent of the Piłsudczycy rises (+8). ?]
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'condemn');
 !}
@@ -34,7 +36,7 @@ go-to: result
 
 @legal
 title: Recognise the decision of the President as lawful
-subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the Piłsudczycy are pleased (−4), but the Centre and the Left are displeased (+4).
+subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy falls (−4), but that of the Centre and the Left of PPS rises (+4).
 on-arrival: {!
 PolishSecurity.sanacjaConfidenceChoose(Q, 'legal');
 !}

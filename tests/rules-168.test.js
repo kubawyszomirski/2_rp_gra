@@ -49,7 +49,7 @@ test('1.68 (2, 2A): „Stoimy z Marszałkiem” poprawia stosunki z Piłsudskim 
   assert.match(text, /Głównym zapalnikiem sporu jest odsunięcie Piłsudskiego od przewodzenia wojsku\./);
   assert.match(text, /Słabe, niestabilne rządy zwiększają pewność siebie zwolenników Piłsudskiego\./);
   const choice = engine.getCurrentChoices().find(c => c.id === 'polish_event_army_mood.stand_with');
-  assert.equal(flat(choice.title), 'Stoimy z Marszałkiem');
+  assert.equal(flat(choice.title), 'Stań po stronie Marszałka');
   assert.match(flat(choice.subtitle), /^Koszt: 0 jednostek środków\. PPS publicznie staje po stronie Piłsudskiego/);
   const before = { relation: S.actors.relations.pilsudski, pressure: S.coup.pressure,
     dissent: ['pilsudczycy', 'centrum', 'lewica'].map(f => factions[f].dissent) };
@@ -60,12 +60,6 @@ test('1.68 (2, 2A): „Stoimy z Marszałkiem” poprawia stosunki z Piłsudskim 
   assert.ok(after[0] < before.dissent[0] && after[1] > before.dissent[1] && after[2] > before.dissent[2], JSON.stringify([before.dissent, after]));
   assert.match(flat(engine.ui.paragraphs), /PPS publicznie staje po stronie Marszałka w jego sporze z rządem i Sejmem\./);
 }));
-
-test('1.68 (3): karta „Groźba zamachu” nie przychodzi', () => {
-  const Q = dendry.startGame(1922).state.qualities;
-  Q.S.coup.pressure = 80;
-  assert.equal(PolishSecurity.coupWarningDue(Q), false);
-});
 
 test('1.68 (5A): rząd kryzysowy po zamachu, bez nazwiska prezydenta i obalonego premiera', () => pl(() => {
   const Q = dendry.startGame(1922, 'pl').state.qualities, S = Q.S;
@@ -90,7 +84,7 @@ test('1.68 (6A): żal związku podaje miesiąc i wygasa po roku, a karta znika',
   rail.dissent_causes.push({ id: 'order:s9', amount: 10, status: 'open', at: t });
   assert.equal(PolishUnions.disputeCardAvailable(Q), true);
   engine.goToScene('polish_union_agenda');
-  assert.match(flat(engine.ui.paragraphs), /Związek kolejarzy ma żal do kierownictwa PPS o to, że w lipcu 1922 wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie idą za wezwaniami partii/);
+  assert.match(flat(engine.ui.paragraphs), /Związek kolejarzy ma żal do kierownictwa PPS o to, że w lipcu 1922 wezwało do zakończenia strajku bez wywalczonych warunków\. Dopóki spór trwa, najdłużej rok, robotnicy tej branży niechętnie słuchają wezwań partii/);
   PolishUnions.beginMonth(Q, { t: t + 11 });
   assert.equal(rail.dissent_causes[0].status, 'open', 'eleven months on, the grudge lasts');
   PolishUnions.beginMonth(Q, { t: t + 12 });
@@ -113,8 +107,8 @@ test('1.68 (7): Hromada — bez zdania o gorącym uczynku i trzy odpowiedzi uży
   assert.equal(Q.pl_c2_h_intro, 'Białoruska Włościańsko-Robotnicza Hromada to masowy ruch chłopów i robotników białoruskich, który ściśle współpracuje z komunistami. ' +
     'Policja aresztowała setki jej działaczy, w tym posłów, a minister spraw wewnętrznych zapowiada jej rozwiązanie.');
   const titles = ['legality', 'hromada', 'silent', 'l_legality', 'l_hromada', 'l_silent'].map(id => flat(engine.game.scenes['polish_event_hromada.' + id].title));
-  assert.deepEqual(titles, ['Bronimy posłów Hromady przed nielegalnym odebraniem immunitetu', 'Bronimy Hromady jako ruchu ludowego', 'Nic nie robimy',
-    'Bronimy posłów Hromady przed nielegalnym odebraniem immunitetu', 'Bronimy Hromady jako ruchu ludowego', 'Nic nie robimy']);
+  assert.deepEqual(titles, ['Bronimy posłów Hromady aresztowanych bez zgody Sejmu', 'Bronimy Hromady jako ruchu ludowego', 'Nic nie robimy',
+    'Bronimy posłów Hromady aresztowanych bez zgody Sejmu', 'Bronimy Hromady jako ruchu ludowego', 'Nic nie robimy']);
   assert.ok(!gamePl().includes('gorącym uczynku'), 'no sentence on the question of the Marshal');
 }));
 

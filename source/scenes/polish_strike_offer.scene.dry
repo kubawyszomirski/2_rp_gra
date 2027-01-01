@@ -1,5 +1,5 @@
-title: The Government's Offer
-subtitle: An urgent card: the government makes an offer to the strikers, or the police act against them.
+title: The Strike Goes On
+subtitle: The government makes an offer to the strikers, or the police act against them.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -11,7 +11,7 @@ on-arrival: {!
 PolishUnions.offerCardView(Q);
 !}
 
-= The government's offer
+= [+ pl_off_title +]
 
 [+ pl_off_text +]
 
@@ -20,8 +20,8 @@ PolishUnions.offerCardView(Q);
 - @end
 
 @accept
-title: Accept the offer
-subtitle: Cost: 0 resources. The strike ends on the agreed terms; the settlement is due next month. The workers' wages rise for two months.
+title: We accept the offer
+subtitle: Cost: 0 resources. The strike ends, and the agreed terms take effect next month. The workers' wages rise for two months.
 view-if: pl_off_has_offer = 1
 on-arrival: {!
 Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'accept');
@@ -29,7 +29,7 @@ Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'accept');
 go-to: result
 
 @continue
-title: Strike on
+title: We strike on
 subtitle: [+ pl_off_continue_line +]
 on-arrival: {!
 Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'continue');
@@ -37,7 +37,7 @@ Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'continue');
 go-to: result
 
 @end
-title: End the strike without a settlement
+title: We end the strike without a settlement
 subtitle: Cost: 0 resources. The unions feel let down: their dissent rises (+10) and their trust falls (−8).
 on-arrival: {!
 Q.pl_union_result = PolishUnions.offerCardChoose(Q, 'end');
@@ -47,7 +47,7 @@ go-to: result
 @result
 new-page: true
 
-= The government's offer
+= [+ pl_off_title +]
 
 [+ pl_union_result +]
 

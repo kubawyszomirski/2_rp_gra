@@ -27,12 +27,12 @@ test('1.69 (1A): Towarzystwo Uniwersytetu Robotniczego powstaje od razu, a opis 
   const tur = choices(engine).find(c => c.id === 'polish_party_organizations.tur');
   assert.equal(tur.title.trim(), 'Załóż Towarzystwo Uniwersytetu Robotniczego');
   // Z — 1.89 (decision 13B of 13 XII 2026): founded once, it opens every course at once; no levels and no bonus to the organisers.
-  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków. Towarzystwo Uniwersytetu Robotniczego to oświatowa organizacja PPS. Odtąd karta Kursy TUR ' +
-    'prowadzi kursy obywatelskie, kursy dla związkowców i ogólnokrajową kampanię oświatową, po których wyborcy i związki trwale bardziej ufają PPS.');
+  assert.equal(tur.subtitle, 'Koszt: 2 jednostki środków i decyzja miesiąca. To oświatowa organizacja PPS. Prowadzi kursy dla robotników i związkowców oraz ' +
+    'kampanię oświatową w całym kraju, po których wyborcy i związki trwale bardziej ufają partii.');
   assert.doesNotMatch(tur.subtitle, /czytelnie|dwóch miesiącach/);
   dendry.choose(engine, 'polish_party_organizations.tur');
   assert.deepEqual([S.party_orgs.tur.level, S.party_orgs.tur.active_build], [3, null], 'founded at once, with every course (1.89)');
-  assert.match(flat(engine.ui.paragraphs), /PPS inwestuje w Towarzystwo Uniwersytetu Robotniczego: Towarzystwo zaczyna działać, a karta Kursy TUR oferuje wszystkie swoje kursy\./);
+  assert.match(flat(engine.ui.paragraphs), /Towarzystwo Uniwersytetu Robotniczego zaczyna działać i może prowadzić pierwsze kursy\./);
   assert.ok(S.history.reasons.some(r => r.kind === 'tur_level' && r.level === 3 && r.t === Q.time));
   // Z — 1.89: nothing to expand afterwards.
   engine.goToScene('polish_party_organizations');
@@ -52,12 +52,12 @@ test('1.69 (2A): „Kontakt z KPP” ma słowa gracza i opcję „Nie podejmuj k
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_kpp_contact');
   // Z — 1.89 (decision 3B of 13 XII 2026): the user's sentence names the strikes and the Sejm.
-  assert.match(flat(engine.ui.paragraphs), /Komuniści w związkach zawodowych szukają pól do współpracy\. Nawiązanie kontaktu z KPP pozwoli nam na współpracę przy akcjach strajkowych oraz w Sejmie\./);
+  assert.match(flat(engine.ui.paragraphs), /Komuniści w związkach zawodowych chcą z nami współpracować\. Jeśli nawiążemy z nimi kontakt, będziemy mogli razem strajkować i głosować w Sejmie\./);
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.title), ['Nawiąż kontakt z KPP', 'Nie podejmuj kontaktu', 'Odłóż na rękę']);
   // Z — 1.71 (decision 4A): the sentence on the return is conditional now, so the subtitle ends with a space.
   // Z — 1.89 (decision 4A): without „a decyzja miesiąca zostaje wolna”, and the card comes back after two years.
-  assert.equal(list[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Karta wróci za dwa lata.');
+  assert.equal(list[1].subtitle.trim(), 'Koszt: 0 jednostek środków. Nic się nie zmienia. Do tej sprawy wrócimy za dwa lata.');
   const kpp = S.actors.relations.kpp, t = Q.time;
   dendry.choose(engine, 'polish_party_kpp_contact.decline');
   assert.match(flat(engine.ui.paragraphs), /Kierownictwo na razie nie odpowiada komunistom\./);
@@ -84,11 +84,11 @@ test('1.69 (5A): karta związków podaje obecną siłę organizacji, a wynik mó
   engine.goToScene('main');
   dendry.playCard(engine, 'polish_party_union_investments');
   const line = choices(engine).find(c => c.id === 'polish_party_union_investments.union_organize_industry').subtitle;
-  assert.match(line, /^Koszt: 1 jednostka środków\. Obecna siła organizacji: słaba\. Rozwija poparcie miejskiego proletariatu/);
+  assert.match(line, /^Koszt: 1 jednostka środków i decyzja miesiąca\. Obecna siła organizacji: słaba\. Więcej robotników w miastach głosuje na PPS/);
   assert.doesNotMatch(line, /Zasięg|rośnie/);
   dendry.choose(engine, 'polish_party_union_investments.union_organize_industry');
   assert.ok(S.unions.industry.reach >= 40);
-  assert.match(flat(engine.ui.paragraphs), /siła organizacji branży przemysłowej wzrosła ze słabej do średniej/);
+  assert.match(flat(engine.ui.paragraphs), /Siła organizacji branży przemysłowej wzrosła ze słabej do średniej/);
   // Without a change of the word: „wzrosła, ale nadal jest …”.
   S.unions.rail.reach = 41;
   PolishParty.unionInvestmentsView(Q);

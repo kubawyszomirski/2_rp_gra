@@ -155,10 +155,10 @@ test('2.08 the card in Polish: three options with „Koszt: 0”; the strike sta
   const c = revReady(weakCamp('pl'));
   assert.equal(offerDue(c), true);
   c.engine.goToScene('polish_event_revolution');
-  assert.match(page(c.engine), /^Robotnicy chcą chwycić za broń\nPolicja rozbiła nasz strajk, a robotnicy są wzburzeni\. Wielu z nich mówi, że płace to za mało i że czas obalić rząd sanacji; Milicja jest gotowa do walki\. Komuniści wzywają do czynu rewolucyjnego i chcą walczyć razem z nami\./);
+  assert.match(page(c.engine), /^Robotnicy chcą chwycić za broń\nPolicja rozbiła nasz strajk, a robotnicy są wzburzeni\. Wielu z nich uważa, że podwyżka płac nie wystarczy i że czas obalić rząd sanacji; Milicja jest gotowa do walki\. Komuniści wzywają do czynu rewolucyjnego i chcą walczyć razem z nami\./);
   assert.deepEqual(['@kpp', '@alone', '@stay'].map(id => flat(choice(c.engine, id).title)),
     ['Wzniecamy czyn rewolucyjny razem z komunistami', 'Wzniecamy czyn rewolucyjny', 'Strajk zostaje strajkiem']);
-  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Teraz albo nigdy, niech żyje Polska Ludowa! Koszt: 0 jednostek środków. Razem z KPP tworzymy Tymczasowy Rząd Ludowy. Centrum PPS się na to nie godzi i odchodzi z partii.');
+  assert.equal(flat(choice(c.engine, '@kpp').subtitle), 'Teraz albo nigdy, niech żyje Polska Ludowa! Koszt: 0 jednostek środków. Razem z KPP tworzymy Tymczasowy Rząd Ludowy. Centrum PPS się na to nie godzi, a jego część odchodzi z partii. Jeśli przegramy, Milicja zostanie rozbita, nasi przywódcy trafią do więzienia, a z partii odejdzie wielu członków.');
   assert.match(flat(choice(c.engine, '@alone').subtitle), /^Teraz albo nigdy, niech żyje Polska Ludowa! Koszt: 0 jednostek środków\. Ludowcy z PSL „Wyzwolenie” stają po naszej stronie\. Centrum PPS/);
   assert.equal(flat(choice(c.engine, '@stay').subtitle), 'Koszt: 0 jednostek środków. Nasze stosunki z KPP się pogarszają (−10), a niezadowolenie Lewicy PPS wzrasta (+5).');
   const kpp = c.S.actors.relations.kpp, lewica = c.S.actors.pps.factions.lewica.dissent;
@@ -239,7 +239,7 @@ test('2.06 (F1A) the monthly card: two options with „Koszt”; two months of a
   assert.match(page(c.engine), /^Wojna domowa\n1\. miesiąc wojny\. Toczy się wyrównana walka\. /);
   assert.deepEqual(['@fight', '@talks'].map(id => flat(choice(c.engine, id).title)), ['Kontynuujemy walkę', 'Proponujemy pertraktacje pokojowe']);
   assert.match(flat(choice(c.engine, '@fight').subtitle), /^Koszt: 0 jednostek środków\. /);
-  assert.match(flat(choice(c.engine, '@talks').subtitle), /^Koszt: 0 jednostek środków\. Rząd może się zgodzić albo odmówić\./);
+  assert.match(flat(choice(c.engine, '@talks').subtitle), /^Koszt: 0 jednostek środków\. Rząd zgodzi się mniej więcej w połowie przypadków\./);
   choose(c.engine, '@fight');
   // Advantage in the first month and every month after it: the war is won at the end of the third month.
   fightMonths(c, [0.0, 0.0]);

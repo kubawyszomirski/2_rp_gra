@@ -57,9 +57,6 @@ const P = {
   support: option => ['polish_government_support', 'polish_government_support.' + option],
   // Z — 0.64: a PPS member raises the same demands on the coalition card of the Government deck.
   coalition: option => ['polish_coalition_affairs', 'polish_government_support.' + option],
-  adviser: (who, action) => ['main:' + who, who + '.' + action],
-  // Z — 1.42 (decision K2A): the defence of the constitution, formerly an action of Niedziałkowski, is a card of the party.
-  defence: () => ['polish_party_constitution_defence', 'polish_party_constitution_defence.defend'],
 };
 
 // Runs one path from main. Returns false when a step is not available; the card is then closed.
@@ -284,9 +281,6 @@ const ACTIVE_EVENTS = Object.assign({}, PASSIVE_EVENTS, {
   // Z — 1.04 (decisions 4A and 5A of the event audit): the toleration offer is no longer an answer of the event; without the
   // portfolios an active PPS answers both crises with the party.
   polish_event_stabilization: ['protected', 'gradual', 'campaign', 'wait'],
-  // Z — 1.07: an active PPS holds a congress when a characteristic is ready and adopts the first ready one.
-  polish_party_congress: ['adopt_unionism', 'adopt_parliamentarism', 'adopt_reformism', 'adopt_worker_peasant', 'adopt_strike_action',
-    'adopt_militarism', 'adopt_federalism', 'adopt_radicalism', 'none'],
   polish_event_credit_crisis: ['protection', 'orders', 'credit', 'unions', 'none'],
   polish_event_austerity_1926: ['bargain', 'persuade', 'maintain'],
   // Z — 1.69: an active PPS stays in the relief committee while it has the resource, otherwise it does nothing.
@@ -383,12 +377,12 @@ const STRATEGIES = {
   N_A: strategy('N_A', 'N-A: passive PPS', { events: PASSIVE_EVENTS, formation: FORMATION.opposition, month: plan.base }),
   N_B: strategy('N_B', 'N-B: tolerating PPS', {
     formation: FORMATION.tolerate,
-    free: () => [], defence: true,
+    free: () => [],
     month: ctx => plan.organised(ctx, [...plan.wage(ctx), ...(ctx.after(1925, 6) ? plan.military(ctx) : []), ...plan.support(ctx)]),
   }),
   N_C: strategy('N_C', 'N-C: co-governing PPS', {
     formation: FORMATION.lateCoalition,
-    free: () => [], defence: true,
+    free: () => [],
     month: ctx => plan.organised(ctx, [...(ctx.after(1924, 1) && ctx.before(1925, 12) ? prepare(ctx, 'broad') : []), ...plan.wage(ctx), ...plan.government(ctx), ...(ctx.after(1925, 12) ? plan.military(ctx) : []), ...plan.support(ctx)]),
   }),
   N_H: strategy('N_H', 'N-H: historical intentions', {
@@ -458,7 +452,7 @@ const STRATEGIES = {
     month: ctx => plan.organised(ctx, [P.militia('expand'), ...plan.wage(ctx)]),
   }),
   constitutional_defense: strategy('constitutional_defense', '21.2: constitutional defence', {
-    free: () => [], defence: true,
+    free: () => [],
     events: Object.assign({}, ACTIVE_EVENTS, { constitution_debate: ['democratic_guarantees', 'constructive_vonc', 'referendum'] }),
     month: ctx => plan.organised(ctx, [P.initiative('army_oversight'), P.militia(ctx.t % 2 ? 'expand' : 'form_as'),
       P.campaign('republic'), ...plan.military(ctx)]),
@@ -541,14 +535,6 @@ function playMonth(engine, strat, used) {
     }
     if (engine.state.sceneId !== 'main') engine.goToScene('main');
   }
-  // Z — 1.07: the congress of PPS is an urgent card that costs the month; a strategy with an answer for it holds it when it is due.
-  if (strat.events.polish_party_congress && globalThis.PolishParty.congressAvailable(Q) && runPath(engine, ['polish_party_congress'])) {
-    while (engine.state.sceneId !== 'main' && Q.S.chapter.status !== 'ended' && Q.time === ctx.t) {
-      if (!answer(engine, strat)) break;
-    }
-    if (Q.time !== ctx.t || Q.S.chapter.status === 'ended') return 'moved';
-    if (engine.state.sceneId !== 'main') engine.goToScene('main');
-  }
   for (const path of strat.free(ctx)) {
     const key = path.join('>') + '@' + Q.time;
     if (used.has(key)) continue;
@@ -565,9 +551,7 @@ function playMonth(engine, strat, used) {
   // Z — 0.87: a waiting dispute is answered first, in the order of the strategy (not taking up the fight costs no month).
   const dispute = globalThis.PolishUnions.disputeUrgent(Q) ? (strat.events.polish_union_agenda || [])
     .map(o => (['small', 'big', 'political'].includes(o) ? P.strike(o) : P.union(o))) : [];
-  // Z — 1.42: the strategies that used the defence of democracy of Niedziałkowski play its card when it is open.
-  const defence = strat.defence && globalThis.PolishParty.defenceStatus(Q).available ? [P.defence()] : [];
-  for (const path of dispute.concat(defence, strat.month(context(engine)))) {
+  for (const path of dispute.concat(strat.month(context(engine)))) {
     if (!R.mainActionAvailable(Q)) break;
     tried.push(path[path.length - 1]);
     if (!runPath(engine, path)) continue;

@@ -191,8 +191,8 @@ test('2.34, pieniądze: the queue of events lets the card through every year, an
   assert.equal(status(p, 'tanks').available, false);
   show(p);
   assert.deepEqual([find(p, 'air').canChoose !== false, find(p, 'tanks').canChoose], [true, false]);
-  assert.equal(sub(p, 'tanks'), 'Na to nie ma już pieniędzy: budżet spadłby za głęboko pod kreskę.');
-  assert.throws(() => PolishForeign.armyMoneyChoose(p.Q, 'tanks'), /budżet spadłby/);
+  assert.equal(sub(p, 'tanks'), 'Na to nie ma już pieniędzy: deficyt budżetu byłby zbyt duży.');
+  assert.throws(() => PolishForeign.armyMoneyChoose(p.Q, 'tanks'), /deficyt budżetu byłby zbyt duży/);
 });
 
 test('2.34: the line „Wojsko” of a cabinet without us, in December 1936 only', () => {
@@ -455,8 +455,8 @@ test('2.34 „Sprawy wojskowe”, chapter IV: the page, the years of the relatio
   const c = open(at('army_money', {foreign: {army: 20}}), 'polish_gov_military');
   assert.match(page(c), /Wojsko podlega ministrowi spraw wojskowych, ale o jego przygotowaniu do wojny decyduje generalny inspektor sił zbrojnych\. Oficerowie odnoszą się do naszej partii (życzliwie|nieufnie|niechętnie|wrogo)\./);
   assert.doesNotMatch(page(c), /Piłsudskiego/);
-  assert.equal(sub(c, 'raise_spending'), 'Koszt: 2 jednostki budżetu. Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów: wojsko jest nieco lepiej przygotowane do wojny, a oficerowie odnoszą się do nas życzliwiej. Niezadowolenie Lewicy PPS wzrasta (+5).');
-  assert.equal(sub(c, 'cut_spending'), 'Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 2 jednostki, ale wojsko jest gorzej przygotowane do wojny, a oficerowie długo nam tego nie zapomną.');
+  assert.equal(sub(c, 'raise_spending'), 'Koszt: 2 jednostki budżetu i decyzja miesiąca. Pieniądze trafiają na żołd, koszary i ćwiczenia rezerwistów: wojsko jest nieco lepiej przygotowane do wojny, a oficerowie odnoszą się do nas życzliwiej. Niezadowolenie Lewicy PPS wzrasta (+5).');
+  assert.equal(sub(c, 'cut_spending'), 'Koszt: decyzja miesiąca. Budżet od razu zyskuje 2 jednostki, ale wojsko jest gorzej przygotowane do wojny, a oficerowie długo nam tego nie zapomną.');
   military(c, 'raise_spending'); military(c, 'cut_spending');
   assert.deepEqual([c.F.army, c.F.army_money, c.F.army_cuts], [19, [1936], [1936]]);
   assert.deepEqual([allowed(c, 'raise_spending').available, allowed(c, 'cut_spending').available], [false, false]);

@@ -34,7 +34,7 @@ For a year the state can give firms cheaper credit, so that they invest more: ou
 
 @public
 title: Set up a public fund
-subtitle: Cost: [+ pl_cost2 +]. The state itself chooses whom it lends to; it helps the workers’ towns and the crafts.
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. The state itself chooses whom it lends to; it helps the workers’ towns and the crafts.
 choose-if: {! return PolishProjects.optionStatus(Q, 'investment_fund', 'public').available !}
 unavailable-subtitle: [+ pl_investment_fund_public_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @banks
 title: Make an agreement with the banks
-subtitle: Cost: 1 budget unit. The industrialists are less displeased (−8); the Left of PPS protests against a deal with capital (+4); needs credit of at least 40.
+subtitle: Cost: 1 budget unit and the month's decision. The industrialists are less displeased (−8), but the discontent of the Left of PPS rises (+4), because it is a deal with capital. The banks agree only when they are not in trouble themselves.
 choose-if: {! return PolishProjects.optionStatus(Q, 'investment_fund', 'banks').available !}
 unavailable-subtitle: [+ pl_investment_fund_banks_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @cooperative
 title: Finance the credit through the cooperatives
-subtitle: Cost: [+ pl_cost2 +]. It helps peasant farms and workshops instead of the towns.
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. It helps peasant farms and workshops instead of the towns.
 choose-if: {! return PolishProjects.optionStatus(Q, 'investment_fund', 'cooperative').available !}
 unavailable-subtitle: [+ pl_investment_fund_cooperative_why +]
 on-arrival: {!
@@ -76,6 +76,7 @@ go-to: polish_c3_partner_veto if pl_c3v_due; result if not pl_c3v_due
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

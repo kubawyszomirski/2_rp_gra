@@ -133,7 +133,7 @@ test('2.12 „Getto ławkowe”: under the sanacja in X 1937 with TUR, under the
     assert.equal(PolishSecurity.benches4Due(Q), true);
     engine.goToScene('polish_event_c4_benches');
     const text = page(engine);
-    assert.match(text, /^Getto ławkowe\nRektorzy kolejnych uczelni, za zgodą ministra, wydzielają w salach osobne ławki dla studentów Żydów, a bojówki narodowców biją tych, którzy nie chcą na nich siadać\. Studenci żydowscy i część profesorów protestują, stojąc na wykładach\.\n/);
+    assert.match(text, /^Getto ławkowe\nRektorzy kolejnych uczelni, za zgodą ministra, wydzielają w salach osobne ławki dla studentów Żydów, a bojówki narodowców biją tych, którzy nie chcą na nich siadać\. Studenci żydowscy i część ich polskich kolegów na znak protestu stoją na wykładach, a kilkudziesięciu profesorów protestuje na piśmie\.\n/);
     assert.deepEqual(titles(engine), ['Młodzież TUR staje w salach razem ze studentami żydowskimi', 'To nie nasza sprawa']);
     allCost(engine);
     noTrace(text + subs(engine).join(' '));
@@ -180,7 +180,7 @@ test('2.12 „Wielkie budowy” under the sanacja and „Wielkie inwestycje” u
     assert.equal(PolishSecurity.builds4Due(Q, 'right'), false);
     engine.goToScene('polish_event_c4_builds');
     const text = page(engine);
-    assert.match(text, /^Wielkie budowy\nRząd ogłosił budowę Centralnego Okręgu Przemysłowego: między Wisłą a Sanem powstają huty, fabryki broni i elektrownie, za które płaci państwo i pożyczka zagraniczna\. Rząd liczy na spokój na budowach\.\n/);
+    assert.match(text, /^Wielkie budowy\nRząd ogłosił budowę Centralnego Okręgu Przemysłowego: między Wisłą a Sanem powstają huty, fabryki broni i elektrownie, budowane za pieniądze państwa i z pożyczki zagranicznej\. Rząd liczy na spokój na budowach\.\n/);
     assert.deepEqual(titles(engine), ['Budowa COP jest strategiczna dla naszego bezpieczeństwa i rozwoju: nasze związki nie wchodzą rządowi w drogę', 'Związki buntują robotników przeciw budowom']);
     allCost(engine);
     assert.match(subs(engine)[1], /Budowy idą wolniej i dają o połowę mniej pracy, więc bezrobocie spada wolniej\. .*niezadowolenie przemysłowców rośnie/);
@@ -203,7 +203,7 @@ test('2.12 „Wielkie budowy” under the sanacja and „Wielkie inwestycje” u
     assert.equal(PolishSecurity.builds4Due(Q, 'right'), true);
     engine.goToScene('polish_event_c4_investments');
     const text = page(engine);
-    assert.match(text, /^Wielkie inwestycje\nRząd buduje w centrum kraju huty, fabryki broni i elektrownie, za które płaci państwo i pożyczka zagraniczna, a pracę na budowach daje tylko Polakom chrześcijanom\./);
+    assert.match(text, /^Wielkie inwestycje\nRząd buduje w centrum kraju huty, fabryki broni i elektrownie, budowane za pieniądze państwa i z pożyczki zagranicznej, a pracę na budowach daje tylko Polakom chrześcijanom\./);
     assert.deepEqual(titles(engine), ['Budowy są strategiczne dla naszego bezpieczeństwa i rozwoju: nasze związki nie wchodzą rządowi w drogę', 'Związki buntują robotników przeciw budowom']);
     assert.match(subs(engine)[0], /Godzimy się też na to, że pracę dostają tylko chrześcijanie, więc Bund mniej nam ufa \(−3\)\./);
     noTrace(text + subs(engine).join(' '));
@@ -273,7 +273,7 @@ test('2.12 „Wielki strajk chłopski”: like every strike of ours, the solidar
   S.turn.pending = null; Q.month_actions = 0; Q.time += 1;
   assert.equal(PolishSecurity.revolutionOfferDue(Q), true);
   engine.goToScene('polish_event_revolution');
-  assert.match(page(engine), /Chłopi strajkują, a robotnicy przerwali pracę razem z nimi\. Wielu z nich mówi, że sam strajk to za mało i że czas obalić rząd sanacji/);
+  assert.match(page(engine), /Chłopi strajkują, a robotnicy przerwali pracę razem z nimi\. Wielu z nich uważa, że sam strajk nie wystarczy i że czas obalić rząd sanacji/);
 });
 
 test('2.12 „KPP rozwiązana”: we take them in (their voters, MPs and the Left grow) or close the door, and the KPP is gone (K1A, K2A)', () => {
@@ -286,7 +286,7 @@ test('2.12 „KPP rozwiązana”: we take them in (their voters, MPs and the Lef
     engine.goToScene('polish_event_c4_kpp');
     const text = page(engine);
     assert.match(text, /^KPP rozwiązana\nMoskwa rozwiązała Komunistyczną Partię Polski, a jej przywódców, wezwanych wcześniej do Moskwy, aresztowano i wielu z nich rozstrzelano\./);
-    assert.deepEqual(titles(engine), ['Przyjmujemy ich do PPS', 'Zamykamy drzwi']);
+    assert.deepEqual(titles(engine), ['Przyjmujemy ich do PPS', 'Odmawiamy im przyjęcia']);
     allCost(engine);
     assert.match(subs(engine)[0], /frakcja Lewicy rośnie w siłę/);
     noTrace(text + subs(engine).join(' '));
@@ -328,10 +328,10 @@ test('2.12 „Wybory 1938”: a card of its own after the boycott of 1935, witho
   const text = page(engine);
   assert.match(text, /^Wybory 1938\nPrezydent rozwiązał Sejm i Senat, a wybory odbędą się według ordynacji z 1935 roku\. W 1935 roku je bojkotowaliśmy\.\n/);
   assert.doesNotMatch(text, /do urn poszło|46%|55%/);
-  assert.deepEqual(titles(engine), ['Znów bojkotujemy wybory', 'Tym razem startujemy']);
+  assert.deepEqual(titles(engine), ['Znów bojkotujemy wybory', 'Tym razem wystawiamy kandydatów']);
   allCost(engine);
   assert.doesNotMatch(subs(engine).join(' '), /namawiamy|zostali w domach/);
-  assert.match(subs(engine)[0], /Im silniejsze nasze związki i im większe nasze poparcie, tym mniej ludzi pójdzie do urn: dziś frekwencja wyniosłaby około \d+%\. Jeśli do urn pójdzie mniej niż 60% wyborców, a nasze stosunki z sanacją nie będą wrogie, rząd będzie musiał się z nami liczyć\./);
+  assert.match(subs(engine)[0], /Dziś do urn poszłoby około \d+% wyborców; jeśli pójdzie mniej niż 60%, a nasze stosunki z sanacją nie będą wrogie, sanacja nie będzie mogła pominąć PPS, gdy zacznie szukać poparcia opozycji\./);
   const turnout = PolishSecurity.law38Turnout(S, 'boycott');
   assert.ok(turnout <= 0.67 && turnout >= 0.58);
   noTrace(text + subs(engine).join(' '));
@@ -345,8 +345,8 @@ test('2.12 „Wybory 1938”: a card of its own after the boycott of 1935, witho
 test('2.12 „Wybory 1938”: after standing in 1935 the options say „znów” and „tym razem”; strong unions and support lower the turnout of a boycott', () => {
   const {engine, Q, S} = election38('pl', 'run');
   engine.goToScene('polish_event_c4_election38');
-  assert.match(page(engine), /W 1935 roku startowaliśmy\./);
-  assert.deepEqual(titles(engine), ['Tym razem bojkotujemy wybory', 'Znów startujemy']);
+  assert.match(page(engine), /W 1935 roku wystawiliśmy kandydatów\./);
+  assert.deepEqual(titles(engine), ['Tym razem bojkotujemy wybory', 'Znów wystawiamy kandydatów']);
   const weak = PolishSecurity.law38Turnout(S, 'boycott');
   for (const u of Object.values(S.unions)) u.reach = 95;
   for (const cell of S.society.cells) { const x = Math.min(cell.propensity.bbwr || 0, 20); cell.propensity.bbwr -= x; cell.propensity.pps += x; }

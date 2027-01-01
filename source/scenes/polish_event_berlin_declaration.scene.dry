@@ -77,7 +77,7 @@ go-to: result
 
 @criticise
 title: Criticise the agreement in the Sejm
-subtitle: Cost: 0 resources. Our deputy says from the rostrum that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. [+ pl_fr_criticise_line +]
+subtitle: Cost: 0 resources. Our deputy warns from the rostrum that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. [+ pl_fr_criticise_line +]
 view-if: pl_fr_declaration = 3
 on-arrival: {!
 Q.pl_fr_result = PolishForeign.declarationChoose(Q, 'criticise');

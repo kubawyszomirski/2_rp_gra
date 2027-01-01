@@ -29,11 +29,11 @@ test('1.62 (P1A, P2A): karta „Policja” bez szkolenia i bez wartości policji
   const Q = interior(engine);
   engine.goToScene('polish_gov_interior');
   const page = display(engine, 'polish_gov_interior');
-  assert.match(page, /Policja państwowa podlega ministrowi spraw wewnętrznych, ale wielu komendantów pamięta jeszcze dawne porządki\. Minister decyduje, kogo policja ściga, a kogo chroni\./);
+  assert.match(page, /Policja państwowa podlega ministrowi spraw wewnętrznych, ale wielu jej komendantów nie ufa socjalistom\. Minister decyduje, kogo policja ściga, a kogo chroni\./);
   assert.doesNotMatch(page, /Policja dziś|posłuszna|praworządn|\d+ na 100/, 'no values of the police on the page');
   const options = choices(engine).filter(c => !/easy_discard|cancel_advisor_action/.test(c.id));
   assert.deepEqual(options.map(c => c.title), ['Ścigaj sprawców przemocy politycznej', 'Chroń wiece i strajki', 'Zmniejsz etaty policji', 'Nic nie robimy']);
-  assert.equal(options[2].subtitle, 'Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2).');
+  assert.equal(options[2].subtitle, 'Koszt: decyzja miesiąca. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2). ');
   const capacity = Q.S.security.police.capacity;
   const text = PolishProjects.chooseOption(Q, 'internal_security', 'police_cuts').text;
   assert.equal(text, 'Budżet od razu zyskuje 1 jednostkę. Przemocy w kraju trochę przybywa (+2).');

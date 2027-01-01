@@ -217,7 +217,7 @@ test('2.20 (4A, 9A) a refusal beyond the limit brings the purge in the next mont
   assert.equal(S.actors.relations.kpp, kpp - 10);
   assert.equal(sov(S).refusals, 1);
   assert.equal(sov(S).purge_due, undefined);
-  assert.equal(Q.pl_mo_result, 'Nasza odmowa zostaje przyjęta chłodno.');
+  assert.equal(Q.pl_mo_result, 'Rząd sowiecki przyjmuje naszą odmowę chłodno.');
   toNext(c);
   assert.equal(PolishSecurity.moscowDue(Q, 'enemies'), true, 'no Milicja to take over: the advisers are skipped');
   c.engine.goToScene('polish_event_moscow_enemies');

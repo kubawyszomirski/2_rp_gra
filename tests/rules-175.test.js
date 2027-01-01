@@ -42,7 +42,7 @@ function grabskiReview(decides) {
 test('1.75 (1): po wycofaniu poparcia rząd z większością rządzi dalej, bez wniosku o odwołanie', () => pl(() => {
   const engine = grabskiReview(false), Q = engine.state.qualities, S = Q.S;
   const withdraw = find(engine, 'polish_government_support.withdraw');
-  assert.equal(withdraw.subtitle, 'Koszt: 0 jednostek środków. Nasze porozumienia z gabinetem wygasają od razu. Rząd ma większość także bez naszych głosów, więc będzie rządził dalej.');
+  assert.equal(withdraw.subtitle, 'Koszt: 0 jednostek środków. Nasze porozumienia z rządem od razu wygasają. Rząd ma większość także bez naszych głosów, więc będzie rządził dalej.');
   const ballots = S.ballots.length;
   choose(engine, 'polish_government_support.withdraw');
   assert.equal(engine.state.sceneId, 'polish_government_support.governs');

@@ -17,7 +17,7 @@ PolishSecurity.jewishLawsView(Q);
 - @comply
 
 @refuse
-title: The class unions refuse to exclude the Jewish workers
+title: We refuse to expel the Jewish workers from the unions
 subtitle: [+ pl_c4j_refuse_line +]
 choose-if: {! return PolishSecurity.jewishLawsStatus(Q, 'refuse').available !}
 unavailable-subtitle: [+ pl_c4j_refuse_why +]
@@ -27,7 +27,7 @@ PolishSecurity.jewishLawsChoose(Q, 'refuse');
 go-to: result
 
 @comply
-title: Lodge a protest and carry out the law
+title: We protest and carry out the act
 subtitle: [+ pl_c4j_comply_line +]
 on-arrival: {!
 PolishSecurity.jewishLawsChoose(Q, 'comply');

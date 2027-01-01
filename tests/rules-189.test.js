@@ -34,7 +34,7 @@ test('1.89 (3B, 4A): with the contact open the KPP deputies vote for the bills o
   assert.equal(PolishRules.CARD_REST_MONTHS.polish_party_kpp_contact, 24);
   assert.equal(PolishRules.CARD_REST_MONTHS.polish_party_kpp_cooperation, 24);
   const contact = read('source/i18n/pl/scenes/party_affairs/polish_party_kpp_contact.scene.json');
-  assert.match(contact, /Komuniści w związkach zawodowych szukają pól do współpracy\. Nawiązanie kontaktu z KPP pozwoli nam na współpracę przy akcjach strajkowych oraz w Sejmie\./);
+  assert.match(contact, /Komuniści w związkach zawodowych chcą z nami współpracować\. Jeśli nawiążemy z nimi kontakt, będziemy mogli razem strajkować i głosować w Sejmie\./);
   assert.doesNotMatch(contact + read('source/i18n/pl/scenes/party_affairs/polish_party_kpp_cooperation.scene.json'), /decyzja miesiąca zostaje wolna/);
 }));
 
@@ -95,7 +95,7 @@ test('1.89 (12A): one expansion of the Milicja — 150 members and one level of 
   const expand = list.find(c => c.id === 'polish_party_militia.expand');
   assert.equal(expand.title, 'Rozbuduj Milicję');
   // Z — 1.92 (3): plain sentences, without the two months; the Centre is suspicious only before the first training (it was done above).
-  assert.equal(expand.subtitle, 'Koszt: 2 jednostki środków. Do Milicji wstępują nowi członkowie, a ćwiczenia podnoszą jej wyszkolenie, więc lepiej chroni strajkujących i ma większe szanse w oporze zbrojnym.');
+  assert.equal(expand.subtitle, 'Koszt: 2 jednostki środków i decyzja miesiąca. Do Milicji wstępuje 150 ludzi (w sumie najwyżej 800), a ćwiczenia podnoszą jej wyszkolenie, więc lepiej chroni strajkujących i ma większe szanse w walce.');
 }));
 
 test('1.89 (13B): TUR is founded once for 2 resources and opens every course; no levels to build and no bonus to the organisers', () => pl(() => {
@@ -123,7 +123,7 @@ test('1.89 (14A, 15): the secular state is the present line; the truce and the a
   Q.S.turn.pending = null; Q.month_actions = 0;
   assert.equal(PolishPolitics.churchLineAvailable(Q), true);
   const text = PolishPolitics.churchLineChoose(Q, 'truce');
-  assert.match(text, /Dopóki trwa rozejm, ambona nie wzywa, by nie głosować na nas, a biskupi nie wydają przeciw PPS listów pasterskich\. Rozejm zerwie projekt świeckiej szkoły albo przerywania ciąży, kampania przeciw władzy kleru nad szkołą, nasze poparcie dla rozdziału Kościoła od państwa albo świecka ustawa naszych ministerstw, a wtedy stosunki z Kościołem się pogorszą \(−10\)\.$/);
+  assert.match(text, /Dopóki trwa rozejm, księża nie wzywają z ambon do głosowania przeciw nam, a biskupi nie wydają przeciw PPS listów pasterskich\. Każdy nasz projekt, ustawa albo kampania przeciw Kościołowi zerwie rozejm, a stosunki z Kościołem się wtedy pogorszą \(−10\)\.$/);
   assert.equal(S.actors.church_line.choice, 'truce');
   const scene = read('source/scenes/party_affairs/polish_party_church_line.scene.dry');
   assert.doesNotMatch(scene, /@keep|We keep our line/);

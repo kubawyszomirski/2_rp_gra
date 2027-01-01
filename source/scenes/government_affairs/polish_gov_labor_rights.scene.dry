@@ -34,7 +34,7 @@ Labour enforces the statutory working time and the conditions in the plants. Eve
 
 @inspection
 title: Introduce a labour inspection
-subtitle: Cost: 1 budget unit. The workers are less discontented (−3), but the industrialists are more displeased (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]
+subtitle: Cost: 1 budget unit and the month's decision. The workers are less discontented (−3), but the industrialists are more displeased (+4). [? if pl_labor_rights_inspection_coalition : [+ pl_labor_rights_inspection_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'labor_rights', 'inspection').available !}
 unavailable-subtitle: [+ pl_labor_rights_inspection_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @collective
 title: Bring about a collective agreement
-subtitle: Cost: 0 budget units. The employers of the branch where our union is strongest (today: [+ pl_gc_collective_branch +]) sign an agreement: wages there rise for two months, but the industrialists are more displeased (+3).
+subtitle: Cost: the month's decision. The employers of the branch where our union is strongest (today: [+ pl_gc_collective_branch +]) sign an agreement: wages there rise for two months, but the industrialists are more displeased (+3).
 choose-if: {! return PolishProjects.optionStatus(Q, 'labor_rights', 'collective').available !}
 unavailable-subtitle: [+ pl_labor_rights_collective_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @derogation
 title: Agree to derogations from the eight-hour day
-subtitle: Cost: 0 budget units. For half a year the plants in difficulty may work longer than eight hours. The industrialists are less displeased (−4), but the workers are more discontented and the Left of PPS protests (+3).
+subtitle: Cost: the month's decision. For half a year the plants in difficulty may work longer than eight hours. The industrialists are less displeased (−4), but the workers turn away from PPS, and the discontent of the Left of PPS rises (+3).
 choose-if: {! return PolishProjects.optionStatus(Q, 'labor_rights', 'derogation').available !}
 unavailable-subtitle: [+ pl_labor_rights_derogation_why +]
 on-arrival: {!
@@ -64,6 +64,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

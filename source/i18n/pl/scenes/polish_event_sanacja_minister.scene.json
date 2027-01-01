@@ -7,11 +7,11 @@
   "= Our Man in the Cabinet": "= Nasz człowiek w rządzie",
   "[+ pl_c2_m_intro +]": "[+ pl_c2_m_intro +]",
   "title: Let him enter the cabinet": "title: Zgódź się na jego wejście do rządu",
-  "subtitle: Cost: 0 resources. The relation with Piłsudski improves (+5) and the Piłsudczycy are pleased (−5), but the dissent of the Centre and the Left rises (+4, +5).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim rośnie (+5), a piłsudczycy są zadowoleni (−5), ale niezadowolenie Centrum i Lewicy PPS wzrasta (+4, +5).",
+  "subtitle: Cost: 0 resources. Relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy of PPS falls (−5), but that of the Centre (+4) and the Left (+5) rises.": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+5), a niezadowolenie piłsudczyków w PPS spada (−5), ale Centrum (+4) i Lewicy (+5) wzrasta.",
   "title: Suspend him as a member of the party": "title: Zawieś go w prawach członka partii",
-  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens a little (−2) and the Piłsudczycy are displeased (+4).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim trochę spada (−2), a piłsudczycy są niezadowoleni (+4).",
+  "subtitle: Cost: 0 resources. Relations with Piłsudski worsen (−2). The discontent of the Piłsudczycy of PPS rises (+4), and that of the Centre falls (−1).": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się pogarszają (−2). Niezadowolenie piłsudczyków w PPS wzrasta (+4), a Centrum spada (−1).",
   "title: Expel him from the party": "title: Wyklucz go z partii",
-  "subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−4) and the dissent of the Piłsudczycy rises sharply (+10).": "subtitle: Koszt: 0 jednostek środków. Relacja z Piłsudskim spada (−4), a niezadowolenie piłsudczyków gwałtownie wzrasta (+10).",
+  "subtitle: Cost: 0 resources. Relations with Piłsudski worsen (−4). The discontent of the Piłsudczycy of PPS rises sharply (+10), and that of the Left (−3) and the Centre (−2) falls.": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się pogarszają (−4). Niezadowolenie piłsudczyków w PPS gwałtownie wzrasta (+10), a Lewicy (−3) i Centrum (−2) spada.",
   "[+ pl_c2_m_result +]": "[+ pl_c2_m_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

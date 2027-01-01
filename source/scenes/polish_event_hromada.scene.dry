@@ -25,8 +25,8 @@ PolishSecurity.hromadaView(Q);
 
 # Z — 1.68 (decision 7 of 5 XII 2026): the user's three answers — the deputies' immunity, the Hromada as a people's movement, nothing.
 @legality
-title: Defend the deputies of the Hromada against an unlawful removal of their immunity
-subtitle: Cost: 0 resources. The authority of the Sejm grows and the minorities are a little closer (+2), but relations with Piłsudski worsen (−2).
+title: Defend the deputies of the Hromada arrested without the consent of the Sejm
+subtitle: Cost: 0 resources. The authority of the Sejm grows. Relations with the deputies of the minorities improve (+2), but those with Piłsudski worsen (−2). The discontent of the Centre of PPS falls (−1).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'legality');
@@ -35,7 +35,7 @@ go-to: result
 
 @hromada
 title: Defend the Hromada as a people's movement
-subtitle: Cost: 0 resources. The minorities (+5) and the communists (+3) are closer, but relations with Piłsudski worsen (−4) and the Piłsudczycy are displeased (+4).
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities (+5) and the communists (+3) improve, but those with Piłsudski worsen (−4). The discontent of the Piłsudczycy (+4) and the Centre of PPS (+2) rises, and that of the Left falls (−3).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'hromada');
@@ -44,7 +44,7 @@ go-to: result
 
 @silent
 title: Do nothing
-subtitle: Cost: 0 resources. The minorities turn away (−3) and the Left is displeased (+2).
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities worsen (−3), and the discontent of the Left of PPS rises (+2).
 view-if: pl_c2_h_path = "s"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'silent');
@@ -52,8 +52,8 @@ PolishSecurity.hromadaChoose(Q, 'silent');
 go-to: result
 
 @l_legality
-title: Defend the deputies of the Hromada against an unlawful removal of their immunity
-subtitle: Cost: 0 resources. The authority of the Sejm grows and the minorities are a little closer (+2), but the National Democrats take it badly (−2).
+title: Defend the deputies of the Hromada arrested without the consent of the Sejm
+subtitle: Cost: 0 resources. The authority of the Sejm grows. Relations with the deputies of the minorities improve (+2), but those with the National Democrats worsen (−2). The discontent of the Centre of PPS falls (−1).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'l_legality');
@@ -62,7 +62,7 @@ go-to: result
 
 @l_hromada
 title: Defend the Hromada as a people's movement
-subtitle: Cost: 0 resources. The minorities (+5) and the communists (+3) are closer, but the National Democrats (−4) and the Christian Democrats (−2) take it badly, and the Centre is displeased (+2).
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities (+5) and the communists (+3) improve, but those with the National Democrats (−4) and the Christian Democrats (−2) worsen. The discontent of the Centre of PPS rises (+2), and that of the Left falls (−3).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'l_hromada');
@@ -71,7 +71,7 @@ go-to: result
 
 @l_silent
 title: Do nothing
-subtitle: Cost: 0 resources. The minorities turn away (−3) and the Left is displeased (+2).
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities worsen (−3), and the discontent of the Left of PPS rises (+2).
 view-if: pl_c2_h_path = "l"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'l_silent');
@@ -80,7 +80,7 @@ go-to: result
 
 @m_release
 title: Set the deputies free
-subtitle: Cost: 0 resources. The minorities (+6) and the communists (+2) are closer, but our partners in the cabinet (−4) and the National Democrats (−4) are angry.
+subtitle: Cost: 0 resources. Relations with the deputies of the minorities (+6) and the communists (+2) improve, but those with our partners in the cabinet and the National Democrats worsen (−4). The discontent of the Left of PPS falls (−3), and that of the Centre rises (+1).
 view-if: pl_c2_h_path = "m"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'm_release');
@@ -89,7 +89,7 @@ go-to: result
 
 @m_courts
 title: Leave the charges to the courts
-subtitle: Cost: 0 resources. The deputies are released and the courts judge the charges; the minorities are a little closer (+2) and the partners hardly mind (−1).
+subtitle: Cost: 0 resources. The deputies go free and the courts judge the charges, so the authority of the Sejm grows. Relations with the deputies of the minorities improve (+2), those with our partners in the cabinet worsen slightly (−1), and the discontent of the Centre of PPS falls (−1).
 view-if: pl_c2_h_path = "m"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'm_courts');
@@ -98,7 +98,7 @@ go-to: result
 
 @m_dissolve
 title: Dissolve the Hromada
-subtitle: Cost: 0 resources. The partners in the cabinet are pleased (+3), but the minorities turn away (−6) and the Left of the party protests (+5).
+subtitle: Cost: 0 resources. Relations with our partners in the cabinet (+3) and the National Democrats (+2) improve, but those with the deputies of the minorities worsen (−6). The discontent of the Left (+5) and the Centre of PPS (+1) rises.
 view-if: pl_c2_h_path = "m"
 on-arrival: {!
 PolishSecurity.hromadaChoose(Q, 'm_dissolve');

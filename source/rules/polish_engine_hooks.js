@@ -10,7 +10,8 @@
 // - Z — 0.60: the hand has two places for each of the three decks, and a closed deck (its choose-if) offers no card;
 //   deckView describes a deck and its places for the page (out/html/game.js);
 // - in the Polish version, a number inserted into the text gets a decimal comma (Polish version, decision 6A);
-// - Z — 0.74: an urgent card goes into the hand of its deck by itself, in an extra place (syncUrgentCards).
+// - Z — 0.74: an urgent card goes into the hand of its deck by itself, in an extra place (syncUrgentCards);
+// - Z — 2.41 (A15): a save that names a scene the game no longer has loads and goes on (dropUnknownScenes).
 (function (root, factory) {
   'use strict';
   const hooks = factory();
@@ -115,6 +116,24 @@
       cards: cards, slots: rules.HAND_PER_DECK};
   }
 
+  // Z — 2.41 (A15): the engine stops on a scene id it does not know, and a save of an older version can name a card or an event that has
+  // left the game. Its cards leave the hand and the record of the open card; a save made on such a page (or on a side page opened from
+  // one) returns to the month. Returns true when the game must leave the page of the save.
+  function dropUnknownScenes(game, state) {
+    const unknown = id => typeof id === 'string' && !game.scenes[id];
+    for (const deck of Object.keys(state.currentHands || {})) {
+      const hand = state.currentHands[deck];
+      if (Array.isArray(hand)) state.currentHands[deck] = hand.filter(card => !!card && !unknown(card.id));
+    }
+    const S = state.qualities && state.qualities.S, turn = S && S.turn;
+    if (turn && turn.card_view && unknown(turn.card_view.card_id)) turn.card_view = null;
+    const leave = unknown(state.sceneId) || unknown(state.prevSpecialSceneId);
+    if (unknown(state.sceneId)) state.sceneId = 'main';
+    if (unknown(state.prevSpecialSceneId)) state.prevSpecialSceneId = null;
+    for (const field of ['prevSceneId', 'prevTopSceneId', 'jumpSceneId', 'rootSceneId']) if (unknown(state[field])) state[field] = 'root';
+    return leave && !state.gameOver;
+  }
+
   function install(proto, rules) {
     if (proto.polishEngineHooks) return false;
     if (!rules) throw new Error('PolishEngineHooks.install needs the rules module');
@@ -178,6 +197,15 @@
       return playCard.call(this, cardId);
     };
 
+    const setState = proto.setState;
+    proto.setState = function (state) {
+      const leave = dropUnknownScenes(this.game, state);
+      setState.call(this, state);
+      // A save the game refuses (isSaveCompatible) is left to the page, which offers a new game.
+      if (leave && this.state === state && rules.isSaveCompatible(state.qualities)) this.goToScene('root');
+      return this;
+    };
+
     proto.syncUrgentCards = function () {
       syncUrgentCards(this);
     };
@@ -186,5 +214,5 @@
     return true;
   }
 
-  return Object.freeze({install: install, legalDeckCards: legalDeckCards, deckView: deckView, syncUrgentCards: syncUrgentCards});
+  return Object.freeze({install: install, legalDeckCards: legalDeckCards, deckView: deckView, syncUrgentCards: syncUrgentCards, dropUnknownScenes: dropUnknownScenes});
 }));

@@ -51,7 +51,7 @@ go-to: result
 
 @protection
 title: Strengthen the help for those losing work
-subtitle: The unemployed get more help, but no new jobs come of it.
+subtitle: Cost: [+ pl_cost_protect +]. The unemployed get more help, but no new jobs come of it.
 view-if: pl_ev_protection_shown
 choose-if: {! return PolishProjects.eventStatus(Q, 'credit', 'protection').available !}
 unavailable-subtitle: [+ pl_ev_protection_why +]
@@ -62,7 +62,7 @@ go-to: result
 
 @campaign
 title: Start the campaign “Work and benefits for the unemployed”
-subtitle: Cost: 1 resource. It reaches the unemployed and the workers[? if pl_ev_strong : , and now more strongly than usual ?].
+subtitle: Cost: 1 resource. We win votes among the unemployed and the workers[? if pl_ev_strong : , and in this crisis more than usual?].
 view-if: pl_ev_campaign_shown
 choose-if: {! return PolishProjects.eventStatus(Q, 'credit', 'campaign').available !}
 unavailable-subtitle: [+ pl_ev_campaign_why +]
@@ -84,7 +84,7 @@ go-to: result
 
 @none
 title: Do nothing new
-subtitle: Cost: 0 budget units. The crisis goes on.
+subtitle: Cost: 0 resources. We do nothing new, and the crisis goes on.
 on-arrival: {!
 PolishProjects.eventChoose(Q, 'credit', 'none');
 !}

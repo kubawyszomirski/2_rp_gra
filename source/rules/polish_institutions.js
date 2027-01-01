@@ -352,7 +352,7 @@
     // Z — 2.14 (O2A): after the split of the sanacja the club of the President's people stands with its share of the votes of the sanacja.
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.presidentVotes) globalThis.PolishSecurity.presidentVotes(Q, votes, parties);
     // Z — 1.51: the abuses of the camp of Piłsudski at the count (chapter II, path S).
-    if (globalThis.PolishSecurity && globalThis.PolishSecurity.electionAbuse) globalThis.PolishSecurity.electionAbuse(Q, votes);
+    const abuse = globalThis.PolishSecurity && globalThis.PolishSecurity.electionAbuseRecord ? globalThis.PolishSecurity.electionAbuseRecord(Q, votes) : null;
     // Z — 2.11 (W1A, W2A): under the electoral law of the sanacja of 1935 the seats do not follow the votes (PolishSecurity.lawSeats).
     const law = globalThis.PolishSecurity && globalThis.PolishSecurity.lawSeats ? globalThis.PolishSecurity.lawSeats(Q, pending, votes, parties) : null;
     if (law) total = law.total;
@@ -393,6 +393,8 @@
       sequence_after_opening: sequence, legal_basis: basis, status: 'certified',
       ballot_date: basis.vote_date, senate_result_id: 'senate_' + pending.id,
     };
+    // Z — 2.41 (A1): what the authorities added to their party at the count, for the sentence of the page of the result.
+    if (abuse) result.abuse = abuse;
     // Z — 1.97 (decision 5B of 17 XII 2026): the turnout of the election is recorded with its result; from chapter III it moves the voters of the
     // governing parties (PolishSecurity.chapterThreeTurnout).
     const electorate = globalThis.PolishElectorate;
@@ -410,6 +412,7 @@
     }
     Q.pl_law_election = result.law === 'sanacja' || result.law === 'soviet' ? 1 : 0;
     Q.pl_law_result = globalThis.PolishSecurity && globalThis.PolishSecurity.lawResultText ? globalThis.PolishSecurity.lawResultText(Q, result) : '';
+    Q.pl_abuse_result = globalThis.PolishSecurity && globalThis.PolishSecurity.abuseResultText ? globalThis.PolishSecurity.abuseResultText(Q, result) : '';
     Q.sejm_total_seats = total;
     // Publish. The previous parliament stays a shallow snapshot: seats and identity only.
     Q.sejm_results.push(result);
@@ -423,6 +426,7 @@
     parliament.replacements = [];
     parliament.speaker = null;
     parliament.speaker_elections = [];
+    delete parliament.speaker_left;
     // Z — 1.51: a Sejm elected in chapter II meets about five weeks after the vote (27 III 1928 after the vote of 4 III; P) and has its
     // five-year term, so the top bar names the end of its term.
     const opened = pending.first ? FIRST_TERM_OPENED : rules.chapterNumber(S) >= 2 ? addDays(basis.vote_date, 37) : null;
@@ -523,10 +527,12 @@
     stanislaw_car: 'Stanisław Car',
     waclaw_makowski: 'Wacław Makowski',
     pps_candidate: 'the candidate of PPS',
+    // Z — 2.41 (A5): the candidate of the ludowcy when Maciej Rataj is President, without a name.
+    ludowcy_candidate: 'the candidate of the peasant parties',
   });
   // Names are stored in the records of S as written above (decision 5A); the displays translate the one English name.
   const PEOPLE_PL = Object.freeze({'the senior member (marszałek senior)': 'marszałek senior', 'the candidate of the National Democrats': 'kandydat endecji',
-    'the candidate of PPS': 'kandydat PPS'});
+    'the candidate of PPS': 'kandydat PPS', 'the candidate of the peasant parties': 'kandydat ludowców'});
   const personNameText = name => L(name, PEOPLE_PL[name] || name);
 
   function candidate(id, party) {
@@ -538,8 +544,19 @@
   // club; KPP and "Inne" abstain. It is not a claim about how any party historically voted.
   // `decision` is the PPS choice: speaker 'smiarowski' | 'rataj' | 'daszynski'; president
   // 'nominate' | 'none'.
+  // Z — 2.41 (A5): the President does not stand for the Marshal; his party puts forward another candidate, without a name.
+  const PRESIDENT_SUBSTITUTES = Object.freeze({maciej_rataj: 'ludowcy_candidate', ignacy_daszynski: 'pps_candidate'});
+  function withoutPresident(profile, presidentId) {
+    const other = PRESIDENT_SUBSTITUTES[presidentId];
+    if (!other || !profile.candidates.some(c => c.id === presidentId)) return profile;
+    profile.candidates = profile.candidates.map(c => (c.id === presidentId ? candidate(other, c.party) : c));
+    for (const club of Object.keys(profile.preferences)) profile.preferences[club] = profile.preferences[club].map(id => (id === presidentId ? other : id));
+    return profile;
+  }
+  const presidentId = Q => (Q.polish_presidency && Q.polish_presidency.current && Q.polish_presidency.current.status !== 'acting' ? Q.polish_presidency.current.holder_id : null);
+
   function officeProfile(kind, decision, context) {
-    const profile = rawOfficeProfile(kind, decision, context);
+    const profile = kind === 'speaker' && context && context.president ? withoutPresident(rawOfficeProfile(kind, decision, context), context.president) : rawOfficeProfile(kind, decision, context);
     // The two minority representations vote as the minority bloc did (5.5, stage 3).
     if (profile.preferences.minorities_bloc) {
       for (const id of MINORITY_SEGMENTS) profile.preferences[id] = profile.preferences.minorities_bloc.slice();
@@ -875,7 +892,7 @@
     }
     // Z — 1.51: in chapter II the three options of the user's table. Z — 1.97: in chapter III Daszyński or the candidate of the camp.
     if (rules.chapterNumber(Q.S) >= 2) {
-      return {daszynski: {available: !Q.daszynski_left_adviser_pool, reason: L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.')},
+      return {daszynski: {available: !Q.daszynski_left_adviser_pool && presidentId(Q) !== 'ignacy_daszynski', reason: L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.')},
         bartel: {available: (Q.S.parliament.clubs || []).some(c => c.id === 'bbwr' && c.seats > 0), reason: L((Q.party_names && Q.party_names.bbwr) || 'BBWR', (Q.party_names && Q.party_names.bbwr) || 'BBWR') + L(' has no club.', ' nie ma klubu.')},
         rataj: {available: rules.chapterNumber(Q.S) === 2 || !campClub(Q.S), reason: ''}, smiarowski: {available: false, reason: ''}};
     }
@@ -884,10 +901,10 @@
     return {
       smiarowski: {available: true, reason: ''},
       rataj: {available: (Q.psl_piast_relation || 0) >= 45,
-        reason: L('PSL Piast will not accept the package below relation 45.', 'PSL „Piast” nie przyjmie pakietu, dopóki nasze stosunki są zbyt chłodne.')},
+        reason: L('PSL Piast does not want to make a deal with us: our relations are too cool.', 'PSL „Piast” nie chce się z nami umawiać: nasze stosunki są zbyt chłodne.')},
       daszynski: {available: daszynskiAvailable && (Q.psl_wyzwolenie_relation || 0) >= 60,
         reason: !daszynskiAvailable ? L('Ignacy Daszyński is not available.', 'Ignacy Daszyński jest niedostępny.') :
-          L('PSL Wyzwolenie will not sign the nomination below relation 60.', 'PSL „Wyzwolenie” nie podpisze zgłoszenia, dopóki nasze stosunki nie są dobre.')},
+          L('PSL Wyzwolenie will not give up its own candidate until our relations are good.', 'PSL „Wyzwolenie” nie zrezygnuje z własnego kandydata, dopóki nasze stosunki nie są dobre.')},
     };
   }
 
@@ -928,6 +945,26 @@
     return run;
   }
 
+  function speakerProfile(Q, decision) {
+    const S = Q.S, chapter = rules.chapterNumber(S), chapterTwo = chapter >= 2, chapterThree = chapter === 3 && campClub(S), chapterFour = chapter >= 4;
+    return officeProfile('speaker', decision, {chapter_two: chapterTwo, chapter_three: chapterThree, chapter_four: chapterFour, camp: campClub(S), time: Q.time,
+      president: chapterTwo ? presidentId(Q) : null,
+      path: chapterFour ? null : chapter === 3 && !chapterThree ? 'L' : chapterTwo && S.chapter_two ? S.chapter_two.path : null});
+  }
+  // Z — 2.41 (R3 2.28): how the clubs would vote today for the candidate PPS backs, in one sentence; the vote itself follows at once.
+  function speakerForecastText(Q, decision) {
+    const S = Q.S, option = speakerOptions(Q)[decision];
+    if (!option || !option.available || decision === 'none') return '';
+    const profile = speakerProfile(Q, decision), ours = (profile.preferences.pps || [])[0];
+    const run = resolveOfficeElection({meta: S.meta, rng: {rolls: {}}}, 'speaker_forecast', profile, electorate(S, 'sejm'));
+    const rows = run.final_ballot ? run.final_ballot.candidates : [];
+    const own = rows.filter(r => r.candidate_id === ours)[0], other = rows.filter(r => r.candidate_id !== ours)[0];
+    if (!own || !other) return '';
+    if (own.votes === other.votes) return L('Today both candidates would get ' + own.votes + ' votes each and a lot would decide.', 'Dziś obaj kandydaci dostaliby po ' + own.votes + ' ' + rules.plural(own.votes, 'głos', 'głosy', 'głosów') + ', więc rozstrzygnęłoby losowanie.');
+    return own.votes > other.votes ? L('Today he would win by ' + own.votes + ' votes to ' + other.votes + '.', 'Dziś wygrałby ' + own.votes + ' głosami przeciw ' + other.votes + '.') :
+      L('Today he would lose by ' + own.votes + ' votes to ' + other.votes + '.', 'Dziś przegrałby: dostałby ' + own.votes + ' ' + rules.plural(own.votes, 'głos', 'głosy', 'głosów') + ', a jego rywal ' + other.votes + '.');
+  }
+
   // The PPS choice, then the vote at once; direct effects are applied once per election (7.5).
   function chooseSpeakerStance(Q, decision) {
     const S = Q.S;
@@ -945,9 +982,7 @@
       run.commitment = {id: run.id + ':rataj_package', kind: 'speaker_package', partner: 'psl_piast',
         terms: ['defend_standing_orders', 'pps_committee_participation'], agreement_created: false};
     }
-    const chapterFour = rules.chapterNumber(S) >= 4;
-    const profile = officeProfile('speaker', decision, {chapter_two: chapterTwo, chapter_three: chapterThree, chapter_four: chapterFour, camp: campClub(S), time: Q.time,
-      path: chapterFour ? null : rules.chapterNumber(S) === 3 && !chapterThree ? 'L' : chapterTwo && S.chapter_two ? S.chapter_two.path : null});
+    const profile = speakerProfile(Q, decision);
     const result = resolveOfficeElection(S, run.id, profile, electorate(S, 'sejm'));
     Object.assign(run, {office: result.office, chamber: result.chamber, profile_id: result.profile_id,
       procedure: result.procedure, eligible: result.eligible,
@@ -959,12 +994,24 @@
     if (run.status === 'elected') {
       const winner = run.candidates.filter(c => c.id === run.winner_id)[0];
       S.parliament.speaker = {person_id: winner.id, name: winner.name, club_id: winner.party, since_t: Q.time, run_id: run.id, acting: false};
+      delete S.parliament.speaker_left;
     } else {
       S.parliament.speaker = null;
       run.retry_at = Q.time + 1;
     }
     run.phase = 'result';
     return run;
+  }
+
+  // Z — 2.41 (A5): the first sentence of the page in the middle of the term, and whether Maciej Rataj, now President, no longer stands.
+  function speakerVacancyView(Q) {
+    const left = Q.S.parliament.speaker_left, name = left ? personNameText(left.name) : '';
+    Q.pl_speaker_left = !left ? '' : left.reason === 'president' ?
+      L('Marshal of the Sejm ' + name + ' has become President and has left the Sejm, so the Sejm elects a new Marshal.',
+        'Marszałek Sejmu ' + name + ' został prezydentem i opuścił Sejm, więc Sejm wybiera nowego marszałka.') :
+      left.reason === 'death' ? L('Marshal of the Sejm ' + name + ' has died, so the Sejm elects a new Marshal.',
+        'Marszałek Sejmu ' + name + ' zmarł, więc Sejm wybiera nowego marszałka.') : L('The office of the Marshal is vacant, so the Sejm elects a new Marshal.', 'Urząd marszałka jest wolny, więc Sejm wybiera nowego marszałka.');
+    Q.pl_speaker_rataj_out = presidentId(Q) === 'maciej_rataj' ? 1 : 0;
   }
 
   function applyRelationOnce(Q, run, key, delta) {
@@ -988,6 +1035,8 @@
     const parliament = Q.S.parliament;
     if (!parliament.speaker || parliament.speaker.person_id !== personId) return false;
     const club = parliament.speaker.club_id;
+    // Z — 2.41 (A5): why the office is vacant, for the page of the next election of the Marshal.
+    parliament.speaker_left = {name: parliament.speaker.name, reason: 'president', t: Q.time};
     parliament.speaker = null;
     const id = 'mandate_' + personId + '_president';
     if (!parliament.replacements.some(item => item.id === id)) {
@@ -1003,6 +1052,7 @@
     const parliament = Q.S.parliament;
     if (!parliament.speaker || parliament.speaker.person_id !== personId) return false;
     const club = parliament.speaker.club_id;
+    parliament.speaker_left = {name: parliament.speaker.name, reason: reason || 'vacated', t: Q.time};
     parliament.speaker = null;
     const id = 'mandate_' + personId + '_' + (reason || 'vacated');
     if (!parliament.replacements.some(item => item.id === id)) {
@@ -1434,7 +1484,7 @@
           strategy: S.actors.pps && S.actors.pps.strategy ? copy(S.actors.pps.strategy) : null,
           program: S.actors.pps && S.actors.pps.program ? copy(S.actors.pps.program) : null,
           organisations: S.party_orgs && S.party_orgs.apparatus ? {cash: S.party_orgs.cash, dues: S.party_orgs.dues,
-            member_index: S.party_orgs.apparatus.member_index, apparatus_level: S.party_orgs.apparatus.level,
+            member_index: S.party_orgs.apparatus.member_index, // Z — 2.41 (A15): the report no longer copies the level of the apparatus
             press_reach: S.party_orgs.press.reach, tur_level: S.party_orgs.tur.level,
             cooperative: S.party_orgs.cooperatives.founded_at !== undefined && S.party_orgs.cooperatives.founded_at !== null} : null,
           militia: S.militia && S.militia.stage ? {strength: S.militia.strength, militancy: S.militia.militancy, stage: S.militia.stage,
@@ -1609,8 +1659,10 @@
     speakerInProgress: speakerInProgress,
     beginSpeakerElection: beginSpeakerElection,
     chooseSpeakerStance: chooseSpeakerStance,
+    speakerForecastText: speakerForecastText,
     finishSpeakerElection: finishSpeakerElection,
     vacateSpeakerForPresidency: vacateSpeakerForPresidency,
+    speakerVacancyView: speakerVacancyView,
     resolvePresidentialElection: resolvePresidentialElection,
     presidentialPreview: presidentialPreview,
     lastVotePreview: lastVotePreview,

@@ -172,7 +172,7 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   assert.match(content(engine), /"A cabinet of PPS, PSL Wyzwolenie and the National Workers’ Party<br>PPS in the cabinet<br>Prime minister: Ignacy Daszyński<br>PPS portfolios: Labour, Interior"/);
   assert.doesNotMatch(content(engine), /Our offer|Its programme/);
   // Z — 1.22 (the user's note of 22 XI 2026): who agrees in one line, without the scores of the clubs.
-  assert.match(content(engine), /Partners:"\]\}," ","Agree: PSL Wyzwolenie and the National Workers’ Party\./);
+  assert.match(content(engine), /"Agree: PSL Wyzwolenie and the National Workers’ Party\./);
   assert.doesNotMatch(content(engine), /pl-score|\/60/);
   // Z — 1.70 (decision 2B): an offer that passes has no verdict on the summary.
   assert.doesNotMatch(content(engine), /Result:|appointed at once/);
@@ -239,7 +239,7 @@ test('Warianty 0.80: plain Polish variants, summary and result, without abbrevia
       'Partie zgodzą się na taki rząd tylko w poważnym kryzysie państwa: gdy w ciągu pół roku upadną dwa rządy albo wybuchnie kryzys walutowy ' +
       'lub kredytowy. Teraz takiego kryzysu nie ma, więc nie można go utworzyć.');
     assert.match(sub('var_expert'), /^Status: urzędujący<br>Linia: bezpartyjny rząd fachowców, bezpartyjni ministrowie<br>Premier: bezpartyjny konserwatysta Julian Nowak<br>Popierają go: .+ — \d+ głos(y|ów) w Sejmie \(większość to \d+\)<br>(Przeciw: .+<br>)?W Sejmie: .+$/);
-    assert.equal(sub('var_opposition'), 'Naczelnik Państwa powoła wtedy bez nas rząd fachowców Juliana Nowaka.');
+    assert.equal(sub('var_opposition'), 'Naczelnik Państwa powoła wtedy bez nas rząd fachowców Juliana Nowaka. Nie mamy ministrów, ale w czasie kryzysu wyborcy odwracają się od partii rządu, a nie od nas.');
     assert.match(line('pps_majority'), /^Linia: rząd samej PPS<br>Partie rządu: 110 z 444 posłów<br>/);
     assert.match(sub('var_left_minority'), /Popierają go: PPS i PSL „Wyzwolenie” — 190 głosów w Sejmie \(większość to 223\)<br>Przeciw: chadecja i endecja — 130 głosów<br>W Sejmie: rząd mniejszościowy — rządzi, dopóki Sejm go nie odwoła/);
     assert.match(line('centre_left'), /PSL „Piast” nie wejdzie do takiego rządu, dopóki nasze stosunki są zbyt chłodne\./);
@@ -626,7 +626,7 @@ test('Wspólna lista jako wydarzenie (Z — 0.57, 0.58): asked two months before
   assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.dem_left',
     'polish_list_agreement.centrolew_early', 'polish_list_agreement.alone']);
   assert.equal(choice(engine, 'polish_list_agreement.labour').canChoose, false, 'NPR needs 75');
-  assert.match(JSON.stringify(choice(engine, 'polish_list_agreement.labour').subtitle), /Relation with NPR is below 75/);
+  assert.match(JSON.stringify(choice(engine, 'polish_list_agreement.labour').subtitle), /Our relations with the National Workers’ Party are too weak for a joint list/);
   // PSL Wyzwolenie refuses: PPS broke six promises to it before (the breach penalty of 8.3).
   Q.S.agreements.old_wyz = { id: 'old_wyz', kind: 'support', parties: ['pps', 'psl_wyzwolenie'], status: 'breached', history: [],
     obligations: [1, 2, 3, 4, 5, 6].map(i => ({ id: `old_wyz:${i}`, owner: 'pps', status: 'breached', weight: 1 })) };
@@ -687,7 +687,7 @@ test('Funkcja kandydata w grze 0.88: Polish titles of the candidates by their fu
   assert.deepEqual(['min_jewish_rep', 'min_other_minorities_rep'].map(id => title('polish_cabinet_formation.' + id)),
     ['□ Poparcie reprezentacji żydowskiej', '□ Poparcie pozostałych mniejszości narodowych']);
   assert.match(JSON.stringify(choice(engine, 'polish_cabinet_formation.min_jewish_rep').subtitle),
-    /^\["\+\d+ posłów za rządem, w zamian za (równość wobec prawa|prawa językowe i szkoły mniejszości)\. Nie podoba się to prawicy\./);
+    /^\["\+\d+ posłów za rządem, w zamian za (równość wobec prawa|prawa językowe i szkoły mniejszości)\. Stosunki z .+ się pogarszają\./);
   // Z — 1.70 (the user's note 1): the summary names the prime minister only; his function stays on the page of the candidates.
   assert.match(content(engine), /<br>Premier: Ignacy Daszyński<br>/);
   // Z — 1.10 (the user's note of 8 XI 2026): no counts of the first budget; a budget that passes is not mentioned.
@@ -797,7 +797,7 @@ test('Nasz stosunek do rządu: every six months, and at once after an act of the
   delete Q.S.cooldowns['support.' + Q.S.cabinet.id];
   agreement.tension = 5; // Z — Koalicja: the review comes while a partner feels tension
   assert.equal(PolishGovernment.coalitionCardAvailable(Q), true, 'the half-yearly review');
-  assert.match(PolishGovernment.supportReason(Q), /^Half a year has passed/);
+  assert.match(PolishGovernment.supportReason(Q), /^For half a year we have not talked with our coalition partners/);
 });
 
 // Z — 1.27 (decisions 3A and 4A of 22 XI 2026 and the user's note): when the clubs against a cabinet with PPS ministers outnumber those
@@ -852,7 +852,7 @@ test('Zrażanie 1.27: a reform of a PPS ministry costs the relation with the clu
   assert.ok(S.actors.relations.zln < before.zln || before.zln === 0);
   assert.equal(S.actors.relations.pschd, before.pschd, 'a club already charged by the reform is not charged again');
   assert.equal(S.actors.relations.psl_wyzwolenie, before.wyz);
-  assert.match(G.outsideObjectionsLine(list), /Outside the cabinet .+ are displeased/);
+  assert.match(G.outsideObjectionsLine(list), /Outside the cabinet .+ are against/);
 });
 
 // Z — 1.28 (decision A of 22 XI 2026): the patience of the clubs outside the cabinet — 1 point for a reform they reject, 2 when they

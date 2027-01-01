@@ -115,5 +115,5 @@ test('Kultura i nauka 0.97: the universities cost 1 B once (Z — 1.01) and the 
   assert.deepEqual(pending(science, 'trust'), [3]);
   assert.equal(radio.status, 'completed');
   assert.deepEqual(pending(radio, 'democracy'), [2]);
-  assert.match(PolishProjects.optionStatus(Q, 'heritage_restoration', 'radio').reason, /already broadcasts/);
+  assert.match(PolishProjects.optionStatus(Q, 'heritage_restoration', 'radio').reason, /already taken up the radio/);
 });

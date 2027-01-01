@@ -238,7 +238,7 @@ test('2.10: the Marshal of the Sejm in chapter IV — the candidate of the sanac
   choose(engine, '@begin');
   play(engine, (Q, S, id) => id === 'polish_speaker_election.choice_c4');
   assert.match(page(engine), /Sanacja wysuwa Stanisława Cara|BBWR wysuwa Stanisława Cara/);
-  assert.match(page(engine), /PPS może wysunąć własnego kandydata/);
+  assert.match(page(engine), /PPS może zgłosić własnego kandydata/);
   choose(engine, '@own_c4');
   const run = Q.S.parliament.speaker_elections.slice(-1)[0];
   assert.equal(run.instance, 'speaker_chapter_four');

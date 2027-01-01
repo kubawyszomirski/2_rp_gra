@@ -27,7 +27,7 @@ PolishSecurity.peasantsOursChoose(Q, 'relief');
 go-to: result
 
 @police
-title: The police break up the blockades of the roads
+title: We send the police to break up the road blocks
 subtitle: [+ pl_c4c_police_line +]
 on-arrival: {!
 PolishSecurity.peasantsOursChoose(Q, 'police');

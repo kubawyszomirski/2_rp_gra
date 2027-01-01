@@ -1,5 +1,5 @@
 title: PPS and the Soviet Model
-subtitle: The line of PPS towards the Soviet model of power.
+subtitle: What PPS thinks of the rule of the Bolsheviks in Russia.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -13,7 +13,7 @@ PolishParty.stanceView(Q, 'ussr_position');
 
 = PPS and the Soviet Model
 
-The present line: **[+ pl_stance_current +]**.
+[+ pl_stance_line +]
 
 - @sympathetic
 - @independent
@@ -22,7 +22,7 @@ The present line: **[+ pl_stance_current +]**.
 
 @sympathetic
 title: Solidarity with the Soviet state as an attempt to build socialism
-subtitle: Cost: 0 resources. [? if pl_stance_sympathetic_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_sympathetic_present = 0 : Our relations with the KPP improve (only the first time), and the Centre of the party is very displeased. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_sympathetic_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_sympathetic_present = 0 : We see the Soviet state as an attempt to build socialism. [+ pl_stance_sympathetic_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'ussr_position', 'sympathetic').available !}
 unavailable-subtitle: [+ pl_stance_sympathetic_why +]
 on-arrival: {!
@@ -32,7 +32,7 @@ go-to: result
 
 @independent
 title: Independence: workers’ cooperation without the Soviet model
-subtitle: Cost: 0 resources. [? if pl_stance_independent_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_independent_present = 0 : Nothing changes in our relations with the KPP or inside the party. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_independent_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_independent_present = 0 : We put off neither the Centre of PPS nor the communists. [+ pl_stance_independent_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'ussr_position', 'independent').available !}
 unavailable-subtitle: [+ pl_stance_independent_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 
 @critical
 title: Condemn Soviet authoritarianism and the subordination of the labour movement
-subtitle: Cost: 0 resources. [? if pl_stance_critical_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_critical_present = 0 : Our relations with the KPP worsen. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_critical_present = 1 : **Present line** [+ pl_line_confirm_ussr_position +] ?][? if pl_stance_critical_present = 0 : Moscow will never help us. [+ pl_stance_critical_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'ussr_position', 'critical').available !}
 unavailable-subtitle: [+ pl_stance_critical_why +]
 on-arrival: {!

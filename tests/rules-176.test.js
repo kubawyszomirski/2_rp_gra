@@ -41,16 +41,16 @@ test('1.76 (1–3): nowela mówi, co znaczą jej trzy zmiany; ten sam rząd to j
   const engine = dendry.restoreState(snapshot(), 'pl');
   engine.goToScene('polish_event_sanacja_amendment');
   // Z — 1.85 (the user's note of 13 XII 2026): only the dissolution of the chambers on the card, and two options.
-  assert.match(page(engine), /Rząd wniósł nowelę konstytucji, która daje prezydentowi nowe uprawnienia\. Na wniosek rządu mógłby rozwiązać Sejm i Senat, czyli skrócić ich kadencję i zarządzić nowe wybory w ciągu 90 dni; dotąd potrzebował do tego zgody trzech piątych Senatu\. Większość Sejmu jest za; PPS musi zdecydować, jak głosuje\./);
+  assert.match(page(engine), /Rząd wniósł nowelę konstytucji, która daje prezydentowi nowe uprawnienia\. Na wniosek rządu mógłby rozwiązać Sejm i Senat, czyli skrócić ich kadencję i zarządzić nowe wybory w ciągu 90 dni; dotąd potrzebował do tego zgody trzech piątych Senatu\. Większość Sejmu jest za, więc nowela przejdzie także bez naszych głosów; PPS musi zdecydować, jak głosuje\./);
   assert.doesNotMatch(page(engine), /rozporządzenia z mocą ustawy|budżet rządu/);
   assert.deepEqual(choices(engine).map(c => c.title), ['Głosuj za nowelą', 'Głosuj przeciw noweli']);
-  assert.equal(find(engine, 'polish_event_sanacja_amendment.whole').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a piłsudczycy są zadowoleni (−3), ale wzrasta niezadowolenie Centrum (+4) i Lewicy PPS (+5).');
-  assert.equal(find(engine, 'polish_event_sanacja_amendment.reject').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się psują (−4), a niezadowolenie piłsudczyków wzrasta (+6), ale niezadowolenie Centrum i Lewicy PPS spada (−2, −3).');
+  assert.equal(find(engine, 'polish_event_sanacja_amendment.whole').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się poprawiają (+3), a niezadowolenie piłsudczyków spada (−3), ale niezadowolenie Centrum (+4) i Lewicy PPS (+5) wzrasta.');
+  assert.equal(find(engine, 'polish_event_sanacja_amendment.reject').subtitle, 'Koszt: 0 jednostek środków. Nasze stosunki z Piłsudskim się pogarszają (−4), a niezadowolenie piłsudczyków wzrasta (+6), ale niezadowolenie Centrum (−2) i Lewicy PPS (−3) spada.');
   engine.goToScene('polish_event_sanacja_confidence');
   assert.match(page(engine), /Konstytucja każe rządowi ustąpić na żądanie Sejmu, a powoływanie tych samych ministrów to jej jawne naruszenie\./);
   assert.doesNotMatch(page(engine), /marcowa|obchodzi/);
   engine.goToScene('polish_party_sanacja_orgs');
-  assert.match(page(engine), /Sanacja zakłada własne organizacje robotnicze i proponuje naszym związkom wspólne działanie\. Związki, które współpracują, mogą liczyć na życzliwość urzędów i łatwiej zdobywają członków, ale ludzie sanacji zyskują wtedy wpływ w naszych organizacjach\./);
+  assert.match(page(engine), /Sanacja zakłada własne organizacje robotnicze i proponuje naszym związkom wspólne działanie\. Związki, które współpracują, mogą liczyć na życzliwość urzędów i łatwiej zdobywają członków, ale część naszych działaczy nie chce mieć z sanacją nic wspólnego\./);
 }));
 
 test('1.76 (4): karta „Jedność i kierownictwo” mówi o jednej frakcji naraz; „Nie reaguj” dotyczy tylko jej', () => pl(() => {
@@ -93,7 +93,7 @@ test('1.76 (5A): wejście do rządu Bartla to wybór dwóch z sześciu resortów
   assert.equal(engine.state.sceneId, 'polish_chapter_two_portfolios');
   assert.match(page(engine), /Sanacja zatrzymuje dla siebie ministerstwa Spraw Wojskowych, Spraw Wewnętrznych i Spraw Zagranicznych\. Z pozostałych sześciu PPS obejmuje dwa/);
   assert.deepEqual(choices(engine).map(c => c.title), ['Praca i Opieka Społeczna', 'Skarb', 'Przemysł i Handel', 'Sprawiedliwość', 'Rolnictwo', 'Oświata']);
-  assert.equal(find(engine, 'polish_chapter_two_portfolios.agriculture').subtitle, 'Koszt: 0 jednostek środków. Przynosi karty „Reforma rolna” oraz „Modernizacja rolnictwa”.');
+  assert.equal(find(engine, 'polish_chapter_two_portfolios.agriculture').subtitle, 'Koszt: 0 jednostek środków. Decydujemy o reformie rolnej i unowocześnieniu rolnictwa.');
   assert.deepEqual([S.cabinet.pps_mode, S.cabinet.portfolios.labor], ['member', 'expert'], 'no portfolio is given before the choice');
   choose(engine, 'polish_chapter_two_portfolios.labor');
   assert.equal(engine.state.sceneId, 'polish_chapter_two_portfolios');

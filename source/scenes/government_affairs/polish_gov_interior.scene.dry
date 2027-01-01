@@ -20,7 +20,7 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_interior');
 
 *[+ pl_gc_ministry +]*
 
-The state police answer to the minister of the interior, but many commanders still remember the old order. The minister decides whom the police pursue and whom they protect.
+The state police answer to the minister of the interior, but many of their commanders do not trust the socialists. The minister decides whom the police pursue and whom they protect.
 
 [+ pl_gc_budget +]
 
@@ -36,7 +36,7 @@ The state police answer to the minister of the interior, but many commanders sti
 
 @prosecute
 title: Pursue the perpetrators of political violence
-subtitle: Cost: 1 budget unit. Political violence falls (−5), but the National Democrats and the communists resent the pursuit of their people (−3).
+subtitle: Cost: 1 budget unit and the month's decision. Political violence falls (−5), but the National Democrats and the communists resent the pursuit of their people (−3).
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'prosecute').available !}
 unavailable-subtitle: [+ pl_internal_security_prosecute_why +]
 on-arrival: {!
@@ -46,7 +46,7 @@ go-to: result
 
 @protect
 title: Protect rallies and strikes
-subtitle: Cost: 0 budget units. For half a year the police guard lawful rallies and strikes, even if PPS loses the ministry, so there are fewer clashes; the industrialists are more displeased (+3).
+subtitle: Cost: the month's decision. For half a year the police guard lawful rallies and strikes, even if PPS loses the ministry, so there are fewer clashes; the industrialists are more displeased (+3).
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'protect').available !}
 unavailable-subtitle: [+ pl_internal_security_protect_why +]
 on-arrival: {!
@@ -56,7 +56,7 @@ go-to: result
 
 @training
 title: Train and promote the police
-subtitle: Cost: 1 budget unit. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.
+subtitle: Cost: 1 budget unit and the month's decision. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.
 view-if: pl_police_training_shown = 1
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'training').available !}
 unavailable-subtitle: [+ pl_internal_security_training_why +]
@@ -68,7 +68,7 @@ go-to: result
 
 @police_cuts
 title: Cut the police establishment
-subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).[? if pl_police_training_shown = 1 :  The police trust us less (−5). ?]
+subtitle: Cost: the month's decision. The budget gains 1 unit at once, and there is a little more violence in the country (+2). [? if pl_police_training_shown = 1 : The police trust us less (−5). ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'internal_security', 'police_cuts').available !}
 unavailable-subtitle: [+ pl_internal_security_police_cuts_why +]
 on-arrival: {!
@@ -79,6 +79,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

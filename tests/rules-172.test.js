@@ -30,11 +30,12 @@ test('1.72: kampania „W obronie Republiki” liczy się jak kampania w obronie
   S.party_orgs.press.campaigns = (S.party_orgs.press.campaigns || []).concat([{t: Q.time - 4, kind: 'issue', topic: 'issue:republic', audience: 'bundle'}]);
   assert.equal(PolishPolitics.publicPromise(S, Q.time), true);
   engine.goToScene('polish_event_assassination_response');
-  assert.equal(restraint(engine), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, nie wzywając ludzi na ulice. ' +
-    'Ponieważ niedawno prowadziliśmy kampanię „W obronie Republiki”, Lewica PPS uzna to za złamane słowo (+3).');
+  assert.equal(restraint(engine), 'Koszt: 0 jednostek środków. Zabieramy głos w Zgromadzeniu Narodowym, ale nie wzywamy ludzi na ulice; czekamy na wybór nowego prezydenta. ' +
+    'Niedawno prowadziliśmy kampanię „W obronie Republiki”, więc Lewica PPS uznaje naszą powściągliwość za złamane słowo: jej niezadowolenie ' +
+    'wzrasta (+3).');
   const before = S.actors.pps.factions.lewica.dissent;
   PolishPolitics.responseChoose(Q, 'restraint');
-  assert.match(Q.pl_b4_result, /Lewica partii liczyła na wielką manifestację, więc jest niezadowolona\.$/);
+  assert.match(Q.pl_b4_result, /Lewica partii liczyła na wielką manifestację, więc jej niezadowolenie wzrasta \(\+3\)\.$/);
   assert.ok(S.actors.pps.factions.lewica.dissent > before, 'the Left minds after the campaign „W obronie Republiki”');
 }));
 

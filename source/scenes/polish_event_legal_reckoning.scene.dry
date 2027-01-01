@@ -19,7 +19,7 @@ PolishSecurity.reckoningView(Q);
 
 @disband
 title: Disband the Milicja
-subtitle: Cost: 0 resources. Only the core of the Milicja stays and the confiscations stop; the parties that defended the cabinet are a little closer (+2), but the Piłsudczycy are angry (+6).
+subtitle: Cost: 0 resources. Only the core of the Milicja stays and the confiscations stop; relations with the parties that defended the cabinet improve a little (+2), but the discontent of the Piłsudczycy of PPS rises (+6).
 choose-if: {! return PolishSecurity.reckoningStatus(Q, 'disband').available !}
 unavailable-subtitle: [+ pl_c2_rk_disband_why +]
 on-arrival: {!

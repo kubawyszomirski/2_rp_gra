@@ -1,4 +1,4 @@
-title: The Communists Propose a United Front
+title: The Communists propose a united front
 subtitle: After the congress in Moscow the KPP seeks an agreement with us.
 new-page: true
 tags: pl_event
@@ -9,7 +9,7 @@ on-arrival: {!
 PolishSecurity.front4View(Q);
 !}
 
-= The Communists Propose a United Front
+= The Communists propose a united front
 
 [+ pl_c4f_intro +]
 
@@ -18,7 +18,7 @@ PolishSecurity.front4View(Q);
 - @refuse
 
 @front
-title: We form a united popular front with the communists
+title: We form a united front with the communists
 subtitle: [+ pl_c4f_front_line +]
 choose-if: {! return PolishSecurity.front4Status(Q, 'front').available !}
 unavailable-subtitle: [+ pl_c4f_front_why +]
@@ -46,7 +46,7 @@ go-to: result
 @result
 new-page: true
 
-= The Communists Propose a United Front
+= The Communists propose a united front
 
 [+ pl_c4f_result +]
 

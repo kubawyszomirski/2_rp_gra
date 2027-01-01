@@ -111,7 +111,7 @@ test('Kościół 1.79: the right on the streets — concessions please the bisho
     const before = { pschd: S.actors.relations.pschd, zln: S.actors.relations.zln };
     const text = PolishPolitics.rightChoose(Q, 'force');
     assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, S.actors.relations.zln], [24, before.pschd - 10, before.zln - 10]);
-    assert.match(text, /a stosunki z Kościołem \(−6\) i chadecją \(−10\) się pogarszają\. Niezadowolenie Centrum PPS wzrasta \(\+5\)/);
+    assert.match(text, /a stosunki z endecją \(−10\), Kościołem \(−6\) i chadecją \(−10\) się pogarszają\. Niezadowolenie Centrum PPS wzrasta \(\+5\)/);
     S.politics.right = { mobilisation: 60, streets_months: 0, pause_until: null, answered_at: null, history: [] };
     const pschd = S.actors.relations.pschd;
     assert.match(PolishPolitics.rightChoose(Q, 'concede'), /Stosunki z Kościołem \(\+4\) i chadecją \(\+2\) się poprawiają\.$/);

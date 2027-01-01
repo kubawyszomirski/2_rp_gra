@@ -31,7 +31,7 @@ Piłsudski demands command of the army independent of the minister and the Sejm;
 
 @subordinate
 title: Subordinate the army to the minister and the Sejm
-subtitle: Cost: 0 budget units. Piłsudski loses his say in the nominations, and the army leans less towards him (−5 percentage points). The Piłsudczycy in PPS rebel (+10) and relations with Piłsudski worsen (−15). [? if pl_pils_subordinate_coalition : [+ pl_pils_subordinate_coalition +] ?]
+subtitle: Cost: [+ pl_pils_cost +]. Piłsudski loses his say in the nominations, and the army leans less towards him (−5 percentage points). The Piłsudczycy in PPS rebel (+10) and relations with Piłsudski worsen (−15). [? if pl_pils_subordinate_coalition : [+ pl_pils_subordinate_coalition +] ?]
 choose-if: {! return PolishSecurity.pilsOptionStatus(Q, 'subordinate').available !}
 unavailable-subtitle: [+ pl_pils_subordinate_why +]
 on-arrival: {!
@@ -41,7 +41,7 @@ go-to: result
 
 @military_function
 title: Give Piłsudski a military function under civilian control
-subtitle: Cost: 0 budget units. He gets a post under the oversight of the minister and the Sejm, but he may refuse it, because he does not want to answer to them; the better our relations, the more readily he agrees. If he accepts, the pressure towards a coup falls (−12), and the army leans a little more towards him (+3 percentage points).
+subtitle: Cost: [+ pl_pils_cost +]. He gets a post under the oversight of the minister and the Sejm, but he may refuse it, because he does not want to answer to them; the better our relations, the more readily he agrees. If he accepts, the pressure towards a coup falls (−12), and the army leans a little more towards him (+3 percentage points).
 choose-if: {! return PolishSecurity.pilsOptionStatus(Q, 'military_function').available !}
 unavailable-subtitle: [+ pl_pils_military_function_why +]
 on-arrival: {!
@@ -51,7 +51,7 @@ go-to: result
 
 @inspectorate
 title: Give Piłsudski an independent inspectorate of the army
-subtitle: Cost: 0 budget units. Piłsudski commands the army and appoints its officers without the oversight of the minister and the Sejm. The pressure towards a coup falls sharply (−25), but the Centrum of PPS protests (+8), and the army leans more towards him (+5 percentage points). [? if pl_pils_inspectorate_coalition : [+ pl_pils_inspectorate_coalition +] ?]
+subtitle: Cost: [+ pl_pils_cost +]. Piłsudski commands the army and appoints its officers without the oversight of the minister and the Sejm. The pressure towards a coup falls sharply (−25), but the Centrum of PPS protests (+8), and the army leans more towards him (+5 percentage points). [? if pl_pils_inspectorate_coalition : [+ pl_pils_inspectorate_coalition +] ?]
 choose-if: {! return PolishSecurity.pilsOptionStatus(Q, 'inspectorate').available !}
 unavailable-subtitle: [+ pl_pils_inspectorate_why +]
 on-arrival: {!
@@ -61,6 +61,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. Piłsudski does not get what he demands. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

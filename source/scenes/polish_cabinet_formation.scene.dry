@@ -60,7 +60,8 @@ on-arrival: {!
 for (var id of PolishGovernment.PPS_CONFIGURATIONS) {
     Q['pl_cfg_' + id + '_line'] = PolishGovernment.coalitionLine(Q, id).line;
 }
-Q.pl_cfg_opposition_line = PolishGovernment.oppositionLine(Q);
+// Z — 2.41 (R3 3.1): and what opposition means for the voters in a crisis.
+Q.pl_cfg_opposition_line = PolishGovernment.oppositionLine(Q) + PolishGovernment.roleLine('opposition');
 Q.pl_form_majority = PolishGovernment.majorityRequired(Q.S);
 !}
 
@@ -260,7 +261,7 @@ Q.pl_form_variant_name = PolishGovernment.formationView(Q).configuration;
 
 = The prime minister
 
-The prime minister of [+ pl_form_variant_name +]. Only those who can lead this cabinet in this period stand; a leader of one of its parties who cannot is greyed with the reason.
+Who is to head the cabinet ([+ pl_form_variant_name +])? For the politicians who cannot become prime minister now, the reason is given.
 
 - @cand_daszynski
 - @cand_niedzialkowski
@@ -484,7 +485,7 @@ Q.pl_form_next_submits = PolishGovernment.summarySkipped(Q) ? 1 : 0;
 
 [+ pl_port_points +]
 
-Each portfolio costs influence points. A partner keeps the portfolio without which it would refuse; the portfolios nobody takes go to the partners, and Military Affairs to a non-party general. Public works are part of Labour. Foreign Affairs cannot be taken: the premier decides on foreign policy.
+Every portfolio costs influence points. The portfolios we do not take go to our partners, and Military Affairs to a general without a party; a partner, however, will not give up a portfolio without which it would not enter the cabinet. The premier decides on foreign policy, so we do not fill that ministry.
 
 
 - @take_labor
@@ -507,7 +508,7 @@ Each portfolio costs influence points. A partner keeps the portfolio without whi
 - @back_ports
 
 @take_labor
-title: Take Labour
+title: Take the Ministry of Labour
 subtitle: [+ pl_port_labor_line +]
 view-if: not pl_port_labor_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'labor').available !}
@@ -518,7 +519,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'labor');
 go-to: portfolio_menu
 
 @drop_labor
-title: Give up Labour
+title: Give up the Ministry of Labour
 subtitle: Returns 10 influence points.
 view-if: pl_port_labor_held
 on-arrival: {!
@@ -527,7 +528,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'labor');
 go-to: portfolio_menu
 
 @take_interior
-title: Take Interior
+title: Take the Ministry of the Interior
 subtitle: [+ pl_port_interior_line +]
 view-if: not pl_port_interior_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'interior').available !}
@@ -538,7 +539,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'interior');
 go-to: portfolio_menu
 
 @drop_interior
-title: Give up Interior
+title: Give up the Ministry of the Interior
 subtitle: Returns 20 influence points.
 view-if: pl_port_interior_held
 on-arrival: {!
@@ -547,7 +548,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'interior');
 go-to: portfolio_menu
 
 @take_finance
-title: Take Treasury
+title: Take the Ministry of the Treasury
 subtitle: [+ pl_port_finance_line +]
 view-if: not pl_port_finance_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'finance').available !}
@@ -558,7 +559,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'finance');
 go-to: portfolio_menu
 
 @drop_finance
-title: Give up Treasury
+title: Give up the Ministry of the Treasury
 subtitle: Returns 20 influence points.
 view-if: pl_port_finance_held
 on-arrival: {!
@@ -567,7 +568,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'finance');
 go-to: portfolio_menu
 
 @take_economic
-title: Take Industry and Trade
+title: Take the Ministry of Industry and Trade
 subtitle: [+ pl_port_economic_line +]
 view-if: not pl_port_economic_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'economic').available !}
@@ -578,7 +579,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'economic');
 go-to: portfolio_menu
 
 @drop_economic
-title: Give up Industry and Trade
+title: Give up the Ministry of Industry and Trade
 subtitle: Returns 10 influence points.
 view-if: pl_port_economic_held
 on-arrival: {!
@@ -587,7 +588,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'economic');
 go-to: portfolio_menu
 
 @take_justice
-title: Take Justice
+title: Take the Ministry of Justice
 subtitle: [+ pl_port_justice_line +]
 view-if: not pl_port_justice_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'justice').available !}
@@ -598,7 +599,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'justice');
 go-to: portfolio_menu
 
 @drop_justice
-title: Give up Justice
+title: Give up the Ministry of Justice
 subtitle: Returns 10 influence points.
 view-if: pl_port_justice_held
 on-arrival: {!
@@ -607,7 +608,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'justice');
 go-to: portfolio_menu
 
 @take_agriculture
-title: Take Agriculture
+title: Take the Ministry of Agriculture
 subtitle: [+ pl_port_agriculture_line +]
 view-if: not pl_port_agriculture_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'agriculture').available !}
@@ -618,7 +619,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'agriculture');
 go-to: portfolio_menu
 
 @drop_agriculture
-title: Give up Agriculture
+title: Give up the Ministry of Agriculture
 subtitle: Returns 10 influence points.
 view-if: pl_port_agriculture_held
 on-arrival: {!
@@ -627,7 +628,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'agriculture');
 go-to: portfolio_menu
 
 @take_reichswehr
-title: Take Military Affairs
+title: Take the Ministry of Military Affairs
 subtitle: [+ pl_port_reichswehr_line +]
 view-if: not pl_port_reichswehr_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'reichswehr').available !}
@@ -638,7 +639,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'reichswehr');
 go-to: portfolio_menu
 
 @drop_reichswehr
-title: Give up Military Affairs
+title: Give up the Ministry of Military Affairs
 subtitle: Returns 10 influence points.
 view-if: pl_port_reichswehr_held
 on-arrival: {!
@@ -647,7 +648,7 @@ PolishGovernment.setDraft(Q, 'portfolio_drop', 'reichswehr');
 go-to: portfolio_menu
 
 @take_education
-title: Take Education
+title: Take the Ministry of Education
 subtitle: [+ pl_port_education_line +]
 view-if: not pl_port_education_held
 choose-if: {! return PolishGovernment.portfolioStatus(Q, 'education').available !}
@@ -658,7 +659,7 @@ PolishGovernment.setDraft(Q, 'portfolio_take', 'education');
 go-to: portfolio_menu
 
 @drop_education
-title: Give up Education
+title: Give up the Ministry of Education
 subtitle: Returns 10 influence points.
 view-if: pl_port_education_held
 on-arrival: {!
@@ -729,7 +730,7 @@ Q.pl_form_show_votes = Q.pl_form_skip_summary && !Q.pl_form_is_opposition ? 1 : 
 
 [? if pl_form_promises : **What we promise.** [+ pl_form_promises +] ?]
 
-[? if not pl_form_is_opposition : **Partners:** [+ pl_form_partners +] ?]
+[? if not pl_form_is_opposition : [+ pl_form_partners +] ?]
 
 [? if not pl_form_is_opposition : **Votes in the Sejm:** [+ pl_form_votes +] ?]
 
@@ -848,7 +849,7 @@ new-page: true
 
 = The result
 
-[? if pl_form_show_votes : **Partners:** [+ pl_form_partners +] ?]
+[? if pl_form_show_votes : [+ pl_form_partners +] ?]
 
 [? if pl_form_show_votes : **Votes in the Sejm:** [+ pl_form_votes +] ?]
 

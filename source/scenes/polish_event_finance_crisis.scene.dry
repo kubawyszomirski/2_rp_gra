@@ -97,7 +97,7 @@ go-to: result
 
 @nothing
 title: We do nothing
-subtitle: Cost: 0 resources. The Centre of PPS is pleased (−2), and our relations with the camp do not suffer, but the discontent of the Left of PPS rises (+2).
+subtitle: Cost: 0 resources. The discontent of the Centre of PPS falls (−2), but that of the Left rises (+2).
 view-if: pl_c3f_mode = "opposition"
 on-arrival: {!
 PolishSecurity.financeChoose(Q, 'nothing');

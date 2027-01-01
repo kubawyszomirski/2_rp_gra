@@ -246,7 +246,7 @@ test('B8+B10 i B11+B12 (Z — 0.87): one dispute with the communists, coercion a
   assert.equal(S.actors.communist_cooperation.trial_records.filter(r => r.action_id === rec.id).length, 1);
 });
 
-test('Ugoda kończy strajk 0.87: a branch that refuses the accepted offer has the end imposed; the strike ends at once and no card E6 comes', () => {
+test('Ugoda kończy strajk 0.87: a branch that refuses the accepted offer has the end imposed; the strike ends at once', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   const S = Q.S;
@@ -265,8 +265,7 @@ test('Ugoda kończy strajk 0.87: a branch that refuses the accepted offer has th
   choose(engine, 'root');
   toMain(engine);
   assert.deepEqual([rec.status, rec.outcome, rec.awaiting_rejection, S.unions.industry.dissent], ['ended', 'agreement', null, 10]);
-  assert.equal(PolishUnions.rejectionDue(Q), false, 'the card E6 left the game');
-  assert.notEqual(engine.state.sceneId, 'polish_event_strike_rejection');
+  assert.equal(engine.state.sceneId, 'main', 'no event follows the end');
   // An end imposed on every branch is no win: the support of PPS among the workers does not grow.
   const other = dendry.startGame();
   const R = other.state.qualities;
@@ -301,7 +300,7 @@ test('the plant cards in the game: Labour signs a collective agreement in its st
   S.economy.history.push({ t: 0, credit: 30 }, { t: 1, credit: 30 });
   PolishUnions.recordPlants(Q, Q.time);
   playFromHand(engine, 'polish_gov_labor_rights');
-  assert.match(JSON.stringify(engine.ui.paragraphs), /industrial plant no\. 1 \(industry\): in difficulty, private owner, capacity 80%/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /In trouble today is a factory; it works at 80% of capacity\./);
   assert.equal(choice(engine, 'polish_gov_labor_rights.derogation').canChoose, true, 'the act on working time of 1919 is enough');
   assert.match([].concat(choice(engine, 'polish_gov_labor_rights.collective').subtitle).join(''), /where our union is strongest \(today: industry\)/);
   choose(engine, 'polish_gov_labor_rights.collective');
@@ -313,12 +312,12 @@ test('the plant cards in the game: Labour signs a collective agreement in its st
   assert.ok(Math.abs(S.economy.history.at(-1).wage_agreement_pp - 1.2) < 1e-9, 'the economy of the month read the agreement once');
 
   playFromHand(engine, 'polish_gov_industry');
-  assert.match(JSON.stringify(engine.ui.paragraphs), /Recorded plants/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /In trouble today is a factory; it works at 80% of capacity\./);
   assert.deepEqual(ids(engine).filter(id => id.startsWith('polish_gov_industry.')), ['polish_gov_industry.orders', 'polish_gov_industry.rescue',
     'polish_gov_industry.public_control', 'polish_gov_industry.halt_orders', 'polish_gov_industry.nothing']);
   choose(engine, 'polish_gov_industry.rescue');
   // Z — 0.93 (decision 4A of 24 X 2026): the rescue starts in the same decision.
-  assert.match(JSON.stringify(engine.ui.paragraphs), /rescue of the industrial plant no\. 1 is a conditional credit\.<br>Started: Rescue of a plant/);
+  assert.match(JSON.stringify(engine.ui.paragraphs), /rescue of the industrial plant no\. 1 is a conditional credit\.<br>The credit goes out at once\./);
   choose(engine, 'root');
   toMain(engine);
   const rescue = Object.values(S.projects).find(p => p.type === 'plant_rescue');
@@ -329,7 +328,6 @@ test('B14 in the game: the toleration offer to Grabski with the protections is m
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
   const S = Q.S;
-  S.party_orgs.apparatus.level = 2;
   S.unions.industry.reach = 40;
   // Z — 1.73 (decision 4B of 10 XII 2026): a Sejm in which Grabski has no working support without PPS, so our demands open.
   const club = id => S.parliament.clubs.find(c => c.id === id);
@@ -373,7 +371,7 @@ test('Strajk w rządzie 1.12: no dispute card with PPS in the cabinet; the urgen
     assert.equal(dendry.urgentDeck(engine, 'polish_gov_strike'), 'main.govt');
     dendry.playCard(engine, 'polish_gov_strike');
     assert.deepEqual(ids(engine), ['polish_gov_strike.meet', 'polish_gov_strike.arbitration', 'polish_gov_strike.order', 'polish_gov_strike.nothing']);
-    assert.match(JSON.stringify(engine.ui.paragraphs), /Robotnicy \(przemysł i kolej\) strajkują: płace realne spadły, a związki żądają podwyżek\. PPS jest w rządzie, więc odpowiedzieć musi nasz gabinet\./);
+    assert.match(JSON.stringify(engine.ui.paragraphs), /Strajkują robotnicy fabryk i kolejarze: płace realne spadły, a związki żądają podwyżek\. PPS zasiada w rządzie, więc robotnicy czekają na odpowiedź także od nas\./);
     const pool = S.economy.budget, t = Q.time;
     choose(engine, 'polish_gov_strike.meet');
     assert.match(JSON.stringify(engine.ui.paragraphs), /Rząd spełnia żądania: płace rosną na dwa miesiące/);
@@ -415,12 +413,12 @@ test('Związki słowami 1.14: no numbers of the mechanics on the union cards', (
     engine.goToScene('main');
     playDispute(engine);
     choose(engine, 'polish_union_agenda.start');
-    assert.match(Q.pl_su_launch_line, /^Koszt: pół jednostki środków za każdą branżę co miesiąc strajku\. Oczekiwany udział: Przemysł — średni, Kolej — średni; szansa na ofertę rządu w miesiącu: /);
+    assert.match(Q.pl_su_launch_line, /^Koszt: decyzja miesiąca, a potem pół jednostki środków za każdą branżę w każdym miesiącu strajku\. Oczekiwany udział: Przemysł — średni, Kolej — średni; szansa na ofertę rządu w miesiącu: /);
     assert.doesNotMatch(Q.pl_su_launch_line, /\d/);
     PolishParty.unionInvestmentsView(Q);
     for (const id of ['union_organize_industry', 'union_organize_rail', 'union_organize_farm_labour']) {
-      assert.match(Q['pl_uni_' + id + '_line'], /^Koszt: 1 jednostka środków\. Obecna siła organizacji: (średnia|bardzo słaba|słaba)\. /);
-      assert.doesNotMatch(Q['pl_uni_' + id + '_line'].replace(/^Koszt: 1 jednostka środków\./, ''), /\d|→/);
+      assert.match(Q['pl_uni_' + id + '_line'], /^Koszt: 1 jednostka środków i decyzja miesiąca\. Obecna siła organizacji: (średnia|bardzo słaba|słaba)\. /);
+      assert.doesNotMatch(Q['pl_uni_' + id + '_line'].replace(/^Koszt: 1 jednostka środków i decyzja miesiąca\./, ''), /\d|→/);
     }
     assert.doesNotMatch(Q.pl_uni_bonus, /\d|%/);
   } finally {

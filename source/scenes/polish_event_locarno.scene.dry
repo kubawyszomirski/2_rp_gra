@@ -29,7 +29,7 @@ go-to: result
 
 @reject
 title: Reject the treaties in the Sejm
-subtitle: Cost: 0 resources. The club of PPS votes against, because the treaties leave the western border without a guarantee, which the National Democrats hold against them too. Our relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy in PPS falls (−4), but the discontent of the Left of PPS rises (+4)[+ pl_fr_pm_down +] The treaties come into force all the same.
+subtitle: Cost: 0 resources. The club of PPS votes against, because the treaties leave the western border without a guarantee, which the National Democrats hold against them too. Our relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy in PPS falls (−4), but the discontent of the Left of PPS rises (+4)[+ pl_fr_pm_down +]
 view-if: not pl_fr_leads
 on-arrival: {!
 Q.pl_fr_result = PolishForeign.locarnoChoose(Q, 'reject');

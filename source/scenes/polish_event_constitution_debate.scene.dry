@@ -14,7 +14,7 @@ PolishProjects.debateView(Q);
 
 = A debate on the constitution
 
-At its congress on 26 October 1924 the Popular National Union (ZLN) demanded a “repair of the constitution” — a President who may dissolve the Sejm, a Senate equal to the Sejm and fewer deputies — and in December PSL “Piast” also declared a change necessary. Now PPS announces its postulates, and in the middle of 1926 the government will prepare an amendment of the constitution and decide on each of them separately.
+At its congress on 26 October 1924 the Popular National Union (ZLN) demanded a “repair of the constitution” — a President who may dissolve the Sejm, a Senate equal to the Sejm and fewer deputies — and in December PSL “Piast” also declared a change necessary. Now PPS announces its postulates; they will come back when the government takes up a change of the constitution.
 
 Our postulates: [+ pl_con_draft_text +].
 
@@ -117,7 +117,7 @@ PolishProjects.debateToggle(Q, 'unicameral');
 go-to: menu
 
 @declare
-title: We announce our postulates
+title: [? if pl_con_any : We announce our postulates ?][? if not pl_con_any : We announce no postulates ?]
 subtitle: Cost: 0 resources.
 on-arrival: {!
 Q.pl_con_result = PolishProjects.debateDeclare(Q);

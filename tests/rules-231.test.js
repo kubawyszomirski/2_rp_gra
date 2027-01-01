@@ -187,7 +187,7 @@ test('2.31: who may concede by itself, and the decision made once', () => {
 
 // ---- January 1939 -----------------------------------------------------------------------------------------------------------------------------------------
 
-const ACCEPT = 'Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, przez Pomorze zbudowana zostanie niemiecka autostrada i kolej, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+6), a nasza wiarygodność spada (−5). Wzburzenie prawicy wzrasta (+6), Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd.';
+const ACCEPT = 'Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, Niemcy zbudują przez Pomorze autostradę i linię kolejową, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+6), a nasza wiarygodność spada (−5). Wzburzenie prawicy wzrasta (+6), Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd.';
 test('2.31, styczeń: our premier accepts the demands', () => {
   const c = game('hitler_demands');
   show(c);
@@ -195,7 +195,7 @@ test('2.31, styczeń: our premier accepts the demands', () => {
   assert.equal(sub(c, 'accept'), ACCEPT + ' Koalicjanci mogą opuścić rząd, a bez nich utracimy większość w Sejmie.');
   for (const id of ['psl_piast', 'npr']) roll(c, 'partner_leaves:gdansk_ceded:' + id, 0.99);
   choose(c, 'accept');
-  assert.ok(page(c).includes('Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.'), page(c));
+  assert.ok(page(c).includes('Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a Niemcy zbudują przez Pomorze autostradę i linię kolejową. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.'), page(c));
   assert.deepEqual([c.F.berlin, c.F.demands, c.F.demands_ours, c.F.army_shift, c.Q.month_actions], [1, 'accepted', true, -25, 0]);
   assert.deepEqual(c.F.concession, {by: c.S.cabinet.id, pps: 'premier', t1: T(1939, 1), t2: null, active: true, ended: null});
   assert.deepEqual([delta(c, 'west'), delta(c, 'right'), delta(c, 'credibility'), relation(c, 'psl_piast'), relation(c, 'npr')], [-15, 6, -5, -5, -5]);
@@ -318,7 +318,7 @@ test('2.31, luty: when the card of Gdańsk comes, and its page', () => {
   const none = game('gdansk_ceded', {cabinet: 'out'});
   assert.equal(due(none), false);
   const c = show(giving());
-  assert.ok(page(c).includes('Rząd ogłosił, że Gdańsk zostaje przyłączony do Niemiec, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W zamian Hitler przedłużył umowę o nieagresji na dwadzieścia pięć lat. Rząd uzasadnia tę decyzję brakiem pewnych sojuszników: bez pomocy Francji i Anglii Polska nie wygrałaby wojny z Niemcami. W wielu miastach dochodzi do demonstracji, opozycja żąda dymisji rządu, a robotnicy w fabrykach domagają się strajku.'), page(c));
+  assert.ok(page(c).includes('Rząd ogłosił, że Gdańsk zostaje przyłączony do Niemiec, a Niemcy zbudują przez Pomorze autostradę i linię kolejową. W zamian Hitler przedłużył umowę o nieagresji na dwadzieścia pięć lat. Rząd uzasadnia tę decyzję brakiem pewnych sojuszników: bez pomocy Francji i Anglii Polska nie wygrałaby wojny z Niemcami. W wielu miastach dochodzi do demonstracji, opozycja żąda dymisji rządu, a robotnicy w fabrykach domagają się strajku.'), page(c));
   assert.deepEqual(options(c), ['strike', 'protest', 'accept']);
   const unsigned = giving(); unsigned.F.done.berlin_declaration = {choice: 'refuse'};
   assert.match(page(show(unsigned)), /W zamian Hitler podpisał umowę o nieagresji na dwadzieścia pięć lat\./);
@@ -546,7 +546,7 @@ test('2.31, czerwiec: our premier refuses — the end of the concessions, the la
 
 test('2.31, czerwiec: our premier gives up Pomerania', () => {
   const c = show(june());
-  assert.equal(sub(c, 'cede'), 'Koszt: 0 jednostek środków. Wojny nie będzie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach. Koalicjanci najpewniej opuszczą rząd.');
+  assert.equal(sub(c, 'cede'), 'Koszt: 0 jednostek środków. Hitler zapewnia, że to jego ostatnie żądanie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach. Koalicjanci najpewniej opuszczą rząd.');
   for (const id of ['psl_piast', 'npr']) roll(c, 'partner_leaves:pomerania_ceded:' + id, 0.99);
   choose(c, 'cede');
   assert.ok(page(c).includes('Rząd podpisuje z Niemcami drugą umowę: Pomorze z Gdynią zostaje przyłączone do Rzeszy. W całym kraju dochodzi do demonstracji, a część działaczy PPS żąda ustąpienia rządu.'));

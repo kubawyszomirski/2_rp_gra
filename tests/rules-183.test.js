@@ -98,12 +98,13 @@ test('1.83: the card „Linia wobec Kościoła” lies once in chapter I from Ja
     // or two sentences, and what breaks the truce is said on the result page.
     assert.deepEqual(choices.map(c => c.title), ['Wiara i sprawiedliwość społeczna idą razem', 'Walczymy z klerykalizmem, nie z religią', 'Państwo świeckie na naszych sztandarach', 'Odłóż na rękę']);
     choices.shift();
-    for (const c of choices.slice(0, 2)) assert.match(c.subtitle, /^Koszt: 0 jednostek środków\. /, c.title);
+    for (const c of choices.slice(0, 2)) assert.match(c.subtitle, /^Koszt: (decyzja miesiąca|0 jednostek środków)\. /, c.title);
     // Z — 1.84 (decision 1A): the truce changes no relation.
-    assert.equal(choices[0].subtitle, 'Koszt: 0 jednostek środków. PPS ogłasza, że walczy z klerykalizmem, nie z wiarą, i odkłada rozdział Kościoła od państwa ' +
-      'i świecką szkołę: stosunki z Kościołem się nie zmieniają, a Lewica PPS jest niezadowolona (+4). Dopóki nie poprzemy świeckiej ustawy, ambona nie wzywa do głosowania przeciw nam.');
-    assert.equal(choices[1].subtitle, 'Koszt: 0 jednostek środków. <strong>To nasza obecna linia:</strong> rozdział Kościoła od państwa i świecka szkoła zostają naszymi hasłami. ' +
-      'Potwierdzenie niczego nie zmienia, a karta nie wróci.');
+    assert.equal(choices[0].subtitle, 'Koszt: decyzja miesiąca. PPS ogłasza, że walczy z klerykalizmem, nie z wiarą, i odkłada rozdział Kościoła od państwa i świecką ' +
+      'szkołę: stosunki z Kościołem się nie zmieniają, a niezadowolenie Lewicy PPS wzrasta (+4). Dopóki nie poprzemy świeckiej ustawy, ' +
+      'księża nie wzywają z ambon do głosowania przeciw nam.');
+    assert.equal(choices[1].subtitle, 'Koszt: 0 jednostek środków. <strong>To nasza obecna linia:</strong> rozdział Kościoła od państwa i świecka szkoła zostają naszymi ' +
+      'hasłami. To nie zajmuje decyzji miesiąca i niczego nie zmienia, a do tej sprawy już nie wrócimy.');
     assert.equal(S.actors.church_line, undefined);
   } finally { PolishRules.setLanguage('en'); }
 });
@@ -114,7 +115,7 @@ test('1.83: the truce — no relation changes and the Left of PPS +4 (1.84), the
     const pschd = S.actors.relations.pschd, left = lew(S);
     const text = PolishPolitics.churchLineChoose(Q, 'truce');
     assert.match(text, /^PPS ogłasza, że religia jest sprawą sumienia każdego człowieka/);
-    assert.match(text, /Stosunki z Kościołem i chadecją się nie zmieniają, a Lewica PPS protestuje \(\+4\)\./);
+    assert.match(text, /Stosunki z Kościołem i chadecją się nie zmieniają, a niezadowolenie Lewicy PPS wzrasta \(\+4\)\./);
     assert.deepEqual([S.actors.relations.church, S.actors.relations.pschd, lew(S)], [30, pschd, left + 4]);
     assert.equal(Q.month_actions, 1, 'the decision of the month');
     assert.equal(Q.pl_church_truce, 1);

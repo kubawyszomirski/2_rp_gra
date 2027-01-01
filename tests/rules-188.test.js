@@ -92,7 +92,7 @@ test('1.88 (1B): the arrests come also against the opposition while PPS sits in 
   const list = choices(engine);
   assert.deepEqual(list.map(c => [c.id.split('.').pop(), c.title]), [['silent', 'Przemilcz aresztowania'], ['protest', 'Zaprotestuj i wyjdź z rządu']]);
   assert.ok(list.every(c => /^Koszt: 0 jednostek środków\./.test(c.subtitle)));
-  assert.match(list[0].subtitle, /PPS zachowuje resorty i stosunki z Piłsudskim/);
+  assert.match(list[0].subtitle, /PPS zachowuje resorty\./);
   // Silence: PPS keeps its place; the Left is indignant; the peasant parties are hurt.
   const f = { lewica: dissent(S, 'lewica'), centrum: dissent(S, 'centrum'), pilsudczycy: dissent(S, 'pilsudczycy') };
   const actions = Q.month_actions;
@@ -129,7 +129,7 @@ test('1.88 (1B): a PPS that backs the cabinet from outside may protest and withd
   assert.match(page(engine), /PPS popiera ten rząd z zewnątrz i musi zdecydować, czy to przemilczeć, czy zaprotestować i wycofać poparcie\./);
   const list = choices(engine);
   assert.deepEqual(list.map(c => c.title), ['Przemilcz aresztowania', 'Zaprotestuj i wycofaj poparcie']);
-  assert.match(list[0].subtitle, /PPS zachowuje swoje miejsce przy rządzie i stosunki z Piłsudskim/);
+  assert.match(list[0].subtitle, /PPS zachowuje swoje miejsce przy rządzie\./);
   choose(engine, 'polish_event_brest_cabinet.protest');
   assert.equal(S.cabinet.pps_mode, 'opposition');
   assert.match(page(engine), /PPS protestuje przeciw aresztowaniom i wycofuje poparcie dla rządu; partia przechodzi do opozycji\./);

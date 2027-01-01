@@ -189,7 +189,7 @@ test('2.18 (4A) a strike broken up by the police may bring the card of the czyn 
   Q.time += 1;
   assert.equal(PolishSecurity.revolutionOfferDue(Q), true);
   engine.goToScene('polish_event_revolution');
-  assert.match(page(engine), /Policja rozbiła nasz strajk przeciw sfałszowanemu wyborowi prezydenta, a robotnicy są wzburzeni\. Wielu z nich mówi, że sam strajk to za mało i że czas obalić rząd prawicy/);
+  assert.match(page(engine), /Policja rozbiła nasz strajk przeciw sfałszowanemu wyborowi prezydenta, a robotnicy są wzburzeni\. Wielu z nich uważa, że sam strajk nie wystarczy i że czas obalić rząd prawicy/);
   // Without a strong Milicja no card.
   const p = rigged('en');
   p.S.rng.rolls['chapter_four:fraud:strike'] = 0.99;

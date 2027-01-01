@@ -7,11 +7,12 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.sanacjaO
 on-arrival: {!
 // Z — 1.50: on the path of Sanacja, once a year: cooperation of the unions and other organisations of PPS with those of the camp
 // (PolishSecurity.sanacjaOrgsChoose). Z — 1.76 (the user's note of 10 XII 2026): a plainer description.
+PolishSecurity.sanacjaOrgsView(Q);
 !}
 
 = Our organisations and the camp
 
-The camp of Piłsudski founds its own workers' organisations and offers our unions to act together with them. The unions that work with them can count on the goodwill of the offices and win members more easily, but the people of the camp then gain influence in our organisations.
+The camp of Piłsudski founds its own workers' organisations and offers our unions to act together with them. The unions that work with them can count on the goodwill of the offices and win members more easily, but some of our activists want nothing to do with the camp.
 
 - @cooperate
 - @labour
@@ -20,7 +21,7 @@ The camp of Piłsudski founds its own workers' organisations and offers our unio
 
 @cooperate
 title: Work with the organisations of the camp
-subtitle: Cost: 0 resources. Our unions gain members (+2 in each branch) and the relation with Piłsudski improves (+3), but the Left is displeased (+4).
+subtitle: Cost: the month's decision. Our unions gain members (+2 in each branch). [+ pl_c2_o_cooperate_effects +]
 choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
@@ -30,7 +31,7 @@ go-to: result
 
 @labour
 title: Work with them only in matters of work
-subtitle: Cost: 0 resources. A cautious middle way; the relation with Piłsudski improves a little (+1).
+subtitle: Cost: the month's decision. We sign joint demands on wages, but nothing more. [+ pl_c2_o_labour_effects +]
 choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!
@@ -40,7 +41,7 @@ go-to: result
 
 @refuse
 title: Refuse to work with them
-subtitle: Cost: 0 resources. The relation with Piłsudski worsens (−3) and the dissent of the Piłsudczycy rises (+6).
+subtitle: Cost: the month's decision. [+ pl_c2_o_refuse_effects +]
 choose-if: {! return PolishSecurity.sanacjaOrgsAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 unavailable-subtitle: This month’s action has already been used.
 on-arrival: {!

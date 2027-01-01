@@ -65,7 +65,7 @@ go-to: vote_result
 
 @outsider_refuse
 view-if: {! return !!Q.pl_sup_outsider !}
-title: Do not take part in bringing the cabinet down
+title: Do not vote for the dismissal of the cabinet
 subtitle: Cost: 0 resources. PPS abstains; the motion is still voted on.
 on-arrival: {!
 PolishGovernment.decideDismissal(Q, 'refuse');
@@ -74,8 +74,8 @@ go-to: vote_result
 
 @reassure
 view-if: {! return !Q.pl_sup_outsider !}
-title: Assure the premier that he can count on us
-subtitle: Cost: 0 resources. We do not make an issue of it and keep supporting the cabinet. [? if pl_sup_reassure_parties : Our relations with the parties of the government improve (+2). ?]
+title: Assure the government of our support
+subtitle: Cost: the month's decision. We do not make an issue of it and keep supporting the cabinet. [? if pl_sup_reassure_parties : Our relations with the parties of the government improve (+2). ?]
 choose-if: {! return PolishGovernment.reassureStatus(Q).available !}
 unavailable-subtitle: [+ pl_sup_reassure_why +]
 on-arrival: {!
@@ -85,8 +85,8 @@ go-to: reassured
 
 @condition
 view-if: {! return !Q.pl_sup_outsider !}
-title: Set a condition: financed benefits for the unemployed
-subtitle: Cost: [? if pl_sup_threat : 0 resources. We set it under the threat of ending our support; after a refusal we must carry the threat out or back down, and parties that give in think less of us (−3). ?][? if not pl_sup_threat : 2 resources. We can only ask: the better our relation with the party of the premier, the likelier the cabinet agrees, and our support goes on either way. ?]
+title: [? if pl_sup_threat : Set a condition: benefits for the unemployed, with money for them in the budget ?][? if not pl_sup_threat : Ask the government for benefits for the unemployed, with money for them in the budget ?]
+subtitle: Cost: [? if pl_sup_threat : the month's decision. We threaten to end our support. If the government gives in, our relations with its parties worsen (−3); if it refuses, we will have to carry the threat out or back down. ?][? if not pl_sup_threat : 2 resources and the month's decision. We can only ask: the better our relations with the party of the premier, the likelier the government agrees. If it refuses, we keep supporting it. ?]
 choose-if: {! return PolishGovernment.supportConditionStatus(Q, 'worker_protection').available !}
 unavailable-subtitle: [+ pl_sup_condition_why +]
 on-arrival: {!
@@ -102,8 +102,8 @@ go-to: threat if pl_sup_next = 1; polish_government_response.convince_result if 
 
 @condition_reform
 view-if: {! return !Q.pl_sup_outsider && Q.pl_sup_reform_shown === 1 !}
-title: Set a condition: [+ pl_sup_reform_name +]
-subtitle: Cost: 0 resources. [? if pl_sup_threat : We demand the reform under the threat of ending our support; the cabinet carries it out itself, and once in force it counts as a reform of PPS. ?][? if not pl_sup_threat : We can only ask, without a threat; if refused, our support stays as it is. ?] Available thanks to reformism.
+title: [? if pl_sup_threat : Set a condition: ?][? if not pl_sup_threat : Ask the government for a reform: ?] [+ pl_sup_reform_name +]
+subtitle: Cost: the month's decision. [? if pl_sup_threat : We threaten to end our support. The cabinet carries the reform out itself, but PPS too will get the credit for it. ?][? if not pl_sup_threat : We can only ask; if the cabinet refuses, the matter falls and we keep supporting it. ?] We can seek it because reformism is strong in the party.
 choose-if: {! return PolishGovernment.supportConditionStatus(Q, Q.pl_sup_reform_id).available !}
 unavailable-subtitle: [+ pl_sup_reform_reason +]
 on-arrival: {!
@@ -117,8 +117,8 @@ go-to: threat if pl_sup_next = 1; demand_result if pl_sup_next = 3
 
 @condition_military
 view-if: {! return !Q.pl_sup_outsider && PolishGovernment.militaryCaseOpen(Q) !}
-title: Set a condition: a compromise with Piłsudski under civilian control
-subtitle: Cost: 0 resources. [? if pl_sup_threat : We demand it under the threat of ending our support; if Piłsudski accepts a military function under civilian control, the cabinet carries it out at its next review. ?][? if not pl_sup_threat : We can only ask, without a threat; if Piłsudski accepts, the cabinet carries it out at its next review, and after a refusal our support stays as it is. ?]
+title: [? if pl_sup_threat : Set a condition: a compromise with Piłsudski under civilian control ?][? if not pl_sup_threat : Ask the government for a compromise with Piłsudski under civilian control ?]
+subtitle: Cost: the month's decision. [? if pl_sup_threat : We threaten to end our support. Within a few months the cabinet will offer Piłsudski a post in the army under the minister. ?][? if not pl_sup_threat : We can only ask. If the cabinet agrees, within a few months it will offer Piłsudski a post in the army under the minister; if it refuses, the matter falls. ?]
 choose-if: {! return PolishGovernment.supportConditionStatus(Q, 'military_compromise').available !}
 unavailable-subtitle: [+ pl_sup_military_reason +]
 on-arrival: {!
@@ -133,7 +133,7 @@ go-to: threat if pl_sup_next = 1; demand_result if pl_sup_next = 3
 @withdraw
 view-if: {! return !Q.pl_sup_outsider !}
 title: [? if pl_sup_member : Leave the cabinet with our ministers ?][? if not pl_sup_member : End our support of the cabinet ?]
-subtitle: Cost: 0 resources. [? if pl_sup_member : Our ministers resign and our coalition agreements end. ?][? if not pl_sup_member : Our agreements with the cabinet end at once. ?] [+ pl_sup_withdraw_outcome +]
+subtitle: Cost: [? if pl_sup_mode = "response" : 0 resources. ?][? if pl_sup_mode != "response" : the month's decision. ?] [? if pl_sup_member : Our ministers resign and our coalition agreements end. ?][? if not pl_sup_member : Our agreements with the cabinet end at once. ?] [+ pl_sup_withdraw_outcome +]
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'withdraw', Q.pl_sup_mode).available !}
 unavailable-subtitle: [+ pl_sup_withdraw_reason +]
 on-arrival: {!
@@ -174,7 +174,7 @@ go-to: demand_result
 @persuade_military
 view-if: {! return !Q.pl_sup_outsider && PolishGovernment.militaryCaseOpen(Q) !}
 title: [? if pl_sup_member : Propose a compromise with Piłsudski in the Council of Ministers, without a threat ?][? if not pl_sup_member : Ask the cabinet for a compromise with Piłsudski, without a threat ?]
-subtitle: Cost: 0 resources. The cabinet carries it out itself at its next review, if Piłsudski accepts. No threat and no relation change either way.
+subtitle: Cost: the month's decision. The cabinet carries it out itself at its next review, if Piłsudski accepts. No threat and no relation change either way.
 choose-if: {! return PolishGovernment.supportOptionStatus(Q, 'persuade', Q.pl_sup_mode, 'military_compromise').available !}
 unavailable-subtitle: [+ pl_sup_military_reason +]
 on-arrival: {!
@@ -221,7 +221,7 @@ A threat must be real. We decide now, without spending another month.
 
 @carry_out
 title: [? if pl_sup_member : Carry out the threat: leave the cabinet ?][? if not pl_sup_member : Carry out the threat: end our support ?]
-subtitle: Cost: 0 resources. [? if pl_sup_member : The ordinary effects of leaving the cabinet. ?][? if not pl_sup_member : The ordinary effects of ending our support. ?] [+ pl_sup_withdraw_outcome +]
+subtitle: Cost: 0 resources. [? if pl_sup_member : Our ministers resign. ?][? if not pl_sup_member : We no longer support the cabinet. ?] [+ pl_sup_withdraw_outcome +]
 on-arrival: {!
 var result = PolishGovernment.answerThreat(Q, 'carry_out');
 Q.pl_sup_fell = result.fell ? 1 : 0;
@@ -230,8 +230,8 @@ Q.pl_sup_left = result.outcome;
 go-to: governs if not pl_sup_fell; fallen if pl_sup_fell
 
 @back_down
-title: Back down
-subtitle: Cost: 0 resources. Our reputation for keeping our word falls (−5); later threats against this cabinet count only as persuasion.
+title: Back down from the threat
+subtitle: Cost: 0 resources. Our credibility falls (−5), and as long as this cabinet lasts it will take our every next threat for a mere request.
 on-arrival: {!
 PolishGovernment.answerThreat(Q, 'back_down');
 !}
@@ -266,9 +266,9 @@ new-page: true
 
 [? if pl_sup_accepted and pl_sup_postulate = "worker_protection" : **The government accepts.** Financed worker protection enters the plan of the cabinet; its minister of Labour is to start it within four months. ?]
 
-[? if pl_sup_accepted and pl_sup_postulate = "military_compromise" : **The government accepts.** The compromise enters the plan of the cabinet. The cabinet offers Piłsudski a military function under civilian control at its next review; if he refuses, the plan drops it. ?]
+[? if pl_sup_accepted and pl_sup_postulate = "military_compromise" : **The government accepts.** The compromise enters the plan of the cabinet. Within a few months it will offer Piłsudski a post in the army under the minister; if he refuses, the matter falls. ?]
 
-[? if pl_sup_accepted and pl_sup_postulate = "reform" : **The government accepts.** The reform enters the plan of the cabinet; its minister of Labour is to start it within three months. Once it comes into force, it counts as a reform of PPS. ?]
+[? if pl_sup_accepted and pl_sup_postulate = "reform" : **The government accepts.** The reform enters the plan of the cabinet; its minister of Labour is to start it within three months. Once it comes into force, PPS too gets the credit for it. ?]
 
 [? if not pl_sup_accepted and pl_sup_member : We stay in the cabinet as before. ?]
 

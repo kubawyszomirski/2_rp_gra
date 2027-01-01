@@ -74,8 +74,9 @@ test('1.94 (4B): the card comes at a growing threat, names the causes, and force
   assert.equal(PolishPolitics.rightCardAvailable(Q), true);
   PolishPolitics.rightView(Q);
   assert.equal(Q.pl_right_text, 'Prawica zbiera siły: prasa endecka wzywa do obalenia rządu z socjalistami, a endecja i jej sojusznicy organizują wiece przeciw ' +
-    'socjalistom w rządzie i podatkom od majątku i reformom uderzającym we własność. Jeśli groźba będzie rosła, prawica wyprowadzi tłumy na ulice.');
-  assert.match(Q.pl_right_wait_line, /^Koszt: 0 jednostek środków\. Prawica dalej zbiera siły; karta wróci dopiero wtedy, gdy wyprowadzi tłumy na ulice\.$/);
+    'socjalistom w rządzie oraz podatkom od majątku i reformom uderzającym we własność. Jeśli groźba będzie rosła, prawica wyprowadzi ' +
+    'tłumy na ulice.');
+  assert.match(Q.pl_right_wait_line, /^Koszt: 0 jednostek środków\. Prawica dalej zbiera siły; zajmiemy się nią znowu dopiero wtedy, gdy wyprowadzi tłumy na ulice\.$/);
   const [zln, pschd, centrum, democracy] = [S.actors.relations.zln, S.actors.relations.pschd, S.actors.pps.factions.centrum.dissent, S.politics.democracy_effects.length];
   const text = PolishPolitics.rightChoose(Q, 'force');
   assert.equal(S.politics.right.mobilisation, 0, '25 − 35, not below 0');

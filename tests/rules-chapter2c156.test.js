@@ -147,7 +147,7 @@ test('Ścieżka C, ZNR z największym klubem 1.56: prezydent powierza rząd Pił
   assert.equal(S.chapter_two.camp_name, 'znr', 'the name stays');
   assert.match(government, /Union for the Repair of the Republic has won the largest club/);
   assert.match(government, /entrusted the cabinet to Józef Piłsudski/);
-  assert.match(speaker, /Kazimierz Bartel of ZNR/);
+  assert.match(speaker, /Kazimierz Bartel/);
   assert.equal(cabinet.pm, 'pilsudski');
   assert.equal(cabinet.formed_at, T(1928, 2));
   assert.ok(cabinet.supporter_ids.indexOf('bbwr') >= 0);
@@ -181,7 +181,6 @@ test('Ścieżka C po kompromisie 1.56: połowa nacisku, sześć miesięcy bez rz
   assert.equal(when(met, 'polish_event_hromada').length, 1);
   // The ultimatum takes the place of the warning; the rejected ultimatum is followed by a coup in the Sejm.
   assert.equal(when(met, 'polish_event_shadow_ultimatum').length, 1);
-  assert.deepEqual(when(met, 'polish_event_coup_warning'), []);
   assert.ok(f5.indexOf('polish_event_coup.commit_militia') >= 0);
   assert.ok(!f5.some(id => /commit_rail|commit_both/.test(id)), 'no strike of the railway workers in the Sejm');
   assert.deepEqual(f10, ['polish_chapter_two']);

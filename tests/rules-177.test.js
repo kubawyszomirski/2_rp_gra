@@ -83,9 +83,9 @@ test('1.77 (2A): PPS w rządzie głosuje przeciw pakietowi — premier grozi, a 
   assert.match(page(engine), /Premier ostrzega, że jeśli PPS zagłosuje przeciw pakietowi, odwoła naszych ministrów, bo partia, która zasiada w rządzie, ma głosować za jego budżetem\. Bez naszych głosów rząd nie ma większości\./);
   assert.deepEqual(choicesOf(engine).map(c => c.title), ['Ustępujemy', 'Odchodzimy z rządu', 'Opieramy się na naszych organizacjach']);
   for (const c of choicesOf(engine)) assert.match(c.subtitle, /^Koszt: 0 jednostek środków\. /, c.id);
-  assert.match(find(engine, 'polish_budget_package.threat_yield').subtitle, /PPS jednak głosuje za pakietem i zostaje w rządzie\. Lewica jest niezadowolona \(\+4\), a nasza wiarygodność spada\./);
-  assert.match(find(engine, 'polish_budget_package.threat_leave').subtitle, /a nasi ministrowie odchodzą z rządu; Lewica jest zadowolona \(−3\), a nasza wiarygodność rośnie\. Bez naszych głosów rząd nie ma większości, więc upadnie\./);
-  assert.match(find(engine, 'polish_budget_package.threat_resist').subtitle, /Rząd nie ma większości bez nas, więc premier ustąpi, a PPS zostanie w rządzie; relacja z partią premiera się pogorszy\./);
+  assert.match(find(engine, 'polish_budget_package.threat_yield').subtitle, /PPS jednak głosuje za pakietem i zostaje w rządzie\. Niezadowolenie Lewicy PPS wzrasta \(\+4\), a nasza wiarygodność spada\./);
+  assert.match(find(engine, 'polish_budget_package.threat_leave').subtitle, /a nasi ministrowie odchodzą z rządu; niezadowolenie Lewicy PPS spada \(−3\), a nasza wiarygodność rośnie\. Bez naszych głosów rząd nie ma większości, więc upadnie\./);
+  assert.match(find(engine, 'polish_budget_package.threat_resist').subtitle, /Rząd nie ma większości bez nas, więc premier ustąpi, a PPS zostanie w rządzie; stosunki z partią premiera się pogorszą\./);
   const relation = S.actors.relations.psl_piast;
   chooseId(engine, 'polish_budget_package.threat_resist');
   assert.match(page(engine), /PPS odmawia i pokazuje siłę swoich związków i Milicji; premier ustępuje, a nasi ministrowie zostają w rządzie\. PPS głosuje przeciw pakietowi\./);
@@ -177,18 +177,18 @@ test('1.77 (3A): „W obronie Republiki” — NPR i chadecja nie blokują poroz
   assert.equal(PolishSecurity.centrolewStatus(Q, 'left').available, true);
   assert.equal(PolishSecurity.centrolewStatus(Q, 'broad').available, true, 'NPR and the Christian Democrats do not block it');
   S.actors.relations.psl_piast = 40;
-  assert.equal(PolishSecurity.centrolewStatus(Q, 'broad').reason, 'Relation with PSL Piast is below 55.');
+  assert.equal(PolishSecurity.centrolewStatus(Q, 'broad').reason, 'Our relations with PSL Piast are too weak for an agreement.');
   S.actors.relations.psl_piast = 60;
   // Z — 1.87 (3B): the agreement is an event on the screen.
   engine.goToScene('polish_event_centrolew');
   assert.deepEqual(choicesOf(engine).filter(c => c.ok).map(c => c.id), ['polish_event_centrolew.left', 'polish_event_centrolew.broad', 'polish_event_centrolew.without_agreement']);
   // Z — 1.90 (11B): NPR joins the agreement of the left too, without a condition.
-  assert.match(find(engine, 'polish_event_centrolew.left').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie and NPR: a clear programme\./);
-  assert.match(find(engine, 'polish_event_centrolew.broad').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats: more votes/);
+  assert.match(find(engine, 'polish_event_centrolew.left').subtitle, /^Cost: 0 resources\. A clear programme/);
+  assert.match(find(engine, 'polish_event_centrolew.broad').subtitle, /^Cost: 0 resources\. With PSL Wyzwolenie, NPR, PSL Piast and the Christian Democrats we have more votes/);
   PolishSecurity.centrolewChoose(Q, 'broad');
   assert.deepEqual(S.chapter_two.centrolew.partners, ['psl_wyzwolenie', 'npr', 'psl_piast', 'pschd']);
   assert.match(Q.pl_c2_cl_result, /^PPS, PSL Wyzwolenie, PSL Piast, NPR and the Christian Democrats form the Centrolew to defend the Republic and democracy together\.$/);
   const map = Object.values(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'source', 'i18n', 'pl', 'scenes', 'polish_event_centrolew.scene.json'), 'utf8')).lines);
-  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie” i NPR: wyraźny program.')));
-  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie”, NPR, PSL „Piast” i chadecją: więcej głosów')));
+  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie” i NPR łączy nas wyraźny program.')));
+  assert.ok(map.some(v => v.startsWith('subtitle: Koszt: 0 jednostek środków. Z PSL „Wyzwolenie”, NPR, PSL „Piast” i chadecją mamy więcej głosów')));
 });

@@ -6,6 +6,7 @@ view-if: {! return !!Q.S && !!Q.polish_security_rules && PolishSecurity.inquiryD
 on-arrival: {!
 // Z — 1.55 (decision 5A of 3 XII 2026): once in 1929 on the path L, for a PPS outside the cabinet (PolishSecurity.inquiryChoose; an
 // alternative course).
+PolishSecurity.legalInquiryView(Q);
 !}
 
 = The affair of the contracts
@@ -18,7 +19,7 @@ The press reveals that the officials of a ministry gave state contracts to the f
 
 @tribunal
 title: Demand the Tribunal of State
-subtitle: Cost: 0 resources. If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but the parties of the cabinet move away from us (−3). The Left is pleased (−2).
+subtitle: Cost: 0 resources. If the Sejm puts the minister before the Tribunal, the authority of the Sejm and our credibility grow, but relations with the parties of the cabinet will worsen (−3). [+ pl_c2_iq_count +] The discontent of the Left of PPS falls (−2).
 on-arrival: {!
 PolishSecurity.inquiryChoose(Q, 'tribunal');
 !}
@@ -34,7 +35,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: Cost: 0 resources. The parties of the cabinet lose nothing, but the Left is displeased (+2).
+subtitle: Cost: 0 resources. The parties of the cabinet lose nothing, but the discontent of the Left (+2) and the Centre of PPS (+1) rises.
 on-arrival: {!
 PolishSecurity.inquiryChoose(Q, 'silent');
 !}

@@ -12,7 +12,7 @@ PolishSecurity.brestView(Q);
 
 = The arrests
 
-[? if pl_c2_br_light = 0 : In one night the police have arrested the leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. Hundreds of party workers are in prison, the issues of "Robotnik" are seized and the party funds run low. ?]
+[? if pl_c2_br_light = 0 : In one night the police have arrested the leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. Hundreds of activists of the opposition are in prison, the issues of "Robotnik" are seized and the party funds run low. ?]
 
 [? if pl_c2_br_light = 1 : In one night the police have arrested several leaders of the opposition, among them deputies of PPS and Wincenty Witos, and taken them to the fortress in Brest. The camp is not strong enough for more: dozens of party workers are in prison, and some issues of "Robotnik" are seized. ?]
 
@@ -22,7 +22,7 @@ PolishSecurity.brestView(Q);
 
 @protest
 title: Protest and go on with the campaign
-subtitle: Cost: 0 resources. We keep to the legal path. Our credibility grows, but the Left would like a stronger answer.
+subtitle: Cost: 0 resources. We keep to the way of the law. Our credibility grows (+2), but the discontent of the Left of PPS rises (+2).
 on-arrival: {!
 PolishSecurity.brestChoose(Q, 'protest');
 !}
@@ -30,7 +30,7 @@ go-to: result
 
 @strike
 title: Call a general strike
-subtitle: Cost: 0 resources. With ready unions the camp may give way and free the prisoners; a failed strike costs the unions members and trust.
+subtitle: Cost: 0 resources. The stronger and better prepared the unions, the greater the chance that the sanacja gives way and frees the prisoners. A failed strike costs the unions members (−4) and trust (−5), and relations with Piłsudski will worsen whatever the outcome.
 on-arrival: {!
 PolishSecurity.brestChoose(Q, 'strike');
 !}

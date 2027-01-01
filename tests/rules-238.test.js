@@ -90,7 +90,7 @@ test('2.38, uzbrojenie ludu: the options with the Milicja keep the texts of 2.34
 
 test('2.38 „Sprawy wojskowe”, chapter IV: the promotions speak of the sanacja, not of Piłsudski', () => {
   const c = open(at(), 'polish_gov_military');
-  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu. ' + GONE + FACTION);
+  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu i decyzja miesiąca. ' + GONE + FACTION);
   const a = army(c.S), before = [a.loyalty_legal, a.loyalty_pils, c.S.actors.relations.pilsudski, c.S.actors.relations.bbwr, mood(c.S), c.S.economy.budget];
   const shares = PolishSecurity.natShares(c.S).government;
   assert.equal(promote(c), DONE + FACTION);
@@ -103,7 +103,7 @@ test('2.38 „Sprawy wojskowe”, chapter IV: the promotions speak of the sanacj
 
 test('2.38 „Sprawy wojskowe”, chapter IV: without the Piłsudczycy in the party nobody protests, and an army without men of the sanacja closes the option', () => {
   const c = open(at({faction: false}), 'polish_gov_military');
-  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu. ' + GONE);
+  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu i decyzja miesiąca. ' + GONE);
   assert.equal(promote(c), DONE);
   assert.equal(mood(c.S), 0);
   army(c.S).loyalty_pils = 0;
@@ -115,7 +115,7 @@ test('2.38 „Sprawy wojskowe”, chapter IV: without the Piłsudczycy in the pa
 
 test('2.38 „Sprawy wojskowe”, while Piłsudski lives: the text and the effects of the earlier chapters stay', () => {
   const c = open(at({marshal: true}), 'polish_gov_military');
-  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu. Wojsko słabiej sprzyja Piłsudskiemu (−3), ale stosunki z Piłsudskim się psują (−10), a piłsudczycy w PPS protestują (+8).');
+  assert.equal(sub(c, 'promote_officers'), 'Koszt: 1 jednostka budżetu i decyzja miesiąca. Wojsko słabiej sprzyja Piłsudskiemu (−3), ale stosunki z Piłsudskim się psują (−10), a piłsudczycy w PPS protestują (+8).');
   const relation = c.S.actors.relations.pilsudski, dissent = mood(c.S);
   assert.equal(promote(c), 'Awansują oficerowie wierni rządowi; kosztuje to 1 jednostkę budżetu. Wojsko słabiej sprzyja Piłsudskiemu (−3). Stosunki z Piłsudskim się psują (−10), a piłsudczycy w PPS protestują (+8).');
   assert.deepEqual([c.S.actors.relations.pilsudski, mood(c.S)], [relation - 10, dissent + 8]);

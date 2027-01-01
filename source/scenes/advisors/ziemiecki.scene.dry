@@ -5,9 +5,8 @@ card-image: img/polish/ziemiecki.jpg
 view-if: ziemiecki_advisor = 1
 new-page: true
 on-arrival: {!
-// Adviser actions of technical reference 10.4.3 (card catalogue 6.6): 0 T, their own R, one shared cooldown of
-// six months for all advisers (4.4); the effects are the approved P numbers, applied by PolishParty.
-PolishParty.advisorView(Q, 'ziemiecki');
+// Z — 1.42: a portrait of a member of the Committee with a short biography and no actions; the retired actions went
+// with 2.41 (A15).
 PolishParty.shortBio(Q, 'ziemiecki');
 !}
 
@@ -16,32 +15,3 @@ PolishParty.shortBio(Q, 'ziemiecki');
 [+ pl_adv_faction +]. [+ pl_adv_bio +]
 
 - @root: Return to main
-
-@emergency_fundraising
-title: Emergency Fundraising
-subtitle: Cost: 0 resources. An emergency infusion of resources: the party's money grows at once (+2).
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'ziemiecki', 'emergency_fundraising').available !}
-unavailable-subtitle: [+ pl_advact_emergency_fundraising_why +]
-call: polish_advisor_commit
-on-arrival: {!
-// Z — 0.79 (decision 5A of 14 X 2026): in place of the conditional toleration.
-PolishParty.advisorAction(Q, 'ziemiecki', 'emergency_fundraising');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.
-
-@municipal_socialism
-title: Municipal Socialism
-subtitle: Cost: 1 resource. In the large cities the base reach of PPS grows (+8) and PPS gains among workers, intelligentsia and petty bourgeoisie; no town hall or city budget. Builds reformism.
-choose-if: {! return PolishParty.advisorActionStatus(Q, 'ziemiecki', 'municipal_socialism').available !}
-unavailable-subtitle: [+ pl_advact_municipal_socialism_why +]
-call: polish_advisor_commit
-on-arrival: {!
-PolishParty.advisorAction(Q, 'ziemiecki', 'municipal_socialism');
-!}
-
-[+ pl_party_result +]
-
-- @root: Continue.

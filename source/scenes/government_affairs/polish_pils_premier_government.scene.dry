@@ -22,7 +22,7 @@ Piłsudski stands outside the cabinet, and his followers in the army and in PPS 
 
 @propose
 title: Offer Piłsudski the premiership
-subtitle: Cost: 0 budget units. The prime minister resigns, and we form a new cabinet with Piłsudski at its head if our partners agree. The threat of a coup falls (−20) once he is appointed; needs good relations with Piłsudski.
+subtitle: Cost: [+ pl_pils_cost +]. The prime minister resigns, and we form a new cabinet with Piłsudski at its head if our partners agree. The threat of a coup falls (−20) once he is appointed; needs good relations with Piłsudski.
 choose-if: {! return PolishSecurity.concessionStatus(Q, 'pils_premier').available !}
 unavailable-subtitle: [+ pl_pils_premier_why +]
 on-arrival: {!
@@ -32,6 +32,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

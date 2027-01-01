@@ -132,10 +132,10 @@ test('2.07 (M2) the congress of Vienna in Polish', () => {
   c.engine.goToScene('polish_event_lsi_vienna');
   assert.match(page(c.engine), /W lipcu 1931 roku Socjalistyczna Międzynarodówka Robotnicza obraduje na kongresie w Wiedniu\./);
   assert.deepEqual(['@dictatorship', '@fascism', '@silent'].map(id => flat(choice(c.engine, id).title)),
-    ['Nazywamy rządy sanacji dyktaturą', 'Nazywamy je faszyzmem', 'Nie nazywamy ich wcale']);
+    ['Nazywamy rządy sanacji dyktaturą', 'Nazywamy je faszyzmem', 'Unikamy odpowiedzi']);
   for (const id of ['@dictatorship', '@fascism', '@silent']) assert.match(flat(choice(c.engine, id).subtitle), /^Koszt: 0 jednostek środków\. /);
   choose(c.engine, '@silent');
-  assert.match(page(c.engine), /Delegaci PPS nie nazywają rządów sanacji wcale\./);
+  assert.match(page(c.engine), /Delegaci PPS unikają odpowiedzi\./);
 });
 
 test('2.07 (M3) the card „Międzynarodówka”: the dues cost a resource and the month, +8, and the card comes back a year later with one other contact', () => {
@@ -307,8 +307,8 @@ test('2.07 the card „Międzynarodówka” in Polish: the titles and the „Kos
   assert.deepEqual(ids(c.engine), ['@dues', '@c1', '@none', '@easy_discard'].filter(id => ids(c.engine).indexOf(id) >= 0));
   assert.deepEqual(['@dues', '@c1', '@none'].map(id => flat(choice(c.engine, id).title)),
     ['Płacimy składki i wysyłamy delegatów', 'Uczymy się od skandynawskich socjaldemokratów porozumienia z partiami chłopskimi', 'Nie zajmujemy się tym teraz']);
-  assert.match(flat(choice(c.engine, '@dues').subtitle), /^Koszt: 1 jednostka środków\. /);
-  assert.match(flat(choice(c.engine, '@c1').subtitle), /^Koszt: 1 jednostka środków\. W 1933 roku socjaldemokraci w Danii i Szwecji/);
+  assert.match(flat(choice(c.engine, '@dues').subtitle), /^Koszt: 1 jednostka środków i decyzja miesiąca\. /);
+  assert.match(flat(choice(c.engine, '@c1').subtitle), /^Koszt: 1 jednostka środków i decyzja miesiąca\. W 1933 roku socjaldemokraci w Danii i Szwecji/);
   assert.match(flat(choice(c.engine, '@none').subtitle), /^Koszt: 0 jednostek środków\. /);
   choose(c.engine, '@c1');
   assert.match(page(c.engine), /Proponujemy ludowcom wspólny program przeciw kryzysowi na wzór skandynawski/);

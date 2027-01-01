@@ -60,7 +60,6 @@ const army = S => force(S, 'army');
 const sum = f => f.loyalty_legal + f.loyalty_pils + f.loyalty_neutral;
 const dissent = (S, id) => S.actors.pps.factions[id].dissent;
 const impulses = (S, prefix) => S.coup.impulses.filter(i => i.id.startsWith(prefix));
-const armyProject = S => Object.values(S.projects).find(p => p.type === 'army_control');
 
 test('Gotowość wojska: democracy 60 / 75 / 45 / 100 leaves the loyalties of the army / moves 3.75 pp from Piłsudski to neutral / 3.75 pp back / at most 10 pp; the legal share never moves, the sum stays 1', () => {
   const Q = quiet();
@@ -205,7 +204,7 @@ test('Ustępstwo Piłsudskiemu: the military function: one relief of pressure, o
   assert.deepEqual(impulses(S, 'pils_agreement').map(i => i.value), [-12]);
 });
 
-test('Pula ustępstw wojskowych: no card of concessions in opposition or under toleration; access with PPS in the cabinet holding Military Affairs; the Sejm still votes the laws', () => {
+test('Pula ustępstw wojskowych: no card of concessions in opposition or under toleration; access with PPS in the cabinet holding Military Affairs', () => {
   const Q = quiet(dendry.startJanuaryGame());
   const S = Q.S;
   assert.equal(S.cabinet.pps_mode, 'external_support', 'the opening toleration of Ponikowski');
@@ -213,8 +212,6 @@ test('Pula ustępstw wojskowych: no card of concessions in opposition or under t
   S.cabinet.pps_mode = 'opposition';
   S.cabinet.supporter_ids = S.cabinet.supporter_ids.filter(id => id !== 'pps');
   assert.equal(PolishSecurity.pilsCardAvailable(Q), false, 'opposition');
-  PolishPolitics.openCase(Q, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
-  assert.equal(PolishProjects.armyOversightAvailable(Q), true, 'the Sejm can still take up the military case');
   withPortfolios(Q, 'interior');
   assert.equal(PolishSecurity.pilsCardAvailable(Q), false, 'a portfolio without the competence');
   withPortfolios(Q, 'reichswehr');
@@ -252,21 +249,17 @@ test('Ustępstwa a linia: under support all concessions; under the conditional l
   assert.equal(dissent(lines.conditional.S, 'centrum'), dCond + 8);
 });
 
-test('Ograniczona reforma wojska (the old card of the Parliament deck, Z — 1.02): for the same group full oversight gives legal loyalty +0.05 and army +2 in its law; the limited reform +0.025 and army 0; 1 B once each', () => {
+// Z — 2.41 (A15): the old card of the Parliament deck left the game; the reform itself is carried out after the bill of 1.45.
+test('Ograniczona reforma wojska: for the same group full oversight gives legal loyalty +0.05; the limited reform +0.025; 1 B once each', () => {
   const results = {};
   for (const variant of ['civilian_oversight', 'limited_reform']) {
     const Q = withPortfolios(ppsMajority(quiet()), 'reichswehr');
     const S = Q.S, near = army(S), legal0 = near.loyalty_legal, pool0 = S.economy.budget;
-    PolishPolitics.openCase(Q, { id: 'military_case', kind: 'military', subject: 'the organisation of the supreme military authorities' });
-    PolishProjects.armyOversightChoose(Q, variant);
-    const project = armyProject(S);
-    assert.equal(project.variant, variant);
-    const law = S.parliament.laws.at(-1);
+    const project = PolishProjects.createProject(Q, 'army_control', variant, { sponsor: 'cabinet' });
+    PolishProjects.launchProject(Q, project, { sponsor: 'cabinet' });
     settle(Q);
-    results[variant] = { army: law.programme.army, decree: !!law.decree, paid: pool0 - S.economy.budget, legal: near.loyalty_legal - legal0, sum: sum(near), status: project.status };
+    results[variant] = { paid: pool0 - S.economy.budget, legal: near.loyalty_legal - legal0, sum: sum(near), status: project.status };
   }
-  assert.deepEqual([results.civilian_oversight.army, results.limited_reform.army], [2, 0]);
-  assert.deepEqual([results.civilian_oversight.decree, results.limited_reform.decree], [false, false], 'the Parliament deck files a law for a vote');
   assert.deepEqual([results.civilian_oversight.paid, results.limited_reform.paid], [1, 1]);
   close(results.civilian_oversight.legal, 0.05, 1e-12);
   close(results.limited_reform.legal, 0.025, 1e-12);
@@ -723,35 +716,6 @@ test('Słabe organizacje 1.35: only a strong union of railway workers and Akcja 
   PolishSecurity.coupView(Q);
   // Z — 1.75 (the user's sentence of 10 XII 2026).
   assert.match(Q.pl_coup_story, /Our organisations proved too weak to give real help to either side\./);
-});
-
-// Z — 1.40 (decision Z1): the warning comes with the start of the preparations, about three months before the coup.
-test('Ostrzeżenie 1.40: with the start of the preparations, about three months before the coup; in words, with where PPS stands', () => {
-  const Q = quiet();
-  const S = Q.S, T = PolishRules.timeOf;
-  S.coup.pressure = 60;
-  PolishSecurity.checkCoupGates(Q, T(1926, 3));
-  assert.equal(PolishSecurity.coupWarningDue(Q), false, 'no warning without preparations');
-  S.cabinet.configuration_id = 'chjeno_piast';
-  PolishSecurity.checkCoupGates(Q, T(1926, 4));
-  // Z — 1.68 (decision 3 of 5 XII 2026): the card „Groźba zamachu” left the game, so it never comes; its texts stay for old saves.
-  assert.equal(PolishSecurity.coupWarningDue(Q), false, 'the warning card is retired');
-  PolishRules.setLanguage('pl');
-  try {
-    PolishSecurity.coupWarningView(Q);
-    assert.match(Q.pl_cw_push, /^Oficerowie wierni Piłsudskiemu szykują się, by w ciągu kilku miesięcy uderzyć; popycha ich to, że do władzy wróciła prawica/);
-    assert.match(Q.pl_cw_stop, /^Zamach powstrzyma porozumienie z Piłsudskim albo bardzo silna demokracja .*; dziś jesteśmy od tego daleko\.$/);
-    assert.match(Q.pl_cw_fight, /bez nas najpewniej wygra Piłsudski, .*: nasz związek kolejarzy jest jeszcze za słaby, a nasza Milicja nie jest jeszcze Akcją Socjalistyczną\.$/);
-    // Z — 1.38: one sentence each.
-    for (const text of [Q.pl_cw_push, Q.pl_cw_stop, Q.pl_cw_fight]) assert.equal((text.match(/[.!?](\s|$)/g) || []).length, 1, text);
-    assert.doesNotMatch(Q.pl_cw_push + Q.pl_cw_stop + Q.pl_cw_fight, /\d/, 'no numbers');
-  } finally {
-    PolishRules.setLanguage('en');
-  }
-  PolishSecurity.coupWarningSeen(Q);
-  assert.equal(PolishSecurity.coupWarningDue(Q), false);
-  PolishSecurity.checkCoupGates(Q, T(1926, 5));
-  assert.equal(PolishSecurity.coupWarningDue(Q), false, 'once for the preparations');
 });
 
 test('Zakończenie 1.35: first the result, then our side, then what follows', () => {

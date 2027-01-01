@@ -1,5 +1,5 @@
 title: Return to hand
-subtitle: Leave without acting; the card goes back to your hand. Opening a card and returning it cost nothing.
+subtitle: It costs nothing; we can come back to this matter.
 view-if: last_advisor_action = 0 and last_cabinet_action = 0
 go-to: root
 on-arrival: {!

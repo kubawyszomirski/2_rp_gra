@@ -29,9 +29,9 @@ test('Ustawa w rządzie 1.45 (U4): without the ministry PPS proposes the bill to
     assert.equal(PolishProjects.billCardAvailable(Q, 'unemployment'), true);
     PolishProjects.billCardView(Q, 'unemployment');
     // Z — 1.78: no limited version; who files the bill stands in the option.
-    assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_show], ['Proponujemy ustawę partnerom', 0]);
+    assert.deepEqual([Q.pl_bill_file_title, Q.pl_bill_limited_show], ['Proponujemy partnerom ustawę: zasiłek dla każdego bezrobotnego', 0]);
     // Z — 1.89 (decision 8A): proposing the bill to the partners costs no resources.
-    assert.match(Q.pl_bill_file_line, /^Koszt: 0 jednostek środków\. Każdy bezrobotny dostanie zasiłek z budżetu państwa.* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Gdyby Sejm głosował dziś, ustawa /);
+    assert.match(Q.pl_bill_file_line, /^Koszt: decyzja miesiąca\. Każdy bezrobotny dostanie zasiłek z budżetu państwa.* PPS jest w rządzie, ale resort pracy nie jest nasz: gdy wszyscy partnerzy się zgodzą, wniesie ją rząd\. Gdyby Sejm głosował dziś, ustawa /);
     Q.S.actors.relations.npr = 0;
     const refused = PolishProjects.billFileStatus(Q, 'unemployment', 'file');
     assert.deepEqual([refused.available, refused.reason], [false, 'Partnerzy się nie zgodzą: odmawia Narodowa Partia Robotnicza.']);
@@ -50,7 +50,7 @@ test('Ustawa w rządzie 1.45 (U4): with the partners’ consent the cabinet file
   assert.deepEqual(PolishProjects.billRefusals(Q, 'unemployment', 1, 'c0'), []);
   assert.equal(PolishProjects.billFileStatus(Q, 'unemployment', 'c0').available, true);
   const text = PolishProjects.billFile(Q, 'unemployment', 'c0');
-  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed \(a benefit without the farm labourers and the small workshops\)”\. The Sejm debates it at once\./); // Z — 1.92 (8A)
+  assert.match(text, /^Our partners agree, and the cabinet files the bill “Protection of the unemployed \(a benefit without the farm labourers and the small workshops\)”\. The Sejm opens the debate\./); // Z — 1.92 (8A)
   const pending = PolishProjects.initiativeState(Q.S).pending;
   assert.deepEqual([pending.sponsor, pending.index, pending.offer, pending.deal], ['cabinet', 1, 'both', 'c0']);
   // Z — 1.92 (8A): the vote in the same month.

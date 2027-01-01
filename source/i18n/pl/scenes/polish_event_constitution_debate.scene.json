@@ -6,7 +6,7 @@
   "subtitle: The right and PSL “Piast” want to repair the March Constitution; PPS announces its postulates.": "subtitle: Prawica i PSL „Piast” chcą naprawy konstytucji marcowej; PPS ogłasza swoje postulaty.",
   "= A debate on the constitution": "= Debata o konstytucji",
   "Our postulates: [+ pl_con_draft_text +].": "Nasze postulaty: [+ pl_con_draft_text +].",
-  "title: We announce our postulates": "title: Ogłaszamy nasze postulaty",
+  "title: [? if pl_con_any : We announce our postulates ?][? if not pl_con_any : We announce no postulates ?]": "title: [? if pl_con_any : Ogłaszamy nasze postulaty ?][? if not pl_con_any : Nie ogłaszamy postulatów ?]",
   "subtitle: Cost: 0 resources.": "subtitle: Koszt: 0 jednostek środków.",
   "- @root: Continue.": "- @root: Dalej.",
   "title: [+ pl_con_democratic_guarantees_mark +] Democratic guarantees": "title: [+ pl_con_democratic_guarantees_mark +] Gwarancje demokratyczne",
@@ -16,6 +16,6 @@
   "title: [+ pl_con_presidential_arbitration_mark +] Presidential arbitration": "title: [+ pl_con_presidential_arbitration_mark +] Arbitraż prezydencki",
   "title: [+ pl_con_labour_chamber_mark +] A Chamber of Labour in place of the Senate": "title: [+ pl_con_labour_chamber_mark +] Izba Pracy w miejsce Senatu",
   "title: [+ pl_con_unicameral_mark +] One chamber: the abolition of the Senate": "title: [+ pl_con_unicameral_mark +] Jedna izba: zniesienie Senatu",
-  "At its congress on 26 October 1924 the Popular National Union (ZLN) demanded a “repair of the constitution” — a President who may dissolve the Sejm, a Senate equal to the Sejm and fewer deputies — and in December PSL “Piast” also declared a change necessary. Now PPS announces its postulates, and in the middle of 1926 the government will prepare an amendment of the constitution and decide on each of them separately.": "Na kongresie 26 października 1924 r. Związek Ludowo-Narodowy zażądał „naprawy konstytucji”: prezydenta z prawem rozwiązania Sejmu, Senatu równorzędnego z Sejmem i mniejszej liczby posłów, a w grudniu zmianę uznał za konieczną także kongres PSL „Piast”. Teraz PPS ogłasza swoje postulaty, a w połowie 1926 roku rząd przygotuje nowelę konstytucji i o każdym z nich zdecyduje osobno."
+  "At its congress on 26 October 1924 the Popular National Union (ZLN) demanded a “repair of the constitution” — a President who may dissolve the Sejm, a Senate equal to the Sejm and fewer deputies — and in December PSL “Piast” also declared a change necessary. Now PPS announces its postulates; they will come back when the government takes up a change of the constitution.": "Na kongresie 26 października 1924 r. Związek Ludowo-Narodowy zażądał „naprawy konstytucji”: prezydenta z prawem rozwiązania Sejmu, Senatu równorzędnego z Sejmem i mniejszej liczby posłów, a w grudniu zmianę uznał za konieczną także kongres PSL „Piast”. Teraz PPS ogłasza swoje postulaty; wrócą, gdy rząd zajmie się zmianą konstytucji."
  }
 }

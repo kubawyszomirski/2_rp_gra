@@ -2,19 +2,20 @@
   "source": "scenes/government_affairs/polish_gov_interior.scene.dry",
   "status": "complete",
   "lines": {
+    "subtitle: Cost: 0 budget units. We come back to this matter in three months.": "subtitle: Koszt: 0 jednostek budżetu. Do tej sprawy wrócimy za trzy miesiące.",
     "title: Police": "title: Policja",
     "subtitle: The Interior: the pursuit of political violence, the protection of rallies and strikes, cuts in the establishment.": "subtitle: Resort Spraw Wewnętrznych: ściganie przemocy politycznej, ochrona wieców i strajków, cięcia etatów.",
     "= Police": "= Policja",
-    "The state police answer to the minister of the interior, but many commanders still remember the old order. The minister decides whom the police pursue and whom they protect.": "Policja państwowa podlega ministrowi spraw wewnętrznych, ale wielu komendantów pamięta jeszcze dawne porządki. Minister decyduje, kogo policja ściga, a kogo chroni.",
+    "The state police answer to the minister of the interior, but many of their commanders do not trust the socialists. The minister decides whom the police pursue and whom they protect.": "Policja państwowa podlega ministrowi spraw wewnętrznych, ale wielu jej komendantów nie ufa socjalistom. Minister decyduje, kogo policja ściga, a kogo chroni.",
     "title: Pursue the perpetrators of political violence": "title: Ścigaj sprawców przemocy politycznej",
-    "subtitle: Cost: 1 budget unit. Political violence falls (−5), but the National Democrats and the communists resent the pursuit of their people (−3).": "subtitle: Koszt: 1 jednostka budżetu. Przemoc polityczna spada (−5), ale endecja i komuniści oburzają się na ściganie swoich ludzi (−3).",
+    "subtitle: Cost: 1 budget unit and the month's decision. Political violence falls (−5), but the National Democrats and the communists resent the pursuit of their people (−3).": "subtitle: Koszt: 1 jednostka budżetu i decyzja miesiąca. Przemoc polityczna spada (−5), ale stosunki z endecją i komunistami się pogarszają (−3), bo ścigamy ich ludzi.",
     "title: Protect rallies and strikes": "title: Chroń wiece i strajki",
     "- @root: Continue.": "- @root: Dalej.",
     "title: Do nothing now": "title: Nic nie robimy",
     "title: Cut the police establishment": "title: Zmniejsz etaty policji",
-    "subtitle: Cost: 0 budget units. For half a year the police guard lawful rallies and strikes, even if PPS loses the ministry, so there are fewer clashes; the industrialists are more displeased (+3).": "subtitle: Koszt: 0 jednostek budżetu. Przez pół roku policja pilnuje legalnych wieców i strajków, nawet gdyby PPS straciła resort, więc starć jest mniej, ale niezadowolenie przemysłowców wzrasta (+3).",
+    "subtitle: Cost: the month's decision. For half a year the police guard lawful rallies and strikes, even if PPS loses the ministry, so there are fewer clashes; the industrialists are more displeased (+3).": "subtitle: Koszt: decyzja miesiąca. Przez pół roku policja pilnuje legalnych wieców i strajków, nawet gdyby PPS straciła resort, więc starć jest mniej, ale niezadowolenie przemysłowców wzrasta (+3).",
     "title: Train and promote the police": "title: Szkol i awansuj policjantów",
-    "subtitle: Cost: 1 budget unit. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.": "subtitle: Koszt: 1 jednostka budżetu. Policja szkoli funkcjonariuszy i awansuje tych, którzy są wierni rządowi, a policja bardziej nam ufa (+5). Najwyżej trzy razy w rozdziale, co pół roku.",
-    "subtitle: Cost: 0 budget units. The budget gains 1 unit at once, and there is a little more violence in the country (+2).[? if pl_police_training_shown = 1 :  The police trust us less (−5). ?]": "subtitle: Koszt: 0 jednostek budżetu. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2).[? if pl_police_training_shown = 1 :  Policja mniej nam ufa (−5). ?]"
+    "subtitle: Cost: 1 budget unit and the month's decision. The police train their officers and promote those loyal to the government, and the police trust us more (+5). At most three times in a chapter, half a year apart.": "subtitle: Koszt: 1 jednostka budżetu i decyzja miesiąca. Szkolimy funkcjonariuszy i awansujemy tych, którzy są wierni rządowi, więc policja bardziej nam ufa (+5). Możemy to zrobić najwyżej trzy razy w rozdziale, nie częściej niż co pół roku.",
+    "subtitle: Cost: the month's decision. The budget gains 1 unit at once, and there is a little more violence in the country (+2). [? if pl_police_training_shown = 1 : The police trust us less (−5). ?]": "subtitle: Koszt: decyzja miesiąca. Budżet od razu zyskuje 1 jednostkę, a przemocy w kraju trochę przybywa (+2). [? if pl_police_training_shown = 1 : Policja mniej nam ufa (−5). ?]"
   }
 }

@@ -17,7 +17,7 @@ PolishSecurity.chapterTwoGovernmentView(Q);
 
 @enter
 title: Join the cabinet of [+ pl_c2_g_pm +]
-subtitle: Cost: 0 resources. PPS chooses two portfolios and answers for the cabinet together with the camp of Piłsudski; the dissent of the Piłsudczycy falls (−4) and that of the Left rises (+4).
+subtitle: Cost: 0 resources. PPS chooses two portfolios and answers for the cabinet together with the camp of Piłsudski. Relations with Piłsudski improve (+4) and the discontent of the Piłsudczycy falls (−4), but that of the Left of PPS (+4) and the Centre (+3) rises.
 choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'enter').available !}
 unavailable-subtitle: [+ pl_c2_g_enter_why +]
 on-arrival: {!
@@ -27,7 +27,7 @@ go-to: polish_chapter_two_portfolios
 
 @support
 title: Back the cabinet from outside
-subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own and keeps its freedom to criticise; the relation with Piłsudski improves (+2).
+subtitle: Cost: 0 resources. PPS votes for the cabinet without ministers of its own. Relations with Piłsudski improve (+2) and the discontent of the Piłsudczycy falls (−1), but that of the Left of PPS rises (+2).
 choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'support').available !}
 on-arrival: {!
 PolishSecurity.chapterTwoGovernmentChoose(Q, 'support');
@@ -36,7 +36,7 @@ go-to: result
 
 @opposition
 title: Go into opposition
-subtitle: Cost: 0 resources. PPS takes no responsibility for the cabinet of the camp of Piłsudski; the relation with him worsens (−6) and the dissent of the Piłsudczycy rises (+8).
+subtitle: Cost: 0 resources. PPS does not answer for the cabinet of the camp of Piłsudski, and the discontent of the Left of PPS (−2) and the Centre (−1) falls. Relations with Piłsudski worsen (−6) and the discontent of the Piłsudczycy rises (+8).
 choose-if: {! return PolishSecurity.chapterTwoGovernmentStatus(Q, 'opposition').available !}
 on-arrival: {!
 PolishSecurity.chapterTwoGovernmentChoose(Q, 'opposition');

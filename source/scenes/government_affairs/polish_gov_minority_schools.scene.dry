@@ -36,7 +36,7 @@ The minorities want to teach their children in their own language, and the natio
 
 @own_language
 title: Introduce teaching in the mother tongue
-subtitle: Cost: [+ pl_cost2 +]. The minorities trust PPS more (+4), but the national democrats protest, and our relations with them worsen (−5). The right grows restless. [? if pl_minority_school_rights_own_language_coalition : [+ pl_minority_school_rights_own_language_coalition +] ?]
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. The minorities trust PPS more (+4), but our relations with the national democrats worsen (−5), and the anger of the right rises (+20). [? if pl_minority_school_rights_own_language_coalition : [+ pl_minority_school_rights_own_language_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'minority_school_rights', 'own_language').available !}
 unavailable-subtitle: [+ pl_minority_school_rights_own_language_why +]
 on-arrival: {!
@@ -46,7 +46,7 @@ go-to: result
 
 @agreed_bilingual
 title: Introduce agreed bilingualism
-subtitle: Cost: [+ pl_cost2 +]. Needs an agreement with a minority club; keeping it improves our relations with that club (+4). The minorities trust us a little more (+2), and the national democrats do not protest.
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. We keep our agreement with a minority club, so our relations with it improve (+4). The minorities trust us a little more (+2), and the national democrats do not protest.
 choose-if: {! return PolishProjects.optionStatus(Q, 'minority_school_rights', 'agreed_bilingual').available !}
 unavailable-subtitle: [+ pl_minority_school_rights_agreed_bilingual_why +]
 on-arrival: {!
@@ -56,7 +56,7 @@ go-to: result
 
 @polish_dominance
 title: Impose a school with Polish as its language
-subtitle: Cost: [+ pl_cost2 +]. The national democrats are pleased (+5), but the minorities lose trust (−6), and the clubs of the minorities turn against us; if a cabinet relies on their votes, they may withdraw their support. If we made agreements with them, we break them. [? if pl_minority_school_rights_polish_dominance_coalition : [+ pl_minority_school_rights_polish_dominance_coalition +] ?]
+subtitle: Cost: [+ pl_cost2 +] and the month's decision. Our relations with the national democrats improve (+5), but the minorities lose trust in PPS (−6), and our relations with the Jewish deputies (−10) and the deputies of the other minorities (−15) worsen. We also break the agreements we made with them, and if the cabinet relies on their votes, they may withdraw their support. [? if pl_minority_school_rights_polish_dominance_coalition : [+ pl_minority_school_rights_polish_dominance_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'minority_school_rights', 'polish_dominance').available !}
 unavailable-subtitle: [+ pl_minority_school_rights_polish_dominance_why +]
 on-arrival: {!
@@ -66,6 +66,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months. [? if pl_gc_promise : The clubs of the minorities still wait for us to keep our promise. ?]
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

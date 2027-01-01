@@ -189,8 +189,8 @@
     toleration: ['we support the cabinet from outside', 'tolerujemy rząd'], opposition: ['in opposition', 'w opozycji'], none: ['no cabinet now', 'teraz bez rządu']});
   const REPUBLIC_NOW = Object.freeze([['calm', 'spokojnie'], ['the army is restless', 'wojsko niespokojne'], ['the threat of a coup', 'groźba zamachu'],
     ['a coup is at hand', 'zamach wisi w powietrzu']]);
-  const REPUBLIC_END = Object.freeze({pils_victory: ['Piłsudski in power', 'Piłsudski u władzy'], legal_victory: ['the government defended', 'rząd obroniony'],
-    constitutional_compromise: ['a compromise', 'kompromis'], prolonged_conflict: ['a conflict without a winner', 'konflikt bez zwycięzcy']});
+  const REPUBLIC_END = Object.freeze({pils_victory: ['Piłsudski in power', 'Piłsudski przejął władzę'], legal_victory: ['the government defended', 'rząd się obronił'],
+    constitutional_compromise: ['a compromise', 'zamach zakończył się ugodą'], prolonged_conflict: ['a conflict without a winner', 'zamach skończył się bez zwycięzcy']});
 
   function reformsList(list) {
     return list.map(r => L(r.name[0], r.name[1]) + ' (' + (typeof r.t === 'number' ? rules.yearOf(r.t) : '') +
@@ -400,7 +400,7 @@
       const parts = [];
       if (power.member) parts.push(L('in the cabinet: ' + months(power.member), 'w rządzie: ' + months(power.member)) +
         (power.portfolio_names.length ? L(' (portfolios: ', ' (resorty: ') + power.portfolio_names.join(', ') + ')' : ''));
-      if (power.support) parts.push(L('support of cabinets from outside: ' + months(power.support), 'tolerowanie rządów z zewnątrz: ' + months(power.support)));
+      if (power.support) parts.push(L('we supported the cabinet from outside for ' + months(power.support), 'popieraliśmy rząd z zewnątrz przez ' + months(power.support)));
       // Z — 1.58: in a later chapter the record counts only that chapter (government.powerRecord).
       const later = rules.chapterNumber(S) > 1;
       Q.pl_record_power = (parts.length ? parts.join(L('; ', '; ')) : later ? L('PPS has had no ministers in this chapter', 'w tym rozdziale PPS nie miała ministrów') :
@@ -415,7 +415,7 @@
       S.chapter.report.state.turning_point.type === 'coup' && !S.chapter.report.state.turning_point.outcome);
     if (C && C.outcome && REPUBLIC_END[C.outcome] && !outbreakReport) {
       Q.pl_verdict_republic = L(REPUBLIC_END[C.outcome][0], REPUBLIC_END[C.outcome][1]) + (C.pps_contribution === 'decisive' ?
-        L(', and PPS tipped the balance', ', a przesądziła PPS') : C.pps_contribution === 'adverse' ? L(', and PPS harmed the side it backed', ', a PPS zaszkodziła stronie, którą poparła') : '');
+        L(', and PPS tipped the balance', ', a przesądziły o tym organizacje PPS') : C.pps_contribution === 'adverse' ? L(', and PPS harmed the side it backed', ', a PPS zaszkodziła stronie, którą poparła') : '');
     } else if (coupDeclared(S)) {
       Q.pl_verdict_republic = L('facing a coup', 'w obliczu zamachu');
     } else Q.pl_verdict_republic = S.chapter && S.chapter.status === 'ended' ? (S.chapter.reason === 'next_legal_election' ?

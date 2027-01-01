@@ -1,5 +1,5 @@
 title: Slavic Minorities: Autonomy
-subtitle: The programme of PPS for the Ukrainian and Belarusian question.
+subtitle: What PPS wants for the Ukrainians and Belarusians in Poland.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -24,7 +24,7 @@ The present line: **[+ pl_stance_current +]**.
 
 @federation
 title: Federation
-subtitle: Cost: 0 resources. [? if pl_stance_federation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_federation_present = 0 : The programme of a federal state, the furthest-reaching line on autonomy. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_federation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_federation_present = 0 : We want a federal state; we can file a bill on autonomy in the Sejm. If we govern during a crisis, the right will be stirred up faster. [+ pl_stance_federation_grows +] [+ pl_stance_federation_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'federation').available !}
 unavailable-subtitle: [+ pl_stance_federation_why +]
 on-arrival: {!
@@ -34,7 +34,7 @@ go-to: result
 
 @regional_autonomy
 title: Autonomy of the voivodeships
-subtitle: Cost: 0 resources. [? if pl_stance_regional_autonomy_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_regional_autonomy_present = 0 : A unitary state with self-governing voivodeships. It opens the bill on autonomy in the legislative initiative. Grows every month: multinationality. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_regional_autonomy_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_regional_autonomy_present = 0 : We want a unitary state with self-governing voivodeships; we can file a bill on autonomy in the Sejm. [+ pl_stance_regional_autonomy_grows +] [+ pl_stance_regional_autonomy_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'regional_autonomy').available !}
 unavailable-subtitle: [+ pl_stance_regional_autonomy_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @cultural_rights
 title: Freedom of language, schools and organisations without autonomy
-subtitle: Cost: 0 resources. [? if pl_stance_cultural_rights_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_cultural_rights_present = 0 : Freedom of language, schools and organisations, without political autonomy. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_cultural_rights_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_cultural_rights_present = 0 : We defend the schools and organisations of the minorities but do not demand authorities of their own for them. [+ pl_stance_cultural_rights_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'cultural_rights').available !}
 unavailable-subtitle: [+ pl_stance_cultural_rights_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @polonisation
 title: Polonisation
-subtitle: Cost: 0 resources. [? if pl_stance_polonisation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_polonisation_present = 0 : No autonomy and no separate national institutions. Grows every month: nationalism. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_polonisation_present = 1 : **Present line** [+ pl_line_confirm_slavic_autonomy +] ?][? if pl_stance_polonisation_present = 0 : We want neither autonomy nor separate national schools and organisations. The minorities will make no agreement with us. [+ pl_stance_polonisation_grows +] [+ pl_stance_polonisation_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'slavic_autonomy', 'polonisation').available !}
 unavailable-subtitle: [+ pl_stance_polonisation_why +]
 on-arrival: {!
@@ -65,7 +65,7 @@ go-to: result
 # Z — 1.59: the pair of radicalism and multinationality.
 @slavic_front
 title: A joint front with the Hromada and the communists
-subtitle: Cost: 1 resource. Once, for this month's action: a joint call for the self-determination of nations. The Ukrainian and Belarusian peasants and the KPP come closer, but the right is stirred, Piłsudski and the Piłsudczycy are angered, the Centre of PPS protests, and the police may break up our meetings. Available thanks to radicalism and multinationality.
+subtitle: Cost: 1 resource and the month's decision. We call together for the self-determination of nations: the Ukrainian and Belarusian peasants look on PPS more kindly, and our relations with the KPP and the club of the other minorities improve (+5). The right is stirred up, our relations with Piłsudski worsen (−5) and the discontent of the Piłsudczycy (+5) and the Centre of PPS (+3) rises; the police may break up our rallies. Available thanks to radicalism and multinationality.
 view-if: {! return PolishParty.pairActionShown(Q, 'slavic_front') !}
 choose-if: {! return PolishParty.pairActionStatus(Q, 'slavic_front').available !}
 unavailable-subtitle: [+ pl_pair_slavic_front_why +]

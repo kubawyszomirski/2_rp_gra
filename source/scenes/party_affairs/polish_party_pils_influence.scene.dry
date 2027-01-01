@@ -17,7 +17,7 @@ PolishParty.stanceView(Q, 'pils_influence');
 
 [+ pl_pils_army_now +] There is a dispute over who should command the army: Piłsudski wants to stand at its head without being subordinate to a minister responsible to the Sejm, and his opponents want the army to answer to the minister.
 
-This is only the position of our party, not a law: by itself it changes nothing in the army, but it decides what we can offer Piłsudski and how the party behaves if it comes to a coup.
+On our stand depends what we can offer Piłsudski and how the party will behave if a coup comes.
 
 The present line: **[+ pl_stance_current +]**.
 
@@ -28,7 +28,7 @@ The present line: **[+ pl_stance_current +]**.
 
 @support
 title: Give the army to Piłsudski
-subtitle: Cost: 0 resources. [? if pl_stance_support_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_support_present = 0 : Our relations with Piłsudski improve (at most once a year), but the Centre of the party is displeased. If a coup comes, backing Piłsudski divides the party less. Grows every month: militarism. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_support_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_support_present = 0 : If a coup comes, backing Piłsudski divides the party less. [+ pl_stance_support_grows +] [+ pl_stance_support_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'support').available !}
 unavailable-subtitle: [+ pl_stance_support_why +]
 on-arrival: {!
@@ -38,7 +38,7 @@ go-to: result
 
 @conditional
 title: Piłsudski in the army, but under a minister responsible to the Sejm
-subtitle: Cost: 0 resources. [? if pl_stance_conditional_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_conditional_present = 0 : We agree to a post for Piłsudski in the army only under a minister responsible to the Sejm. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_conditional_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_conditional_present = 0 : We will agree to a post for Piłsudski if he is under a minister whom the Sejm can dismiss. [+ pl_stance_conditional_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'conditional').available !}
 unavailable-subtitle: [+ pl_stance_conditional_why +]
 on-arrival: {!
@@ -48,7 +48,7 @@ go-to: result
 
 @oppose_military_interference
 title: The army answers to the government and the Sejm
-subtitle: Cost: 0 resources. [? if pl_stance_oppose_military_interference_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_oppose_military_interference_present = 0 : Our relations with Piłsudski worsen, and the Piłsudczycy in the party are displeased. While this line holds, we will not offer Piłsudski an independent inspectorate. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_oppose_military_interference_present = 1 : **Present line** [+ pl_line_confirm_pils_influence +] ?][? if pl_stance_oppose_military_interference_present = 0 : We will not offer Piłsudski a command independent of the minister. [+ pl_stance_oppose_military_interference_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'pils_influence', 'oppose_military_interference').available !}
 unavailable-subtitle: [+ pl_stance_oppose_military_interference_why +]
 on-arrival: {!

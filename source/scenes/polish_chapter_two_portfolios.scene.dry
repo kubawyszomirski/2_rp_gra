@@ -21,7 +21,7 @@ PolishSecurity.portfolioPickView(Q);
 
 @labor
 title: Labour and Social Welfare
-subtitle: Cost: 0 resources. It brings the cards „Workers’ Rights”, „Benefits and Insurance” and „Public Works”.
+subtitle: Cost: 0 resources. We decide on the rights of the workers, benefits and public works.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'labor').available !}
 unavailable-subtitle: [+ pl_c2_pf_labor_why +]
 on-arrival: {!
@@ -31,7 +31,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_p
 
 @finance
 title: Treasury
-subtitle: Cost: 0 resources. It brings the cards „Taxes and Loans” and „Capital for Investment”.
+subtitle: Cost: 0 resources. We decide on taxes, loans and the money for investments.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'finance').available !}
 unavailable-subtitle: [+ pl_c2_pf_finance_why +]
 on-arrival: {!
@@ -41,7 +41,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_p
 
 @economic
 title: Industry and Trade
-subtitle: Cost: 0 resources. It brings the cards „Industrial Policy” and „Capital for Investment”.
+subtitle: Cost: 0 resources. We decide on orders for industry, the fate of threatened plants and investments.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'economic').available !}
 unavailable-subtitle: [+ pl_c2_pf_economic_why +]
 on-arrival: {!
@@ -51,7 +51,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_p
 
 @justice
 title: Justice
-subtitle: Cost: 0 resources. It brings the cards „Courts and Prisoners” and „Law and the Family”.
+subtitle: Cost: 0 resources. We decide on the courts, political prisoners and family law.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'justice').available !}
 unavailable-subtitle: [+ pl_c2_pf_justice_why +]
 on-arrival: {!
@@ -61,7 +61,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_p
 
 @agriculture
 title: Agriculture
-subtitle: Cost: 0 resources. It brings the cards „Land Reform” and „Modernisation of Agriculture”.
+subtitle: Cost: 0 resources. We decide on the land reform and the modernisation of farming.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'agriculture').available !}
 unavailable-subtitle: [+ pl_c2_pf_agriculture_why +]
 on-arrival: {!
@@ -71,7 +71,7 @@ go-to: polish_chapter_two_portfolios if pl_c2_pf_pending = 1; done if pl_c2_pf_p
 
 @education
 title: Education
-subtitle: Cost: 0 resources. It brings the cards „Education Policy”, „Language Rights and Minority Schools” and „Culture and Science”.
+subtitle: Cost: 0 resources. We decide on the schools, the language rights of the minorities, culture and science.
 choose-if: {! return PolishSecurity.portfolioPickStatus(Q, 'education').available !}
 unavailable-subtitle: [+ pl_c2_pf_education_why +]
 on-arrival: {!

@@ -1,5 +1,5 @@
 title: Trade Unions: Organising
-subtitle: One investment in one action: organise a branch of the unions.
+subtitle: Which of the trade unions to strengthen this month.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -14,7 +14,7 @@ PolishParty.unionInvestmentsView(Q);
 
 = Trade unions: organising
 
-Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. Choose one branch to organise; the card comes back in two months.
+Strong trade unions help us to win the support of the workers and bring more money from every collection of the party. This month the activists can strengthen one of them, and they turn to the next in two months at the earliest.
 
 - @union_organize_industry
 - @union_organize_rail
@@ -26,7 +26,7 @@ Strong trade unions help us to win the support of the workers and bring more mon
 
 # Z — 1.34: the pair of unionism and the worker-peasant alliance.
 @union_organize_farm_joint
-title: Organise the farm labourers together with the peasant parties
+title: We organise the agricultural labourers together with the peasant parties
 subtitle: [+ pl_uni_union_organize_farm_joint_line +]
 view-if: {! return PolishRules.pairActive(Q.S, 'unionism', 'worker_peasant') !}
 choose-if: {! return PolishParty.selectionStatus(Q, ['union_organize_farm_joint'], 'party.union_investments').available !}
@@ -39,7 +39,7 @@ go-to: result
 # Z — 1.59: the pair of the party of the towns and unionism.
 @sick_funds
 title: Union men on the boards of the sick funds
-subtitle: Cost: 1 resource. Once, for this month's action: the industrial union reaches more workers and trusts PPS more, and the workers come closer to the party, but the industrialists are displeased. Available thanks to the party of the towns and unionism.
+subtitle: Cost: 1 resource and the month's decision. The industrial union reaches more workers and trusts us more (+3), and the workers look on PPS more kindly, but the discontent of the industrialists rises (+5). Available thanks to the party of the towns and unionism.
 view-if: {! return PolishParty.pairActionShown(Q, 'sick_funds') !}
 choose-if: {! return PolishParty.pairActionStatus(Q, 'sick_funds').available !}
 unavailable-subtitle: [+ pl_pair_sick_funds_why +]
@@ -49,7 +49,7 @@ PolishParty.pairActionChoose(Q, 'sick_funds');
 go-to: result
 
 @union_organize_industry
-title: Organise the industrial branch
+title: We organise the workers of industry
 subtitle: [+ pl_uni_union_organize_industry_line +]
 choose-if: {! return PolishParty.selectionStatus(Q, ['union_organize_industry'], 'party.union_investments').available !}
 unavailable-subtitle: [+ pl_uni_union_organize_industry_why +]
@@ -59,7 +59,7 @@ PolishParty.organizationsChoose(Q, ['union_organize_industry'], 'party.union_inv
 go-to: result
 
 @union_organize_rail
-title: Organise the railway branch
+title: We organise the railwaymen
 subtitle: [+ pl_uni_union_organize_rail_line +]
 choose-if: {! return PolishParty.selectionStatus(Q, ['union_organize_rail'], 'party.union_investments').available !}
 unavailable-subtitle: [+ pl_uni_union_organize_rail_why +]
@@ -69,7 +69,7 @@ PolishParty.organizationsChoose(Q, ['union_organize_rail'], 'party.union_investm
 go-to: result
 
 @union_organize_farm_labour
-title: Organise agricultural labour
+title: We organise the agricultural labourers
 subtitle: [+ pl_uni_union_organize_farm_labour_line +]
 choose-if: {! return PolishParty.selectionStatus(Q, ['union_organize_farm_labour'], 'party.union_investments').available !}
 unavailable-subtitle: [+ pl_uni_union_organize_farm_labour_why +]
@@ -80,6 +80,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 resources. We come back to this matter in four months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

@@ -90,7 +90,7 @@ test('Komisja śledcza 1.33: once a year in opposition — the parties of a cabi
   PolishRules.setLanguage('pl');
   try {
     PolishPolitics.inquiryView(Q);
-    assert.equal(Q.pl_inq_line, 'To rząd fachowców: popierające go kluby (Narodowa Partia Robotnicza i PSL „Piast”) stracą nieco poparcia, a autorytet Sejmu wzrośnie.');
+    assert.equal(Q.pl_inq_line, 'To rząd fachowców; popierają go kluby (Narodowa Partia Robotnicza i PSL „Piast”), które stracą nieco poparcia, a autorytet Sejmu wzrośnie.');
   } finally {
     PolishRules.setLanguage('en');
   }

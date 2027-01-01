@@ -9,11 +9,11 @@
   "title: [+ pl_c3p_ours +]": "title: [+ pl_c3p_ours +]",
   "subtitle: Cost: 0 resources. [+ pl_c3p_ours_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c3p_ours_effect +]",
   "title: A joint candidate with the peasants: Maciej Rataj": "title: Wspólny kandydat z ludowcami: Maciej Rataj",
-  "subtitle: Cost: 0 resources. Our relations with both PSL improve (+4), but our relations with Piłsudski worsen (−3) and the discontent of the Piłsudczycy rises (+2).": "subtitle: Koszt: 0 jednostek środków. Stosunki z obydwoma PSL się poprawiają (+4), ale stosunki z Piłsudskim się pogarszają (−3), a niezadowolenie piłsudczyków wzrasta (+2).",
+  "subtitle: Cost: 0 resources. [+ pl_c3p_rataj_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c3p_rataj_effect +]",
   "title: We vote for Ignacy Mościcki": "title: Głosujemy na Ignacego Mościckiego",
-  "subtitle: Cost: 0 resources. Our relations with Piłsudski improve (+4) and the Piłsudczycy are pleased (−4), but the discontent of the Centre (+3) and of the Left of PPS (+5) rises.": "subtitle: Koszt: 0 jednostek środków. Stosunki z Piłsudskim się poprawiają (+4), a piłsudczycy są zadowoleni (−4), ale niezadowolenie Centrum (+3) i Lewicy PPS (+5) wzrasta.",
+  "subtitle: Cost: 0 resources. [+ pl_c3p_camp_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c3p_camp_effect +]",
   "title: We do not take part in the vote": "title: Nie bierzemy udziału w głosowaniu",
-  "subtitle: Cost: 0 resources. The Left of PPS is pleased (−2) and our relations with both PSL improve a little (+2), but our relations with Piłsudski worsen (−2) and the discontent of the Piłsudczycy rises (+2).": "subtitle: Koszt: 0 jednostek środków. Lewica PPS jest zadowolona (−2), a stosunki z obydwoma PSL trochę się poprawiają (+2), ale stosunki z Piłsudskim się pogarszają (−2), a niezadowolenie piłsudczyków wzrasta (+2).",
+  "subtitle: Cost: 0 resources. [+ pl_c3p_absent_effect +]": "subtitle: Koszt: 0 jednostek środków. [+ pl_c3p_absent_effect +]",
   "[+ pl_c3p_result +]": "[+ pl_c3p_result +]",
   "- @root: Continue.": "- @root: Dalej."
  }

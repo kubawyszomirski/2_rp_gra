@@ -82,9 +82,9 @@ test('2.13 „Pogromy w miasteczkach” under our rule: the local authorities or
     engine.goToScene('polish_event_c4_pogroms_ours');
     const text = page(engine);
     assert.match(text, /^Pogromy w miasteczkach\nW miasteczkach na prowincji bojówki narodowców napadają na żydowskich mieszkańców i wzywają do bojkotu żydowskich sklepów; są zabici i ranni\. Bund i posłowie żydowscy żądają od rządu ochrony\.\n/);
-    assert.deepEqual(titles(engine), ['To sprawa lokalnych władz i sądów', 'Wysyłamy policję oraz wojsko']);
+    assert.deepEqual(titles(engine), ['To sprawa lokalnych władz i sądów', 'Wysyłamy policję i wojsko']);
     allCost(engine);
-    assert.match(subs(engine)[1], /^Koszt: 1 jednostka środków\. Policja i wojsko strzegą miasteczek i aresztują sprawców\. Jeśli policja ufa rządowi, napaści od razu ustają/);
+    assert.match(subs(engine)[1], /^Koszt: 1 jednostka budżetu\. Policja i wojsko strzegą miasteczek i aresztują sprawców\. Jeśli policja ufa rządowi, napaści od razu ustają/);
     noTrace(text + subs(engine).join(' '));
     const bund = S.actors.bund.trust;
     choose(engine, '@send');
@@ -121,7 +121,7 @@ test('2.13 „Środowiska narodowe żądają getta ławkowego” under our rule:
   assert.equal(PolishSecurity.benchesOursDue(Q), true);
   engine.goToScene('polish_event_c4_benches_ours');
   const text = page(engine);
-  assert.match(text, /^Środowiska narodowe żądają getta ławkowego\nŚrodowiska narodowe na uczelniach żądają osobnych ławek dla studentów Żydów, a ich bojówki biją tych, którzy się temu sprzeciwiają\. Rektorzy pytają rząd, czy mają się zgodzić\.\n/);
+  assert.match(text, /^Środowiska narodowe żądają getta ławkowego\nŚrodowiska narodowe na uczelniach żądają osobnych ławek dla studentów Żydów, a ich bojówki biją tych, którzy się temu sprzeciwiają\. Rektorzy zwracają się do rządu o decyzję\.\n/);
   assert.deepEqual(titles(engine), ['Zostawiamy decyzję rektorom', 'Zakazujemy gett ławkowych: uczelnie, na których dochodzi do wystąpień antyżydowskich, zostają zamknięte']);
   allCost(engine);
   noTrace(text + subs(engine).join(' '));
@@ -188,7 +188,7 @@ test('2.13 „Wielki strajk chłopski” against our cabinet: not with the ludow
     engine.goToScene('polish_event_c4_peasants_ours');
     const text = page(engine);
     assert.match(text, /^Wielki strajk chłopski\n.*dziesięciodniowy strajk przeciw naszemu rządowi: chłopi nie wożą żywności do miast, żądając oddłużenia wsi i wyższych cen zboża\.\n/);
-    assert.deepEqual(titles(engine), ['Przyjmujemy żądania: oddłużamy wieś', 'Policja rozbija blokady dróg', 'Czekamy, aż strajk wygaśnie']);
+    assert.deepEqual(titles(engine), ['Przyjmujemy żądania: oddłużamy wieś', 'Wysyłamy policję, żeby rozbiła blokady dróg', 'Czekamy, aż strajk wygaśnie']);
     allCost(engine);
     assert.match(subs(engine)[0], /^Koszt: 2 jednostki budżetu\. Strajk się kończy\./);
     noTrace(text + subs(engine).join(' '));

@@ -368,7 +368,7 @@ test('223 of 444 seats, not rounded percentages, decides a PPS majority; the rel
   election(other, {pps: 45, psl_wyzwolenie: 20, minorities_bloc: 10, other: 25});
   R.S.chapter.cabinet_rule = 'open';
   PolishGovernment.changeRelation(R, 'psl_wyzwolenie', 49 - R.S.actors.relations.psl_wyzwolenie, 'fixture');
-  assert.match(PolishGovernment.draftChoiceStatus(R, 'configuration', 'left_minority').reason, /below 50/);
+  assert.match(PolishGovernment.draftChoiceStatus(R, 'configuration', 'left_minority').reason, /Our relations with PSL Wyzwolenie are too cool/);
   PolishGovernment.changeRelation(R, 'psl_wyzwolenie', 1, 'fixture');
   assert.equal(PolishGovernment.draftChoiceStatus(R, 'configuration', 'left_minority').available, true);
 });

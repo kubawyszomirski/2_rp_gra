@@ -3,7 +3,7 @@ const { test, beforeEach, afterEach } = require('node:test');
 const dendry = require('./helpers/dendry');
 
 // Rules of the party of stage 5 (implementation plan, stage 5; technical reference 5.1–5.4, 10.1–10.4,
-// 13.1–13.5, 14.1): money and membership, the apparatus, the organisations package, the press, TUR,
+// 13.1–13.5, 14.1): money and membership, the organisations package, the press, TUR,
 // cooperatives and Milicja / AS. Each test starts a real new game and calls the rules module on its state.
 let errors = [];
 beforeEach(() => { errors = dendry.watchEngineErrors(); });
@@ -29,7 +29,7 @@ test('a new game has the party of 13.1–13.3 and the factions of 10.1 in Q.S; t
   const Q = game();
   const S = Q.S;
   // Z — 1.63 (decision 4A): the game opens in July 1922 with the money a passive PPS holds by then.
-  assert.deepEqual([S.party_orgs.cash, S.party_orgs.dues, S.party_orgs.apparatus.level, S.party_orgs.apparatus.member_index], [3.9, 2, 1, 100]);
+  assert.deepEqual([S.party_orgs.cash, S.party_orgs.dues, S.party_orgs.apparatus.member_index], [3.9, 2, 100]);
   assert.deepEqual([S.party_orgs.press.reach, S.party_orgs.press.credibility, S.party_orgs.press.format], [30, 60, 'party_journal']);
   // Z — 0.91 (decision 1A of 24 X 2026): no cadres and no recorded date; the level alone works.
   assert.deepEqual(S.party_orgs.tur, {level: 0, active_build: null, active_course: null, completed_courses: []});
@@ -151,14 +151,9 @@ test('Silne związki 0.86: +1% to every collection for each point of the average
   close(PolishParty.cellReach(S, rural, 'press'), 0.3 * 50 + 0.3 * PolishParty.pressEffective(S).reach + 0.4 * rural.base_reach_pps);
 });
 
-// Z — 1.18 (decision A of 22 XI 2026): the party apparatus left the game; a collection is dues × membership / 100, whatever level an
-// older save keeps.
-test('Bez aparatu 1.18: a collection does not read the level of the apparatus; the agenda has no build-up', () => {
-  const Q = game(true);
-  close(PolishParty.collectionGain(Q.S), 2); // dues 2 × membership 100 / 100
-  Q.S.party_orgs.apparatus.level = 4;
-  close(PolishParty.collectionGain(Q.S), 2); // an older save keeps its level without effect
-  assert.equal(PolishParty.buildApparatus, undefined);
+// Z — 1.18 (decision A of 22 XI 2026): a collection is dues × membership / 100.
+test('Bez aparatu 1.18: a collection is the dues times the membership', () => {
+  close(PolishParty.collectionGain(game(true).S), 2); // dues 2 × membership 100 / 100
 });
 
 // Z — 0.58 (the user's decision of 5 X 2026): TUR can be founded from the start; January 1923 is not a gate.
@@ -180,8 +175,8 @@ test('Dwie organizacje: the cooperative and TUR cost 3 R and one month; with 2 R
   const Q = game();
   at(Q, 1923, 1);
   Q.S.party_orgs.cash = 2;
-  assert.match(PolishParty.selectionStatus(Q, ['cooperative_workers', 'tur']).reason, /costs 3 resources/);
-  assert.throws(() => PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']), /costs 3 resources/);
+  assert.match(PolishParty.selectionStatus(Q, ['cooperative_workers', 'tur']).reason, /Needs 3 resources/);
+  assert.throws(() => PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']), /Needs 3 resources/);
   assert.equal(Q.S.party_orgs.cash, 2, 'no half of the package');
   Q.S.party_orgs.cash = 3;
   PolishParty.organizationsChoose(Q, ['cooperative_workers', 'tur']);

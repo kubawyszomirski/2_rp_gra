@@ -219,9 +219,9 @@ test('2.26 „Prawica na ulicach” has three answers; waiting speaks of the par
   engine.goToScene('polish_gov_right_protests');
   assert.deepEqual(ids(engine), ['@concede', '@force', '@wait']);
   assert.equal(flat(option(engine, '@force').title), 'Rozpędź zgromadzenia i skonfiskuj endecką prasę');
-  assert.match(flat(option(engine, '@wait').subtitle), /a partnerzy z prawicy tracą cierpliwość/);
+  assert.match(flat(option(engine, '@wait').subtitle), /a spory z partnerami z prawicy się zaostrzają/);
   S.cabinet.partner_ids = ['pps', 'psl_wyzwolenie'];
   S.agreements.a226.parties = ['pps', 'psl_wyzwolenie'];
   PolishPolitics.rightView(Q);
-  assert.equal(Q.pl_right_wait_line, 'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy; po trzech miesiącach demonstracji rząd upada.');
+  assert.equal(Q.pl_right_wait_line, 'Koszt: 0 jednostek środków. Starcia na ulicach przynoszą więcej przemocy (+3); po trzech miesiącach demonstracji rząd upada.');
 });

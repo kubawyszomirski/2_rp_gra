@@ -7,7 +7,7 @@
   "= The arrests": "= Aresztowania",
   "[? if pl_c2_la_intro : [+ pl_c2_la_intro +] ?]": "[? if pl_c2_la_intro : [+ pl_c2_la_intro +] ?]",
   "title: Protest and defend the arrested in the courts": "title: Protestujemy i bronimy aresztowanych przed sądami",
-  "subtitle: Cost: 0 resources. We keep to the legal path. Our credibility grows, but the Left would like a stronger answer.": "subtitle: Koszt: 0 jednostek środków. Trzymamy się drogi prawnej. Rośnie nasza wiarygodność, ale Lewica chciałaby mocniejszej odpowiedzi.",
+  "subtitle: Cost: 0 resources. We keep to the way of the law. Our credibility grows (+2), but the discontent of the Left of PPS rises (+2).": "subtitle: Koszt: 0 jednostek środków. Trzymamy się drogi prawnej. Nasza wiarygodność rośnie (+2), ale niezadowolenie Lewicy PPS wzrasta (+2).",
   "title: Call a general strike": "title: Ogłaszamy strajk generalny",
   "subtitle: Cost: 0 resources. With ready unions the cabinet may give way and free the prisoners; a failed strike costs the unions members and trust.": "subtitle: Koszt: 0 jednostek środków. Gdy związki są gotowe, rząd może ustąpić i zwolnić aresztowanych; nieudany strajk kosztuje związki członków i zaufanie.",
   "title: Resist with arms": "title: Stawiamy opór zbrojny",

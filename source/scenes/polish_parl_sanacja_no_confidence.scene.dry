@@ -20,7 +20,7 @@ PolishSecurity.noConfidenceView(Q);
 
 @motion
 title: Move a vote of no confidence
-subtitle: Cost: 0 resources. When the opposition has a majority the cabinet falls and the Sejm gains authority, but the relation with Piłsudski worsens, and each cabinet overthrown brings the dissolution of the Sejm closer.
+subtitle: Cost: the month's decision. [+ pl_c2_nc_motion +]
 choose-if: {! return PolishSecurity.noConfidenceAvailable(Q) && PolishRules.mainActionAvailable(Q) !}
 on-arrival: {!
 PolishRules.commitMainAction(Q, 'parliament.sanacja_no_confidence', {cabinet: Q.S.cabinet.id, resource_cost: {R: 0}});
@@ -30,6 +30,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 resources. The cabinet stays, and nobody holds it to account in the Sejm.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

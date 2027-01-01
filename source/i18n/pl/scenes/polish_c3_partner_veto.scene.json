@@ -2,9 +2,9 @@
  "source": "scenes/polish_c3_partner_veto.scene.dry",
  "status": "complete",
  "lines": {
-  "title: The Partner Says No": "title: Koalicjant mówi nie",
+  "title: The Partner Says No": "title: Koalicjant się sprzeciwia",
   "subtitle: A partner in our cabinet rejects a step of our plan on the crisis.": "subtitle: Partner w naszym rządzie sprzeciwia się krokowi naszego planu na kryzys.",
-  "= The Partner Says No": "= Koalicjant mówi nie",
+  "= The Partner Says No": "= Koalicjant się sprzeciwia",
   "[+ pl_c3v_intro +]": "[+ pl_c3v_intro +]",
   "title: [+ pl_c3v_gift_title +]": "title: [+ pl_c3v_gift_title +]",
   "subtitle: [+ pl_c3v_gift_line +]": "subtitle: [+ pl_c3v_gift_line +]",

@@ -53,7 +53,7 @@ test('1.64 (4A): Piłsudski odchodzi — delegacja PPS do Sulejówka za 1 jednos
     engine.goToScene('polish_event_pils_departure');
     const options = choices(engine);
     assert.deepEqual(options.map(c => c.title), ['Wyślij delegację PPS do Sulejówka', 'Nie zabieraj głosu']);
-    assert.equal(options[0].subtitle, 'Koszt: 1 jednostka środków. Piłsudczycy w PPS są zadowoleni, a Piłsudski staje się nam bliższy, ale Centrum widzi w tym hołd dla przeciwnika Sejmu.');
+    assert.equal(options[0].subtitle, 'Koszt: 1 jednostka środków. Stosunki z Piłsudskim się poprawiają (+5), a niezadowolenie piłsudczyków w PPS spada (−5), ale Centrum widzi w tym hołd dla przeciwnika Sejmu: jego niezadowolenie wzrasta (+3).');
     const f = S.actors.pps.factions;
     f.pilsudczycy.dissent = 20; f.centrum.dissent = 20;
     S.party_orgs.cash = 2.5;
@@ -96,12 +96,9 @@ test('1.64 (2A): jedna rozmowa z klubami mniejszości poprawia stosunki z reprez
   }
 });
 
-test('1.64 (1A, 3B): karta „Obrona konstytucji” nie wchodzi do talii, a komisji śledczej nie ma w rozdziale I', () => {
+test('1.64 (3B): komisji śledczej nie ma w rozdziale I', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities, S = Q.S;
-  assert.equal(PolishParty.defenceAvailable(Q), false);
-  engine.goToScene('main');
-  assert.ok(!(engine.state.currentHands.main || []).some(card => card.id === 'polish_party_constitution_defence'), 'not in the hand');
   // The committee of inquiry: parliamentarism and opposition are not enough in chapter I.
   PolishRules.profileState(S).seeds.parliamentarism = 20;
   PolishRules.profileState(S).adopted.push({ id: 'parliamentarism', t: Q.time });

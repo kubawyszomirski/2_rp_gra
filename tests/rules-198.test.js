@@ -87,7 +87,7 @@ test('1.98 the card „Odpowiedź na kryzys”: from April 1931, four plans chos
   assert.match(page(engine), /Unemployment already stands at \d+%, and the factories still dismiss people\. The party must adopt a plan on the crisis/);
   assert.deepEqual(ids(engine), ['polish_party_crisis_plan.savings', 'polish_party_crisis_plan.work', 'polish_party_crisis_plan.alliance',
     'polish_party_crisis_plan.planned', 'easy_discard'], 'no option to put the plan off (the user\'s word of 17 XII 2026)');
-  for (const id of ['savings', 'work', 'alliance', 'planned']) assert.match(flat(choice(engine, 'polish_party_crisis_plan.' + id).subtitle), /^Cost: 0 resources\. /);
+  for (const id of ['savings', 'work', 'alliance', 'planned']) assert.match(flat(choice(engine, 'polish_party_crisis_plan.' + id).subtitle), /^Cost: the month's decision\. /);
   const centrum = S.actors.pps.factions.centrum.dissent;
   choose(engine, 'polish_party_crisis_plan.work');
   assert.equal(S.chapter_three.plan.id, 'work');
@@ -112,11 +112,11 @@ test('1.98 the steps of the plan on the cards of our ministries: one after anoth
   engine.goToScene('polish_gov_public_works');
   const option = choice(engine, 'polish_gov_public_works.crisis_step');
   assert.equal(flat(option.title), 'Public works on credit');
-  assert.match(flat(option.subtitle), /^Cost: 2 budget units\. Step 1 of 3 of our plan: unemployment falls by 3 points, and the works go on in a deficit too, but the budget loses 2 budget units for good, prices rise faster\.$/);
+  assert.match(flat(option.subtitle), /^Cost: 2 budget units and the month's decision\. The first of the three steps of our plan\. Unemployment falls by 3 points, also when the budget is in deficit, but prices rise faster\.$/);
   const pool = S.economy.budget, before = PolishSecurity.chapterThreeInputs(Q, Q.time, inputs());
   choose(engine, 'polish_gov_public_works.crisis_step');
   assert.ok(Math.abs(S.economy.budget - (pool - 2)) < 1e-9, 'paid at once');
-  assert.match(page(engine), /Our plan, step 1: public works on credit\. .*The next step, „The crews take over the closed factories”, can come in/);
+  assert.match(page(engine), /The first step of our plan: public works on credit\. .*The next step, „The crews take over the closed factories”, can come in/);
   const after = PolishSecurity.chapterThreeInputs(Q, Q.time, inputs());
   assert.ok(Math.abs(after.works_units - before.works_units - 12) < 1e-9);
   assert.ok(Math.abs(after.price_shock - 0.4) < 1e-9);
@@ -126,10 +126,10 @@ test('1.98 the steps of the plan on the cards of our ministries: one after anoth
   // The worker-peasant agreement without a peasant party in the cabinet works at half strength (1B).
   S.chapter_three.plan = {id: 'alliance', t: Q.time, steps: []};
   PolishSecurity.crisisStepView(Q, 'land_program');
-  assert.match(Q.pl_c3s_line, /^Cost: 2 budget units\. .*Wyzwolenie \(\+5\)/);
+  assert.match(Q.pl_c3s_line, /^Cost: 2 budget units and the month's decision\. .*Wyzwolenie \(\+5\)/);
   S.cabinet.partner_ids = ['pps'];
   PolishSecurity.crisisStepView(Q, 'land_program');
-  assert.match(Q.pl_c3s_line, /^Cost: 1 budget unit\. .*Without a peasant party in the cabinet the step works at half strength\.$/);
+  assert.match(Q.pl_c3s_line, /^Cost: 1 budget unit and the month's decision\. .*Without a peasant party in the cabinet the step gives only half of its effects\.$/);
   // Outside chapter III and without a plan no step is offered.
   S.chapter_three.plan = null;
   assert.equal(PolishSecurity.crisisStepShown(Q, 'land_program'), false);
@@ -201,19 +201,19 @@ test('1.98 the Polish texts of the three cards', () => {
   assert.match(page(engine), /Bezrobocie wynosi już \d+%, a fabryki wciąż zwalniają ludzi\. Partia musi przyjąć plan na kryzys i nie zmieni go aż do końca rozdziału\./);
   assert.deepEqual((engine.getCurrentChoices() || []).slice(0, 4).map(c => flat(c.title)),
     ['Oszczędzamy i przeczekujemy kryzys', 'Praca dla bezrobotnych', 'Układ robotniczo-chłopski', 'Gospodarka planowa']);
-  assert.match(flat(choice(engine, 'polish_party_crisis_plan.work').subtitle), /^Koszt: 0 jednostek środków\. Roboty publiczne na kredyt, a zamknięte fabryki przejmują ich załogi jako spółdzielnie\./);
+  assert.match(flat(choice(engine, 'polish_party_crisis_plan.work').subtitle), /^Koszt: decyzja miesiąca\. Państwo prowadzi roboty publiczne na kredyt, a zamknięte fabryki przejmują ich załogi jako spółdzielnie\./);
   S.chapter_three.members.open = true;
   engine.goToScene('polish_party_crisis_members');
   assert.match(page(engine), /Tracimy członków/);
   assert.equal(flat(choice(engine, 'polish_party_crisis_members.harder').title), 'Zaostrzamy kurs');
-  assert.equal(flat(choice(engine, 'polish_party_crisis_members.harder').subtitle), 'Koszt: 0 jednostek środków. Partia mówi ostrzej o rządzie i kapitale, ' +
-    'dzięki czemu zyskuje zaufanie sfrustrowanych swoją sytuacją bezrobotnych, mniej z nich odejdzie w stronę komunizmu. Radykalizm partii wzrasta, jak i niezadowolenie Centrum PPS (+5).');
+  assert.equal(flat(choice(engine, 'polish_party_crisis_members.harder').subtitle), 'Koszt: decyzja miesiąca. Ostrzej krytykujemy rząd i kapitalistów, więc bezrobotni bardziej nam ufają (+2) i rzadziej przechodzą ' +
+    'do komunistów. Rośnie radykalizm partii, a niezadowolenie Centrum PPS wzrasta (+5).');
   S.chapter_three.unions.open = 'industry';
   engine.goToScene('polish_party_crisis_unions');
-  assert.match(page(engine), /Zasięg związków w przemyśle wyraźnie spadł od roku 1930\./);
+  assert.match(page(engine), /Zasięg związków w przemyśle wyraźnie spadł od 1930 roku\./);
   assert.deepEqual((engine.getCurrentChoices() || []).slice(0, 2).map(c => flat(c.title)), ['Nie robimy nic', 'Dzielimy się pracą']);
-  assert.equal(flat(choice(engine, 'polish_party_crisis_unions.sharing').subtitle), 'Koszt: 0 jednostek środków. Związki zgadzają się na krótszy tydzień pracy. ' +
-    'Fabrykanci mogą utrzymać więcej ludzi, ale płace robotników spadają, a niezadowolenie Lewicy PPS wzrasta (+5).');
+  assert.equal(flat(choice(engine, 'polish_party_crisis_unions.sharing').subtitle), 'Koszt: decyzja miesiąca. Związki zgadzają się na krótszy tydzień pracy. Fabrykanci mogą utrzymać więcej ludzi, ale płace robotników ' +
+    'spadają, a niezadowolenie Lewicy PPS wzrasta (+5).');
 });
 
 test('1.98 the trade unionists: a fourth faction of chapter III, its leaders, its split with a union, and the Left growing in the crisis', () => {

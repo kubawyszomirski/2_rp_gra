@@ -17,7 +17,7 @@ PolishSecurity.kppAmnestyView(Q);
 - @refuse
 
 @full
-title: A full amnesty and a legal KPP
+title: We grant a full amnesty and legalise the KPP
 subtitle: [+ pl_kg2_full_line +]
 on-arrival: {!
 PolishSecurity.kppAmnestyChoose(Q, 'full');
@@ -25,7 +25,7 @@ PolishSecurity.kppAmnestyChoose(Q, 'full');
 go-to: result
 
 @partial
-title: An amnesty without those convicted of espionage and violence
+title: We grant an amnesty without those convicted of espionage and violence
 subtitle: [+ pl_kg2_partial_line +]
 on-arrival: {!
 PolishSecurity.kppAmnestyChoose(Q, 'partial');

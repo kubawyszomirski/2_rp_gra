@@ -109,7 +109,6 @@ test('Start i odwołanie (Z — 1.42): a current that gains a seat grows stronge
 test('Pużak (Z — 1.42): Party Discipline is gone with the actions of the Committee; his portrait offers only the way back', () => {
   const engine = dendry.startGame();
   const Q = engine.state.qualities;
-  assert.equal(PolishParty.advisorActionStatus(Q, 'puzak', 'party_discipline').available, false);
   engine.goToScene('puzak');
   assert.deepEqual((engine.getCurrentChoices() || []).map(c => c.id), ['root']);
 });
@@ -147,21 +146,9 @@ test('Piłsudczycy (Z — 1.42): with three seats their members — Jaworowski, 
 
 // Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
 // the name of this test of 21.1 stays, its body checks the new rule.
-// Z — 1.64 (decision 1A of 5 XII 2026): the card of the defence of the constitution left the game, so it adds no effects.
-test('Efekty czasowe (Z — 1.42, 1.64): the card of the defence of the constitution is gone and adds no effects', () => {
-  const Q = game(), S = Q.S;
-  assert.equal(PolishParty.defenceAvailable(Q), false);
-  assert.throws(() => PolishParty.defenceChoose(Q), /The card rests/);
-  assert.ok(!(S.actors.pps.pending_effects || []).some(e => /constitution_defence/.test(e.id)));
-  assert.ok(!S.advisors.effects.some(e => e.kind === 'authoritarian_support_penalty'));
-});
-
-// Z — 1.42 (decisions K1A, K2A of 28 XI 2026): the card that fills three seats by currents replaced the composition card and the actions;
-// the name of this test of 21.1 stays, its body checks the new rule.
 // Z — 1.64 (the user's note to decision 6A, „dajmy trzech”): the Left has three candidates, Zaremba, Czapiński and Próchnik.
 test('KPP i Lewica (Z — 1.42, 1.64): the Left can hold all three seats, Zaremba, Czapiński and Próchnik; no member of the Committee shields the workers from the KPP any more', () => {
   const Q = game();
-  assert.equal(PolishParty.advisorActionStatus(Q, 'czapinski', 'socialist_education').available, false);
   const ckw = (Q, seats) => {
     if (Q.time < PolishRules.timeOf(1923, 1)) { Q.time = PolishRules.timeOf(1923, 1); Q.year = 1923; Q.month = 1; }
     delete Q.S.cooldowns['party.ckw'];

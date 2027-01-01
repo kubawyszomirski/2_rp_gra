@@ -9,9 +9,9 @@
     "title: We boycott the election again": "title: Znów bojkotujemy wybory",
     "subtitle: [+ pl_c4e_boycott_line +]": "subtitle: [+ pl_c4e_boycott_line +]",
     "title: This time we boycott the election": "title: Tym razem bojkotujemy wybory",
-    "title: This time we stand": "title: Tym razem startujemy",
+    "title: This time we stand": "title: Tym razem wystawiamy kandydatów",
     "subtitle: [+ pl_c4e_run_line +]": "subtitle: [+ pl_c4e_run_line +]",
-    "title: We stand again": "title: Znów startujemy",
+    "title: We stand again": "title: Znów wystawiamy kandydatów",
     "[+ pl_c4e_result +]": "[+ pl_c4e_result +]",
     "- @root: Continue.": "- @root: Dalej."
   }

@@ -20,7 +20,7 @@ The unemployed leave the unions, and those who have work are afraid to strike. T
 
 @nothing
 title: We do nothing
-subtitle: Cost: 0 resources. The unions accept neither a shorter working week nor lower wages, and the Left of PPS is pleased (−3). The reach of the unions keeps falling.
+subtitle: Cost: 0 resources. The unions accept neither a shorter working week nor lower wages, so the discontent of the Left of PPS falls (−3). The reach of the unions keeps shrinking.
 choose-if: {! return PolishSecurity.unionsCardStatus(Q, 'nothing').available !}
 unavailable-subtitle: [+ pl_c3u_nothing_why +]
 on-arrival: {!
@@ -30,7 +30,7 @@ go-to: result
 
 @sharing
 title: We share the work
-subtitle: Cost: 0 resources. The unions agree to a shorter working week. The factory owners can keep more people, but the wages of the workers fall, and the discontent of the Left of PPS rises (+5).
+subtitle: Cost: the month's decision. The unions agree to a shorter working week. The factory owners can keep more people, but the wages of the workers fall, and the discontent of the Left of PPS rises (+5).
 choose-if: {! return PolishSecurity.unionsCardStatus(Q, 'sharing').available !}
 unavailable-subtitle: [+ pl_c3u_sharing_why +]
 on-arrival: {!

@@ -27,7 +27,7 @@ PolishSecurity.kppIndustryChoose(Q, 'state');
 go-to: result
 
 @councils
-title: Works councils instead of nationalisation
+title: We set up works councils instead of nationalisation
 subtitle: [+ pl_kg4_councils_line +]
 on-arrival: {!
 PolishSecurity.kppIndustryChoose(Q, 'councils');

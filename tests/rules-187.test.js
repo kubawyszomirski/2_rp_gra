@@ -91,14 +91,14 @@ test('1.87 (1A): the harvest dispute comes once in a chapter; works councils are
   const option = choices(engine).find(c => c.id.endsWith('.peasant_settle'));
   assert.ok(option && option.ok);
   assert.equal(option.title, 'Ugoda z pomocą ludowców');
-  assert.match(option.subtitle, /^Koszt: 0 jednostek środków\. PSL „Wyzwolenie” pomaga nam/);
+  assert.match(option.subtitle, /^Koszt: decyzja miesiąca\. PSL „Wyzwolenie” pomaga nam/);
   const before = { relation: S.actors.relations.psl_wyzwolenie, trust: S.unions.farm_labour.trust };
   choose(engine, 'polish_union_agenda.peasant_settle');
   assert.equal(S.actors.relations.psl_wyzwolenie, Math.min(100, before.relation + 3));
   assert.equal(S.unions.farm_labour.trust, Math.min(100, before.trust + 2));
   assert.equal(PolishUnions.disputeRecord(S), null, 'the dispute is settled without a strike');
   assert.equal(PolishRules.mainActionAvailable(Q), false, 'it is the decision of the month');
-  assert.match(page(engine), /PSL „Wyzwolenie” pomaga nam dogadać się z majątkami: przez dwa miesiące płace robotników rolnych rosną o połowę tego, co dałby wygrany strajk/);
+  assert.match(page(engine), /PSL „Wyzwolenie” pomaga nam porozumieć się z właścicielami majątków: przez dwa miesiące płace robotników rolnych rosną o połowę tego, co dałby wygrany strajk/);
   // The next harvest of chapter I brings no dispute.
   assert.equal(PolishUnions.watchHarvest(Q, T(1923, 6)), null);
   assert.equal(PolishUnions.watchHarvest(Q, T(1925, 7)), null);
@@ -129,11 +129,11 @@ test('1.87 (2): a strike for the resignation of the cabinet angers the governmen
   dendry.playCard(engine, 'polish_union_agenda');
   choose(engine, 'polish_union_agenda.start');
   const political = choices(engine).find(c => c.id.endsWith('.g_political'));
-  assert.match(political.subtitle, /Rząd będzie wściekły, a nasze stosunki z nim się pogorszą \(−5\)\./);
+  assert.match(political.subtitle, /Rząd uzna to za wrogi krok, więc nasze stosunki z nim się pogorszą \(−5\)\./);
   choose(engine, 'polish_union_agenda.g_political');
   choose(engine, 'polish_union_agenda.launch');
   assert.ok(S.history.reasons.some(r => r.kind === 'relation' && r.actor === actor && r.delta === -5 && r.reason === 'strike.political:' + rec.id));
-  assert.match(page(engine), /Rząd jest wściekły, a nasze stosunki z nim się pogarszają \(−5\)\./);
+  assert.match(page(engine), /Rząd uznaje to za wrogi krok, a nasze stosunki z nim się pogarszają \(−5\)\./);
 }));
 
 test('1.87 (2): when the camp governs through BBWR, Piłsudski is angered too', () => {
@@ -269,7 +269,7 @@ test('1.87 (6A): the arrests always come against a PPS in opposition after the d
   assert.deepEqual([heavy.happened, heavy.heavy], [true, true]);
   assert.equal(Q.S.party_orgs.cash, 6);
   engine.goToScene('polish_event_brest');
-  assert.match(page(engine), /Setki działaczy partii siedzą w więzieniach/);
+  assert.match(page(engine), /Setki działaczy opozycji siedzą w więzieniach/);
   // Z — 1.88 (decision 1B): against a PPS that backs the cabinet they hit only the rest of the opposition (rules-188).
   Q.S = JSON.parse(saved);
   Q.S.cabinet.pps_mode = 'external_support';

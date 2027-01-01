@@ -25,9 +25,14 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
     Q.pl_speaker_camp = PolishInstitutions.speakerCampName(Q, false);
     Q.pl_speaker_camp_acc = PolishInstitutions.speakerCampName(Q, true);
     Q.pl_speaker_vacancy = run.instance === 'vacancy' ? 1 : 0;
+    PolishInstitutions.speakerVacancyView(Q);
     var options = PolishInstitutions.speakerOptions(Q);
     Q.pl_speaker_rataj_reason = options.rataj.reason;
     Q.pl_speaker_daszynski_reason = options.daszynski.reason;
+    // Z — 2.41 (R3 2.28, 3.14): the votes each candidate would get today, and whether the Piłsudczycy are still a faction of PPS.
+    for (var who of ['smiarowski', 'rataj', 'daszynski', 'bartel']) Q['pl_speaker_fc_' + who] = run.phase === 'choice' ? PolishInstitutions.speakerForecastText(Q, who) : '';
+    var pilsFaction = Q.S.actors.pps.factions.pilsudczycy;
+    Q.pl_speaker_pils = pilsFaction && !pilsFaction.spent ? 1 : 0;
     if (run.phase === 'result') {
         var ballot = run.final_ballot;
         Q.pl_speaker_result_lines = ballot ? ballot.candidates.map(function(row) {
@@ -35,6 +40,7 @@ if (Q.S && !Q.polish_save_incompatible && Q.S.chapter.status !== 'ended' &&
         }).join('; ') + PolishRules.L('; abstentions — ', '; wstrzymujący się — ') + ballot.abstain : '';
         Q.pl_speaker_winner = run.winner_name ? PolishInstitutions.personNameText(run.winner_name) : '';
         Q.pl_speaker_status = run.status;
+        Q.pl_speaker_own = run.winner_id === 'pps_candidate' ? 1 : 0;
         Q.pl_speaker_tie = run.tie_break ? 1 : 0;
         Q.pl_speaker_rounds = run.rounds.length;
         Q.pl_speaker_acting = run.acting_holder ? run.acting_holder.name : '';
@@ -60,7 +66,7 @@ Supporting a candidate improves our relation with his party.
 
 @smiarowski
 title: Support the candidate of PSL Wyzwolenie
-subtitle: Cost: 0 resources. The candidate is Eugeniusz Śmiarowski. Supporting him improves our relations with Wyzwolenie (+4).
+subtitle: Cost: 0 resources. The candidate is Eugeniusz Śmiarowski. [? if pl_speaker_fc_smiarowski : [+ pl_speaker_fc_smiarowski +] ?] Relations with PSL Wyzwolenie improve (+4).
 on-arrival: {!
 PolishInstitutions.chooseSpeakerStance(Q, 'smiarowski');
 !}
@@ -68,7 +74,7 @@ go-to: polish_speaker_election
 
 @rataj
 title: Support the candidate of PSL Piast
-subtitle: Cost: 0 resources. The candidate is Maciej Rataj. Supporting him improves our relations with Piast (+4) and counts as a kept agreement with Piast, needed for a joint list of the left and the peasant parties.
+subtitle: Cost: 0 resources. The candidate is Maciej Rataj. [? if pl_speaker_fc_rataj : [+ pl_speaker_fc_rataj +] ?] Relations with PSL Piast improve (+4), and a kept agreement will one day make a joint election list with the peasant parties easier.
 choose-if: {! return PolishInstitutions.speakerOptions(Q).rataj.available !}
 unavailable-subtitle: [+ pl_speaker_rataj_reason +]
 on-arrival: {!
@@ -80,7 +86,7 @@ go-to: polish_speaker_election
 
 @daszynski
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński; PSL Wyzwolenie backs him instead of its own candidate. If he wins, the credibility of PPS grows (+5).
+subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński, and PSL Wyzwolenie backs him instead of its own candidate. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If he becomes Marshal, the credibility of PPS grows (+5).
 view-if: {! return !Q.pl_speaker_vacancy !}
 choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
 unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
@@ -96,7 +102,7 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński and openly try to unite the opposition, withdraw him and back Kazimierz Bartel of [+ pl_camp_name +], or propose Maciej Rataj of PSL Piast.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward Kazimierz Bartel. PPS can put forward Ignacy Daszyński as the candidate of the whole opposition, back Bartel, or propose Maciej Rataj of PSL Piast.
 
 - @daszynski_c2
 - @bartel_c2
@@ -104,7 +110,7 @@ The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyńsk
 
 @daszynski_c2
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. A victory raises the authority of the Sejm and the prestige of PPS and eases a common opposition, but the relation with the camp of Piłsudski worsens (−4).
+subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If he becomes Marshal, the credibility of PPS (+3) and the authority of the Sejm grow. Relations with the sanacja worsen (−4)[? if pl_speaker_pils : , and the discontent of the Piłsudczycy of PPS rises (+3)?].
 choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
 unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
 on-arrival: {!
@@ -113,8 +119,8 @@ PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, '
 go-to: polish_speaker_election
 
 @bartel_c2
-title: Support the candidate of [+ pl_camp_name +]
-subtitle: Cost: 0 resources. The candidate is Kazimierz Bartel, and we withdraw Daszyński. A concession to Piłsudski: better relations with the camp (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+title: Support the candidate of the sanacja
+subtitle: Cost: 0 resources. The candidate is Kazimierz Bartel. [? if pl_speaker_fc_bartel : [+ pl_speaker_fc_bartel +] ?] Relations with the sanacja improve (+5), but the discontent of the Centrum and the Left of PPS rises (+6) and our credibility falls (−4).
 choose-if: {! return PolishInstitutions.speakerOptions(Q).bartel.available !}
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
@@ -123,7 +129,7 @@ go-to: polish_speaker_election
 
 @rataj_c2
 title: Support the candidate of PSL Piast
-subtitle: Cost: 0 resources. The candidate is Maciej Rataj. It is easier to win the votes of Piast and part of the right; PSL Piast is closer (+4), but the more determined socialists are displeased (+2).
+subtitle: Cost: 0 resources. The candidate is Maciej Rataj. [? if pl_speaker_fc_rataj : [+ pl_speaker_fc_rataj +] ?] Relations with PSL Piast improve (+4), but the discontent of the Left of PPS rises (+2).
 choose-if: {! return PolishInstitutions.speakerOptions(Q).rataj.available !}
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
@@ -135,14 +141,14 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-The newly elected Sejm chooses its Marshal. [+ pl_camp_name +] puts forward Kazimierz Świtalski; PPS can put forward Ignacy Daszyński as the candidate of the opposition or back Świtalski.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward Kazimierz Świtalski. PPS can put forward Ignacy Daszyński as the candidate of the opposition or back Świtalski.
 
 - @daszynski_c3
 - @switalski_c3
 
 @daszynski_c3
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. A victory raises the authority of the Sejm and the prestige of PPS, but the relation with the camp of Piłsudski worsens (−4).
+subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If he becomes Marshal, the credibility of PPS (+3) and the authority of the Sejm grow. Relations with the sanacja worsen (−4)[? if pl_speaker_pils : , and the discontent of the Piłsudczycy of PPS rises (+3)?].
 choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
 unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
 on-arrival: {!
@@ -151,8 +157,8 @@ PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, '
 go-to: polish_speaker_election
 
 @switalski_c3
-title: Support the candidate of [+ pl_camp_name +]
-subtitle: Cost: 0 resources. The candidate is Kazimierz Świtalski. A concession to Piłsudski: better relations with the camp (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+title: Support the candidate of the sanacja
+subtitle: Cost: 0 resources. The candidate is Kazimierz Świtalski. [? if pl_speaker_fc_bartel : [+ pl_speaker_fc_bartel +] ?] Relations with the sanacja improve (+5), but the discontent of the Centrum and the Left of PPS rises (+6) and our credibility falls (−4).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
 !}
@@ -163,22 +169,22 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-The newly elected Sejm chooses its Marshal. [+ pl_camp_name +] puts forward [+ pl_speaker_camp_acc +]; PPS can put forward its own candidate as the candidate of the opposition or back the candidate of the government.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?] The sanacja puts forward [+ pl_speaker_camp_acc +]. PPS can put forward its own candidate or back the candidate of the sanacja.
 
 - @own_c4
 - @camp_c4
 
 @own_c4
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. A victory raises the authority of the Sejm and the prestige of PPS, but the relation with the sanacja worsens (−4).
+subtitle: Cost: 0 resources. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If our candidate becomes Marshal, the credibility of PPS (+3) and the authority of the Sejm grow. Relations with the sanacja worsen (−4)[? if pl_speaker_pils : , and the discontent of the Piłsudczycy of PPS rises (+3)?].
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
 !}
 go-to: polish_speaker_election
 
 @camp_c4
-title: Support the candidate of [+ pl_camp_name +]
-subtitle: Cost: 0 resources. The candidate is [+ pl_speaker_camp +]. Relations with the sanacja improve (+5), but the dissent of the Centre and the Left rises sharply (+6) and our credibility falls (−4).
+title: Support the candidate of the sanacja
+subtitle: Cost: 0 resources. The candidate is [+ pl_speaker_camp +]. [? if pl_speaker_fc_bartel : [+ pl_speaker_fc_bartel +] ?] Relations with the sanacja improve (+5), but the discontent of the Centrum and the Left of PPS rises (+6) and our credibility falls (−4).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'bartel'));
 !}
@@ -205,14 +211,14 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-The newly elected Sejm chooses its Marshal. PPS can put forward its own candidate against Maciej Rataj of PSL Piast, whom the centre and the right back, or back Rataj.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward its own candidate against Maciej Rataj of PSL Piast, whom the centre and the right back, or back Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward its own candidate against the candidate of the peasant parties, whom the centre and the right back, or back that candidate. ?]
 
 - @own_l4
 - @rataj_l4
 
 @own_l4
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. A victory raises the authority of the Sejm and the prestige of PPS, but PSL Piast and the Christian Democrats take the contest badly (−3 and −2).
+subtitle: Cost: 0 resources. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If our candidate becomes Marshal, the credibility of PPS (+3) and the authority of the Sejm grow. Relations with PSL Piast (−3) and the Christian Democrats (−2) worsen.
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'daszynski'));
 !}
@@ -220,7 +226,7 @@ go-to: polish_speaker_election
 
 @rataj_l4
 title: Support the candidate of PSL Piast
-subtitle: Cost: 0 resources. The candidate is Maciej Rataj, who will surely win; PSL Piast and the Christian Democrats are closer (+4 and +2), but the more determined socialists are displeased (+2).
+subtitle: Cost: 0 resources. [? if not pl_speaker_rataj_out : The candidate is Maciej Rataj. ?][? if pl_speaker_fc_rataj : [+ pl_speaker_fc_rataj +] ?] Relations with PSL Piast (+4) and the Christian Democrats (+2) improve, but the discontent of the Left of PPS rises (+2).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
 !}
@@ -231,14 +237,14 @@ new-page: true
 
 = The Marshal of the new Sejm
 
-The newly elected Sejm chooses its Marshal. PPS can put forward Ignacy Daszyński against Maciej Rataj, the Marshal of the outgoing Sejm, whom the centre and the right back, or back the re-election of Rataj.
+[? if not pl_speaker_left : The newly elected Sejm chooses its Marshal. ?][? if pl_speaker_left : [+ pl_speaker_left +] ?][? if not pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against Maciej Rataj, the Marshal of the outgoing Sejm, whom the centre and the right back, or back the re-election of Rataj. ?][? if pl_speaker_rataj_out : PPS can put forward Ignacy Daszyński against the candidate of the peasant parties, whom the centre and the right back, or back that candidate. ?]
 
 - @daszynski_l
 - @rataj_l
 
 @daszynski_l
 title: Put forward a candidate of our own
-subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. A victory raises the authority of the Sejm and the prestige of PPS, but PSL Piast and the Christian Democrats take the contest badly (−3 and −2).
+subtitle: Cost: 0 resources. The candidate is Ignacy Daszyński. [? if pl_speaker_fc_daszynski : [+ pl_speaker_fc_daszynski +] ?] If he becomes Marshal, the credibility of PPS (+3) and the authority of the Sejm grow. Relations with PSL Piast (−3) and the Christian Democrats (−2) worsen.
 choose-if: {! return PolishInstitutions.speakerOptions(Q).daszynski.available !}
 unavailable-subtitle: [+ pl_speaker_daszynski_reason +]
 on-arrival: {!
@@ -248,7 +254,7 @@ go-to: polish_speaker_election
 
 @rataj_l
 title: Support the candidate of PSL Piast
-subtitle: Cost: 0 resources. The candidate is Maciej Rataj, the Marshal of the outgoing Sejm, who will surely win; PSL Piast and the Christian Democrats are closer (+4 and +2), but the more determined socialists are displeased (+2).
+subtitle: Cost: 0 resources. [? if not pl_speaker_rataj_out : The candidate is Maciej Rataj, the Marshal of the outgoing Sejm. ?][? if pl_speaker_fc_rataj : [+ pl_speaker_fc_rataj +] ?] Relations with PSL Piast (+4) and the Christian Democrats (+2) improve, but the discontent of the Left of PPS rises (+2).
 on-arrival: {!
 PolishSecurity.speaker1928Effects(Q, PolishInstitutions.chooseSpeakerStance(Q, 'rataj'));
 !}
@@ -259,7 +265,7 @@ new-page: true
 
 = The vote for Marshal
 
-[? if pl_speaker_status = "elected" : **[+ pl_speaker_winner +] is elected Marshal of the Sejm.** ?]
+[? if pl_speaker_status = "elected" and pl_speaker_own : **Our candidate is elected Marshal of the Sejm.** ?][? if pl_speaker_status = "elected" and not pl_speaker_own : **[+ pl_speaker_winner +] is elected Marshal of the Sejm.** ?]
 
 [? if pl_speaker_status = "elected" : Final ballot: [+ pl_speaker_result_lines +]. ?]
 

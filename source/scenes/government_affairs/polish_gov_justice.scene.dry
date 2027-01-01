@@ -18,7 +18,7 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_justice');
 
 *[+ pl_gc_ministry +]*
 
-The courts judge by the different laws of the former partitions, and workers’ and minority activists sit in the prisons. Democracy stands at [+ pl_gc_democracy +] of 100.
+The courts judge by the different laws of the former partitions, and there are workers’ and minority activists in the prisons.
 
 [+ pl_gc_budget +]
 
@@ -34,7 +34,7 @@ The courts judge by the different laws of the former partitions, and workers’ 
 
 @amnesty
 title: Declare an amnesty for political prisoners
-subtitle: Cost: 0 budget units. Once in the chapter. The workers trust PPS more (+3), but squad members leave the prisons too, and political violence rises (+3). [? if pl_justice_policy_amnesty_coalition : [+ pl_justice_policy_amnesty_coalition +] ?]
+subtitle: Cost: the month's decision. The workers trust PPS more (+3), but squad members leave the prisons too, and political violence rises (+3). There will be no second amnesty in this chapter. [? if pl_justice_policy_amnesty_coalition : [+ pl_justice_policy_amnesty_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'justice_policy', 'amnesty').available !}
 unavailable-subtitle: [+ pl_justice_policy_amnesty_why +]
 on-arrival: {!
@@ -44,7 +44,7 @@ go-to: result
 
 @jury
 title: Introduce jury courts in political and press cases
-subtitle: Cost: 1 budget unit. Democracy grows stronger (+2). [? if pl_justice_policy_jury_coalition : [+ pl_justice_policy_jury_coalition +] ?]
+subtitle: Cost: 1 budget unit and the month's decision. Democracy grows stronger (+2). [? if pl_justice_policy_jury_coalition : [+ pl_justice_policy_jury_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'justice_policy', 'jury').available !}
 unavailable-subtitle: [+ pl_justice_policy_jury_why +]
 on-arrival: {!
@@ -54,7 +54,7 @@ go-to: result
 
 @legal_aid
 title: Open free legal advice for workers
-subtitle: Cost: 1 budget unit. The trade unions trust PPS more (+5).
+subtitle: Cost: 1 budget unit and the month's decision. The trade unions trust PPS more (+5).
 choose-if: {! return PolishProjects.optionStatus(Q, 'justice_policy', 'legal_aid').available !}
 unavailable-subtitle: [+ pl_justice_policy_legal_aid_why +]
 on-arrival: {!
@@ -64,7 +64,7 @@ go-to: result
 
 @court_savings
 title: Make savings in the courts
-subtitle: Cost: 0 budget units. The budget gains 1 unit at once. Trials drag on, and democracy weakens a little (−1).
+subtitle: Cost: the month's decision. The budget gains 1 unit at once. Trials drag on, and democracy weakens a little (−1).
 choose-if: {! return PolishProjects.optionStatus(Q, 'justice_policy', 'court_savings').available !}
 unavailable-subtitle: [+ pl_justice_policy_court_savings_why +]
 on-arrival: {!
@@ -75,6 +75,7 @@ go-to: result
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

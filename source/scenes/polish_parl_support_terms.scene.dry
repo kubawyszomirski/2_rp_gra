@@ -13,7 +13,7 @@ PolishSecurity.termsView(Q);
 
 = The Terms of Our Support
 
-The camp of Piłsudski has no majority in the Sejm and governs only thanks to the votes of PPS. For our further support we can demand one of two things, and the camp must agree.
+The sanacja has no majority in the Sejm and governs only thanks to the votes of PPS. For our further support we can make two demands, one now and the other later, and the sanacja has to agree.
 
 - @works
 - @amnesty
@@ -31,7 +31,7 @@ go-to: result
 
 @amnesty
 title: An amnesty
-subtitle: Cost: 0 resources. The prisoners of 1930 are free and the case of Brest is closed. Both PSL are closer to us (+4), the Left of PPS is pleased (−3) and our credibility grows (+2), but our relations with Piłsudski worsen (−3).
+subtitle: Cost: 0 resources. The prisoners of 1930 are free, but no one will answer for the way they were treated in Brest. Our relations with both peasant parties improve (+4), the discontent of the Left of PPS falls (−3) and our credibility rises (+2), but relations with Piłsudski worsen (−3).
 choose-if: {! return PolishSecurity.termsStatus(Q, 'amnesty').available !}
 unavailable-subtitle: [+ pl_c3w_amnesty_why +]
 on-arrival: {!

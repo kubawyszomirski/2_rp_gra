@@ -19,7 +19,7 @@ PolishSecurity.ultimatumView(Q);
 
 @yield
 title: Back the demands of Piłsudski
-subtitle: Cost: 0 resources. [+ pl_c2_u_yield +] The Piłsudczycy are pleased (−5), but the Centre and the Left are not (+4).
+subtitle: Cost: 0 resources. [+ pl_c2_u_yield +] The discontent of the Piłsudczycy of PPS falls (−5), but that of the Centre and the Left rises (+4), and relations with the other parties of the Sejm worsen (−2).
 choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'yield').available !}
 on-arrival: {!
 PolishSecurity.ultimatumChoose(Q, 'yield');
@@ -28,7 +28,7 @@ go-to: result
 
 @reject
 title: Reject the ultimatum
-subtitle: Cost: 0 resources. The parties that defend the Sejm come closer to us (+3), and the relation with Piłsudski worsens (−6). The Piłsudczycy are displeased (+6).
+subtitle: Cost: 0 resources. Relations with the other parties of the Sejm improve (+3), but those with Piłsudski worsen (−6). The discontent of the Piłsudczycy of PPS rises (+6), and that of the Centre and the Left falls (−2).
 choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'reject').available !}
 on-arrival: {!
 PolishSecurity.ultimatumChoose(Q, 'reject');
@@ -37,7 +37,7 @@ go-to: result
 
 @mediate
 title: Mediate between Piłsudski and the cabinet
-subtitle: Cost: 1 resource. A new settlement may come of it: Piłsudski gets a military function, and the preparations stop for half a year. It comes more easily to a party used to the work of the Sejm and trusted by the voters.
+subtitle: Cost: 1 resource. A new settlement may come of it: Piłsudski gets a military function, and the preparations stop for half a year. The chance of a settlement is [+ pl_c2_u_mediate_odds +] today; it comes more easily to a party used to the work of the Sejm and trusted by the voters.
 choose-if: {! return PolishSecurity.ultimatumStatus(Q, 'mediate').available !}
 unavailable-subtitle: [+ pl_c2_u_mediate_why +]
 on-arrival: {!

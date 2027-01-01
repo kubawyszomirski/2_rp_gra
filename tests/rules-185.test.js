@@ -114,14 +114,14 @@ test('1.85 (8A, 9): not taking up a dispute improves the relations with the gove
   assert.equal(Q.pl_dsp_has_dispute, 1);
   const actor = PolishProjects.governmentActor(S);
   assert.ok(actor, 'a cabinet sits');
-  assert.equal(Q.pl_dsp_drop_line, 'Koszt: 0 jednostek środków. Stosunki z rządem się poprawiają (+3), a przemysłowcy są zadowoleni (−3). ' +
-    'Zaufanie związków spada (−3); spór może wrócić za trzy miesiące, jeśli będzie trwał.');
+  assert.equal(Q.pl_dsp_drop_line, 'Koszt: 0 jednostek środków. Stosunki z rządem się poprawiają (+3), a niezadowolenie przemysłowców spada (−3). Zaufanie związków ' +
+    'spada (−3); spór może wrócić za trzy miesiące, jeśli będzie trwał.');
   assert.match(Q.pl_dsp_strike_cost, /^\S+ jednostki środków na miesiąc strajku w każdej branży$/);
   const relation = S.actors.relations[actor];
   const text = PolishUnions.dropDispute(Q);
   assert.equal(S.actors.relations[actor], Math.min(100, relation + 3));
   assert.equal(S.economy.business_pressure, 17);
-  assert.match(String(Q.pl_union_result || text), /Stosunki z rządem się poprawiają \(\+3\), a przemysłowcy są zadowoleni \(−3\)\./);
+  assert.match(String(Q.pl_union_result || text), /Stosunki z rządem się poprawiają \(\+3\), a niezadowolenie przemysłowców spada \(−3\)\./);
 
   // The harvest: one branch, no industrialists.
   const harvest = dendry.startGame(1922, 'pl'), H = harvest.state.qualities;

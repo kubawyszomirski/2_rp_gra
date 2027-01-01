@@ -1,5 +1,5 @@
 title: Political Direction
-subtitle: What PPS declares and what it gives: the lines differ in their allies and in the campaigns they strengthen.
+subtitle: By which road PPS wants to reach socialism, and with whom.
 new-page: true
 is-card: true
 tags: party_affairs
@@ -23,7 +23,7 @@ The present line: **[+ pl_stance_current +]**.
 
 @parliamentary_socialism
 title: Parliamentary socialism
-subtitle: Cost: 0 resources. [? if pl_stance_parliamentary_socialism_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_parliamentary_socialism_present = 0 : PPS declares that it will reach socialism by elections, laws and reforms. Press campaigns are stronger while a PPS bill is before the Sejm, and so are the campaigns “Land for the peasants” and “Work and benefits for the unemployed”; every month parliamentarism and reformism grow. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_parliamentary_socialism_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_parliamentary_socialism_present = 0 : PPS declares that it will reach socialism by elections, laws and reforms. The campaigns “Land for the peasants” and “Work and relief for the unemployed” are stronger. [+ pl_stance_parliamentary_socialism_grows +] [+ pl_stance_parliamentary_socialism_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'direction', 'parliamentary_socialism').available !}
 unavailable-subtitle: [+ pl_stance_parliamentary_socialism_why +]
 on-arrival: {!
@@ -33,7 +33,7 @@ go-to: result
 
 @class_independence
 title: No coalition with bourgeois parties
-subtitle: Cost: 0 resources. [? if pl_stance_class_independence_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_class_independence_present = 0 : PPS declares that it seeks no coalition with the bourgeois parties and relies on the strength of the workers themselves. The press campaign on independent class politics and the campaign “Work and wages” are stronger, and the Left of PPS backs a strike for the cabinet’s resignation but dislikes our entering a cabinet; every month radicalism and unionism grow. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_class_independence_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_class_independence_present = 0 : PPS declares that it seeks no coalition with the bourgeois parties and relies on the strength of the workers themselves. The campaign “Work and wages” is stronger, and the Left of PPS will back a strike for the resignation of the cabinet, but not our entry into a cabinet. [+ pl_stance_class_independence_grows +] [+ pl_stance_class_independence_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'direction', 'class_independence').available !}
 unavailable-subtitle: [+ pl_stance_class_independence_why +]
 on-arrival: {!
@@ -43,7 +43,7 @@ go-to: result
 
 @workers_gains
 title: Together with the trade unions
-subtitle: Cost: 0 resources. [? if pl_stance_workers_gains_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_workers_gains_present = 0 : PPS declares that together with the trade unions it defends what the workers have won: the eight-hour day, benefits and labour inspection. Campaigns in defence of the workers’ gains are stronger while the benefits for the unemployed or the labour inspection work, and strongest when a cut threatens them, and so are the campaigns “Work and wages” and “Work and benefits for the unemployed”; every month unionism grows. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_workers_gains_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_workers_gains_present = 0 : PPS declares that together with the trade unions it defends what the workers have won: the eight-hour day, benefits and labour inspection. The campaigns “Work and wages” and “Work and relief for the unemployed” are stronger. [+ pl_stance_workers_gains_grows +] [+ pl_stance_workers_gains_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'direction', 'workers_gains').available !}
 unavailable-subtitle: [+ pl_stance_workers_gains_why +]
 on-arrival: {!
@@ -53,7 +53,7 @@ go-to: result
 
 @democratic_movement
 title: A broad democratic movement
-subtitle: Cost: 0 resources. [? if pl_stance_democratic_movement_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_democratic_movement_present = 0 : PPS declares that it builds a broad democratic movement with all the defenders of the Republic. The campaign “In defence of the Republic” is stronger, and press campaigns in defence of democracy are stronger whenever democracy is threatened; every month multinationality and the worker-peasant alliance grow. ?]
+subtitle: Cost: 0 resources. [? if pl_stance_democratic_movement_present = 1 : **Present line** [+ pl_line_confirm_direction +] ?][? if pl_stance_democratic_movement_present = 0 : PPS declares that it builds a broad democratic movement with all the defenders of the Republic. The campaigns “In defence of the Republic” and “Equal rights for the nationalities” are stronger. [+ pl_stance_democratic_movement_grows +] [+ pl_stance_democratic_movement_note +] ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'direction', 'democratic_movement').available !}
 unavailable-subtitle: [+ pl_stance_democratic_movement_why +]
 on-arrival: {!

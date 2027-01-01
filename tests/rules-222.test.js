@@ -160,7 +160,7 @@ test('2.22 (K4A) while our front with the communists lasts the ludowcy enter our
   const refused = PolishGovernment.evaluateCabinetPartner(S, 'psl_wyzwolenie', offer);
   assert.equal(refused.accept, false);
   assert.equal(refused.front, true);
-  assert.match(PolishGovernment.formationView(Q).partners_text, /trwa nasz front ludowy z komunistami, a nasze stosunki nie są dość przyjazne/);
+  assert.match(PolishGovernment.formationView(Q).partners_text, /trwa nasz jednolity front z komunistami, a nasze stosunki nie są dość przyjazne/);
   // With ministers of the KPP they refuse whatever the relations.
   S.actors.relations.psl_wyzwolenie = 90;
   offer = Object.assign({}, offer, {members: offer.members.concat(['kpp']), supporters: []});
@@ -173,7 +173,7 @@ test('2.22 (K4A) while our front with the communists lasts the ludowcy enter our
 test('2.22 (K3A) the joint list of the Popular Front only while our front with the communists lasts; the KPP takes it', () => {
   const {Q, S} = fair('pl', 1936, 1);
   S.parliament.next_election = {id: 'term_end_1936-03-15', kind: 'term_end', vote_date: '1936-03-15', time: T(1936, 3), validated: true, law: null};
-  assert.equal(PolishGovernment.listStatus(Q, 'popular_front').reason, 'Tylko gdy trwa nasz front ludowy z komunistami.');
+  assert.equal(PolishGovernment.listStatus(Q, 'popular_front').reason, 'Tylko gdy trwa nasz jednolity front z komunistami.');
   S.actors.communist_cooperation.active_agreement = {agreed_at: T(1935, 8), goal: 'front'};
   assert.equal(PolishGovernment.listStatus(Q, 'popular_front').available, true);
   S.actors.relations.kpp = 10;
@@ -294,8 +294,8 @@ test('2.22 „Teki dla komunistów”: the police in the hands of the KPP, the a
   assert.equal(S.cabinet.portfolios.economic, 'kpp');
   PolishSecurity.kppPostsView(Q);
   assert.equal(Q.pl_kg1_intro, 'Komuniści wchodzą do naszego rządu, a my decydujemy, które ministerstwo im oddać. Od tego zależy, jak bardzo zaniepokoją się przemysłowcy, wojsko i prawica.');
-  assert.equal(Q.pl_kg1_interior_line, 'Koszt: 0 jednostek środków. Policja przechodzi w ręce komunistów. PPS oddaje to ministerstwo wraz z jego kartami i bierze w zamian tekę Przemysłu i Handlu. ' +
-    'Stosunki z KPP (+10) się poprawiają, a z endecją (−5) i chadecją (−3) pogarszają, prawica rośnie w siłę, a wojsko i policja mniej ufają rządowi.');
+  assert.equal(Q.pl_kg1_interior_line, 'Koszt: 0 jednostek środków. Policja przechodzi w ręce komunistów. PPS oddaje to ministerstwo razem z kartami tego resortu i bierze w zamian tekę Przemysłu i Handlu. ' +
+    'Stosunki z KPP się poprawiają (+10), a z endecją (−5) i chadecją (−3) pogarszają, prawica rośnie w siłę, a wojsko i policja mniej ufają rządowi.');
   assert.match(Q.pl_kg1_economic_line, /Zostają przy tece, którą dostali przy tworzeniu rządu\./);
   const army = PolishSecurity.armyRelation(S), kpp = S.actors.relations.kpp, police = S.security.police.lawful_compliance;
   PolishSecurity.kppPostsChoose(Q, 'interior');

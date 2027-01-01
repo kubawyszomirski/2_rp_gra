@@ -22,7 +22,7 @@ const englishLeft = text => text.split('\n').filter(line => ENGLISH.test(line.re
 
 // The scenes translated so far, part by part; each must stay complete.
 const COMPLETE = ['scenes/root.scene.dry', 'scenes/main.scene.dry', 'scenes/status.scene.dry', 'scenes/polish_opening_state.scene.dry',
-  'scenes/polish_discard.scene.dry', 'qdisplays/month.qdisplay.dry', 'qdisplays/dissent.qdisplay.dry', 'qdisplays/relationships.qdisplay.dry',
+  'qdisplays/month.qdisplay.dry', 'qdisplays/dissent.qdisplay.dry', 'qdisplays/relationships.qdisplay.dry',
   'qdisplays/strength.qdisplay.dry', 'qdisplays/loyalty.qdisplay.dry', 'qdisplays/militancy.qdisplay.dry',
   'qdisplays/coalition_dissent.qdisplay.dry', 'qdisplays/taxation.qdisplay.dry',
   // Part 2: the Library, elections, the Marshal and the President, the formation and the relation to the government.
@@ -30,26 +30,24 @@ const COMPLETE = ['scenes/root.scene.dry', 'scenes/main.scene.dry', 'scenes/stat
   'scenes/election_simulation.scene.dry', 'scenes/election_algorithm.scene.dry', 'scenes/polish_speaker_election.scene.dry',
   'scenes/polish_presidential_sequence.scene.dry', 'scenes/polish_cabinet_formation.scene.dry', 'scenes/polish_government_support.scene.dry', 'scenes/polish_coalition_affairs.scene.dry',
   'scenes/polish_government_response.scene.dry', 'scenes/polish_list_agreement.scene.dry', 'scenes/polish_event_router.scene.dry',
-  'scenes/polish_advisor_commit.scene.dry', 'scenes/cancel_advisor_action.scene.dry', 'scenes/easy_discard.scene.dry',
+  'scenes/cancel_advisor_action.scene.dry', 'scenes/easy_discard.scene.dry',
   'scenes/polish_incompatible_save.scene.dry', 'scenes/return.scene.dry', 'scenes/set_next_election_time.scene.dry',
   // Part 3: the party cards and agendas, the advisers, the trade unions, strikes and the KPP.
   ...['direction', 'main_opponent', 'pils_influence', 'form_of_power', 'electoral_base', 'slavic_autonomy', 'jewish_cooperation',
-    'ussr_position', 'economic_program', 'dues', 'militia', 'media', 'organizations', 'unity', 'advisers']
+    'ussr_position', 'dues', 'militia', 'media', 'organizations', 'unity', 'advisers']
     .map(id => 'scenes/party_affairs/polish_party_' + id + '.scene.dry'),
   'scenes/party_affairs/inter_party_relationships.scene.dry', 'scenes/polish_party_agenda.scene.dry',
-  'scenes/polish_union_agenda.scene.dry', 'scenes/polish_strike_offer.scene.dry', 'scenes/polish_strike_steps.scene.dry', 'scenes/polish_event_strike_1923.scene.dry',
-  'scenes/polish_event_strike_response.scene.dry', 'scenes/polish_event_strike_rejection.scene.dry', 'scenes/polish_event_faction_split.scene.dry',
+  'scenes/polish_union_agenda.scene.dry', 'scenes/polish_strike_offer.scene.dry', 'scenes/polish_event_faction_split.scene.dry',
   ...['arciszewski', 'czapinski', 'daszynski', 'drobner', 'dubois', 'jaworowski', 'malinowski', 'moraczewski', 'niedzialkowski', 'perl',
     'prochnik', 'puzak', 'zaremba', 'ziemiecki'].map(id => 'scenes/advisors/' + id + '.scene.dry'),
-  // Part 4: the government cards, the projects, the economy, the budget and the bill D.
+  // Part 4: the government cards, the projects, the economy and the budget.
   ...['labor_rights', 'social_welfare', 'public_works', 'finance', 'currency', 'investment', 'industry', 'agriculture', 'land', 'education',
     'minority_schools', 'heritage', 'interior', 'justice', 'military', 'pils_agreement'].map(id => 'scenes/government_affairs/polish_gov_' + id + '.scene.dry'),
-  'scenes/polish_budget_package.scene.dry', 'scenes/polish_unemployment_bill.scene.dry', 'scenes/polish_constitution_project.scene.dry',
-  'scenes/polish_legislative_initiative.scene.dry', 'scenes/polish_legislative_initiative_state.scene.dry', 'scenes/polish_initiative_vote.scene.dry',
+  'scenes/polish_budget_package.scene.dry', 'scenes/polish_initiative_vote.scene.dry',
   // Z — 1.45: the cards of the bills.
   ...['unemployment', 'labor_inspection', 'progressive_tax', 'public_works', 'workers_housing', 'tenants', 'old_age', 'army_oversight', 'secular_school',
     'autonomy', 'land_reform', 'abortion'].map(id => 'scenes/polish_bill_' + id + '.scene.dry'), 'scenes/polish_constitution_vote.scene.dry',
-  'scenes/polish_parliament_army_oversight.scene.dry', 'scenes/polish_event_stabilization.scene.dry', 'scenes/polish_event_credit_crisis.scene.dry',
+  'scenes/polish_event_stabilization.scene.dry', 'scenes/polish_event_credit_crisis.scene.dry',
   'scenes/polish_event_austerity_1926.scene.dry',
   // Part 5: politics, security, the coup, the chapter report and the headings of the Credits (their lists stay original, 7A).
   'scenes/polish_event_cabinet_1922.scene.dry', 'scenes/polish_event_pils_criticism.scene.dry', 'scenes/polish_event_niewiadomski_cult.scene.dry',

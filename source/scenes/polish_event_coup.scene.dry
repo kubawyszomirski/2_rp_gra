@@ -40,7 +40,7 @@ The factions of the party react as soon as we decide; a faction that is too angr
 
 @support_pils
 title: Support Piłsudski
-subtitle: Cost: 0 resources. Factions: [+ pl_coup_support_pils_preview +]. The relation with Piłsudski improves at the end (+12, and +8 more for an executed share); the parties of the attacked cabinet the opposite.
+subtitle: Cost: 0 resources. [+ pl_coup_support_pils_preview +] Relations with Piłsudski improve (+12), and still more when our organisations join the fighting (+8); relations with the parties of the attacked cabinet worsen.
 choose-if: {! return PolishSecurity.coupStanceStatus(Q, 'support_pils').available !}
 on-arrival: {!
 PolishSecurity.coupStance(Q, 'support_pils');
@@ -49,7 +49,7 @@ go-to: polish_event_coup
 
 @defend_legal
 title: Defend the legal government
-subtitle: Cost: 0 resources. Factions: [+ pl_coup_defend_legal_preview +]. The relation with Piłsudski worsens at the end (−4, and −4 more for an executed share); the parties of the attacked cabinet the opposite.
+subtitle: Cost: 0 resources. [+ pl_coup_defend_legal_preview +] Relations with Piłsudski worsen (−4), and still more when our organisations join the fighting (−4); relations with the parties of the attacked cabinet improve.
 choose-if: {! return PolishSecurity.coupStanceStatus(Q, 'defend_legal').available !}
 on-arrival: {!
 PolishSecurity.coupStance(Q, 'defend_legal');
@@ -58,7 +58,7 @@ go-to: polish_event_coup
 
 @mediate
 title: Stay neutral
-subtitle: Cost: 0 resources. Factions: [+ pl_coup_mediate_preview +]. No change of relations; the Milicja may only protect our own people.
+subtitle: Cost: 0 resources. [+ pl_coup_mediate_preview +] Relations with the other parties and with Piłsudski do not change, and the Milicja may only protect our own people.
 choose-if: {! return PolishSecurity.coupStanceStatus(Q, 'mediate').available !}
 on-arrival: {!
 PolishSecurity.coupStance(Q, 'mediate');
@@ -79,7 +79,7 @@ new-page: true
 
 @commit_none
 title: Do not engage our organisations
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. [+ pl_coup_none_line +]
 on-arrival: {!
 PolishSecurity.coupCommit(Q, 'none');
 !}
@@ -87,7 +87,7 @@ go-to: polish_event_coup
 
 @commit_rail
 title: Call the railway workers to strike
-subtitle: Cost: 0 resources. A political strike of the railway workers.
+subtitle: Cost: 0 resources. [+ pl_coup_rail_line +]
 view-if: pl_coup_second = 0
 choose-if: {! return PolishSecurity.coupCommitStatus(Q, 'rail').available !}
 unavailable-subtitle: [+ pl_coup_rail_why +]
@@ -98,7 +98,7 @@ go-to: polish_event_coup
 
 @commit_militia
 title: Call the Milicja
-subtitle: Cost: 0 resources. One task: to fight on the side we support, or, if we stay neutral, to protect our own people.
+subtitle: Cost: 0 resources. [+ pl_coup_militia_line +]
 choose-if: {! return PolishSecurity.coupCommitStatus(Q, 'militia').available !}
 unavailable-subtitle: [+ pl_coup_militia_why +]
 on-arrival: {!
@@ -108,7 +108,7 @@ go-to: polish_event_coup
 
 @commit_both
 title: Call both the railway workers and the Milicja
-subtitle: Cost: 0 resources.
+subtitle: Cost: 0 resources. [+ pl_coup_both_line +]
 view-if: pl_coup_second = 0
 choose-if: {! return PolishSecurity.coupCommitStatus(Q, 'both').available !}
 unavailable-subtitle: [+ pl_coup_both_why +]

@@ -20,7 +20,7 @@ Józef Piłsudski has resigned his last military function and, in the hotel Bris
 # general farewell; the block of the farewell stays for older saves.
 @delegation
 title: Send a delegation of PPS to Sulejówek
-subtitle: Cost: 1 resource. The Piłsudczycy in the party are pleased and Piłsudski grows closer to us, but the Centre sees it as homage to an opponent of the Sejm.
+subtitle: Cost: 1 resource. Our relations with Piłsudski improve (+5) and the discontent of the Piłsudczycy in PPS falls (−5), but the Centre sees it as homage to an opponent of the Sejm: its discontent rises (+3).
 choose-if: {! return PolishPolitics.departureStatus(Q, 'delegation').available !}
 unavailable-subtitle: [+ pl_dep_delegation_why +]
 on-arrival: {!
@@ -39,7 +39,7 @@ go-to: result
 
 @silent
 title: Say nothing
-subtitle: Cost: 0 resources. No gain and no loss.
+subtitle: Cost: 0 resources. We please nobody and put nobody off.
 on-arrival: {!
 Q.pl_dep_result = PolishPolitics.departureChoose(Q, 'silent');
 !}

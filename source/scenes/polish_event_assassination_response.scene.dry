@@ -38,7 +38,7 @@ go-to: result
 
 @restraint
 title: Restraint and a focus on the lawful succession
-subtitle: Cost: 0 resources. We speak in the National Assembly without calling people into the streets.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]
+subtitle: Cost: 0 resources. We speak in the National Assembly but do not call people into the streets; we wait for the election of a new President.[? if pl_b4_restraint_note : [+ pl_b4_restraint_note +] ?]
 choose-if: {! return PolishPolitics.responseStatus(Q, 'restraint').available !}
 unavailable-subtitle: [+ pl_b4_restraint_why +]
 on-arrival: {!
@@ -48,7 +48,7 @@ go-to: result
 
 @retaliation
 title: Allow our Milicja a retaliatory confrontation
-subtitle: Cost: half a resource. The Centrum of the party protests (+8), and if it comes to a fight, the authorities will turn against our organisations.
+subtitle: Cost: half a resource. The discontent of the Centre of PPS rises (+8). If it comes to a clash, street violence will grow and the prosecutor will open an investigation against the Milicja.
 choose-if: {! return PolishPolitics.responseStatus(Q, 'retaliation').available !}
 unavailable-subtitle: [+ pl_b4_retaliation_why +]
 on-arrival: {!

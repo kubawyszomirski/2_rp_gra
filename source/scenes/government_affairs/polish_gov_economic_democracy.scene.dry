@@ -32,7 +32,7 @@ Socialists want the workers to have a say in the plants and the economy to serve
 
 @works_councils
 title: Introduce works councils
-subtitle: Cost: 0 budget units. In the larger plants workers’ councils have a say on dismissals and the wage rules. The workers are less discontented (−3) and trust their unions more (+5), but the industrialists are more displeased (+8). [? if pl_economic_democracy_works_councils_coalition : [+ pl_economic_democracy_works_councils_coalition +] ?]
+subtitle: Cost: the month's decision. In the larger plants workers’ councils have a say on dismissals and the wage rules. The workers are less discontented (−3) and trust their unions more (+5), but the industrialists are more displeased (+8). [? if pl_economic_democracy_works_councils_coalition : [+ pl_economic_democracy_works_councils_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'economic_democracy', 'works_councils').available !}
 unavailable-subtitle: [+ pl_economic_democracy_works_councils_why +]
 on-arrival: {!
@@ -42,7 +42,7 @@ go-to: result
 
 @cooperative_credit
 title: Support the cooperatives with state credit
-subtitle: Cost: 1 budget unit. The workers trust PPS more (+3), but the small traders whose customers the cooperatives take trust us less (−3).
+subtitle: Cost: 1 budget unit and the month's decision. The workers trust PPS more (+3), but the small traders whose customers the cooperatives take trust us less (−3).
 choose-if: {! return PolishProjects.optionStatus(Q, 'economic_democracy', 'cooperative_credit').available !}
 unavailable-subtitle: [+ pl_economic_democracy_cooperative_credit_why +]
 on-arrival: {!
@@ -52,7 +52,7 @@ go-to: result
 
 @socialise_mining
 title: Socialise coal mining
-subtitle: Cost: [+ pl_cost_soc +] (compensation for the owners), once in the game. The miners’ unions trust the party more and the dissent of the Left of PPS falls (−5), but the industrialists are outraged (+25). [? if pl_economic_democracy_socialise_mining_coalition : [+ pl_economic_democracy_socialise_mining_coalition +] ?]
+subtitle: Cost: [+ pl_cost_soc +] (compensation for the owners) and the month's decision, once in the game. The miners’ unions trust the party more and the dissent of the Left of PPS falls (−5), but the industrialists are outraged (+25). [? if pl_economic_democracy_socialise_mining_coalition : [+ pl_economic_democracy_socialise_mining_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'economic_democracy', 'socialise_mining').available !}
 unavailable-subtitle: [+ pl_economic_democracy_socialise_mining_why +]
 on-arrival: {!
@@ -74,6 +74,7 @@ go-to: polish_c3_partner_veto if pl_c3v_due; result if not pl_c3v_due
 
 @nothing
 title: Do nothing now
+subtitle: Cost: 0 budget units. We come back to this matter in three months.
 on-arrival: {!
 PolishRules.skipCard(Q);
 !}

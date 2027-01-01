@@ -3,15 +3,15 @@
  "status": "complete",
  "lines": {
   "title: Contact with the Communist Party of Poland": "title: Kontakt z Komunistyczną Partią Polski",
-  "subtitle: A channel to the communists for joint strikes and votes in the Sejm.": "subtitle: Kanał do komunistów na wypadek wspólnych strajków i głosowań w Sejmie.",
+  "subtitle: Whether to talk with the communists about joint strikes and votes in the Sejm.": "subtitle: Czy rozmawiać z komunistami o wspólnych strajkach i głosowaniach w Sejmie.",
   "= Contact with the Communist Party of Poland": "= Kontakt z Komunistyczną Partią Polski",
-  "The communists in the trade unions look for fields of cooperation. A contact with the KPP will let us cooperate in strike actions and in the Sejm.": "Komuniści w związkach zawodowych szukają pól do współpracy. Nawiązanie kontaktu z KPP pozwoli nam na współpracę przy akcjach strajkowych oraz w Sejmie.",
+  "The communists in the trade unions want to cooperate with us. If we open a contact with them, we will be able to strike and to vote in the Sejm together.": "Komuniści w związkach zawodowych chcą z nami współpracować. Jeśli nawiążemy z nimi kontakt, będziemy mogli razem strajkować i głosować w Sejmie.",
   "title: Open a contact with the KPP": "title: Nawiąż kontakt z KPP",
-  "subtitle: Cost: 0 resources. The communists will be able to cooperate fully in our strikes, their deputies will vote for our bills, and our relations with the KPP improve a little.": "subtitle: Koszt: 0 jednostek środków. Komuniści będą mogli w pełni współpracować przy naszych strajkach, ich posłowie będą głosować za naszymi projektami, a nasze stosunki z KPP trochę się poprawią.",
+  "subtitle: Cost: the month's decision. The communists will be able to cooperate fully in our strikes, their deputies will vote for our bills, and our relations with the KPP improve (+4).": "subtitle: Koszt: decyzja miesiąca. Komuniści będą mogli w pełni współpracować przy naszych strajkach, ich posłowie będą głosować za naszymi projektami, a stosunki z KPP się poprawią (+4).",
   "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]": "unavailable-subtitle: [+ pl_out_kpp_contact_reason +]",
   "A first, careful contact with the communists is made.": "Dochodzi do pierwszego, ostrożnego kontaktu z komunistami.",
   "title: Do not take up the contact": "title: Nie podejmuj kontaktu",
-  "subtitle: Cost: 0 resources. Nothing changes. [? if pl_kpp_last_decline = 0 : The card comes back in two years. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]": "subtitle: Koszt: 0 jednostek środków. Nic się nie zmienia. [? if pl_kpp_last_decline = 0 : Karta wróci za dwa lata. ?][? if pl_kpp_last_decline = 1 : W tym rozdziale karta już nie wróci. ?]",
+  "subtitle: Cost: 0 resources. Nothing changes. [? if pl_kpp_last_decline = 0 : The card comes back in two years. ?][? if pl_kpp_last_decline = 1 : In this chapter the card will not come back. ?]": "subtitle: Koszt: 0 jednostek środków. Nic się nie zmienia. [? if pl_kpp_last_decline = 0 : Do tej sprawy wrócimy za dwa lata. ?][? if pl_kpp_last_decline = 1 : W tym rozdziale do tej sprawy już nie wrócimy. ?]",
   "For now the leadership does not answer the communists. [? if pl_kpp_last_decline = 0 : The question may come back in two years. ?][? if pl_kpp_last_decline = 1 : In this chapter the question will not come back. ?]": "Kierownictwo na razie nie odpowiada komunistom. [? if pl_kpp_last_decline = 0 : Sprawa może wrócić za dwa lata. ?][? if pl_kpp_last_decline = 1 : W tym rozdziale sprawa już nie wróci. ?]"
  }
 }

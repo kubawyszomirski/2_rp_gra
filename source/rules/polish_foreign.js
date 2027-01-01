@@ -288,8 +288,8 @@
     Q.pl_fr_threat_open = ours && status(Q, 'threat').available ? 1 : 0;
     Q.pl_fr_persuade_line = {
       party: L('The better our relations with the party of the premier, the greater the chance that he agrees.', 'Im lepsze nasze stosunki z partią premiera, tym większa szansa, że się zgodzi.'),
-      pilsudski: L('The better our relations with Piłsudski, the greater the chance that the premier agrees.', 'Im lepsze nasze stosunki z Piłsudskim, tym większa szansa, że premier się zgodzi.'),
-      sanacja: L('The better our relations with the sanacja, the greater the chance that the premier agrees.', 'Im lepsze nasze stosunki z sanacją, tym większa szansa, że premier się zgodzi.'),
+      pilsudski: L('The better our relations with Piłsudski, the greater the chance that the cabinet agrees.', 'Im lepsze nasze stosunki z Piłsudskim, tym większa szansa, że rząd się zgodzi.'),
+      sanacja: L('The better our relations with the sanacja, the greater the chance that the cabinet agrees.', 'Im lepsze nasze stosunki z sanacją, tym większa szansa, że rząd się zgodzi.'),
       none: L('The premier belongs to no party, and the chances that he agrees are even.', 'Premier nie należy do żadnej partii i szanse, że się zgodzi, są równe.'),
     }[kind];
     // The clause carries its own punctuation: an empty insert would show as 0.
@@ -362,7 +362,7 @@
     Q.pl_fr_border = {outside: 1, done: 2, decision: 3, partner: 4}[borderVariant(Q.S)];
     Q.pl_fr_act_why = Q.pl_fr_border === 3 ? borderStatus(Q, 'act').reason : '';
     // The partners that object to the reform, as on the card „Kresy i mniejszości”.
-    Q.pl_fr_act_coalition = Q.pl_fr_border >= 3 ? government.reformObjectionText(Q, KRESY + '.self_government') : '';
+    Q.pl_fr_act_coalition = Q.pl_fr_border >= 3 ? government.reformEffectText(Q, KRESY + '.self_government') : '';
     partnerView(Q, borderStatus);
     Q.pl_fr_result = '';
   }
@@ -414,7 +414,7 @@
   function stolpceView(Q) {
     projects.costWords(Q);
     Q.pl_fr_corps_why = stolpceStatus(Q, 'corps').reason;
-    Q.pl_fr_corps_coalition = government.reformObjectionText(Q, KRESY + '.border');
+    Q.pl_fr_corps_coalition = government.reformEffectText(Q, KRESY + '.border');
     Q.pl_fr_result = '';
   }
   function foundCorps(F, t, cause) {
@@ -435,7 +435,7 @@
       government.changeRelation(Q, 'zln', STOLPCE.zln, cause);
       politics.applyImpulse(Q, cause, STOLPCE.pressure, 'eastern_border');
       return L('The border stays in the care of the police. The raids on small towns and trains go on, the National Democrats accuse the cabinet of doing nothing, and in the army there is talk of the weakness of the governments of the Sejm.',
-        'Granica zostaje pod opieką policji. Napady na miasteczka i pociągi trwają, endecja zarzuca rządowi bezczynność, a w wojsku mówi się o słabości rządów sejmowych.');
+        'Granica zostaje pod opieką policji. Napady na miasteczka i pociągi trwają, endecja zarzuca rządowi bezczynność, a w wojsku słychać skargi na słabość rządów sejmowych.');
     });
   }
 
@@ -545,7 +545,7 @@
         sign: L('Poland signs the arbitration treaty with Germany and the guarantee treaty with France. The National Democrats and Piłsudski accuse the cabinet of leaving the western border without a guarantee.',
           'Polska podpisuje traktat arbitrażowy z Niemcami i traktat gwarancyjny z Francją. Endecja i Piłsudski zarzucają rządowi, że zostawił granicę zachodnią bez gwarancji.'),
         refuse: L('Poland refuses to sign. At home the cabinet is praised, but in Paris and London they say that Warsaw stands in the way of the reconciliation with Germany, and foreign banks hold back credit.',
-          'Polska odmawia podpisu. W kraju rząd zbiera pochwały, ale w Paryżu i Londynie mówi się, że Warszawa przeszkadza w pojednaniu z Niemcami, a zagraniczne banki wstrzymują kredyt.'),
+          'Polska odmawia podpisu. W kraju rząd zbiera pochwały, ale Paryż i Londyn uważają, że Warszawa przeszkadza w pojednaniu z Niemcami, a zagraniczne banki wstrzymują kredyt.'),
       }[choice];
     });
   }
@@ -734,7 +734,7 @@
   // ---- The declaration with Germany, February 1934 (chapter III) -----------------------------------------------------------------------
   // H: the declaration on the non-use of force signed in Berlin on 26 I 1934 for ten years; the end of the customs war. P: the effects.
   const DECLARATION = Object.freeze({west: 5, output: 0.1, months: 12, prague: 1, sign: Object.freeze({lsi: -5, lewica: 4}), leave: Object.freeze({lewica: 3}),
-    criticise: Object.freeze({lewica: -3, lsi: 3, camp: -3}), silent: Object.freeze({lewica: 3})});
+    criticise: Object.freeze({lewica: -3, lsi: 3, camp: -3, credibility: -2}), silent: Object.freeze({lewica: 3})});
   const declarationDue = Q => lateDue(Q, 'berlin_declaration');
   // PPS can speak in the Sejm: the cabinet was not imposed by a coup (it answers to no Sejm), no dissolved Sejm waits for its election and PPS
   // has deputies. Leaders in prison (ppsBarred of PolishSecurity) close only the way to a cabinet: the party stays legal and keeps its club.
@@ -751,13 +751,16 @@
     const id = sanacjaCabinet(S) ? projects.governmentActor(S) : S.cabinet.party;
     return id !== 'pps' && hasRelation(S, id) ? id : null;
   }
+  // Z — 2.41 (A16): a PPS that backs the cabinet that signs, and criticises it, loses credibility.
+  const backsCabinet = S => !!S.cabinet && S.cabinet.party !== 'pps' && S.cabinet.pps_mode === 'external_support';
   // The second part of the option „Skrytykuj umowę w Sejmie”: only what really changes.
   function criticiseLine(S) {
     const camp = governingCamp(S), left = leftHere(S);
     const name = sanacjaCabinet(S) ? L('with the sanacja', 'z sanacją') : camp === 'zln' ? L('with the National Democrats', 'z endecją') : L('with the premier’s party', 'z partią premiera');
     const first = left ? L('The discontent of the Left of PPS falls (−3) and the International appreciates it', 'Niezadowolenie Lewicy PPS spada (−3) i Międzynarodówka to docenia') :
       L('The International appreciates it', 'Międzynarodówka to docenia');
-    return first + (camp ? L(', but our relations ' + name + ' worsen (−3).', ', ale stosunki ' + name + ' się pogarszają (−3).') : '.');
+    return first + (camp ? L(', but our relations ' + name + ' worsen (−3).', ', ale stosunki ' + name + ' się pogarszają (−3).') : '.') +
+      (backsCabinet(S) ? L(' Our credibility falls (−2), because we go on voting for the cabinet that we criticise.', ' Nasza wiarygodność spada (−2), bo dalej głosujemy za rządem, który krytykujemy.') : '');
   }
   function declarationView(Q) {
     Q.pl_fr_declaration = declarationVariant(Q.S);
@@ -808,8 +811,9 @@
       if (choice === 'silent') return pragueLeaves(L('The club of PPS does not speak on the agreement. The declaration comes into force.', 'Klub PPS nie zabiera głosu w sprawie umowy. Deklaracja wchodzi w życie.'));
       security.lsiChange(Q, spec.lsi, cause);
       relate(Q, governingCamp(S), spec.camp, cause);
-      return pragueLeaves(L('Our deputy says from the rostrum of the Sejm that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. The cabinet does not change its mind, and the declaration comes into force.',
-        'Nasz poseł mówi z trybuny Sejmu, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Rząd nie zmienia zdania i deklaracja wchodzi w życie.'));
+      if (backsCabinet(S)) government.changeCredibility(Q, cause, spec.credibility, 'foreign_policy');
+      return pragueLeaves(L('Our deputy warns from the rostrum of the Sejm that the agreement weakens the alliance with France, and that Hitler will break it as soon as it suits him. The cabinet does not change its mind, and the declaration comes into force.',
+        'Nasz poseł ostrzega z trybuny Sejmu, że umowa osłabia sojusz z Francją, a Hitler zerwie ją, kiedy tylko będzie mu wygodnie. Rząd nie zmienia zdania i deklaracja wchodzi w życie.'));
     });
   }
 
@@ -971,8 +975,8 @@
     Q.pl_fr_collect_why = aidStatus(Q, 'collect').reason;
     Q.pl_fr_aside_line = sentences([
       L('Cost: 0 resources. “Robotnik” writes about Spain, but the party organises nothing.', 'Koszt: 0 jednostek środków. „Robotnik” pisze o Hiszpanii, ale partia niczego nie organizuje.'),
-      centreHere(S) ? L('Our relations with the Church do not suffer, and the discontent of the Centre of PPS falls (−2).', 'Stosunki z Kościołem się nie psują i niezadowolenie Centrum PPS spada (−2).') :
-        L('Our relations with the Church do not suffer.', 'Stosunki z Kościołem się nie psują.'),
+      centreHere(S) ? L('Our relations with the Church do not suffer, and the discontent of the Centre of PPS falls (−2).', 'Stosunki z Kościołem się nie pogarszają i niezadowolenie Centrum PPS spada (−2).') :
+        L('Our relations with the Church do not suffer.', 'Stosunki z Kościołem się nie pogarszają.'),
       left ? L('The discontent of the Left of PPS rises (+4), and some of the workers go over to the communists.', 'Niezadowolenie Lewicy PPS wzrasta (+4), a część robotników przechodzi do komunistów.') :
         L('Some of the workers go over to the communists.', 'Część robotników przechodzi do komunistów.')]);
     Q.pl_fr_result = '';
@@ -1559,7 +1563,7 @@
       }
       if (weRefusedPrague(F)) government.changeCredibility(Q, cause, AFTER38.refusal.credibility, 'foreign_policy');
       return L('Prague accepts the ultimatum, and the army enters Zaolzie, greeted by crowds. Paris and London say that Poland has divided Czechoslovakia together with Hitler.',
-        'Praga przyjmuje ultimatum i wojsko wkracza na Zaolzie, witane przez tłumy. Paryż i Londyn mówią, że Polska podzieliła Czechosłowację razem z Hitlerem.') + stopped;
+        'Praga przyjmuje ultimatum i wojsko wkracza na Zaolzie, witane przez tłumy. Paryż i Londyn zarzucają Polsce, że podzieliła Czechosłowację razem z Hitlerem.') + stopped;
     });
   }
 
@@ -1599,7 +1603,7 @@
   function demandsView(Q) {
     Q.pl_fr_demands = demandsVariant(Q);
     Q.pl_fr_accept_line = Q.pl_fr_demands === 1 ? L('Cost: 0 resources. Danzig is joined to Germany, a German motorway and railway will be built across Pomerania, and Hitler signs an agreement for twenty-five years. There will be no war for now, and trade with Germany revives, so for half a year production is a little higher. We lose many voters, discontent in the whole party rises markedly (+6), and our credibility falls (−5). The agitation of the right rises (+6), France and Britain stop regarding Poland as an ally, and the generals may try to overthrow the cabinet.',
-      'Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, przez Pomorze zbudowana zostanie niemiecka autostrada i kolej, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+6), a nasza wiarygodność spada (−5). Wzburzenie prawicy wzrasta (+6), Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd.') +
+      'Koszt: 0 jednostek środków. Gdańsk zostaje przyłączony do Niemiec, Niemcy zbudują przez Pomorze autostradę i linię kolejową, a Hitler podpisuje umowę na dwadzieścia pięć lat. Wojny na razie nie będzie, a handel z Niemcami ożywia się i przez pół roku produkcja jest trochę wyższa. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+6), a nasza wiarygodność spada (−5). Wzburzenie prawicy wzrasta (+6), Francja i Anglia przestają uważać Polskę za sojusznika, a generałowie mogą spróbować obalić rząd.') +
       (coalitionPartners(Q.S).length ? L(' The coalition partners may leave the cabinet, and without them we will lose the majority in the Sejm.', ' Koalicjanci mogą opuścić rząd, a bez nich utracimy większość w Sejmie.') : '') : '';
     Q.pl_fr_accept_why = Q.pl_fr_demands === 1 ? demandsStatus(Q, 'accept').reason : '';
     demandView(Q, Q.pl_fr_demands === 3, 'gdansk');
@@ -1636,7 +1640,7 @@
         cedeGdansk(Q, F, t, 'premier', cause);
         shareGuilt(Q, F, CEDE1, CEDE1.voters, cause);
         return L('The cabinet has signed an agreement with Germany: Danzig is joined to the Reich, and a German motorway and railway will be built across Pomerania. In many towns there are demonstrations against the cabinet, and the Supreme Council of PPS demands explanations from it.',
-          'Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a przez Pomorze zbudowana zostanie niemiecka autostrada i kolej. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.') +
+          'Rząd podpisał z Niemcami umowę: Gdańsk zostaje przyłączony do Rzeszy, a Niemcy zbudują przez Pomorze autostradę i linię kolejową. W wielu miastach dochodzi do demonstracji przeciw rządowi, a Rada Naczelna PPS żąda od niego wyjaśnień.') +
           partnersLeave(Q, F, 'gdansk_ceded', CEDE1, cause);
       }
       if (choice === 'demand') {
@@ -1667,7 +1671,7 @@
       if (choice === 'secret') {
         F.demands = 'secret';
         F.demands_ours = true;
-        return L('The cabinet rejects Hitler’s demands and tells nobody of them.', 'Rząd odrzuca żądania Hitlera i nikomu o nich nie mówi.');
+        return L('The cabinet rejects Hitler’s demands and tells nobody of them.', 'Rząd odrzuca żądania Hitlera i zachowuje je w tajemnicy.');
       }
       if (choice === 'tell') {
         tellAllies(S, F, t, cause);
@@ -1683,7 +1687,7 @@
       if (!needs) dismissOurMinisters(Q);
       return L('“Robotnik” prints Hitler’s demands on its front page. The news goes round the country and abroad, and queues form in front of the banks.',
         '„Robotnik” drukuje żądania Hitlera na pierwszej stronie. Wiadomość obiega kraj i zagranicę, a przed bankami ustawiają się kolejki.') +
-        (needs ? L(' The premier is furious, but he cannot govern without our votes.', ' Premier jest wściekły, ale bez naszych głosów nie może rządzić.') :
+        (needs ? L(' The premier is furious, but he cannot govern without our votes.', ' Premier jest oburzony, ale bez naszych głosów nie może rządzić.') :
           L(' The premier removes our ministers from the cabinet.', ' Premier usuwa naszych ministrów z rządu.'));
     });
   }
@@ -1942,8 +1946,8 @@
     Q.pl_fr_refuse_line = L('Cost: 0 resources. The concessions end here: Hitler breaks the agreement and threatens war.', 'Koszt: 0 jednostek środków. Na tym kończą się ustępstwa: Hitler zrywa umowę i grozi wojną.') +
       (F.guarantee ? '' : L(' Britain and France promise Poland help, although after Danzig they trust us less.', ' Anglia i Francja obiecują Polsce pomoc, choć po Gdańsku ufają nam mniej.')) +
       L(' Discontent in the party falls (−3)', ' Niezadowolenie w partii spada (−3)') + (F.army_shift < 0 ? L(', and the army supports the cabinet again.', ', a wojsko ponownie popiera rząd.') : '.');
-    Q.pl_fr_cede_line = L('Cost: 0 resources. There will be no war. Poland loses Gdynia and its access to the sea, its foreign trade depends from now on on German ports, and production falls. We lose many voters, discontent in the whole party rises markedly (+8) and a split threatens it, and the generals begin to prepare a coup.',
-      'Koszt: 0 jednostek środków. Wojny nie będzie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach.') +
+    Q.pl_fr_cede_line = L('Cost: 0 resources. Hitler gives the assurance that this is his last demand. Poland loses Gdynia and its access to the sea, its foreign trade depends from now on on German ports, and production falls. We lose many voters, discontent in the whole party rises markedly (+8) and a split threatens it, and the generals begin to prepare a coup.',
+      'Koszt: 0 jednostek środków. Hitler zapewnia, że to jego ostatnie żądanie. Polska traci Gdynię i dostęp do morza, jej handel zagraniczny zależy odtąd od niemieckich portów, a produkcja spada. Tracimy wielu wyborców, niezadowolenie w całej partii wyraźnie wzrasta (+8) i grozi jej rozłam, a generałowie zaczynają przygotowywać zamach.') +
       (ours && coalitionPartners(S).length ? L(' The coalition partners will most probably leave the cabinet.', ' Koalicjanci najpewniej opuszczą rząd.') : '');
     Q.pl_fr_cede_why = ours ? pomeraniaStatus(Q, 'cede').reason : '';
     demandView(Q, !ours, 'pomerania');
@@ -2206,9 +2210,9 @@
       record.won = resolvePlot(Q, F, Q.time, cause);
       if (record.won) return helped ?
         L('The military take control of Warsaw in a single night, and the strike of the railway workers does not let the cabinet bring in reinforcements. The ministers are arrested, and power passes to the Military Government, which denounces the pact with Hitler. The army remembers our help, but it does not bring back parliamentary government.',
-          'Wojskowi opanowują Warszawę w ciągu jednej nocy, a strajk kolejarzy nie pozwala rządowi ściągnąć posiłków. Ministrowie zostają aresztowani, a władzę obejmuje Rząd wojskowy, który wypowiada pakt z Hitlerem. Wojsko pamięta o naszej pomocy, ale rządów parlamentarnych nie przywraca.') :
+          'Wojskowi opanowują Warszawę w ciągu jednej nocy, a strajk kolejarzy nie pozwala rządowi ściągnąć posiłków. Ministrowie zostają aresztowani, a władzę obejmuje rząd wojskowych, który wypowiada pakt z Hitlerem. Wojsko pamięta o naszej pomocy, ale rządów parlamentarnych nie przywraca.') :
         L('The military take control of Warsaw and arrest the ministers. Power passes to the Military Government, which denounces the pact with Hitler. The officers remember that PPS refused to help them.',
-          'Wojskowi opanowują Warszawę i aresztują ministrów. Władzę obejmuje Rząd wojskowy, który wypowiada pakt z Hitlerem. Oficerowie pamiętają, że PPS odmówiła im pomocy.');
+          'Wojskowi opanowują Warszawę i aresztują ministrów. Władzę obejmuje rząd wojskowych, który wypowiada pakt z Hitlerem. Oficerowie pamiętają, że PPS odmówiła im pomocy.');
       return L('The coup fails: units loyal to the cabinet take control of the capital, and the leaders of the plot face a court martial.', 'Przewrót się nie udaje: oddziały wierne rządowi opanowują stolicę, a przywódcy spisku stają przed sądem wojennym.') +
         (helped ? L(' The police arrest the leaders of the strike of the railway workers, and the unions lose part of their members (−5) and trust us less (−5).', ' Policja aresztuje przywódców strajku kolejarzy, a związki tracą część członków (−5) i mniej nam ufają (−5).') :
           L(' The cabinet stays in power.', ' Rząd pozostaje u władzy.'));
@@ -2384,8 +2388,8 @@
       (left ? L(', the discontent of the Left of PPS falls (−5)', ', niezadowolenie Lewicy PPS spada (−5)') : '') +
       L(', but the officers regard it as an army of the party, and the agitation of the right rises (+5).', ', ale oficerowie uznają ją za partyjne wojsko, a wzburzenie prawicy rośnie (+5).');
     Q.pl_fr_arm_why = ours ? why('arm') : '';
-    Q.pl_fr_people_none_line = L('Cost: 0 budget units. Nothing changes: the army itself picks the volunteers for its battalions, without the unions and the party. The officers see that we do not build an armed force of our own and treat us more kindly',
-      'Koszt: 0 jednostek budżetu. Nic się nie zmienia: wojsko samo dobiera ochotników do swoich batalionów, bez udziału związków i partii. Oficerowie widzą, że nie budujemy własnej siły zbrojnej, i odnoszą się do nas życzliwiej') +
+    Q.pl_fr_people_none_line = L('Cost: 0 budget units. The army itself picks the volunteers for its battalions, without the unions and the party. The officers see that we do not build an armed force of our own and treat us more kindly',
+      'Koszt: 0 jednostek budżetu. Wojsko samo dobiera ochotników do swoich batalionów, bez udziału związków i partii. Oficerowie widzą, że nie budujemy własnej siły zbrojnej, i odnoszą się do nas życzliwiej') +
       (left ? L('; the discontent of the Left of PPS rises (+3).', '; niezadowolenie Lewicy PPS wzrasta (+3).') : '.');
     const answerOf = armyHostile(S) ? L('The cabinet, which does not trust us, will leave the proposal unanswered, but the officers will remember our gesture; ',
       'Rząd, który nam nie ufa, pozostawi propozycję bez odpowiedzi, ale oficerowie zapamiętają nasz gest; ') :
@@ -2586,10 +2590,10 @@
     if (F.zaolzie_condemned) {
       credibility('zaolzie', BREAKS.credibility);
       others.push(L('In March Hitler occupied the rest of the Czech lands. In the autumn PPS said how the partition of a neighbour would end: our credibility grows (+3).',
-        'W marcu Hitler zajął resztę Czech. Jesienią PPS mówiła, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).'));
+        'W marcu Hitler zajął resztę Czech. Jesienią PPS ostrzegała, czym skończy się rozbiór sąsiada: nasza wiarygodność rośnie (+3).'));
     }
     const first = ours ? L('Hitler also announced that he had demanded Danzig from us several months ago. London asks why we hid it, and the agitation of the right rises (+3).',
-      'Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn pyta, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).') :
+      'Hitler ogłosił też, że Gdańska żądał od nas już kilka miesięcy temu. Londyn żąda wyjaśnień, dlaczego to ukryliśmy, a wzburzenie prawicy wzrasta (+3).') :
       secret && others.length < 2 && L('Hitler also announced that he had demanded Danzig several months ago. The cabinet hid it from the country and from the allies.',
         'Hitler ogłosił też, że Gdańska żądał już kilka miesięcy temu. Rząd ukrył to przed krajem i przed sojusznikami.');
     return sentences([first].concat(others));
@@ -2777,7 +2781,7 @@
       pact ? L('Hitler and Stalin have signed a non-aggression pact, although a pact of mutual assistance binds the Soviet Union to Poland. ', 'Hitler i Stalin podpisali pakt o nieagresji, choć Związek Sowiecki łączy z Polską pakt o wzajemnej pomocy. ') + border :
         ours ? L('Hitler and Stalin have signed a non-aggression pact, and the German divisions already stand on our border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją już przy naszej granicy.') :
           sentences([!passageAnswered(F) && !moscowBound(F) && L('The talks of France and Britain with the Soviet government were broken off after the cabinet refused to let the Red Army enter Poland.',
-            'Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane po tym, jak rząd odmówił zgody na wejście Armii Czerwonej do Polski.'),
+            'Rozmowy Francji i Anglii z rządem sowieckim zostały przerwane, gdy Polska odmówiła zgody na wejście Armii Czerwonej.'),
           L('Hitler and Stalin have signed a non-aggression pact, and the German divisions stand on the Polish border.', 'Hitler i Stalin podpisali pakt o nieagresji, a niemieckie dywizje stoją przy polskiej granicy.')]);
     Q.pl_fr_last_out = Q.pl_fr_last === 2 && !inCabinet(Q.S) ? 1 : 0;
     Q.pl_fr_result = '';
@@ -2867,8 +2871,8 @@
       'stosunki ' + (labour ? security.listWords(names.map(x => (x[0] === 'pschd' ? 'ze ' : 'z ') + x[2])) : 'z ' + security.listWords(names.map(x => x[2]))) + ' się pogarszają') : '';
     const mood = centre && left ? L(', the discontent of the Centre of PPS rises (+4), and that of the Left falls (−3).', ', niezadowolenie Centrum PPS wzrasta (+4), a Lewicy spada (−3).') :
       centre ? L(', and the discontent of the Centre of PPS rises (+4).', ', a niezadowolenie Centrum PPS wzrasta (+4).') : left ? L(', and the discontent of the Left of PPS falls (−3).', ', a niezadowolenie Lewicy PPS spada (−3).') : '';
-    return L('Cost: 1 resource. France and Czechoslovakia concluded such a pact with the Soviet Union in 1935: the states promise each other help if they are attacked. The Soviet government will certainly agree and will then come forward with further proposals. ',
-      'Koszt: 1 jednostka środków. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. ') +
+    return L('Cost: 1 resource and the month\'s decision. France and Czechoslovakia concluded such a pact with the Soviet Union in 1935: the states promise each other help if they are attacked. The Soviet government will certainly agree and will then come forward with further proposals. ',
+      'Koszt: 1 jednostka środków i decyzja miesiąca. Taki pakt ze Związkiem Sowieckim zawarły w 1935 roku Francja i Czechosłowacja: państwa obiecują sobie pomoc w razie napaści. Rząd sowiecki zgodzi się na pewno i będzie potem występował z dalszymi propozycjami. ') +
       L('The agitation of the right rises (+3)', 'Wzburzenie prawicy wzrasta (+3)') + (relations ? ', ' + relations : '') +
       (mood ? L(', the army trusts the cabinet less', ', wojsko mniej ufa rządowi') + mood : L(', and the army trusts the cabinet less.', ', a wojsko mniej ufa rządowi.'));
   }
@@ -2992,12 +2996,12 @@
     const member = inComintern(Q.S.foreign);
     Q.pl_fr_planes_line = L('Cost: 2 budget units. The Polish air force gets new machines, and the army is a little better prepared for war. ', 'Koszt: 2 jednostki budżetu. Polskie lotnictwo dostaje nowe maszyny i wojsko jest nieco lepiej przygotowane do wojny. ') +
       (member ? L('The Soviet government will take it for a refusal and for the breaking of the alliance, and in a party that belongs to the Comintern it has enough supporters to try to overthrow the cabinet.',
-        'Rząd sowiecki uzna to za odmowę i za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.') :
+        'Rząd sowiecki uzna to za odmowę i za zerwanie sojuszu, a odkąd PPS należy do Kominternu, ma w naszej partii dość zwolenników, żeby spróbować obalić rząd.') :
         L('The Soviet government will take it for a refusal and will no longer propose to send troops.', 'Rząd sowiecki uzna to za odmowę i nie zaproponuje już przysłania wojsk.'));
     Q.pl_fr_planes_why = airStatus(Q, 'planes').reason;
     Q.pl_fr_air_refuse_line = L('Cost: 0 budget units. The army regards the cabinet more kindly, and the agitation of the right falls (−2). ', 'Koszt: 0 jednostek budżetu. Wojsko odnosi się do rządu lepiej, a wzburzenie prawicy spada (−2). ') +
       (member ? L('The Soviet government will take the refusal for the breaking of the alliance, and in a party that belongs to the Comintern it has enough supporters to try to overthrow the cabinet.',
-        'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a w partii, która należy do Kominternu, ma dość zwolenników, żeby spróbować obalić rząd.') :
+        'Rząd sowiecki uzna odmowę za zerwanie sojuszu, a odkąd PPS należy do Kominternu, ma w naszej partii dość zwolenników, żeby spróbować obalić rząd.') :
         L('The Soviet government will no longer propose to send troops, and the pact remains on paper.', 'Rząd sowiecki nie zaproponuje już przysłania wojsk i pakt zostaje na papierze.'));
     Q.pl_fr_result = '';
   }
@@ -3046,8 +3050,8 @@
         L('Hitler has publicly demanded Danzig, and war seems near.', 'Hitler publicznie zażądał Gdańska i wojna wydaje się bliska.'),
       L('The Soviet government proposes to station its divisions in Poland, which would join the fight from the first day if the country is attacked; the agreement is to provide that their presence will not infringe the sovereignty or the political system of Poland. Soviet airmen and advisers have been in the country since ' + since + '.',
         'Rząd sowiecki proponuje rozmieścić w Polsce swoje dywizje, które w razie napaści staną do walki od pierwszego dnia; umowa ma zastrzegać, że ich obecność nie naruszy suwerenności ani ustroju Polski. Sowieccy lotnicy i doradcy są w kraju od ' + since + '.')]);
-    Q.pl_fr_garrisons_accept_line = L('Cost: 0 budget units. Germany will not strike at a state in which the Red Army stands, but how long it stays and what it demands will from now on be decided by the Soviet government. The West stops counting on Poland, the agitation of the right rises (+8), ',
-      'Koszt: 0 jednostek budżetu. Niemcy nie uderzą na państwo, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), ') +
+    Q.pl_fr_garrisons_accept_line = L('Cost: 0 budget units. The staff judges that Germany will not attack a state in which the Red Army stands, but how long it stays and what it demands will from now on be decided by the Soviet government. The West stops counting on Poland, the agitation of the right rises (+8), ',
+      'Koszt: 0 jednostek budżetu. Sztab ocenia, że Niemcy nie zaatakują państwa, w którym stoi Armia Czerwona, ale o tym, jak długo zostanie i czego zażąda, będzie odtąd rozstrzygał rząd sowiecki. Zachód przestaje liczyć na Polskę, wzburzenie prawicy wzrasta (+8), ') +
       (centre ? L('the discontent of the Centre of PPS rises (+8), ', 'niezadowolenie Centrum PPS wzrasta (+8), ') : '') + (security.passagePlotOpen(Q) ?
         L('and the army trusts the cabinet much less and may answer with a coup.', 'a wojsko ufa rządowi znacznie mniej i może odpowiedzieć przewrotem.') :
         L('and the army trusts the cabinet much less.', 'a wojsko ufa rządowi znacznie mniej.'));

@@ -64,9 +64,9 @@ test('Cięcia budżetowe 1.46 (R3A): from April 1926 a cabinet with PPS plans cu
   assert.equal(PolishProjects.cutsActive(Q), true);
   assert.deepEqual(PolishRules.urgentCardIds().includes('polish_gov_budget_cuts'), true);
   PolishProjects.cutsView(Q);
-  assert.equal(Q.pl_cuts_intro, 'The cabinet plans cuts of the budget and expects PPS to back them. We can put our name to them, fight to persuade our partners, or leave the cabinet.');
+  assert.equal(Q.pl_cuts_intro, 'The cabinet plans cuts of the budget and expects PPS to back them.');
   const lewica = Q.S.actors.pps.factions.lewica.dissent, pool = Q.S.economy.budget;
-  assert.match(PolishProjects.cutsChoose(Q, 'stay'), /^PPS stays and puts its name to the cuts/);
+  assert.match(PolishProjects.cutsChoose(Q, 'stay'), /^PPS stays in the cabinet and votes for the cuts/);
   assert.ok(Q.S.actors.pps.factions.lewica.dissent > lewica, 'the Left is displeased');
   assert.ok(Q.S.economy.budget > pool, 'the budget gains');
   assert.equal(PolishProjects.cutsActive(Q), false, 'once');
@@ -75,7 +75,7 @@ test('Cięcia budżetowe 1.46 (R3A): from April 1926 a cabinet with PPS plans cu
 test('Cięcia budżetowe 1.46 (R3A): fighting costs 2 resources and brings the card back in a quarter; leaving takes PPS out of the cabinet', () => {
   const Q = cabinetWithPps(1926, 4);
   const zln = Q.S.actors.relations.zln;
-  assert.match(PolishProjects.cutsChoose(Q, 'fight'), /the cabinet will come back to them in a quarter/);
+  assert.match(PolishProjects.cutsChoose(Q, 'fight'), /the cabinet puts the cuts off for a quarter/);
   assert.deepEqual([Q.S.party_orgs.cash, Q.S.actors.relations.zln, PolishProjects.cutsActive(Q)], [3, zln - 2, false], 'the party of the Treasury is displeased');
   Q.time += 3;
   assert.equal(PolishProjects.cutsActive(Q), true, 'the same card in a quarter');

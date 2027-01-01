@@ -124,7 +124,7 @@ test('Następstwa 1.80: the general of the right angers Piłsudski and the army'
     record(S, 'army_oversight', [{ t: 26, kind: 'enacted', deal: 'c1', variant: 'limited_reform' }]);
     scan(Q, 29);
     const pils = S.actors.relations.pilsudski, pressure = S.coup.pressure;
-    assert.match(P().followupChoose(Q, 'inspector', 'b'), /Stosunki z Piłsudskim \(−15\) się pogarszają.*wojsko się burzy/);
+    assert.match(P().followupChoose(Q, 'inspector', 'b'), /Stosunki z Piłsudskim \(−15\) się pogarszają.*niepokój w wojsku rośnie/);
     assert.equal(S.actors.relations.pilsudski, pils - 15);
     assert.equal(S.coup.pressure, pressure + 10);
     assert.equal(PolishSecurity.pilsAgreement(S), null);
@@ -229,7 +229,7 @@ test('Następstwa 1.80: a rejected labour law gets a second try when our unions 
     scan(Q, 25);
     assert.equal(P().followupAvailable(Q, 'second_chance'), true);
     P().followupView(Q, 'second_chance');
-    assert.match(Q.pl_fu_b_line, /przemysłowcy są zadowoleni \(−5\)/);
+    assert.match(Q.pl_fu_b_line, /niezadowolenie przemysłowców spada \(−5\)/);
     assert.match(Q.pl_fu_b_line, /\(\+5\) się poprawiają/);
     S.party_orgs.cash = 2;
     assert.match(P().followupChoose(Q, 'second_chance', 'a'), /Rząd ustępuje, a Sejm uchwala ustawę w mniejszej wersji: ograniczony zasiłek\./);

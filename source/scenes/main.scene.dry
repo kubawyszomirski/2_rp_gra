@@ -28,6 +28,7 @@ Q.polish_government_actions_available = this._compileChoices(this.game.scenes['m
     .some(function(choice) { return choice.canChoose && this.game.scenes[choice.id].isCard; }, this);
 // G4 (card catalogue 9.17): the reminder of the coming election, in the three months before it.
 Q.pl_election_reminder = PolishGovernment.electionReminder(Q);
+Q.pl_election_ends = PolishGovernment.electionEndsChapter(Q) ? 1 : 0;
 // Z — 1.10 (decision 4A): a change of the army's mood in the month after it.
 Q.pl_army_notice = typeof PolishSecurity !== 'undefined' && PolishSecurity.armyNotice ? PolishSecurity.armyNotice(Q) : '';
 // Z — 2.34: the six-year plan of the army that a cabinet without us begins, on the same line.
@@ -65,7 +66,7 @@ max-cards: 6
 
 [? if pl_foreign_notice : **Abroad:** [+ pl_foreign_notice +] ?]
 
-[? if pl_election_reminder : **Elections approaching.** [+ pl_election_reminder +] [? if sejm_first_election_completed : This election ends the chapter. ?] ?]
+[? if pl_election_reminder : **Elections approaching.** [+ pl_election_reminder +] [? if pl_election_ends : This election ends the chapter. ?] ?]
 
 [? if polish_opening_government_active and time >= 6 : PPS tolerates the government but holds no ministries, so the Government Affairs deck is closed. The nine portfolios can be inspected in the Library. ?]
 
