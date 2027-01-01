@@ -27,7 +27,7 @@ go-to: result
 
 @resist
 title: Refuse and show our strength
-subtitle: Cost: 0 resources. When Piłsudski needs our votes, he will give way. When he does not, the strength of our unions and the Milicja counts: if we win, our credibility grows (+2), and if we lose, we lose our place beside the cabinet and relations with Piłsudski worsen (−6).
+subtitle: Cost: 0 resources. When Piłsudski needs our votes, he will give way. When he does not, the strength of our unions and the Milicja counts: if we win, our credibility grows (+2), and if we lose, we lose our place beside the cabinet and relations with Piłsudski worsen (−6). [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 on-arrival: {!
 PolishSecurity.demandChoose(Q, 'resist');
 !}

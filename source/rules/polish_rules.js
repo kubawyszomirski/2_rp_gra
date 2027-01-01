@@ -1397,6 +1397,33 @@
     profileRefresh(Q, cause);
     return added;
   }
+  // ---- Z — 2.43 (stage 3 of the plan of repairs, approved on 1 I 2027; PL-CARDS-2.43): the tiredness with sharp means ------------------------
+  // 2 points: a political strike, a street fight, an armed resistance; 1 point: a threat to the state, a march, a strike or an action together
+  // with the communists, a sharp slogan against the state, the Milicja against the right, the line of the workers' councils. Up to 3 points in
+  // twelve months (5 at an unemployment above 20%) nothing happens; each further point puts off voters at the settlement of the month
+  // (PolishParty.settleSupport). Strikes against the pogroms, against giving up land and the part in a coup or a rising do not count. Game values (P).
+  const SHARP = Object.freeze({months: 12, limit: 3, crisis_limit: 5, crisis: 20});
+  const sharpList = S => (S && S.actors && S.actors.pps && S.actors.pps.sharp_acts) || [];
+  const sharpLimit = S => ((S.economy && S.economy.unemployment) || 0) > SHARP.crisis ? SHARP.crisis_limit : SHARP.limit;
+  const sharpPoints = (S, t) => sharpList(S).reduce((n, a) => n + (a.t > t - SHARP.months && a.t <= t ? a.points : 0), 0);
+  // The points of the month above the limit.
+  const sharpOver = (S, t) => Math.max(0, Math.min(sharpList(S).reduce((n, a) => n + (a.t === t ? a.points : 0), 0), sharpPoints(S, t) - sharpLimit(S)));
+  function sharpAct(Q, points, cause) {
+    const S = Q && Q.S;
+    if (!S || !S.actors || !S.actors.pps || !(points > 0)) return;
+    S.actors.pps.sharp_acts = sharpList(S).filter(a => a.t > Q.time - SHARP.months).concat([{t: Q.time, points: points, cause: cause || ''}]);
+    sharpMirrors(Q);
+  }
+  const sharpWarning = (S, t, points) => (points > 0 && sharpPoints(S, t) + points > sharpLimit(S) ?
+    L(' We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie.',
+      ' W ostatnim roku sięgaliśmy już po ostre środki, więc zrazimy część inteligencji, chłopów i drobnomieszczaństwa.') : '');
+  // The flags of the options that are sharp acts: pl_sharp_1 and pl_sharp_2 are 1 when the act would go beyond the limit.
+  function sharpMirrors(Q) {
+    const S = Q && Q.S;
+    if (!S || !S.actors || !S.actors.pps) return;
+    const now = sharpPoints(S, Q.time), limit = sharpLimit(S);
+    for (const points of [1, 2]) Q['pl_sharp_' + points] = now + points > limit ? 1 : 0;
+  }
   // The positions of the line that PPS has announced on a card of the line (a change or a confirmation); the opening line of 1922
   // feeds nothing until PPS announces it.
   function profileAnnounce(S, field, value) {
@@ -1671,6 +1698,13 @@
     PROFILE_STAGE_MONTHS: PROFILE_STAGE_MONTHS,
     PROFILE_STAGE_CAP: PROFILE_STAGE_CAP,
     seedProfile: seedProfile,
+    SHARP: SHARP,
+    sharpAct: sharpAct,
+    sharpPoints: sharpPoints,
+    sharpLimit: sharpLimit,
+    sharpOver: sharpOver,
+    sharpWarning: sharpWarning,
+    sharpMirrors: sharpMirrors,
     choiceKey: choiceKey,
     profileRefresh: profileRefresh,
     profileSettle: profileSettle,

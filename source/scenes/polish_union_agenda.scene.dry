@@ -179,7 +179,7 @@ go-to: setup
 
 @g_political
 title: [+ pl_su_g_political_mark +] The resignation of the cabinet
-subtitle: Cost: 0 resources. The cabinet will not resign and the talks turn back to wages and working conditions, but the strike shows our strength. The government takes it as a hostile step, so our relations with it worsen (−5). Under the line “No coalition with bourgeois parties” the dissent of the Left of PPS falls (−3); without it the dissent of the Centre rises (+8).
+subtitle: Cost: 0 resources. The cabinet will not resign and the talks turn back to wages and working conditions, but the strike shows our strength. The government takes it as a hostile step, so our relations with it worsen (−5). Under the line “No coalition with bourgeois parties” the dissent of the Left of PPS falls (−3); without it the dissent of the Centre rises (+8). [? if pl_su_sharp_political = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 on-arrival: {!
 PolishUnions.setupChoose(Q, 'goal', 'political');
 !}

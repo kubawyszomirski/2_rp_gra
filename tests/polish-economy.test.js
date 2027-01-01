@@ -81,7 +81,8 @@ test('Stare reguły poparcia: the German erosion, NSDAP flows, drifts and the hi
   // minorities are compositions of cells and move when mass changes employment (5.1), not by support rules.
   for (const c of PolishElectorate.MAIN_CLASSES) {
     const moved = Q.parties.reduce((n, p) => n + Math.abs(Q[`${c}_${p}`] - before[`${c}_${p}`]), 0);
-    assert.ok(moved <= 2 * Math.abs(reading.living.flows[c]) + 1e-9, `${c}: only the flow of 5.6 moved the row`);
+    // Z — 2.43: and the constant loss of PPS, 0.3% of its voters a month in a democracy.
+    assert.ok(moved <= 2 * Math.abs(reading.living.flows[c]) + 2 * 0.0031 * before[`${c}_pps`] + 1e-9, `${c}: only the flow of 5.6 and the constant loss moved the row`);
   }
   const due = (engine._compileChoices(engine.game.scenes['post_event.events_choice']) || []).map(c => c.id);
   assert.ok(!due.includes('high_inflation'), 'the high-inflation scene is not queued');

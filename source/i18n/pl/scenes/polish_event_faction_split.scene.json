@@ -7,7 +7,7 @@
   "= Part of [+ pl_e3_faction +] threatens to leave": "= Część [+ pl_e3_faction_gen +] grozi odejściem",
   "The faction [+ pl_e3_faction +] is on the verge of a split. Its leaders demand that PPS [+ pl_e3_demand +]. If we keep our line, [+ pl_e3_preview +]": "[+ pl_e3_among +] grozi rozłam, a przywódcy frakcji stawiają PPS żądanie: [+ pl_e3_demand +]. Jeśli utrzymamy naszą linię, [+ pl_e3_preview +]",
   "title: Accept the demand and keep unity": "title: Przyjmij żądanie i zachowaj jedność",
-  "subtitle: Cost: 0 resources. We make the change at once, and the discontent of the faction falls (−5).": "subtitle: Koszt: 0 jednostek środków. Wprowadzamy zmianę od razu, a niezadowolenie frakcji spada (−5).",
+  "subtitle: [+ pl_e3_accept_line +]": "subtitle: [+ pl_e3_accept_line +]",
   "title: Keep the line of PPS and accept the split": "title: Utrzymaj linię PPS i pogódź się z rozłamem",
   "subtitle: Cost: 0 resources. A large part of the faction leaves the party with its voters and deputies (−40%); those who stay calm down.": "subtitle: Koszt: 0 jednostek środków. Duża część frakcji odchodzi z partii razem ze swoimi wyborcami i posłami, a ci, którzy zostają, się uspokajają.",
   "= The faction's answer": "= Odpowiedź frakcji",

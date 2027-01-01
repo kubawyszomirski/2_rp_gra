@@ -7,7 +7,7 @@
     "= The Strikes of the Spring of 1936": "= Strajki wiosny 1936",
     "[+ pl_c4s_intro +]": "[+ pl_c4s_intro +]",
     "title: We lead the strikes and extend them to other branches": "title: Prowadzimy strajki i rozszerzamy je na inne branże",
-    "subtitle: [+ pl_c4s_wide_line +]": "subtitle: [+ pl_c4s_wide_line +]",
+    "subtitle: [+ pl_c4s_wide_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]": "subtitle: [+ pl_c4s_wide_line +] [? if pl_sharp_2 = 1 : W ostatnim roku sięgaliśmy już po ostre środki, więc zrazimy część inteligencji, chłopów i drobnomieszczaństwa. ?]",
     "unavailable-subtitle: [+ pl_c4s_wide_why +]": "unavailable-subtitle: [+ pl_c4s_wide_why +]",
     "title: We back the wage demands only": "title: Wspieramy tylko żądania płacowe",
     "subtitle: [+ pl_c4s_small_line +]": "subtitle: [+ pl_c4s_small_line +]",

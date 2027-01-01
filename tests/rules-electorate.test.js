@@ -100,7 +100,7 @@ test('Preferencje: +4 pp in a cell near 100% keeps every share within 0–100, t
   close(Q.parties.reduce((n, p) => n + cell.propensity[p], 0), 100);
 });
 
-test('the campaign formula of 5.3: gain = 4 × (0.5 + reach/200) × trust/100 × (1 − dissent) × (1 − share/100), times the press credibility', () => {
+test('the campaign formula of 5.3: since 2.43 gain = 3 × (0.5 + reach/200) × trust/100 × (1 − dissent) × (1 − share/60), times the press credibility', () => {
   const Q = game();
   const S = Q.S;
   const cell = S.society.cells.find(c => c.class_id === 'rural' && c.identity_id === 'polish');
@@ -108,7 +108,7 @@ test('the campaign formula of 5.3: gain = 4 × (0.5 + reach/200) × trust/100 ×
   // Z — 0.86 (decision 3A): a rural cell takes 30% of its reach from the agricultural labourers' union.
   const reach = 0.3 * S.unions.farm_labour.reach + 0.3 * PolishParty.pressEffective(S).reach + 0.4 * cell.base_reach_pps;
   close(PolishParty.cellReach(S, cell, 'press'), reach);
-  const expected = 4 * (0.5 + reach / 200) * 0.5 * (1 - Q.dissent) * (1 - share / 100) * (0.5 + 0.5 * 60 / 100);
+  const expected = 3 * (0.5 + reach / 200) * 0.5 * (1 - Q.dissent) * (1 - share / 60) * (0.5 + 0.5 * 60 / 100);
   const cash = S.party_orgs.cash;
   PolishParty.campaign(Q, 'press', 'class', 'rural');
   close(cell.propensity.pps - share, expected, 1e-9);

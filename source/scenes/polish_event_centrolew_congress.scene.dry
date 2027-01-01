@@ -35,7 +35,7 @@ go-to: result
 
 @dictatorship
 title: A fight to remove the dictatorship
-subtitle: Cost: 0 resources. The workers mobilise and the discontent of the Left of PPS falls (−4), but that of the Centre (+4) and the Piłsudczycy (+6) rises. Relations with Piłsudski worsen (−8), and the sanacja gets a pretext for arrests.
+subtitle: Cost: 0 resources. The workers mobilise and the discontent of the Left of PPS falls (−4), but that of the Centre (+4) and the Piłsudczycy (+6) rises. Relations with Piłsudski worsen (−8), and the sanacja gets a pretext for arrests. [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 on-arrival: {!
 PolishSecurity.congressChoose(Q, 'dictatorship');
 !}

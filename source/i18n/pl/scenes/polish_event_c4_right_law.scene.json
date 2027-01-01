@@ -9,7 +9,7 @@
     "title: We call for a boycott": "title: Wzywamy do bojkotu",
     "subtitle: [+ pl_c4r_boycott_line +]": "subtitle: [+ pl_c4r_boycott_line +]",
     "title: We call a political strike against the law": "title: Ogłaszamy strajk polityczny przeciw ordynacji",
-    "subtitle: [+ pl_c4r_strike_line +]": "subtitle: [+ pl_c4r_strike_line +]",
+    "subtitle: [+ pl_c4r_strike_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]": "subtitle: [+ pl_c4r_strike_line +] [? if pl_sharp_2 = 1 : W ostatnim roku sięgaliśmy już po ostre środki, więc zrazimy część inteligencji, chłopów i drobnomieszczaństwa. ?]",
     "unavailable-subtitle: [+ pl_c4r_strike_why +]": "unavailable-subtitle: [+ pl_c4r_strike_why +]",
     "title: We do nothing": "title: Nic nie robimy",
     "subtitle: [+ pl_c4r_nothing_line +]": "subtitle: [+ pl_c4r_nothing_line +]",

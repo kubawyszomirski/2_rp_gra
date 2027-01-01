@@ -65,6 +65,14 @@ const load = number => {
 };
 // The month of the event. `cabinet`: 'pps' (our premier), 'member' (PPS under PSL Piast, no majority without PPS), 'expert' (a non-party premier without a
 // recorded relation), 'sanacja' (our ministers under the sanacja); outside: 'out' (the sanacja), 'right' and 'support' (PPS backs PSL Piast from outside).
+// Z — 2.43: PPS loses some voters every month, so the state built for the tests has a weaker PPS; the fixture gives it `share` of the votes, from
+// the sanacja.
+function strengthen(Q, share) {
+  for (let i = 0; i < 40 && PolishElectorate.votes(Q.S).pps < share; i += 1) {
+    for (const cell of Q.S.society.cells) PolishElectorate.transfer(cell, 'bbwr', 'pps', cell.propensity.bbwr * 0.03);
+  }
+  PolishElectorate.recomputeSupport(Q);
+}
 function at(id, { cabinet = 'pps', lang = 'pl', left = true, centre = true, foreign = {} } = {}) {
   const chapter = id === 'hitler_chancellor' ? 3 : 4, [year, month] = WORLD[id] || CARDS[id].at;
   const engine = dendry.restoreState(load(chapter), lang), Q = engine.state.qualities, S = Q.S;
@@ -94,6 +102,7 @@ function at(id, { cabinet = 'pps', lang = 'pl', left = true, centre = true, fore
   PolishPolitics.rightState(S).mobilisation = 20;
   PolishGovernment.syncRelations(Q);
   PolishGovernment.writeRelationMirrors(Q);
+  strengthen(Q, 0.1);
   PolishParty.writeMirrors(Q);
   delete S.foreign;
   Object.assign(PolishForeign.state(S, T(year, month) - 1), foreign);

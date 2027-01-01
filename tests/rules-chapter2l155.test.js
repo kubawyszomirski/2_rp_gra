@@ -133,6 +133,8 @@ test('Ścieżka L 1.55, PPS w rządzie z PSL „Piast”: ustawy prawicy jako ż
   const prefer = ['continue', 'for', 'l_legality', 'rataj_l', 'own', 'var_centre', 'ports_next', 'submit', 'no', 'soften', 'centre', 'fight', 'condemn'];
   // Z — 1.94 (decision 5A): the campaign of 1928 cooled our relations with the parties outside our list (−5); the fixture warms them
   // again before the formation after the election.
+  // Z — 2.43: PPS loses some voters every month; the fixture gives them back before the election, so that the centre can have its majority.
+  PolishElectorate.shiftPps(S, () => true, 2, 10);
   const campaign = S.actors.campaign_election;
   const met = play(engine, prefer, q => q.S.actors.campaign_election !== campaign);
   for (const id of ['psl_piast', 'pschd', 'npr']) S.actors.relations[id] = Math.max(S.actors.relations[id], 60);
@@ -186,8 +188,8 @@ test('Ścieżka L 1.55: kurs prawicy — kiedy przychodzi, kto głosuje przeciw,
   // Without the majority of the right and outside a cabinet with its partners, the bill is dropped at its date.
   const saved = JSON.parse(JSON.stringify(engine.getExportableState()));
   const second = dendry.restoreState(saved), Q2 = second.state.qualities;
-  const npr = Q2.S.parliament.clubs.find(c => c.id === 'npr'), kpp = Q2.S.parliament.clubs.find(c => c.id === 'kpp');
-  npr.seats -= 20; kpp.seats += 20;
+  const zln = Q2.S.parliament.clubs.find(c => c.id === 'zln'), kpp = Q2.S.parliament.clubs.find(c => c.id === 'kpp');
+  zln.seats -= 40; kpp.seats += 40;
   assert.equal(PolishSecurity.rightCourseMode(Q2), null);
   PolishSecurity.legalSettle(Q2, Q2.time);
   assert.deepEqual(Q2.S.chapter_two.legal.right.numerus_clausus, { choice: null, t: Q2.time + 1, passed: false, skipped: 'no_majority' });

@@ -19,7 +19,7 @@ PolishSecurity.ralliesView(Q);
 
 @militia
 title: The Milicja guards our rallies
-subtitle: [+ pl_nr_militia_line +]
+subtitle: [+ pl_nr_militia_line +] [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.ralliesStatus(Q, 'militia').available !}
 unavailable-subtitle: [+ pl_nr_militia_why +]
 on-arrival: {!

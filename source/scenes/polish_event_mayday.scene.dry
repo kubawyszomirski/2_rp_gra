@@ -17,7 +17,7 @@ On the first of May the workers march through the cities. The communists call fo
 
 @joint
 title: March together with the communists
-subtitle: Cost: 0 resources. The day will pass without a fight and relations with the communists improve (+6), but those with Piłsudski worsen (−2). The discontent of the Left of PPS falls (−4), and that of the Centre (+4) and the Piłsudczycy (+3) rises.
+subtitle: Cost: 0 resources. The day will pass without a fight and relations with the communists improve (+6), but those with Piłsudski worsen (−2). The discontent of the Left of PPS falls (−4), and that of the Centre (+4) and the Piłsudczycy (+3) rises. [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 on-arrival: {!
 PolishSecurity.maydayChoose(Q, 'joint');
 !}

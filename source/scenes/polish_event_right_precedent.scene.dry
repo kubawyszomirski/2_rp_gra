@@ -27,7 +27,7 @@ go-to: result
 
 @strike
 title: Call a strike
-subtitle: [+ pl_c3x_strike_line +]
+subtitle: [+ pl_c3x_strike_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 unavailable-subtitle: [+ pl_c3x_strike_why +]
 choose-if: {! return PolishSecurity.precedentStatus(Q, 'strike').available !}
 on-arrival: {!

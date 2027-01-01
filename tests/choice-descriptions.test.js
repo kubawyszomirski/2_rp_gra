@@ -151,7 +151,7 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
     if (!blocks.some(b => b.sub && b.sub.startsWith('Cost:'))) continue;
     for (const b of blocks) {
       if (!b.sub || NAV.has(b.id) || SUBSTEPS.has(rel + ':' + b.id) || b.sub.startsWith('Cost:') || /^\[\? if pl_tur_level/.test(b.sub)) continue;
-      if (/^\[\+ pl_\w+ \+\]$/.test(b.sub)) continue; // a line written by the rules (checked in their own tests)
+      if (/^\[\+ pl_\w+ \+\]( \[\? if pl_sharp_[12] = 1 : We have already used sharp means [^\]]*\?\])?$/.test(b.sub)) continue; // a line written by the rules (checked in their own tests)
       problems.push(rel + ': ' + b.id + ': ' + b.sub.slice(0, 60));
     }
   }
@@ -184,7 +184,8 @@ test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, 
       .map(b => ({ id: b.split('\n', 1)[0].slice(1), title: (b.match(/^title: (.*)$/m) || [])[1], sub: (b.match(/^subtitle: (.*)$/m) || [])[1] }));
     for (const b of blocks) {
       if (!b.title || !b.sub || NAV.has(b.id) || SUBSTEPS.test(rel + ':' + b.id) || /^\[\? if pl_tur_level/.test(b.sub)) continue;
-      if (/^(\[\+ pl_\w+ \+\] ?)+$/.test(b.sub)) continue;
+      // Z — 2.43: the warning of a sharp act stands after the line of the rules.
+      if (/^(\[\+ pl_\w+ \+\] ?)+( ?\[\? if pl_sharp_[12] = 1 : We have already used sharp means [^\]]*\?\])?$/.test(b.sub)) continue;
       checked++;
       if (!b.sub.startsWith('Cost:')) problems.push(rel + ': ' + b.id + ': ' + b.sub.slice(0, 60));
       const pl = translation(rel, 'subtitle: ' + b.sub);

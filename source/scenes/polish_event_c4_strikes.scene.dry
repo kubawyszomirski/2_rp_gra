@@ -19,7 +19,7 @@ PolishSecurity.strikes4View(Q);
 
 @wide
 title: We lead the strikes and extend them to other branches
-subtitle: [+ pl_c4s_wide_line +]
+subtitle: [+ pl_c4s_wide_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.strikes4Status(Q, 'wide').available !}
 unavailable-subtitle: [+ pl_c4s_wide_why +]
 on-arrival: {!

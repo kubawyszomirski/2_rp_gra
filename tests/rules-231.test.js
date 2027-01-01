@@ -61,6 +61,14 @@ const KINDS = {
   military: {party: null, pm: 'army_coup', mode: 'opposition', partners: [], sanacja: true, imposed: 'army_coup'},
   national: {party: 'zln', pm: 'national', mode: 'opposition', partners: ['zln'], imposed: 'national_coup'},
 };
+// Z — 2.43: PPS loses some voters every month, so the state built for the tests has a weaker PPS; the fixture gives it `share` of the votes, from
+// the sanacja.
+function strengthen(Q, share) {
+  for (let i = 0; i < 40 && PolishElectorate.votes(Q.S).pps < share; i += 1) {
+    for (const cell of Q.S.society.cells) PolishElectorate.transfer(cell, 'bbwr', 'pps', cell.propensity.bbwr * 0.03);
+  }
+  PolishElectorate.recomputeSupport(Q);
+}
 function game(id, {cabinet = 'pps', lang = 'pl', foreign = {}, when = AT[id]} = {}) {
   const engine = dendry.restoreState(load(), lang), Q = engine.state.qualities, S = Q.S, K = KINDS[cabinet];
   S.chapter_three.opening_seen = S.chapter_three.opening_seen || Q.time;
@@ -79,6 +87,7 @@ function game(id, {cabinet = 'pps', lang = 'pl', foreign = {}, when = AT[id]} = 
   PolishPolitics.rightState(S).mobilisation = 20;
   PolishGovernment.syncRelations(Q);
   PolishGovernment.writeGovernmentMirrors(Q);
+  strengthen(Q, 0.1);
   PolishParty.writeMirrors(Q);
   delete S.foreign;
   Object.assign(PolishForeign.state(S, Q.time - 1), {west: 35, army: 40}, foreign);

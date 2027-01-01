@@ -1377,6 +1377,8 @@
   function wonSupport(Q, branches) {
     const S = Q.S;
     if (!branches.length || !electorate.hasCells(S)) return false;
+    // Z — 2.43: a won strike is an effort of the party (PolishParty.pressureOf).
+    if (S.actors.pps.support) S.actors.pps.support.effort_t = Q.time;
     const towns = branches.some(b => b !== 'farm_labour'), country = branches.indexOf('farm_labour') >= 0;
     let moved = 0;
     for (const cell of S.society.cells) {
@@ -1966,7 +1968,7 @@
 
   function setupView(Q) {
     if (!ready(Q)) return;
-    const S = Q.S, rec = disputeRecord(S), st = setupState(S);
+    const S = Q.S, t = Q.time, rec = disputeRecord(S), st = setupState(S);
     if (!rec || !st) return;
     const mark = on => (on ? '■' : '□');
     for (const goal of Object.keys(GOALS)) Q['pl_su_g_' + goal + '_mark'] = mark(st.goal === goal);
@@ -1990,6 +1992,11 @@
       'Wspólny komitet strajkowy: większy nacisk na rząd. Jeśli komuniści dotrzymają ustaleń, stosunki z nimi się poprawiają (+5); dopóki partia nie przywyknie do takiej współpracy, niezadowolenie Centrum PPS wzrasta (+5).') :
       L('Coordination with the communists: some more pressure. If they keep the agreement, relations with them improve (+2); while the acceptance in PPS is low, the Centre protests a little (+2).',
         'Koordynacja z komunistami: nieco większy nacisk. Jeśli dotrzymają ustaleń, stosunki z nimi się poprawiają (+2); dopóki partia nie przywyknie do takiej współpracy, niezadowolenie Centrum PPS trochę wzrasta (+2).'));
+    // Z — 2.43: a strike for the resignation of the cabinet and a strike together with the communists are sharp acts; each option warns when
+    // the strike as it is ticked would go beyond the limit of a year (rules.sharpAct).
+    const sharp = (political, together) => rules.sharpWarning(S, t, (political ? 2 : 0) + (together ? 1 : 0));
+    Q.pl_su_sharp_political = sharp(true, st.communists) ? 1 : 0;
+    Q.pl_su_c_yes_line += sharp(st.goal === 'political', true);
     Q.pl_su_c_yes_why = setupToggleStatus(Q, 'communists').reason;
     Q.pl_su_g_big_why = goalStatus(Q, 'big').reason;
     Q.pl_su_p_yes_why = setupToggleStatus(Q, 'protection').reason;
@@ -2057,6 +2064,9 @@
     rules.seedProfile(Q, 'strike_action', 3, 'strike:' + rec.id);
     if (st.goal === 'political') rules.seedProfile(Q, 'radicalism', 3, 'political_strike:' + rec.id);
     if (withCommunists) rules.seedProfile(Q, 'radicalism', 2, 'strike_with_kpp:' + rec.id);
+    // Z — 2.43: both are sharp acts (rules.sharpAct).
+    if (st.goal === 'political') rules.sharpAct(Q, 2, 'political_strike:' + rec.id);
+    if (withCommunists) rules.sharpAct(Q, 1, 'strike_with_kpp:' + rec.id);
     openSteps(S, rec);
     const parts = [];
     parts.push(applyCooperation(Q, rec, withCommunists ? cooperationMode(S, rec) || 'none' : 'none'));

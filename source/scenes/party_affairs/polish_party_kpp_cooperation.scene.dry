@@ -22,7 +22,7 @@ Since [+ pl_kppc_since +] we have kept a contact with the KPP on strikes and in 
 
 @joint
 title: Hold a joint meeting against high prices and unemployment
-subtitle: Cost: 1 resource and the month's decision. The workers look on PPS more kindly, our relations with the KPP improve (+5) and the discontent of the Left of PPS falls (−3), but the discontent of the Centre of PPS (+[+ pl_kppc_centrum +]) and the agitation of the right (+3) rise.
+subtitle: Cost: 1 resource and the month's decision. The workers look on PPS more kindly, our relations with the KPP improve (+5) and the discontent of the Left of PPS falls (−3), but the discontent of the Centre of PPS (+[+ pl_kppc_centrum +]) and the agitation of the right (+3) rise. [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishParty.kppJointStatus(Q).available !}
 unavailable-subtitle: [+ pl_kppc_joint_reason +]
 on-arrival: {!

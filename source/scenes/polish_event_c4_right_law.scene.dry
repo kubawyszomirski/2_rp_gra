@@ -28,7 +28,7 @@ go-to: result
 
 @strike
 title: We call a political strike against the law
-subtitle: [+ pl_c4r_strike_line +]
+subtitle: [+ pl_c4r_strike_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.rightLawStatus(Q, 'strike').available !}
 unavailable-subtitle: [+ pl_c4r_strike_why +]
 on-arrival: {!

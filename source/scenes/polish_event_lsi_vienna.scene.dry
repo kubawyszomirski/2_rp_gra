@@ -27,7 +27,7 @@ go-to: result
 
 @fascism
 title: We call it fascism
-subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−5).
+subtitle: Cost: 0 resources. The socialists of Europe are clearly more friendly to us and the discontent of the Left of PPS falls (−3), but our relations with Piłsudski worsen (−5). [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.viennaStatus(Q, 'fascism').available !}
 unavailable-subtitle: [+ pl_lv_fascism_why +]
 on-arrival: {!

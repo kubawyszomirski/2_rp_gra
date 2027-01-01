@@ -149,6 +149,8 @@ test('Ścieżka L 1.54, PPS w rządzie: it governs on or calls for the crisis ca
   assert.deepEqual([S.cabinet.pm_name, S.cabinet.crisis, S.cabinet.pps_mode], ['Aleksander Skrzyński', true, 'external_support']);
   assert.ok(S.actors.relations[partners[0]] >= relation, 'the legal side values the call');
   dendry.choose(engine, 'polish_chapter_two');
+  // Z — 2.43: PPS loses some voters every month; the fixture gives them back before the election, so that the centre can have its majority.
+  PolishElectorate.shiftPps(S, () => true, 2, 10);
   // The formation after the election: the centre (PPS, PSL Piast, the Christian Democrats and NPR) is open in chapter II.
   play(engine, ['silence', 'against', 'l_hromada', 'rataj_l', 'own', 'ports_next', 'submit'], q => PolishGovernment.formationPending(q));
   // Z — 1.94 (decision 5A): the campaign of 1928 cooled our relations with the parties outside our list (−5); the fixture warms them again.

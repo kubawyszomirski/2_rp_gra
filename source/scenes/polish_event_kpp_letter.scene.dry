@@ -19,7 +19,7 @@ PolishParty.kppLetterView(Q);
 
 @joint
 title: Accept the proposal of a joint action
-subtitle: Cost: 0 resources. Relations with the KPP improve, the discontent of the Left of PPS falls and the party gets used to working with the communists. The discontent of the Centre and the Piłsudczycy rises, the right is stirred, and PPS becomes more radical.
+subtitle: Cost: 0 resources. Relations with the KPP improve, the discontent of the Left of PPS falls and the party gets used to working with the communists. The discontent of the Centre and the Piłsudczycy rises, the right is stirred, and PPS becomes more radical. [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 on-arrival: {!
 PolishParty.kppLetterChoose(Q, 'joint');
 !}

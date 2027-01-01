@@ -370,6 +370,8 @@
     Q.resources = orgs.cash;
     Q.dues = orgs.dues;
     Q.pps_militia_strength = militia.strength;
+    // Z — 2.43: the warning of the options that are sharp means.
+    rules.sharpMirrors(Q);
     Q.pps_militia_militancy = round(militia.militancy, 4);
     Q.pps_militia_stage = militia.stage;
     // Z — 2.06: during the civil war the Milicja is the Gwardia Ludowa.
@@ -1745,6 +1747,8 @@
       return result(Q, stanceDeclaration(cardId, value, true));
     }
     lineRecord(Q, card.action, {from: previous, to: value});
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (cardId === 'form_of_power' && value === 'workers_councils') rules.sharpAct(Q, 1, 'line:workers_councils');
     strategy[card.field] = value;
     // Z — 1.31 (decision D2A of 24 XI 2026): every change of the line costs the credibility of PPS.
     government.changeCredibility(Q, 'line:' + card.field + ':t' + t, -LINE_CHANGE_CREDIBILITY, 'line_change');
@@ -2024,6 +2028,8 @@
       factionReaction(Q, 'lewica', {dissent: -Math.min(KPP_JOINT.lewica, lewica.dissent)}, {id: cause + ':lewica', kind: 'kpp_joint', reverse: null});
     }
     rules.seedProfile(Q, 'radicalism', 1, 'kpp.joint_action');
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    rules.sharpAct(Q, 1, 'kpp.joint_action');
     S.history.reasons.push({t: t, kind: 'kpp_joint_action'});
     writeMirrors(Q);
     return result(Q, L('PPS and the KPP hold a joint meeting against high prices and unemployment. The workers and the communists come closer to us and ' +
@@ -2218,6 +2224,8 @@
     if (!letter || !effects) throw new Error('kppLetterChoose: ' + choice);
     syncMirrors(Q);
     const S = Q.S, cc = S.actors.communist_cooperation, cause = 'kpp_letter:' + letter.id + ':' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'joint') rules.sharpAct(Q, 1, cause);
     if (!cc.letters) cc.letters = {};
     cc.letters[letter.id] = {t: Q.time, choice: choice};
     government.changeRelation(Q, 'kpp', effects.kpp, cause);
@@ -2502,6 +2510,71 @@
   // zero, their voters turn away. Z — 1.43 (G1A): the wear of governing of 1.32 became a part of the rule for all the parties of the
   // cabinet (PolishEconomy.settleGovernmentClimate); the month page still says it every month when it touches PPS.
   const UNION_LISTS = 0.15;
+  // ---- Z — 2.43 (stage 3 of the plan of repairs, approved on 1 I 2027; PL-CARDS-2.43): the constant loss of voters ------------------------------
+  // Every month a small part of our voters leaves: 0.3% in a democracy, 0.8% under the sanacja of chapter II and 1.2% from chapter III on,
+  // whether PPS is in opposition, in the cabinet or behind it (only the reason differs), and 0.8% when PPS sits in a cabinet of the right or
+  // backs it. Half as much again when for three months there was no campaign, no new law or reform of ours and no won strike. The workers leave
+  // more slowly (by 30%); strong unions and TUR keep up to half of the loss. Under the sanacja the voters go to its party, otherwise to all
+  // the others by their strength. For a PPS at 12% of the poll it is about 0.3, 0.7 and 1 point a year. Game values (P).
+  const PRESSURE = Object.freeze({democracy: 0.3, sanacja: 0.8, sanacja_late: 1.2, right: 0.8, idle: 1.5, idle_months: 3, workers: 0.7, unions: 0.35, tur: 0.05, shield: 0.5, told: 0.1});
+  // The tiredness with sharp means (rules.sharpOver): points of support lost for each point above the limit.
+  const SHARP_LOSS = Object.freeze({workers: 0.1, others: 0.35});
+  const PRESSURE_RIGHT = Object.freeze(['zln', 'pschd']);
+  // What takes our voters this month: {why, rate, camp, shield, unions, tur, idle}; null in the people's republic, where no other party competes.
+  function pressureOf(S, t) {
+    const c = S.cabinet || {}, sits = c.status === 'active' || c.status === 'caretaker', camp = !!c.sanacja;
+    if (c.soviet) return null;
+    const right = sits && !camp && c.party !== 'pps' && PRESSURE_RIGHT.some(p => c.party === p || (c.partner_ids || []).indexOf(p) >= 0);
+    const ours = sits && c.party !== 'pps' && (camp || right) && (c.pps_mode === 'member' || c.pps_mode === 'external_support');
+    const unions = PRESSURE.unions * BRANCHES.reduce((n, b) => n + S.unions[b].reach, 0) / BRANCHES.length / 100, tur = PRESSURE.tur * (S.party_orgs.tur.level || 0);
+    const effort = S.actors.pps.support && S.actors.pps.support.effort_t, recent = x => x !== undefined && x !== null && t - x < PRESSURE.idle_months;
+    return {why: ours ? (c.pps_mode === 'member' ? 'member' : 'behind') : camp ? (c.imposed === 'army_coup' ? 'army' : 'sanacja') : 'democracy', camp: camp,
+      rate: camp ? (rules.chapterNumber(S) >= 3 ? PRESSURE.sanacja_late : PRESSURE.sanacja) : ours ? PRESSURE.right : PRESSURE.democracy,
+      unions: unions, tur: tur, shield: Math.min(PRESSURE.shield, unions + tur), idle: !recent(effort) && !S.party_orgs.press.campaigns.some(x => recent(x.t))};
+  }
+  // The loss of the month and its notes: the reason when it changes and every January, the idleness when it begins and every January.
+  function settlePressure(Q, t, notes) {
+    const S = Q.S, sup = projects.supportState(S);
+    if (sup.effort_t === undefined) sup.effort_t = t;
+    const P = pressureOf(S, t), told = sup.pressure || {};
+    if (P) {
+      const rate = P.rate * (P.idle ? PRESSURE.idle : 1) * (1 - P.shield) / 100;
+      for (const cell of S.society.cells) {
+        electorate.lossForPps(cell, cell.propensity.pps * rate * (cell.class_id === 'workers' ? PRESSURE.workers : 1), S.society.parties, P.camp && cell.propensity.bbwr > 0 ? ['bbwr'] : undefined);
+      }
+      const january = rules.monthOf(t + 1) === 1;
+      if (january || told.why !== P.why) {
+        notes.push({kind: 'pressure', why: P.why});
+        if (P.unions >= PRESSURE.told || P.tur >= PRESSURE.told) notes.push({kind: 'shield', unions: P.unions >= PRESSURE.told, tur: P.tur >= PRESSURE.told});
+      }
+      if (P.idle && (january || !told.idle)) notes.push({kind: 'idle'});
+      sup.pressure = {why: P.why, idle: P.idle};
+    }
+    const over = rules.sharpOver(S, t);
+    if (over > 0) {
+      for (const cell of S.society.cells) electorate.lossForPps(cell, over * (cell.class_id === 'workers' ? SHARP_LOSS.workers : SHARP_LOSS.others), S.society.parties);
+      notes.push({kind: 'sharp'});
+      S.history.reasons.push({t: t, kind: 'sharp_means', points: over});
+    }
+  }
+  const PRESSURE_TEXT = Object.freeze({
+    democracy: ['The other parties fight for the workers and the peasants too, so every month we lose some voters.', 'Inne partie też walczą o robotników i chłopów, więc co miesiąc tracimy trochę wyborców.'],
+    sanacja: ['The sanacja presses the employees of the state and confiscates our papers, so every month we lose part of our voters.',
+      'Sanacja naciska na pracowników państwowych i konfiskuje nasze gazety, więc co miesiąc tracimy część wyborców.'],
+    army: ['The military government presses the employees of the state and confiscates our papers, so every month we lose part of our voters.',
+      'Rząd wojskowy naciska na pracowników państwowych i konfiskuje nasze gazety, więc co miesiąc tracimy część wyborców.'],
+    member: ['Part of our voters leaves, because PPS answers for a cabinet headed by someone else.', 'Część wyborców odchodzi, bo PPS odpowiada za rząd, na którego czele stoi ktoś inny.'],
+    behind: ['Part of our voters leaves, because PPS backs a cabinet in which there are no people of ours.', 'Część wyborców odchodzi, bo PPS popiera rząd, w którym nie ma naszych ludzi.'],
+  });
+  function pressureSentence(n) {
+    if (n.kind === 'pressure') return L(PRESSURE_TEXT[n.why][0], PRESSURE_TEXT[n.why][1]);
+    if (n.kind === 'shield') return n.unions && n.tur ? L('Strong unions and TUR keep many of them with us.', 'Silne związki i TUR zatrzymują przy nas wielu z nich.') :
+      n.unions ? L('Strong unions keep many of them with us.', 'Silne związki zatrzymują przy nas wielu z nich.') : L('TUR keeps many of them with us.', 'TUR zatrzymuje przy nas wielu z nich.');
+    if (n.kind === 'idle') return L('For three months we have held no campaign, brought in no law and won no strike, so we lose voters faster.',
+      'Od trzech miesięcy nie prowadzimy kampanii, nie wprowadziliśmy ustawy i nie wygraliśmy strajku, więc tracimy wyborców szybciej.');
+    return L('Another sharp action within a year has put off part of the intelligentsia, the peasants and the petty bourgeoisie.',
+      'Kolejna ostra akcja w ciągu roku zraziła do nas część inteligencji, chłopów i drobnomieszczaństwa.');
+  }
   function settleSupport(Q, t) {
     const S = Q.S;
     if (!electorate.hasCells(S) || !projects.supportState) return;
@@ -2523,9 +2596,10 @@
       sup.halted_at = t;
       if (projects.budgetHaltLoss(Q)) notes.push({kind: 'halt'});
     } else if (!halted) sup.halted_at = null;
+    settlePressure(Q, t, notes);
     sup.notes = notes;
     sup.notes_t = t;
-    if (notes.length) electorate.writeClassMirrors(Q);
+    electorate.writeClassMirrors(Q);
   }
 
   // Z — 1.43 (G4A of 28 XI 2026): the times and the government on the month page. Of the other parties of the cabinet one sentence
@@ -2614,6 +2688,7 @@
     return climate.concat(sup.notes.map(n => {
       if (n.kind === 'gain') return projects.groupSentence(n.labels, ' appreciate the reform „' + n.name[0] + '”.', ' doceniają reformę „' + n.name[1] + '”.', ' docenia reformę „' + n.name[1] + '”.');
       if (n.kind === 'union_lists') return L('The union men on our lists bring the workers to PPS before the election.', 'Związkowcy na naszych listach przyciągają robotników do PPS przed wyborami.');
+      if (['pressure', 'shield', 'idle', 'sharp'].indexOf(n.kind) >= 0) return pressureSentence(n);
       return L('The budget is deep below zero and our programmes have stopped: their voters turn away from PPS.', 'Budżet jest głęboko poniżej zera i nasze programy stanęły: ich wyborcy odwracają się od PPS.');
     })).join(' ');
   }
@@ -2721,10 +2796,27 @@
   // the KPP, with the worker-peasant alliance „Ziemia dla chłopów” together with the peasant parties. „Ziemia bez wykupu” and „Robotnik i chłop
   // razem” left the card on the user's word („wykup możemy sobie darować”, „Robotnik i chłop razem też możemy usunąć”); the retired campaigns
   // stay defined for the records of older games and for the answer to the stabilisation crisis (prices).
+  // Z — 2.43 (stage 3 of the plan of repairs, approved on 1 I 2027; PL-CARDS-2.43): every matter puts somebody off. The groups with a negative
+  // weight lose in full in every campaign; „Ziemia dla chłopów” and „Równe prawa narodowości” stir the right (+3), „W obronie Republiki” raises
+  // the discontent of the Piłsudczycy (+2) and under the sanacja worsens our relations with it (−2), and „Praca i płace”, „Praca i zasiłek dla
+  // bezrobotnych” or „W obronie Republiki” in a cabinet of another premier in which we sit worsens our relations with its party (−3; the −2 is
+  // then not added). Whatever the matters, the second campaign in six months wins 60%, the third 35% and each further one 20%. Game values (P).
+  const OFFENDED = 0.3, CAMPAIGN_RIGHT = 3, CAMPAIGN_REPUBLIC = Object.freeze({pilsudczycy: 2, sanacja: -2}), CAMPAIGN_OWN_CABINET = -3;
+  const CAMPAIGN_TIREDNESS = Object.freeze([1, 0.6, 0.35, 0.2]), CAMPAIGN_MEMORY = 6;
+  const recentIssueCampaigns = (S, t) => S.party_orgs.press.campaigns.filter(c => c.kind === 'issue' && c.t <= t && t - c.t < CAMPAIGN_MEMORY).length;
+  const campaignTiredness = (S, t) => CAMPAIGN_TIREDNESS[Math.min(CAMPAIGN_TIREDNESS.length - 1, recentIssueCampaigns(S, t))];
+  // The constitution adopted without counting the votes after the opposition left the hall (I 1934), or declared adopted by the Marshal without
+  // the required half of the deputies (III 1935).
+  const UNLAWFUL_MONTHS = 12;
+  function unlawfulConstitution(S, t) {
+    const c = S.chapter_three && S.chapter_three.constitution;
+    return !!c && c.status === 'passed' && t !== undefined && t - c.t < UNLAWFUL_MONTHS && ((c.tries === 1 && c.choice === 'walkout') || c.second === 'marshal');
+  }
   const ISSUES = Object.freeze({
     work_wages: Object.freeze({name: ['Work and wages', 'Praca i płace'], key: 'work_wages', record: 'work_wages',
       lead_text: ['We defend the eight-hour day and demand that wages keep up with prices.', 'Bronimy ośmiogodzinnego dnia pracy i żądamy, by płace nadążały za cenami.'],
-      groups: Object.freeze({employed_workers: 1, new_middle: 0.5, unemployed: 0.4, bourgeois_landowners: -0.2}),
+      groups: Object.freeze({employed_workers: 1, new_middle: 0.5, unemployed: 0.4, old_middle: -OFFENDED, bourgeois_landowners: -0.2}),
+      loss_text: [', because the small workshops pay the higher wages too', ', bo wyższe płace płacą także małe warsztaty'], own_cabinet: true,
       directions: Object.freeze(['workers_gains', 'class_independence']),
       situation: S => gainUnderThreat(S) || economy.currencyCrisis(S.economy) || (S.economy.inflation_m || 0) >= HIGH_INFLATION,
       situation_text: ['stronger while the cabinet or the employers threaten the workers’ gains, in a currency crisis and at high inflation',
@@ -2755,18 +2847,20 @@
       situation: S => economy.currencyCrisis(S.economy) || (S.economy.inflation_m || 0) >= HIGH_INFLATION,
       situation_text: ['stronger in a currency crisis and high inflation', 'silniejsza w czasie kryzysu walutowego i wysokiej inflacji']}),
     land: Object.freeze({name: ['Land for the peasants', 'Ziemia dla chłopów'],
-      groups: Object.freeze({rural: 0.6, workers: 0.3, bourgeois_landowners: -0.3}),
+      groups: Object.freeze({rural: 0.6, workers: 0.3, bourgeois_landowners: -0.3}), stirs_right: CAMPAIGN_RIGHT,
       directions: Object.freeze(['parliamentary_socialism']),
       situation: S => Object.keys(S.projects).some(id => S.projects[id] && S.projects[id].type === 'land_program' &&
         ['idea', 'prepared', 'executing'].indexOf(S.projects[id].status) >= 0),
       situation_text: ['stronger while a land reform is prepared or carried out', 'silniejsza, gdy reforma rolna jest przygotowywana albo wykonywana']}),
     republic: Object.freeze({name: ['In defence of the Republic', 'W obronie Republiki'],
-      groups: Object.freeze({new_middle: 0.7, workers: 0.4, jewish: 0.4, other_minorities: 0.3}),
+      groups: Object.freeze({new_middle: 0.7, workers: 0.4, jewish: 0.4, other_minorities: 0.3}), own_cabinet: true,
       directions: Object.freeze(['democratic_movement']),
-      situation: S => democraticThreat(S),
+      // Z — 2.43: also for a year after a constitution adopted against the law (unlawfulConstitution).
+      situation: (S, t) => democraticThreat(S) || unlawfulConstitution(S, t),
       situation_text: ['stronger while democracy is threatened (a coup threat, violence, a breach of the law)', 'silniejsza, gdy demokracji coś zagraża (zamach, przemoc, łamanie prawa)']}),
     unemployed: Object.freeze({name: ['Work and benefits for the unemployed', 'Praca i zasiłek dla bezrobotnych'],
-      groups: Object.freeze({unemployed: 1, workers: 0.35}),
+      groups: Object.freeze({unemployed: 1, workers: 0.35, old_middle: -OFFENDED, bourgeois_landowners: -0.2}),
+      loss_text: [', who fear new taxes', ', które boją się nowych podatków'], own_cabinet: true,
       directions: Object.freeze(['workers_gains', 'parliamentary_socialism']),
       situation: S => (S.economy.unemployment || 0) >= HIGH_UNEMPLOYMENT,
       situation_text: ['stronger at high unemployment (' + HIGH_UNEMPLOYMENT + '% or more)', 'silniejsza przy wysokim bezrobociu (' + HIGH_UNEMPLOYMENT + '% i więcej)']}),
@@ -2818,7 +2912,7 @@
       relations: Object.freeze({jewish_rep: MINORITY_CAMPAIGN_RELATION, other_minorities_rep: MINORITY_CAMPAIGN_RELATION}),
       effect_text: ['Our relations with the clubs of the minorities will improve a little.', 'Stosunki z klubami mniejszości trochę się poprawią.'],
       after_text: ['Our relations with the clubs of the minorities improve a little.', 'Stosunki z klubami mniejszości trochę się poprawiają.'],
-      groups: Object.freeze({jewish: 1, other_minorities: 1, new_middle: 0.2}),
+      groups: Object.freeze({jewish: 1, other_minorities: 1, new_middle: 0.2, polish_rural: -OFFENDED, polish_old_middle: -OFFENDED}), stirs_right: CAMPAIGN_RIGHT, right_joined: true,
       directions: Object.freeze(['democratic_movement']),
       situation: S => democraticThreat(S),
       situation_text: ['stronger while democracy is threatened (a coup threat, violence, a breach of the law)', 'silniejsza, gdy demokracji coś zagraża (zamach, przemoc, łamanie prawa)']}),
@@ -2989,21 +3083,26 @@
   // parenthesis that the setting "Numbers in choices" shows or hides; on a result page the same in the past tense.
   const groupGenitive = id => L(electorate.AUDIENCES[id].name, electorate.AUDIENCE_NAMES_PL_GENITIVE[id]);
   const andJoin = list => list.length < 2 ? (list[0] || '') : list.slice(0, -1).join(', ') + L(' and ', ' i ') + list[list.length - 1];
-  function changesWords(changes, mode) {
+  function changesWords(changes, mode, loss) {
     const sorted = changes.groups.slice().sort((a, b) => b.change - a.change);
     const item = g => groupGenitive(g.id) + ' (' + signed(g.change) + ')';
     const plus = sorted.filter(g => g.change > 0.005), minus = sorted.filter(g => g.change < -0.005);
     const parts = [];
+    // Z — 2.43: among the groups that lose, one with „i” in its name stands last, after „oraz”.
+    const double = g => / (and|i) /.test(groupGenitive(g.id).replace(/ PPS$/, ''));
+    const list = minus.filter(g => !double(g)).concat(minus.filter(double)).map(item);
+    const names = list.length > 1 && minus.some(double) ? list.slice(0, -1).join(', ') + L(' and ', ' oraz ') + list[list.length - 1] : andJoin(list);
     if (mode === 'result') {
       if (plus.length) parts.push(L('PPS gains among ', 'PPS zyskuje wśród ') + andJoin(plus.map(item)));
-      if (minus.length) parts.push(L('loses among ', 'traci wśród ') + andJoin(minus.map(item)));
+      if (minus.length) parts.push(L('loses among ', 'traci wśród ') + names);
     } else if (mode === 'press') {
       // Z — 1.92 (note 2): „Zyskujemy wyborców wśród robotników i bezrobotnych”.
       if (plus.length) parts.push(L('We win voters among ', 'Zyskujemy wyborców wśród ') + andJoin(plus.map(item)));
     } else {
       // Z — 2.41 (R2 U11): the group the campaign reaches best first, then the others; the word „bardzo popularna” said nothing once every gain was high.
       if (plus.length) parts.push(L('It reaches above all ', 'Trafia przede wszystkim do ') + item(plus[0]) + (plus.length > 1 ? L(', and also ', ', a także do ') + andJoin(plus.slice(1).map(item)) : ''));
-      if (minus.length) parts.push((plus.length ? L('but puts off part of ', 'ale zniechęca część ') : L('It puts off part of ', 'Zniechęca część ')) + andJoin(minus.map(item)));
+      // Z — 2.43: the reason follows the groups that lose.
+      if (minus.length) parts.push((plus.length ? L('but puts off part of ', 'ale zniechęca część ') : L('It puts off part of ', 'Zniechęca część ')) + names + (loss ? L(loss[0], loss[1]) : ''));
     }
     return parts.join(mode === 'result' ? L('; ', '; ') : ', ');
   }
@@ -3011,7 +3110,7 @@
   function issueFactor(Q, id) {
     const S = Q.S, issue = ISSUES[id];
     const line = issue.directions.indexOf(S.actors.pps.strategy.direction) >= 0 ? LINE_FACTOR : 1;
-    const situation = issue.situation(S) ? SITUATION_FACTOR : 1;
+    const situation = issue.situation(S, Q.time) ? SITUATION_FACTOR : 1;
     // Z — 1.32 (decision D6A): a campaign on a matter where a reform of PPS is in force.
     const record = recordFactor(S, issue.record || id), extra = issue.factor || (() => 1);
     // Z — 1.98: in chapter III our plan on the crisis makes its campaign stronger while PPS is in opposition (PolishSecurity.crisisPlanCampaign).
@@ -3021,7 +3120,9 @@
 
   function issueSpec(Q, id) {
     const issue = ISSUES[id], base = issueFactor(Q, id), boost = pressBoost(Q.S);
-    const factor = cell => base(cell) * (bundleWeight(boost.groups, cell) > 0 ? 1 + boost.value : 1);
+    // Z — 2.43: a further campaign within six months wins fewer voters, and puts the offended groups off as much as the first.
+    const tired = campaignTiredness(Q.S, Q.time);
+    const factor = cell => base(cell) * (bundleWeight(boost.groups, cell) > 0 ? 1 + boost.value : 1) * (bundleWeight(issue.groups, cell) < 0 ? 1 : tired);
     return {key: 'issue:' + (issue.key || id), channel: 'unions', bundle: issue.groups, factor: factor};
   }
 
@@ -3044,12 +3145,17 @@
   // What strengthens the campaign now: the situation of the country and the party's line.
   function issueBoosts(Q, id) {
     const S = Q.S, issue = ISSUES[id], parts = [];
-    if (issue.situation(S)) parts.push(L('the situation of the country', 'sytuacja w kraju'));
+    // Z — 2.43: for a year after a constitution adopted against the law the card names it as the reason.
+    if (id === 'republic' && unlawfulConstitution(S, Q.time)) parts.push(L('the anger at the constitution adopted against the law', 'oburzenie na konstytucję uchwaloną wbrew prawu'));
+    else if (issue.situation(S, Q.time)) parts.push(L('the situation of the country', 'sytuacja w kraju'));
     if (issue.directions.indexOf(S.actors.pps.strategy.direction) >= 0) parts.push(L('the direction of the party', 'kierunek partii'));
     // Z — 1.98: our plan on the crisis.
     if (globalThis.PolishSecurity && globalThis.PolishSecurity.crisisPlanCampaign && globalThis.PolishSecurity.crisisPlanCampaign(S, id) > 1) parts.push(L('our plan on the crisis', 'nasz plan na kryzys'));
     return parts;
   }
+
+  const boostsText = boosts => (boosts.length ? L(' It was stronger thanks to ', boosts.length > 1 ? ' Wzmocniły ją ' : boosts[0] === 'sytuacja w kraju' ? ' Wzmocniła ją ' :
+    boosts[0].indexOf('oburzenie') === 0 ? ' Wzmocniło ją ' : ' Wzmocnił ją ') + boosts.join(L(' and ', ' i ')) + '.' : '');
 
   function issuePreview(Q, id) {
     const S = Q.S;
@@ -3059,9 +3165,40 @@
     const issue = ISSUES[id];
     // Z — 1.38 (decision D1A): what makes the campaign stronger, and what does so now, in one sentence.
     // Z — 1.77: a campaign with a sentence of its own says it first.
-    return (issue.lead_text ? L(issue.lead_text[0], issue.lead_text[1]) + ' ' : '') + changesWords(changes, 'preview') + '. ' +
+    return (issue.lead_text ? L(issue.lead_text[0], issue.lead_text[1]) + ' ' : '') + changesWords(changes, 'preview', issue.loss_text) + issueRightJoined(issue, changes) + '. ' +
       (boosts.length ? L('Now it is strengthened by ', boosts.length > 1 ? 'Teraz wzmacniają ją ' : 'Teraz wzmacnia ją ') + boosts.join(L(' and ', ' i ')) : capitalise(L(issue.situation_text[0], issue.situation_text[1]))) + '.' +
-      (issue.effect_text ? ' ' + L(issue.effect_text[0], issue.effect_text[1]) : '') + peasantsLandText(S, id) + (issue.requires ? ' ' + thanksText(issue.requires) : '');
+      (issue.effect_text ? ' ' + L(issue.effect_text[0], issue.effect_text[1]) : '') + issueReactionText(Q, id, changes) + peasantsLandText(S, id) + (issue.requires ? ' ' + thanksText(issue.requires) : '');
+  }
+  // Z — 2.43: whom the matter angers besides the voters — the right, the Piłsudczycy, the sanacja, and the party of the premier in whose cabinet
+  // we sit. The same list makes the sentences of the card and the effects.
+  const issueRightJoined = (issue, changes) => (issue.stirs_right && issue.right_joined && changes.groups.some(g => g.change < -0.005) ?
+    L(', and the right grows restless (' + signedNum(issue.stirs_right) + ')', ', a prawica się niepokoi (' + signedNum(issue.stirs_right) + ')') : '');
+  function issueReactions(S, id) {
+    const issue = ISSUES[id], c = S.cabinet, out = {right: issue.stirs_right || 0, pilsudczycy: 0, actor: null, relation: 0, own: false};
+    const known = a => (a && S.actors.relations[a] !== undefined ? a : null), governs = !!c && c.status === 'active';
+    const camp = governs && c.sanacja && !c.imposed ? known('bbwr') || known('pilsudski') : null;
+    if (id === 'republic') {
+      const f = factionsOf(S).pilsudczycy;
+      if (f && !f.spent) out.pilsudczycy = CAMPAIGN_REPUBLIC.pilsudczycy;
+      if (camp) { out.actor = camp; out.relation = CAMPAIGN_REPUBLIC.sanacja; }
+    }
+    const premier = governs && c.pps_mode === 'member' && c.party !== 'pps' ? camp || known(c.party) : null;
+    if (issue.own_cabinet && premier) { out.actor = premier; out.relation = CAMPAIGN_OWN_CABINET; out.own = true; }
+    return out;
+  }
+  function issueReactionText(Q, id, changes) {
+    const S = Q.S, issue = ISSUES[id], r = issueReactions(S, id), n = ' (' + signedNum(r.relation) + ')';
+    const whom = r.actor ? government.relationsWith(S, r.actor) : '';
+    return (r.right && !issueRightJoined(issue, changes) ? ' ' + L('The right grows restless (' + signedNum(r.right) + ').', 'Prawica się niepokoi (' + signedNum(r.right) + ').') : '') +
+      (r.pilsudczycy ? ' ' + L('The discontent of the Piłsudczycy rises (' + signedNum(r.pilsudczycy) + ').', 'Niezadowolenie piłsudczyków wzrasta (' + signedNum(r.pilsudczycy) + ').') : '') +
+      (!r.actor ? '' : r.own ? ' ' + L('The campaign strikes at a cabinet in which we sit ourselves, so our ' + whom + ' worsen' + n + '.', 'Kampania uderza w rząd, w którym sami zasiadamy, więc ' + whom + ' się pogarszają' + n + '.') :
+        ' ' + capitalise(L('our ' + whom + ' worsen' + n + '.', whom + ' się pogarszają' + n + '.')));
+  }
+  function issueReact(Q, id) {
+    const r = issueReactions(Q.S, id), politics = globalThis.PolishPolitics;
+    if (r.right && politics && politics.rightMobilise) politics.rightMobilise(Q, r.right, 'campaign:' + id);
+    if (r.pilsudczycy) government.factionReaction(Q, 'pilsudczycy', {dissent: r.pilsudczycy}, {id: 'campaign:' + id + ':pilsudczycy:t' + Q.time, kind: 'campaign', reverse: null});
+    if (r.actor) government.changeRelation(Q, r.actor, r.relation, 'campaign:' + id);
   }
   // Z — 2.09 (F3A): a campaign for land pleases the peasants of PPS.
   const PEASANTS_LAND_CAMPAIGN = -2;
@@ -3079,18 +3216,19 @@
     if (id === 'land') rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land');
     // Z — 1.77: the radical campaign on land builds the alliance with the peasants and radicalism (P).
     if (id === 'land_radical') { rules.seedProfile(Q, 'worker_peasant', 2, 'campaign_land'); rules.seedProfile(Q, 'radicalism', 1, 'campaign_land_radical'); }
+    // Z — 2.43: the reasons and the reactions are read before the campaign changes anything.
+    const boosts = issueBoosts(Q, id);
     const moved = bundleCampaign(Q, issueSpec(Q, id), true);
     const changes = bundleChanges(S, ISSUES[id].groups, moved);
     const total = Object.keys(moved).reduce((n, cellId) => n + (S.society.cells.find(c => c.id === cellId).mass * moved[cellId]), 0);
-    const side = issueSideEffects(Q, id);
+    const side = issueSideEffects(Q, id) + issueReactionText(Q, id, changes), joined = issueRightJoined(ISSUES[id], changes);
+    issueReact(Q, id);
     if (landIssue(id) && peasantsHere(S)) government.factionReaction(Q, 'chlopi', {dissent: PEASANTS_LAND_CAMPAIGN}, {id: 'campaign:' + id + ':chlopi:t' + t, kind: 'campaign', reverse: null});
     S.party_orgs.press.campaigns.push({t: t, kind: 'issue', topic: 'issue:' + id, audience: 'bundle'});
     S.history.reasons.push({t: t, kind: 'campaign', campaign: 'issue', topic: 'issue:' + id, audience: 'bundle', moved: total});
     electorate.writeClassMirrors(Q);
     writeMirrors(Q);
-    const boosts = issueBoosts(Q, id);
-    return result(Q, L('The campaign ', 'Kampania ') + issueQuoted(id) + ': ' + changesWords(changes, 'result') + '.' +
-      (boosts.length ? L(' It was stronger thanks to ', boosts.length > 1 ? ' Wzmocniły ją ' : boosts[0] === 'sytuacja w kraju' ? ' Wzmocniła ją ' : ' Wzmocnił ją ') + boosts.join(L(' and ', ' i ')) + '.' : '') +
+    return result(Q, L('The campaign ', 'Kampania ') + issueQuoted(id) + ': ' + changesWords(changes, 'result') + joined + '.' + boostsText(boosts) +
       programmeCampaignNote(S, S.society.cells.filter(c => bundleWeight(ISSUES[id].groups, c) > 0)) + side);
   }
 
@@ -3127,8 +3265,7 @@
     electorate.writeClassMirrors(Q);
     writeMirrors(Q);
     const boosts = issueBoosts(Q, id);
-    return L('The campaign ', 'Kampania ') + issueQuoted(id) + ': ' + changesWords(changes, 'result') + '.' +
-      (boosts.length ? L(' It was stronger thanks to ', boosts.length > 1 ? ' Wzmocniły ją ' : boosts[0] === 'sytuacja w kraju' ? ' Wzmocniła ją ' : ' Wzmocnił ją ') + boosts.join(L(' and ', ' i ')) + '.' : '');
+    return L('The campaign ', 'Kampania ') + issueQuoted(id) + ': ' + changesWords(changes, 'result') + '.' + boostsText(boosts);
   }
 
   // ---- Z — 1.07: the characteristics of the party (the user's decisions of 7–8 XI 2026; P) --------------------------------
@@ -3430,7 +3567,9 @@
     Q.pl_campaign_press = boost > 0 ? L('the party press makes a campaign ' + much + ' stronger among its readers, ' + readerWords(Q.S),
       'prasa partyjna ' + much + ' wzmacnia kampanię wśród swoich czytelników: ' + readerWords(Q.S)) : '';
     Q.pl_campaign_line = L('The direction of the party: ', 'Kierunek partii: ') + stanceValue('direction', Q.S.actors.pps.strategy.direction) +
-      (Q.pl_campaign_press ? '; ' + Q.pl_campaign_press : '') + '.';
+      (Q.pl_campaign_press ? '; ' + Q.pl_campaign_press : '') + '.' +
+      // Z — 2.43: the card says that a campaign so soon after the last one wins fewer people.
+      (recentIssueCampaigns(Q.S, Q.time) ? ' ' + L('We have already held a campaign in the last six months, so the next one will win fewer people.', 'W ostatnim półroczu prowadziliśmy już kampanię, więc następna przekona mniej ludzi.') : '');
   }
 
   // The Press card. A working press is paid and reaches someone (13.2).
@@ -4141,9 +4280,10 @@
       }
       if (f.dissent < 60 || f.spent || splitCount(S, id) >= MAX_SPLITS) continue;
       const demand = factionDemand(Q, id);
-      if (!demand) continue;
+      // Z — 2.43 (2A): no third threat of a faction in the same chapter.
+      if (!demand || demandsMade(S, id) >= DEMAND.per_chapter) continue;
       S.faction_cases.seq = (S.faction_cases.seq || 0) + 1;
-      cases.push({id: 'case-' + S.faction_cases.seq + '-' + id + '-t' + t, faction: id, status: 'open', demand: copy(demand), opened_at: t,
+      cases.push({chapter: rules.chapterNumber(S), id: 'case-' + S.faction_cases.seq + '-' + id + '-t' + t, faction: id, status: 'open', demand: copy(demand), opened_at: t,
         postponed_until: null, postponed_once: false, resolved_at: null, resolution: null});
     }
   }
@@ -4202,7 +4342,19 @@
     for (const r of factionsOf(S)[factionId].reactions) if (r.reverse && JSON.stringify(r.reverse) === key) r.closed = true;
   }
 
-  // Accept the demand and keep unity: the change is carried out, the faction's dissent −5 (10.1), the case closed.
+  // Z — 2.43 (point 4 of stage 3; the user's 2A of 1 I 2027): a demand met calms the faction for good — its discontent falls to 30 (by 5 until
+  // 2.42) — and angers the opposite one (+8). Each faction threatens at most twice in a chapter; its discontent then only weakens our campaigns.
+  const DEMAND = Object.freeze({calm: 30, least: 5, rival: 8, per_chapter: 2});
+  const DEMAND_RIVAL = Object.freeze({lewica: 'centrum', centrum: 'lewica', pilsudczycy: 'lewica', zwiazkowcy: 'pilsudczycy', chlopi: 'centrum'});
+  function demandEffects(S, factionId) {
+    const f = factionsOf(S), rival = f[DEMAND_RIVAL[factionId]];
+    return {own: -Math.round(Math.max(DEMAND.least, f[factionId].dissent - DEMAND.calm)), rival: rival && !rival.spent ? DEMAND_RIVAL[factionId] : null, rise: DEMAND.rival};
+  }
+  const demandsMade = (S, id) => casesOf(S).filter(c => c.faction === id && c.chapter === rules.chapterNumber(S) && c.status !== 'lapsed').length;
+  // Our stance towards the cabinet after the demand: leaving it or backing it again counts as a change of course (government.courseChange).
+  const demandCourse = reverse => (reverse.kind === 'leave_cabinet' ? 'opposition' : reverse.kind === 'sanacja_support' ? 'external_support' : null);
+
+  // Accept the demand and keep unity: the change is carried out, the faction's discontent falls to 30, the case closed.
   function factionSplitAccept(Q) {
     syncMirrors(Q);
     const S = Q.S, c = dueCase(S);
@@ -4212,13 +4364,16 @@
     const leaving = c.demand.reverse.kind === 'leave_cabinet', member = !!S.cabinet && S.cabinet.partner_ids.indexOf('pps') >= 0;
     const met = leaving ? (member ? L('PPS leaves the cabinet and goes into opposition.', 'PPS wychodzi z rządu i przechodzi do opozycji.') :
       L('PPS stops backing the cabinet and goes into opposition.', 'PPS przestaje popierać rząd i przechodzi do opozycji.')) : null;
+    const E = demandEffects(S, c.faction), to = demandCourse(c.demand.reverse), line = to ? government.courseLine(Q, to) : '';
+    if (to) government.courseChange(Q, to, 'demand', true);
     executeReverse(Q, c.demand.reverse);
     closeReactions(S, c.faction, c.demand.reverse);
-    government.factionReaction(Q, c.faction, {dissent: -5}, {id: 'e3:' + c.id + ':accepted', kind: 'demand_met', reverse: null});
+    government.factionReaction(Q, c.faction, {dissent: E.own}, {id: 'e3:' + c.id + ':accepted', kind: 'demand_met', reverse: null});
+    if (E.rival) government.factionReaction(Q, E.rival, {dissent: E.rise}, {id: 'e3:' + c.id + ':rival', kind: 'demand_met', reverse: null});
     c.status = 'accepted'; c.resolution = 'accepted'; c.resolved_at = Q.time;
     writeMirrors(Q);
-    return result(Q, L(FACTION_NAMES[c.faction] + ' stays: PPS will ' + describeDemand(Q, c.demand) + '. Its dissent −5.',
-      (PLURAL_FACTIONS.indexOf(c.faction) >= 0 ? FACTION_PEOPLE_PL_CAP[c.faction] + ' zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. ' + (met || 'PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '.') + ' Frakcja się uspokaja (−5).'));
+    return result(Q, L(FACTION_NAMES[c.faction] + ' stays: PPS will ' + describeDemand(Q, c.demand) + '. The faction calms down (' + signedNum(E.own) + ')' + (E.rival ? ', but the discontent of ' + FACTION_NAMES[E.rival] + ' rises (' + signedNum(E.rise) + ')' : '') + '.' + (line ? ' ' + line : ''),
+      (PLURAL_FACTIONS.indexOf(c.faction) >= 0 ? FACTION_PEOPLE_PL_CAP[c.faction] + ' zostają' : FACTION_NAMES[c.faction] + ' zostaje') + ' w partii. ' + (met || 'PPS spełnia żądanie: ' + describeDemand(Q, c.demand) + '.') + ' Frakcja się uspokaja (' + signedNum(E.own) + ')' + (E.rival ? ', ale niezadowolenie ' + FACTION_GEN_PL[E.rival] + ' wzrasta (' + signedNum(E.rise) + ')' : '') + '.' + (line ? ' ' + line : '')));
   }
 
   // Keep the line and accept the split: 40% of the faction's base leaves (M16), with its voters and MPs.
@@ -4252,6 +4407,10 @@
     Q.pl_e3_among = L(FACTION_NAMES[c.faction], FACTION_AMONG_PL[c.faction]);
     Q.pl_e3_dissent = fmt(factionsOf(S)[c.faction].dissent);
     Q.pl_e3_demand = describeDemand(Q, c.demand);
+    // Z — 2.43: what the accepted demand does to the faction, to the opposite one and, after an earlier change of course, to our credibility.
+    const E = demandEffects(S, c.faction), to = demandCourse(c.demand.reverse), line = to ? government.courseLine(Q, to) : '';
+    Q.pl_e3_accept_line = L('Cost: ' + rules.units(0) + '. We make the change at once and the faction calms down (' + signedNum(E.own) + ')' + (E.rival ? ', but the discontent of ' + FACTION_NAMES[E.rival] + ' rises (' + signedNum(E.rise) + ')' : '') + '.',
+      'Koszt: ' + rules.units(0, 'resources', 'nom') + '. Wprowadzamy zmianę od razu i frakcja się uspokaja (' + signedNum(E.own) + ')' + (E.rival ? ', ale niezadowolenie ' + FACTION_GEN_PL[E.rival] + ' wzrasta (' + signedNum(E.rise) + ')' : '') + '.') + (line ? ' ' + line : '');
     // Z — 1.04 (decision 3A of the event audit): what the split means, in words; one number, the deputies.
     // Z — 1.90 (the user's note of 13 XII 2026): the first split founds the party of the faction, the second joins it.
     const second = splitCount(S, c.faction) >= 1, party = splinterPartyName(c.faction), partyGen = splinterPartyName(c.faction, 'gen');
@@ -5068,6 +5227,8 @@
     pressEffective: pressEffective,
     settleParty: settleParty,
     supportNotices: supportNotices,
+    PRESSURE: PRESSURE,
+    pressureOf: pressureOf,
     settleMonth: settleMonth,
     expansionMultiplier: expansionMultiplier,
     packageStatus: packageStatus,
@@ -5224,6 +5385,9 @@
     changePressCredibility: changePressCredibility,
     pressBoost: pressBoost,
     issueSpec: issueSpec,
+    campaignTiredness: campaignTiredness,
+    issueReactions: issueReactions,
+    unlawfulConstitution: unlawfulConstitution,
     rightGovernment: rightGovernment,
     issueCampaignStatus: issueCampaignStatus,
     issueCampaign: issueCampaign,

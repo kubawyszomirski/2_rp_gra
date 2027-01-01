@@ -39,12 +39,16 @@ test('Reforma i wyborcy: village schools announce the peasants and pay a third o
   assert.match(Q.pl_gc_result, /The peasants will appreciate it in the next three months\.$/);
   const sup = Q.S.actors.pps.support;
   assert.deepEqual(sup.pending.map(p => [p.key, p.labels, p.left]), [['education_program', ['rural'], 3]], 'the groups of the card option');
+  // Z — 2.43: PPS loses some voters every month, so the gain is measured against the same game without the reform.
+  const twin = formed();
+  twin.S.cabinet.portfolios.education = 'pps';
   const gain = sup.given.education_program;
   assert.ok(gain > 0.3 && gain < 0.6, 'about 0.4 points: ' + gain);
   near(national(Q.S), before, 'nothing at once');
   for (let i = 1; i <= 3; i += 1) {
     PolishParty.settleParty(Q, Q.time);
-    near(national(Q.S), before + gain * i / 3, 'settlement ' + i);
+    PolishParty.settleParty(twin, twin.time);
+    near(national(Q.S) - national(twin.S), gain * i / 3, 'settlement ' + i);
   }
   assert.deepEqual(sup.pending, [], 'the whole gain delivered');
   PolishRules.setLanguage('pl');

@@ -205,9 +205,10 @@ test('Nowe końce 1.57: lines and decisions build nationalism, the party of the 
   assert.equal(P().profileCampaignFactor(S, cell('workers')), 1.2);
   assert.equal(P().profileCampaignFactor(S, cell('rural')), 0.9);
   // The party of the towns draws the intelligentsia every month.
+  // Z — 2.43: the constant loss of a month (0.3% of the voters of PPS) comes off the gain.
   const nm = S.society.cells.filter(c => c.class_id === 'new_middle'), before = nm.map(c => c.propensity.pps);
   P().settleMonth(Q, { t: Q.time });
-  assert.ok(nm.every((c, k) => c.propensity.pps > before[k] + 0.19), 'each cell of the intelligentsia gains about 0.2 points');
+  assert.ok(nm.every((c, k) => c.propensity.pps > before[k] * 0.997 + 0.19), 'each cell of the intelligentsia gains about 0.2 points');
   // Etatism: the reforms of our ministries win a fifth more voters, a law of the Sejm no more; the unions grow a fifth more slowly.
   const ministry = PR.reformGain(S, 'public_works', 'ministry'), law = PR.reformGain(S, 'public_works', 'law');
   free(Q); S.party_orgs.cash = 5;

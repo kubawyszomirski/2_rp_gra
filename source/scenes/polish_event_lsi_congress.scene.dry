@@ -27,7 +27,7 @@ go-to: result
 
 @fascism
 title: Call it fascism
-subtitle: Cost: 0 resources. The socialists of other countries will trust us more and the discontent of the Left of PPS falls (−4), but our relations with Piłsudski worsen (−8) and the discontent of the Piłsudczycy rises (+6).
+subtitle: Cost: 0 resources. The socialists of other countries will trust us more and the discontent of the Left of PPS falls (−4), but our relations with Piłsudski worsen (−8) and the discontent of the Piłsudczycy rises (+6). [? if pl_sharp_1 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.lsiStatus(Q, 'fascism').available !}
 unavailable-subtitle: [+ pl_c2_i_fascism_why +]
 on-arrival: {!

@@ -1313,6 +1313,10 @@
     if (!cabinet) return;
     // Z — 1.87 (decision 3B): a change of stance lets the agreement in defence of the Republic come again after PPS declined it.
     if (cabinet.pps_mode !== mode && Q.S.chapter_two && Q.S.chapter_two.centrolew_declined) delete Q.S.chapter_two.centrolew_declined;
+    // Z — 2.43: the change of course — paid on the card of our stance, free of charge but counted on the other cards, not counted when the
+    // cabinet dismisses us or PPS takes its first stance after the coup.
+    const course = (options && options.course) || 'protest';
+    if (course !== 'none') government.courseChange(Q, mode, course, course === 'stance');
     cabinet.pps_mode = mode;
     cabinet.supporter_ids = mode === 'external_support' ? ['pps'] : cabinet.supporter_ids.filter(id => id !== 'pps');
     cabinet.partner_ids = mode === 'member' ? ['pps'] : cabinet.partner_ids.filter(id => id !== 'pps');
@@ -1701,6 +1705,7 @@
     keep_opposition: {factions: {pilsudczycy: 2}},
   });
   const STANCE_CHOICES = Object.freeze(['enter', 'support', 'opposition']);
+  const STANCE_MODE = Object.freeze({enter: 'member', support: 'external_support', opposition: 'opposition'});
   // Z — 2.41 (A16, decision D8 A of 31 XII 2026): PPS does not back a cabinet of the sanacja and condemn it at the same time. A sharp
   // condemnation by a PPS that backs the cabinet from outside ends the support: the effects of going into opposition and those of the card do
   // not add up — for the relation and for each current only the stronger of the two counts — while the other effects of the card stay as they
@@ -1834,7 +1839,8 @@
     for (const c of STANCE_CHOICES) Q['pl_c2_s_' + c + '_why'] = sanacjaStanceStatus(Q, c).reason;
     Q.pl_c2_s_mode = mode === 'member' ? 2 : mode === 'external_support' ? 1 : 0;
     Q.pl_c2_s_opposition = mode === 'opposition' ? 1 : 0;
-    for (const c of STANCE_CHOICES) Q['pl_c2_s_' + c + '_effects'] = effectsSentence(Q, stanceSpec(S, stanceEffectKey(S, c)));
+    // Z — 2.43: a further change of our stance within two years costs credibility (government.courseLine).
+    for (const c of STANCE_CHOICES) Q['pl_c2_s_' + c + '_effects'] = [effectsSentence(Q, stanceSpec(S, stanceEffectKey(S, c))), government.courseLine(Q, STANCE_MODE[c])].filter(Boolean).join(' ');
   }
   // Z — 2.40 (W3 A): after the death of Piłsudski the relation that changes is the one with the sanacja.
   const stanceSpec = (S, key) => stanceLate(S) && govActor(S) ? Object.assign({}, STANCE_EFFECTS[key], {relation_actor: govActor(S)}) : STANCE_EFFECTS[key];
@@ -1853,14 +1859,15 @@
       opposition: L('PPS goes into opposition to the cabinet of the camp of Piłsudski.', 'PPS przechodzi do opozycji wobec rządu sanacji.'),
       keep_opposition: L('PPS stays in opposition to the cabinet of the camp of Piłsudski.', 'PPS pozostaje w opozycji wobec rządu sanacji.'),
     })[key];
+    const course = government.courseLine(Q, STANCE_MODE[choice]);
     if (key === 'enter') beginPortfolioPick(Q, 'stance');
-    else if (key === 'support' || key === 'leave') setPpsMode(Q, 'external_support');
-    else if (key === 'opposition') setPpsMode(Q, 'opposition');
+    else if (key === 'support' || key === 'leave') setPpsMode(Q, 'external_support', {course: 'stance'});
+    else if (key === 'opposition') setPpsMode(Q, 'opposition', {course: 'stance'});
     const effects = effectsSentence(Q, stanceSpec(S, key));
     react(Q, stanceSpec(S, key), cause);
     S.cooldowns[SANACJA_STANCE_KEY] = Q.time + SANACJA_STANCE_COOLDOWN;
     stageEvents(S).stances = (stageEvents(S).stances || []).concat([{choice: choice, effect: key, t: Q.time}]);
-    Q.pl_c2_s_result = [text, effects].filter(Boolean).join(' ');
+    Q.pl_c2_s_result = [text, effects, course].filter(Boolean).join(' ');
     portfolioPickView(Q);
     government.writeGovernmentMirrors(Q);
     party.writeMirrors(Q);
@@ -1882,7 +1889,7 @@
   }
   function beginPortfolioPick(Q, from) {
     const S = Q.S;
-    setPpsMode(Q, 'member', {noLabour: true});
+    setPpsMode(Q, 'member', {noLabour: true, course: from === 'stance' ? 'stance' : 'none'});
     S.chapter_two.portfolio_pick = {from: from, left: SANACJA_PORTFOLIO_COUNT, picked: [], t: Q.time};
     portfolioPickView(Q);
     return S.chapter_two.portfolio_pick;
@@ -2433,6 +2440,8 @@
     const S = Q.S, militia = S.militia && S.militia.strength > 0 && !S.militia.banned, three = lateChapter(S);
     const tag = three ? 'chapter_three:mayday:' + Q.year : 'chapter_two:mayday';
     react(Q, MAYDAY_EFFECTS[choice], tag + ':' + choice);
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'joint') rules.sharpAct(Q, 1, tag + ':joint');
     const crisis = three && S.economy && S.economy.unemployment >= MAYDAY_CRISIS.unemployment ? MAYDAY_CRISIS.chance : 0;
     const chance = choice === 'guarded' ? clip(0.25 + (militia ? 0.25 : 0) + ((S.actors.relations.kpp || 0) < 30 ? 0.2 : 0) + crisis, 0, 0.8) :
       choice === 'own' ? 0.15 + crisis : 0;
@@ -2471,6 +2480,8 @@
   function lsiChoose(Q, choice) {
     if (!lsiStatus(Q, choice).available) throw new Error('lsiChoose: ' + choice);
     react(Q, choice === 'dictatorship' ? mildly(Q.S, LSI_EFFECTS.dictatorship) : LSI_EFFECTS[choice], 'chapter_two:lsi:' + choice);
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'fascism') rules.sharpAct(Q, 1, 'chapter_two:lsi:fascism');
     stageEvents(Q.S).lsi = {choice: choice, t: Q.time};
     Q.pl_c2_i_result = ({dictatorship: L('The delegates of PPS declare that Poland is ruled by a dictatorship, but not by fascism.', 'Delegaci PPS oświadczają, że w Polsce panuje dyktatura, ale nie faszyzm.'),
       fascism: L('The delegates of PPS call the rule of Piłsudski fascism.', 'Delegaci PPS nazywają rządy Piłsudskiego faszyzmem.'),
@@ -2739,6 +2750,8 @@
     const S = Q.S, session = sabresSession(Q), marshalName = ppsMarshal(S), marshal = !!marshalName && !session;
     // Z — 2.41 (A16): a PPS that backs the cabinet and defends the Sejm goes into opposition.
     const cause = 'chapter_two:sabres:' + choice, sharp = choice === 'defend' || choice === 'street';
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'street') rules.sharpAct(Q, 2, cause);
     const lead = sharp ? condemnation(Q, SABRES_EFFECTS[choice], cause, 'sabres') : '';
     if (!sharp) react(Q, SABRES_EFFECTS[choice], cause);
     precedent(Q, session ? 'closed_session' : 'officers', 2);
@@ -2810,6 +2823,8 @@
   function demandChoose(Q, choice) {
     if (!demandDue(Q) || ['yield', 'resist', 'leave'].indexOf(choice) < 0) throw new Error('demandChoose: ' + choice);
     const S = Q.S, n = demands(S).length + 1, kind = demandKind(S), cause = 'chapter_two:demand' + n + ':' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'resist') rules.sharpAct(Q, 1, cause);
     let text, won = null;
     if (choice === 'yield') {
       react(Q, DEMAND_EFFECTS.yield, cause);
@@ -2828,7 +2843,7 @@
         text = L('PPS says no and lets the camp see its unions and its allies in the Sejm; Piłsudski withdraws the demand.',
           'PPS odmawia i pokazuje sanacji swoje związki i sojuszników w Sejmie; Piłsudski wycofuje żądanie.');
       } else {
-        setPpsMode(Q, 'opposition');
+        setPpsMode(Q, 'opposition', {course: 'none'});
         text = L('PPS says no, but Piłsudski does not give way: he says that his camp can govern without the socialists, and PPS finds itself in opposition.',
           'PPS odmawia, ale Piłsudski nie ustępuje: oświadcza, że sanacja obejdzie się bez socjalistów, i PPS znajduje się w opozycji.');
       }
@@ -2942,6 +2957,8 @@
     if (!congressDue(Q) || !CONGRESS_EFFECTS[choice]) throw new Error('congressChoose: ' + choice);
     const S = Q.S, c = S.chapter_two.centrolew, electorate = globalThis.PolishElectorate;
     react(Q, CONGRESS_EFFECTS[choice], 'chapter_two:congress:' + choice);
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'dictatorship') rules.sharpAct(Q, 1, 'chapter_two:congress:dictatorship');
     const leaving = choice === 'social' ? c.partners.filter(p => p === 'psl_piast' || p === 'pschd') : [];
     c.programme = choice;
     c.list_partners = c.partners.filter(p => leaving.indexOf(p) < 0);
@@ -3241,6 +3258,8 @@
     const status = brestStatus(Q, choice);
     if (!status.available) throw new Error('brestChoose: ' + choice + ': ' + status.reason);
     const S = Q.S, arrests = stageEvents(S).arrests, cause = 'chapter_two:brest:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'strike' || choice === 'armed') rules.sharpAct(Q, 2, cause);
     let text, won = null;
     if (choice === 'protest') {
       react(Q, BREST_EFFECTS.protest, cause);
@@ -4117,6 +4136,8 @@
     const status = rightCourseStatus(Q, id, choice);
     if (!status.available) throw new Error('rightCourseChoose: ' + id + ':' + choice + ': ' + status.reason);
     const S = Q.S, t = Q.time, spec = RIGHT_COURSE[id], cause = 'chapter_two:right:' + id + ':' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'street') rules.sharpAct(Q, 2, cause);
     react(Q, RIGHT_REACTIONS[choice], cause);
     // The characteristics (the user's note of 3 XII 2026): every answer that opposes the bill builds those of the bill, and the answer its own.
     const seeds = Object.assign({}, choice === 'soften' || choice === 'stand_aside' ? {} : spec.seeds);
@@ -4587,6 +4608,8 @@
     const status = legalArrestsStatus(Q, choice);
     if (!status.available) throw new Error('legalArrestsChoose: ' + choice + ': ' + status.reason);
     const S = Q.S, arrests = stageEvents(S).legal_arrests, cause = 'chapter_two:legal_arrests:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'strike' || choice === 'armed') rules.sharpAct(Q, 2, cause);
     let text, won = null;
     if (choice === 'protest') {
       react(Q, LEGAL_ARRESTS_EFFECTS.protest, cause);
@@ -8050,6 +8073,8 @@
     const status = precedentStatus(Q, choice);
     if (!status.available) throw new Error('precedentChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, r = c3Record(S), id = r.precedent_due, cause = 'chapter_three:right_precedent:' + id + ':' + choice, spec = PRECEDENT_EFFECTS[choice];
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'strike') rules.sharpAct(Q, 2, cause);
     const hit = capital(precedentHitWords(S, id)[1]);
     payCash(S, spec.cost || 0);
     react(Q, spec, cause);
@@ -9966,6 +9991,8 @@
     const status = ralliesStatus(Q, choice);
     if (!status.available) throw new Error('ralliesChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, e = RALLIES[choice], cause = 'chapter_three:right_rallies:' + choice + ':t' + Q.time;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'militia') rules.sharpAct(Q, 1, cause);
     payCash(S, e.cost);
     let text;
     if (choice === 'militia') {
@@ -11698,6 +11725,8 @@
   function viennaChoose(Q, choice) {
     if (!viennaStatus(Q, choice).available) throw new Error('viennaChoose: ' + choice);
     const S = Q.S, e = VIENNA[choice], cause = 'chapter_three:lsi_vienna:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'fascism') rules.sharpAct(Q, 1, cause);
     const X = lsiState(S);
     const words = {relation: e.relation, factions: e.factions};
     react(Q, choice === 'dictatorship' ? mildly(S, words) : words, cause);
@@ -12510,6 +12539,8 @@
     const status = strikes4Status(Q, choice);
     if (!status.available) throw new Error('strikes4Choose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, t = Q.time, cause = 'chapter_four:spring:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'wide') rules.sharpAct(Q, 2, cause);
     c4CardSet(S, 'strikes', {choice: choice, t: t});
     S.history.reasons.push({t: t, kind: 'chapter_four_spring', choice: choice});
     if (choice !== 'restrain') {
@@ -12682,6 +12713,8 @@
     const status = rightLawStatus(Q, choice);
     if (!status.available) throw new Error('rightLawChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, t = Q.time, n = S.parliament.next_election, cause = 'chapter_four:right_law:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'strike') rules.sharpAct(Q, 2, cause);
     let won = null, points = RIGHT_LAW.abuse;
     if (choice === 'strike') payCash(S, RIGHT_LAW.cost);
     if (choice === 'boycott') react(Q, {credibility: RIGHT_LAW.boycott.credibility, factions: factionsHere(S, RIGHT_LAW.boycott.factions)}, cause);
@@ -15343,6 +15376,8 @@
     const status = fraudStatus(Q, choice);
     if (!status.available) throw new Error('fraudChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, t = Q.time, f = fraudOf(S), cause = 'chapter_four:fraud:' + choice;
+    // Z — 2.43: a sharp act (rules.sharpAct).
+    if (choice === 'strike') rules.sharpAct(Q, 2, cause);
     let won = null;
     if (choice === 'protest') react(Q, {credibility: FRAUD.credibility, relations: {zln: FRAUD.zln}}, cause);
     if (choice === 'nothing') react(Q, {factions: factionsHere(S, {lewica: FRAUD.lewica})}, cause);

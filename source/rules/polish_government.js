@@ -371,6 +371,34 @@
     return pps.credibility;
   }
 
+  // ---- Z — 2.43 (point 5 of stage 3, approved on 1 I 2027; PL-CARDS-2.43): the change of course towards the cabinet -------------------------------
+  // Joining a cabinet of the sanacja, backing it from outside and going into opposition are changes of course; so is leaving any cabinet at the
+  // demand of a faction. On the card of our stance and at the demand of a faction the second change within two years costs 3 points of
+  // credibility and each further one 6. Leaving in protest on another card counts as a change but costs nothing by itself; a cabinet that fell or
+  // dismissed us does not count. Game values (P).
+  const COURSE = Object.freeze({months: 24, second: 3, further: 6});
+  const courseList = (S, t) => (S.actors.pps.course || []).filter(x => x.t > t - COURSE.months);
+  const courseMode = S => (S.cabinet && S.cabinet.status === 'active' ? S.cabinet.pps_mode : 'opposition') || 'opposition';
+  // The cost of a change to the given stance now (0, 3 or 6).
+  function courseCost(Q, to) {
+    const S = Q.S;
+    if (courseMode(S) === to) return 0;
+    const n = courseList(S, Q.time).length + 1;
+    return n < 2 ? 0 : n === 2 ? COURSE.second : COURSE.further;
+  }
+  function courseLine(Q, to) {
+    const cost = courseCost(Q, to);
+    return cost ? L('It is another change of our stance within two years, so our credibility falls (−' + cost + ').', 'To kolejna zmiana stanowiska w ciągu dwóch lat, więc nasza wiarygodność spada (−' + cost + ').') : '';
+  }
+  // Called before the stance changes; paid: the change costs credibility.
+  function courseChange(Q, to, by, paid) {
+    const S = Q.S, from = courseMode(S), cost = paid ? courseCost(Q, to) : 0;
+    if (from === to) return 0;
+    S.actors.pps.course = courseList(S, Q.time).concat([{t: Q.time, from: from, to: to, by: by || ''}]);
+    if (cost) changeCredibility(Q, 'course:t' + Q.time + ':' + S.actors.pps.course.length, -cost, 'course');
+    return cost;
+  }
+
   // ---- Reactions of the PPS factions (10.1; stage 5) ---------------------------------------------------
 
   const FACTION_IDS = Object.freeze(['centrum', 'lewica', 'pilsudczycy']);
@@ -6515,6 +6543,9 @@
     candidateNote: candidateNote,
     plainParties: plainParties,
     relationsWith: relationsWith,
+    courseCost: courseCost,
+    courseLine: courseLine,
+    courseChange: courseChange,
     reformEffectText: reformEffectText,
     candidateShown: candidateShown,
     premierPartner: premierPartner,

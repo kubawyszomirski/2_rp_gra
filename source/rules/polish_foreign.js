@@ -1620,7 +1620,7 @@
   // The premier dismisses our ministers and governs on, as after his threat on the budget (leaveCabinet, 1.77); a cabinet of the sanacja as on the
   // card „Cena miejsca w rządzie” after a lost refusal (PolishSecurity.setPpsMode).
   function dismissOurMinisters(Q) {
-    if (sanacjaCabinet(Q.S)) security.setPpsMode(Q, 'opposition');
+    if (sanacjaCabinet(Q.S)) security.setPpsMode(Q, 'opposition', {course: 'none'});
     else government.leaveCabinet(Q, 'pps', 'demands_revealed');
     government.writeGovernmentMirrors(Q);
   }

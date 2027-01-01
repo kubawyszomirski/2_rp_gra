@@ -52,11 +52,16 @@ const at = (lang, y, m) => {
   o.S.party_orgs.cash = 6;
   return o;
 };
-// PPS gains a tenth of the voters of the sanacja, so that it has more than low support (at least 12% in the polls).
-function stronger(Q) {
-  for (const cell of Q.S.society.cells) PolishElectorate.transfer(cell, 'bbwr', 'pps', cell.propensity.bbwr * 0.1);
+// Z — 2.43: PPS loses some voters every month, so the state built for the tests has a weaker PPS; the fixture gives it `share` of the votes, from
+// the sanacja.
+function strengthen(Q, share) {
+  for (let i = 0; i < 40 && PolishElectorate.votes(Q.S).pps < share; i += 1) {
+    for (const cell of Q.S.society.cells) PolishElectorate.transfer(cell, 'bbwr', 'pps', cell.propensity.bbwr * 0.03);
+  }
   PolishElectorate.recomputeSupport(Q);
 }
+// PPS has more than low support (at least 12% in the polls).
+const stronger = Q => strengthen(Q, 0.13);
 // VIII 1936 with the military ahead after the circular, cool relations with the sanacja and PPS stronger in the polls.
 function contactReady(lang) {
   const o = at(lang, 1936, 8);

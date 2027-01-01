@@ -448,22 +448,28 @@ test('Kampania bez odnowienia karty: the same matter twice in consecutive months
 test('Konfiskata in the game: a restricted press weakens the press campaign; the Campaign card goes through the unions, and since Z — 0.90 its press support falls too', () => {
   const engine = dendry.startJanuaryGame();
   const Q = engine.state.qualities;
-  const free = PolishParty.pressCampaignPreview(Q);
-  const campaign = PolishParty.issuePreview(Q, 'work_wages');
+  const free = PolishParty.pressCampaignPreview(Q), whole = PolishParty.campaignEffect(Q, 'press', 'class', 'workers').moved;
   PolishParty.addPressRestriction(Q, {id: 'test-confiscation', event_id: 'fixture', reach_penalty: 30, expires_at: Q.time + 2});
   const cell = Q.S.society.cells.find(c => c.class_id === 'workers');
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the branches only');
   assert.ok(PolishParty.cellReach(Q.S, cell, 'press') < 0.5 * 20 + 0.3 * 30 + 0.2 * 20, 'the press part is restricted');
   // Z — 0.80: the preview in words, the change in parentheses ("It reaches workers (+0.5) …").
-  const number = text => Number(text.match(/among workers \(\+([\d.]+)\)/)[1]); // Z — 1.92 (2): „We win voters among workers (+x)”
-  assert.ok(number(PolishParty.pressCampaignPreview(Q)) < number(free), 'the press campaign is weaker');
+  // Z — 2.43: a campaign is weaker, so the change is below the rounding of the preview; the measured effect is compared.
+  assert.match(free, /among workers \(\+[\d.]+\)/); // Z — 1.92 (2): „We win voters among workers (+x)”
+  assert.ok(PolishParty.campaignEffect(Q, 'press', 'class', 'workers').moved < whole, 'the press campaign is weaker');
   // Z — 0.90 (decision 6(ii) of 24 X 2026): the press supports the campaigns of the Campaign card among its readers; a confiscation
   // lowers that support too.
-  assert.notEqual(PolishParty.issuePreview(Q, 'work_wages'), campaign, 'the press support of the campaign falls');
   assert.equal(PolishParty.cellReach(Q.S, cell, 'unions'), 20, 'the campaign itself still goes through the unions');
-  playFromHand(engine, 'polish_party_campaign');
-  choose(engine, 'polish_party_campaign.work_wages');
-  assert.match(content(engine), /The campaign “Work and wages”: PPS gains among employed workers \(\+/);
+  // Z — 2.43: the change is below the rounding of the preview now, so the gain of the campaign is compared with the same game without the confiscation.
+  const gained = (e, restricted) => {
+    const q = e.state.qualities, pps = () => PolishElectorate.votes(q.S).pps, before = pps();
+    playFromHand(e, 'polish_party_campaign');
+    choose(e, 'polish_party_campaign.work_wages');
+    assert.match(content(e), /The campaign “Work and wages”: PPS gains among employed workers \(\+/, String(restricted));
+    return pps() - before;
+  };
+  const free2 = gained(dendry.startJanuaryGame(), false);
+  assert.ok(gained(engine, true) < free2, 'the press support of the campaign falls');
   choose(engine, 'root');
   assert.equal(Q.time, 2);
 });
@@ -481,7 +487,7 @@ test('Kampania 0.77: five matters over several groups at once, a preview with th
   assert.deepEqual(ids(engine), ['polish_party_campaign.work_wages', 'polish_party_campaign.unemployed', 'polish_party_campaign.land',
     'polish_party_campaign.republic', 'easy_discard'], 'no rallies');
   assert.match(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle),
-    /^Cost: the month's decision\. We defend the eight-hour day and demand that wages keep up with prices\. It reaches above all employed workers \(\+[\d.]+\), and also the intelligentsia \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), but puts off part of the bourgeoisie and landowners \(−[\d.]+\)\./);
+    /^Cost: the month's decision\. We defend the eight-hour day and demand that wages keep up with prices\. It reaches above all employed workers \(\+[\d.]+\), and also the intelligentsia \(\+[\d.]+\) and the unemployed \(\+[\d.]+\), but puts off part of the petty bourgeoisie \(−[\d.]+\) and the bourgeoisie and landowners \(−[\d.]+\), because the small workshops pay the higher wages too\./);
   assert.doesNotMatch(plain(choice(engine, 'polish_party_campaign.work_wages').subtitle), /points|in the whole country/);
   // The opening direction, parliamentary socialism, strengthens the land and the unemployed; a threat to democracy the Republic.
   assert.match(plain(choice(engine, 'polish_party_campaign.land').subtitle), /Now it is strengthened by the direction of the party\./);

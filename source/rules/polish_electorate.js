@@ -438,11 +438,15 @@
 
   const recentCampaigns = (cell, topic, t) => cell.campaigns.filter(c => c.topic === topic && t - c.t < SATURATION_MONTHS && c.t <= t).length;
 
-  // gain_pp = 4 × (0.5 + reach/200) × (trust/100) × (1 − dissent) × (1 − share/100) / (1 + same topic in 6 M).
+  // gain_pp = 3 × (0.5 + reach/200) × (trust/100) × (1 − dissent) × (1 − share/60) / (1 + same topic in 6 M).
+  // Z — 2.43 (decision 1A of 1 I 2027): a campaign wins a quarter less (3 instead of 4), and the more of a group already votes for PPS, the
+  // harder the next voters are to win: nothing more at 60% of the group (100% until 2.42). The campaigns on a matter (the topics „issue:”)
+  // tire all together and not each matter by itself: PolishParty.campaignTiredness.
+  const CAMPAIGN_GAIN = 3, CAMPAIGN_CEILING = 60;
   function campaignGain(cell, reach, dissent, topic, t) {
     const share = cell.propensity.pps;
-    const gain = 4 * (0.5 + clip(reach, 0, 100) / 200) * (clip(cell.trust_pps, 0, 100) / 100) * (1 - clip(dissent, 0, 0.95)) *
-      (1 - share / 100) / (1 + recentCampaigns(cell, topic, t));
+    const gain = CAMPAIGN_GAIN * (0.5 + clip(reach, 0, 100) / 200) * (clip(cell.trust_pps, 0, 100) / 100) * (1 - clip(dissent, 0, 0.95)) *
+      Math.max(0, 1 - share / CAMPAIGN_CEILING) / (1 + (String(topic).indexOf('issue:') === 0 ? 0 : recentCampaigns(cell, topic, t)));
     return Math.min(gain, 100 - share);
   }
 
@@ -493,13 +497,18 @@
     major_cities: {name: 'the large cities', filter: cell => cell.settlement === 'major_city'},
     jewish: {name: 'Jewish voters', filter: cell => cell.identity_id === 'jewish'},
     other_minorities: {name: 'voters of the other minorities', filter: cell => cell.identity_id === 'other_minorities'},
+    // Z — 2.43: the Polish voters whom the campaign for the equal rights of the nationalities puts off.
+    polish_rural: {name: 'the Polish peasants', filter: cell => cell.class_id === 'rural' && cell.identity_id === 'polish'},
+    polish_old_middle: {name: 'the Polish petty bourgeoisie', filter: cell => cell.class_id === 'old_middle' && cell.identity_id === 'polish'},
   });
   const AUDIENCE_NAMES_PL = Object.freeze({workers: 'robotnicy', employed_workers: 'zatrudnieni robotnicy', unemployed: 'bezrobotni',
     old_middle: 'drobnomieszczaństwo', new_middle: 'inteligencja', rural: 'chłopi', bourgeois_landowners: 'burżuazja i ziemiaństwo',
-    major_cities: 'wielkie miasta', jewish: 'wyborcy żydowscy', other_minorities: 'wyborcy pozostałych mniejszości'});
+    major_cities: 'wielkie miasta', jewish: 'wyborcy żydowscy', other_minorities: 'wyborcy pozostałych mniejszości',
+    polish_rural: 'polscy chłopi', polish_old_middle: 'polskie drobnomieszczaństwo'});
   const AUDIENCE_NAMES_PL_GENITIVE = Object.freeze({workers: 'robotników', employed_workers: 'zatrudnionych robotników', unemployed: 'bezrobotnych',
     old_middle: 'drobnomieszczaństwa', new_middle: 'inteligencji', rural: 'chłopów', bourgeois_landowners: 'burżuazji i ziemiaństwa',
-    major_cities: 'wyborców wielkich miast', jewish: 'wyborców żydowskich', other_minorities: 'wyborców pozostałych mniejszości'});
+    major_cities: 'wyborców wielkich miast', jewish: 'wyborców żydowskich', other_minorities: 'wyborców pozostałych mniejszości',
+    polish_rural: 'polskich chłopów', polish_old_middle: 'polskiego drobnomieszczaństwa'});
 
   // Recipients named by projects and agreements, as cells (P): a class, the unemployed, the minorities.
   function beneficiaryFilter(label) {

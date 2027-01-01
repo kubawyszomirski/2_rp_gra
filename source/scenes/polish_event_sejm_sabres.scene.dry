@@ -42,7 +42,7 @@ go-to: result
 
 @street
 title: [+ pl_bt_sabres_street +]
-subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The workers go into the streets. The discontent of the Left of PPS falls (−4), but the discontent of the Piłsudczycy (+6) and of the Centre, which fears repression (+4), rises and our relations with Piłsudski worsen (−8). Violence grows, and the camp may strike at the party later. ?][? if pl_backs_camp : PPS goes into opposition. The workers go into the streets. The dissent of the Left of PPS falls (−4), but the dissent of the Centre (+4) and of the Piłsudczycy (+8) rises and our relations with Piłsudski worsen (−8). Violence grows, and the camp may strike at the party later. ?]
+subtitle: Cost: 0 resources. [? if pl_backs_camp = 0 : The workers go into the streets. The discontent of the Left of PPS falls (−4), but the discontent of the Piłsudczycy (+6) and of the Centre, which fears repression (+4), rises and our relations with Piłsudski worsen (−8). Violence grows, and the camp may strike at the party later. ?][? if pl_backs_camp : PPS goes into opposition. The workers go into the streets. The dissent of the Left of PPS falls (−4), but the dissent of the Centre (+4) and of the Piłsudczycy (+8) rises and our relations with Piłsudski worsen (−8). Violence grows, and the camp may strike at the party later. ?] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 view-if: {! return !PolishSecurity.sabresStatus(Q, 'street').reason !}
 choose-if: {! return PolishSecurity.sabresStatus(Q, 'street').available !}
 on-arrival: {!

@@ -429,7 +429,8 @@ test('Jedna karta E3: Lewica at 65: case A is closed, then case B with a new dem
   choose(engine, 'root');
   assert.equal(engine.state.sceneId, 'main', 'a met demand leaves no live cause: no second card');
   assert.equal(S.actors.pps.strategy.direction, 'class_independence', 'accepting really changes the line');
-  assert.equal(S.actors.pps.factions.lewica.dissent, 60);
+  // Z — 2.43: a met demand calms the faction — its discontent falls to 30.
+  assert.equal(S.actors.pps.factions.lewica.dissent, 30);
   // A new cause with another demand: Lewica now objects to the main opponent.
   objects(Q, 'lewica', 65, { kind: 'strategy', field: 'main_opponent', value: 'capital_land', objection: 'nationalist_right' });
   engine.goToScene('post_event');

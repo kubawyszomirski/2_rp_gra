@@ -32,7 +32,7 @@ go-to: result
 
 @street
 title: Call the workers to the streets
-subtitle: Cost: 1 resource. The marches may make the majority withdraw the bill, more easily with strong unions, but they may end in fights. The Left is pleased (−2).
+subtitle: Cost: 1 resource. The marches may make the majority withdraw the bill, more easily with strong unions, but they may end in fights. The Left is pleased (−2). [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 view-if: pl_c2_rc_partner = 0
 choose-if: {! return PolishSecurity.rightCourseStatus(Q, 'numerus_clausus', 'street').available !}
 unavailable-subtitle: [+ pl_c2_rc_street_why +]

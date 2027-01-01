@@ -9,7 +9,7 @@
     "title: We protest in the Sejm and in the press": "title: Protestujemy w Sejmie i w prasie",
     "subtitle: [+ pl_c4f_protest_line +]": "subtitle: [+ pl_c4f_protest_line +]",
     "title: We call a general strike against the fraud": "title: Ogłaszamy strajk powszechny przeciw fałszerstwu",
-    "subtitle: [+ pl_c4f_strike_line +]": "subtitle: [+ pl_c4f_strike_line +]",
+    "subtitle: [+ pl_c4f_strike_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]": "subtitle: [+ pl_c4f_strike_line +] [? if pl_sharp_2 = 1 : W ostatnim roku sięgaliśmy już po ostre środki, więc zrazimy część inteligencji, chłopów i drobnomieszczaństwa. ?]",
     "unavailable-subtitle: [+ pl_c4f_strike_why +]": "unavailable-subtitle: [+ pl_c4f_strike_why +]",
     "title: We do nothing": "title: Nic nie robimy",
     "subtitle: [+ pl_c4f_nothing_line +]": "subtitle: [+ pl_c4f_nothing_line +]",

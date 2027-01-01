@@ -42,7 +42,7 @@ go-to: result
 
 @workers_councils
 title: Workers’ councils
-subtitle: Cost: 0 resources. [? if pl_stance_workers_councils_present = 1 : **Present line** [+ pl_line_confirm_form_of_power +] ?][? if pl_stance_workers_councils_present = 0 : We declare that the workers’ councils, not the Sejm, are to take power. [+ pl_stance_workers_councils_grows +] [+ pl_stance_workers_councils_note +] ?]
+subtitle: Cost: 0 resources. [? if pl_stance_workers_councils_present = 1 : **Present line** [+ pl_line_confirm_form_of_power +] ?][? if pl_stance_workers_councils_present = 0 : We declare that the workers’ councils, not the Sejm, are to take power. [+ pl_stance_workers_councils_grows +] [+ pl_stance_workers_councils_note +] ?] [? if pl_sharp_1 = 1 and pl_stance_workers_councils_present = 0 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishParty.stanceStatus(Q, 'form_of_power', 'workers_councils').available !}
 unavailable-subtitle: [+ pl_stance_workers_councils_why +]
 on-arrival: {!

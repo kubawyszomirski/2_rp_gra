@@ -29,7 +29,7 @@ go-to: result
 
 @strike
 title: Call a general strike
-subtitle: Cost: 0 resources. With ready unions the cabinet may give way and free the prisoners; a failed strike costs the unions members and trust.
+subtitle: Cost: 0 resources. With ready unions the cabinet may give way and free the prisoners; a failed strike costs the unions members and trust. [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'strike').available !}
 on-arrival: {!
 PolishSecurity.legalArrestsChoose(Q, 'strike');
@@ -38,7 +38,7 @@ go-to: result
 
 @armed
 title: Resist with arms
-subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja; now it is [+ pl_c2_la_armed_chance +]. A defeat breaks the Milicja, suspends "Robotnik" and costs members.
+subtitle: Cost: 0 resources. The chance grows with the strength of our Milicja; now it is [+ pl_c2_la_armed_chance +]. A defeat breaks the Milicja, suspends "Robotnik" and costs members. [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]
 choose-if: {! return PolishSecurity.legalArrestsStatus(Q, 'armed').available !}
 on-arrival: {!
 PolishSecurity.legalArrestsChoose(Q, 'armed');

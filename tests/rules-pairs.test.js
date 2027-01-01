@@ -108,7 +108,8 @@ test('Związkowcy na listach 1.34: in the three months before an election the wo
   const later = workersShare(S);
   PolishParty.settleParty(Q, Q.time);
   assert.ok(!S.actors.pps.support.notes.some(n => n.kind === 'union_lists'), 'not long before an election');
-  assert.ok(Math.abs(workersShare(S) - later) < 1e-9);
+  // Z — 2.43: only the constant loss of a month is left (at most 0.5% of our voters).
+  assert.ok(workersShare(S) <= later && workersShare(S) > later * 0.995);
 });
 
 test('Robotnicy rolni z ludowcami 1.34: half as much reach again and both PSL closer', () => {

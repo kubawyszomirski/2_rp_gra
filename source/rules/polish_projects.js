@@ -4422,7 +4422,7 @@
     }
     Q.pl_bill_skip_title = path.skip.title ? T2(path.skip.title) : L('We do not take this matter up', 'Nie podejmujemy tej sprawy');
     // Z — 2.41 (R3 3.1): the card says that the matter does not come back in this chapter.
-    Q.pl_bill_skip_line = costLine(0) + T2(path.skip.lead) + effectsSentence(S, skipEffects(S, id), ' ') +
+    Q.pl_bill_skip_line = costLine(0) + T2(path.skip.lead) + ' ' + skipSentence(S, id) +
       L(' We will not come back to this matter in this chapter.', ' W tym rozdziale do sprawy już nie wrócimy.');
   }
   // Taking the bill up: this month's action and 1 unit; the debate of the next month.
@@ -4519,6 +4519,8 @@
     wages: () => ({t: 'wages'}),
     // Z — 1.80 (the follow-ups): the budget pool, dearer prices for some months, the communists among the workers and the unrest in the army.
     budget: v => ({t: 'budget', v: v}), price: (v, m) => ({t: 'price', v: v, m: m}), kpp: v => ({t: 'kpp', v: v}), pressure: v => ({t: 'pressure', v: v})});
+  // Z — 2.43 (point 6 of stage 3, approved on 1 I 2027): not taking a matter up has a loss next to its gain — the people it concerns trust PPS less
+  // (−2), and at the oversight of the army our credibility falls (−2).
   const BILL_PATHS = Object.freeze({
     // Z — 1.92 (the user's note 7, decision 7B of 13 XII 2026): the line of „Wnosimy projekt do Sejmu” says in whole sentences what the law
     // changes, what it costs and what follows, on all twelve cards.
@@ -4528,7 +4530,7 @@
       file: ['Everyone out of work will get a benefit from the state budget, which costs 3 budget units. The unemployed will radicalise less and trust PPS more.',
         'Każdy bezrobotny dostanie zasiłek z budżetu państwa, co kosztuje 3 jednostki budżetu. Bezrobotni będą się mniej radykalizować i bardziej ufać PPS.'],
       bill: ['a benefit for everyone out of work', 'zasiłek dla każdego bezrobotnego'],
-      skip: {title: ['We do not call for the benefits', 'Nie upominamy się o zasiłki'], lead: ['The government need not look for money for the benefits.', 'Rząd nie musi szukać pieniędzy na zasiłki.'], effects: [BE.gov(3)]},
+      skip: {title: ['We do not call for the benefits', 'Nie upominamy się o zasiłki'], lead: ['The government need not look for money for the benefits.', 'Rząd nie musi szukać pieniędzy na zasiłki.'], effects: [BE.gov(3), BE.trust(['unemployed'], -2)]},
       compromises: [
         {key: 'c0', variant: 'limited', yes: ['psl_piast'], short: ['a benefit without the farm labourers and the small workshops', 'zasiłek bez robotników rolnych i małych warsztatów'],
           title: ['We make a compromise with PSL Piast: a benefit without the farm labourers and the small workshops', 'Zawieramy kompromis z PSL „Piast”: zasiłek bez robotników rolnych i małych warsztatów'],
@@ -4553,7 +4555,7 @@
       file: ['Inspectors will enforce the statutory working time in every workplace, which costs 1 budget unit. The discontent of the workers will fall, and the displeasure of the industrialists will grow (+4).',
         'Inspektorzy będą pilnować ustawowego czasu pracy we wszystkich zakładach, co kosztuje 1 jednostkę budżetu. Niezadowolenie robotników spadnie, a niezadowolenie przemysłowców wzrośnie (+4).'],
       bill: ['a labour inspection in every workplace', 'inspekcja pracy we wszystkich zakładach'],
-      skip: {title: ['We do not call for the inspection', 'Nie upominamy się o inspekcję pracy'], lead: ['The factory owners may go on lengthening the working day.', 'Fabrykanci mogą dalej wydłużać dzień pracy.'], effects: [BE.biz(-3)]},
+      skip: {title: ['We do not call for the inspection', 'Nie upominamy się o inspekcję pracy'], lead: ['The factory owners may go on lengthening the working day.', 'Fabrykanci mogą dalej wydłużać dzień pracy.'], effects: [BE.biz(-3), BE.trust(['workers'], -2)]},
       compromises: [
         {key: 'c0', variant: 'inspection', yes: ['government'], needs_government: true,
           title: ['We make a compromise with the government: the inspector reports every dispute to the voivode', 'Zawieramy kompromis z rządem: inspektor melduje wojewodzie o każdym sporze'],
@@ -4573,7 +4575,7 @@
       file: ['The richest will pay a lasting tax on high incomes and wealth, and the budget gains 2 units at once. When it is passed, the displeasure of the industrialists will grow clearly (+15), the unrest of the right too (+10), relations with the Christian Democrats (−3) and the National Democrats (−2) will worsen, and the dissent of the Left of PPS will fall (−3).',
         'Najbogatsi zapłacą stały podatek od wysokich dochodów i majątków, a budżet od razu zyska 2 jednostki. Gdy ustawa przejdzie, niezadowolenie przemysłowców wyraźnie wzrośnie (+15), wzburzenie prawicy też (+10), stosunki z chadecją (−3) i endecją (−2) się pogorszą, a niezadowolenie Lewicy PPS spadnie (−3).'],
       bill: ['a lasting tax on high incomes and wealth', 'stały podatek od wysokich dochodów i majątków'],
-      skip: {title: ['We leave the taxes as they are', 'Zostawiamy podatki bez zmian'], lead: ['The industrialists need not fear new taxes.', 'Przemysłowcy nie muszą się obawiać nowych podatków.'], effects: [BE.biz(-3), BE.gov(3)]},
+      skip: {title: ['We leave the taxes as they are', 'Zostawiamy podatki bez zmian'], lead: ['The industrialists need not fear new taxes.', 'Przemysłowcy nie muszą się obawiać nowych podatków.'], effects: [BE.biz(-3), BE.gov(3), BE.trust(['workers'], -2)]},
       // Z — 1.95 (decision 2A of 14 XII 2026, the user's „uprośćmy to do dwóch wyborów, bez zmian albo kompromis”): the vote page offers
       // only the bill unchanged and the one-off levy; the tax for cheaper sugar, salt and matches and the withdrawal left it.
       no_withdraw: true,
@@ -4597,7 +4599,7 @@
       file: ['The state will employ the jobless building roads, railways and waterworks, which costs 2 budget units. From the end of the month unemployment will start to fall.',
         'Państwo zatrudni bezrobotnych przy budowie dróg, kolei i wodociągów, co kosztuje 2 jednostki budżetu. Od końca miesiąca bezrobocie zacznie spadać.'],
       bill: ['public works for the unemployed', 'roboty publiczne dla bezrobotnych'],
-      skip: {title: ['We do not demand public works', 'Nie żądamy robót publicznych'], lead: ['The government need not look for money for the works.', 'Rząd nie musi szukać pieniędzy na roboty.'], effects: [BE.gov(3)]},
+      skip: {title: ['We do not demand public works', 'Nie żądamy robót publicznych'], lead: ['The government need not look for money for the works.', 'Rząd nie musi szukać pieniędzy na roboty.'], effects: [BE.gov(3), BE.trust(['unemployed'], -2)]},
       compromises: [
         {key: 'c0', variant: 'employment_small', yes: ['government'], needs_government: true,
           title: ['We make a compromise with the government: the towns carry out the works with loans from the treasury', 'Zawieramy kompromis z rządem: roboty prowadzą miasta z pożyczek skarbu'],
@@ -4622,7 +4624,7 @@
       file: ['The towns and the cooperatives that build for the workers will get the cheap credit of the state first, which costs 2 budget units. From the end of the month the discontent of the workers grows more slowly.',
         'Tani kredyt państwa dostaną najpierw miasta i spółdzielnie, które budują dla robotników, co kosztuje 2 jednostki budżetu. Od końca miesiąca niezadowolenie robotników będzie rosło wolniej.'],
       bill: ['the credit first for the towns and the cooperatives', 'kredyt najpierw dla miast i spółdzielni'],
-      skip: {title: ['We leave the credit for building as it is', 'Zostawiamy kredyt na budowę bez zmian'], lead: ['The owners of tenement houses may go on building with the credit of the state.', 'Kamienicznicy mogą dalej budować z państwowego kredytu.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2)]},
+      skip: {title: ['We leave the credit for building as it is', 'Zostawiamy kredyt na budowę bez zmian'], lead: ['The owners of tenement houses may go on building with the credit of the state.', 'Kamienicznicy mogą dalej budować z państwowego kredytu.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2), BE.trust(['workers'], -2)]},
       compromises: [
         {key: 'c0', variant: 'housing_coop', short: ['the credit in equal parts for the towns, the cooperatives and the owners', 'kredyt po równo dla miast, spółdzielni i właścicieli'], stance: {npr: 15, pschd: 15, psl_piast: 15, zln: 15},
           title: ['We make a compromise: the credit in equal parts for the towns, the cooperatives and the owners', 'Zawieramy kompromis: kredyt po równo dla miast, spółdzielni i właścicieli'],
@@ -4646,7 +4648,7 @@
       file: ['Rents will stop rising and people without means will not be evicted, and the courts apply the new rules at once. The discontent of the workers and the intelligentsia will grow more slowly, and the displeasure of the industrialists and the owners of houses will grow (+3).',
         'Czynsze przestaną rosnąć, ludzi bez środków do życia nie będzie wolno eksmitować, a sądy od razu zaczną stosować nowe przepisy. Niezadowolenie robotników i inteligencji będzie rosło wolniej, a niezadowolenie przemysłowców i właścicieli domów wzrośnie (+3).'],
       bill: ['no rises of rent and no evictions of the poor', 'czynsze bez podwyżek i zakaz eksmisji'],
-      skip: {title: ['We leave the rents to the owners of houses', 'Zostawiamy czynsze właścicielom domów'], lead: ['The owners of houses may go on raising the rents.', 'Właściciele domów mogą dalej podnosić czynsze.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2)]},
+      skip: {title: ['We leave the rents to the owners of houses', 'Zostawiamy czynsze właścicielom domów'], lead: ['The owners of houses may go on raising the rents.', 'Właściciele domów mogą dalej podnosić czynsze.'], effects: [BE.gov(3), BE.trust(['old_middle'], 2), BE.trust(['workers'], -2)]},
       compromises: [
         {key: 'c0', variant: 'rent_small', short: ['protection only for flats of up to four rooms', 'ochrona tylko dla mieszkań do czterech izb'], stance: {npr: 15, psl_piast: 15, pschd: 15, psl_wyzwolenie: 10},
           title: ['We make a compromise: protection only for flats of up to four rooms', 'Zawieramy kompromis: ochrona tylko dla mieszkań do czterech izb'],
@@ -4674,7 +4676,7 @@
       file: ['Workers who can no longer work, and the widows and orphans of workers, will get an insurance for old age, which costs 2 budget units. The displeasure of the industrialists will grow (+6).',
         'Robotnicy, którzy nie mogą już pracować, oraz wdowy i sieroty po robotnikach dostaną ubezpieczenie na starość, co kosztuje 2 jednostki budżetu. Niezadowolenie przemysłowców wzrośnie (+6).'],
       bill: ['an old-age insurance for all workers', 'ubezpieczenie na starość dla wszystkich robotników'],
-      skip: {title: ['We put off the matter of the insurance', 'Odkładamy sprawę ubezpieczenia'], lead: ['The employers need not pay new contributions.', 'Pracodawcy nie muszą płacić nowych składek.'], effects: [BE.biz(-3)]},
+      skip: {title: ['We put off the matter of the insurance', 'Odkładamy sprawę ubezpieczenia'], lead: ['The employers need not pay new contributions.', 'Pracodawcy nie muszą płacić nowych składek.'], effects: [BE.biz(-3), BE.trust(['workers'], -2)]},
       compromises: [
         {key: 'c0', variant: 'pension_65', short: ['the pension from 65, not from 60', 'emerytura od 65, a nie od 60 lat'], stance: {npr: 15, psl_piast: 15, pschd: 15},
           title: ['We make a compromise: the pension from 65, not from 60', 'Zawieramy kompromis: emerytura od 65, a nie od 60 lat'],
@@ -4703,7 +4705,7 @@
         effects: [BE.fac('pilsudczycy', 5), BE.seed('parliamentarism', 1)]},
       withdraw: {title: ['We give way to the Piłsudczycy and withdraw the bill', 'Ustępujemy piłsudczykom i wycofujemy projekt'], lead: ['The threat of a split passes.', 'Groźba rozłamu mija.'],
         effects: [BE.fac('pilsudczycy', -8), BE.cred(-2), BE.seed('militarism', 1)]},
-      skip: {lead: ['The Piłsudczycy in the party are at ease.', 'Piłsudczycy w partii są spokojni.'], effects: [BE.fac('pilsudczycy', -3), BE.rel('pilsudski', 3)]},
+      skip: {lead: ['The Piłsudczycy in the party are at ease.', 'Piłsudczycy w partii są spokojni.'], effects: [BE.fac('pilsudczycy', -3), BE.rel('pilsudski', 3), BE.cred(-2)]},
       compromises: [
         {key: 'c0', variant: 'limited_reform', short: ['a general inspector under the minister', 'generalny inspektor pod ministrem'],
           title: ['We make a compromise: a general inspector with tasks of his own, but under the minister', 'Zawieramy kompromis: generalny inspektor z własnymi zadaniami, ale pod ministrem'],
@@ -4723,7 +4725,7 @@
       file: ['The parents will decide on the religion of their child in a public school, and the programme of the secular school costs 2 budget units. The workers and the intelligentsia will trust PPS more, but the unrest of the right will grow clearly (+20).',
         'O religii dziecka w szkole publicznej zdecydują rodzice, a program szkoły świeckiej kosztuje 2 jednostki budżetu. Robotnicy i inteligencja będą bardziej ufać PPS, ale wzburzenie prawicy wyraźnie wzrośnie (+20).'],
       bill: ['religion at school by the will of the parents', 'religia w szkole z woli rodziców'],
-      skip: {title: ['We leave the dispute over the school to the bishops and the government', 'Zostawiamy spór o szkołę biskupom i rządowi'], lead: ['The bishops and the Catholic countryside have no reason to turn against us.', 'Biskupi i katolicka wieś nie mają powodu, by występować przeciw nam.'], effects: [BE.rel('church', 5), BE.rel('psl_piast', 3)]},
+      skip: {title: ['We leave the dispute over the school to the bishops and the government', 'Zostawiamy spór o szkołę biskupom i rządowi'], lead: ['The bishops and the Catholic countryside have no reason to turn against us.', 'Biskupi i katolicka wieś nie mają powodu, by występować przeciw nam.'], effects: [BE.rel('church', 5), BE.rel('psl_piast', 3), BE.trust(['new_middle'], -2)]},
       compromises: [
         {key: 'c0', variant: 'religion_exemption', short: ['the commune council decides on the school', 'o szkole decyduje rada gminy'], stance: {psl_wyzwolenie: 10, npr: 10, psl_piast: 10},
           title: ['We make a compromise: the commune council decides on the school', 'Zawieramy kompromis: o szkole decyduje rada gminy'],
@@ -4745,7 +4747,7 @@
         'Galicja Wschodnia dostanie własny sejm krajowy, co kosztuje 1 jednostkę budżetu. Gdy ustawa przejdzie, wzburzenie prawicy wyraźnie wzrośnie (+25), stosunki z chadecją i PSL „Piast” się pogorszą (−5), a z klubami mniejszości jeszcze się poprawią (+8).'],
       bill: ['a regional diet for Eastern Galicia', 'sejm krajowy dla Galicji Wschodniej'],
       skip: {title: ['We do not take up the matter of the autonomy', 'Nie podejmujemy sprawy autonomii'], lead: ['The right has no reason for rallies, and the clubs of the minorities are disappointed.', 'Prawica nie ma powodu do wieców, a kluby mniejszości są zawiedzione.'],
-        effects: [BE.rel('pschd', 3), BE.rel('psl_piast', 3), BE.rel('other_minorities_rep', -3)]},
+        effects: [BE.rel('pschd', 3), BE.rel('psl_piast', 3), BE.rel('other_minorities_rep', -3), BE.trust(['other_minorities'], -2)]},
       compromises: [
         {key: 'c0', variant: 'autonomy', short: ['only the execution of the act of 1922', 'tylko wykonanie ustawy z 1922 roku'], stance: {npr: 15, psl_wyzwolenie: 15, psl_piast: 15, pschd: 10},
           title: ['We demand only the execution of the act of 1922', 'Żądamy tylko wykonania ustawy z 1922 roku'],
@@ -4766,7 +4768,7 @@
       file: ['An accelerated parcellation with compensation will cover the first of three parts of the countryside, which costs 2 budget units. The displeasure of the industrialists and the landowners will grow (+12).',
         'Przyspieszona parcelacja z odszkodowaniem obejmie pierwszą z trzech części wsi, co kosztuje 2 jednostki budżetu. Niezadowolenie przemysłowców i ziemian wzrośnie (+12).'],
       bill: ['a faster parcellation of the estates above 180 hectares', 'szybsza parcelacja majątków ponad 180 hektarów'],
-      skip: {title: ['We do not demand the parcellation', 'Nie żądamy parcelacji'], lead: ['The great estates stay untouched.', 'Wielkie majątki zostają nietknięte.'], effects: [BE.biz(-3, 'land')]},
+      skip: {title: ['We do not demand the parcellation', 'Nie żądamy parcelacji'], lead: ['The great estates stay untouched.', 'Wielkie majątki zostają nietknięte.'], effects: [BE.biz(-3, 'land'), BE.trust(['rural'], -2)]},
       compromises: [
         {key: 'c0', variant: 'compensated', short: ['parcellation in yearly instalments, with exemptions', 'parcelacja w rocznych ratach, z wyłączeniami'], yes: ['psl_piast'],
           title: ['We make a compromise with PSL Piast: parcellation in yearly instalments, with exemptions', 'Zawieramy kompromis z PSL „Piast”: parcelacja w rocznych ratach, z wyłączeniami'],
@@ -4785,7 +4787,7 @@
         'Komisja Kodyfikacyjna, czyli prawnicy, którym Sejm w 1919 roku zlecił napisanie jednego prawa dla całej Polski, kończy kodeks karny. Jej projekt pozwala lekarzowi przerwać ciążę także z powodu ciężkiego położenia materialnego kobiety, a biskupi żądają wykreślenia tego przepisu.'],
       file_title: ['We file our own bill in the Sejm: no penalty', 'Wnosimy w Sejmie własny projekt: zniesienie kary'],
       file: ['A termination of pregnancy by a doctor will stop being a crime.', 'Przerwanie ciąży przez lekarza przestanie być przestępstwem.'],
-      skip: {lead: ['The party does not enter a dispute with the bishops.', 'Partia nie wchodzi w spór z biskupami.'], effects: [BE.fac('centrum', -3), BE.rel('church', 5)]},
+      skip: {lead: ['The party does not enter a dispute with the bishops.', 'Partia nie wchodzi w spór z biskupami.'], effects: [BE.fac('centrum', -3), BE.rel('church', 5), BE.trust(['new_middle'], -2)]},
       compromises: [],
       outside: [
         {key: 'o0', when: 'both', cost: 1, tags: {}, roll: 'code', title: ['We defend the clause of the draft code', 'Bronimy przepisu z projektu kodeksu'],
@@ -5157,6 +5159,19 @@
   function skipEffects(S, id) {
     return billAdjust(S, pathOf(id, S).skip.effects, null, 'skip');
   }
+  // Z — 2.43: the gain first, the loss after „ale”: „Stosunki z sanacją się poprawiają (+3), ale bezrobotni mniej ufają PPS (−2).”
+  function skipSentence(S, id) {
+    const list = skipEffects(S, id), bad = e => (e.t === 'biz' || e.t === 'fac' ? e.v > 0 : e.v < 0), lost = list.filter(bad), n = v => ' (−' + Math.abs(v) + ')';
+    const gain = billEffectsText(S, list.filter(e => !bad(e))), worse = billEffectsText(S, lost.filter(e => e.t === 'rel' || e.t === 'gov'));
+    const words = (worse ? [worse.charAt(0).toLowerCase() + worse.slice(1, -1)] : []).concat(lost.filter(e => e.t === 'trust' || e.t === 'cred').map(e => (e.t === 'cred' ?
+      L('our credibility falls' + n(e.v), 'nasza wiarygodność spada' + n(e.v)) :
+      L(e.l.map(c => BILL_CLASS_EN[c]).join(' and ') + ' trust' + (SINGULAR_GROUPS.indexOf(e.l[0]) >= 0 ? 's' : '') + ' PPS less' + n(e.v),
+        e.l.map(c => SKIP_WHO[c]).join(' i ') + ' mniej ' + (SINGULAR_GROUPS.indexOf(e.l[0]) >= 0 ? 'ufa' : 'ufają') + ' PPS' + n(e.v)))));
+    if (!words.length) return gain;
+    const loss = words.join(L(', and ', ', a '));
+    return gain ? gain.slice(0, -1) + L(', but ', ', ale ') + loss + '.' : capital(loss) + '.';
+  }
+  const SKIP_WHO = Object.freeze({workers: 'robotnicy', unemployed: 'bezrobotni', new_middle: 'inteligencja', rural: 'chłopi', other_minorities: 'wyborcy innych mniejszości'});
   function billSkip(Q, id) {
     if (!billCardAvailable(Q, id)) throw new Error('billSkip: the card of ' + id + ' does not lie now');
     const S = Q.S, path = pathOf(id, S), t = Q.time, list = skipEffects(S, id);
@@ -5165,7 +5180,7 @@
     record.history.push({t: t, kind: 'skipped'});
     record.window_from = null;
     record.window_until = null;
-    return L('PPS does not take the matter up. ', 'PPS nie podejmuje tej sprawy. ') + T2(path.skip.lead) + effectsSentence(S, list, ' ');
+    return L('PPS does not take the matter up. ', 'PPS nie podejmuje tej sprawy. ') + T2(path.skip.lead) + ' ' + skipSentence(S, id);
   }
 
   // ---- The debate of the next month: with a majority PPS puts the bill to the vote; without one it votes it unchanged, makes one of the
@@ -6212,6 +6227,8 @@
     sup.given[key] = total;
     if (!sup.labels) sup.labels = {};
     sup.labels[key] = labels;
+    // Z — 2.43: a new law or reform of ours is an effort of the party (PolishParty.pressureOf).
+    sup.effort_t = Q.time;
     sup.pending.push({key: key, labels: labels, total: add, left: REFORM_SUPPORT.months, name: name});
     sup.announce = {kind: 'gain', labels: labels};
     sup.announce_t = Q.time;

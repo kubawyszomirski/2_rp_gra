@@ -9,7 +9,7 @@
   "title: Protest": "title: Protestujemy",
   "subtitle: [+ pl_c3x_protest_line +]": "subtitle: [+ pl_c3x_protest_line +]",
   "title: Call a strike": "title: Ogłaszamy strajk",
-  "subtitle: [+ pl_c3x_strike_line +]": "subtitle: [+ pl_c3x_strike_line +]",
+  "subtitle: [+ pl_c3x_strike_line +] [? if pl_sharp_2 = 1 : We have already used sharp means in the last year, so we will put off part of the intelligentsia, the peasants and the petty bourgeoisie. ?]": "subtitle: [+ pl_c3x_strike_line +] [? if pl_sharp_2 = 1 : W ostatnim roku sięgaliśmy już po ostre środki, więc zrazimy część inteligencji, chłopów i drobnomieszczaństwa. ?]",
   "unavailable-subtitle: [+ pl_c3x_strike_why +]": "unavailable-subtitle: [+ pl_c3x_strike_why +]",
   "title: Submit": "title: Podporządkowujemy się",
   "subtitle: [+ pl_c3x_submit_line +]": "subtitle: [+ pl_c3x_submit_line +]",
