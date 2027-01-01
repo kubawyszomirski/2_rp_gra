@@ -1,11 +1,11 @@
 title: Our Plan of Works Returns
 subtitle: A matter that returns: the premier offers us Labour.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'works_offer') !}
 on-arrival: {!
 // Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 16: in a crisis, when we took up the public works and a new premier outside the camp has no majority without us (D5 A). On 20 XI 1925 PPS entered the cabinet of Skrzyński with Public Works and Labour.
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'works_offer');
 !}
 

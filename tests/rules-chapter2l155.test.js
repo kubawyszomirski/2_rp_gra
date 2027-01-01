@@ -173,6 +173,9 @@ test('Ścieżka L 1.55: kurs prawicy — kiedy przychodzi, kto głosuje przeciw,
   assert.equal(PolishSecurity.rightCourseMode(Q), 'sejm', 'the Polish majority has its majority without PPS');
   assert.equal(PolishSecurity.rightCourseDue(Q, 'numerus_clausus'), true);
   assert.equal(PolishSecurity.rightCourseDue(Q, 'kresy_schools'), false, 'one bill at a time, in order');
+  // Z — 2.45: the clubs of the test, so that two seats of an election do not decide whether one defecting club is enough.
+  const clubOf = id => S.parliament.clubs.find(c => c.id === id);
+  clubOf('psl_piast').seats -= 4; clubOf('kpp').seats += 4;
   // Persuasion: a club of the bloc votes with PPS only when close to it (75; 70 with parliamentarism).
   S.actors.relations.npr = 74; S.actors.relations.psl_piast = 60;
   assert.deepEqual(PolishSecurity.rightCourseTally(Q, true).defectors, []);
@@ -245,7 +248,12 @@ test('Ścieżka L 1.55: przedterminowe wybory jesienią 1930 tylko po długim kr
 test('Ścieżka L 1.55: pacyfikacja — nasz minister decyduje; rząd lewicy lub centrolewicy bez naszego MSW nie pacyfikuje', () => {
   const engine = legalCoup('stay', 'defend_legal', ['militia']);
   const Q = engine.state.qualities, S = Q.S;
-  play(engine, ['continue', 'for', 'l_legality', 'rataj_l', 'own', 'var_centre_left', 'ports_next', 'submit', 'no', 'block', 'centre'], q => q.time >= T(1930, 10));
+  const answers = ['continue', 'for', 'l_legality', 'rataj_l', 'own', 'var_centre_left', 'ports_next', 'submit', 'no', 'block', 'centre'];
+  // Z — 2.45: ten seats more for PSL Wyzwolenie before the formation of 1928, so that two seats of the election do not decide the cabinet.
+  play(engine, answers, q => q.time >= T(1928, 2) && engine.state.sceneId === 'polish_cabinet_formation');
+  S.parliament.clubs.find(c => c.id === 'zln').seats -= 10;
+  S.parliament.clubs.find(c => c.id === 'psl_wyzwolenie').seats += 10;
+  play(engine, answers, q => q.time >= T(1930, 10));
   assert.equal(S.cabinet.configuration_id, 'centre_left');
   S.cabinet.portfolios.interior = 'psl_wyzwolenie';
   assert.deepEqual([PolishSecurity.legalPacificationMode(S), PolishSecurity.legalPacificationDue(Q)], [null, false]);

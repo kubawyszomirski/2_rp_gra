@@ -215,6 +215,11 @@ test('Konflikt kapitału: a reform raises the pressure once per case; the active
   econ.changeBusinessPressure(S, 30, 'case-2', 1);
   const quiet = econ.settleEconomy(S, 1, econ.budgetAt(S, 1), {});
   assert.equal(quiet.business_state, 'warning');
+  // Z — 2.45: the strike of capital starts only while PPS governs or supports the cabinet.
+  const outside = JSON.parse(JSON.stringify(S));
+  outside.cabinet = Object.assign({}, outside.cabinet, { status: 'active', pps_mode: 'opposition' });
+  assert.equal(econ.settleEconomy(outside, 2, econ.budgetAt(outside, 2), {}).business_state, 'warning', 'PPS outside: only the warning');
+  S.cabinet = Object.assign({}, S.cabinet, { status: 'active', pps_mode: 'external_support' });
   const active = econ.settleEconomy(S, 2, econ.budgetAt(S, 2), {});
   assert.equal(active.business_state, 'active');
   close(active.credit_target, 55 - 0.1 * S.economy.history[0].inflation_m - 10, 1e-9, 'capital reaction −10 on the credit target');
@@ -452,7 +457,7 @@ test('Stabilizacja i finanse: the złoty keeps the loan service and wages; it cl
 
 // ---- The budget pool (Z — 1.01, decisions 1A–5A of 7 XI 2026, as in the German original) ----
 
-test('Pula 1.01: the dated events move the pool once each; a marka event passes by after the złoty; the złoty brings +2 once', () => {
+test('Pula 1.01, 2.45: the dated events move the pool once each under the marka; the złoty brings +2 once, and then the taxes come once a year', () => {
   const Q = isolated(fixture());
   const E = Q.S.economy, T = rules.timeOf;
   econ.settlePool(Q.S, T(1923, 6));
@@ -463,14 +468,15 @@ test('Pula 1.01: the dated events move the pool once each; a marka event passes 
   E.currency_regime = 'zloty';
   econ.settlePool(Q.S, T(1923, 10));
   assert.equal(E.budget, 3, 'the hyperinflation of X 1923 does not come after the złoty');
-  assert.ok(E.pool_events_done.includes('inflation_1923_crisis'), 'and it does not come later either');
   assert.equal(econ.zlotyRevenue(Q.S, T(1923, 10)), 2);
   assert.equal(econ.zlotyRevenue(Q.S, T(1923, 11)), 0, 'once');
+  // Z — 2.45 (point 1): the credit crisis of 1925 and the recovery of 1926 no longer move the pool; the taxes of the year do.
   econ.settlePool(Q.S, T(1925, 6));
-  econ.settlePool(Q.S, T(1926, 7));
-  assert.equal(E.budget, 3 + 2 - 1 + 1, 'the credit crisis −1 and the recovery +1');
-  assert.deepEqual(E.pool_log.map(e => e.delta), [-1, 2, -1, 1]);
-  assert.match(econ.economyDisplay(Object.assign(Q, { time: T(1926, 7) })).budget_parts, /recovery of the economy raises the revenue \+1/);
+  assert.equal(E.budget, 3 + 2);
+  Object.assign(E, { output: 100, tax_level: 1 });
+  econ.settlePool(Q.S, T(1925, 12));
+  assert.deepEqual(E.pool_log.filter(e => e.delta > 0).map(e => e.delta), [2, 3], 'the average taxes 1 and the output 2');
+  assert.match(econ.economyDisplay(Object.assign(Q, { time: T(1925, 12) })).budget_parts, /The taxes for 1925 \+3/);
 });
 
 test('Pula 1.01: the thresholds of output +1 at 105 and 110, −1 at 95 and 90, once each; the pool is not recomputed every month', () => {

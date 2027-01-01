@@ -115,7 +115,9 @@
       changePool(S, value, t, id, en, pl);
       applied.push({id: id, value: value, en: en, pl: pl});
     };
-    for (const event of POOL_EVENTS) {
+    // Z — 2.45: from the złoty the taxes come once a year instead of the one-off gains and losses.
+    settleYearTaxes(S, t);
+    for (const event of yearTaxes(E) ? [] : POOL_EVENTS) {
       if (done(event.id) || t < event.at) continue;
       // a date of the good years more than a month past (a save from before 1.60) is dropped rather than paid at once
       const holds = event.condition === 'chapter2' ? rules.chapterNumber(S) === 2 && t - event.at <= 1 :
@@ -123,7 +125,7 @@
       if (!holds) { E.pool_events_done.push(event.id); continue; }
       apply(event.id, event.value, event.en, event.pl);
     }
-    for (const step of POOL_THRESHOLDS) {
+    for (const step of yearTaxes(E) ? [] : POOL_THRESHOLDS) {
       if (done(step.id)) continue;
       if ((step.above !== undefined && E.output >= step.above) || (step.below !== undefined && E.output <= step.below)) apply(step.id, step.value, step.en, step.pl);
     }
@@ -142,6 +144,59 @@
     if (E.pool_events_done.indexOf(ZLOTY_POOL.id) >= 0) return 0;
     E.pool_events_done.push(ZLOTY_POOL.id);
     return changePool(S, ZLOTY_POOL.value, t, ZLOTY_POOL.id, ZLOTY_POOL.en, ZLOTY_POOL.pl);
+  }
+
+  // ---- The taxes of the year (Z — 2.45, approved on 1 I 2027; PL-CARDS-2.45) ---------------------------------------------------------
+  // From the złoty the taxes come once a year, at the settlement of December: the level of the taxes (1–3) and the output (0 below 75, 1 from
+  // 75, 2 from 100), so 1–5 units. Then a level above the average falls by one; only a tax on the rich keeps it higher for good. A cabinet
+  // without PPS leaves at most 3 units in the treasury. The one-off gains of the good years, the recovery and the thresholds of output belong
+  // to the marka only. Under the marka inflation eats the taxes, so they bring nothing of their own. Game values (P).
+  const YEAR_TAXES = Object.freeze({month: 12, average: 1, output: Object.freeze([75, 100]), keep: 3});
+  const LASTING_TAXES = Object.freeze({progressive: 1, progressive_top: 0.5, progressive_raise: 0.5}); // a tax only on the highest incomes brings nothing each year
+  const yearTaxes = E => E.currency_regime === 'zloty';
+  function lastingTax(E) {
+    return Math.min(1, (E.policies || []).filter(p => LASTING_TAXES[p.kind] && p.status !== 'cancelled').reduce((n, p) => n + LASTING_TAXES[p.kind], 0));
+  }
+  const taxFloor = E => YEAR_TAXES.average + lastingTax(E);
+  // Z — 2.45: and one unit from the state monopoly of matches, when PPS forced it (S.economy.state_matches).
+  const yearRevenue = E => (E.state_matches ? 1 : 0) + YEAR_TAXES.output.filter(x => E.output >= x).length + Math.max(1, Math.min(3, Math.floor(Math.max(E.tax_level, taxFloor(E)) + 1e-9)));
+  const cabinetOurs = S => !!S.cabinet && S.cabinet.pps_mode === 'member' && !S.cabinet.sanacja;
+  const cabinetWithUs = S => !!S.cabinet && (S.cabinet.status === 'active' || S.cabinet.status === 'caretaker') &&
+    (S.cabinet.pps_mode === 'member' || S.cabinet.pps_mode === 'external_support');
+  function note(E, t, entry) {
+    if (E.notes_t !== t) { E.notes_t = t; E.notes = []; }
+    E.notes.push(entry);
+  }
+  function settleYearTaxes(S, t) {
+    const E = S.economy;
+    if (!yearTaxes(E)) return 0;
+    if (E.tax_level < taxFloor(E)) E.tax_level = taxFloor(E);
+    if (rules.monthOf(t) !== YEAR_TAXES.month) return 0;
+    const value = yearRevenue(E), year = rules.yearOf(t);
+    changePool(S, value, t, 'taxes_' + year, 'The taxes for ' + year, 'Podatki za ' + year + ' rok');
+    note(E, t, {kind: 'taxes', year: year, value: value});
+    if (S.cabinet && !cabinetOurs(S) && E.budget > YEAR_TAXES.keep) {
+      changePool(S, YEAR_TAXES.keep - E.budget, t, 'cabinet_spends_' + year, 'The cabinet spends the surplus on the army and the offices', 'Rząd wydaje nadwyżkę na wojsko i urzędy');
+      note(E, t, {kind: 'spends', left: YEAR_TAXES.keep});
+    }
+    if (E.tax_level > taxFloor(E)) E.tax_level = Math.max(taxFloor(E), E.tax_level - 1);
+    return value;
+  }
+  const unitWords = n => L(rules.num(n) + (n === 1 ? ' unit' : ' units'), rules.num(n) + ' ' + rules.plural(n, 'jednostkę', 'jednostki', 'jednostek'));
+  // The sentences of the month page about the state and the economy (read by PolishParty.supportNotices).
+  function economyNotices(S, t) {
+    const E = S && S.economy;
+    if (!E || E.notes_t !== t) return [];
+    return (E.notes || []).map(n => {
+      if (n.kind === 'taxes') return L('The taxes for ' + n.year + ' brought the state ' + unitWords(n.value) + '.', 'Podatki za ' + n.year + ' rok dały państwu ' + unitWords(n.value) + '.');
+      if (n.kind === 'spends') return L('The cabinet spent the surplus on the army and the offices, and ' + unitWords(n.left) + ' are left in the budget.',
+        'Rząd wydał nadwyżkę na wojsko i urzędy, a w budżecie zostały ' + unitWords(n.left) + '.');
+      if (n.kind === 'investment_back') return L('The industrialists have resumed investment, because for a year PPS has neither governed nor supported the cabinet.',
+        'Przemysłowcy wznowili inwestycje, bo od roku PPS ani nie rządzi, ani nie popiera rządu.');
+      if (n.kind === 'deal_broken') return L('We have broken our settlement with the industrialists, so the factories halt again.',
+        'Złamaliśmy ugodę z przemysłowcami, więc fabryki znów stają.');
+      return '';
+    }).filter(Boolean);
   }
 
   // The pool's changes of the last settlement and decisions, newest first, for the reports and the sidebar.
@@ -261,13 +316,14 @@
 
   // At ≥40 a warning with its date; at ≥60 after at least one full month of warning, active. Active
   // lasts until the pressure is below 40 in two consecutive settlements; a warning below 40 closes at once.
-  function updateBusinessState(E, t) {
+  // Z — 2.45: `start` false keeps a warning from becoming a strike of capital (settleCapital).
+  function updateBusinessState(E, t, start) {
     const p = E.business_pressure;
     if (E.business_state === 'quiet') {
       if (p >= 40) { E.business_state = 'warning'; E.warning_since = t; }
     } else if (E.business_state === 'warning') {
       if (p < 40) { E.business_state = 'quiet'; E.warning_since = null; }
-      else if (p >= 60 && t - E.warning_since >= 1) { E.business_state = 'active'; E.calm_months = 0; }
+      else if (start !== false && p >= 60 && t - E.warning_since >= 1) { E.business_state = 'active'; E.calm_months = 0; }
     } else if (E.business_state === 'active') {
       if (p < 40) {
         E.calm_months += 1;
@@ -278,6 +334,59 @@
     }
     return E.business_state;
   }
+
+  // ---- The strike of capital (Z — 2.45, approved on 1 I 2027; PL-CARDS-2.45) ------------------------------------------------------------
+  // The industrialists hold back investment only while PPS governs or supports the cabinet, and not in the year after our settlement with them.
+  // It ends with a settlement (PolishProjects.capitalChoose), when their displeasure falls, or a year after PPS left power. Game values (P).
+  const CAPITAL = Object.freeze({away: 12, deal: 12, rest: 12, after: 30, back: 60, works: 2, works_months: 12});
+  const sovietCabinet = S => !!S.cabinet && !!(S.cabinet.soviet || S.cabinet.trl);
+  const dealRuns = (E, t) => !!E.capital_deal && !E.capital_deal.broken_at && t < E.capital_deal.until;
+  function investmentReturns(E) {
+    Object.assign(E, {business_state: 'quiet', warning_since: null, calm_months: 0, capital: null, business_pressure: Math.min(E.business_pressure, CAPITAL.after)});
+  }
+  function settleCapital(S, t) {
+    const E = S.economy, before = E.business_state, withUs = cabinetWithUs(S) && !sovietCabinet(S);
+    E.away_months = withUs ? 0 : (E.away_months || 0) + 1;
+    updateBusinessState(E, t, withUs && !dealRuns(E, t));
+    if (E.business_state !== 'active') { E.capital = null; return; }
+    if (before !== 'active' || !E.capital) E.capital = {since: t, asked_at: null};
+    if (sovietCabinet(S)) investmentReturns(E);
+    else if (E.away_months >= CAPITAL.away) {
+      investmentReturns(E);
+      note(E, t, {kind: 'investment_back'});
+    }
+    capitalAsks(S, t + 1);
+  }
+  // The event „Fabryki stają” comes when the strike starts and every year while it lasts (its answers: PolishProjects.capitalChoose).
+  const CAPITAL_SCENE = 'polish_event_factories_halt';
+  const capitalDueAt = (S, t) => !!S.economy.capital && S.economy.business_state === 'active' && cabinetWithUs(S) && !sovietCabinet(S) &&
+    (S.economy.capital.asked_at === null || t - S.economy.capital.asked_at >= CAPITAL.rest);
+  function capitalAsks(S, t) {
+    if (!capitalDueAt(S, t) || !S.politics) return;
+    S.politics.due = S.politics.due || {};
+    S.politics.due[CAPITAL_SCENE] = 'capital-t' + S.economy.capital.since + ':' + (S.economy.capital.asked_at === null ? 'start' : S.economy.capital.asked_at);
+  }
+  // A settlement broken by PPS: the strike comes back at once while PPS governs or supports the cabinet.
+  function breakDeal(S, t) {
+    const E = S.economy;
+    E.capital_deal.broken_at = t;
+    if (!cabinetWithUs(S) || sovietCabinet(S)) return;
+    Object.assign(E, {business_state: 'active', warning_since: t, calm_months: 0, business_pressure: Math.max(E.business_pressure, CAPITAL.back), capital: {since: t, asked_at: null}});
+    note(E, t, {kind: 'deal_broken'});
+    capitalAsks(S, t + 1);
+  }
+  const plantUnits = (E, t) => (E.state_plants_until > t ? CAPITAL.works : 0);
+
+  // ---- The countryside (Z — 2.45) ----------------------------------------------------------------------------------------------------------
+  // After half a year of growth with an unemployment of at most 20% the tension falls by 1 a month, down to 30. Game values (P).
+  const GOOD_COUNTRY = Object.freeze({months: 6, unemployment: 20, floor: 30, ease: 1});
+  function countryEase(S) {
+    const E = S.economy;
+    E.good_months = (E.last_growth || 0) > 0 && (E.unemployment || 0) <= GOOD_COUNTRY.unemployment ? (E.good_months || 0) + 1 : 0;
+    return E.good_months >= GOOD_COUNTRY.months && S.society.agrarian_pressure > GOOD_COUNTRY.floor ? GOOD_COUNTRY.ease : 0;
+  }
+  // Z — 2.45 (3A of 1 I 2027): above 105 (1922 = 100) the output grows four times slower; the jobs follow the growth itself.
+  const HIGH_OUTPUT = Object.freeze({from: 105, factor: 0.25});
 
   // ---- One month of the economy (11.4–11.6), from the snapshot at the start of the period ----------
 
@@ -293,10 +402,12 @@
     E.business_pressure = Math.max(BUSINESS_BASELINE, E.business_pressure - BUSINESS_EASING);
   }
 
+  // The wages recover from a credit of 40 (Z — 2.45; 45 until 2.44, so a strike of capital kept them down for years).
+  const WAGE_CREDIT = 40;
   function settleEconomy(S, t, budget, inputs) {
     const E = S.economy, society = S.society, x = inputs || {};
     easeBusinessPressure(E, t);
-    updateBusinessState(E, t);
+    settleCapital(S, t);
     const capital = E.business_state === 'active' ? 1 : 0;
     const i0 = E.inflation_m, wage0 = E.real_wage, credit0 = E.credit, output0 = E.output;
     const monetary = shockAt(E, 'monetary', t);
@@ -306,7 +417,7 @@
     const inflation = clip(0.70 * i0 + 0.30 * targetInflation, -10, 1000);
     const indexedWage = wage0 * (1 + clip(i0, -10, 1000) / 100) / (1 + inflation / 100);
     const baseWage = Math.min(wage0, indexedWage);
-    const recovery = inflation <= 5 && inflation <= i0 && credit0 >= 45 ? Math.min(3, Math.max(0, 100 - baseWage)) : 0;
+    const recovery = inflation <= 5 && inflation <= i0 && credit0 >= WAGE_CREDIT ? Math.min(3, Math.max(0, 100 - baseWage)) : 0;
     const agreementPP = clip(i0 + (x.wage_agreement_pp || 0), -10, 1000) - clip(i0, -10, 1000);
     const wage = baseWage + recovery + wage0 * agreementPP / (100 + inflation);
     const creditSupport = Math.min(20, x.credit_support || 0);
@@ -316,16 +427,17 @@
     const outputShock = shockAt(E, 'output', t) + (x.orders_output_pp || 0);
     const privateGrowth = clip(0.015 * (credit0 - 55) + 0.008 * clip(wage0 - 100, -50, 50) - 0.50 * capital -
       0.03 * (x.strike_disruption || 0) + outputShock, -8, 6);
-    const output = Math.max(1, output0 * (1 + (privateGrowth + (x.works_output_pp || 0)) / 100));
+    const growth = privateGrowth + (x.works_output_pp || 0), works = (x.works_units || 0) + plantUnits(E, t);
+    const output = Math.max(1, output0 * (1 + growth * (growth > 0 && output0 > HIGH_OUTPUT.from ? HIGH_OUTPUT.factor : 1) / 100));
     const market = clip(E.market_unemployment - 0.35 * privateGrowth, 0, 100);
-    const unemployment = clip(market - 0.25 * (x.works_units || 0), 0, 100);
+    const unemployment = clip(market - 0.25 * works, 0, 100);
     const agrarian = clip(society.agrarian_pressure + 0.03 * (50 - credit0) + shockAt(E, 'agrarian', t) -
-      3 * (x.land_units || 0) + (x.agrarian_delta || 0), 0, 100);
+      3 * (x.land_units || 0) + (x.agrarian_delta || 0) - countryEase(S), 0, 100);
     if (inflation === 1000 || inflation === -10) {
       S.history.reasons.push({t: t, kind: 'calibration_warning', field: 'inflation_m', value: inflation});
     }
     Object.assign(E, {inflation_m: inflation, real_wage: wage, credit: credit, output: output, market_unemployment: market,
-      unemployment: unemployment, last_growth: 100 * (output / output0 - 1)});
+      unemployment: unemployment, last_growth: growth, output_change: 100 * (output / output0 - 1)});
     society.agrarian_pressure = agrarian;
     // Z — 1.01 (decision 4A): the dated events and the output thresholds move the pool once each, after the output of the month.
     const poolEvents = settlePool(S, t);
@@ -335,7 +447,7 @@
       budget: E.budget, structural_room: E.budget, emission_used: budget.emission_used, printing: budget.printing || 0, cycle: 0,
       inflation_burden: 0, policy_budget: 0, project_charges: 0, pool_events: poolEvents,
       tax_level: E.tax_level, delivery: fiscalDelivery(budget.budget), business_pressure: E.business_pressure,
-      business_state: E.business_state, credit_support: creditSupport, works_units: x.works_units || 0,
+      business_state: E.business_state, credit_support: creditSupport, works_units: works,
       works_output_pp: x.works_output_pp || 0, orders_output_pp: x.orders_output_pp || 0, land_units: x.land_units || 0,
       strike_disruption: x.strike_disruption || 0, wage_agreement_pp: x.wage_agreement_pp || 0,
       shocks: {monetary: monetary, price: priceShock, credit: creditShock, output: outputShock - (x.orders_output_pp || 0),
@@ -629,7 +741,7 @@
       budget_parts: parts.length ? parts.join('; ') : L('no change in the last months', 'bez zmian w ostatnich miesiącach'),
       inflation: rules.num(round(E.inflation_m, 1), 1) + L('% a month', '% miesięcznie'),
       real_wage: rules.num(round(E.real_wage, 1), 1),
-      output: rules.num(round(E.output, 1), 1) + L(' (last month ', ' (w poprzednim miesiącu ') + signed(round(E.last_growth, 2), 2) + '%)',
+      output: rules.num(round(E.output, 1), 1) + L(' (last month ', ' (w poprzednim miesiącu ') + signed(round(E.output_change === undefined ? E.last_growth : E.output_change, 2), 2) + '%)',
       credit: rules.num(round(E.credit, 1), 1),
       unemployment: rules.num(round(E.unemployment, 2), 2) + '%' + (E.market_unemployment - E.unemployment > 1e-9 ?
         ' (' + rules.num(round(E.market_unemployment, 2), 2) + L('% without public works)', '% bez robót publicznych)') : ''),
@@ -667,6 +779,9 @@
     fiscalDelivery: fiscalDelivery,
     changeBusinessPressure: changeBusinessPressure,
     updateBusinessState: updateBusinessState,
+    YEAR_TAXES: YEAR_TAXES, yearTaxes: yearTaxes, yearRevenue: yearRevenue, taxFloor: taxFloor, economyNotices: economyNotices, note: note,
+    CAPITAL: CAPITAL, cabinetWithUs: cabinetWithUs, sovietCabinet: sovietCabinet, dealRuns: dealRuns, investmentReturns: investmentReturns, capitalDueAt: capitalDueAt, breakDeal: breakDeal, CAPITAL_SCENE: CAPITAL_SCENE,
+    GOOD_COUNTRY: GOOD_COUNTRY, HIGH_OUTPUT: HIGH_OUTPUT,
     settleEconomy: settleEconomy,
     currencyCrisis: currencyCrisis,
     economyWord: economyWord,

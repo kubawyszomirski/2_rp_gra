@@ -99,7 +99,13 @@
   // in 4.5. Since stage 5 the one E3 card of 10.2 replaces the three automatic PPS faction crises; it is a
   // party crisis (category 5) with one instance per faction case (Z — 0.38); the review of 1926 has the
   // category of a review date (4).
+  // Z — 2.45 (point 9 of the proposal approved on 1 I 2027): the follow-ups of the reforms are event pages, keyed by their matter and after the other
+  // events of the month (PolishProjects.followNext).
+  const FOLLOW_EVENTS = Object.freeze(Object.fromEntries(['farm_labourers', 'levy', 'cartel', 'inspector', 'lwow_rally', 'factory_disaster', 'second_chance',
+    'stewards', 'fund_crisis', 'sickness_funds', 'town_council', 'coop_crisis', 'winter_evictions', 'militia_arms', 'women_hell', 'works_offer', 'match_monopoly']
+    .map(kind => ['polish_followup_' + kind, Object.freeze({definition_id: 'followup.' + kind, category: 6, keyed_by: 'politics'})])));
   const EVENT_DEFINITIONS = Object.freeze({
+    ...FOLLOW_EVENTS,
     polish_event_faction_split: Object.freeze({definition_id: 'party.faction_split', category: 5, keyed_by: 'faction_case'}),
     // Z — 0.56: the criticism of parliament (Z — 0.39: category 6) is no longer queued; it is a card of the Parliament deck.
     // Z — 1.66 (decision 2 of 5 XII 2026): it is a queued event again (category 6), once for each recorded speech.
@@ -300,6 +306,8 @@
     polish_event_moscow_press: Object.freeze({definition_id: 'chapter_three.moscow_press', category: 5, keyed_by: 'politics'}),
     // Z — 2.44: the committee of inquiry into the money of the state in the cash box of PPS (PolishParty.stateAffairChoose).
     polish_event_state_money: Object.freeze({definition_id: 'party.state_money', category: 5, keyed_by: 'politics'}),
+    // Z — 2.45 (PL-CARDS-2.45): the strike of capital, when it starts and every year while it lasts (PolishProjects.capitalChoose).
+    polish_event_factories_halt: Object.freeze({definition_id: 'economy.factories_halt', category: 5, keyed_by: 'politics'}),
     // Z — 2.06: the revolution with the communists and the civil war (PolishSecurity.revolutionChoose, civilWarChoose, warCardChoose): the offer,
     // the card of each month and the end come before the other events of their month (category 2), the events of the war after them (4).
     polish_event_revolution: Object.freeze({definition_id: 'chapter_three.revolution', category: 2, keyed_by: 'politics'}),

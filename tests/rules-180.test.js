@@ -1,11 +1,12 @@
 'use strict';
 
-// Z — 1.80 (the user's decisions and notes of 12 XII 2026): the follow-ups of the matters. A road of a bill card, or a law it passed, brings an
-// urgent card some months later: the farm labourers outside the benefit (D3: the card of the benefit returns only when their union is clearly
+// Z — 1.80 (the user's decisions and notes of 12 XII 2026): the follow-ups of the matters. A road of a bill card, or a law it passed, comes back
+// some months later: the farm labourers outside the benefit (D3: the card of the benefit returns only when their union is clearly
 // stronger), the levy that comes in only in part, the cement and brick cartel, the Sejm electing the general inspector (D1: Piłsudski elected
 // works as the agreement with him), the Lwów rally, the pastoral letter after our campaign against the clergy, the KPP on our silence (only an
 // acknowledgement), the factory disaster (D2: the ministry of labour only when the cabinet has no majority without us), the second try of a
-// rejected labour law, and the elections of shop stewards every two years. A card lies two months and, unanswered, takes its weakest answer.
+// rejected labour law, and the elections of shop stewards every two years. Z — 2.45: each is an event page that waits for its answer, one a month;
+// the silence of PPS, and a disaster under a cabinet with a majority without us, are sentences on the page of the month.
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const dendry = require('./helpers/dendry');
@@ -39,7 +40,7 @@ test('Następstwa 1.80: the farm labourers come a year after the compromise with
     scan(Q, 26);
     assert.equal(P().followupAvailable(Q, 'farm_labourers'), true);
     P().followupView(Q, 'farm_labourers');
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show, Q.pl_fu_later_show], [1, 1, 1, 1]);
+    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show], [1, 1, 1]);
     assert.match(Q.pl_fu_a_line, /^Koszt: 0 jednostek środków\. .*Karta „Ochrona bezrobotnych” wróci z pełną ustawą.*PSL „Piast” \(−5\)/);
     const piast = S.actors.relations.psl_piast;
     const text = P().followupChoose(Q, 'farm_labourers', 'a');
@@ -57,18 +58,20 @@ test('Następstwa 1.80: the farm labourers come a year after the compromise with
   } finally { done(); }
 });
 
-test('Następstwa 1.80: an unanswered card takes its weakest answer after two months; the levy accepts the match monopoly for a loan', () => {
+test('Następstwa 1.80, 2.45: an unanswered follow-up waits; the levy has two answers', () => {
   const { Q, S } = start();
   try {
     record(S, 'progressive_tax', [{ t: 15, kind: 'enacted', deal: 'c0', variant: 'levy' }]);
     scan(Q, 26);
     assert.equal(P().followupAvailable(Q, 'levy'), true);
     scan(Q, 27);
-    assert.equal(P().followupAvailable(Q, 'levy'), true, 'it lies two months');
-    scan(Q, 28);
-    assert.equal(P().followupAvailable(Q, 'levy'), false);
+    scan(Q, 40);
+    assert.equal(P().followupAvailable(Q, 'levy'), true, 'it waits for the answer');
+    P().followupChoose(Q, 'levy', 'c');
     const f = followups(S).list[0];
-    assert.deepEqual([f.status, f.answer], ['lapsed', 'c'], 'we let it go');
+    assert.deepEqual([f.status, f.answer, f.answered_at], ['answered', 'c', 41]);
+    scan(Q, 41);
+    assert.equal(P().followupAvailable(Q, 'levy'), false);
     const other = start();
     record(other.S, 'progressive_tax', [{ t: 15, kind: 'enacted', deal: 'c0', variant: 'levy' }]);
     scan(other.Q, 26);
@@ -161,30 +164,27 @@ test('Następstwa 1.80: our campaign against the clergy brings the pastoral lett
   } finally { done(); }
 });
 
-test('Następstwa 1.80: the third matter not taken up in a chapter brings the KPP card with only an acknowledgement, once', () => {
+test('Następstwa 1.80, 2.45: the third matter not taken up in a chapter is a sentence on the page of the month, once', () => {
   const { Q, S } = start();
   try {
     record(S, 'tenants', [{ t: 10, kind: 'skipped' }]);
     record(S, 'old_age', [{ t: 12, kind: 'skipped' }]);
     scan(Q, 20);
-    assert.equal(P().followupAvailable(Q, 'passivity'), false);
+    assert.deepEqual(P().followNotices(S, 20), []);
     S.chapter.initiatives.records.old_age.history.push({ t: 20, kind: 'skipped' });
-    scan(Q, 21);
-    assert.equal(P().followupAvailable(Q, 'passivity'), true);
-    P().followupView(Q, 'passivity');
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show, Q.pl_fu_later_show], [1, 0, 0, 0]);
-    assert.equal(Q.pl_fu_a_title, 'Przyjmujemy do wiadomości');
     const kpp = PolishElectorate.aggregate(S, c => c.class_id === 'workers', 'kpp'), lewica = lew(S);
-    P().followupChoose(Q, 'passivity', 'a');
+    scan(Q, 21);
+    assert.equal(P().followNext(Q), null, 'no page with one answer');
+    assert.match(PolishParty.supportNotices(Q), /Nie zajęliśmy się trzema sprawami, z którymi zwrócili się do nas ludzie, więc komuniści piszą, że PPS milczy w Sejmie\. Niezadowolenie Lewicy PPS wzrasta \(\+5\), a część robotników przechodzi do komunistów\./);
     assert.ok(PolishElectorate.aggregate(S, c => c.class_id === 'workers', 'kpp') > kpp);
     assert.equal(lew(S), lewica + 5);
     S.chapter.initiatives.records.tenants.history.push({ t: 22, kind: 'skipped' });
     scan(Q, 23);
-    assert.equal(P().followupAvailable(Q, 'passivity'), false, 'once a chapter');
+    assert.deepEqual([P().followNotices(S, 23), lew(S)], [[], lewica + 5], 'once a chapter');
   } finally { done(); }
 });
 
-test('Następstwa 1.80: the factory disaster offers the ministry of labour only when the cabinet has no majority without us (D2)', () => {
+test('Następstwa 1.80, 2.45: the factory disaster offers the ministry of labour only when the cabinet has no majority without us (D2); otherwise a sentence', () => {
   const { Q, S } = start();
   try {
     record(S, 'labor_inspection', [{ t: 22, kind: 'outside', key: 'o0' }]);
@@ -193,12 +193,16 @@ test('Następstwa 1.80: the factory disaster offers the ministry of labour only 
     const supporters = S.cabinet.supporter_ids.slice();
     S.cabinet.supporter_ids = S.parliament.clubs.map(c => c.id).filter(id => id !== 'pps');
     assert.equal(PolishGovernment.majorityWithoutPPS(S), true);
-    P().followupView(Q, 'factory_disaster');
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_later_show], [1, 0, 0], 'only the acknowledgement');
+    assert.equal(P().followupAvailable(Q, 'factory_disaster'), false, 'no page with one answer');
+    const strong = start();
+    record(strong.S, 'labor_inspection', [{ t: 22, kind: 'outside', key: 'o0' }]);
+    strong.S.cabinet.supporter_ids = S.cabinet.supporter_ids.slice();
+    scan(strong.Q, 30);
+    assert.match(PolishParty.supportNotices(strong.Q), /W katastrofie w fabryce giną robotnicy\. .* rząd ma większość bez nas .* robotnicy mniej ufają PPS \(−2\)\./);
     S.cabinet.supporter_ids = supporters;
     assert.equal(PolishGovernment.majorityWithoutPPS(S), false);
     P().followupView(Q, 'factory_disaster');
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_later_show], [1, 1, 1]);
+    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show], [1, 1]);
     assert.match(P().followupChoose(Q, 'factory_disaster', 'b'), /^Rząd ustępuje: minister pracy odchodzi/);
     assert.equal(S.cabinet.portfolios.labor, 'pps');
     assert.equal(S.cabinet.pps_mode, 'member');
@@ -247,7 +251,7 @@ test('Następstwa 1.80: the elections of shop stewards come every two years once
     scan(Q, 29);
     assert.equal(P().followupAvailable(Q, 'stewards'), true);
     P().followupView(Q, 'stewards');
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show, Q.pl_fu_later_show], [1, 1, 0, 1]);
+    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show], [1, 1, 0]);
     assert.equal(Q.pl_fu_a_title, 'Wykluczamy komunistów z list związkowych');
     assert.equal(Q.pl_fu_b_title, 'Dzielimy mandaty proporcjonalnie z komunistami i NPR');
     assert.equal(P().FOLLOW.steward_cost, undefined, 'no campaign of our own');
@@ -258,22 +262,25 @@ test('Następstwa 1.80: the elections of shop stewards come every two years once
     assert.equal(P().followupAvailable(Q, 'stewards'), false);
     scan(Q, 53);
     assert.equal(P().followupAvailable(Q, 'stewards'), true, 'two years later');
-    scan(Q, 54);
-    scan(Q, 55);
-    const f = followups(S).list.filter(x => x.kind === 'stewards').slice(-1)[0];
-    assert.deepEqual([f.status, f.answer], ['lapsed', 'b'], 'unanswered, the seats are shared');
+    const keys = followups(S).list.filter(x => x.kind === 'stewards').map(x => x.id);
+    assert.equal(new Set(keys).size, 2, 'a page of its own each time');
+    assert.equal(S.politics.due.polish_followup_stewards, keys[1]);
   } finally { done(); }
 });
 
-test('Następstwa 1.80: chapter II keeps what came and voids a card left open', () => {
+test('Następstwa 1.80, 2.45: one follow-up a month; chapter II keeps what came and what still waits', () => {
   const { Q, S } = start();
   try {
     record(S, 'public_works', [{ t: 20, kind: 'enacted', deal: 'c1', variant: 'employment' }]);
     record(S, 'progressive_tax', [{ t: 10, kind: 'enacted', deal: 'c0', variant: 'levy' }]);
     scan(Q, 25);
-    P().followupChoose(Q, 'cartel', 'a');
+    assert.equal(P().followupAvailable(Q, 'cartel'), false, 'the levy came first');
+    P().followupChoose(Q, 'levy', 'a');
+    assert.equal(P().followNext(Q), null, 'one a month');
+    scan(Q, 26);
     const next = P().chapterInitiatives(S.chapter);
-    assert.equal(next.followups.list.filter(f => f.kind === 'levy')[0].status, 'void');
+    assert.equal(next.followups.list.filter(f => f.kind === 'cartel')[0].status, 'open');
+    assert.equal(P().followupAvailable(Q, 'cartel'), true);
     assert.ok(next.followups.done.cartel);
   } finally { done(); }
 });

@@ -383,7 +383,7 @@ test('Po zabójstwie Narutowicza 0.79: the result says what PPS did, what happen
   assert.equal(pl.scenes.polish_event_assassination_response.title, 'Po zabójstwie prezydenta');
 });
 
-test('Msza B5: four answers (Z — 0.59: also breaking up the services); without a host the mass is blocked at no cost; with one it is held once, without an automatic alliance with the Christian Democrats', () => {
+test('Msza B5: gone since 2.45; the cult of the assassin has three answers and is answered once', () => {
   const engine = december();
   const Q = engine.state.qualities, S = Q.S;
   choose(engine, 'polish_presidential_sequence.decline_daszynski');
@@ -401,36 +401,18 @@ test('Msza B5: four answers (Z — 0.59: also breaking up the services); without
   spendMonth(engine);
   assert.deepEqual([Q.year, Q.month], [1923, 2]);
   assert.equal(engine.state.sceneId, 'polish_event_niewiadomski_cult');
-  assert.deepEqual(ids(engine), ['polish_event_niewiadomski_cult.condemn', 'polish_event_niewiadomski_cult.democracy_mass',
-    'polish_event_niewiadomski_cult.disrupt', 'polish_event_niewiadomski_cult.stay_out']);
+  assert.deepEqual(ids(engine), ['polish_event_niewiadomski_cult.condemn', 'polish_event_niewiadomski_cult.disrupt', 'polish_event_niewiadomski_cult.stay_out']);
   assert.equal(S.politics.episodes.find(e => e.kind === 'assassin_commemoration').place,
     'Warsaw, the Powązki cemetery: the funeral of Eligiusz Niewiadomski on 6 February 1923');
-  const mass = () => (engine.getCurrentChoices() || []).find(c => c.id === 'polish_event_niewiadomski_cult.democracy_mass');
-  const cash = S.party_orgs.cash;
-  assert.equal(S.actors.relations.pschd, 30);
-  assert.equal(mass().canChoose, false, 'no clergyman or host agrees');
-  assert.match(Q.pl_b5_democracy_mass_why, /host/);
-  assert.equal(S.party_orgs.cash, cash, 'the refusal costs nothing');
-  S.actors.relations.pschd = 45;
-  PolishGovernment.writeGovernmentMirrors(Q);
-  const restored = dendry.saveAndRestore(engine);
+  const restored = dendry.saveAndRestore(engine), R = restored.state.qualities;
   restored.goToScene('polish_event_niewiadomski_cult');
-  const R = restored.state.qualities;
-  const choiceIndex = (restored.getCurrentChoices() || []).findIndex(c => c.id === 'polish_event_niewiadomski_cult.democracy_mass');
-  assert.equal(restored.getCurrentChoices()[choiceIndex].canChoose, true, 'with a host the mass can be held');
-  const relation = R.S.actors.relations.pschd;
-  choose(restored, 'polish_event_niewiadomski_cult.democracy_mass');
-  assert.ok(Math.abs(R.S.party_orgs.cash - (cash - 1)) < 1e-6, '1 R');
-  assert.deepEqual(R.S.politics.democracy_effects.filter(e => e.cause === 'B5').map(e => e.value), [2]);
-  // Z — 1.79: no alliance, only the half of the Church (+3 → +2) that follows with the Christian Democrats.
-  assert.equal(R.S.actors.relations.pschd, relation + 2, 'no automatic alliance');
-  assert.equal(R.S.actors.relations.church, 33);
-  assert.ok(R.S.party_orgs.press.campaigns.some(k => k.topic === 'democracy'));
+  const before = Object.assign({}, R.S.actors.relations), cash = R.S.party_orgs.cash;
+  choose(restored, 'polish_event_niewiadomski_cult.condemn');
+  assert.deepEqual([R.S.actors.relations.church, R.S.party_orgs.cash], [before.church + 2, cash]);
+  assert.throws(() => PolishPolitics.cultChoose(R, 'democracy_mass'));
   choose(restored, 'root');
-  assert.equal(PolishPolitics.cultDue(R), false, 'held once');
-  const again = dendry.saveAndRestore(restored);
-  assert.equal(PolishPolitics.cultDue(again.state.qualities), false, 'a new entry after loading adds nothing');
-  assert.deepEqual(again.state.qualities.S.politics.democracy_effects.filter(e => e.cause === 'B5').length, 1);
+  assert.equal(PolishPolitics.cultDue(R), false, 'answered once');
+  assert.equal(PolishPolitics.cultDue(dendry.saveAndRestore(restored).state.qualities), false, 'a new entry after loading adds nothing');
 });
 
 // Z — 0.59 (the user's decision of 6 X 2026): PPS may break up the services with its Milicja, on the model of the retaliation

@@ -174,6 +174,6 @@ test('1.92 (12): the card „Budżet w kryzysie” says why money is short and w
   const engine = dendry.startJanuaryGame(1922, 'pl'), Q = engine.state.qualities;
   PolishProjects.newPackage(Q, { instruments: ['broad'], necessary: false, reason: 'deficit' });
   PolishProjects.budgetCrisisView(Q);
-  assert.match(Q.pl_bud_intro, /^Państwu brakuje pieniędzy, bo wydatki przewyższają dochody\. Rząd chce .+: budżet zyska, ale niezadowolenie przemysłowców i klasy średniej wzrośnie\. Sejm głosuje /);
+  assert.match(Q.pl_bud_intro, /^Państwu brakuje pieniędzy, bo wydatki przewyższają dochody\. Rząd chce podnieść podatek obrotowy, który płacą sklepy, warsztaty i fabryki: budżet zyska, ale drobnomieszczaństwo odwróci się od partii, które go poprą\. Sejm głosuje /);
   assert.doesNotMatch(Q.pl_bud_intro, /poniżej zera|—/);
 }));

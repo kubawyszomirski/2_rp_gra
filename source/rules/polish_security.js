@@ -2902,6 +2902,8 @@
     react(Q, passed ? NO_CONFIDENCE_EFFECTS.passed : NO_CONFIDENCE_EFFECTS.failed, 'chapter_two:no_confidence' + (votes.length + 1) + (passed ? ':passed' : ':failed'));
     let next = null, milder = false;
     if (passed) {
+      // Z — 2.45 (point 4 of the approved proposal of 1 I 2027; P): a cabinet overthrown by the Sejm builds parliamentarism.
+      rules.seedProfile(Q, 'parliamentarism', 2, 'no_confidence_won');
       addHeat(S, 1);
       const strong = sanacjaStrength(Q) >= COLONELS_STRENGTH;
       milder = !strong && before !== 'Kazimierz Bartel';
@@ -3006,6 +3008,11 @@
   }
   // The list card after the dissolution with the agreement: the lists of chapter I give way to those of the agreement, named by their parties.
   const agreementListsShown = Q => sanacjaRule(Q) && !!Q.S.chapter_two && !!Q.S.chapter_two.dissolution && !!Q.S.chapter_two.centrolew;
+  // Z — 2.45 (point 8): whether a list of the camp, of the ZNR, of the agreement or with the minorities stands on the page of the lists.
+  function otherListsShown(Q) {
+    const two = Q.S.chapter_two;
+    return (sanacjaRule(Q) && (bbwrFounded(Q) || (!!two && !!two.dissolution && !!two.centrolew))) || (shadowRule(Q) && bbwrFounded(Q)) || !!minorityListShown(Q);
+  }
   function agreementListView(Q) {
     const S = Q.S, c = S.chapter_two && S.chapter_two.centrolew, w = campListWindow(Q);
     Q.pl_list_agreement_lists = agreementListsShown(Q) ? 1 : 0;
@@ -3406,14 +3413,21 @@
 
   // ---- The first signs of the crisis (G9A; PL-DEPRESSION-1929-30): from I 1930 the output falls a little and the countryside suffers; the
   // good times of the camp end (a decline, not yet the crisis of chapter III). Added when the time comes, so chapter I does not change.
+  // Z — 2.45: the crisis stops weighing on the countryside in I 1936 (P; until 2.44 it never ended).
+  const CRISIS_COUNTRY_TO = rules.timeOf(1936, 1);
   const DEPRESSION_SHOCKS = Object.freeze([
     {id: 'depression_1930:output', channel: 'output', value: -0.65, starts_at: rules.timeOf(1930, 1), ends_at: null},
-    {id: 'depression_1930:agrarian', channel: 'agrarian', value: 1, starts_at: rules.timeOf(1930, 1), ends_at: null},
+    {id: 'depression_1930:agrarian', channel: 'agrarian', value: 1, starts_at: rules.timeOf(1930, 1), ends_at: CRISIS_COUNTRY_TO},
   ]);
+  // An older save has the pressure on the countryside without an end.
+  function countryCrisisEnds(E) {
+    for (const shock of E.shocks || []) if (shock.id === 'depression_1930:agrarian' && shock.ends_at === null) shock.ends_at = CRISIS_COUNTRY_TO;
+  }
   function depressionShocks(Q) {
     const E = Q.S.economy, economy = globalThis.PolishEconomy;
     if (!E || !economy || !economy.addShock) return;
     for (const shock of DEPRESSION_SHOCKS) economy.addShock(E, Object.assign({}, shock));
+    countryCrisisEnds(E);
   }
 
   // At each settlement on the path S in the third stage.
@@ -6724,6 +6738,7 @@
   function installRecoveryFour(S, now) {
     const E = S.economy;
     if (!E || !Array.isArray(E.shocks) || E.shocks.some(s => s.id === 'chapter_four:growth_1936_39')) return;
+    countryCrisisEnds(E);
     for (const s of E.shocks) if (s.id === 'chapter_three:revival_1934_35' && (s.ends_at === null || s.ends_at > C4_REVIVAL.until)) s.ends_at = Math.max(now, C4_REVIVAL.until);
     E.shocks.push({condition: null, source_status: 'P', id: 'chapter_four:growth_1936_39', channel: 'output', value: C4_REVIVAL.value,
       starts_at: Math.max(now, C4_REVIVAL.until), ends_at: null});
@@ -8881,6 +8896,7 @@
   function financeView(Q) {
     const S = Q.S, second = financeList(S).length > 0, mode = financeMode(S);
     Q.pl_c3f_mode = mode;
+    Q.pl_c3f_deal = projects.dealWarning(S, Q.time).trim();
     Q.pl_c3f_intro = (second ? L('The crisis deepens again: the output falls, and the state budget has run out of money. More plants fail, and their owners ask the cabinet for help.',
       'Kryzys znów się pogłębia: produkcja spada, a w budżecie państwa brakuje pieniędzy. Kolejne zakłady upadają, a ich właściciele proszą rząd o pomoc.') :
       L('After the crash of the banks in Austria and Germany people take their savings out of the Polish banks too, and more plants fail and dismiss their workers. The cabinet defends the złoty and cuts the spending of the state, and the owners of the failing plants ask for help from the budget.',
@@ -8947,8 +8963,10 @@
   // Only while PPS holds Education in chapter III, from 1932 (the law of 11 III 1932 on the system of schools), once. Our minister sees to it
   // that the village schools also have seven classes and lead to the gymnasium [A]; the month's action and 2 budget units. Game values (P).
   const SCHOOL_REFORM = Object.freeze({from: rules.timeOf(1932, 1), price: 2, cells: {rural: 3, workers: 2}, relation: 2, factions: {pilsudczycy: -2}});
+  const schoolReformDue = Q => thirdChapter(Q.S) && !!c3Record(Q.S) && Q.time >= SCHOOL_REFORM.from && !c3Record(Q.S).school_reform &&
+    Q.S.economy.budget - SCHOOL_REFORM.price >= -3 - 1e-9;
   const schoolReformShown = Q => thirdChapter(Q.S) && !!c3Record(Q.S) && Q.time >= SCHOOL_REFORM.from && !c3Record(Q.S).school_reform &&
-    projects.cardAvailable(Q, 'education_program');
+    projects.cardOpen(Q, 'education_program');
   function schoolReformStatus(Q) {
     if (!schoolReformShown(Q)) return no('');
     if (!rules.mainActionAvailable(Q)) return no(L('This month’s action has already been used.', 'Decyzja na ten miesiąc już zapadła.'));
@@ -9324,7 +9342,7 @@
     const S = Q && Q.S, next = S && lateOpen(S) ? nextStep(S) : null;
     return !!next && next.spec.card === cardId && Q.time >= next.due;
   }
-  const crisisStepShown = (Q, cardId) => crisisStepDue(Q, cardId) && projects.cardAvailable(Q, cardId);
+  const crisisStepShown = (Q, cardId) => crisisStepDue(Q, cardId) && projects.cardOpen(Q, cardId);
   function crisisStepStatus(Q, cardId) {
     if (!crisisStepShown(Q, cardId)) return no(L('No step of our plan on this card now.', 'Na tej karcie nie ma teraz kroku naszego planu.'));
     const S = Q.S, next = nextStep(S), price = Math.round(next.spec.price * stepScale(S, next.plan.id));
@@ -12137,6 +12155,12 @@
       (recent(pr.created_at) || recent(pr.launched_at)) && (ANTI_CAPITAL_PROJECTS.indexOf(pr.type) >= 0 || (pr.type === 'land_program' && pr.variant === 'expropriation')));
     return project ? 'project' : null;
   }
+  // Z — 2.45: the factories taken over through the chapters III and IV (the crisis of the banks, the planned economy), for the settlement with the industrialists.
+  function takeoverSince(S, since) {
+    const r = c3Record(S);
+    return !!r && ((r.finance || []).some(entry => entry.t >= since && entry.choice === 'takeover') ||
+      !!(r.plan && (r.plan.steps || []).some(step => step.t >= since && step.card === 'economic_democracy' && !step.lapsed)));
+  }
   const antiCapitalDeed = (S, t) => antiCapitalFrom(S, t - PACT.window + 1);
   // The sentence of a card whose option would break the pact (the user's preference: the effects say what they change).
   const pactWarning = S => (pactActive(S) ? L(' The Lewiatan will break the pact with us.', ' Lewiatan zerwie z nami pakt.') : '');
@@ -13594,6 +13618,8 @@
     if (!status.available) throw new Error('copChoose: ' + choice + (status.reason ? ': ' + status.reason : ''));
     const S = Q.S, t = Q.time, e = COP_OURS[choice], cause = 'chapter_four:cop:' + choice;
     payBudget(S, e.budget);
+    // Z — 2.45 (point 3): the district of the state builds etatism as the other great works of the state.
+    if (choice === 'public') rules.seedProfile(Q, 'etatism', projects.ETATISM.great, cause);
     react(Q, {factions: factionsHere(S, e.factions)}, cause);
     if (globalThis.PolishEconomy) globalThis.PolishEconomy.changeBusinessPressure(S, e.business, cause, t, 'chapter_four_cop');
     // Z — 2.34 (P): the district of our cabinet prepares the army better; the one of the sanacja or of the right is in the historical course.
@@ -15991,7 +16017,7 @@
     strikes4Due: strikes4Due, strikes4Status: strikes4Status, strikes4View: strikes4View, strikes4Choose: strikes4Choose, chapterFourMonth: chapterFourMonth,
     lwowFresh: lwowFresh, law4Due: law4Due, law4Status: law4Status, law4View: law4View, law4Choose: law4Choose, lawSeats: lawSeats, listsClosed: listsClosed,
     rightLawDue: rightLawDue, rightLawStatus: rightLawStatus, rightLawView: rightLawView, rightLawChoose: rightLawChoose, rightLawVotes: rightLawVotes,
-    lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach,
+    lawAdjust: lawAdjust, lawTurnout: lawTurnout, lawResultText: lawResultText, noMps: noMps, noMpsMirror: noMpsMirror, c4Card: c4Card, pactBreach: pactBreach, takeoverSince: takeoverSince,
   };
 
   return Object.freeze(Object.assign({}, C4_EXPORTS, C4B_EXPORTS, C4C_EXPORTS, K22_EXPORTS, C4D_EXPORTS, C4E_EXPORTS, R18_EXPORTS, R20_EXPORTS, {
@@ -16246,9 +16272,9 @@
     squadsView: squadsView,
     squadsChoose: squadsChoose,
     minorityListShown: minorityListShown,
-    minorityListStatus: minorityListStatus,
+    minorityListStatus: minorityListStatus, otherListsShown: otherListsShown,
     minorityListChoose: minorityListChoose,
-    schoolReformShown: schoolReformShown,
+    schoolReformShown: schoolReformShown, schoolReformDue: schoolReformDue,
     schoolReformStatus: schoolReformStatus,
     schoolReformView: schoolReformView,
     schoolReformChoose: schoolReformChoose,

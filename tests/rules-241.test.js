@@ -618,6 +618,8 @@ const follow = (kind, member) => {
     S.economy.unemployment = 8;
   }
   if (member) Object.assign(S.cabinet, {pps_mode: 'member', partner_ids: ['pps', 'psl_piast', 'npr'], supporter_ids: []});
+  // Z — 2.45: one follow-up a month; the match monopoly of 1925 and the stewards of the union funds do not come before the matter of the test.
+  Object.assign(PolishProjects.followState(S), {done: {match_monopoly: 1}, last: {stewards: 40}});
   Q.time = 41;
   PolishProjects.followScan(Q, 41);
   Q.time = 42;

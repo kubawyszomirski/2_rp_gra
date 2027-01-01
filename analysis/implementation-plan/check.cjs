@@ -158,8 +158,11 @@ const GONE_241 = new Set(['polish_constitution_project', 'polish_parliament_army
   'polish_discard', 'polish_advisor_commit']);
 // Z — 2.44: the card of the dues left the game (PL-CARDS-2.44).
 const GONE_244 = new Set(['polish_party_dues']);
-const gone = f => [GONE_241, GONE_244].some(set => set.has(path.basename(f).replace(/\.scene\.dry$/, '')));
+// Z — 2.45: the card of three matters not taken up became a sentence on the page of the month (PL-CARDS-2.45).
+const GONE_245 = new Set(['polish_followup_passivity']);
+const gone = f => [GONE_241, GONE_244, GONE_245].some(set => set.has(path.basename(f).replace(/\.scene\.dry$/, '')));
 assert.ok(!fs.existsSync(path.join(root, 'source/scenes/party_affairs/polish_party_dues.scene.dry')), 'polish_party_dues was removed in 2.44');
+assert.ok(!fs.existsSync(path.join(root, 'source/scenes/polish_followup_passivity.scene.dry')), 'polish_followup_passivity was removed in 2.45');
 for (const id of GONE_241) for (const dir of ['', 'party_affairs/', 'government_affairs/']) {
   assert.ok(!fs.existsSync(path.join(root, 'source/scenes', dir, id + '.scene.dry')), `${id} was removed in 2.41`);
 }

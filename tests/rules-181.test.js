@@ -26,6 +26,8 @@ const record = (S, id, history) => {
 };
 const scan = (Q, t) => { Q.time = t; P().followScan(Q, t); Q.time = t + 1; };
 const followups = S => S.chapter.initiatives.followups;
+// Z — 2.45: one follow-up comes a month, and the match monopoly of 1925 would come before the matter of the test.
+const noMatches = S => { P().followState(S).done.match_monopoly = 1; };
 const last = (S, kind) => followups(S).list.filter(f => f.kind === kind).slice(-1)[0];
 // Chapter II under the camp of Piłsudski, started at month 50 (a gameplay setting of the test).
 const camp = S => { S.chapter.number = 2; S.chapter_two = S.chapter_two || {}; S.chapter_two.started_at = 50; S.cabinet.sanacja = true; };
@@ -35,6 +37,8 @@ test('Następstwa 1.81: the benefit fund comes in a crisis two years after the l
   const { Q, S } = start();
   try {
     record(S, 'unemployment', [{ t: 10, kind: 'enacted', deal: 'c1', variant: 'limited' }]);
+    noMatches(S);
+    P().followState(S).last.stewards = 90; // nor the elections of the stewards of the union funds
     inForce(S, 'worker_protection', 'limited');
     S.economy.unemployment = 7.4;
     scan(Q, 40);
@@ -44,7 +48,7 @@ test('Następstwa 1.81: the benefit fund comes in a crisis two years after the l
     assert.equal(P().followupAvailable(Q, 'fund_crisis'), true);
     P().followupView(Q, 'fund_crisis');
     assert.match(Q.pl_fu_intro, /^Bezrobocie rośnie, a kasy związkowe wypłacają więcej zasiłków/);
-    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show, Q.pl_fu_later_show], [1, 1, 1, 1]);
+    assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show], [1, 1, 1]);
     const budget = S.economy.budget;
     assert.match(P().followupChoose(Q, 'fund_crisis', 'a'), /^Żądamy, by skarb pokrył deficyt\. Stosunki z PSL „Piast” \(−3\) się pogarszają, a budżet państwa traci \(−2\)\.$/);
     assert.equal(S.economy.budget, budget - 2);
@@ -52,9 +56,8 @@ test('Następstwa 1.81: the benefit fund comes in a crisis two years after the l
     assert.equal(P().followupAvailable(Q, 'fund_crisis'), false, 'two years between the cards');
     scan(Q, 65);
     assert.equal(P().followupAvailable(Q, 'fund_crisis'), true);
-    scan(Q, 66);
     scan(Q, 67);
-    assert.deepEqual([last(S, 'fund_crisis').status, last(S, 'fund_crisis').answer], ['lapsed', 'b'], 'unanswered: the rules are tightened');
+    assert.equal(P().followupAvailable(Q, 'fund_crisis'), true, 'Z — 2.45: unanswered, it waits');
     const late = start();
     record(late.S, 'unemployment', [{ t: 30, kind: 'enacted', deal: 'c0', variant: 'limited' }]);
     inForce(late.S, 'worker_protection', 'limited');
@@ -65,7 +68,7 @@ test('Następstwa 1.81: the benefit fund comes in a crisis two years after the l
   } finally { done(); }
 });
 
-test('Następstwa 1.81: the commissioners in the sickness funds after a year of the camp; unanswered, our people stay as advisers (D4 A)', () => {
+test('Następstwa 1.81: the commissioners in the sickness funds after a year of the camp (D4 A); it waits while the camp governs', () => {
   const { Q, S } = start();
   try {
     record(S, 'old_age', [{ t: 10, kind: 'outside', key: 'o1' }]);
@@ -79,9 +82,13 @@ test('Następstwa 1.81: the commissioners in the sickness funds after a year of 
     P().followupView(Q, 'sickness_funds');
     assert.deepEqual([Q.pl_fu_a_title, Q.pl_fu_b_title], ['Bronimy zarządów w Sejmie i w prasie', 'Nasi ludzie zostają jako doradcy komisarzy']);
     assert.match(Q.pl_fu_b_line, /^Koszt: 0 jednostek środków\. Zachowujemy wpływ na przychodnie.*niezadowolenie Lewicy PPS wzrasta \(\+4\)/);
-    scan(Q, 62);
     scan(Q, 63);
-    assert.deepEqual([last(S, 'sickness_funds').status, last(S, 'sickness_funds').answer], ['lapsed', 'b']);
+    assert.equal(P().followupAvailable(Q, 'sickness_funds'), true);
+    S.cabinet.sanacja = false;
+    assert.equal(P().followupAvailable(Q, 'sickness_funds'), false);
+    scan(Q, 64);
+    assert.deepEqual([last(S, 'sickness_funds').status, last(S, 'sickness_funds').answer], ['lapsed', null], 'the camp no longer governs');
+    S.cabinet.sanacja = true;
     scan(Q, 80);
     assert.equal(P().followupAvailable(Q, 'sickness_funds'), false, 'once');
   } finally { done(); }
@@ -120,9 +127,8 @@ test('Następstwa 1.81: the cooperative in a crisis; the estate with bathrooms i
     P().followupView(Q, 'coop_crisis');
     assert.match(Q.pl_fu_intro, /komuniści nazywają spółdzielnię antyrobotniczą\.$/);
     assert.match(Q.pl_fu_a_line, /^Koszt: 1 jednostka środków\. Rodziny zostaną w mieszkaniach/);
-    scan(Q, 34);
     scan(Q, 35);
-    assert.deepEqual([last(S, 'coop_crisis').status, last(S, 'coop_crisis').answer], ['lapsed', 'b'], 'unanswered: the board evicts');
+    assert.deepEqual([last(S, 'coop_crisis').status, P().followupAvailable(Q, 'coop_crisis')], ['open', true], 'it waits');
   } finally { done(); }
 });
 
@@ -130,6 +136,7 @@ test('Następstwa 1.81: evictions in winter come in October or November of a cri
   const { Q, S } = start();
   try {
     record(S, 'tenants', [{ t: 10, kind: 'outside', key: 'o0' }]);
+    noMatches(S);
     S.economy.unemployment = 8;
     scan(Q, PolishRules.timeOf(1925, 9) - 1);
     assert.equal(P().followupAvailable(Q, 'winter_evictions'), false, 'not in September');
@@ -146,12 +153,15 @@ test('Następstwa 1.81: evictions in winter come in October or November of a cri
     assert.match(text, forecast ? /Sejm uchwala ustawę: zimą nikogo nie wolno eksmitować/ : /Sejm odrzuca projekt/);
     const other = start();
     record(other.S, 'tenants', [{ t: 10, kind: 'outside', key: 'o0' }]);
+    noMatches(other.S);
     other.S.economy.unemployment = 8;
     scan(other.Q, PolishRules.timeOf(1925, 11) - 1);
     assert.equal(P().followupAvailable(other.Q, 'winter_evictions'), true, 'also in November');
-    scan(other.Q, PolishRules.timeOf(1925, 12));
+    scan(other.Q, PolishRules.timeOf(1926, 1));
+    assert.equal(P().followupAvailable(other.Q, 'winter_evictions'), true, 'it waits through the winter');
+    scan(other.Q, PolishRules.timeOf(1926, 2));
     const f = last(other.S, 'winter_evictions');
-    assert.deepEqual([f.status, f.answer], ['lapsed', null], 'unanswered, the card lapses without effects');
+    assert.deepEqual([f.status, f.answer], ['lapsed', null], 'in March the matter closes without effects');
   } finally { done(); }
 });
 
@@ -207,6 +217,7 @@ test('Następstwa 1.81: our plan of works returns with an offer of Labour from a
   const { Q, S } = start();
   try {
     record(S, 'public_works', [{ t: 10, kind: 'filed' }]);
+    noMatches(S);
     S.economy.unemployment = 8;
     S.cabinet.formed_at = 30;
     assert.equal(PolishGovernment.majorityWithoutPPS(S), false);
@@ -224,6 +235,7 @@ test('Następstwa 1.81: our plan of works returns with an offer of Labour from a
     assert.ok(P().lawCardRecord(S, 'public_works').history.some(h => h.kind === 'enacted' && h.via === 'works_offer'));
     const other = start();
     record(other.S, 'public_works', [{ t: 10, kind: 'outside', key: 'o0' }]);
+    noMatches(other.S);
     other.S.economy.unemployment = 8;
     other.S.cabinet.formed_at = 38;
     scan(other.Q, 41);
@@ -232,12 +244,15 @@ test('Następstwa 1.81: our plan of works returns with an offer of Labour from a
     assert.equal(other.S.cabinet.pps_mode, 'external_support');
     const third = start();
     record(third.S, 'public_works', [{ t: 10, kind: 'filed' }]);
+    noMatches(third.S);
     third.S.economy.unemployment = 8;
     third.S.cabinet.formed_at = 38;
     scan(third.Q, 41);
-    scan(third.Q, 42);
     scan(third.Q, 43);
-    assert.deepEqual([last(third.S, 'works_offer').status, last(third.S, 'works_offer').answer], ['lapsed', null]);
+    assert.equal(last(third.S, 'works_offer').status, 'open');
+    third.S.cabinet.portfolios.labor = 'pps';
+    scan(third.Q, 44);
+    assert.deepEqual([last(third.S, 'works_offer').status, last(third.S, 'works_offer').answer], ['lapsed', null], 'Labour is ours: nothing to offer');
     assert.deepEqual(PolishRules.validateState(other.S), []);
   } finally { done(); }
 });

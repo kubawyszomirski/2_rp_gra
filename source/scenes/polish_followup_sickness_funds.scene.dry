@@ -1,11 +1,11 @@
 title: Commissioners in the Sickness Funds
 subtitle: A matter that returns: the government takes over the boards of the funds.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'sickness_funds') !}
 on-arrival: {!
 // Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 9: after a year of the camp in government, where our people sat on the boards of the sickness funds (old_age o1). Commissioners replaced elected boards in 1927–29; the motion of PPS against the Minister of Labour of III 1930 is not a vote here (D4 A).
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'sickness_funds');
 !}
 

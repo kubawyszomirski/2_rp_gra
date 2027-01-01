@@ -136,6 +136,8 @@ const LATER = {
   polish_event_soviet_purge: ['defend'],
   polish_event_moscow_press: ['deny'],
   polish_event_state_money: ['admit', 'blame', 'deny'],
+  // Z — 2.45: the strike of capital; a line of the workers sets the factories running or holds on (below).
+  polish_event_factories_halt: ['settle', 'state', 'hold'],
   polish_event_moscow_councils: ['refuse'],
   polish_event_moscow_advisers: ['refuse'],
   polish_event_moscow_enemies: ['refuse'],
@@ -248,6 +250,7 @@ const LINES = {
     events: {
       polish_event_mayday: ['guarded', 'own'],
       polish_event_sanacja_demand: ['resist', 'leave'],
+      polish_event_factories_halt: ['hold', 'state', 'settle'],
       polish_event_sejm_sabres: ['street', 'defend'],
       polish_event_brest: ['strike', 'protest'],
       polish_event_legal_arrests: ['strike', 'protest'],
@@ -286,6 +289,7 @@ const LINES = {
     events: {
       polish_event_kpp_letter: ['joint', 'own_terms'],
       polish_event_mayday: ['joint', 'own'],
+      polish_event_factories_halt: ['state', 'hold', 'settle'],
       polish_list_agreement: ['popular_front', 'centrolew_left', 'left_peasant', 'alone'],
       polish_event_hromada: ['hromada', 'l_hromada', 'm_release'],
       polish_event_brest: ['strike', 'protest'],
@@ -729,7 +733,11 @@ function createPlayer(engine, profile, { log = newLog(), random = null, look = n
   function takeOption(card, o) {
     const steps = o.split('>'), last = steps.pop();
     for (const step of steps) H.pick(engine, full(card, step));
-    if (!H.pick(engine, full(card, last))) return false;
+    if (!H.pick(engine, full(card, last))) {
+      // Z — 2.45: back from the inner page of the card (the taxes), so the next option of the list can be tried.
+      if (steps.length) H.pick(engine, full(card, 'taxes_back'));
+      return false;
+    }
     played(card, full(card, last));
     return true;
   }

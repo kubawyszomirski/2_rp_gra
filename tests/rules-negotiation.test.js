@@ -752,7 +752,9 @@ test('Konieczny resort 0.61: a partner keeps its preferred portfolio when it wou
   assert.equal(gov.portfolioStatus(Q, 'labor').available, true);
   assert.equal(gov.portfolioStatus(Q, 'interior').available, true);
   assert.match(gov.portfolioStatus(Q, 'agriculture').reason, /Without it PSL Piast would refuse to enter the cabinet\./);
-  assert.deepEqual(Q.S.negotiation.draft.portfolio_claim, ['labor'], 'PPS starts with Labour');
+  // Z — 2.45: under a premier of ours the card marks Labour and the Interior at once, and they can be given back.
+  assert.deepEqual(Q.S.negotiation.draft.portfolio_claim, ['labor', 'interior'], 'PPS starts with Labour and the Interior');
+  gov.setDraft(Q, 'portfolio_drop', 'interior');
   assert.throws(() => gov.setDraft(Q, 'portfolio_take', 'agriculture'), /cannot be taken/);
   gov.setDraft(Q, 'portfolio_take', 'interior');
   const offer = gov.buildCabinetOffer(Q, Q.S.negotiation.draft, {});
@@ -770,6 +772,7 @@ test('Punkty wpływu 0.61: the PPS share of the cabinet’s seats + 10 when it i
   // PPS has 100 of the cabinet's 280 MPs (36%); the other three have 180, below 223.
   assert.deepEqual(gov.influencePoints(Q, Q.S.negotiation.draft), { points: 46, share: 36, pivotal: true, shadow: 0 });
   assert.deepEqual([gov.PORTFOLIO_COSTS.labor, gov.PORTFOLIO_COSTS.interior, gov.PORTFOLIO_COSTS.finance, gov.PORTFOLIO_COSTS.justice], [10, 20, 20, 10]);
+  gov.setDraft(Q, 'portfolio_drop', 'interior'); // Z — 2.45: marked at once under a premier of ours
   gov.setDraft(Q, 'portfolio_take', 'finance');
   gov.setDraft(Q, 'portfolio_take', 'justice');
   assert.equal(gov.claimCost(Q.S.negotiation.draft.portfolio_claim), 40);

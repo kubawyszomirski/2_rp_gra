@@ -284,9 +284,14 @@ test('2.01 (2A): wybory 1928 bez rozstrzygnięcia — Piłsudski zostaje w cieni
   assert.ok(seats(['zln', 'pschd', 'psl_piast', 'npr', 'other']) < 223);
   const halved = S.coup.log.find(e => e.kind === 'shadow_threat');
   assert.ok(halved.pressure > 20 && halved.pressure < 50, 'the pressure from half: ' + halved.pressure);
-  // The PPS rejects the ultimatum and defends the Sejm; the course of 2.01: the ultimatum in IV 1930, the coup in VII 1930, Piłsudski loses.
-  const met = playC(engine, 'N_C', ['alone', 'reject', 'defend', 'condemn', 'protest', 'sejm', 'committee', 'unions', 'nominate'], null);
-  assert.deepEqual(whenC(met, 'polish_event_shadow_ultimatum'), ['1930-04']);
+  // The PPS rejects the ultimatum and defends the Sejm; the course of 2.45: the ultimatum in III 1930 (until 2.44 in IV), Piłsudski loses.
+  const answers = ['alone', 'reject', 'defend', 'condemn', 'protest', 'sejm', 'committee', 'unions', 'nominate'];
+  const declared = q => q.S.coup.log.some(e => e.kind === 'attempt_declared' && e.t >= T(1928, 4));
+  const met = playC(engine, 'N_C', answers, declared);
+  assert.deepEqual(whenC(met, 'polish_event_shadow_ultimatum'), ['1930-03']);
+  // Z — 2.45: most of the army stays with the government, so that the test tells of a lost coup whatever the course of the campaign.
+  Object.assign(army(S), { loyalty_pils: 0.2, loyalty_legal: 0.65 });
+  playC(engine, 'N_C', answers, null);
   const attempt = S.coup.log.find(e => e.kind === 'attempt_declared' && e.t >= T(1928, 4));
   assert.ok(attempt && attempt.t <= T(1930, 12), 'a second coup by the end of 1930');
   const resolved = S.coup.log.find(e => e.kind === 'resolved' && e.t >= T(1928, 4));
@@ -302,7 +307,7 @@ test('2.01 (2A): ustąpienie przed ultimatum w 1930 oddaje władzę Piłsudskiem
   const engine = chapterTwo('N_C', 7), Q = engine.state.qualities, S = Q.S;
   playC(engine, 'N_C', ['alone', 'l_legality', 'mediate', 'joint', 'yes_prisoners'], q => q.time >= T(1928, 4));
   const met = playC(engine, 'N_C', ['alone', 'yield', 'defend', 'condemn', 'protest', 'sejm', 'committee', 'unions', 'nominate'], null);
-  assert.deepEqual(whenC(met, 'polish_event_shadow_ultimatum'), ['1930-04']);
+  assert.deepEqual(whenC(met, 'polish_event_shadow_ultimatum'), ['1930-03']);
   assert.deepEqual([S.chapter_two.path, S.chapter_two.variant, S.chapter_two.shadow.end.via], ['S', 'shadow_ultimatum', 'ultimatum']);
   assert.deepEqual(whenC(met, 'polish_event_election_contest'), [], 'the election of 1928 is not contested in 1930');
   assert.match(PolishSecurity.shadowSummary(S), /took power without fighting, after his ultimatum/);

@@ -209,7 +209,7 @@ test('the Budget card: a package of the cabinet before the Sejm; PPS as its supp
   // Z — 1.11 (decision 6A of 8 XI 2026): “Budget in Crisis” in plain words with four answers; the conditions of PPS left the card.
   // Z — 1.92 (13A): three answers, without „Not now”; (12) the cause and the measures in plain sentences.
   assert.deepEqual(ids(engine), ['polish_budget_package.support', 'polish_budget_package.refuse', 'polish_budget_package.abstain']);
-  assert.match(content(engine), /The state lacks money because its spending exceeds its revenue\. The cabinet wants to bring more incomes and fortunes, the middle ones too, under the taxes: the budget will gain, but the discontent of the industrialists and the middle class will grow\./);
+  assert.match(content(engine), /The state lacks money because its spending exceeds its revenue\. The cabinet wants to raise the turnover tax, paid by shops, workshops and factories: the budget will gain, but the petty bourgeoisie will turn away from the parties that back it\./);
   const plain = x => (x == null ? '' : typeof x === 'string' ? x : Array.isArray(x) ? x.map(plain).join('') : plain(x.content));
   assert.match(plain(choice(engine, 'polish_budget_package.refuse').subtitle), /^Cost: 0 resources\. PPS votes against\. (The package will probably pass all the same|Without our votes the package will probably fail)/);
   choose(engine, 'polish_budget_package.support');
@@ -302,8 +302,8 @@ test('Karty resortów 0.93: one Treasury card with five instruments; every gover
   const engine = dendry.startGame();
   const Q = leftCabinet(engine);
   const options = id => Object.keys(engine.game.scenes).filter(s => s.startsWith(id + '.') && !s.endsWith('.result')).map(s => s.slice(id.length + 1)).sort();
-  assert.deepEqual(options('polish_gov_finance'), ['admin_cuts', 'crisis_step', 'emission', 'indirect', 'loan', 'nothing', 'progressive'],
-    'Z — 1.10: and doing nothing; Z — 1.98: and the step of our plan on the crisis, shown only in chapter III');
+  assert.deepEqual(options('polish_gov_finance'), ['admin_cuts', 'broad', 'crisis_step', 'emission', 'indirect', 'land_tax', 'loan', 'nothing', 'progressive', 'raise_taxes', 'taxes', 'taxes_back'],
+    'Z — 2.45: the four taxes on a page of their own; Z — 1.10: and doing nothing; Z — 1.98: and the step of our plan on the crisis, shown only in chapter III');
   assert.ok(!engine.game.scenes.polish_gov_finance_funding, 'the second Treasury card is gone');
   assert.equal(engine.game.scenes.polish_gov_finance.title, 'Taxes and Loans');
   Q.S.cabinet.portfolios.finance = 'pps';
@@ -413,7 +413,9 @@ test('Bez ustawy budżetowej 1.23: no urgent budget law of PPS below zero; the T
     engine.goToScene('main');
     assert.deepEqual(dendry.urgentCards(engine).filter(id => /budget_plan/.test(id)), []);
     engine.goToScene('polish_gov_finance');
-    for (const id of ['progressive', 'indirect', 'loan', 'emission', 'admin_cuts']) assert.ok(ids(engine).includes('polish_gov_finance.' + id), id);
+    for (const id of ['raise_taxes', 'loan', 'emission', 'admin_cuts']) assert.ok(ids(engine).includes('polish_gov_finance.' + id), id);
+    choose(engine, 'polish_gov_finance.raise_taxes');
+    for (const id of ['progressive', 'broad', 'land_tax', 'indirect', 'taxes_back']) assert.ok(ids(engine).includes('polish_gov_finance.' + id), id);
   } finally {
     PolishRules.setLanguage('en');
   }

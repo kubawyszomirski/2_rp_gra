@@ -111,7 +111,7 @@ test('1.74 (2A): frakcja bez żądania — zamiast ustępstwa „Przekonaj” za
 
 test('1.74 (3B), since 1.90 (2A) at the end of the term: co rząd robi w budżecie, a opcje: utrzymać, przekonać za 2 środki, wycofać; groźba tylko gdy potrzebuje naszych głosów', () => pl(() => {
   const engine = grabskiToleration(false), Q = engine.state.qualities, S = Q.S;
-  assert.match(page(engine), /Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu Władysława Grabskiego\. W budżecie stawia on na cięcia wydatków państwa i podatki, które płacą wszyscy\. Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów\./);
+  assert.match(page(engine), /Kończy się nasze sześciomiesięczne porozumienie o tolerowaniu rządu Władysława Grabskiego\. W budżecie stawia on na cięcia wydatków państwa i podatek obrotowy\. Nie zgadzamy się z tym, ale rząd ma większość także bez naszych głosów\./);
   assert.doesNotMatch(page(engine), /Wyjście z tej karty/);
   assert.deepEqual(choices(engine).map(c => c.id), ['polish_government_support.maintain', 'polish_government_response.convince', 'polish_government_support.withdraw']);
   const convince = find(engine, 'polish_government_response.convince');

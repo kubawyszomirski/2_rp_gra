@@ -34,7 +34,7 @@ go-to: result
 
 @takeover
 title: We take over the failing plants
-subtitle: Cost: 3 budget units. For a year the plants of the state produce more than the rescued ones would, and the workers trust us more (+2). The Left of PPS is pleased (−4), but the discontent of the Centre of PPS rises (+2) and our relations with the national democrats worsen (−5).
+subtitle: Cost: 3 budget units. For a year the plants of the state produce more than the rescued ones would, and the workers trust us more (+2). The Left of PPS is pleased (−4), but the discontent of the Centre of PPS rises (+2) and our relations with the national democrats worsen (−5). [? if pl_c3f_deal : [+ pl_c3f_deal +] ?]
 view-if: pl_c3f_mode = "member"
 on-arrival: {!
 PolishSecurity.financeChoose(Q, 'takeover');

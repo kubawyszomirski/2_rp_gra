@@ -139,6 +139,8 @@ test('Koszt 0 w 1.17: every decision on a card with costs opens with its cost li
   // are ticked and name their cost.
   const SUBSTEPS = new Set(['polish_union_agenda.scene.dry:g_small', 'polish_union_agenda.scene.dry:g_big', 'polish_union_agenda.scene.dry:g_political',
     'polish_event_credit_crisis.scene.dry:protection',
+    // Z — 2.45: „Podnieś podatki” opens the page „Kto zapłaci?”; the cost stands on each of the four taxes.
+    'government_affairs/polish_gov_finance.scene.dry:raise_taxes',
     // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps; the cost stands on confirming.
     'party_affairs/polish_party_advisers.scene.dry:centrum', 'party_affairs/polish_party_advisers.scene.dry:lewica',
     'party_affairs/polish_party_advisers.scene.dry:pilsudczycy', 'party_affairs/polish_party_advisers.scene.dry:restart',
@@ -168,7 +170,7 @@ test('Koszt 0 w 1.59: every decision of a Polish card opens with its cost line, 
   const NAV = new Set(['nothing', 'easy_discard', 'cancel_advisor_action', 'later', 'root', 'result', 'skip', 'seen', 'again', 'back', 'done', 'cancel', 'finish', 'new_game']);
   const PAGES = /^(polish_cabinet_formation|polish_chapter_report)\.scene\.dry$/;
   // Z — 1.64 (decision 6A): the three candidates of the Committee and starting again are sub-steps of the card.
-  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|zwiazkowcy|restart))$/;
+  const SUBSTEPS = /^(polish_union_agenda\.scene\.dry:(g_small|g_big|g_political|c_no|p_no|s_no)|government_affairs\/polish_gov_finance\.scene\.dry:raise_taxes|polish_event_credit_crisis\.scene\.dry:protection|party_affairs\/polish_party_advisers\.scene\.dry:(centrum|lewica|pilsudczycy|zwiazkowcy|restart))$/;
   const maps = {};
   const translation = (rel, key) => {
     const file = path.join(ROOT, 'source/i18n/pl/scenes', rel.replace(/\.dry$/, '.json'));

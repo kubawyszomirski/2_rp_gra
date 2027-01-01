@@ -1,11 +1,11 @@
 title: A Town Council Dissolved
 subtitle: A matter that returns: a commissioner takes over a town of ours.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'town_council') !}
 on-arrival: {!
 // Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 10: two years after the town works (public_works c0 or o1), in a crisis under the camp. The Minister of the Interior dissolved the council and the board of Radom on 1 X 1930, officially for its finances; the debts of the works are a gameplay simplification.
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'town_council');
 !}
 

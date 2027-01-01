@@ -1,0 +1,13 @@
+{
+ "source": "scenes/polish_event_factories_halt.scene.dry",
+ "status": "complete",
+ "lines": {
+  "title: The Factories Halt": "title: Fabryki stają",
+  "subtitle: The industrialists are withholding investment.": "subtitle: Przemysłowcy wstrzymują inwestycje.",
+  "= The factories halt": "= Fabryki stają",
+  "title: Come to terms with the industrialists": "title: Zawrzyj ugodę z przemysłowcami",
+  "title: Run the factories at the cost of the state": "title: Uruchom fabryki na koszt państwa",
+  "title: Do not give way": "title: Nie ustępuj",
+  "- @root: Continue.": "- @root: Dalej."
+ }
+}

@@ -994,6 +994,8 @@
     if (run.status === 'elected') {
       const winner = run.candidates.filter(c => c.id === run.winner_id)[0];
       S.parliament.speaker = {person_id: winner.id, name: winner.name, club_id: winner.party, since_t: Q.time, run_id: run.id, acting: false};
+      // Z — 2.45 (point 4 of the approved proposal of 1 I 2027; P): a marshal of ours builds parliamentarism.
+      if (winner.party === 'pps') rules.seedProfile(Q, 'parliamentarism', 2, 'our_speaker');
       delete S.parliament.speaker_left;
     } else {
       S.parliament.speaker = null;

@@ -267,6 +267,22 @@
     if (!S.actors.relation_base) S.actors.relation_base = Object.assign({}, RELATION_BASE_1922);
     return S.actors.relation_base;
   }
+  // Z — 2.45 (point 8 of the approved proposal of 1 I 2027; P): a good relation does not fade while we sit in one cabinet with the party, nor for
+  // half a year after we improved it, unless something has made it worse meanwhile (the campaign of an election does not count).
+  const RELATION_HOLD = 6;
+  function relationHeld(S, id, t) {
+    const c = S.cabinet;
+    if (c && c.pps_mode === 'member' && (c.party === id || (c.partner_ids || []).indexOf(id) >= 0)) return true;
+    const log = S.history.reasons;
+    let better = false;
+    for (let i = log.length - 1; i >= 0 && log[i].t > t - RELATION_HOLD; i--) {
+      const r = log[i];
+      if (r.kind !== 'relation' || r.actor !== id || String(r.reason || '').indexOf('campaign:') === 0) continue;
+      if (r.delta < 0) return false;
+      if (r.delta > 0) better = true;
+    }
+    return better;
+  }
   function settleRelations(Q, t) {
     const S = Q.S;
     if (!S || !S.actors || !S.actors.relations) return;
@@ -276,7 +292,7 @@
       for (const id of Object.keys(R)) {
         if (DRIFT_EXCLUDED.indexOf(id) >= 0 || base[id] === undefined) continue;
         const gap = R[id] - base[id];
-        if (Math.abs(gap) > RELATION_DRIFT.band) R[id] = clip(R[id] - Math.sign(gap) * RELATION_DRIFT.step, 0, 100);
+        if (Math.abs(gap) > RELATION_DRIFT.band && !(gap > 0 && relationHeld(S, id, t))) R[id] = clip(R[id] - Math.sign(gap) * RELATION_DRIFT.step, 0, 100);
       }
     }
     const next = S.parliament && S.parliament.next_election;
@@ -1545,6 +1561,8 @@
   // 20 influence points more to the formation, enough for one more portfolio.
   const SHADOW_CABINET_POINTS = 20;
   const DEFAULT_CLAIMS = Object.freeze(['labor', 'economic']);
+  // Z — 2.45 (point 7 of the approved proposal of 1 I 2027): under a premier of ours the card marks Labour and the Interior at once.
+  const PREMIER_CLAIMS = Object.freeze(['labor', 'interior']);
 
   function influencePoints(Q, draft) {
     const S = Q.S, config = CONFIGURATIONS[draft.configuration_id];
@@ -1603,6 +1621,10 @@
   function defaultClaim(Q, draft, context) {
     if (!portfolioChoiceOpen(draft)) return [];
     const empty = Object.assign({}, draft, {portfolio_claim: []});
+    if ((CANDIDATES[draft.candidate_id] || {}).party === 'pps') {
+      const claim = PREMIER_CLAIMS.reduce((list, key) => (portfolioStatusFor(Q, Object.assign({}, draft, {portfolio_claim: list}), key, context).available ? list.concat([key]) : list), []);
+      if (claim.length) return claim;
+    }
     return DEFAULT_CLAIMS.filter(key => portfolioStatusFor(Q, empty, key, context).available).slice(0, 1);
   }
 
@@ -2121,7 +2143,10 @@
       draft.kpp_support = !draft.kpp_support;
       if (!candidateStatus(Q, draft.candidate_id, draft).available) draft.candidate_id = firstCandidate(Q, draft);
     } else if (field === 'candidate_id' || field === 'portfolio_claim') {
+      // Z — 2.45: the marked ministries follow the premier until PPS changes them.
+      const marked = field === 'candidate_id' && JSON.stringify(draft.portfolio_claim || []) === JSON.stringify(defaultClaim(Q, draft, neg.context));
       draft[field] = value;
+      if (marked) draft.portfolio_claim = defaultClaim(Q, draft, neg.context);
       if (!stabilisationTermsOpen(draft, Q)) delete draft.stabilisation_terms;
     } else if (field === 'stabilisation_terms') {
       if (!stabilisationTermsOpen(draft, Q)) throw new Error('setDraft: stabilisation terms need Grabski and PPS support from outside, and a Grabski without a working support without PPS');
@@ -5902,6 +5927,18 @@
     return needFor(best, 0);
   }
 
+  // Z — 2.45 (point 8): a list is on the page only when our relations with each of its partners are at least good (60); they agree from 75.
+  const LIST_SHOWN = 60;
+  const listShown = (Q, optionId) => LIST_OPTIONS[optionId].members.every(id => id === 'pps' || id === 'kpp' || relation(Q.S, id) >= LIST_SHOWN);
+  // Whether the page has anything besides going alone (the lists of the camp, of the agreement and of the minorities are PolishSecurity's).
+  function anyListShown(Q) {
+    const S = Q.S, security = globalThis.PolishSecurity;
+    if (security && security.otherListsShown && security.otherListsShown(Q)) return true;
+    if (security && security.agreementListsShown && security.agreementListsShown(Q)) return false;
+    return LIST_ORDER.some(id => listShown(Q, id) && (LIST_OPTIONS[id].requires !== 'sl' || slUnited(S)) &&
+      (LIST_OPTIONS[id].requires !== 'front' || !!(security && security.frontLasts && security.frontLasts(S))));
+  }
+
   function listStatus(Q, optionId) {
     const S = Q.S, option = LIST_OPTIONS[optionId], window = listWindow(Q);
     if (!option) return {available: false, reason: L('Unknown list.', 'Nieznana lista.')};
@@ -6017,7 +6054,8 @@
     const records = S.history.negotiations.filter(n => n.kind === 'electoral_list' && n.election_id === window.election_id);
     if (records.some(n => n.accepted || n.t === Q.time)) return false;
     if (S.history.reasons.some(r => r.kind === 'list_alone' && r.election_id === window.election_id)) return false;
-    return !records.length || LIST_ORDER.some(id => listStatus(Q, id).available);
+    // Z — 2.45: no page with the one answer „we go alone”.
+    return records.length ? LIST_ORDER.some(id => listStatus(Q, id).available) : anyListShown(Q);
   }
 
   // The answer "we go to the election alone": no list for this election, nothing else changes.
@@ -6043,7 +6081,10 @@
   function listEventView(Q) {
     const next = Q.S.parliament.next_election;
     Q.pl_list_vote = next ? voteDateText(next) : '';
-    for (const id of LIST_ORDER) Q['pl_list_' + id + '_reason'] = listStatus(Q, id).reason;
+    for (const id of LIST_ORDER) {
+      Q['pl_list_' + id + '_reason'] = listStatus(Q, id).reason;
+      Q['pl_list_' + id + '_shown'] = listShown(Q, id) ? 1 : 0;
+    }
     // Z — 2.41 (R1 3.11): going alone while the list with the ZNR is open displeases the Piłsudczycy (PolishSecurity.znrPassed).
     Q.pl_list_znr_missed = globalThis.PolishSecurity && globalThis.PolishSecurity.znrMissedText ? globalThis.PolishSecurity.znrMissedText(Q) : '';
   }
@@ -6421,7 +6462,7 @@
     listStatus: listStatus,
     proposeList: proposeList,
     listAgreementAvailable: listAgreementAvailable,
-    listEventDue: listEventDue,
+    listEventDue: listEventDue, listShown: listShown, anyListShown: anyListShown, LIST_SHOWN: LIST_SHOWN, relationHeld: relationHeld, RELATION_HOLD: RELATION_HOLD, defaultClaim: defaultClaim,
     deckReasons: deckReasons,
     listGoAlone: listGoAlone,
     listRetryPossible: listRetryPossible,

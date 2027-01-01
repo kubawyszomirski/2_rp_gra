@@ -31,7 +31,6 @@ const URGENT = {
   polish_followup_cartel: ['b', 'a'],
   polish_followup_inspector: ['c', 'a'],
   polish_followup_lwow_rally: ['a', 'b'],
-  polish_followup_passivity: ['a'],
   polish_followup_factory_disaster: ['b', 'a'],
   polish_followup_second_chance: ['a', 'b'],
   polish_followup_stewards: ['b', 'a'],
@@ -207,7 +206,8 @@ const COMMON = Object.assign({
   polish_gov_labor_rights: turn(7, 'collective', 'inspection'),
   polish_gov_land: turn(6, 'crisis_step', 'accelerated', 'bank_credit', 'german_estates', 'compensated'),
   polish_gov_education: turn(6, 'rural_access', 'urban_worker_adult_access', 'school_reform', 'secular'),
-  polish_gov_finance: turn(6, 'crisis_step', 'progressive', 'loan', 'admin_cuts'),
+  // Z — 2.45: the taxes stand on a page of their own („Kto zapłaci?”).
+  polish_gov_finance: turn(6, 'crisis_step', 'raise_taxes>progressive', 'raise_taxes>broad', 'loan', 'admin_cuts'),
   polish_gov_justice: turn(6, 'legal_aid', 'jury', 'amnesty'),
   polish_gov_interior: turn(6, 'protect', 'training', 'prosecute'),
   polish_gov_investment: turn(6, 'crisis_step', 'public', 'cooperative', 'banks'),
@@ -337,13 +337,14 @@ const planOf = line => Object.assign({}, COMMON, PLAN_OF_LINE[line] || {});
 const ORGANIZE = /(^|\.)(organize_|union_organize_)/;
 
 // ---- The ministries a line asks for in a cabinet, in order; it takes two or three of them, as many as the partners accept (B3).
+// Z — 2.45 (point 7 of the proposal approved on 1 I 2027): every line asks for Labour and the Interior, which the card marks under a premier of ours.
 const MINISTRIES = {
   historical: ['labor', 'interior', 'education', 'justice', 'economic'],
-  parliamentary: ['labor', 'education', 'justice', 'economic', 'finance', 'agriculture'],
-  settlement: ['labor', 'education', 'economic', 'justice', 'agriculture'],
+  parliamentary: ['labor', 'interior', 'education', 'justice', 'economic', 'finance', 'agriculture'],
+  settlement: ['labor', 'interior', 'education', 'economic', 'justice', 'agriculture'],
   strike: ['labor', 'interior', 'economic', 'justice'],
   front: ['labor', 'interior', 'economic', 'justice'],
-  peasant: ['labor', 'agriculture', 'education', 'justice', 'economic'],
+  peasant: ['labor', 'interior', 'agriculture', 'education', 'justice', 'economic'],
 };
 const ministriesOf = line => MINISTRIES[line] || MINISTRIES.historical;
 

@@ -1,11 +1,11 @@
 title: The Cement and Brick Cartel
 subtitle: A matter that returns: the producers raise the prices of the public works.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'cartel') !}
 on-arrival: {!
 // Card of Z — 1.80 (the follow-ups of the matters, the user’s decisions of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.80). Follow-up 3: half a year after the works with orders for industry (public_works c1). A game idea: the cement cartel existed from December 1926; state orders of 1924–27 are TBD — historical research required.
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'cartel');
 !}
 

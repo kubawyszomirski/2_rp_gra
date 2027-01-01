@@ -1,5 +1,5 @@
 title: Taxes and Loans
-subtitle: Treasury: a progressive tax, indirect taxes, a domestic loan, emission or savings.
+subtitle: Treasury: new taxes, a domestic loan, emission or savings.
 new-page: true
 is-card: true
 tags: govt_affairs
@@ -7,7 +7,7 @@ card-image: img/polish/polish_gov_finance.jpg
 view-if: {! return !!Q.S && PolishProjects.cardAvailable(Q, 'finance_package') !}
 on-arrival: {!
 // Card government.finance_package (technical reference 17.11–17.12; card catalogue 8.3). Z — 0.93 (decision 3A of 24 X 2026):
-// one Treasury card with five instruments of 11.9 — two taxes, the loan, emission and savings; until 0.92 the family had two
+// one Treasury card with the instruments of 11.9 — the taxes (since 2.45 four, on their own page), the loan, emission and savings; until 0.92 the family had two
 // cards (taxes, and the loan, savings and emission). Opening and closing the card are free; a confirmed option costs this
 // month's action, or the one free step of an adviser who opened the card.
 PolishProjects.cardView(Q, 'finance_package');
@@ -21,10 +21,9 @@ Q.pl_gc_ministry = PolishProjects.ministryLine(Q, 'polish_gov_finance');
 
 New money can come to the treasury from the taxpayers, the banks or the mint, and the administration can save. Each time someone else pays the bill.
 
-[+ pl_gc_budget +]
+[+ pl_gc_budget +] [? if pl_gc_taxes : [+ pl_gc_taxes +] ?]
 
-- @progressive
-- @indirect
+- @raise_taxes
 - @loan
 - @emission
 - @admin_cuts
@@ -33,9 +32,30 @@ New money can come to the treasury from the taxpayers, the banks or the mint, an
 - @easy_discard
 - @cancel_advisor_action
 
+# Z — 2.45 (approved on 1 I 2027): one option for the four taxes, and a page that asks who will pay.
+@raise_taxes
+title: Raise the taxes
+subtitle: We choose who will pay. Each new tax takes the month's decision and brings the budget 2 units at once.
+choose-if: {! return PolishProjects.taxesStatus(Q).available !}
+unavailable-subtitle: [+ pl_finance_package_taxes_why +]
+go-to: taxes
+
+@taxes
+new-page: true
+
+= Who will pay?
+
+[? if pl_gc_zloty = 0 : Each new tax brings the budget 2 units at once, because inflation eats what comes later. After the currency reform only the tax on the rich stays for good. ?][? if pl_gc_zloty = 1 : Each new tax brings the budget 2 units at once and 1 more in January, and then it lapses. Only the tax on the rich stays for good. ?]
+
+- @progressive
+- @broad
+- @land_tax
+- @indirect
+- @taxes_back
+
 @progressive
-title: Tax high incomes and wealth: a progressive tax
-subtitle: Cost: the month's decision. The budget gains 2 units at once, and the discontent of the Left of PPS falls (−3). But the displeasure of the industrialists (+15) and the anger of the right (+10) rise sharply, and our relations with the National Democrats (−5) and the Christian Democrats (−3) worsen. [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]
+title: Tax high incomes and wealth
+subtitle: Cost: the month's decision. The budget gains 2 units at once and 1 [? if pl_gc_zloty = 0 : every January after the currency reform, ?][? if pl_gc_zloty = 1 : every January, ?] and the discontent of the Left of PPS falls (−3). But the displeasure of the industrialists (+15) and the anger of the right (+10) rise sharply, and our relations with the National Democrats (−5) and the Christian Democrats (−3) worsen. [? if pl_finance_package_progressive_coalition : [+ pl_finance_package_progressive_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'progressive').available !}
 unavailable-subtitle: [+ pl_finance_package_progressive_why +]
 on-arrival: {!
@@ -43,15 +63,39 @@ PolishProjects.chooseOption(Q, 'finance_package', 'progressive');
 !}
 go-to: result
 
+@broad
+title: Raise the turnover tax
+subtitle: Cost: the month's decision. Shops, workshops and factories pay it on every sale. The petty bourgeoisie turns away from PPS, and the displeasure of the industrialists rises (+4). [? if pl_finance_package_broad_coalition : [+ pl_finance_package_broad_coalition +] ?]
+choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'broad').available !}
+unavailable-subtitle: [+ pl_finance_package_broad_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'finance_package', 'broad');
+!}
+go-to: result
+
+@land_tax
+title: Raise the land tax
+subtitle: Cost: the month's decision. The owners of land pay it, the small farmers too. The peasants turn away from PPS, the tension in the countryside rises (+5), and our relations with both peasant parties worsen (−3). [? if pl_finance_package_land_tax_coalition : [+ pl_finance_package_land_tax_coalition +] ?]
+choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'land_tax').available !}
+unavailable-subtitle: [+ pl_finance_package_land_tax_why +]
+on-arrival: {!
+PolishProjects.chooseOption(Q, 'finance_package', 'land_tax');
+!}
+go-to: result
+
 @indirect
-title: Tax broad groups: indirect taxes
-subtitle: Cost: the month's decision. The budget gains 2 units at once, but the workers and the unemployed turn away from PPS. The discontent of the Left of PPS (+3) and of the trade unions (+8) rises. [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]
+title: Raise the taxes on salt, sugar and matches
+subtitle: Cost: the month's decision. Everyone buys these goods, so the poor lose the most. The workers and the unemployed turn away from PPS, and the discontent of the Left of PPS (+3) and of the trade unions (+8) rises. [? if pl_finance_package_indirect_coalition : [+ pl_finance_package_indirect_coalition +] ?]
 choose-if: {! return PolishProjects.optionStatus(Q, 'finance_package', 'indirect').available !}
 unavailable-subtitle: [+ pl_finance_package_indirect_why +]
 on-arrival: {!
 PolishProjects.chooseOption(Q, 'finance_package', 'indirect');
 !}
 go-to: result
+
+@taxes_back
+title: Back
+go-to: polish_gov_finance
 
 @loan
 title: Take a domestic loan

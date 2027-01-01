@@ -1,11 +1,11 @@
 title: The Benefit Fund in the Crisis
 subtitle: A matter that returns: the benefits outrun the contributions.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'fund_crisis') !}
 on-arrival: {!
 // Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 8: two years after the unemployment law, in a crisis (unemployment of 7.5% or more, D1), and again after two more years. The deficits of the Unemployment Fund in 1930–31 and the act of 17 III 1932 that tightened the benefit are documented; union-run funds are a gameplay simplification.
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'fund_crisis');
 !}
 

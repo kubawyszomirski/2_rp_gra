@@ -129,7 +129,8 @@ test('1.95 (4A): the levy card keeps two answers; the match monopoly comes in th
   scan(Q, T(1925, 5));
   assert.equal(PolishProjects.followupAvailable(Q, 'match_monopoly'), true);
   PolishProjects.followupView(Q, 'match_monopoly');
-  assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show], [1, 1, 0]);
+  // Z — 2.45 (2 A): the third answer, the matches made by the state, only when the cabinet has no majority without us (tests/rules-245.test.js).
+  assert.deepEqual([Q.pl_fu_a_show, Q.pl_fu_b_show, Q.pl_fu_c_show], [1, 1, PolishGovernment.majorityWithoutPPS(S) ? 0 : 1]);
   assert.match(Q.pl_fu_intro, /^Skarbowi brakuje pieniędzy\. Rząd proponuje wydzierżawić monopol na wyrób i sprzedaż zapałek szwedzkiemu koncernowi, który w zamian pożyczy państwu 6 mln dolarów, a Sejm głosuje nad ustawą\. /);
   assert.match(Q.pl_fu_a_line, /^Koszt: 0 jednostek środków\. Pożyczka pomoże budżetowi, ale zapałki zdrożeją/);
   const needed = !PolishGovernment.majorityWithoutPPS(S);
@@ -142,15 +143,16 @@ test('1.95 (4A): the levy card keeps two answers; the match monopoly comes in th
   // Once only.
   scan(Q, T(1925, 7));
   assert.equal(PolishProjects.followupAvailable(Q, 'match_monopoly'), false);
-  // Unanswered, the Sejm passes the lease without our stand.
+  // Z — 2.45: unanswered, the matter waits; when the cabinet that asked us has gone for months, it closes without effects.
   const late = start();
   scan(late.Q, T(1925, 5));
   scan(late.Q, T(1925, 6));
   const prices = late.S.economy.shocks.length;
-  scan(late.Q, T(1925, 7));
+  assert.equal(PolishProjects.followupAvailable(late.Q, 'match_monopoly'), true);
+  scan(late.Q, T(1926, 1));
   const f = late.S.chapter.initiatives.followups.list.find(x => x.kind === 'match_monopoly');
   assert.deepEqual([f.status, f.answer], ['lapsed', null]);
-  assert.ok(late.S.economy.shocks.length > prices, 'matches become dearer');
+  assert.equal(late.S.economy.shocks.length, prices);
   // Not under a premier of PPS.
   const ours = start();
   ours.S.cabinet.party = 'pps';

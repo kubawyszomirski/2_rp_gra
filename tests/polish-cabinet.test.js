@@ -157,12 +157,14 @@ test('C1 0.71: the introduction, the variant, the prime minister, the portfolios
   choose(engine, 'polish_cabinet_formation.var_left_labour');
   choose(engine, 'polish_cabinet_formation.cand_daszynski');
   // Z — 0.61: the portfolios are bought with influence points (62 = 52% of the cabinet's seats + 10). Z — 0.88 (decision 1A):
-  // PPS starts with Labour; NPR takes Industry and Trade instead.
+  // PPS starts with Labour; NPR takes Industry and Trade instead. Z — 2.45: under a premier of PPS the card marks the Interior too.
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.portfolio_menu');
-  assert.match(content(engine), /Influence points: 52 of 62 left\./); // Z — 1.22: a plain counter (Labour already costs 10)
+  assert.match(content(engine), /Influence points: 32 of 62 left\./); // Z — 1.22: a plain counter (Labour and the Interior already cost 30)
   assert.equal(choice(engine, 'polish_cabinet_formation.drop_labor').canChoose, true, 'PPS holds Labour');
-  choose(engine, 'polish_cabinet_formation.take_interior');
   assert.equal(choice(engine, 'polish_cabinet_formation.drop_interior').canChoose, true, 'it can be given back');
+  choose(engine, 'polish_cabinet_formation.drop_interior');
+  assert.match(content(engine), /Influence points: 52 of 62 left\./);
+  choose(engine, 'polish_cabinet_formation.take_interior');
   choose(engine, 'polish_cabinet_formation.ports_next');
   assert.equal(engine.state.sceneId, 'polish_cabinet_formation.summary');
   assert.deepEqual(Q.S.negotiation.draft, { configuration_id: 'left_labour', candidate_id: 'daszynski', pps_mode: 'member',
@@ -556,6 +558,9 @@ test('C2/C3 and Skład porozumienia: one evaluation of a list, a refusal keeps t
   const Q = engine.state.qualities;
   Q.year = 1922; Q.month = 10; Q.time = 10;
   PolishGovernment.changeRelation(Q, 'npr', 75 - Q.S.actors.relations.npr, 'fixture');
+  // Z — 2.45: a list is on the page only from a relation of 60 with each of its partners.
+  PolishGovernment.changeRelation(Q, 'psl_wyzwolenie', 65 - Q.S.actors.relations.psl_wyzwolenie, 'fixture');
+  PolishGovernment.changeRelation(Q, 'psl_piast', 59 - Q.S.actors.relations.psl_piast, 'fixture');
   // PPS broke six promises to NPR before: the breach penalty of 8.3 (−30) makes NPR refuse.
   Q.S.agreements.old_npr = { id: 'old_npr', kind: 'support', parties: ['pps', 'npr'], status: 'breached', history: [],
     obligations: [1, 2, 3, 4, 5, 6].map(i => ({ id: `old_npr:${i}`, owner: 'pps', status: 'breached', weight: 1 })) };
@@ -565,8 +570,8 @@ test('C2/C3 and Skład porozumienia: one evaluation of a list, a refusal keeps t
   engine.goToScene('polish_list_agreement');
   // Z — 1.87 (5B): the democratic left at every election.
   assert.deepEqual(ids(engine), ['polish_list_agreement.left_peasant', 'polish_list_agreement.labour', 'polish_list_agreement.dem_left',
-    'polish_list_agreement.centrolew_early', 'polish_list_agreement.alone']);
-  assert.equal(choice(engine, 'polish_list_agreement.centrolew_early').canChoose, false);
+    'polish_list_agreement.alone']);
+  assert.equal(choice(engine, 'polish_list_agreement.dem_left').canChoose, false, 'shown, but PSL Wyzwolenie agrees only from 75');
   choose(engine, 'polish_list_agreement.labour');
   assert.equal(engine.state.sceneId, 'polish_list_agreement.result');
   // Z — 1.74: the answers in plain sentences, the parties with the same reason together.
@@ -617,6 +622,12 @@ test('Wspólna lista jako wydarzenie (Z — 0.57, 0.58): asked two months before
   Q.year = 1922; Q.month = 9; Q.time = 9;
   G.changeRelation(Q, 'psl_wyzwolenie', 75 - Q.S.actors.relations.psl_wyzwolenie, 'fixture');
   G.changeRelation(Q, 'npr', 74 - Q.S.actors.relations.npr, 'fixture');
+  // Z — 2.45: with every partner below 60 the page would have the one answer „we go alone”, so it does not come.
+  const relations = clone(Q.S.actors.relations);
+  for (const id of ['psl_wyzwolenie', 'psl_piast', 'npr']) Q.S.actors.relations[id] = 59;
+  assert.deepEqual([G.anyListShown(Q), G.listEventDue(Q)], [false, false]);
+  Object.assign(Q.S.actors.relations, relations);
+  G.changeRelation(Q, 'psl_piast', 60 - Q.S.actors.relations.psl_piast, 'fixture');
   assert.equal(G.listEventDue(Q), true, 'September 1922: the first month of the window');
   assert.equal(PolishRules.nextEvent(Q, ['polish_list_agreement']), 'polish_list_agreement');
   assert.equal(Q.S.events.active.instance_key, 'polish_list_agreement:' + Q.S.parliament.next_election.id + ':9', 'one instance per election and month');

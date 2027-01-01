@@ -1,11 +1,11 @@
 title: „Piekło kobiet”
 subtitle: A matter that returns: a writer takes up the cause of women.
 new-page: true
-is-card: true
+tags: pl_event
 view-if: {! return !!Q.S && !!Q.S.chapter && PolishProjects.followupAvailable(Q, 'women_hell') !}
 on-arrival: {!
 // Card of Z — 1.81 (the follow-ups after years, the user’s decisions D1–D5 of 12 XII 2026; HISTORICAL_SOURCES.md, PL-CARDS-1.81). Follow-up 15: from 1930, when we spoke on the termination of pregnancy (abortion filed, o0 or o1). The book of Tadeusz Boy-Żeleński appeared in 1930; an official position of PPS is TBD — historical research required.
-// The card lies two months and costs no decision of the month; unanswered, it takes its weakest answer or lapses.
+// Z — 2.45: an event page that waits for its answer, one follow-up a month; it costs no decision of the month.
 PolishProjects.followupView(Q, 'women_hell');
 !}
 

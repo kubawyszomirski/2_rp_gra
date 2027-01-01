@@ -47,7 +47,7 @@ The Sejm election is held on [+ pl_list_vote +], and the lists close at the end 
 @left_peasant
 title: A joint list of PPS and PSL Wyzwolenie
 subtitle: Cost: 0 resources. Together we demand the land reform and the protection of labour, and the seats are shared in proportion to votes.
-view-if: pl_list_agreement_lists = 0
+view-if: pl_list_agreement_lists = 0 and pl_list_left_peasant_shown = 1
 choose-if: {! return PolishGovernment.listStatus(Q, 'left_peasant').available !}
 unavailable-subtitle: [+ pl_list_left_peasant_reason +]
 on-arrival: {!
@@ -65,7 +65,7 @@ go-to: result
 @labour
 title: A joint list of PPS and NPR
 subtitle: Cost: 0 resources. Together we defend the eight-hour day, the unemployed and religious freedom, and the seats are shared in proportion to votes.
-view-if: pl_list_agreement_lists = 0
+view-if: pl_list_agreement_lists = 0 and pl_list_labour_shown = 1
 choose-if: {! return PolishGovernment.listStatus(Q, 'labour').available !}
 unavailable-subtitle: [+ pl_list_labour_reason +]
 on-arrival: {!
@@ -85,7 +85,7 @@ go-to: result
 @dem_left
 title: A joint list of the democratic left: PPS, PSL Wyzwolenie and NPR
 subtitle: Cost: 0 resources. Together we demand the land reform, the eight-hour day and the protection of labour, and the seats are shared in proportion to votes.
-view-if: pl_list_agreement_lists = 0
+view-if: pl_list_agreement_lists = 0 and pl_list_dem_left_shown = 1
 choose-if: {! return PolishGovernment.listStatus(Q, 'dem_left').available !}
 unavailable-subtitle: [+ pl_list_dem_left_reason +]
 on-arrival: {!
@@ -102,7 +102,7 @@ go-to: result
 @centrolew_early
 title: An early Centre-Left of PPS, both peasant parties and NPR
 subtitle: Cost: 0 resources. Together we want a lawful change of government, a social minimum and a compromise on the land and religion. PPS gives up part of the workers' programme, so the discontent of the Left rises (+3).
-view-if: pl_list_agreement_lists = 0
+view-if: pl_list_agreement_lists = 0 and pl_list_centrolew_early_shown = 1
 choose-if: {! return PolishGovernment.listStatus(Q, 'centrolew_early').available !}
 unavailable-subtitle: [+ pl_list_centrolew_early_reason +]
 on-arrival: {!
@@ -120,7 +120,7 @@ go-to: result
 @sl_left
 title: A joint list of PPS and the People’s Party
 subtitle: Cost: 0 resources. Together we demand the land reform and the protection of labour, and we share the seats in proportion to votes.
-view-if: {! return !Q.pl_list_agreement_lists && PolishGovernment.slUnited(Q.S) !}
+view-if: {! return !Q.pl_list_agreement_lists && !!Q.pl_list_sl_left_shown && PolishGovernment.slUnited(Q.S) !}
 choose-if: {! return PolishGovernment.listStatus(Q, 'sl_left').available !}
 unavailable-subtitle: [+ pl_list_sl_left_reason +]
 on-arrival: {!

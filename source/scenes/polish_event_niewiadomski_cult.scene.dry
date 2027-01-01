@@ -8,7 +8,7 @@ on-arrival: {!
 // Event society.niewiadomski_cult, B5 (technical reference 17.7, 17.4, 15.2; card catalogue 9.6): one named public
 // commemoration of the assassin, only in the historical branch of the assassination of Narutowicz; three answers,
 // 0 T. Stage 8 (8f): the commemoration is the funeral at Powązki on 6 II 1923 and the services of February 1923
-// (HISTORICAL_SOURCES.md); the answers of PPS and the mass for democracy are alternatives of the game.
+// (HISTORICAL_SOURCES.md); the answers of PPS are alternatives of the game. Z — 2.45: without the mass for democracy.
 PolishPolitics.cultView(Q);
 !}
 
@@ -17,7 +17,6 @@ PolishPolitics.cultView(Q);
 Eligiusz Niewiadomski, who killed President Narutowicz, was executed on 31 January 1923, and on 6 February about ten thousand people follow his funeral at the Powązki cemetery in Warsaw. Services in his honour are announced in churches in other towns; PPS must decide how to answer.
 
 - @condemn
-- @democracy_mass
 - @disrupt
 - @stay_out
 
@@ -28,16 +27,6 @@ choose-if: {! return PolishPolitics.cultStatus(Q, 'condemn').available !}
 unavailable-subtitle: [+ pl_b5_condemn_why +]
 on-arrival: {!
 PolishPolitics.cultChoose(Q, 'condemn');
-!}
-go-to: result
-
-@democracy_mass
-title: Organise a mass for the defence of democracy
-subtitle: Cost: 1 resource. It needs a priest who agrees to celebrate it; the mass in defence of democracy strengthens it (+2), and our relations with the Church (+3) and the Christian Democrats (+2) improve.
-choose-if: {! return PolishPolitics.cultStatus(Q, 'democracy_mass').available !}
-unavailable-subtitle: [+ pl_b5_democracy_mass_why +]
-on-arrival: {!
-PolishPolitics.cultChoose(Q, 'democracy_mass');
 !}
 go-to: result
 

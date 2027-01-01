@@ -1849,13 +1849,14 @@
   // the retaliation of B4 — a game alternative. H: in Kraków on the evening of 10 II 1923, after a service, a PPS march of several
   // thousand broke windows and clashed (PL-NIEWIADOMSKI-CULT-1923); whether the Milicja broke up a service itself is TBD —
   // historical research required.
-  const CULT_ANSWERS = Object.freeze(['condemn', 'democracy_mass', 'disrupt', 'stay_out']);
+  // Z — 2.45 (the user's decision in the critical review): the mass for the defence of democracy left the card; three answers stay.
+  const CULT_ANSWERS = Object.freeze(['condemn', 'disrupt', 'stay_out']);
   const DISRUPT_COST = 0.5;
   const DISRUPT_PSCHD = -5;
   const DISRUPT_CATHOLIC_LOSS = 1;
   // Z — 1.79 (P): the relation with the Church after each answer; breaking up the services −10, with the Christian Democrats −5 in all as
   // before.
-  const CULT_CHURCH = Object.freeze({condemn: 2, democracy_mass: 3, disrupt: -10});
+  const CULT_CHURCH = Object.freeze({condemn: 2, disrupt: -10});
   const CULT_PLACE = 'Warsaw, the Powązki cemetery: the funeral of Eligiusz Niewiadomski on 6 February 1923';
   const HOST_RELATION = 40; // P: the relation with PSChD at which a clergyman or host agrees, and PSChD joins a condemnation
 
@@ -1889,11 +1890,6 @@
     const S = Q.S;
     if (CULT_ANSWERS.indexOf(choice) < 0) return no(L('Unknown answer.', 'Nieznana odpowiedź.'));
     if (!cultDue(Q)) return no('');
-    if (choice === 'democracy_mass') {
-      if (!hostConsents(S)) return no(L('No clergyman or host agrees to hold it (relation with the Christian Democrats below ' + HOST_RELATION + ').',
-        'Żaden ksiądz nie zgadza się jej odprawić: nasze stosunki z chadecją są zbyt chłodne.'));
-      if (S.party_orgs.cash + 1e-9 < 1) return no(L('Needs 1 resource.', 'Wymaga 1 jednostki środków.'));
-    }
     if (choice === 'disrupt') {
       if (!militiaFree(S)) return no(L('The Milicja is banned or has no members.', 'Milicja jest objęta zakazem albo nie ma członków.'));
       if (S.party_orgs.cash + 1e-9 < DISRUPT_COST) return no(L('Needs 0.5 resources.', 'Wymaga pół jednostki środków.'));
@@ -1922,15 +1918,6 @@
       lines.push(L('PPS condemns the cult of the assassin but does not enter into a conflict with the Church.', 'PPS potępia kult zamachowca, ale nie wchodzi w konflikt z Kościołem.'));
       government.changeRelation(Q, 'church', CULT_CHURCH.condemn, 'b5_condemn:' + key);
       lines.push(L('The bishops take it well.', 'Biskupi przyjmują to dobrze.') + churchSentence(CULT_CHURCH.condemn));;
-    } else if (choice === 'democracy_mass') {
-      record.cost_R = 1;
-      S.party_orgs.cash = Math.max(0, round(S.party_orgs.cash - 1, 6));
-      lines.push(party.campaignEffect(Q, pressWorks(S) ? 'press' : 'unions', 'democracy', 'workers').text);
-      democracyEffect(Q, 'society.niewiadomski_cult:' + key, 2, 'B5');
-      record.democracy_effect = 2;
-      lines.push(L('The mass for the defence of democracy is held and strengthens democracy (+2).', 'Msza w obronie demokracji zostaje odprawiona i wzmacnia demokrację (+2).'));
-      government.changeRelation(Q, 'church', CULT_CHURCH.democracy_mass, 'b5_democracy_mass:' + key);
-      lines.push(L('The priests who celebrate it bring us closer to the Church.', 'Księża, którzy ją odprawiają, zbliżają nas do Kościoła.') + churchSentence(CULT_CHURCH.democracy_mass));
     } else if (choice === 'disrupt') {
       // The model of the retaliation of B4 (17.6): an authorised confrontation of the Milicja, the Centrum objects; a religious
       // service also outrages the Christian Democrats and Catholic opinion among the peasants and the petty bourgeoisie (P).

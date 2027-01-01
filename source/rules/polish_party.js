@@ -585,6 +585,7 @@
     }
     cooperativeOf(S);
     settleStateMoney(Q, t);
+    projects.etatismMonth(Q);
     settleSupport(Q, t, notes);
     settleSplinters(Q, t);
     // Since stage 6 the unions' own funds are settled by PolishUnions.beginMonth, before a strike draws on them
@@ -955,6 +956,15 @@
     return OK;
   }
 
+  // Z — 2.45 (point 3 of the approved proposal of 1 I 2027; P): the organising of the unions strengthens unionism once in twelve months, so that it
+  // does not push etatism off the same scale month after month.
+  const UNION_SEED_GAP = 12;
+  function unionSeed(Q, points, cause) {
+    const pps = Q.S.actors.pps, last = pps.union_seed_t;
+    if (typeof last === 'number' && Q.time > last && Q.time - last < UNION_SEED_GAP) return 0;
+    pps.union_seed_t = Q.time;
+    return rules.seedProfile(Q, 'unionism', points, cause);
+  }
   function applyPackage(Q, id) {
     const S = Q.S, p = PACKAGES[id], t = Q.time;
     S.party_orgs.cash = Math.max(0, S.party_orgs.cash - p.cost);
@@ -962,7 +972,7 @@
     if (key) S.cooldowns[key] = t + (p.kind === 'militarize' && S.militia.districts_at >= 0 ? 1 : SUBACTION_COOLDOWNS[p.kind]);
     // Z — 1.07: building the unions and the Milicja builds the characteristics of the party. Militarism grows more slowly (the
     // user's note: a steady building of the Milicja makes it ready in about a year, not in a few months).
-    if (p.kind === 'organize') rules.seedProfile(Q, 'unionism', 2, 'organize:' + p.branch);
+    if (p.kind === 'organize') unionSeed(Q, 2, 'organize:' + p.branch);
     // Z — 1.57 (2A): the unions of industry are the unions of the towns.
     if (p.kind === 'organize' && p.branch === 'industry') rules.seedProfile(Q, 'urban', 1, 'organize:' + p.branch);
     if (p.kind === 'recruit') rules.seedProfile(Q, 'militarism', 0.5, 'militia_recruit');
@@ -1465,7 +1475,10 @@
       government.factionReaction(Q, 'centrum', {dissent: KPP_WORK.centrum_dissent},
         {id: 'line_contrary:agenda.kpp:t' + t, kind: 'line_contrary', reverse: null});
     }
-    for (const id of Object.keys(AGENDA_WORK[kind])) rules.seedProfile(Q, id, AGENDA_WORK[kind][id], 'agenda.' + kind);
+    for (const id of Object.keys(AGENDA_WORK[kind])) {
+      if (id === 'unionism') unionSeed(Q, AGENDA_WORK[kind][id], 'agenda.' + kind);
+      else rules.seedProfile(Q, id, AGENDA_WORK[kind][id], 'agenda.' + kind);
+    }
     writeMirrors(Q);
     if (kppCapped) return result(Q, L(KPP_CAPPED_RESULT[0], KPP_CAPPED_RESULT[1]));
     return result(Q, L(AGENDA_RESULTS[kind][0], AGENDA_RESULTS[kind][1]));
@@ -2913,7 +2926,8 @@
   function supportNotices(Q) {
     const S = Q && Q.S;
     if (!S || !S.actors || !S.actors.pps) return '';
-    const sup = S.actors.pps.support, climate = climateNotices(Q);
+    // Z — 2.45: the taxes of the year and the return of investment before the voters.
+    const sup = S.actors.pps.support, climate = economy.economyNotices(S, Q.time - 1).concat(projects.followNotices(S, Q.time - 1), climateNotices(Q));
     if (!sup || sup.notes_t !== Q.time - 1 || !sup.notes || !sup.notes.length) return climate.join(' ');
     return climate.concat(sup.notes.map(n => {
       if (n.kind === 'gain') return projects.groupSentence(n.labels, ' appreciate the reform „' + n.name[0] + '”.', ' doceniają reformę „' + n.name[1] + '”.', ' docenia reformę „' + n.name[1] + '”.');

@@ -1,0 +1,57 @@
+title: The Factories Halt
+subtitle: The industrialists are withholding investment.
+new-page: true
+tags: pl_event
+view-if: {! return !!Q.S && !!Q.polish_party_rules && PolishProjects.capitalDue(Q) !}
+on-arrival: {!
+// Z — 2.45 (point 5 of the proposal approved on 1 I 2027; PL-CARDS-2.45): the strike of capital, when it starts and every year while it lasts
+// (PolishProjects.capitalChoose). A gameplay simplification; the event of the German game (events/capital_strike) is a different scene.
+PolishProjects.capitalView(Q);
+!}
+
+= The factories halt
+
+[+ pl_fh_intro +]
+
+- @settle
+- @state
+- @hold
+
+@settle
+title: Come to terms with the industrialists
+subtitle: [+ pl_fh_settle_line +]
+choose-if: {! return PolishProjects.capitalStatus(Q, 'settle').available !}
+unavailable-subtitle: [+ pl_fh_settle_why +]
+on-arrival: {!
+PolishProjects.capitalChoose(Q, 'settle');
+!}
+go-to: result
+
+@state
+title: Run the factories at the cost of the state
+subtitle: [+ pl_fh_state_line +]
+view-if: pl_fh_member = 1
+choose-if: {! return PolishProjects.capitalStatus(Q, 'state').available !}
+unavailable-subtitle: [+ pl_fh_state_why +]
+on-arrival: {!
+PolishProjects.capitalChoose(Q, 'state');
+!}
+go-to: result
+
+@hold
+title: Do not give way
+subtitle: [+ pl_fh_hold_line +]
+choose-if: {! return PolishProjects.capitalStatus(Q, 'hold').available !}
+on-arrival: {!
+PolishProjects.capitalChoose(Q, 'hold');
+!}
+go-to: result
+
+@result
+new-page: true
+
+= The factories halt
+
+[? if pl_gc_result : [+ pl_gc_result +] ?]
+
+- @root: Continue.
